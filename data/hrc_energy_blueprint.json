@@ -41,17 +41,17 @@
       "loginId": "701494",
       "loginPw": "701494",
       "surveyorName": "유희정",
-      "regionSummary": "서울 구로구·송파구·용산구",
-      "totalSlots": 64,
-      "selectedCount": 47,
-      "substituteCount": 17,
-      "quotaFile": "quota_hrc_energy_2025_701494_유희정_전체64개_선정47개.json"
+      "regionSummary": "서울 구로구·송파구·용산구 (전화번호 확보분)",
+      "totalSlots": 53,
+      "selectedCount": 53,
+      "substituteCount": 0,
+      "quotaFile": "quota_hrc_energy_2025_701494_유희정_전체53개_선정53개.json"
     },
     {
       "loginId": "700193",
       "loginPw": "700193",
       "surveyorName": "강영미",
-      "regionSummary": "서울 노원구 (건물 15부)",
+      "regionSummary": "서울 노원구 (건물 15부 · 전화번호 확보분)",
       "totalSlots": 15,
       "selectedCount": 5,
       "substituteCount": 10,
@@ -61,7 +61,7 @@
       "loginId": "700189",
       "loginPw": "700189",
       "surveyorName": "김정례",
-      "regionSummary": "경기 남양주시 (건물 25부)",
+      "regionSummary": "경기 남양주시 (건물 25부 · 전화번호 확보분)",
       "totalSlots": 25,
       "selectedCount": 15,
       "substituteCount": 10,
@@ -71,11 +71,11 @@
       "loginId": "701492",
       "loginPw": "701492",
       "surveyorName": "문선영",
-      "regionSummary": "경기 수원·안양·안산·화성·용인 등",
-      "totalSlots": 478,
-      "selectedCount": 74,
-      "substituteCount": 404,
-      "quotaFile": "quota_hrc_energy_2025_701492_문선영_전체478개_선정74개.json"
+      "regionSummary": "경기 수원·안양·안산·화성·용인 등 (전화번호 확보분)",
+      "totalSlots": 76,
+      "selectedCount": 76,
+      "substituteCount": 0,
+      "quotaFile": "quota_hrc_energy_2025_701492_문선영_전체76개_선정76개.json"
     },
     {
       "loginId": "700550",
@@ -92,20 +92,20 @@
       "loginPw": "701495",
       "surveyorName": "김재순",
       "regionSummary": "경기 남양주·구리·의정부·화성 외 (전화번호 확보분)",
-      "totalSlots": 38,
-      "selectedCount": 38,
+      "totalSlots": 69,
+      "selectedCount": 69,
       "substituteCount": 0,
-      "quotaFile": "quota_hrc_energy_2025_701495_김재순_전체38개_선정38개.json"
+      "quotaFile": "quota_hrc_energy_2025_701495_김재순_전체69개_선정69개.json"
     },
     {
       "loginId": "701497",
       "loginPw": "701497",
       "surveyorName": "정소영",
       "regionSummary": "서울 강남·서초·영등포·송파 외 서초/성북 열 (전화번호 확보분)",
-      "totalSlots": 39,
-      "selectedCount": 39,
+      "totalSlots": 52,
+      "selectedCount": 52,
       "substituteCount": 0,
-      "quotaFile": "quota_hrc_energy_2025_701497_정소영_전체39개_선정39개.json"
+      "quotaFile": "quota_hrc_energy_2025_701497_정소영_전체52개_선정52개.json"
     }
   ],
   "defaultPolicy": {

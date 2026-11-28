@@ -8,13 +8,13 @@
   "accountId": "700189",
   "surveyorName": "김정례",
   "marketName": "에너지총조사_건물_700189_김정례",
-  "regionDesc": "경기 (남양주시 · 건물 25부)",
+  "regionDesc": "경기 (남양주시 · 건물 25부 · 전화번호 확보분)",
   "count": 25,
   "totalCount": 25,
   "selectedCount": 15,
   "subCount": 10,
   "backupCount": 10,
-  "updatedAt": "2026-11-26T03:11:41.404Z",
+  "updatedAt": "2026-11-28T06:55:02.022Z",
   "cellQuotas": [
     {
       "cellKey": "경기_1001_1001",
@@ -151,13 +151,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=828501&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=828501&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
-      "siteBuildingName": "별내 마들프라자"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "별내 마들프라자",
+      "ceilingHeightM": "2.7",
+      "surveyCompleted": "완료"
     },
     {
       "index": 2,
@@ -220,12 +222,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=828503&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=828503&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "도농플라자",
+      "ceilingHeightM": "2.9",
+      "surveyCompleted": "완료"
     },
     {
       "index": 3,
@@ -288,13 +293,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=828513&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=828513&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
-      "siteBuildingName": "메인프라자 주건축물제1동"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "메인프라자 주건축물제1동",
+      "ceilingHeightM": "2.9",
+      "surveyCompleted": "완료"
     },
     {
       "index": 4,
@@ -357,13 +364,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=828515&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=828515&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
-      "siteBuildingName": "로데오프라자2"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "로데오프라자2",
+      "ceilingHeightM": "2.6",
+      "surveyCompleted": "완료"
     },
     {
       "index": 5,
@@ -426,13 +435,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=828518&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=828518&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
-      "siteBuildingName": "다산법조메디컬타워"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "다산법조메디컬타워",
+      "ceilingHeightM": "2.9",
+      "surveyCompleted": "완료"
     },
     {
       "index": 6,
@@ -500,7 +511,9 @@
       "progress": "0%",
       "siteStatus": "",
       "lastContactStatus": "",
-      "contactCount": "0"
+      "contactCount": "0",
+      "siteBuildingName": "성지프라자",
+      "ceilingHeightM": "3.0"
     },
     {
       "index": 7,
@@ -569,7 +582,8 @@
       "siteStatus": "",
       "lastContactStatus": "",
       "contactCount": "0",
-      "siteBuildingName": "다산노블레스"
+      "siteBuildingName": "다산노블레스",
+      "ceilingHeightM": "2.6"
     },
     {
       "index": 8,
@@ -638,7 +652,8 @@
       "siteStatus": "",
       "lastContactStatus": "",
       "contactCount": "0",
-      "siteBuildingName": "성산타워플레이스1"
+      "siteBuildingName": "성산타워플레이스1",
+      "ceilingHeightM": "2.8"
     },
     {
       "index": 9,
@@ -702,13 +717,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=829745&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=829745&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
-      "siteBuildingName": "진영프라자 주건축물제1동"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "진영프라자 주건축물제1동",
+      "ceilingHeightM": "2.6",
+      "surveyCompleted": "완료"
     },
     {
       "index": 10,
@@ -772,13 +789,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=829763&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=829763&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
-      "siteBuildingName": "다산메인타워"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "다산메인타워",
+      "ceilingHeightM": "2.9",
+      "surveyCompleted": "완료"
     },
     {
       "index": 11,
@@ -847,7 +866,9 @@
       "progress": "0%",
       "siteStatus": "",
       "lastContactStatus": "",
-      "contactCount": "0"
+      "contactCount": "0",
+      "siteBuildingName": "만복빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "index": 12,
@@ -861,7 +882,7 @@
       "sq12BuildingName": "신성프라자",
       "ceoName": "김종현",
       "contactName": "김종현",
-      "phone": "010-4965-2869",
+      "phone": "010-4214-7992",
       "sampleType": "예비표본",
       "industry": "제1종근린생활시설",
       "mainUse": "제1종근린생활시설",
@@ -876,7 +897,7 @@
       "mainProducts": "5,000-10,000㎡",
       "quotaCode1": "1001",
       "quotaCode2": "1002",
-      "memo": "별내5로5번길 15 / 별내동 1097-1 / 타 계정 완료분(701493:UID 801094)과 전화번호 중복",
+      "memo": "별내5로5번길 15 / 별내동 1097-1",
       "expectedTypeCode": "G2",
       "expectedTypeDesc": "근생·상가 중대형(5천㎡ 이상)",
       "isPublicOrSchool": false,
@@ -917,7 +938,9 @@
       "siteStatus": "",
       "lastContactStatus": "",
       "contactCount": "0",
-      "phoneDuplicateWarning": true
+      "phoneDuplicateWarning": true,
+      "siteBuildingName": "신성프라자",
+      "ceilingHeightM": "2.7"
     },
     {
       "index": 13,
@@ -986,7 +1009,8 @@
       "siteStatus": "",
       "lastContactStatus": "",
       "contactCount": "0",
-      "siteBuildingName": "성산 메디컬 타워"
+      "siteBuildingName": "성산 메디컬 타워",
+      "ceilingHeightM": "2.8"
     },
     {
       "index": 14,
@@ -1050,13 +1074,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=830558&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=830558&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
-      "siteBuildingName": "로뎀타워"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "로뎀타워",
+      "ceilingHeightM": "2.9",
+      "surveyCompleted": "완료"
     },
     {
       "index": 15,
@@ -1120,13 +1146,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=830563&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=830563&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
-      "siteBuildingName": "KB골든타워"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "KB골든타워",
+      "ceilingHeightM": "2.9",
+      "surveyCompleted": "완료"
     },
     {
       "index": 16,
@@ -1190,13 +1218,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=830567&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=830567&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
-      "siteBuildingName": "트윈타워 A동"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "트윈타워 A동",
+      "ceilingHeightM": "2.8",
+      "surveyCompleted": "완료"
     },
     {
       "index": 17,
@@ -1260,13 +1290,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=830569&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=830569&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
-      "siteBuildingName": "강산타워 주건축물제1동 주건축물제1동"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "강산타워 주건축물제1동 주건축물제1동",
+      "ceilingHeightM": "3.0",
+      "surveyCompleted": "완료"
     },
     {
       "index": 18,
@@ -1336,7 +1368,8 @@
       "siteStatus": "",
       "lastContactStatus": "",
       "contactCount": "0",
-      "siteBuildingName": "금곡프라자"
+      "siteBuildingName": "금곡프라자",
+      "ceilingHeightM": "2.6"
     },
     {
       "index": 19,
@@ -1546,7 +1579,9 @@
       "progress": "0%",
       "siteStatus": "",
       "lastContactStatus": "",
-      "contactCount": "0"
+      "contactCount": "0",
+      "siteBuildingName": "금곡종합상가",
+      "ceilingHeightM": "2.6"
     },
     {
       "index": 22,
@@ -1616,7 +1651,8 @@
       "siteStatus": "",
       "lastContactStatus": "",
       "contactCount": "0",
-      "siteBuildingName": "드림프라자"
+      "siteBuildingName": "드림프라자",
+      "ceilingHeightM": "2.6"
     },
     {
       "index": 23,
@@ -1686,7 +1722,8 @@
       "siteStatus": "",
       "lastContactStatus": "",
       "contactCount": "0",
-      "siteBuildingName": "아지타워"
+      "siteBuildingName": "아지타워",
+      "ceilingHeightM": "2.7"
     },
     {
       "index": 24,
@@ -1895,13 +1932,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=828501&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=828501&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
-      "siteBuildingName": "별내 마들프라자"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "별내 마들프라자",
+      "ceilingHeightM": "2.7",
+      "surveyCompleted": "완료"
     },
     {
       "index": 2,
@@ -1964,12 +2003,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=828503&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=828503&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "도농플라자",
+      "ceilingHeightM": "2.9",
+      "surveyCompleted": "완료"
     },
     {
       "index": 3,
@@ -2032,13 +2074,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=828513&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=828513&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
-      "siteBuildingName": "메인프라자 주건축물제1동"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "메인프라자 주건축물제1동",
+      "ceilingHeightM": "2.9",
+      "surveyCompleted": "완료"
     },
     {
       "index": 4,
@@ -2101,13 +2145,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=828515&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=828515&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
-      "siteBuildingName": "로데오프라자2"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "로데오프라자2",
+      "ceilingHeightM": "2.6",
+      "surveyCompleted": "완료"
     },
     {
       "index": 5,
@@ -2170,13 +2216,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=828518&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=828518&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
-      "siteBuildingName": "다산법조메디컬타워"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "다산법조메디컬타워",
+      "ceilingHeightM": "2.9",
+      "surveyCompleted": "완료"
     },
     {
       "index": 6,
@@ -2244,7 +2292,9 @@
       "progress": "0%",
       "siteStatus": "",
       "lastContactStatus": "",
-      "contactCount": "0"
+      "contactCount": "0",
+      "siteBuildingName": "성지프라자",
+      "ceilingHeightM": "3.0"
     },
     {
       "index": 7,
@@ -2313,7 +2363,8 @@
       "siteStatus": "",
       "lastContactStatus": "",
       "contactCount": "0",
-      "siteBuildingName": "다산노블레스"
+      "siteBuildingName": "다산노블레스",
+      "ceilingHeightM": "2.6"
     },
     {
       "index": 8,
@@ -2382,7 +2433,8 @@
       "siteStatus": "",
       "lastContactStatus": "",
       "contactCount": "0",
-      "siteBuildingName": "성산타워플레이스1"
+      "siteBuildingName": "성산타워플레이스1",
+      "ceilingHeightM": "2.8"
     },
     {
       "index": 9,
@@ -2446,13 +2498,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=829745&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=829745&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
-      "siteBuildingName": "진영프라자 주건축물제1동"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "진영프라자 주건축물제1동",
+      "ceilingHeightM": "2.6",
+      "surveyCompleted": "완료"
     },
     {
       "index": 10,
@@ -2516,13 +2570,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=829763&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=829763&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
-      "siteBuildingName": "다산메인타워"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "다산메인타워",
+      "ceilingHeightM": "2.9",
+      "surveyCompleted": "완료"
     },
     {
       "index": 11,
@@ -2591,7 +2647,9 @@
       "progress": "0%",
       "siteStatus": "",
       "lastContactStatus": "",
-      "contactCount": "0"
+      "contactCount": "0",
+      "siteBuildingName": "만복빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "index": 12,
@@ -2605,7 +2663,7 @@
       "sq12BuildingName": "신성프라자",
       "ceoName": "김종현",
       "contactName": "김종현",
-      "phone": "010-4965-2869",
+      "phone": "010-4214-7992",
       "sampleType": "예비표본",
       "industry": "제1종근린생활시설",
       "mainUse": "제1종근린생활시설",
@@ -2620,7 +2678,7 @@
       "mainProducts": "5,000-10,000㎡",
       "quotaCode1": "1001",
       "quotaCode2": "1002",
-      "memo": "별내5로5번길 15 / 별내동 1097-1 / 타 계정 완료분(701493:UID 801094)과 전화번호 중복",
+      "memo": "별내5로5번길 15 / 별내동 1097-1",
       "expectedTypeCode": "G2",
       "expectedTypeDesc": "근생·상가 중대형(5천㎡ 이상)",
       "isPublicOrSchool": false,
@@ -2661,7 +2719,9 @@
       "siteStatus": "",
       "lastContactStatus": "",
       "contactCount": "0",
-      "phoneDuplicateWarning": true
+      "phoneDuplicateWarning": true,
+      "siteBuildingName": "신성프라자",
+      "ceilingHeightM": "2.7"
     },
     {
       "index": 13,
@@ -2730,7 +2790,8 @@
       "siteStatus": "",
       "lastContactStatus": "",
       "contactCount": "0",
-      "siteBuildingName": "성산 메디컬 타워"
+      "siteBuildingName": "성산 메디컬 타워",
+      "ceilingHeightM": "2.8"
     },
     {
       "index": 14,
@@ -2794,13 +2855,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=830558&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=830558&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
-      "siteBuildingName": "로뎀타워"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "로뎀타워",
+      "ceilingHeightM": "2.9",
+      "surveyCompleted": "완료"
     },
     {
       "index": 15,
@@ -2864,13 +2927,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=830563&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=830563&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
-      "siteBuildingName": "KB골든타워"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "KB골든타워",
+      "ceilingHeightM": "2.9",
+      "surveyCompleted": "완료"
     },
     {
       "index": 16,
@@ -2934,13 +2999,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=830567&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=830567&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
-      "siteBuildingName": "트윈타워 A동"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "트윈타워 A동",
+      "ceilingHeightM": "2.8",
+      "surveyCompleted": "완료"
     },
     {
       "index": 17,
@@ -3004,13 +3071,15 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=830569&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=830569&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
-      "siteBuildingName": "강산타워 주건축물제1동 주건축물제1동"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
+      "siteBuildingName": "강산타워 주건축물제1동 주건축물제1동",
+      "ceilingHeightM": "3.0",
+      "surveyCompleted": "완료"
     },
     {
       "index": 18,
@@ -3080,7 +3149,8 @@
       "siteStatus": "",
       "lastContactStatus": "",
       "contactCount": "0",
-      "siteBuildingName": "금곡프라자"
+      "siteBuildingName": "금곡프라자",
+      "ceilingHeightM": "2.6"
     },
     {
       "index": 19,
@@ -3290,7 +3360,9 @@
       "progress": "0%",
       "siteStatus": "",
       "lastContactStatus": "",
-      "contactCount": "0"
+      "contactCount": "0",
+      "siteBuildingName": "금곡종합상가",
+      "ceilingHeightM": "2.6"
     },
     {
       "index": 22,
@@ -3360,7 +3432,8 @@
       "siteStatus": "",
       "lastContactStatus": "",
       "contactCount": "0",
-      "siteBuildingName": "드림프라자"
+      "siteBuildingName": "드림프라자",
+      "ceilingHeightM": "2.6"
     },
     {
       "index": 23,
@@ -3430,7 +3503,8 @@
       "siteStatus": "",
       "lastContactStatus": "",
       "contactCount": "0",
-      "siteBuildingName": "아지타워"
+      "siteBuildingName": "아지타워",
+      "ceilingHeightM": "2.7"
     },
     {
       "index": 24,

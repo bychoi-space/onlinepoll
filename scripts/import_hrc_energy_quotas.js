@@ -29,10 +29,10 @@ export const ACCOUNT_SHEETS = [
   { sheetName: '강영미_700275', accountId: '700275', surveyorName: '강영미', regionDesc: '서울 (노원구/그외)', quotaTableCol: 26 },
   { sheetName: '강경옥_700277', accountId: '700277', surveyorName: '강경옥', regionDesc: '인천 (부평구/그외)', quotaTableCol: 26 },
   { sheetName: '김정례_701493', accountId: '701493', surveyorName: '김정례', regionDesc: '서울 (노원구/그외) + 인천 (연수·남동·미추홀/그외)', quotaTableCol: 26 },
-  { sheetName: '유희정-701494', accountId: '701494', surveyorName: '유희정', regionDesc: '서울 (구로구/송파구/용산구)', quotaTableCol: 26 },
-  { sheetName: '강영미-700193', accountId: '700193', surveyorName: '강영미', regionDesc: '서울 (노원구 · 건물 15부)', quotaTableCol: 21 },
-  { sheetName: '김정례_700189', accountId: '700189', surveyorName: '김정례', regionDesc: '경기 (남양주시 · 건물 25부)', quotaTableCol: null },
-  { sheetName: '문선영-701492', accountId: '701492', surveyorName: '문선영', regionDesc: '경기 (수원·안양·안산·화성·용인 등)', quotaTableCol: 26 },
+  { sheetName: '유희정-701494', accountId: '701494', surveyorName: '유희정', regionDesc: '서울 (구로구/송파구/용산구 · 전화번호 확보분)', quotaTableCol: 26, requirePhone: true },
+  { sheetName: '강영미-700193', accountId: '700193', surveyorName: '강영미', regionDesc: '서울 (노원구 · 건물 15부 · 전화번호 확보분)', quotaTableCol: 21, requirePhone: true },
+  { sheetName: '김정례_700189', accountId: '700189', surveyorName: '김정례', regionDesc: '경기 (남양주시 · 건물 25부 · 전화번호 확보분)', quotaTableCol: null, requirePhone: true },
+  { sheetName: '문선영-701492', accountId: '701492', surveyorName: '문선영', regionDesc: '경기 (수원·안양·안산·화성·용인 등 · 전화번호 확보분)', quotaTableCol: 26, requirePhone: true },
   { sheetName: '최미자-700550', accountId: '700550', surveyorName: '최미자', regionDesc: '서울 (동대문·종로·중구·용산·금천 외 · 전화번호 확보분)', quotaTableCol: 26, requirePhone: true },
   {
     sheetName: '김재순701495',
@@ -710,6 +710,9 @@ export async function importHrcEnergyQuotas(xlsxPath = '/tmp/energy_full.xlsx', 
       const finalRoadAddr = roadAddress || prev.roadAddress || '';
       const finalJibunAddr = jibunAddress || prev.jibunAddress || '';
 
+      const sheetNameChanged = Boolean(rawContactName && prev.contactName && rawContactName !== prev.contactName);
+      const effectiveCeoName = resolvedContactName || prev.giftSignerName || prev.ceoName || '';
+
       items.push({
         ...prev,
         index: items.length + 1,
@@ -723,9 +726,13 @@ export async function importHrcEnergyQuotas(xlsxPath = '/tmp/energy_full.xlsx', 
         buildingName,
         sq12BuildingName,
         siteBuildingName: (tapiInfo && tapiInfo.siteBuildingName) || prev.siteBuildingName || buildingName || '',
-        ceoName: prev.giftSignerName || resolvedContactName || prev.ceoName || '',
+        ceoName: effectiveCeoName,
         contactName: resolvedContactName || prev.contactName || '',
         phone: phone || prev.phone || '',
+        ...((prev.giftSignerName && (sheetNameChanged || prev.giftSignerName === prev.contactName)) && resolvedContactName
+          ? { giftSignerName: resolvedContactName }
+          : {}),
+        ...(prev.giftSignerPhone && phone ? { giftSignerPhone: phone } : {}),
         sampleType,
         industry: mainUse,
         mainUse,
@@ -954,6 +961,12 @@ export async function importHrcEnergyQuotas(xlsxPath = '/tmp/energy_full.xlsx', 
       for (const gk of ['giftSigned', 'giftBrand', 'giftValue', 'giftSignerName', 'giftSignerPhone', 'giftStyleLabel']) {
         const gv = it[gk] !== undefined ? it[gk] : prevEntry[gk];
         if (gv !== undefined) entry[gk] = gv;
+      }
+      if (entry.giftSignerName && entry.contactName && prevEntry.contactName && entry.contactName !== prevEntry.contactName) {
+        entry.giftSignerName = entry.contactName;
+      }
+      if (entry.giftSignerPhone && entry.phone) {
+        entry.giftSignerPhone = entry.phone;
       }
       nextOverlay[uid] = entry;
     }

@@ -732,22 +732,53 @@ if (expMilk !== '있음' || expFlavoredMilk !== '없음' || expNgo35 !== '없음
   throw new Error(`decideCategoryPurchaseExp isolation failed: milk=${expMilk}, flavored=${expFlavoredMilk}, ngo35=${expNgo35}`);
 }
 
-// HRC 에너지총조사 10계정(문선영-701492, 최미자-700550 72건, 김재순-701495 38건, 정소영-701497 39건 전화번호 필터링) & 문화및집회시설 천장고 검증
+// HRC 에너지총조사 10계정(701493 8건 중복성명 변경 + 7개 계정 전화번호 확보분 DB) & 문화및집회시설 천장고 검증
 const hrcRunnerMod = await import('../src/engine/hrc-energy-runner.js');
-const hrc701492 = JSON.parse(fsMod.default.readFileSync('data/quotas/quota_hrc_energy_2025_701492_문선영_전체478개_선정74개.json', 'utf8'));
+const hrc701493 = JSON.parse(fsMod.default.readFileSync('data/quotas/quota_hrc_energy_2025_701493_김정례_전체409개_선정117개.json', 'utf8'));
+const hrc701494 = JSON.parse(fsMod.default.readFileSync('data/quotas/quota_hrc_energy_2025_701494_유희정_전체53개_선정53개.json', 'utf8'));
+const hrc700193 = JSON.parse(fsMod.default.readFileSync('data/quotas/quota_hrc_energy_2025_700193_강영미_전체15개_선정5개.json', 'utf8'));
+const hrc700189 = JSON.parse(fsMod.default.readFileSync('data/quotas/quota_hrc_energy_2025_700189_김정례_전체25개_선정15개.json', 'utf8'));
+const hrc701492 = JSON.parse(fsMod.default.readFileSync('data/quotas/quota_hrc_energy_2025_701492_문선영_전체76개_선정76개.json', 'utf8'));
 const hrc700550 = JSON.parse(fsMod.default.readFileSync('data/quotas/quota_hrc_energy_2025_700550_최미자_전체72개_선정72개.json', 'utf8'));
-const hrc701495 = JSON.parse(fsMod.default.readFileSync('data/quotas/quota_hrc_energy_2025_701495_김재순_전체38개_선정38개.json', 'utf8'));
-const hrc701497 = JSON.parse(fsMod.default.readFileSync('data/quotas/quota_hrc_energy_2025_701497_정소영_전체39개_선정39개.json', 'utf8'));
-if ((hrc701492.data || []).length !== 478 || hrc701492.selectedCount !== 74) {
-  throw new Error(`HRC 701492 quota count mismatch: total=${(hrc701492.data || []).length}, selected=${hrc701492.selectedCount}`);
+const hrc701495 = JSON.parse(fsMod.default.readFileSync('data/quotas/quota_hrc_energy_2025_701495_김재순_전체69개_선정69개.json', 'utf8'));
+const hrc701497 = JSON.parse(fsMod.default.readFileSync('data/quotas/quota_hrc_energy_2025_701497_정소영_전체52개_선정52개.json', 'utf8'));
+const hrcGuideOverlay = JSON.parse(fsMod.default.readFileSync('src/config/hrc-energy-sheet-guides.json', 'utf8'));
+
+const expected701493Names = [
+  ['821213', '김원석'],
+  ['821240', '한승규'],
+  ['821241', '정창식'],
+  ['821569', '이태호'],
+  ['821888', '정창민'],
+  ['821930', '이동열'],
+  ['821931', '서원동'],
+  ['821994', '김현종']
+];
+for (const [uid, expName] of expected701493Names) {
+  const row = (hrc701493.data || []).find(r => String(r.uid) === uid);
+  if (!row || row.contactName !== expName || row.ceoName !== expName || hrcGuideOverlay[uid]?.contactName !== expName) {
+    throw new Error(`HRC 701493 renamed respondent mismatch for UID ${uid}: got=${row?.contactName}/${row?.ceoName}, expected=${expName}`);
+  }
+}
+if ((hrc701494.data || []).length !== 53 || (hrc701494.data || []).some(r => !r.phone || !r.contactName)) {
+  throw new Error(`HRC 701494 phone-filtered quota mismatch: total=${(hrc701494.data || []).length}`);
+}
+if ((hrc700193.data || []).length !== 15 || (hrc700193.data || []).some(r => !r.phone || !r.contactName)) {
+  throw new Error(`HRC 700193 phone-filtered quota mismatch: total=${(hrc700193.data || []).length}`);
+}
+if ((hrc700189.data || []).length !== 25 || (hrc700189.data || []).some(r => !r.phone || !r.contactName)) {
+  throw new Error(`HRC 700189 phone-filtered quota mismatch: total=${(hrc700189.data || []).length}`);
+}
+if ((hrc701492.data || []).length !== 76 || (hrc701492.data || []).some(r => !r.phone || !r.contactName)) {
+  throw new Error(`HRC 701492 phone-filtered quota mismatch: total=${(hrc701492.data || []).length}`);
 }
 if ((hrc700550.data || []).length !== 72 || (hrc700550.data || []).some(r => !r.phone || !r.contactName)) {
   throw new Error(`HRC 700550 phone-filtered quota mismatch: total=${(hrc700550.data || []).length}`);
 }
-if ((hrc701495.data || []).length !== 38 || (hrc701495.data || []).some(r => !r.phone || !r.contactName || r.sido !== '경기')) {
+if ((hrc701495.data || []).length !== 69 || (hrc701495.data || []).some(r => !r.phone || !r.contactName || r.sido !== '경기')) {
   throw new Error(`HRC 701495 phone-filtered quota mismatch: total=${(hrc701495.data || []).length}`);
 }
-if ((hrc701497.data || []).length !== 39 || (hrc701497.data || []).some(r => !r.phone || !r.contactName || r.sido !== '서울')) {
+if ((hrc701497.data || []).length !== 52 || (hrc701497.data || []).some(r => !r.phone || !r.contactName || r.sido !== '서울')) {
   throw new Error(`HRC 701497 phone-filtered quota mismatch: total=${(hrc701497.data || []).length}`);
 }
 
@@ -773,7 +804,7 @@ if (
   throw new Error(`HRC ceiling height rule failed: gen=${ceilGen.value}, sonje=${ceilSonje.value}, kmca=${ceilKmca.value}, unnamedCultural=${ceilUnnamedCultural.value}`);
 }
 
-console.log('✅ [4/4] K-BPI v3.1 & 에너지총조사(10계정 통합 DB: 700550·701495·701497 반영, 문화시설 천장고 검색/추정) 100% 통과');
+console.log('✅ [4/4] K-BPI v3.1 & 에너지총조사(701493 8건 이름변경 + 7계정 전화번호 확보 DB 동기화, 문화시설 천장고) 100% 통과');
 
 // 5. 통합 응답자 페르소나 마스터 DB (1,138명: 이름·성별·나이) 및 배정 유틸 검증
 const respPoolMod = await import('../src/utils/respondent-pool.js');

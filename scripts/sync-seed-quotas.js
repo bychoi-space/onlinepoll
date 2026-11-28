@@ -115,8 +115,18 @@ function mergeQuotaItem(prev, remoteItem) {
     ? {}
     : [];
 
+  const isHrcItem = Boolean(remoteItem.surveyorAccount || prev.surveyorAccount || remoteItem.sq12BuildingName || prev.sq12BuildingName);
+  const remoteContactUpdated = Boolean(isHrcItem && remoteItem.contactName && remoteItem.contactName !== prev.contactName);
+
   return {
     ...baseSpread,
+    ...(isHrcItem && remoteItem.selectionType ? { selectionType: remoteItem.selectionType } : {}),
+    ...(remoteContactUpdated
+      ? {
+        contactName: remoteItem.contactName,
+        ceoName: remoteItem.contactName
+      }
+      : {}),
     ...(mergedCategoryConfigs ? { categoryConfigs: mergedCategoryConfigs } : {}),
     education: prev.education || remoteItem.education || '',
     job: prev.job || remoteItem.job || '',
@@ -126,7 +136,7 @@ function mergeQuotaItem(prev, remoteItem) {
     childrenCount: prev.childrenCount || remoteItem.childrenCount || '',
     surveyDistrict: prev.surveyDistrict || remoteItem.surveyDistrict || '',
     surveyDong: prev.surveyDong || remoteItem.surveyDong || '',
-    phone: (prev.phoneNeedsSync === false && prev.phone) ? prev.phone : remoteItem.phone,
+    phone: (prev.phoneNeedsSync === false && prev.phone) ? prev.phone : (remoteItem.phone || prev.phone),
     serverPhone: (prev.phoneNeedsSync === false && prev.serverPhone) ? prev.serverPhone : remoteItem.serverPhone,
     phoneNeedsSync: prev.phoneNeedsSync === false ? false : remoteItem.phoneNeedsSync,
     customGuide: prev.customGuide || remoteItem.customGuide,
@@ -142,8 +152,12 @@ function mergeQuotaItem(prev, remoteItem) {
         giftSigned: true,
         giftBrand: prev.giftBrand || remoteItem.giftBrand || '신세계',
         giftValue: prev.giftValue || remoteItem.giftValue || '5000',
-        giftSignerName: prev.giftSignerName || remoteItem.giftSignerName || '',
-        giftSignerPhone: prev.giftSignerPhone || remoteItem.giftSignerPhone || '',
+        giftSignerName: remoteContactUpdated
+          ? remoteItem.contactName
+          : (prev.giftSignerName || remoteItem.giftSignerName || ''),
+        giftSignerPhone: (isHrcItem && remoteItem.phone)
+          ? remoteItem.phone
+          : (prev.giftSignerPhone || remoteItem.giftSignerPhone || ''),
         giftStyleLabel: prev.giftStyleLabel || remoteItem.giftStyleLabel || ''
       }
       : {}),
@@ -264,6 +278,11 @@ function main() {
       if (!prev) return false;
       if (r.mbzEnrichedAt && r.mbzEnrichedAt !== prev.mbzEnrichedAt) return true;
       if (r.financialSource && r.financialSource !== prev.financialSource) return true;
+      if (hrcAccMatch) {
+        if (r.contactName && r.contactName !== prev.contactName) return true;
+        if (r.phone && r.phone !== prev.phone) return true;
+        if (r.selectionType && r.selectionType !== prev.selectionType) return true;
+      }
       return ['education', 'job', 'householdIncome', 'maritalStatus', 'familySize', 'childrenCount', 'surveyDistrict', 'surveyDong', 'ceilingHeightM', 'phoneDuplicateWarning']
         .some(field => r[field] && !prev[field]);
     });
@@ -296,11 +315,21 @@ function main() {
       };
     });
 
-    // 로컬에만 있던 커스텀 항목도 유실 없이 뒤에 보존
+    // 로컬에만 있던 커스텀/진행 완료 항목 보존 (단, 전화번호 필터링된 HRC 계정의 미진행 번호미보유 행은 재주입하지 않음)
+    const phoneDigitsRe = /\d{8,11}/;
     for (const locItem of localRows) {
       const k = getItemKey(locItem);
       const fk = getFallbackIdKey(locItem);
       if ((k && mergedKeySet.has(k)) || (!locItem.surveyorId && fk && mergedKeySet.has(fk))) continue;
+      if (hrcAccMatch) {
+        const isLocDoneOrActive =
+          locItem.quotaStatus === 'completed' ||
+          locItem.status === '완료' ||
+          Boolean(locItem.giftSigned) ||
+          (locItem.progress && locItem.progress !== '0%');
+        const hasValidPhone = phoneDigitsRe.test(String(locItem.phone || '').replace(/\D/g, ''));
+        if (!isLocDoneOrActive && !hasValidPhone) continue;
+      }
       const nextIdx = mergedRows.length + 1;
       mergedRows.push({
         ...locItem,

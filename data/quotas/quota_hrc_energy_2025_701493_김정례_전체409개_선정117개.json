@@ -14,7 +14,7 @@
   "selectedCount": 117,
   "subCount": 292,
   "backupCount": 292,
-  "updatedAt": "2026-11-24T07:43:39.077Z",
+  "updatedAt": "2026-11-28T06:54:49.708Z",
   "cellQuotas": [
     {
       "cellKey": "서울_1001_1001",
@@ -1423,7 +1423,8 @@
       "giftSignerName": "정성윤",
       "giftSignerPhone": "010-7697-6584",
       "giftStyleLabel": "스타일 F · 세로 장체 (어르신 정자풍)",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "siteBuildingName": ""
     },
     {
       "seq": 5,
@@ -1579,7 +1580,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "가동"
+      "siteBuildingName": "가동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 7,
@@ -1652,7 +1654,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 8,
@@ -1726,7 +1730,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "면목동 근린생활시설"
+      "siteBuildingName": "면목동 근린생활시설",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 9,
@@ -1799,7 +1804,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 10,
@@ -1872,7 +1879,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 11,
@@ -1945,7 +1954,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 12,
@@ -2027,7 +2038,8 @@
       "giftSignerName": "조정혁",
       "giftSignerPhone": "010-8109-7278",
       "giftStyleLabel": "스타일 A · 정자 손글씨체 (단정한 필압)",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "siteBuildingName": ""
     },
     {
       "seq": 13,
@@ -2351,7 +2363,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "NINE TOWER"
+      "siteBuildingName": "NINE TOWER",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 17,
@@ -2425,7 +2438,9 @@
       "contractPowerKw": 750,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 18,
@@ -2749,7 +2764,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "BIO"
+      "siteBuildingName": "BIO",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 22,
@@ -2824,7 +2840,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "강남리더스프라자"
+      "siteBuildingName": "강남리더스프라자",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 23,
@@ -2899,7 +2916,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "도곡렉슬상가 상가"
+      "siteBuildingName": "도곡렉슬상가 상가",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 24,
@@ -2974,7 +2992,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "SPC 2023"
+      "siteBuildingName": "SPC 2023",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 25,
@@ -3048,7 +3067,9 @@
       "contractPowerKw": 1600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 26,
@@ -3274,7 +3295,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "서문빌딩"
+      "siteBuildingName": "서문빌딩",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 29,
@@ -3348,7 +3370,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "대상빌딩"
+      "siteBuildingName": "대상빌딩",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 30,
@@ -3421,7 +3444,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 31,
@@ -3804,7 +3829,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "호림아트센터 2빌딩"
+      "siteBuildingName": "호림아트센터 2빌딩",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 36,
@@ -3879,7 +3905,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "압구정로데오스타"
+      "siteBuildingName": "압구정로데오스타",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 37,
@@ -3954,7 +3981,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "시립수서청소년센터"
+      "siteBuildingName": "시립수서청소년센터",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 38,
@@ -4029,7 +4057,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "신호빌딩"
+      "siteBuildingName": "신호빌딩",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 39,
@@ -4103,7 +4132,9 @@
       "contractPowerKw": 750,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 40,
@@ -4177,7 +4208,9 @@
       "contractPowerKw": 750,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 41,
@@ -4251,7 +4284,9 @@
       "contractPowerKw": 750,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 42,
@@ -4403,7 +4438,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "압구정스퀘어"
+      "siteBuildingName": "압구정스퀘어",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 44,
@@ -4478,7 +4514,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "타워팰리스 에스동"
+      "siteBuildingName": "타워팰리스 에스동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 45,
@@ -4710,7 +4747,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "(주)하이마트 압구정점"
+      "siteBuildingName": "(주)하이마트 압구정점",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 48,
@@ -4789,7 +4827,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "현대백화점 컬처파크"
+      "siteBuildingName": "현대백화점 컬처파크",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 49,
@@ -4863,7 +4902,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "가락삼익맨숀 상가"
+      "siteBuildingName": "가락삼익맨숀 상가",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 50,
@@ -5169,7 +5209,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "한양아파트상가"
+      "siteBuildingName": "한양아파트상가",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 54,
@@ -5245,7 +5286,8 @@
       "d21UseGas": "2",
       "guideFromSheet": true,
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "siteBuildingName": ""
     },
     {
       "seq": 55,
@@ -5405,7 +5447,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "갤러리아 백화점(명품관)"
+      "siteBuildingName": "갤러리아 백화점(명품관)",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 57,
@@ -5484,7 +5527,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "올림픽선수기자촌아파트 중심상가"
+      "siteBuildingName": "올림픽선수기자촌아파트 중심상가",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 58,
@@ -5644,7 +5688,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "ASEM 및 한국종합무역센타단지 컨벤션별관"
+      "siteBuildingName": "ASEM 및 한국종합무역센타단지 컨벤션별관",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 60,
@@ -5666,26 +5711,26 @@
       "address": "서울 영등포구",
       "handledItems": "판매시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1004",
       "quotaCode2": "1005",
       "memo": "",
       "surveyorAccount": "701493",
       "surveyorName": "김정례",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 60,
       "surveyorId": "701493",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=802789&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=802789&page=1",
-      "status": "진행중(27%)",
-      "progress": "27%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "802789",
       "openDate": "선정",
       "slotIndex": 60,
       "slotExtra": "선정 / 0%",
       "ranId": "802789",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "파크원 백화점",
       "estimatedGrossAreaM2": 60000,
       "roadAddress": "",
@@ -5723,7 +5768,9 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
-      "siteBuildingName": "파크원 백화점"
+      "siteBuildingName": "파크원 백화점",
+      "ceilingHeightM": "3.0",
+      "surveyCompleted": "완료"
     },
     {
       "seq": 61,
@@ -6258,7 +6305,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "광동한방병원"
+      "siteBuildingName": "광동한방병원",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 68,
@@ -6332,7 +6380,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "명상빌딩"
+      "siteBuildingName": "명상빌딩",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 69,
@@ -6406,7 +6455,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "자생한방병원 자생한방병원(본관)"
+      "siteBuildingName": "자생한방병원 자생한방병원(본관)",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 70,
@@ -6480,7 +6530,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "롤스웰빌딩"
+      "siteBuildingName": "롤스웰빌딩",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 71,
@@ -6553,7 +6604,9 @@
       "contractPowerKw": 600,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 72,
@@ -6857,7 +6910,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "서일대학교 지동"
+      "siteBuildingName": "서일대학교 지동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 76,
@@ -6932,7 +6986,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "중화중학교 나동"
+      "siteBuildingName": "중화중학교 나동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 77,
@@ -7007,7 +7062,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "중화중학교 가동"
+      "siteBuildingName": "중화중학교 가동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 78,
@@ -7081,7 +7137,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "시립중랑청소년센터"
+      "siteBuildingName": "시립중랑청소년센터",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 79,
@@ -7156,7 +7213,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "면중초등학교"
+      "siteBuildingName": "면중초등학교",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 80,
@@ -7690,7 +7748,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "세종대학교 광개토관"
+      "siteBuildingName": "세종대학교 광개토관",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 87,
@@ -7765,7 +7824,8 @@
       "d21UseGas": "2",
       "guideFromSheet": true,
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "siteBuildingName": ""
     },
     {
       "seq": 88,
@@ -7840,7 +7900,8 @@
       "d21UseGas": "2",
       "guideFromSheet": true,
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "siteBuildingName": ""
     },
     {
       "seq": 89,
@@ -7914,7 +7975,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "마블러스1"
+      "siteBuildingName": "마블러스1",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 90,
@@ -7988,7 +8050,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "MG노원빌딩"
+      "siteBuildingName": "MG노원빌딩",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 91,
@@ -8062,7 +8125,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "대원빌딩"
+      "siteBuildingName": "대원빌딩",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 92,
@@ -8135,7 +8199,9 @@
       "contractPowerKw": 500,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 93,
@@ -8208,7 +8274,9 @@
       "contractPowerKw": 500,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 94,
@@ -8509,7 +8577,9 @@
       "contractPowerKw": 950,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 98,
@@ -8583,7 +8653,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "카펠라오피스텔"
+      "siteBuildingName": "카펠라오피스텔",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 99,
@@ -8657,7 +8728,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "브르넨상봉"
+      "siteBuildingName": "브르넨상봉",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 100,
@@ -8731,7 +8803,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "청와빌딩"
+      "siteBuildingName": "청와빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 101,
@@ -8805,7 +8878,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "백제24시찜질방인삼사우나"
+      "siteBuildingName": "백제24시찜질방인삼사우나",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 102,
@@ -8879,7 +8953,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "석촌호수 나인파크 B"
+      "siteBuildingName": "석촌호수 나인파크 B",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 103,
@@ -8953,7 +9028,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "두암빌딩"
+      "siteBuildingName": "두암빌딩",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 104,
@@ -9027,7 +9103,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "대신빌딩"
+      "siteBuildingName": "대신빌딩",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 105,
@@ -9101,7 +9178,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "LOTTE GRS 79 SQUARE"
+      "siteBuildingName": "LOTTE GRS 79 SQUARE",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 106,
@@ -9176,7 +9254,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "산림조합중앙회 청사"
+      "siteBuildingName": "산림조합중앙회 청사",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 107,
@@ -9250,7 +9329,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "어은회관"
+      "siteBuildingName": "어은회관",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 108,
@@ -9324,7 +9404,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "문정법조프라자"
+      "siteBuildingName": "문정법조프라자",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 109,
@@ -9398,7 +9479,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "청림타워(CHUNGLIM TOWER)"
+      "siteBuildingName": "청림타워(CHUNGLIM TOWER)",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 110,
@@ -9472,7 +9554,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "잠실 푸르지오발라드 A동"
+      "siteBuildingName": "잠실 푸르지오발라드 A동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 111,
@@ -9546,7 +9629,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "잠실 푸르지오발라드 B동"
+      "siteBuildingName": "잠실 푸르지오발라드 B동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 112,
@@ -9620,7 +9704,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "잠실 제니알"
+      "siteBuildingName": "잠실 제니알",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 113,
@@ -9694,7 +9779,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "수성 방이빌딩"
+      "siteBuildingName": "수성 방이빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 114,
@@ -9768,7 +9854,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "올림픽파크뷰"
+      "siteBuildingName": "올림픽파크뷰",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 115,
@@ -9842,7 +9929,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "잠실파크웨이"
+      "siteBuildingName": "잠실파크웨이",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 116,
@@ -9916,7 +10004,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "보광스퀘어"
+      "siteBuildingName": "보광스퀘어",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 117,
@@ -9990,7 +10079,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "장은빌딩"
+      "siteBuildingName": "장은빌딩",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 118,
@@ -10064,7 +10154,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "잠실 에스뜨레야90"
+      "siteBuildingName": "잠실 에스뜨레야90",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 119,
@@ -10138,7 +10229,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "잠실 소프라우스 오피스텔"
+      "siteBuildingName": "잠실 소프라우스 오피스텔",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 120,
@@ -10212,7 +10304,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "한미C&C스퀘어"
+      "siteBuildingName": "한미C&amp;C스퀘어",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 121,
@@ -10286,7 +10379,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "오르본 인투파크 오피스텔 101동"
+      "siteBuildingName": "오르본 인투파크 오피스텔 101동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 122,
@@ -10360,7 +10454,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "잠실 리버리치"
+      "siteBuildingName": "잠실 리버리치",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 123,
@@ -10434,7 +10529,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "한길빌딩"
+      "siteBuildingName": "한길빌딩",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 124,
@@ -10508,7 +10604,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "석촌빌딩"
+      "siteBuildingName": "석촌빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 125,
@@ -10662,7 +10759,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "이스트폴 타워 A"
+      "siteBuildingName": "이스트폴 타워 A",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 127,
@@ -10740,7 +10838,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "헤리츠 타워"
+      "siteBuildingName": "헤리츠 타워",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 128,
@@ -10965,7 +11064,9 @@
       "contractPowerKw": 500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 131,
@@ -11038,7 +11139,9 @@
       "contractPowerKw": 500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 132,
@@ -11188,7 +11291,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "영혜빌딩 토요코인 서울 강남"
+      "siteBuildingName": "영혜빌딩 토요코인 서울 강남",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 134,
@@ -11262,7 +11366,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "호텔페이토"
+      "siteBuildingName": "호텔페이토",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 135,
@@ -11336,7 +11441,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "로사나관광호텔"
+      "siteBuildingName": "로사나관광호텔",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 136,
@@ -11488,7 +11594,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "지젤 시그니티"
+      "siteBuildingName": "지젤 시그니티",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 138,
@@ -11563,7 +11670,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "르메르디앙서울호텔"
+      "siteBuildingName": "르메르디앙서울호텔",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 139,
@@ -11638,7 +11746,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "서우신사빌딩"
+      "siteBuildingName": "서우신사빌딩",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 140,
@@ -11713,7 +11822,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "아르누보씨티 2"
+      "siteBuildingName": "아르누보씨티 2",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 141,
@@ -11788,7 +11898,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "강남역 푸르지오 시티"
+      "siteBuildingName": "강남역 푸르지오 시티",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 142,
@@ -11863,7 +11974,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "준타워"
+      "siteBuildingName": "준타워",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 143,
@@ -11938,7 +12050,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "서초 로이움 지젤"
+      "siteBuildingName": "서초 로이움 지젤",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 144,
@@ -12013,7 +12126,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "마티네 차움"
+      "siteBuildingName": "마티네 차움",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 145,
@@ -12088,7 +12202,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "라마다서울호텔"
+      "siteBuildingName": "라마다서울호텔",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 146,
@@ -12162,7 +12277,9 @@
       "contractPowerKw": 2000,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 147,
@@ -12236,7 +12353,9 @@
       "contractPowerKw": 2000,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 148,
@@ -12311,7 +12430,8 @@
       "d21UseGas": "2",
       "guideFromSheet": true,
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "siteBuildingName": ""
     },
     {
       "seq": 149,
@@ -12689,7 +12809,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "영광 프라자"
+      "siteBuildingName": "영광 프라자",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 154,
@@ -12763,7 +12884,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "와이지 메디컬센터"
+      "siteBuildingName": "와이지 메디컬센터",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 155,
@@ -12837,7 +12959,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "금창빌딩"
+      "siteBuildingName": "금창빌딩",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 156,
@@ -12911,7 +13034,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "현대메디컬프라자"
+      "siteBuildingName": "현대메디컬프라자",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 157,
@@ -12984,7 +13108,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 158,
@@ -13057,7 +13183,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 159,
@@ -13130,7 +13258,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 160,
@@ -13203,7 +13333,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 161,
@@ -13276,7 +13408,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 162,
@@ -13349,7 +13483,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 163,
@@ -13422,7 +13558,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 164,
@@ -13804,7 +13942,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "금강메디컬센터"
+      "siteBuildingName": "금강메디컬센터",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 169,
@@ -13878,7 +14017,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "석바위VIP클리닉(경인로 693)"
+      "siteBuildingName": "석바위VIP클리닉(경인로 693)",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 170,
@@ -13952,7 +14092,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "인하메디컬센터"
+      "siteBuildingName": "인하메디컬센터",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 171,
@@ -14027,7 +14168,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "1"
+      "siteBuildingName": "1",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 172,
@@ -14101,7 +14243,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "메디컬센터 논현메디컬센터"
+      "siteBuildingName": "메디컬센터 논현메디컬센터",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 173,
@@ -14176,7 +14319,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "동아베스트프라자"
+      "siteBuildingName": "동아베스트프라자",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 174,
@@ -14251,7 +14395,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "THE CLASS PLAZA 1"
+      "siteBuildingName": "THE CLASS PLAZA 1",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 175,
@@ -14403,7 +14548,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "그랜드프라자"
+      "siteBuildingName": "그랜드프라자",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 177,
@@ -14477,7 +14623,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "모아메디컬타운"
+      "siteBuildingName": "모아메디컬타운",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 178,
@@ -14551,7 +14698,9 @@
       "contractPowerKw": 1600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 179,
@@ -14626,7 +14775,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "비젼프라자"
+      "siteBuildingName": "비젼프라자",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 180,
@@ -14701,7 +14851,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "메인프라자"
+      "siteBuildingName": "메인프라자",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 181,
@@ -14776,7 +14927,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "링크 126"
+      "siteBuildingName": "링크 126",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 182,
@@ -14851,7 +15003,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "푸른세상안과"
+      "siteBuildingName": "푸른세상안과",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 183,
@@ -14926,7 +15079,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "중앙프라자"
+      "siteBuildingName": "중앙프라자",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 184,
@@ -15001,7 +15155,8 @@
       "d21UseGas": "2",
       "guideFromSheet": true,
       "surveyCompleted": "완료",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "siteBuildingName": ""
     },
     {
       "seq": 185,
@@ -15076,7 +15231,8 @@
       "d21UseGas": "2",
       "guideFromSheet": true,
       "surveyCompleted": "완료",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "siteBuildingName": ""
     },
     {
       "seq": 186,
@@ -15226,7 +15382,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "대동빌딩"
+      "siteBuildingName": "대동빌딩",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 188,
@@ -15300,7 +15457,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "신명프라자"
+      "siteBuildingName": "신명프라자",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 189,
@@ -15374,7 +15532,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "세원빌딩"
+      "siteBuildingName": "세원빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 190,
@@ -15447,7 +15606,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 191,
@@ -15520,7 +15681,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 192,
@@ -15593,7 +15756,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 193,
@@ -15666,7 +15831,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 194,
@@ -15895,7 +16062,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "세종빌딩"
+      "siteBuildingName": "세종빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 197,
@@ -15970,7 +16138,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "주안더월드스테이트 1단지 중심상가동"
+      "siteBuildingName": "주안더월드스테이트 1단지 중심상가동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 198,
@@ -16045,7 +16214,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "로얄프라자"
+      "siteBuildingName": "로얄프라자",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 199,
@@ -16120,7 +16290,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "이지플라자"
+      "siteBuildingName": "이지플라자",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 200,
@@ -16195,7 +16366,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "메트로타워"
+      "siteBuildingName": "메트로타워",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 201,
@@ -16269,7 +16441,9 @@
       "contractPowerKw": 750,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 202,
@@ -16729,7 +16903,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "아크리아1"
+      "siteBuildingName": "아크리아1",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 208,
@@ -16804,7 +16979,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "아크리아2"
+      "siteBuildingName": "아크리아2",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 209,
@@ -16879,7 +17055,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "비알씨연구소 3동"
+      "siteBuildingName": "비알씨연구소 3동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 210,
@@ -16954,7 +17131,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "인향콤비타워"
+      "siteBuildingName": "인향콤비타워",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 211,
@@ -17029,7 +17207,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "퍼스트하임프라자"
+      "siteBuildingName": "퍼스트하임프라자",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 212,
@@ -17104,7 +17283,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "이노 프라자"
+      "siteBuildingName": "이노 프라자",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 213,
@@ -17179,7 +17359,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "메인프라자"
+      "siteBuildingName": "메인프라자",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 214,
@@ -17254,7 +17435,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "효명프라자"
+      "siteBuildingName": "효명프라자",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 215,
@@ -17329,7 +17511,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "커뮤니티프라자"
+      "siteBuildingName": "커뮤니티프라자",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 216,
@@ -17404,7 +17587,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "명진프라자"
+      "siteBuildingName": "명진프라자",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 217,
@@ -17556,7 +17740,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "아이플렉스"
+      "siteBuildingName": "아이플렉스",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 219,
@@ -17578,8 +17763,8 @@
       "address": "인천 미추홀구",
       "handledItems": "문화및집회시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "2. 접촉성공",
+      "contactCount": "1",
       "quotaCode1": "1003",
       "quotaCode2": "1001",
       "memo": "",
@@ -17590,14 +17775,14 @@
       "surveyorId": "701493",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=819341&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=819341&page=1",
-      "status": "대기",
-      "progress": "0%",
+      "status": "진행중",
+      "progress": "3%",
       "bizNumber": "819341",
       "openDate": "선정",
       "slotIndex": 219,
       "slotExtra": "선정 / 0%",
       "ranId": "819341",
-      "siteStatus": "",
+      "siteStatus": "진행중",
       "sq12BuildingName": "1,2동",
       "estimatedGrossAreaM2": 4000,
       "roadAddress": "",
@@ -17633,7 +17818,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
-      "siteBuildingName": "1,2동"
+      "siteBuildingName": "1,2동",
+      "ceilingHeightM": "3.8"
     },
     {
       "seq": 220,
@@ -17707,7 +17893,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "실내연습장 1"
+      "siteBuildingName": "실내연습장 1",
+      "ceilingHeightM": "3.6"
     },
     {
       "seq": 221,
@@ -17784,7 +17971,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "수봉문화회관"
+      "siteBuildingName": "수봉문화회관",
+      "ceilingHeightM": "4.8"
     },
     {
       "seq": 222,
@@ -17857,7 +18045,9 @@
       "contractPowerKw": 500,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "3.8"
     },
     {
       "seq": 223,
@@ -17879,26 +18069,26 @@
       "address": "인천 미추홀구",
       "handledItems": "문화및집회시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1003",
       "quotaCode2": "1002",
       "memo": "",
       "surveyorAccount": "701493",
       "surveyorName": "김정례",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 223,
       "surveyorId": "701493",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=819359&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=819359&page=1",
-      "status": "대기",
-      "progress": "0%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "819359",
       "openDate": "선정",
       "slotIndex": 223,
       "slotExtra": "선정 / 0%",
       "ranId": "819359",
-      "siteStatus": "",
+      "siteStatus": "완료",
       "sq12BuildingName": "없음",
       "estimatedGrossAreaM2": 7500,
       "roadAddress": "",
@@ -17933,7 +18123,10 @@
       "contractPowerKw": 750,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": true
+      "guideFromSheet": true,
+      "siteBuildingName": "",
+      "ceilingHeightM": "4.5",
+      "surveyCompleted": "완료"
     },
     {
       "seq": 224,
@@ -18007,7 +18200,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "인천도시계획관 A동"
+      "siteBuildingName": "인천도시계획관 A동",
+      "ceilingHeightM": "3.8"
     },
     {
       "seq": 225,
@@ -18029,26 +18223,26 @@
       "address": "인천 연수구",
       "handledItems": "문화및집회시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1003",
       "quotaCode2": "1003",
       "memo": "",
       "surveyorAccount": "701493",
       "surveyorName": "김정례",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 225,
       "surveyorId": "701493",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=819375&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=819375&page=1",
-      "status": "대기",
-      "progress": "0%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "819375",
       "openDate": "선정",
       "slotIndex": 225,
       "slotExtra": "선정 / 0%",
       "ranId": "819375",
-      "siteStatus": "",
+      "siteStatus": "완료",
       "sq12BuildingName": "국립세계문자박물관",
       "estimatedGrossAreaM2": 16000,
       "roadAddress": "",
@@ -18084,7 +18278,9 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
-      "siteBuildingName": "국립세계문자박물관"
+      "siteBuildingName": "국립세계문자박물관",
+      "ceilingHeightM": "4.8",
+      "surveyCompleted": "완료"
     },
     {
       "seq": 226,
@@ -18106,26 +18302,26 @@
       "address": "인천 연수구",
       "handledItems": "문화및집회시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1003",
       "quotaCode2": "1005",
       "memo": "",
       "surveyorAccount": "701493",
       "surveyorName": "김정례",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 226,
       "surveyorId": "701493",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=819388&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=819388&page=1",
-      "status": "대기",
-      "progress": "0%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "819388",
       "openDate": "선정",
       "slotIndex": 226,
       "slotExtra": "선정 / 0%",
       "ranId": "819388",
-      "siteStatus": "",
+      "siteStatus": "완료",
       "sq12BuildingName": "송도컨벤시아",
       "estimatedGrossAreaM2": 60000,
       "roadAddress": "",
@@ -18162,7 +18358,9 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "송도컨벤시아"
+      "siteBuildingName": "송도컨벤시아",
+      "ceilingHeightM": "9.5",
+      "surveyCompleted": "완료"
     },
     {
       "seq": 227,
@@ -18184,26 +18382,26 @@
       "address": "인천 서해구",
       "handledItems": "문화및집회시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1003",
       "quotaCode2": "1005",
       "memo": "",
       "surveyorAccount": "701493",
       "surveyorName": "김정례",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 227,
       "surveyorId": "701493",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=819390&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=819390&page=1",
-      "status": "대기",
-      "progress": "0%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "819390",
       "openDate": "선정",
       "slotIndex": 227,
       "slotExtra": "선정 / 0%",
       "ranId": "819390",
-      "siteStatus": "",
+      "siteStatus": "완료",
       "sq12BuildingName": "인천아시아드주경기장",
       "estimatedGrossAreaM2": 60000,
       "roadAddress": "",
@@ -18239,7 +18437,9 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
-      "siteBuildingName": "인천아시아드주경기장"
+      "siteBuildingName": "인천아시아드주경기장",
+      "ceilingHeightM": "6.0",
+      "surveyCompleted": "완료"
     },
     {
       "seq": 228,
@@ -18388,7 +18588,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 230,
@@ -18462,7 +18664,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "주안역사"
+      "siteBuildingName": "주안역사",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 231,
@@ -18536,7 +18739,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "쌍용주안상가 상가동"
+      "siteBuildingName": "쌍용주안상가 상가동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 232,
@@ -18615,7 +18819,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "현대프라자"
+      "siteBuildingName": "현대프라자",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 233,
@@ -18688,7 +18893,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 234,
@@ -18917,7 +19124,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "힐스테이트 송도 더스카이 301동"
+      "siteBuildingName": "힐스테이트 송도 더스카이 301동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 237,
@@ -18992,7 +19200,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "남촌농산물도매시장 식자재동"
+      "siteBuildingName": "남촌농산물도매시장 식자재동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 238,
@@ -19067,7 +19276,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "더샵센트럴파크2 A동"
+      "siteBuildingName": "더샵센트럴파크2 A동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 239,
@@ -19142,7 +19352,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "힐스테이트 송도 더스카이 302동"
+      "siteBuildingName": "힐스테이트 송도 더스카이 302동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 240,
@@ -19217,7 +19428,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "송도동 312-1외1필-호반 써밋 송도 111동(판매시설)"
+      "siteBuildingName": "송도동 312-1외1필-호반 써밋 송도 111동(판매시설)",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 241,
@@ -19292,7 +19504,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "신영구월지웰시티푸르지오 판매시설(주차장)"
+      "siteBuildingName": "신영구월지웰시티푸르지오 판매시설(주차장)",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 242,
@@ -19367,7 +19580,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "남촌농산물도매시장 업무동"
+      "siteBuildingName": "남촌농산물도매시장 업무동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 243,
@@ -19442,7 +19656,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "남촌농산물도매시장 판매물류동"
+      "siteBuildingName": "남촌농산물도매시장 판매물류동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 244,
@@ -19598,7 +19813,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "남촌농산물도매시장 채소1동"
+      "siteBuildingName": "남촌농산물도매시장 채소1동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 246,
@@ -19677,7 +19893,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "주안시민 지하도상가"
+      "siteBuildingName": "주안시민 지하도상가",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 247,
@@ -19756,7 +19973,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "남촌농산물도매시장 과일동"
+      "siteBuildingName": "남촌농산물도매시장 과일동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 248,
@@ -19835,7 +20053,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "남촌농산물도매시장 채소2동"
+      "siteBuildingName": "남촌농산물도매시장 채소2동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 249,
@@ -19913,7 +20132,9 @@
       "contractPowerKw": 3200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 250,
@@ -19991,7 +20212,9 @@
       "contractPowerKw": 3200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 251,
@@ -20141,7 +20364,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "주식회사 케이씨씨"
+      "siteBuildingName": "주식회사 케이씨씨",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 253,
@@ -20215,7 +20439,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "성요셉병원"
+      "siteBuildingName": "성요셉병원",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 254,
@@ -20525,7 +20750,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "어린이병원"
+      "siteBuildingName": "어린이병원",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 258,
@@ -20601,7 +20827,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "더나눔빌딩"
+      "siteBuildingName": "더나눔빌딩",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 259,
@@ -20677,7 +20904,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "국민검진센터"
+      "siteBuildingName": "국민검진센터",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 260,
@@ -20753,7 +20981,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "여성센터"
+      "siteBuildingName": "여성센터",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 261,
@@ -20829,7 +21058,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "나사렛국제병원 한방병원(기숙사동)"
+      "siteBuildingName": "나사렛국제병원 한방병원(기숙사동)",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 262,
@@ -20905,7 +21135,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "대진메디컬프라자"
+      "siteBuildingName": "대진메디컬프라자",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 263,
@@ -20981,7 +21212,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "대양프라자빌딩"
+      "siteBuildingName": "대양프라자빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 264,
@@ -21297,7 +21529,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천사랑병원 1동"
+      "siteBuildingName": "인천사랑병원 1동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 268,
@@ -21373,7 +21606,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천W여성병원"
+      "siteBuildingName": "인천W여성병원",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 269,
@@ -21911,7 +22145,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천남부초등학교 1동"
+      "siteBuildingName": "인천남부초등학교 1동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 276,
@@ -21985,7 +22220,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천가톨릭대학교 미카엘관"
+      "siteBuildingName": "인천가톨릭대학교 미카엘관",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 277,
@@ -22059,7 +22295,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "(주)에이피솔루션즈"
+      "siteBuildingName": "(주)에이피솔루션즈",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 278,
@@ -22133,7 +22370,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인항학원 마동"
+      "siteBuildingName": "인항학원 마동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 279,
@@ -22207,7 +22445,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "주안대학원대학교"
+      "siteBuildingName": "주안대학원대학교",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 280,
@@ -22281,7 +22520,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "한국폴리텍대학 남인천캠퍼스 복지관"
+      "siteBuildingName": "한국폴리텍대학 남인천캠퍼스 복지관",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 281,
@@ -22355,7 +22595,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "B.M빌딩"
+      "siteBuildingName": "B.M빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 282,
@@ -22429,7 +22670,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "더 파라곤"
+      "siteBuildingName": "더 파라곤",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 283,
@@ -22503,7 +22745,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "백제원 도쿄 풀사이드228 주건축물제1동"
+      "siteBuildingName": "백제원 도쿄 풀사이드228 주건축물제1동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 284,
@@ -22577,7 +22820,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천재능대학교 송도국제화캠퍼스 1"
+      "siteBuildingName": "인천재능대학교 송도국제화캠퍼스 1",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 285,
@@ -22651,7 +22895,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "비알씨연구소 1동"
+      "siteBuildingName": "비알씨연구소 1동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 286,
@@ -22725,7 +22970,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "1동"
+      "siteBuildingName": "1동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 287,
@@ -22799,7 +23045,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "천연가스교정시험시설 시설동(기계실, 창고포함)"
+      "siteBuildingName": "천연가스교정시험시설 시설동(기계실, 창고포함)",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 288,
@@ -22873,7 +23120,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "교사2호동"
+      "siteBuildingName": "교사2호동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 289,
@@ -22947,7 +23195,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "교사1호동"
+      "siteBuildingName": "교사1호동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 290,
@@ -23021,7 +23270,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "낙원제일교회 비전센터"
+      "siteBuildingName": "낙원제일교회 비전센터",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 291,
@@ -23096,7 +23346,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "성리초등학교 교사2동"
+      "siteBuildingName": "성리초등학교 교사2동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 292,
@@ -23171,7 +23422,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천구월유치원 1"
+      "siteBuildingName": "인천구월유치원 1",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 293,
@@ -23246,7 +23498,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "금융고등학교 2동"
+      "siteBuildingName": "금융고등학교 2동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 294,
@@ -23319,7 +23572,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 295,
@@ -23392,7 +23647,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 296,
@@ -23414,26 +23671,26 @@
       "address": "인천 연수구",
       "handledItems": "교육연구시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1006",
       "quotaCode2": "1002",
       "memo": "",
       "surveyorAccount": "701493",
       "surveyorName": "김정례",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 296,
       "surveyorId": "701493",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=820245&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=820245&page=1",
-      "status": "진행중(75%)",
-      "progress": "75%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "820245",
       "openDate": "선정",
       "slotIndex": 296,
       "slotExtra": "선정 / 0%",
       "ranId": "820245",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "바이오에피스 글로벌 센터 본관동 복지동",
       "estimatedGrossAreaM2": 7500,
       "roadAddress": "",
@@ -23470,7 +23727,9 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "바이오에피스 글로벌 센터 본관동 복지동"
+      "siteBuildingName": "바이오에피스 글로벌 센터 본관동 복지동",
+      "ceilingHeightM": "2.6",
+      "surveyCompleted": "완료"
     },
     {
       "seq": 297,
@@ -23492,26 +23751,26 @@
       "address": "인천 연수구",
       "handledItems": "교육연구시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1006",
       "quotaCode2": "1002",
       "memo": "",
       "surveyorAccount": "701493",
       "surveyorName": "김정례",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 297,
       "surveyorId": "701493",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=820249&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=820249&page=1",
-      "status": "진행중(75%)",
-      "progress": "75%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "820249",
       "openDate": "선정",
       "slotIndex": 297,
       "slotExtra": "선정 / 0%",
       "ranId": "820249",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "한국해양과학기술원 부설 극지연구소 본관동, 1",
       "estimatedGrossAreaM2": 7500,
       "roadAddress": "",
@@ -23548,7 +23807,9 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "한국해양과학기술원 부설 극지연구소 본관동, 1"
+      "siteBuildingName": "한국해양과학기술원 부설 극지연구소 본관동, 1",
+      "ceilingHeightM": "3.0",
+      "surveyCompleted": "완료"
     },
     {
       "seq": 298,
@@ -23570,26 +23831,26 @@
       "address": "인천 연수구",
       "handledItems": "교육연구시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1006",
       "quotaCode2": "1002",
       "memo": "",
       "surveyorAccount": "701493",
       "surveyorName": "김정례",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 298,
       "surveyorId": "701493",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=820250&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=820250&page=1",
-      "status": "진행중(75%)",
-      "progress": "75%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "820250",
       "openDate": "선정",
       "slotIndex": 298,
       "slotExtra": "선정 / 0%",
       "ranId": "820250",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "한국해양과학기술원 부설 극지연구소 연구지원동, 3",
       "estimatedGrossAreaM2": 7500,
       "roadAddress": "",
@@ -23626,7 +23887,9 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "한국해양과학기술원 부설 극지연구소 연구지원동, 3"
+      "siteBuildingName": "한국해양과학기술원 부설 극지연구소 연구지원동, 3",
+      "ceilingHeightM": "2.6",
+      "surveyCompleted": "완료"
     },
     {
       "seq": 299,
@@ -24086,7 +24349,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "용현중학교 제1호"
+      "siteBuildingName": "용현중학교 제1호",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 305,
@@ -24161,7 +24425,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천 주안북초등학교"
+      "siteBuildingName": "인천 주안북초등학교",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 306,
@@ -24235,7 +24500,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "우리빌딩"
+      "siteBuildingName": "우리빌딩",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 307,
@@ -24310,7 +24576,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "제물포여자중학교 교사1동"
+      "siteBuildingName": "제물포여자중학교 교사1동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 308,
@@ -24384,7 +24651,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "에이스프라자1"
+      "siteBuildingName": "에이스프라자1",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 309,
@@ -24458,7 +24726,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "에이스프라자2"
+      "siteBuildingName": "에이스프라자2",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 310,
@@ -24532,7 +24801,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천가톨릭대학교 카펠라관"
+      "siteBuildingName": "인천가톨릭대학교 카펠라관",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 311,
@@ -24607,7 +24877,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천 송도 꿈 유치원"
+      "siteBuildingName": "인천 송도 꿈 유치원",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 312,
@@ -24681,7 +24952,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천재능대학교 행복기숙사 2"
+      "siteBuildingName": "인천재능대학교 행복기숙사 2",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 313,
@@ -24755,7 +25027,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "비알씨연구소 2동"
+      "siteBuildingName": "비알씨연구소 2동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 314,
@@ -24829,7 +25102,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "올림푸스한국(주)K-TEC"
+      "siteBuildingName": "올림푸스한국(주)K-TEC",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 315,
@@ -24903,7 +25177,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "한국유미코아촉매 유한책임회사"
+      "siteBuildingName": "한국유미코아촉매 유한책임회사",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 316,
@@ -24977,7 +25252,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "극지환경 재현 실용화센터"
+      "siteBuildingName": "극지환경 재현 실용화센터",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 317,
@@ -25052,7 +25328,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천미송유치원"
+      "siteBuildingName": "인천미송유치원",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 318,
@@ -25127,7 +25404,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "구월중학교 교사1동"
+      "siteBuildingName": "구월중학교 교사1동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 319,
@@ -25201,7 +25479,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "뇌과학연구원 주건축물제1동"
+      "siteBuildingName": "뇌과학연구원 주건축물제1동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 320,
@@ -25276,7 +25555,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "구월여자중학교 교사1동"
+      "siteBuildingName": "구월여자중학교 교사1동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 321,
@@ -25351,7 +25631,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "성리초등학교 교사1동"
+      "siteBuildingName": "성리초등학교 교사1동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 322,
@@ -25426,7 +25707,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "소래초등학교"
+      "siteBuildingName": "소래초등학교",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 323,
@@ -25501,7 +25783,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "논곡중학교"
+      "siteBuildingName": "논곡중학교",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 324,
@@ -25576,7 +25859,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "논곡초등학교 1동"
+      "siteBuildingName": "논곡초등학교 1동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 325,
@@ -25651,7 +25935,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "논현초등학교"
+      "siteBuildingName": "논현초등학교",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 326,
@@ -25724,7 +26009,9 @@
       "contractPowerKw": 750,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 327,
@@ -25797,7 +26084,9 @@
       "contractPowerKw": 750,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 328,
@@ -25870,7 +26159,9 @@
       "contractPowerKw": 750,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 329,
@@ -26253,7 +26544,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "주안초등학교 교사동"
+      "siteBuildingName": "주안초등학교 교사동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 334,
@@ -26328,7 +26620,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "신송고등학교"
+      "siteBuildingName": "신송고등학교",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 335,
@@ -26403,7 +26696,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천먼우금초등학교"
+      "siteBuildingName": "인천먼우금초등학교",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 336,
@@ -26478,7 +26772,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "신송초등학교"
+      "siteBuildingName": "신송초등학교",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 337,
@@ -26553,7 +26848,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "신송중학교"
+      "siteBuildingName": "신송중학교",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 338,
@@ -26627,7 +26923,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "도담프라자 주건축물제1동"
+      "siteBuildingName": "도담프라자 주건축물제1동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 339,
@@ -26702,7 +26999,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "능허대중학교"
+      "siteBuildingName": "능허대중학교",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 340,
@@ -26777,7 +27075,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천첨단초등학교 교사동"
+      "siteBuildingName": "인천첨단초등학교 교사동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 341,
@@ -26851,7 +27150,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천가톨릭대학교 가브리엘관"
+      "siteBuildingName": "인천가톨릭대학교 가브리엘관",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 342,
@@ -26925,7 +27225,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "삼성 바이오로직스 개발동"
+      "siteBuildingName": "삼성 바이오로직스 개발동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 343,
@@ -26999,7 +27300,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "주건축물제1동"
+      "siteBuildingName": "주건축물제1동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 344,
@@ -27073,7 +27375,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "에이티아이(주)"
+      "siteBuildingName": "에이티아이(주)",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 345,
@@ -27147,7 +27450,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "대봉그룹 송도 B&H Plex"
+      "siteBuildingName": "대봉그룹 송도 B&amp;H Plex",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 346,
@@ -27225,7 +27529,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "와이엠티(주)송도 연구센터 주건축물제1동"
+      "siteBuildingName": "와이엠티(주)송도 연구센터 주건축물제1동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 347,
@@ -27300,7 +27605,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천미송초등학교 교사동"
+      "siteBuildingName": "인천미송초등학교 교사동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 348,
@@ -27375,7 +27681,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천은송중학교 교사동"
+      "siteBuildingName": "인천은송중학교 교사동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 349,
@@ -27450,7 +27757,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천은송초등학교 교사동"
+      "siteBuildingName": "인천은송초등학교 교사동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 350,
@@ -27525,7 +27833,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천송담초등학교"
+      "siteBuildingName": "인천송담초등학교",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 351,
@@ -27600,7 +27909,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천송빛초등학교 1"
+      "siteBuildingName": "인천송빛초등학교 1",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 352,
@@ -27675,7 +27985,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천현송초등학교 초등학교"
+      "siteBuildingName": "인천현송초등학교 초등학교",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 353,
@@ -27750,7 +28061,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천현송중학교"
+      "siteBuildingName": "인천현송중학교",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 354,
@@ -27825,7 +28137,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "정각초등학교"
+      "siteBuildingName": "정각초등학교",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 355,
@@ -27900,7 +28213,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "신월초등학교"
+      "siteBuildingName": "신월초등학교",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 356,
@@ -27974,7 +28288,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "가천임상기초연구센터"
+      "siteBuildingName": "가천임상기초연구센터",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 357,
@@ -28048,7 +28363,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천광역시교육청학생안전체험관"
+      "siteBuildingName": "인천광역시교육청학생안전체험관",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 358,
@@ -28123,7 +28439,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "성리중학교"
+      "siteBuildingName": "성리중학교",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 359,
@@ -28198,7 +28515,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "만월초등학교"
+      "siteBuildingName": "만월초등학교",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 360,
@@ -28273,7 +28591,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천남동고등학교"
+      "siteBuildingName": "인천남동고등학교",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 361,
@@ -28348,7 +28667,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "논현중학교"
+      "siteBuildingName": "논현중학교",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 362,
@@ -28423,7 +28743,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "논현고등학교"
+      "siteBuildingName": "논현고등학교",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 363,
@@ -28498,7 +28819,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "동방중학교"
+      "siteBuildingName": "동방중학교",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 364,
@@ -28648,7 +28970,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "캐슬베리"
+      "siteBuildingName": "캐슬베리",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 366,
@@ -28722,7 +29045,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "주건축물제1동"
+      "siteBuildingName": "주건축물제1동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 367,
@@ -28796,7 +29120,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "산토리니빌"
+      "siteBuildingName": "산토리니빌",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 368,
@@ -28870,7 +29195,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "유진 오피스텔"
+      "siteBuildingName": "유진 오피스텔",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 369,
@@ -28944,7 +29270,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "대진빌딩"
+      "siteBuildingName": "대진빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 370,
@@ -29018,7 +29345,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "아카데미텔"
+      "siteBuildingName": "아카데미텔",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 371,
@@ -29028,8 +29356,8 @@
       "cellKey": "인천_1007_1002",
       "companyName": "다복빌딩",
       "buildingName": "다복빌딩",
-      "ceoName": "김준석",
-      "contactName": "김준석",
+      "ceoName": "김원석",
+      "contactName": "김원석",
       "phone": "010-9239-9835",
       "sampleType": "예비표본",
       "industry": "업무시설",
@@ -29104,8 +29432,8 @@
       "cellKey": "인천_1007_1002",
       "companyName": "서희 스타힐스 스타디움 센트럴시티 201동",
       "buildingName": "서희 스타힐스 스타디움 센트럴시티 201동",
-      "ceoName": "박원준",
-      "contactName": "박원준",
+      "ceoName": "한승규",
+      "contactName": "한승규",
       "phone": "010-3457-1074",
       "sampleType": "예비표본",
       "industry": "업무시설",
@@ -29180,8 +29508,8 @@
       "cellKey": "인천_1007_1002",
       "companyName": "코지팰리스",
       "buildingName": "코지팰리스",
-      "ceoName": "이남규",
-      "contactName": "이남규",
+      "ceoName": "정창식",
+      "contactName": "정창식",
       "phone": "010-7563-3571",
       "sampleType": "예비표본",
       "industry": "업무시설",
@@ -29320,7 +29648,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "HM팰리스"
+      "siteBuildingName": "HM팰리스",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 375,
@@ -29394,7 +29723,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "KB국민은행"
+      "siteBuildingName": "KB국민은행",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 376,
@@ -29468,7 +29798,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "일류빌딩"
+      "siteBuildingName": "일류빌딩",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 377,
@@ -29542,7 +29873,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "구월주상복합"
+      "siteBuildingName": "구월주상복합",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 378,
@@ -29616,7 +29948,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "남인천지점사옥"
+      "siteBuildingName": "남인천지점사옥",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 379,
@@ -29690,7 +30023,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "신영구월지웰시티푸르지오 오피스텔(주차장)"
+      "siteBuildingName": "신영구월지웰시티푸르지오 오피스텔(주차장)",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 380,
@@ -29764,7 +30098,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "인천상공회의소"
+      "siteBuildingName": "인천상공회의소",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 381,
@@ -29837,7 +30172,9 @@
       "contractPowerKw": 950,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 382,
@@ -29847,8 +30184,8 @@
       "cellKey": "인천_1007_1003",
       "companyName": "투민힐스빌",
       "buildingName": "투민힐스빌",
-      "ceoName": "박원모",
-      "contactName": "박원모",
+      "ceoName": "이태호",
+      "contactName": "이태호",
       "phone": "010-8480-7924",
       "sampleType": "본표본",
       "industry": "업무시설",
@@ -29989,7 +30326,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "카르페디엠"
+      "siteBuildingName": "카르페디엠",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 384,
@@ -30063,7 +30401,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "신영구월지웰시티푸르지오 104동"
+      "siteBuildingName": "신영구월지웰시티푸르지오 104동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 385,
@@ -30139,7 +30478,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "굿모닝타워"
+      "siteBuildingName": "굿모닝타워",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 386,
@@ -30215,7 +30555,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "새마을금고중앙회인천지역본부회관"
+      "siteBuildingName": "새마을금고중앙회인천지역본부회관",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 387,
@@ -30291,7 +30632,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "마커스"
+      "siteBuildingName": "마커스",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 388,
@@ -30367,7 +30709,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "국민연금인천회관"
+      "siteBuildingName": "국민연금인천회관",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 389,
@@ -30377,8 +30720,8 @@
       "cellKey": "인천_1007_1004",
       "companyName": "송도 스마트스퀘어 A동",
       "buildingName": "송도 스마트스퀘어 A동",
-      "ceoName": "윤정호",
-      "contactName": "윤정호",
+      "ceoName": "정창민",
+      "contactName": "정창민",
       "phone": "010-8299-6271",
       "sampleType": "본표본",
       "industry": "업무시설",
@@ -30389,26 +30732,26 @@
       "address": "인천 연수구",
       "handledItems": "업무시설",
       "mainProducts": "30,000-50,000㎡",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1004",
       "memo": "",
       "surveyorAccount": "701493",
       "surveyorName": "김정례",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 389,
       "surveyorId": "701493",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=821888&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=821888&page=1",
-      "status": "진행중(75%)",
-      "progress": "75%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "821888",
       "openDate": "선정",
       "slotIndex": 389,
       "slotExtra": "선정 / 0%",
       "ranId": "821888",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "송도 스마트스퀘어 A동",
       "estimatedGrossAreaM2": 38000,
       "roadAddress": "",
@@ -30445,7 +30788,9 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "송도 스마트스퀘어 A동"
+      "siteBuildingName": "송도 스마트스퀘어 A동",
+      "ceilingHeightM": "2.9",
+      "surveyCompleted": "완료"
     },
     {
       "seq": 390,
@@ -30523,7 +30868,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "호반 써밋 송도 110동(오피스텔)"
+      "siteBuildingName": "호반 써밋 송도 110동(오피스텔)",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 391,
@@ -30601,7 +30947,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "수아비스"
+      "siteBuildingName": "수아비스",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 392,
@@ -30679,7 +31026,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "주안리가스퀘어"
+      "siteBuildingName": "주안리가스퀘어",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 393,
@@ -30757,7 +31105,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "신성쇼핑"
+      "siteBuildingName": "신성쇼핑",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 394,
@@ -30835,7 +31184,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "힐스테이트 송도 더스카이 201동"
+      "siteBuildingName": "힐스테이트 송도 더스카이 201동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 395,
@@ -30913,7 +31263,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "송도 센트로드 씨동"
+      "siteBuildingName": "송도 센트로드 씨동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 396,
@@ -30991,7 +31342,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "더샵 송도아크베이 201동"
+      "siteBuildingName": "더샵 송도아크베이 201동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 397,
@@ -31069,7 +31421,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "송도 스마트스퀘어 B동"
+      "siteBuildingName": "송도 스마트스퀘어 B동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 398,
@@ -31147,7 +31500,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "랜드마크시티 센트럴 더샵 205동"
+      "siteBuildingName": "랜드마크시티 센트럴 더샵 205동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 399,
@@ -31225,7 +31579,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "랜드마크시티 센트럴 더샵 204동"
+      "siteBuildingName": "랜드마크시티 센트럴 더샵 204동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 400,
@@ -31303,7 +31658,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "삼성생명 인천 구월동빌딩"
+      "siteBuildingName": "삼성생명 인천 구월동빌딩",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 401,
@@ -31377,7 +31733,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "이토타워/꼬르띨레오피스텔"
+      "siteBuildingName": "이토타워/꼬르띨레오피스텔",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 402,
@@ -31455,7 +31812,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "구월아시아드 더블루시티"
+      "siteBuildingName": "구월아시아드 더블루시티",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 403,
@@ -31465,8 +31823,8 @@
       "cellKey": "인천_1007_1005",
       "companyName": "효성 해링턴타워 인하",
       "buildingName": "효성 해링턴타워 인하",
-      "ceoName": "김동열",
-      "contactName": "김동열",
+      "ceoName": "이동열",
+      "contactName": "이동열",
       "phone": "010-5891-3212",
       "sampleType": "전수층",
       "industry": "업무시설",
@@ -31541,8 +31899,8 @@
       "cellKey": "인천_1007_1005",
       "companyName": "인하대역 헤리움 메트로 타워",
       "buildingName": "인하대역 헤리움 메트로 타워",
-      "ceoName": "이원모",
-      "contactName": "이원모",
+      "ceoName": "서원동",
+      "contactName": "서원동",
       "phone": "010-3992-3175",
       "sampleType": "전수층",
       "industry": "업무시설",
@@ -31685,7 +32043,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "e편한세상 시티 인하대역"
+      "siteBuildingName": "e편한세상 시티 인하대역",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 406,
@@ -31695,8 +32054,8 @@
       "cellKey": "인천_1008_1001",
       "companyName": "1동",
       "buildingName": "1동",
-      "ceoName": "오현종",
-      "contactName": "오현종",
+      "ceoName": "김현종",
+      "contactName": "김현종",
       "phone": "010-4914-0856",
       "sampleType": "본표본",
       "industry": "숙박시설",
@@ -31835,7 +32194,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "Hotel bay 204 주건축물제1동"
+      "siteBuildingName": "Hotel bay 204 주건축물제1동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 408,
@@ -31908,7 +32268,9 @@
       "contractPowerKw": 500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 409,
@@ -31981,7 +32343,9 @@
       "contractPowerKw": 500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     }
   ],
   "items": [
@@ -32310,7 +32674,8 @@
       "giftSignerName": "정성윤",
       "giftSignerPhone": "010-7697-6584",
       "giftStyleLabel": "스타일 F · 세로 장체 (어르신 정자풍)",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "siteBuildingName": ""
     },
     {
       "seq": 5,
@@ -32466,7 +32831,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "가동"
+      "siteBuildingName": "가동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 7,
@@ -32539,7 +32905,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 8,
@@ -32613,7 +32981,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "면목동 근린생활시설"
+      "siteBuildingName": "면목동 근린생활시설",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 9,
@@ -32686,7 +33055,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 10,
@@ -32759,7 +33130,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 11,
@@ -32832,7 +33205,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 12,
@@ -32914,7 +33289,8 @@
       "giftSignerName": "조정혁",
       "giftSignerPhone": "010-8109-7278",
       "giftStyleLabel": "스타일 A · 정자 손글씨체 (단정한 필압)",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "siteBuildingName": ""
     },
     {
       "seq": 13,
@@ -33238,7 +33614,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "NINE TOWER"
+      "siteBuildingName": "NINE TOWER",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 17,
@@ -33312,7 +33689,9 @@
       "contractPowerKw": 750,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 18,
@@ -33636,7 +34015,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "BIO"
+      "siteBuildingName": "BIO",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 22,
@@ -33711,7 +34091,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "강남리더스프라자"
+      "siteBuildingName": "강남리더스프라자",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 23,
@@ -33786,7 +34167,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "도곡렉슬상가 상가"
+      "siteBuildingName": "도곡렉슬상가 상가",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 24,
@@ -33861,7 +34243,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "SPC 2023"
+      "siteBuildingName": "SPC 2023",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 25,
@@ -33935,7 +34318,9 @@
       "contractPowerKw": 1600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 26,
@@ -34161,7 +34546,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "서문빌딩"
+      "siteBuildingName": "서문빌딩",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 29,
@@ -34235,7 +34621,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "대상빌딩"
+      "siteBuildingName": "대상빌딩",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 30,
@@ -34308,7 +34695,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 31,
@@ -34691,7 +35080,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "호림아트센터 2빌딩"
+      "siteBuildingName": "호림아트센터 2빌딩",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 36,
@@ -34766,7 +35156,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "압구정로데오스타"
+      "siteBuildingName": "압구정로데오스타",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 37,
@@ -34841,7 +35232,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "시립수서청소년센터"
+      "siteBuildingName": "시립수서청소년센터",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 38,
@@ -34916,7 +35308,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "신호빌딩"
+      "siteBuildingName": "신호빌딩",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 39,
@@ -34990,7 +35383,9 @@
       "contractPowerKw": 750,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 40,
@@ -35064,7 +35459,9 @@
       "contractPowerKw": 750,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 41,
@@ -35138,7 +35535,9 @@
       "contractPowerKw": 750,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 42,
@@ -35290,7 +35689,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "압구정스퀘어"
+      "siteBuildingName": "압구정스퀘어",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 44,
@@ -35365,7 +35765,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "타워팰리스 에스동"
+      "siteBuildingName": "타워팰리스 에스동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 45,
@@ -35597,7 +35998,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "(주)하이마트 압구정점"
+      "siteBuildingName": "(주)하이마트 압구정점",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 48,
@@ -35676,7 +36078,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "현대백화점 컬처파크"
+      "siteBuildingName": "현대백화점 컬처파크",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 49,
@@ -35750,7 +36153,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "가락삼익맨숀 상가"
+      "siteBuildingName": "가락삼익맨숀 상가",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 50,
@@ -36056,7 +36460,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "한양아파트상가"
+      "siteBuildingName": "한양아파트상가",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 54,
@@ -36132,7 +36537,8 @@
       "d21UseGas": "2",
       "guideFromSheet": true,
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "siteBuildingName": ""
     },
     {
       "seq": 55,
@@ -36292,7 +36698,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "갤러리아 백화점(명품관)"
+      "siteBuildingName": "갤러리아 백화점(명품관)",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 57,
@@ -36371,7 +36778,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "올림픽선수기자촌아파트 중심상가"
+      "siteBuildingName": "올림픽선수기자촌아파트 중심상가",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 58,
@@ -36531,7 +36939,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "ASEM 및 한국종합무역센타단지 컨벤션별관"
+      "siteBuildingName": "ASEM 및 한국종합무역센타단지 컨벤션별관",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 60,
@@ -36553,26 +36962,26 @@
       "address": "서울 영등포구",
       "handledItems": "판매시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1004",
       "quotaCode2": "1005",
       "memo": "",
       "surveyorAccount": "701493",
       "surveyorName": "김정례",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 60,
       "surveyorId": "701493",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=802789&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=802789&page=1",
-      "status": "진행중(27%)",
-      "progress": "27%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "802789",
       "openDate": "선정",
       "slotIndex": 60,
       "slotExtra": "선정 / 0%",
       "ranId": "802789",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "파크원 백화점",
       "estimatedGrossAreaM2": 60000,
       "roadAddress": "",
@@ -36610,7 +37019,9 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
-      "siteBuildingName": "파크원 백화점"
+      "siteBuildingName": "파크원 백화점",
+      "ceilingHeightM": "3.0",
+      "surveyCompleted": "완료"
     },
     {
       "seq": 61,
@@ -37145,7 +37556,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "광동한방병원"
+      "siteBuildingName": "광동한방병원",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 68,
@@ -37219,7 +37631,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "명상빌딩"
+      "siteBuildingName": "명상빌딩",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 69,
@@ -37293,7 +37706,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "자생한방병원 자생한방병원(본관)"
+      "siteBuildingName": "자생한방병원 자생한방병원(본관)",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 70,
@@ -37367,7 +37781,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "롤스웰빌딩"
+      "siteBuildingName": "롤스웰빌딩",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 71,
@@ -37440,7 +37855,9 @@
       "contractPowerKw": 600,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 72,
@@ -37744,7 +38161,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "서일대학교 지동"
+      "siteBuildingName": "서일대학교 지동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 76,
@@ -37819,7 +38237,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "중화중학교 나동"
+      "siteBuildingName": "중화중학교 나동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 77,
@@ -37894,7 +38313,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "중화중학교 가동"
+      "siteBuildingName": "중화중학교 가동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 78,
@@ -37968,7 +38388,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "시립중랑청소년센터"
+      "siteBuildingName": "시립중랑청소년센터",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 79,
@@ -38043,7 +38464,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "면중초등학교"
+      "siteBuildingName": "면중초등학교",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 80,
@@ -38577,7 +38999,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "세종대학교 광개토관"
+      "siteBuildingName": "세종대학교 광개토관",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 87,
@@ -38652,7 +39075,8 @@
       "d21UseGas": "2",
       "guideFromSheet": true,
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "siteBuildingName": ""
     },
     {
       "seq": 88,
@@ -38727,7 +39151,8 @@
       "d21UseGas": "2",
       "guideFromSheet": true,
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "siteBuildingName": ""
     },
     {
       "seq": 89,
@@ -38801,7 +39226,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "마블러스1"
+      "siteBuildingName": "마블러스1",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 90,
@@ -38875,7 +39301,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "MG노원빌딩"
+      "siteBuildingName": "MG노원빌딩",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 91,
@@ -38949,7 +39376,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "대원빌딩"
+      "siteBuildingName": "대원빌딩",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 92,
@@ -39022,7 +39450,9 @@
       "contractPowerKw": 500,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 93,
@@ -39095,7 +39525,9 @@
       "contractPowerKw": 500,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 94,
@@ -39396,7 +39828,9 @@
       "contractPowerKw": 950,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 98,
@@ -39470,7 +39904,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "카펠라오피스텔"
+      "siteBuildingName": "카펠라오피스텔",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 99,
@@ -39544,7 +39979,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "브르넨상봉"
+      "siteBuildingName": "브르넨상봉",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 100,
@@ -39618,7 +40054,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "청와빌딩"
+      "siteBuildingName": "청와빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 101,
@@ -39692,7 +40129,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "백제24시찜질방인삼사우나"
+      "siteBuildingName": "백제24시찜질방인삼사우나",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 102,
@@ -39766,7 +40204,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "석촌호수 나인파크 B"
+      "siteBuildingName": "석촌호수 나인파크 B",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 103,
@@ -39840,7 +40279,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "두암빌딩"
+      "siteBuildingName": "두암빌딩",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 104,
@@ -39914,7 +40354,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "대신빌딩"
+      "siteBuildingName": "대신빌딩",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 105,
@@ -39988,7 +40429,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "LOTTE GRS 79 SQUARE"
+      "siteBuildingName": "LOTTE GRS 79 SQUARE",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 106,
@@ -40063,7 +40505,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "산림조합중앙회 청사"
+      "siteBuildingName": "산림조합중앙회 청사",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 107,
@@ -40137,7 +40580,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "어은회관"
+      "siteBuildingName": "어은회관",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 108,
@@ -40211,7 +40655,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "문정법조프라자"
+      "siteBuildingName": "문정법조프라자",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 109,
@@ -40285,7 +40730,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "청림타워(CHUNGLIM TOWER)"
+      "siteBuildingName": "청림타워(CHUNGLIM TOWER)",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 110,
@@ -40359,7 +40805,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "잠실 푸르지오발라드 A동"
+      "siteBuildingName": "잠실 푸르지오발라드 A동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 111,
@@ -40433,7 +40880,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "잠실 푸르지오발라드 B동"
+      "siteBuildingName": "잠실 푸르지오발라드 B동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 112,
@@ -40507,7 +40955,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "잠실 제니알"
+      "siteBuildingName": "잠실 제니알",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 113,
@@ -40581,7 +41030,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "수성 방이빌딩"
+      "siteBuildingName": "수성 방이빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 114,
@@ -40655,7 +41105,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "올림픽파크뷰"
+      "siteBuildingName": "올림픽파크뷰",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 115,
@@ -40729,7 +41180,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "잠실파크웨이"
+      "siteBuildingName": "잠실파크웨이",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 116,
@@ -40803,7 +41255,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "보광스퀘어"
+      "siteBuildingName": "보광스퀘어",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 117,
@@ -40877,7 +41330,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "장은빌딩"
+      "siteBuildingName": "장은빌딩",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 118,
@@ -40951,7 +41405,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "잠실 에스뜨레야90"
+      "siteBuildingName": "잠실 에스뜨레야90",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 119,
@@ -41025,7 +41480,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "잠실 소프라우스 오피스텔"
+      "siteBuildingName": "잠실 소프라우스 오피스텔",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 120,
@@ -41099,7 +41555,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "한미C&C스퀘어"
+      "siteBuildingName": "한미C&amp;C스퀘어",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 121,
@@ -41173,7 +41630,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "오르본 인투파크 오피스텔 101동"
+      "siteBuildingName": "오르본 인투파크 오피스텔 101동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 122,
@@ -41247,7 +41705,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "잠실 리버리치"
+      "siteBuildingName": "잠실 리버리치",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 123,
@@ -41321,7 +41780,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "한길빌딩"
+      "siteBuildingName": "한길빌딩",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 124,
@@ -41395,7 +41855,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "석촌빌딩"
+      "siteBuildingName": "석촌빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 125,
@@ -41549,7 +42010,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "이스트폴 타워 A"
+      "siteBuildingName": "이스트폴 타워 A",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 127,
@@ -41627,7 +42089,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "헤리츠 타워"
+      "siteBuildingName": "헤리츠 타워",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 128,
@@ -41852,7 +42315,9 @@
       "contractPowerKw": 500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 131,
@@ -41925,7 +42390,9 @@
       "contractPowerKw": 500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 132,
@@ -42075,7 +42542,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "영혜빌딩 토요코인 서울 강남"
+      "siteBuildingName": "영혜빌딩 토요코인 서울 강남",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 134,
@@ -42149,7 +42617,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "호텔페이토"
+      "siteBuildingName": "호텔페이토",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 135,
@@ -42223,7 +42692,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "로사나관광호텔"
+      "siteBuildingName": "로사나관광호텔",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 136,
@@ -42375,7 +42845,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "지젤 시그니티"
+      "siteBuildingName": "지젤 시그니티",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 138,
@@ -42450,7 +42921,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "르메르디앙서울호텔"
+      "siteBuildingName": "르메르디앙서울호텔",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 139,
@@ -42525,7 +42997,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "서우신사빌딩"
+      "siteBuildingName": "서우신사빌딩",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 140,
@@ -42600,7 +43073,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "아르누보씨티 2"
+      "siteBuildingName": "아르누보씨티 2",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 141,
@@ -42675,7 +43149,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "강남역 푸르지오 시티"
+      "siteBuildingName": "강남역 푸르지오 시티",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 142,
@@ -42750,7 +43225,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "준타워"
+      "siteBuildingName": "준타워",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 143,
@@ -42825,7 +43301,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "서초 로이움 지젤"
+      "siteBuildingName": "서초 로이움 지젤",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 144,
@@ -42900,7 +43377,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "마티네 차움"
+      "siteBuildingName": "마티네 차움",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 145,
@@ -42975,7 +43453,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "라마다서울호텔"
+      "siteBuildingName": "라마다서울호텔",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 146,
@@ -43049,7 +43528,9 @@
       "contractPowerKw": 2000,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 147,
@@ -43123,7 +43604,9 @@
       "contractPowerKw": 2000,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 148,
@@ -43198,7 +43681,8 @@
       "d21UseGas": "2",
       "guideFromSheet": true,
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "siteBuildingName": ""
     },
     {
       "seq": 149,
@@ -43576,7 +44060,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "영광 프라자"
+      "siteBuildingName": "영광 프라자",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 154,
@@ -43650,7 +44135,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "와이지 메디컬센터"
+      "siteBuildingName": "와이지 메디컬센터",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 155,
@@ -43724,7 +44210,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "금창빌딩"
+      "siteBuildingName": "금창빌딩",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 156,
@@ -43798,7 +44285,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "현대메디컬프라자"
+      "siteBuildingName": "현대메디컬프라자",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 157,
@@ -43871,7 +44359,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 158,
@@ -43944,7 +44434,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 159,
@@ -44017,7 +44509,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 160,
@@ -44090,7 +44584,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 161,
@@ -44163,7 +44659,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 162,
@@ -44236,7 +44734,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 163,
@@ -44309,7 +44809,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 164,
@@ -44691,7 +45193,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "금강메디컬센터"
+      "siteBuildingName": "금강메디컬센터",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 169,
@@ -44765,7 +45268,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "석바위VIP클리닉(경인로 693)"
+      "siteBuildingName": "석바위VIP클리닉(경인로 693)",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 170,
@@ -44839,7 +45343,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "인하메디컬센터"
+      "siteBuildingName": "인하메디컬센터",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 171,
@@ -44914,7 +45419,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "1"
+      "siteBuildingName": "1",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 172,
@@ -44988,7 +45494,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "메디컬센터 논현메디컬센터"
+      "siteBuildingName": "메디컬센터 논현메디컬센터",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 173,
@@ -45063,7 +45570,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "동아베스트프라자"
+      "siteBuildingName": "동아베스트프라자",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 174,
@@ -45138,7 +45646,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "THE CLASS PLAZA 1"
+      "siteBuildingName": "THE CLASS PLAZA 1",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 175,
@@ -45290,7 +45799,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "그랜드프라자"
+      "siteBuildingName": "그랜드프라자",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 177,
@@ -45364,7 +45874,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "모아메디컬타운"
+      "siteBuildingName": "모아메디컬타운",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 178,
@@ -45438,7 +45949,9 @@
       "contractPowerKw": 1600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 179,
@@ -45513,7 +46026,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "비젼프라자"
+      "siteBuildingName": "비젼프라자",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 180,
@@ -45588,7 +46102,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "메인프라자"
+      "siteBuildingName": "메인프라자",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 181,
@@ -45663,7 +46178,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "링크 126"
+      "siteBuildingName": "링크 126",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 182,
@@ -45738,7 +46254,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "푸른세상안과"
+      "siteBuildingName": "푸른세상안과",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 183,
@@ -45813,7 +46330,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "중앙프라자"
+      "siteBuildingName": "중앙프라자",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 184,
@@ -45888,7 +46406,8 @@
       "d21UseGas": "2",
       "guideFromSheet": true,
       "surveyCompleted": "완료",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "siteBuildingName": ""
     },
     {
       "seq": 185,
@@ -45963,7 +46482,8 @@
       "d21UseGas": "2",
       "guideFromSheet": true,
       "surveyCompleted": "완료",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "siteBuildingName": ""
     },
     {
       "seq": 186,
@@ -46113,7 +46633,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "대동빌딩"
+      "siteBuildingName": "대동빌딩",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 188,
@@ -46187,7 +46708,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "신명프라자"
+      "siteBuildingName": "신명프라자",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 189,
@@ -46261,7 +46783,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "세원빌딩"
+      "siteBuildingName": "세원빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 190,
@@ -46334,7 +46857,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 191,
@@ -46407,7 +46932,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 192,
@@ -46480,7 +47007,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 193,
@@ -46553,7 +47082,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 194,
@@ -46782,7 +47313,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "세종빌딩"
+      "siteBuildingName": "세종빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 197,
@@ -46857,7 +47389,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "주안더월드스테이트 1단지 중심상가동"
+      "siteBuildingName": "주안더월드스테이트 1단지 중심상가동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 198,
@@ -46932,7 +47465,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "로얄프라자"
+      "siteBuildingName": "로얄프라자",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 199,
@@ -47007,7 +47541,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "이지플라자"
+      "siteBuildingName": "이지플라자",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 200,
@@ -47082,7 +47617,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "메트로타워"
+      "siteBuildingName": "메트로타워",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 201,
@@ -47156,7 +47692,9 @@
       "contractPowerKw": 750,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 202,
@@ -47616,7 +48154,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "아크리아1"
+      "siteBuildingName": "아크리아1",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 208,
@@ -47691,7 +48230,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "아크리아2"
+      "siteBuildingName": "아크리아2",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 209,
@@ -47766,7 +48306,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "비알씨연구소 3동"
+      "siteBuildingName": "비알씨연구소 3동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 210,
@@ -47841,7 +48382,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "인향콤비타워"
+      "siteBuildingName": "인향콤비타워",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 211,
@@ -47916,7 +48458,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "퍼스트하임프라자"
+      "siteBuildingName": "퍼스트하임프라자",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 212,
@@ -47991,7 +48534,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "이노 프라자"
+      "siteBuildingName": "이노 프라자",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 213,
@@ -48066,7 +48610,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "메인프라자"
+      "siteBuildingName": "메인프라자",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 214,
@@ -48141,7 +48686,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "효명프라자"
+      "siteBuildingName": "효명프라자",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 215,
@@ -48216,7 +48762,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "커뮤니티프라자"
+      "siteBuildingName": "커뮤니티프라자",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 216,
@@ -48291,7 +48838,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "명진프라자"
+      "siteBuildingName": "명진프라자",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 217,
@@ -48443,7 +48991,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "아이플렉스"
+      "siteBuildingName": "아이플렉스",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 219,
@@ -48465,8 +49014,8 @@
       "address": "인천 미추홀구",
       "handledItems": "문화및집회시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "2. 접촉성공",
+      "contactCount": "1",
       "quotaCode1": "1003",
       "quotaCode2": "1001",
       "memo": "",
@@ -48477,14 +49026,14 @@
       "surveyorId": "701493",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=819341&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=819341&page=1",
-      "status": "대기",
-      "progress": "0%",
+      "status": "진행중",
+      "progress": "3%",
       "bizNumber": "819341",
       "openDate": "선정",
       "slotIndex": 219,
       "slotExtra": "선정 / 0%",
       "ranId": "819341",
-      "siteStatus": "",
+      "siteStatus": "진행중",
       "sq12BuildingName": "1,2동",
       "estimatedGrossAreaM2": 4000,
       "roadAddress": "",
@@ -48520,7 +49069,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
-      "siteBuildingName": "1,2동"
+      "siteBuildingName": "1,2동",
+      "ceilingHeightM": "3.8"
     },
     {
       "seq": 220,
@@ -48594,7 +49144,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "실내연습장 1"
+      "siteBuildingName": "실내연습장 1",
+      "ceilingHeightM": "3.6"
     },
     {
       "seq": 221,
@@ -48671,7 +49222,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "수봉문화회관"
+      "siteBuildingName": "수봉문화회관",
+      "ceilingHeightM": "4.8"
     },
     {
       "seq": 222,
@@ -48744,7 +49296,9 @@
       "contractPowerKw": 500,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "3.8"
     },
     {
       "seq": 223,
@@ -48766,26 +49320,26 @@
       "address": "인천 미추홀구",
       "handledItems": "문화및집회시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1003",
       "quotaCode2": "1002",
       "memo": "",
       "surveyorAccount": "701493",
       "surveyorName": "김정례",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 223,
       "surveyorId": "701493",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=819359&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=819359&page=1",
-      "status": "대기",
-      "progress": "0%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "819359",
       "openDate": "선정",
       "slotIndex": 223,
       "slotExtra": "선정 / 0%",
       "ranId": "819359",
-      "siteStatus": "",
+      "siteStatus": "완료",
       "sq12BuildingName": "없음",
       "estimatedGrossAreaM2": 7500,
       "roadAddress": "",
@@ -48820,7 +49374,10 @@
       "contractPowerKw": 750,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": true
+      "guideFromSheet": true,
+      "siteBuildingName": "",
+      "ceilingHeightM": "4.5",
+      "surveyCompleted": "완료"
     },
     {
       "seq": 224,
@@ -48894,7 +49451,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "인천도시계획관 A동"
+      "siteBuildingName": "인천도시계획관 A동",
+      "ceilingHeightM": "3.8"
     },
     {
       "seq": 225,
@@ -48916,26 +49474,26 @@
       "address": "인천 연수구",
       "handledItems": "문화및집회시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1003",
       "quotaCode2": "1003",
       "memo": "",
       "surveyorAccount": "701493",
       "surveyorName": "김정례",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 225,
       "surveyorId": "701493",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=819375&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=819375&page=1",
-      "status": "대기",
-      "progress": "0%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "819375",
       "openDate": "선정",
       "slotIndex": 225,
       "slotExtra": "선정 / 0%",
       "ranId": "819375",
-      "siteStatus": "",
+      "siteStatus": "완료",
       "sq12BuildingName": "국립세계문자박물관",
       "estimatedGrossAreaM2": 16000,
       "roadAddress": "",
@@ -48971,7 +49529,9 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
-      "siteBuildingName": "국립세계문자박물관"
+      "siteBuildingName": "국립세계문자박물관",
+      "ceilingHeightM": "4.8",
+      "surveyCompleted": "완료"
     },
     {
       "seq": 226,
@@ -48993,26 +49553,26 @@
       "address": "인천 연수구",
       "handledItems": "문화및집회시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1003",
       "quotaCode2": "1005",
       "memo": "",
       "surveyorAccount": "701493",
       "surveyorName": "김정례",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 226,
       "surveyorId": "701493",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=819388&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=819388&page=1",
-      "status": "대기",
-      "progress": "0%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "819388",
       "openDate": "선정",
       "slotIndex": 226,
       "slotExtra": "선정 / 0%",
       "ranId": "819388",
-      "siteStatus": "",
+      "siteStatus": "완료",
       "sq12BuildingName": "송도컨벤시아",
       "estimatedGrossAreaM2": 60000,
       "roadAddress": "",
@@ -49049,7 +49609,9 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "송도컨벤시아"
+      "siteBuildingName": "송도컨벤시아",
+      "ceilingHeightM": "9.5",
+      "surveyCompleted": "완료"
     },
     {
       "seq": 227,
@@ -49071,26 +49633,26 @@
       "address": "인천 서해구",
       "handledItems": "문화및집회시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1003",
       "quotaCode2": "1005",
       "memo": "",
       "surveyorAccount": "701493",
       "surveyorName": "김정례",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 227,
       "surveyorId": "701493",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=819390&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=819390&page=1",
-      "status": "대기",
-      "progress": "0%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "819390",
       "openDate": "선정",
       "slotIndex": 227,
       "slotExtra": "선정 / 0%",
       "ranId": "819390",
-      "siteStatus": "",
+      "siteStatus": "완료",
       "sq12BuildingName": "인천아시아드주경기장",
       "estimatedGrossAreaM2": 60000,
       "roadAddress": "",
@@ -49126,7 +49688,9 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
-      "siteBuildingName": "인천아시아드주경기장"
+      "siteBuildingName": "인천아시아드주경기장",
+      "ceilingHeightM": "6.0",
+      "surveyCompleted": "완료"
     },
     {
       "seq": 228,
@@ -49275,7 +49839,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 230,
@@ -49349,7 +49915,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "주안역사"
+      "siteBuildingName": "주안역사",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 231,
@@ -49423,7 +49990,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "쌍용주안상가 상가동"
+      "siteBuildingName": "쌍용주안상가 상가동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 232,
@@ -49502,7 +50070,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "현대프라자"
+      "siteBuildingName": "현대프라자",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 233,
@@ -49575,7 +50144,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 234,
@@ -49804,7 +50375,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "힐스테이트 송도 더스카이 301동"
+      "siteBuildingName": "힐스테이트 송도 더스카이 301동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 237,
@@ -49879,7 +50451,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "남촌농산물도매시장 식자재동"
+      "siteBuildingName": "남촌농산물도매시장 식자재동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 238,
@@ -49954,7 +50527,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "더샵센트럴파크2 A동"
+      "siteBuildingName": "더샵센트럴파크2 A동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 239,
@@ -50029,7 +50603,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "힐스테이트 송도 더스카이 302동"
+      "siteBuildingName": "힐스테이트 송도 더스카이 302동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 240,
@@ -50104,7 +50679,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "송도동 312-1외1필-호반 써밋 송도 111동(판매시설)"
+      "siteBuildingName": "송도동 312-1외1필-호반 써밋 송도 111동(판매시설)",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 241,
@@ -50179,7 +50755,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "신영구월지웰시티푸르지오 판매시설(주차장)"
+      "siteBuildingName": "신영구월지웰시티푸르지오 판매시설(주차장)",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 242,
@@ -50254,7 +50831,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "남촌농산물도매시장 업무동"
+      "siteBuildingName": "남촌농산물도매시장 업무동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 243,
@@ -50329,7 +50907,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "남촌농산물도매시장 판매물류동"
+      "siteBuildingName": "남촌농산물도매시장 판매물류동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 244,
@@ -50485,7 +51064,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "남촌농산물도매시장 채소1동"
+      "siteBuildingName": "남촌농산물도매시장 채소1동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 246,
@@ -50564,7 +51144,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "주안시민 지하도상가"
+      "siteBuildingName": "주안시민 지하도상가",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 247,
@@ -50643,7 +51224,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "남촌농산물도매시장 과일동"
+      "siteBuildingName": "남촌농산물도매시장 과일동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 248,
@@ -50722,7 +51304,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "남촌농산물도매시장 채소2동"
+      "siteBuildingName": "남촌농산물도매시장 채소2동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 249,
@@ -50800,7 +51383,9 @@
       "contractPowerKw": 3200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 250,
@@ -50878,7 +51463,9 @@
       "contractPowerKw": 3200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 251,
@@ -51028,7 +51615,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "주식회사 케이씨씨"
+      "siteBuildingName": "주식회사 케이씨씨",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 253,
@@ -51102,7 +51690,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "성요셉병원"
+      "siteBuildingName": "성요셉병원",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 254,
@@ -51412,7 +52001,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "어린이병원"
+      "siteBuildingName": "어린이병원",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 258,
@@ -51488,7 +52078,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "더나눔빌딩"
+      "siteBuildingName": "더나눔빌딩",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 259,
@@ -51564,7 +52155,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "국민검진센터"
+      "siteBuildingName": "국민검진센터",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 260,
@@ -51640,7 +52232,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "여성센터"
+      "siteBuildingName": "여성센터",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 261,
@@ -51716,7 +52309,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "나사렛국제병원 한방병원(기숙사동)"
+      "siteBuildingName": "나사렛국제병원 한방병원(기숙사동)",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 262,
@@ -51792,7 +52386,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "대진메디컬프라자"
+      "siteBuildingName": "대진메디컬프라자",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 263,
@@ -51868,7 +52463,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "대양프라자빌딩"
+      "siteBuildingName": "대양프라자빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 264,
@@ -52184,7 +52780,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천사랑병원 1동"
+      "siteBuildingName": "인천사랑병원 1동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 268,
@@ -52260,7 +52857,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천W여성병원"
+      "siteBuildingName": "인천W여성병원",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 269,
@@ -52798,7 +53396,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천남부초등학교 1동"
+      "siteBuildingName": "인천남부초등학교 1동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 276,
@@ -52872,7 +53471,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천가톨릭대학교 미카엘관"
+      "siteBuildingName": "인천가톨릭대학교 미카엘관",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 277,
@@ -52946,7 +53546,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "(주)에이피솔루션즈"
+      "siteBuildingName": "(주)에이피솔루션즈",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 278,
@@ -53020,7 +53621,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인항학원 마동"
+      "siteBuildingName": "인항학원 마동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 279,
@@ -53094,7 +53696,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "주안대학원대학교"
+      "siteBuildingName": "주안대학원대학교",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 280,
@@ -53168,7 +53771,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "한국폴리텍대학 남인천캠퍼스 복지관"
+      "siteBuildingName": "한국폴리텍대학 남인천캠퍼스 복지관",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 281,
@@ -53242,7 +53846,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "B.M빌딩"
+      "siteBuildingName": "B.M빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 282,
@@ -53316,7 +53921,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "더 파라곤"
+      "siteBuildingName": "더 파라곤",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 283,
@@ -53390,7 +53996,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "백제원 도쿄 풀사이드228 주건축물제1동"
+      "siteBuildingName": "백제원 도쿄 풀사이드228 주건축물제1동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 284,
@@ -53464,7 +54071,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천재능대학교 송도국제화캠퍼스 1"
+      "siteBuildingName": "인천재능대학교 송도국제화캠퍼스 1",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 285,
@@ -53538,7 +54146,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "비알씨연구소 1동"
+      "siteBuildingName": "비알씨연구소 1동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 286,
@@ -53612,7 +54221,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "1동"
+      "siteBuildingName": "1동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 287,
@@ -53686,7 +54296,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "천연가스교정시험시설 시설동(기계실, 창고포함)"
+      "siteBuildingName": "천연가스교정시험시설 시설동(기계실, 창고포함)",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 288,
@@ -53760,7 +54371,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "교사2호동"
+      "siteBuildingName": "교사2호동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 289,
@@ -53834,7 +54446,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "교사1호동"
+      "siteBuildingName": "교사1호동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 290,
@@ -53908,7 +54521,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "낙원제일교회 비전센터"
+      "siteBuildingName": "낙원제일교회 비전센터",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 291,
@@ -53983,7 +54597,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "성리초등학교 교사2동"
+      "siteBuildingName": "성리초등학교 교사2동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 292,
@@ -54058,7 +54673,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천구월유치원 1"
+      "siteBuildingName": "인천구월유치원 1",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 293,
@@ -54133,7 +54749,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "금융고등학교 2동"
+      "siteBuildingName": "금융고등학교 2동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 294,
@@ -54206,7 +54823,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 295,
@@ -54279,7 +54898,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 296,
@@ -54301,26 +54922,26 @@
       "address": "인천 연수구",
       "handledItems": "교육연구시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1006",
       "quotaCode2": "1002",
       "memo": "",
       "surveyorAccount": "701493",
       "surveyorName": "김정례",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 296,
       "surveyorId": "701493",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=820245&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=820245&page=1",
-      "status": "진행중(75%)",
-      "progress": "75%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "820245",
       "openDate": "선정",
       "slotIndex": 296,
       "slotExtra": "선정 / 0%",
       "ranId": "820245",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "바이오에피스 글로벌 센터 본관동 복지동",
       "estimatedGrossAreaM2": 7500,
       "roadAddress": "",
@@ -54357,7 +54978,9 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "바이오에피스 글로벌 센터 본관동 복지동"
+      "siteBuildingName": "바이오에피스 글로벌 센터 본관동 복지동",
+      "ceilingHeightM": "2.6",
+      "surveyCompleted": "완료"
     },
     {
       "seq": 297,
@@ -54379,26 +55002,26 @@
       "address": "인천 연수구",
       "handledItems": "교육연구시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1006",
       "quotaCode2": "1002",
       "memo": "",
       "surveyorAccount": "701493",
       "surveyorName": "김정례",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 297,
       "surveyorId": "701493",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=820249&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=820249&page=1",
-      "status": "진행중(75%)",
-      "progress": "75%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "820249",
       "openDate": "선정",
       "slotIndex": 297,
       "slotExtra": "선정 / 0%",
       "ranId": "820249",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "한국해양과학기술원 부설 극지연구소 본관동, 1",
       "estimatedGrossAreaM2": 7500,
       "roadAddress": "",
@@ -54435,7 +55058,9 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "한국해양과학기술원 부설 극지연구소 본관동, 1"
+      "siteBuildingName": "한국해양과학기술원 부설 극지연구소 본관동, 1",
+      "ceilingHeightM": "3.0",
+      "surveyCompleted": "완료"
     },
     {
       "seq": 298,
@@ -54457,26 +55082,26 @@
       "address": "인천 연수구",
       "handledItems": "교육연구시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1006",
       "quotaCode2": "1002",
       "memo": "",
       "surveyorAccount": "701493",
       "surveyorName": "김정례",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 298,
       "surveyorId": "701493",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=820250&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=820250&page=1",
-      "status": "진행중(75%)",
-      "progress": "75%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "820250",
       "openDate": "선정",
       "slotIndex": 298,
       "slotExtra": "선정 / 0%",
       "ranId": "820250",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "한국해양과학기술원 부설 극지연구소 연구지원동, 3",
       "estimatedGrossAreaM2": 7500,
       "roadAddress": "",
@@ -54513,7 +55138,9 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "한국해양과학기술원 부설 극지연구소 연구지원동, 3"
+      "siteBuildingName": "한국해양과학기술원 부설 극지연구소 연구지원동, 3",
+      "ceilingHeightM": "2.6",
+      "surveyCompleted": "완료"
     },
     {
       "seq": 299,
@@ -54973,7 +55600,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "용현중학교 제1호"
+      "siteBuildingName": "용현중학교 제1호",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 305,
@@ -55048,7 +55676,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천 주안북초등학교"
+      "siteBuildingName": "인천 주안북초등학교",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 306,
@@ -55122,7 +55751,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "우리빌딩"
+      "siteBuildingName": "우리빌딩",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 307,
@@ -55197,7 +55827,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "제물포여자중학교 교사1동"
+      "siteBuildingName": "제물포여자중학교 교사1동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 308,
@@ -55271,7 +55902,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "에이스프라자1"
+      "siteBuildingName": "에이스프라자1",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 309,
@@ -55345,7 +55977,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "에이스프라자2"
+      "siteBuildingName": "에이스프라자2",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 310,
@@ -55419,7 +56052,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천가톨릭대학교 카펠라관"
+      "siteBuildingName": "인천가톨릭대학교 카펠라관",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 311,
@@ -55494,7 +56128,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천 송도 꿈 유치원"
+      "siteBuildingName": "인천 송도 꿈 유치원",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 312,
@@ -55568,7 +56203,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천재능대학교 행복기숙사 2"
+      "siteBuildingName": "인천재능대학교 행복기숙사 2",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 313,
@@ -55642,7 +56278,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "비알씨연구소 2동"
+      "siteBuildingName": "비알씨연구소 2동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 314,
@@ -55716,7 +56353,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "올림푸스한국(주)K-TEC"
+      "siteBuildingName": "올림푸스한국(주)K-TEC",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 315,
@@ -55790,7 +56428,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "한국유미코아촉매 유한책임회사"
+      "siteBuildingName": "한국유미코아촉매 유한책임회사",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 316,
@@ -55864,7 +56503,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "극지환경 재현 실용화센터"
+      "siteBuildingName": "극지환경 재현 실용화센터",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 317,
@@ -55939,7 +56579,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천미송유치원"
+      "siteBuildingName": "인천미송유치원",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 318,
@@ -56014,7 +56655,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "구월중학교 교사1동"
+      "siteBuildingName": "구월중학교 교사1동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 319,
@@ -56088,7 +56730,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "뇌과학연구원 주건축물제1동"
+      "siteBuildingName": "뇌과학연구원 주건축물제1동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 320,
@@ -56163,7 +56806,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "구월여자중학교 교사1동"
+      "siteBuildingName": "구월여자중학교 교사1동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 321,
@@ -56238,7 +56882,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "성리초등학교 교사1동"
+      "siteBuildingName": "성리초등학교 교사1동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 322,
@@ -56313,7 +56958,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "소래초등학교"
+      "siteBuildingName": "소래초등학교",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 323,
@@ -56388,7 +57034,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "논곡중학교"
+      "siteBuildingName": "논곡중학교",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 324,
@@ -56463,7 +57110,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "논곡초등학교 1동"
+      "siteBuildingName": "논곡초등학교 1동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 325,
@@ -56538,7 +57186,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "논현초등학교"
+      "siteBuildingName": "논현초등학교",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 326,
@@ -56611,7 +57260,9 @@
       "contractPowerKw": 750,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 327,
@@ -56684,7 +57335,9 @@
       "contractPowerKw": 750,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 328,
@@ -56757,7 +57410,9 @@
       "contractPowerKw": 750,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 329,
@@ -57140,7 +57795,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "주안초등학교 교사동"
+      "siteBuildingName": "주안초등학교 교사동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 334,
@@ -57215,7 +57871,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "신송고등학교"
+      "siteBuildingName": "신송고등학교",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 335,
@@ -57290,7 +57947,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천먼우금초등학교"
+      "siteBuildingName": "인천먼우금초등학교",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 336,
@@ -57365,7 +58023,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "신송초등학교"
+      "siteBuildingName": "신송초등학교",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 337,
@@ -57440,7 +58099,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "신송중학교"
+      "siteBuildingName": "신송중학교",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 338,
@@ -57514,7 +58174,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "도담프라자 주건축물제1동"
+      "siteBuildingName": "도담프라자 주건축물제1동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 339,
@@ -57589,7 +58250,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "능허대중학교"
+      "siteBuildingName": "능허대중학교",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 340,
@@ -57664,7 +58326,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천첨단초등학교 교사동"
+      "siteBuildingName": "인천첨단초등학교 교사동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 341,
@@ -57738,7 +58401,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천가톨릭대학교 가브리엘관"
+      "siteBuildingName": "인천가톨릭대학교 가브리엘관",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 342,
@@ -57812,7 +58476,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "삼성 바이오로직스 개발동"
+      "siteBuildingName": "삼성 바이오로직스 개발동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 343,
@@ -57886,7 +58551,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "주건축물제1동"
+      "siteBuildingName": "주건축물제1동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 344,
@@ -57960,7 +58626,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "에이티아이(주)"
+      "siteBuildingName": "에이티아이(주)",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 345,
@@ -58034,7 +58701,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "대봉그룹 송도 B&H Plex"
+      "siteBuildingName": "대봉그룹 송도 B&amp;H Plex",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 346,
@@ -58112,7 +58780,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "와이엠티(주)송도 연구센터 주건축물제1동"
+      "siteBuildingName": "와이엠티(주)송도 연구센터 주건축물제1동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 347,
@@ -58187,7 +58856,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천미송초등학교 교사동"
+      "siteBuildingName": "인천미송초등학교 교사동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 348,
@@ -58262,7 +58932,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천은송중학교 교사동"
+      "siteBuildingName": "인천은송중학교 교사동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 349,
@@ -58337,7 +59008,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천은송초등학교 교사동"
+      "siteBuildingName": "인천은송초등학교 교사동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 350,
@@ -58412,7 +59084,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천송담초등학교"
+      "siteBuildingName": "인천송담초등학교",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 351,
@@ -58487,7 +59160,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천송빛초등학교 1"
+      "siteBuildingName": "인천송빛초등학교 1",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 352,
@@ -58562,7 +59236,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천현송초등학교 초등학교"
+      "siteBuildingName": "인천현송초등학교 초등학교",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 353,
@@ -58637,7 +59312,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천현송중학교"
+      "siteBuildingName": "인천현송중학교",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 354,
@@ -58712,7 +59388,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "정각초등학교"
+      "siteBuildingName": "정각초등학교",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 355,
@@ -58787,7 +59464,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "신월초등학교"
+      "siteBuildingName": "신월초등학교",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 356,
@@ -58861,7 +59539,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "가천임상기초연구센터"
+      "siteBuildingName": "가천임상기초연구센터",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 357,
@@ -58935,7 +59614,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천광역시교육청학생안전체험관"
+      "siteBuildingName": "인천광역시교육청학생안전체험관",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 358,
@@ -59010,7 +59690,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "성리중학교"
+      "siteBuildingName": "성리중학교",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 359,
@@ -59085,7 +59766,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "만월초등학교"
+      "siteBuildingName": "만월초등학교",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 360,
@@ -59160,7 +59842,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천남동고등학교"
+      "siteBuildingName": "인천남동고등학교",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 361,
@@ -59235,7 +59918,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "논현중학교"
+      "siteBuildingName": "논현중학교",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 362,
@@ -59310,7 +59994,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "논현고등학교"
+      "siteBuildingName": "논현고등학교",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 363,
@@ -59385,7 +60070,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "동방중학교"
+      "siteBuildingName": "동방중학교",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 364,
@@ -59535,7 +60221,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "캐슬베리"
+      "siteBuildingName": "캐슬베리",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 366,
@@ -59609,7 +60296,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "주건축물제1동"
+      "siteBuildingName": "주건축물제1동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 367,
@@ -59683,7 +60371,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "산토리니빌"
+      "siteBuildingName": "산토리니빌",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 368,
@@ -59757,7 +60446,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "유진 오피스텔"
+      "siteBuildingName": "유진 오피스텔",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 369,
@@ -59831,7 +60521,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "대진빌딩"
+      "siteBuildingName": "대진빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 370,
@@ -59905,7 +60596,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "아카데미텔"
+      "siteBuildingName": "아카데미텔",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 371,
@@ -59915,8 +60607,8 @@
       "cellKey": "인천_1007_1002",
       "companyName": "다복빌딩",
       "buildingName": "다복빌딩",
-      "ceoName": "김준석",
-      "contactName": "김준석",
+      "ceoName": "김원석",
+      "contactName": "김원석",
       "phone": "010-9239-9835",
       "sampleType": "예비표본",
       "industry": "업무시설",
@@ -59991,8 +60683,8 @@
       "cellKey": "인천_1007_1002",
       "companyName": "서희 스타힐스 스타디움 센트럴시티 201동",
       "buildingName": "서희 스타힐스 스타디움 센트럴시티 201동",
-      "ceoName": "박원준",
-      "contactName": "박원준",
+      "ceoName": "한승규",
+      "contactName": "한승규",
       "phone": "010-3457-1074",
       "sampleType": "예비표본",
       "industry": "업무시설",
@@ -60067,8 +60759,8 @@
       "cellKey": "인천_1007_1002",
       "companyName": "코지팰리스",
       "buildingName": "코지팰리스",
-      "ceoName": "이남규",
-      "contactName": "이남규",
+      "ceoName": "정창식",
+      "contactName": "정창식",
       "phone": "010-7563-3571",
       "sampleType": "예비표본",
       "industry": "업무시설",
@@ -60207,7 +60899,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "HM팰리스"
+      "siteBuildingName": "HM팰리스",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 375,
@@ -60281,7 +60974,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "KB국민은행"
+      "siteBuildingName": "KB국민은행",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 376,
@@ -60355,7 +61049,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "일류빌딩"
+      "siteBuildingName": "일류빌딩",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 377,
@@ -60429,7 +61124,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "구월주상복합"
+      "siteBuildingName": "구월주상복합",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 378,
@@ -60503,7 +61199,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "남인천지점사옥"
+      "siteBuildingName": "남인천지점사옥",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 379,
@@ -60577,7 +61274,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "신영구월지웰시티푸르지오 오피스텔(주차장)"
+      "siteBuildingName": "신영구월지웰시티푸르지오 오피스텔(주차장)",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 380,
@@ -60651,7 +61349,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "인천상공회의소"
+      "siteBuildingName": "인천상공회의소",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 381,
@@ -60724,7 +61423,9 @@
       "contractPowerKw": 950,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 382,
@@ -60734,8 +61435,8 @@
       "cellKey": "인천_1007_1003",
       "companyName": "투민힐스빌",
       "buildingName": "투민힐스빌",
-      "ceoName": "박원모",
-      "contactName": "박원모",
+      "ceoName": "이태호",
+      "contactName": "이태호",
       "phone": "010-8480-7924",
       "sampleType": "본표본",
       "industry": "업무시설",
@@ -60876,7 +61577,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "카르페디엠"
+      "siteBuildingName": "카르페디엠",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 384,
@@ -60950,7 +61652,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "신영구월지웰시티푸르지오 104동"
+      "siteBuildingName": "신영구월지웰시티푸르지오 104동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 385,
@@ -61026,7 +61729,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "굿모닝타워"
+      "siteBuildingName": "굿모닝타워",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 386,
@@ -61102,7 +61806,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "새마을금고중앙회인천지역본부회관"
+      "siteBuildingName": "새마을금고중앙회인천지역본부회관",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 387,
@@ -61178,7 +61883,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "마커스"
+      "siteBuildingName": "마커스",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 388,
@@ -61254,7 +61960,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "국민연금인천회관"
+      "siteBuildingName": "국민연금인천회관",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 389,
@@ -61264,8 +61971,8 @@
       "cellKey": "인천_1007_1004",
       "companyName": "송도 스마트스퀘어 A동",
       "buildingName": "송도 스마트스퀘어 A동",
-      "ceoName": "윤정호",
-      "contactName": "윤정호",
+      "ceoName": "정창민",
+      "contactName": "정창민",
       "phone": "010-8299-6271",
       "sampleType": "본표본",
       "industry": "업무시설",
@@ -61276,26 +61983,26 @@
       "address": "인천 연수구",
       "handledItems": "업무시설",
       "mainProducts": "30,000-50,000㎡",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1004",
       "memo": "",
       "surveyorAccount": "701493",
       "surveyorName": "김정례",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 389,
       "surveyorId": "701493",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=821888&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=821888&page=1",
-      "status": "진행중(75%)",
-      "progress": "75%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "821888",
       "openDate": "선정",
       "slotIndex": 389,
       "slotExtra": "선정 / 0%",
       "ranId": "821888",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "송도 스마트스퀘어 A동",
       "estimatedGrossAreaM2": 38000,
       "roadAddress": "",
@@ -61332,7 +62039,9 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "송도 스마트스퀘어 A동"
+      "siteBuildingName": "송도 스마트스퀘어 A동",
+      "ceilingHeightM": "2.9",
+      "surveyCompleted": "완료"
     },
     {
       "seq": 390,
@@ -61410,7 +62119,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "호반 써밋 송도 110동(오피스텔)"
+      "siteBuildingName": "호반 써밋 송도 110동(오피스텔)",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 391,
@@ -61488,7 +62198,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "수아비스"
+      "siteBuildingName": "수아비스",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 392,
@@ -61566,7 +62277,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "주안리가스퀘어"
+      "siteBuildingName": "주안리가스퀘어",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 393,
@@ -61644,7 +62356,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "신성쇼핑"
+      "siteBuildingName": "신성쇼핑",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 394,
@@ -61722,7 +62435,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "힐스테이트 송도 더스카이 201동"
+      "siteBuildingName": "힐스테이트 송도 더스카이 201동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 395,
@@ -61800,7 +62514,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "송도 센트로드 씨동"
+      "siteBuildingName": "송도 센트로드 씨동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 396,
@@ -61878,7 +62593,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "더샵 송도아크베이 201동"
+      "siteBuildingName": "더샵 송도아크베이 201동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 397,
@@ -61956,7 +62672,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "송도 스마트스퀘어 B동"
+      "siteBuildingName": "송도 스마트스퀘어 B동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 398,
@@ -62034,7 +62751,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "랜드마크시티 센트럴 더샵 205동"
+      "siteBuildingName": "랜드마크시티 센트럴 더샵 205동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 399,
@@ -62112,7 +62830,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "랜드마크시티 센트럴 더샵 204동"
+      "siteBuildingName": "랜드마크시티 센트럴 더샵 204동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 400,
@@ -62190,7 +62909,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "삼성생명 인천 구월동빌딩"
+      "siteBuildingName": "삼성생명 인천 구월동빌딩",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 401,
@@ -62264,7 +62984,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "이토타워/꼬르띨레오피스텔"
+      "siteBuildingName": "이토타워/꼬르띨레오피스텔",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 402,
@@ -62342,7 +63063,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "구월아시아드 더블루시티"
+      "siteBuildingName": "구월아시아드 더블루시티",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 403,
@@ -62352,8 +63074,8 @@
       "cellKey": "인천_1007_1005",
       "companyName": "효성 해링턴타워 인하",
       "buildingName": "효성 해링턴타워 인하",
-      "ceoName": "김동열",
-      "contactName": "김동열",
+      "ceoName": "이동열",
+      "contactName": "이동열",
       "phone": "010-5891-3212",
       "sampleType": "전수층",
       "industry": "업무시설",
@@ -62428,8 +63150,8 @@
       "cellKey": "인천_1007_1005",
       "companyName": "인하대역 헤리움 메트로 타워",
       "buildingName": "인하대역 헤리움 메트로 타워",
-      "ceoName": "이원모",
-      "contactName": "이원모",
+      "ceoName": "서원동",
+      "contactName": "서원동",
       "phone": "010-3992-3175",
       "sampleType": "전수층",
       "industry": "업무시설",
@@ -62572,7 +63294,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "e편한세상 시티 인하대역"
+      "siteBuildingName": "e편한세상 시티 인하대역",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 406,
@@ -62582,8 +63305,8 @@
       "cellKey": "인천_1008_1001",
       "companyName": "1동",
       "buildingName": "1동",
-      "ceoName": "오현종",
-      "contactName": "오현종",
+      "ceoName": "김현종",
+      "contactName": "김현종",
       "phone": "010-4914-0856",
       "sampleType": "본표본",
       "industry": "숙박시설",
@@ -62722,7 +63445,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "Hotel bay 204 주건축물제1동"
+      "siteBuildingName": "Hotel bay 204 주건축물제1동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 408,
@@ -62795,7 +63519,9 @@
       "contractPowerKw": 500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 409,
@@ -62868,7 +63594,9 @@
       "contractPowerKw": 500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     }
   ]
 }

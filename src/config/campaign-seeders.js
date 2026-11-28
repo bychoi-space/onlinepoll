@@ -31,8 +31,10 @@ export function seedInitialCampaigns({
             needSave = true;
           }
         });
-        if (camp.status === 'completed' && (camp.surveyType === 'globalri_literacy' || camp.surveyType === 'gallup_return_farm' || camp.surveyType === 'gallup_agriwork' || camp.surveyType === 'kmac_kbpi')) {
-          const hasUnrunReady = camp.quotaDatabase.some(q => !q.quotaStatus || q.quotaStatus === 'ready');
+        if (camp.status === 'completed' && (camp.surveyType === 'globalri_literacy' || camp.surveyType === 'gallup_return_farm' || camp.surveyType === 'gallup_agriwork' || camp.surveyType === 'kmac_kbpi' || camp.surveyType === 'hrc_energy')) {
+          const hasUnrunReady = camp.surveyType === 'hrc_energy'
+            ? camp.quotaDatabase.some(q => q.selectionType === '선정' && (!q.quotaStatus || q.quotaStatus === 'ready'))
+            : camp.quotaDatabase.some(q => !q.quotaStatus || q.quotaStatus === 'ready');
           if (hasUnrunReady) {
             camp.status = 'ready';
             needSave = true;
@@ -44,7 +46,7 @@ export function seedInitialCampaigns({
       }
     });
 
-    // 2025년 기준 에너지총조사 [건물] 3개 조사원 캠페인 자동 시드
+    // 2025년 기준 에너지총조사 [건물] 10개 조사원 캠페인 자동 시드
     const hrcSeedSpecs = [
       {
         id: 'camp_hrc_energy_700275',
@@ -71,34 +73,39 @@ export function seedInitialCampaigns({
         id: 'camp_hrc_energy_701494',
         loginId: '701494',
         surveyorName: '유희정',
-        title: '2025년 기준 에너지총조사 [건물] - 701494 (유희정 / 선정 47건)',
-        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 서울 구로구·송파구·용산구 (선정 47건 / 대체 17건 · 기입력 보존)'
+        requirePhone: true,
+        title: '2025년 기준 에너지총조사 [건물] - 701494 (유희정 / 전화번호 확보 선정 53건)',
+        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 서울 구로구·송파구·용산구 (전화번호 확보 선정 53건 · 구글시트 가이드 연동)'
       },
       {
         id: 'camp_hrc_energy_700193',
         loginId: '700193',
         surveyorName: '강영미',
-        title: '2025년 기준 에너지총조사 [건물] - 700193 (강영미 / 선정 5건 · 전체 15건)',
-        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 서울 노원구 (선정 5건 / 대체 10건 · 구글시트 가이드 연동)'
+        requirePhone: true,
+        title: '2025년 기준 에너지총조사 [건물] - 700193 (강영미 / 선정 5건 · 전화번호 확보 15건)',
+        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 서울 노원구 (선정 5건 / 대체 10건 · 전화번호 확보분 · 구글시트 가이드 연동)'
       },
       {
         id: 'camp_hrc_energy_700189',
         loginId: '700189',
         surveyorName: '김정례',
-        title: '2025년 기준 에너지총조사 [건물] - 700189 (김정례 / 선정 15건 · 전체 25건)',
-        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 경기 남양주시 (선정 15건 / 대체 10건 · 구글시트 가이드 연동)'
+        requirePhone: true,
+        title: '2025년 기준 에너지총조사 [건물] - 700189 (김정례 / 선정 15건 · 전화번호 확보 25건)',
+        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 경기 남양주시 (선정 15건 / 대체 10건 · 전화번호 확보분 · 구글시트 가이드 연동)'
       },
       {
         id: 'camp_hrc_energy_701492',
         loginId: '701492',
         surveyorName: '문선영',
-        title: '2025년 기준 에너지총조사 [건물] - 701492 (문선영 / 선정 74건 · 전체 478건)',
-        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 경기 수원·안양·안산·화성·용인 등 (선정 74건 / 대체 404건 · 구글시트 가이드 연동)'
+        requirePhone: true,
+        title: '2025년 기준 에너지총조사 [건물] - 701492 (문선영 / 전화번호 확보 선정 76건)',
+        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 경기 수원·안양·안산·화성·용인 등 (전화번호 확보 선정 76건 · 구글시트 가이드 연동)'
       },
       {
         id: 'camp_hrc_energy_700550',
         loginId: '700550',
         surveyorName: '최미자',
+        requirePhone: true,
         title: '2025년 기준 에너지총조사 [건물] - 700550 (최미자 / 전화번호 확보 선정 72건)',
         description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 서울 동대문·종로·중구·용산·금천 외 (전화번호 확보 선정 72건 · 구글시트 가이드 연동)'
       },
@@ -106,15 +113,17 @@ export function seedInitialCampaigns({
         id: 'camp_hrc_energy_701495',
         loginId: '701495',
         surveyorName: '김재순',
-        title: '2025년 기준 에너지총조사 [건물] - 701495 (김재순 / 전화번호 확보 선정 38건)',
-        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 경기 남양주·구리·의정부·화성 외 (전화번호 확보 선정 38건 · 구글시트 가이드 연동)'
+        requirePhone: true,
+        title: '2025년 기준 에너지총조사 [건물] - 701495 (김재순 / 전화번호 확보 선정 69건)',
+        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 경기 남양주·구리·의정부·화성 외 (전화번호 확보 선정 69건 · 구글시트 가이드 연동)'
       },
       {
         id: 'camp_hrc_energy_701497',
         loginId: '701497',
         surveyorName: '정소영',
-        title: '2025년 기준 에너지총조사 [건물] - 701497 (정소영 / 전화번호 확보 선정 39건)',
-        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 서울 강남·서초·영등포·송파 외 서초/성북 열 (전화번호 확보 선정 39건 · 구글시트 가이드 연동)'
+        requirePhone: true,
+        title: '2025년 기준 에너지총조사 [건물] - 701497 (정소영 / 전화번호 확보 선정 52건)',
+        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 서울 강남·서초·영등포·송파 외 서초/성북 열 (전화번호 확보 선정 52건 · 구글시트 가이드 연동)'
       }
     ];
 
@@ -164,7 +173,13 @@ export function seedInitialCampaigns({
                 if (guideEntry[nonEmptyKey] && item[nonEmptyKey] !== guideEntry[nonEmptyKey]) {
                   item[nonEmptyKey] = guideEntry[nonEmptyKey];
                   if (nonEmptyKey === 'mainUse') item.industry = guideEntry.mainUse;
-                  if (nonEmptyKey === 'contactName' && !item.giftSigned) item.ceoName = guideEntry.contactName;
+                  if (nonEmptyKey === 'contactName') {
+                    item.ceoName = guideEntry.contactName;
+                    if (item.giftSignerName) item.giftSignerName = guideEntry.contactName;
+                  }
+                  if (nonEmptyKey === 'phone' && item.giftSignerPhone) {
+                    item.giftSignerPhone = guideEntry.phone;
+                  }
                   diskQuotaModified = true;
                 }
               }
@@ -195,7 +210,7 @@ export function seedInitialCampaigns({
               index: item.index || idx + 1,
               seq: item.seq || idx + 1,
               companyName: item.buildingName || item.companyName || `건물_${uidStr}`,
-              ceoName: item.giftSignerName || item.contactName || item.ceoName || '관리소장',
+              ceoName: item.contactName || item.giftSignerName || item.ceoName || '관리소장',
               slotUrl: `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${uidStr}&page=1`,
               surveyUrl: `https://tapi.hrcglobal.com/q260342/Survey4?pid=${uidStr}&page=1`,
               status: isDone ? '완료' : (item.status || '대기'),
@@ -268,6 +283,25 @@ export function seedInitialCampaigns({
           existingCamp.quotaSourceFile = quotaSourceFile;
           needUpdate = true;
         } else if (quotaDb.length > 0) {
+          const seedUidSet = new Set(quotaDb.map(q => String(q.uid || '').trim()).filter(Boolean));
+          if (spec.requirePhone) {
+            const phoneDigitsRe = /\d{8,11}/;
+            const filteredExisting = existingCamp.quotaDatabase.filter(row => {
+              const u = String(row?.uid || '').trim();
+              if (seedUidSet.has(u)) return true;
+              const isDoneOrActive =
+                row.quotaStatus === 'completed' ||
+                row.status === '완료' ||
+                Boolean(row.giftSigned) ||
+                (row.progress && row.progress !== '0%');
+              const hasPhone = phoneDigitsRe.test(String(row?.phone || '').replace(/\D/g, ''));
+              return isDoneOrActive || hasPhone;
+            });
+            if (filteredExisting.length !== existingCamp.quotaDatabase.length) {
+              existingCamp.quotaDatabase = filteredExisting;
+              needUpdate = true;
+            }
+          }
           const existingByUid = new Map(
             existingCamp.quotaDatabase.map(q => [String(q.uid || '').trim(), q])
           );
@@ -289,9 +323,19 @@ export function seedInitialCampaigns({
               if (qItem[nonEmptyKey] && target[nonEmptyKey] !== qItem[nonEmptyKey]) {
                 target[nonEmptyKey] = qItem[nonEmptyKey];
                 if (nonEmptyKey === 'mainUse') target.industry = qItem.mainUse;
-                if (nonEmptyKey === 'contactName' && !target.giftSigned) target.ceoName = qItem.contactName;
+                if (nonEmptyKey === 'contactName') {
+                  target.ceoName = qItem.contactName;
+                  if (target.giftSignerName) target.giftSignerName = qItem.contactName;
+                }
+                if (nonEmptyKey === 'phone' && target.giftSignerPhone) {
+                  target.giftSignerPhone = qItem.phone;
+                }
                 needUpdate = true;
               }
+            }
+            if (qItem.contactName && target.ceoName !== qItem.contactName) {
+              target.ceoName = qItem.contactName;
+              needUpdate = true;
             }
             if (qItem.buildingName && target.buildingName !== qItem.buildingName) {
               target.buildingName = qItem.buildingName;
@@ -317,15 +361,25 @@ export function seedInitialCampaigns({
           if (needUpdate) {
             existingCamp.quotaDatabase.forEach((row, idx) => {
               row.index = idx + 1;
-              if (!row.seq) row.seq = idx + 1;
+              if (spec.requirePhone || !row.seq) row.seq = idx + 1;
             });
           }
         }
-        const metaChanged = existingCamp.title !== spec.title || existingCamp.description !== spec.description;
+        const hasNewReadySelected = existingCamp.quotaDatabase.some(
+          q => q.selectionType === '선정' && (!q.quotaStatus || q.quotaStatus === 'ready')
+        );
+        const nextStatus = (existingCamp.status === 'completed' && hasNewReadySelected)
+          ? 'ready'
+          : existingCamp.status;
+        const metaChanged =
+          existingCamp.title !== spec.title ||
+          existingCamp.description !== spec.description ||
+          nextStatus !== existingCamp.status;
         if (needUpdate || metaChanged || existingCamp.quotaSourceFile !== quotaSourceFile) {
           CampaignStore.updateCampaign(existingCamp.id, {
             title: spec.title,
             description: spec.description,
+            status: nextStatus,
             quotaDatabase: existingCamp.quotaDatabase,
             quotaSourceFile: quotaSourceFile || existingCamp.quotaSourceFile
           });
