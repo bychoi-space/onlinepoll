@@ -1322,7 +1322,7 @@ export function renderHrcEnergyQuotaTable({
 
     const colSpec3Html = isCommercialRow
       ? `<div style="display: flex; flex-direction: column; gap: 3px; align-items: center;">
-           <span class="badge-status ${item.useCooking ? 'success' : 'ready'} font-bold" style="padding: 2px 7px; font-size: 11px;">${item.useCooking ? `B3 취사함 (가스 ${escapeHtml(String(item.cookingGasDevices || 3))}대)` : 'B3 취사안함 (전기전용)'}</span>
+           <span class="badge-status ${item.useCooking ? 'success' : 'ready'} font-bold" style="padding: 2px 7px; font-size: 11px;">${item.useCooking ? `B3 취사함 (${item.cookingFacilityLabel ? `${escapeHtml(item.cookingFacilityLabel)} · ` : ''}가스 ${escapeHtml(String(item.cookingGasDevices || 3))}대)` : 'B3 취사안함 (전기전용)'}</span>
            <span style="font-size: 11px; color: #334155; font-weight: 600;">${escapeHtml(item.departmentName || '관리팀')} · ${escapeHtml(gasTxt)}</span>
          </div>`
       : `<div style="display: flex; flex-direction: column; gap: 3px; align-items: center;">

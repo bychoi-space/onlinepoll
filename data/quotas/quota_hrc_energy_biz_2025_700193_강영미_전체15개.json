@@ -7,7 +7,7 @@
   "totalCount": 15,
   "selectedCount": 15,
   "createdAt": "2026-11-29T11:13:26.750Z",
-  "updatedAt": "2026-11-29T11:43:04.561Z",
+  "updatedAt": "2026-11-29T13:36:19.329Z",
   "data": [
     {
       "index": 1,
@@ -19,7 +19,7 @@
       "uid": "311110",
       "companyName": "서울과학기술대학교",
       "buildingName": "서울과학기술대학교",
-      "sq12BuildingName": "A7:85(교육 서비스업(대학))",
+      "sq12BuildingName": "A7:85(교육 서비스업(대학 · 구내식당·조리실 포함))",
       "tapiCeoName": "김동환",
       "ceoName": "김동환",
       "contactName": "김동환",
@@ -34,9 +34,9 @@
       "detailAddress": "본부동 2층",
       "siteBuildingName": "서울과학기술대학교",
       "mainUse": "교육·연구기관",
-      "industry": "교육 서비스업(대학)",
+      "industry": "교육 서비스업(대학 · 구내식당·조리실 포함)",
       "ksic2": "85",
-      "ksicLabel": "교육 서비스업(대학)",
+      "ksicLabel": "교육 서비스업(대학 · 구내식당·조리실 포함)",
       "isBuildingManager": true,
       "totalBuildings": 33,
       "fullUseBuildings": 33,
@@ -76,7 +76,7 @@
       "b11Codes": [
         "4"
       ],
-      "b11Raw": "개별 EHP(전기31)",
+      "b11Raw": "개별 EHP(전기31) + B3 취사(구내식당·조리실 도시가스23 18대)",
       "t41Codes": [
         "1"
       ],
@@ -98,14 +98,15 @@
       "contactCount": "2",
       "status": "완료",
       "quotaStatus": "completed",
-      "error": "[UID 311110] 문항 q1515 검증 오류: 질문에 답해주세요.",
       "surveyCompleted": "완료",
       "giftSigned": true,
       "giftBrand": "신세계",
       "giftValue": "5000",
       "giftSignerName": "김동환",
       "giftSignerPhone": "010-5297-1743",
-      "giftStyleLabel": "스타일 H · 초성 강조 싸인체 (강한 첫획+우측 뻗침)"
+      "giftStyleLabel": "스타일 H · 초성 강조 싸인체 (강한 첫획+우측 뻗침)",
+      "cookingFacilityLabel": "구내식당·조리실",
+      "d21Raw": "사용한다 (구내식당·조리실 취사)"
     },
     {
       "index": 2,
@@ -117,7 +118,7 @@
       "uid": "311111",
       "companyName": "삼육대학교",
       "buildingName": "삼육대학교",
-      "sq12BuildingName": "A7:85(교육 서비스업(대학))",
+      "sq12BuildingName": "A7:85(교육 서비스업(대학 · 구내식당·조리실 포함))",
       "tapiCeoName": "제해종",
       "ceoName": "제해종",
       "contactName": "제해종",
@@ -132,9 +133,9 @@
       "detailAddress": "1층 107호",
       "siteBuildingName": "삼육대학교",
       "mainUse": "교육·연구기관",
-      "industry": "교육 서비스업(대학)",
+      "industry": "교육 서비스업(대학 · 구내식당·조리실 포함)",
       "ksic2": "85",
-      "ksicLabel": "교육 서비스업(대학)",
+      "ksicLabel": "교육 서비스업(대학 · 구내식당·조리실 포함)",
       "isBuildingManager": true,
       "totalBuildings": 35,
       "fullUseBuildings": 35,
@@ -174,7 +175,7 @@
       "b11Codes": [
         "4"
       ],
-      "b11Raw": "개별 EHP(전기31)",
+      "b11Raw": "개별 EHP(전기31) + B3 취사(구내식당·조리실 도시가스23 12대)",
       "t41Codes": [
         "1"
       ],
@@ -196,14 +197,15 @@
       "contactCount": "2",
       "status": "완료",
       "quotaStatus": "completed",
-      "error": "[UID 311111] 문항 q1515 검증 오류: 질문에 답해주세요.",
       "surveyCompleted": "완료",
       "giftSigned": true,
       "giftBrand": "신세계",
       "giftValue": "5000",
       "giftSignerName": "제해종",
       "giftSignerPhone": "010-7211-7659",
-      "giftStyleLabel": "스타일 E · 단순 약식체 (성씨 위주+단순 물결 생략)"
+      "giftStyleLabel": "스타일 E · 단순 약식체 (성씨 위주+단순 물결 생략)",
+      "cookingFacilityLabel": "구내식당·조리실",
+      "d21Raw": "사용한다 (구내식당·조리실 취사)"
     },
     {
       "index": 3,
@@ -215,7 +217,7 @@
       "uid": "311112",
       "companyName": "서울여자대학교",
       "buildingName": "서울여자대학교",
-      "sq12BuildingName": "A7:85(교육 서비스업(대학))",
+      "sq12BuildingName": "A7:85(교육 서비스업(대학 · 구내식당·조리실 포함))",
       "tapiCeoName": "승현우",
       "ceoName": "승현우",
       "contactName": "승현우",
@@ -230,9 +232,9 @@
       "detailAddress": "행정관(대학본부) 2층 210호",
       "siteBuildingName": "서울여자대학교",
       "mainUse": "교육·연구기관",
-      "industry": "교육 서비스업(대학)",
+      "industry": "교육 서비스업(대학 · 구내식당·조리실 포함)",
       "ksic2": "85",
-      "ksicLabel": "교육 서비스업(대학)",
+      "ksicLabel": "교육 서비스업(대학 · 구내식당·조리실 포함)",
       "isBuildingManager": true,
       "totalBuildings": 20,
       "fullUseBuildings": 20,
@@ -272,7 +274,7 @@
       "b11Codes": [
         "4"
       ],
-      "b11Raw": "개별 EHP(전기31)",
+      "b11Raw": "개별 EHP(전기31) + B3 취사(구내식당·조리실 도시가스23 14대)",
       "t41Codes": [
         "1"
       ],
@@ -294,14 +296,15 @@
       "contactCount": "2",
       "status": "완료",
       "quotaStatus": "completed",
-      "error": "[UID 311112] 문항 q1515 검증 오류: 질문에 답해주세요.",
       "surveyCompleted": "완료",
       "giftSigned": true,
       "giftBrand": "신세계",
       "giftValue": "5000",
       "giftSignerName": "승현우",
       "giftSignerPhone": "010-3799-4958",
-      "giftStyleLabel": "스타일 F · 60~70대 어르신 정자체 (세로 장체·눌러쓰기)"
+      "giftStyleLabel": "스타일 F · 60~70대 어르신 정자체 (세로 장체·눌러쓰기)",
+      "cookingFacilityLabel": "구내식당·조리실",
+      "d21Raw": "사용한다 (구내식당·조리실 취사)"
     },
     {
       "index": 4,
@@ -395,7 +398,9 @@
       "giftValue": "5000",
       "giftSignerName": "조선기",
       "giftSignerPhone": "010-9817-2715",
-      "giftStyleLabel": "스타일 E · 단순 약식체 (성씨 위주+단순 물결 생략)"
+      "giftStyleLabel": "스타일 E · 단순 약식체 (성씨 위주+단순 물결 생략)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 5,
@@ -487,7 +492,9 @@
       "giftValue": "5000",
       "giftSignerName": "전용환",
       "giftSignerPhone": "010-8460-4791",
-      "giftStyleLabel": "스타일 E · 단순 약식체 (성씨 위주+단순 물결 생략)"
+      "giftStyleLabel": "스타일 E · 단순 약식체 (성씨 위주+단순 물결 생략)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 6,
@@ -580,7 +587,9 @@
       "giftValue": "5000",
       "giftSignerName": "오상호",
       "giftSignerPhone": "010-8103-9842",
-      "giftStyleLabel": "스타일 A · 중장년 정자체 (각진 획·묵직한 필압)"
+      "giftStyleLabel": "스타일 A · 중장년 정자체 (각진 획·묵직한 필압)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 7,
@@ -672,7 +681,9 @@
       "giftValue": "5000",
       "giftSignerName": "신재풍",
       "giftSignerPhone": "010-7587-3468",
-      "giftStyleLabel": "스타일 G · 초간단 일필 약식체 (무심한 단선 약식 싸인)"
+      "giftStyleLabel": "스타일 G · 초간단 일필 약식체 (무심한 단선 약식 싸인)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 8,
@@ -765,7 +776,9 @@
       "giftValue": "5000",
       "giftSignerName": "송근영",
       "giftSignerPhone": "010-4922-9824",
-      "giftStyleLabel": "스타일 H · 초성 강조 싸인체 (강한 첫획+우측 뻗침)"
+      "giftStyleLabel": "스타일 H · 초성 강조 싸인체 (강한 첫획+우측 뻗침)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 9,
@@ -859,7 +872,9 @@
       "giftValue": "5000",
       "giftSignerName": "오재필",
       "giftSignerPhone": "010-6679-4856",
-      "giftStyleLabel": "스타일 E · 단순 약식체 (성씨 위주+단순 물결 생략)"
+      "giftStyleLabel": "스타일 E · 단순 약식체 (성씨 위주+단순 물결 생략)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 10,
@@ -954,7 +969,9 @@
       "giftValue": "5000",
       "giftSignerName": "김학용",
       "giftSignerPhone": "010-8267-6505",
-      "giftStyleLabel": "스타일 H · 초성 강조 싸인체 (강한 첫획+우측 뻗침)"
+      "giftStyleLabel": "스타일 H · 초성 강조 싸인체 (강한 첫획+우측 뻗침)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 11,
@@ -966,7 +983,7 @@
       "uid": "312040",
       "companyName": "의료법인행복나눔의료재단사랑요양병원",
       "buildingName": "의료법인행복나눔의료재단사랑요양병원",
-      "sq12BuildingName": "A7:86(보건업(요양병원))",
+      "sq12BuildingName": "A7:86(보건업(요양병원 · 구내식당·조리실 포함))",
       "tapiCeoName": "조무형",
       "ceoName": "조무형",
       "contactName": "조무형",
@@ -981,9 +998,9 @@
       "detailAddress": "1층",
       "siteBuildingName": "사랑요양병원",
       "mainUse": "공공·보건·복지",
-      "industry": "보건업(요양병원)",
+      "industry": "보건업(요양병원 · 구내식당·조리실 포함)",
       "ksic2": "86",
-      "ksicLabel": "보건업(요양병원)",
+      "ksicLabel": "보건업(요양병원 · 구내식당·조리실 포함)",
       "isBuildingManager": true,
       "totalBuildings": 1,
       "fullUseBuildings": 1,
@@ -1024,7 +1041,7 @@
       "b11Codes": [
         "4"
       ],
-      "b11Raw": "개별 EHP(전기31)",
+      "b11Raw": "개별 EHP(전기31) + B3 취사(구내식당·조리실 도시가스23 6대)",
       "t41Codes": [
         "1"
       ],
@@ -1052,7 +1069,9 @@
       "giftValue": "5000",
       "giftSignerName": "조무형",
       "giftSignerPhone": "010-5421-3219",
-      "giftStyleLabel": "스타일 B · 중년 행서 흘려쓰기 (우상향 연속 필기)"
+      "giftStyleLabel": "스타일 B · 중년 행서 흘려쓰기 (우상향 연속 필기)",
+      "cookingFacilityLabel": "구내식당·조리실",
+      "d21Raw": "사용한다 (구내식당·조리실 취사)"
     },
     {
       "index": 12,
@@ -1064,7 +1083,7 @@
       "uid": "312489",
       "companyName": "프뢰벨슐레어린이집",
       "buildingName": "프뢰벨슐레어린이집",
-      "sq12BuildingName": "A7:85(교육 서비스업(어린이집))",
+      "sq12BuildingName": "A7:85(교육 서비스업(어린이집 · 조리실 포함))",
       "tapiCeoName": "김명숙",
       "ceoName": "김명숙",
       "contactName": "김명숙",
@@ -1079,9 +1098,9 @@
       "detailAddress": "1층",
       "siteBuildingName": "파인슐레 어린이집",
       "mainUse": "교육·연구기관",
-      "industry": "교육 서비스업(어린이집)",
+      "industry": "교육 서비스업(어린이집 · 조리실 포함)",
       "ksic2": "85",
-      "ksicLabel": "교육 서비스업(어린이집)",
+      "ksicLabel": "교육 서비스업(어린이집 · 조리실 포함)",
       "isBuildingManager": true,
       "totalBuildings": 1,
       "fullUseBuildings": 1,
@@ -1118,7 +1137,7 @@
       "b11Codes": [
         "4"
       ],
-      "b11Raw": "개별 EHP(전기31)",
+      "b11Raw": "개별 EHP(전기31) + B3 취사(조리실 도시가스23 3대)",
       "t41Codes": [
         "1"
       ],
@@ -1146,7 +1165,9 @@
       "giftValue": "5000",
       "giftSignerName": "김명숙",
       "giftSignerPhone": "010-5663-9173",
-      "giftStyleLabel": "스타일 H · 초성 강조 싸인체 (강한 첫획+우측 뻗침)"
+      "giftStyleLabel": "스타일 H · 초성 강조 싸인체 (강한 첫획+우측 뻗침)",
+      "cookingFacilityLabel": "조리실",
+      "d21Raw": "사용한다 (조리실 취사)"
     },
     {
       "index": 13,
@@ -1240,7 +1261,9 @@
       "giftValue": "5000",
       "giftSignerName": "장사열",
       "giftSignerPhone": "010-2442-4315",
-      "giftStyleLabel": "스타일 C · 중년 결재 싸인체 (대형 성씨+루프 밑줄)"
+      "giftStyleLabel": "스타일 C · 중년 결재 싸인체 (대형 성씨+루프 밑줄)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 14,
@@ -1333,7 +1356,9 @@
       "giftValue": "5000",
       "giftSignerName": "강남구",
       "giftSignerPhone": "010-6322-8914",
-      "giftStyleLabel": "스타일 C · 중년 결재 싸인체 (대형 성씨+루프 밑줄)"
+      "giftStyleLabel": "스타일 C · 중년 결재 싸인체 (대형 성씨+루프 밑줄)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 15,
@@ -1425,7 +1450,9 @@
       "giftValue": "5000",
       "giftSignerName": "한명호",
       "giftSignerPhone": "010-5408-9331",
-      "giftStyleLabel": "스타일 H · 초성 강조 싸인체 (강한 첫획+우측 뻗침)"
+      "giftStyleLabel": "스타일 H · 초성 강조 싸인체 (강한 첫획+우측 뻗침)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     }
   ],
   "items": [

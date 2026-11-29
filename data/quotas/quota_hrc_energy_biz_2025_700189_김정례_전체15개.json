@@ -7,7 +7,7 @@
   "totalCount": 15,
   "selectedCount": 15,
   "createdAt": "2026-11-29T11:13:26.728Z",
-  "updatedAt": "2026-11-29T11:40:04.201Z",
+  "updatedAt": "2026-11-29T13:36:19.357Z",
   "data": [
     {
       "index": 1,
@@ -100,7 +100,9 @@
       "giftValue": "5000",
       "giftSignerName": "유현미",
       "giftSignerPhone": "010-7212-4178",
-      "giftStyleLabel": "스타일 G · 초간단 일필 약식체 (무심한 단선 약식 싸인)"
+      "giftStyleLabel": "스타일 G · 초간단 일필 약식체 (무심한 단선 약식 싸인)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 2,
@@ -194,7 +196,9 @@
       "giftValue": "5000",
       "giftSignerName": "박양준",
       "giftSignerPhone": "010-4812-6794",
-      "giftStyleLabel": "스타일 G · 초간단 일필 약식체 (무심한 단선 약식 싸인)"
+      "giftStyleLabel": "스타일 G · 초간단 일필 약식체 (무심한 단선 약식 싸인)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 3,
@@ -286,7 +290,9 @@
       "giftValue": "5000",
       "giftSignerName": "김훈도",
       "giftSignerPhone": "010-4299-3405",
-      "giftStyleLabel": "스타일 B · 중년 행서 흘려쓰기 (우상향 연속 필기)"
+      "giftStyleLabel": "스타일 B · 중년 행서 흘려쓰기 (우상향 연속 필기)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 4,
@@ -379,7 +385,9 @@
       "giftValue": "5000",
       "giftSignerName": "김우남",
       "giftSignerPhone": "010-5461-1814",
-      "giftStyleLabel": "스타일 G · 초간단 일필 약식체 (무심한 단선 약식 싸인)"
+      "giftStyleLabel": "스타일 G · 초간단 일필 약식체 (무심한 단선 약식 싸인)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 5,
@@ -391,7 +399,7 @@
       "uid": "302668",
       "companyName": "하남돼지집 다산테라타워점",
       "buildingName": "하남돼지집 다산테라타워점",
-      "sq12BuildingName": "A7:56(음식점 및 주점업(한식))",
+      "sq12BuildingName": "A7:56(음식점 및 주점업(한식 · 주방 취사 포함))",
       "tapiCeoName": "선일성",
       "ceoName": "선일성",
       "contactName": "선일성",
@@ -406,9 +414,9 @@
       "detailAddress": "R01-0007,0008호",
       "siteBuildingName": "",
       "mainUse": "음식점·카페·소매·여가",
-      "industry": "음식점 및 주점업(한식)",
+      "industry": "음식점 및 주점업(한식 · 주방 취사 포함)",
       "ksic2": "56",
-      "ksicLabel": "음식점 및 주점업(한식)",
+      "ksicLabel": "음식점 및 주점업(한식 · 주방 취사 포함)",
       "isBuildingManager": false,
       "totalBuildings": 1,
       "fullUseBuildings": 0,
@@ -444,7 +452,7 @@
       "b11Codes": [
         "4"
       ],
-      "b11Raw": "개별 EHP(전기31)",
+      "b11Raw": "개별 EHP(전기31) + B3 취사(주방 도시가스23 8대)",
       "t41Codes": [
         "1"
       ],
@@ -472,7 +480,9 @@
       "giftValue": "5000",
       "giftSignerName": "선일성",
       "giftSignerPhone": "010-9199-7076",
-      "giftStyleLabel": "스타일 B · 중년 행서 흘려쓰기 (우상향 연속 필기)"
+      "giftStyleLabel": "스타일 B · 중년 행서 흘려쓰기 (우상향 연속 필기)",
+      "cookingFacilityLabel": "주방·조리실",
+      "d21Raw": "사용한다 (주방 취사)"
     },
     {
       "index": 6,
@@ -565,7 +575,9 @@
       "giftValue": "5000",
       "giftSignerName": "송찬영",
       "giftSignerPhone": "010-9170-6890",
-      "giftStyleLabel": "스타일 A · 중장년 정자체 (각진 획·묵직한 필압)"
+      "giftStyleLabel": "스타일 A · 중장년 정자체 (각진 획·묵직한 필압)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 7,
@@ -657,7 +669,9 @@
       "giftValue": "5000",
       "giftSignerName": "문영일",
       "giftSignerPhone": "010-2828-6358",
-      "giftStyleLabel": "스타일 F · 60~70대 어르신 정자체 (세로 장체·눌러쓰기)"
+      "giftStyleLabel": "스타일 F · 60~70대 어르신 정자체 (세로 장체·눌러쓰기)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 8,
@@ -749,7 +763,9 @@
       "giftValue": "5000",
       "giftSignerName": "이강은",
       "giftSignerPhone": "010-9044-8792",
-      "giftStyleLabel": "스타일 C · 중년 결재 싸인체 (대형 성씨+루프 밑줄)"
+      "giftStyleLabel": "스타일 C · 중년 결재 싸인체 (대형 성씨+루프 밑줄)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 9,
@@ -841,7 +857,9 @@
       "giftValue": "5000",
       "giftSignerName": "차가원",
       "giftSignerPhone": "010-2056-2891",
-      "giftStyleLabel": "스타일 G · 초간단 일필 약식체 (무심한 단선 약식 싸인)"
+      "giftStyleLabel": "스타일 G · 초간단 일필 약식체 (무심한 단선 약식 싸인)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 10,
@@ -934,7 +952,9 @@
       "giftValue": "5000",
       "giftSignerName": "최민규",
       "giftSignerPhone": "010-9334-1983",
-      "giftStyleLabel": "스타일 G · 초간단 일필 약식체 (무심한 단선 약식 싸인)"
+      "giftStyleLabel": "스타일 G · 초간단 일필 약식체 (무심한 단선 약식 싸인)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 11,
@@ -1026,7 +1046,9 @@
       "giftValue": "5000",
       "giftSignerName": "전미영",
       "giftSignerPhone": "010-3124-8281",
-      "giftStyleLabel": "스타일 E · 단순 약식체 (성씨 위주+단순 물결 생략)"
+      "giftStyleLabel": "스타일 E · 단순 약식체 (성씨 위주+단순 물결 생략)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 12,
@@ -1118,7 +1140,9 @@
       "giftValue": "5000",
       "giftSignerName": "황규진",
       "giftSignerPhone": "010-2553-2426",
-      "giftStyleLabel": "스타일 H · 초성 강조 싸인체 (강한 첫획+우측 뻗침)"
+      "giftStyleLabel": "스타일 H · 초성 강조 싸인체 (강한 첫획+우측 뻗침)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 13,
@@ -1210,7 +1234,9 @@
       "giftValue": "5000",
       "giftSignerName": "최다희",
       "giftSignerPhone": "010-7114-9406",
-      "giftStyleLabel": "스타일 E · 단순 약식체 (성씨 위주+단순 물결 생략)"
+      "giftStyleLabel": "스타일 E · 단순 약식체 (성씨 위주+단순 물결 생략)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 14,
@@ -1303,7 +1329,9 @@
       "giftValue": "5000",
       "giftSignerName": "신현민",
       "giftSignerPhone": "010-5348-1626",
-      "giftStyleLabel": "스타일 D · 굵은 붓펜 흘려쓰기 (강한 필압·시원한 획)"
+      "giftStyleLabel": "스타일 D · 굵은 붓펜 흘려쓰기 (강한 필압·시원한 획)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     },
     {
       "index": 15,
@@ -1395,7 +1423,9 @@
       "giftValue": "5000",
       "giftSignerName": "남보라매",
       "giftSignerPhone": "010-8474-3639",
-      "giftStyleLabel": "스타일 G · 초간단 일필 약식체 (무심한 단선 약식 싸인)"
+      "giftStyleLabel": "스타일 G · 초간단 일필 약식체 (무심한 단선 약식 싸인)",
+      "cookingFacilityLabel": "",
+      "d21Raw": "사용하지 않는다"
     }
   ],
   "items": [

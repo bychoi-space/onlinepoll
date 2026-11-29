@@ -474,11 +474,15 @@ export function seedInitialCampaigns({
               prev.quotaStatus !== (nextDone ? 'completed' : prev.quotaStatus) ||
               Boolean(prev.giftSigned) !== nextSigned ||
               prev.energySector !== 'commercial' ||
-              !String(prev.slotUrl || '').includes('AnswerInfo2')
+              !String(prev.slotUrl || '').includes('AnswerInfo2') ||
+              prev.sq12BuildingName !== seedRow.sq12BuildingName ||
+              prev.b11Raw !== seedRow.b11Raw ||
+              prev.cookingFacilityLabel !== seedRow.cookingFacilityLabel ||
+              (nextDone && Boolean(prev.error))
             ) {
               changed = true;
             }
-            return {
+            const mergedItem = {
               ...prev,
               ...seedRow,
               index: idx + 1,
@@ -491,6 +495,8 @@ export function seedInitialCampaigns({
               giftSignerPhone: seedRow.giftSignerPhone || prev.giftSignerPhone || seedRow.phone,
               giftStyleLabel: seedRow.giftStyleLabel || prev.giftStyleLabel || ''
             };
+            if (nextDone) delete mergedItem.error;
+            return mergedItem;
           });
           const mergedAllDone = mergedList.length > 0 && mergedList.every(x => x.quotaStatus === 'completed');
           const nextCampStatus = mergedAllDone ? 'completed' : 'ready';
