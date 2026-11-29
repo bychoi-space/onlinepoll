@@ -1103,6 +1103,8 @@ const hrcBizAxes = segMod.resolveSurveySegmentAxes('hrc_energy', hrcBiz700193);
 if (hrcBizAxes.length < 3 || hrcBizAxes[0].id !== 'biz_sector') {
   throw new Error('HRC commercial segment axes failed');
 }
+const hrcBarEl = makeEl('hrc-step1-guide-bar');
+elements['hrc-step1-guide-bar'] = hrcBarEl;
 const hrcBizTbody = makeEl('quota-table-body');
 quotaRenderers.renderHrcEnergyQuotaTable({
   db: hrcBiz700189,
@@ -1112,9 +1114,39 @@ quotaRenderers.renderHrcEnergyQuotaTable({
   selectedHrcMainUses: new Set(),
   onReRender: () => {},
   onSelectionChange: () => {},
-  onTriggerBatchRun: () => {}
+  onTriggerBatchRun: () => {},
+  onSyncFromSheet: () => {}
 });
-if (!hrcBizTbody.innerHTML.includes('AnswerInfo2') || !hrcBizTbody.innerHTML.includes('하남돼지집')) {
-  throw new Error('HRC commercial quota table render failed');
+if (
+  !hrcBizTbody.innerHTML.includes('AnswerInfo2') ||
+  !hrcBizTbody.innerHTML.includes('하남돼지집') ||
+  !hrcBarEl.innerHTML.includes('btn-hrc-sync-gsheet')
+) {
+  throw new Error('HRC commercial quota table or sheet-sync button render failed');
 }
-console.log('✅ [추가 검증] 2025년 에너지총조사 [상업·공공 사업체](700193·700189 30건 · 취사6곳 정합 · 구분자 3축 · 모의 DOM) 100% 통과');
+const hrcSheetSyncMod = await import('../src/utils/hrc-energy-sheet-sync.js');
+if (typeof hrcSheetSyncMod.syncHrcEnergyCampaignFromGoogleSheet !== 'function') {
+  throw new Error('syncHrcEnergyCampaignFromGoogleSheet export missing');
+}
+const mockDupCheck = hrcSheetSyncMod.findHrcCrossCampaignDuplicatePhones({
+  targetCampaignId: 'camp_hrc_energy_biz_700193',
+  allCampaigns: [
+    {
+      id: 'camp_hrc_energy_700275',
+      surveyType: 'hrc_energy',
+      loginId: '700275',
+      quotaDatabase: [{ uid: '810723', selectionType: '선정', buildingName: '더존을지타워', phone: '010-7211-7659', quotaStatus: 'completed' }]
+    },
+    {
+      id: 'camp_hrc_energy_biz_700193',
+      surveyType: 'hrc_energy',
+      energySector: 'commercial',
+      loginId: '700193',
+      quotaDatabase: hrcBiz700193
+    }
+  ]
+});
+if (!Array.isArray(mockDupCheck) || mockDupCheck.length === 0) {
+  throw new Error('Cross-campaign duplicate phone detection failed');
+}
+console.log('✅ [추가 검증] 2025년 에너지총조사 [상업·공공 사업체](700193·700189 30건 · 취사6곳 정합 · 구글시트➔DB 동기화 · 중복연락처 탐지 · 모의 DOM) 100% 통과');

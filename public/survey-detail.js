@@ -52,7 +52,7 @@ import {
   renderAssocQuotaTable,
   renderKmacKbpiQuotaTable,
   renderRelimForestryQuotaTable
-} from './modules/quota-table-renderers.js?v=20261129_hrc_biz_v2';
+} from './modules/quota-table-renderers.js?v=20261129_hrc_biz_v3';
 import {
   showToast,
   showConfirmModal,
@@ -425,6 +425,8 @@ async function initSurveyDetailPage() {
     if (prevExportBtn) prevExportBtn.style.display = 'none';
     const prevViewBtn = document.getElementById('btn-view-globalri-answers-top');
     if (prevViewBtn) prevViewBtn.style.display = 'none';
+    const prevHrcSheetBtn = document.getElementById('btn-sync-hrc-gsheet-top');
+    if (prevHrcSheetBtn) prevHrcSheetBtn.style.display = 'none';
 
     // 농업고용인력 / 귀농실태조사 / 성인문해능력조사 / 에너지총조사 / 코나체인 청소년 / 메트릭스 모드 시 Kstat 전용 버튼 제어 및 STEP 3 스트립 갱신
     const btnOpenSlotModalToolbar = document.getElementById('btn-open-slot-modal');
@@ -703,7 +705,21 @@ async function initSurveyDetailPage() {
       const btnSyncKstat = document.getElementById('btn-sync-kstat-status');
       if (btnSyncKstat) {
         btnSyncKstat.style.display = 'inline-flex';
-        btnSyncKstat.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> 한국리서치 TAPI 실시간 상태 동기화';
+        btnSyncKstat.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> 한국리서치 TAPI 상태 동기화';
+        let btnSyncHrcSheetTop = document.getElementById('btn-sync-hrc-gsheet-top');
+        if (!btnSyncHrcSheetTop && btnSyncKstat.parentElement) {
+          btnSyncHrcSheetTop = document.createElement('button');
+          btnSyncHrcSheetTop.type = 'button';
+          btnSyncHrcSheetTop.id = 'btn-sync-hrc-gsheet-top';
+          btnSyncHrcSheetTop.className = 'btn-pill btn-pill-secondary font-bold';
+          btnSyncHrcSheetTop.addEventListener('click', () => syncHrcGoogleSheet());
+          btnSyncKstat.parentElement.insertBefore(btnSyncHrcSheetTop, btnSyncKstat.nextSibling);
+        }
+        if (btnSyncHrcSheetTop) {
+          btnSyncHrcSheetTop.style.display = 'inline-flex';
+          btnSyncHrcSheetTop.innerHTML = '<i class="fa-solid fa-file-excel text-success-color"></i> 구글시트 ➔ DB·TAPI 반영';
+          btnSyncHrcSheetTop.title = '구글 스프레드시트(에너지총조사_건물_업체선정리스트)에서 수정한 이름·연락처·가이드를 캠페인 DB 및 TAPI 서버에 즉시 반영하고 중복 연락처를 검사합니다';
+        }
       }
       if (btnEnrichCampaign) btnEnrichCampaign.style.display = 'none';
       const kstatPill = document.getElementById('badge-kstat-account-pill');
@@ -1187,6 +1203,78 @@ async function initSurveyDetailPage() {
     } catch (err) {
       appendLog('error', `산림산업조사 동기화 오류: ${err.message}`);
       showToast('동기화 오류: ' + err.message, 'error');
+    }
+  }
+
+  async function syncHrcGoogleSheet() {
+    if (!currentCampaign?.id) return;
+    const mode = await showSelectModal({
+      title: '구글 스프레드시트 ➔ DB 동기화 (에너지총조사)',
+      message: '구글 시트(에너지총조사_건물_업체선정리스트)에서 수정한 이름·전화번호·가이드 및 신규 번호 확보 건을 불러옵니다.\n반영 범위를 선택해 주세요:',
+      options: [
+        {
+          value: 'db_and_tapi',
+          label: '(권장) 캠페인 DB 업데이트 + 변경된 이름·연락처를 TAPI(기본정보·완료건 응답자)에도 동시 반영'
+        },
+        {
+          value: 'db_only',
+          label: '캠페인 DB 및 쿼터 파일만 빠르게 업데이트 (한국리서치 TAPI 서버 미접속)'
+        }
+      ],
+      confirmText: '동기화 실행',
+      cancelText: '취소'
+    });
+    if (!mode) return;
+
+    const pushToTapi = mode === 'db_and_tapi';
+    const topBtn = document.getElementById('btn-sync-hrc-gsheet-top');
+    const barBtn = document.getElementById('btn-hrc-sync-gsheet');
+    const prevTopHtml = topBtn ? topBtn.innerHTML : '';
+    const prevBarHtml = barBtn ? barBtn.innerHTML : '';
+
+    if (topBtn) {
+      topBtn.disabled = true;
+      topBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${pushToTapi ? '구글시트 ➔ DB·TAPI 반영 중...' : '구글시트 ➔ DB 반영 중...'}`;
+    }
+    if (barBtn) {
+      barBtn.disabled = true;
+      barBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 반영 중...';
+    }
+
+    try {
+      appendLog('info', `🔄 [에너지총조사 구글시트➔DB 동기화] 조사원 ${currentCampaign.loginId || ''} 시트 최신 데이터 조회 중... (TAPI 서버 동시 반영: ${pushToTapi ? 'ON' : 'OFF'})`);
+      const res = await fetch(`/api/campaigns/${encodeURIComponent(currentCampaign.id)}/sync-hrc-sheet`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pushToTapi })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || '구글 시트 동기화 실패');
+
+      if (Array.isArray(data.changeDetails) && data.changeDetails.length > 0) {
+        appendLog('success', `📝 [변경 내역] ${data.changeDetails.join(' / ')}`);
+      }
+      if (Array.isArray(data.duplicateWarnings) && data.duplicateWarnings.length > 0) {
+        appendLog('warn', `⚠️ [중복 연락처 감지: ${data.duplicateWarnings.length}건] ${data.duplicateWarnings.map(d => `${d.phone} ➔ ${d.items.map(i => `${i.loginId}(${i.sectorLabel}) [${i.uid}] ${i.name}`).join(' ↔ ')}`).join(' | ')}`);
+        showToast(data.message, 'warning');
+      } else {
+        appendLog('success', `✅ ${data.message}`);
+        showToast(data.message, 'success');
+      }
+      await loadCampaign();
+      await loadBlueprint();
+    } catch (err) {
+      appendLog('error', `[구글시트 동기화 오류] ${err.message}`);
+      showToast('구글 시트 동기화 실패: ' + err.message, 'error');
+    } finally {
+      if (topBtn) {
+        topBtn.disabled = false;
+        topBtn.innerHTML = prevTopHtml || '<i class="fa-solid fa-file-excel text-success-color"></i> 구글시트 ➔ DB·TAPI 반영';
+      }
+      if (barBtn) {
+        barBtn.disabled = false;
+        barBtn.innerHTML = prevBarHtml || '<i class="fa-solid fa-arrows-rotate text-primary-color"></i> 시트➔DB 반영';
+      }
     }
   }
 
@@ -2314,6 +2402,7 @@ async function initSurveyDetailPage() {
           updateButtonStates();
         },
         onTriggerBatchRun: (mode) => triggerBatchRun(mode),
+        onSyncFromSheet: () => syncHrcGoogleSheet(),
         onSaveGuide: async ({ targetSeqs, t41Codes, b11Codes, ehpUnitKw }) => {
           try {
             const res = await fetch(`/api/campaigns/${campId}/hrc-quota-guide`, {

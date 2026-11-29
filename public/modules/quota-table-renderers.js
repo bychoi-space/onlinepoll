@@ -1102,7 +1102,8 @@ export function renderHrcEnergyQuotaTable({
   onSaveGuide = null,
   onReRender = null,
   onSelectionChange = null,
-  onTriggerBatchRun = null
+  onTriggerBatchRun = null,
+  onSyncFromSheet = null
 }) {
   const tableScrollContainer = quotaTableBody.closest('.table-scroll-container');
   let hrcBar = document.getElementById('hrc-step1-guide-bar');
@@ -1242,9 +1243,17 @@ export function renderHrcEnergyQuotaTable({
               ? `${isAllUsesMode ? '체크 쿼터' : `[${escapeHtml(activeUseSummaryLabel)}]`} 배치 바로 실행 (${actionableCheckedCount}건)`
               : '실행할 용도/쿼터를 선택하세요 (0건)'}
           </button>
-          <a href="${escapeHtml(gsheetUrl)}" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-secondary btn-pill-small font-bold" style="text-decoration: none;" title="구글 스프레드시트 6개 계정 쿼터 및 M~U열 엔지니어링 가이드 열기">
+          <a href="https://docs.google.com/spreadsheets/d/1YW66qD-j8OHC7NyNWItVhmFDWBmt5jsOwSTOEr7wtm0/edit" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-secondary btn-pill-small font-bold" style="text-decoration: none;" title="마스터 구글 스프레드시트(에너지총조사_건물_업체선정리스트) 열기">
             <i class="fa-solid fa-table text-success"></i> 구글시트
           </a>
+          <button
+            type="button"
+            id="btn-hrc-sync-gsheet"
+            class="btn-pill btn-pill-secondary btn-pill-small font-bold"
+            title="구글 시트에서 수정한 이름·전화번호·가이드를 캠페인 DB 및 TAPI 서버에 즉시 반영하고 중복 연락처를 검사합니다"
+          >
+            <i class="fa-solid fa-arrows-rotate text-primary-color"></i> 시트➔DB 반영
+          </button>
           <a href="#section-execution" class="metrix-jump-exec-link">
             <i class="fa-solid fa-sliders"></i> STEP 3 용도별 실행 ↓
           </a>
@@ -1434,6 +1443,11 @@ export function renderHrcEnergyQuotaTable({
     const btnTopRun = document.getElementById('btn-hrc-top-batch-run');
     if (btnTopRun && typeof onTriggerBatchRun === 'function') {
       btnTopRun.addEventListener('click', () => onTriggerBatchRun('selected'));
+    }
+
+    const btnSyncSheet = document.getElementById('btn-hrc-sync-gsheet');
+    if (btnSyncSheet && typeof onSyncFromSheet === 'function') {
+      btnSyncSheet.addEventListener('click', () => onSyncFromSheet());
     }
   }
 }

@@ -46,6 +46,10 @@ import {
 } from '../engine/relim-forestry-scraper.js';
 import { logger } from '../utils/logger.js';
 import { writeJsonAtomicSync } from '../utils/atomic-file.js';
+import {
+  syncHrcEnergyCampaignFromGoogleSheet,
+  findHrcCrossCampaignDuplicatePhones
+} from '../utils/hrc-energy-sheet-sync.js';
 
 export function registerSyncRoutes({
   app,
@@ -471,6 +475,78 @@ export function registerSyncRoutes({
     } catch (err) {
       logger.error(`[에너지총조사 동기화 오류] ${err.message}`);
       res.status(500).json({ error: err.message });
+    }
+  });
+
+  // [한국리서치 에너지총조사] 마스터 구글 스프레드시트 수정분(이름·전화번호·건물명) ➔ DB + 쿼터파일 + TAPI 원클릭 반영 API
+  app.post('/api/campaigns/:id/sync-hrc-sheet', async (req, res) => {
+    const campaign = CampaignStore.getCampaignById(req.params.id);
+    if (!campaign) {
+      return res.status(404).json({ error: '캠페인을 찾을 수 없습니다.' });
+    }
+
+    try {
+      const pushToTapi = req.body?.pushToTapi !== false;
+      logger.info(`[에너지총조사 구글시트➔DB 동기화] 캠페인 "${campaign.title}" (TAPI 동시 반영: ${pushToTapi ? 'ON' : 'OFF'}) 시작...`);
+
+      const sheetSyncRes = await syncHrcEnergyCampaignFromGoogleSheet({
+        campaign,
+        allCampaigns: CampaignStore.getAllCampaigns(),
+        quotasDir,
+        pushToTapi,
+        onProgress: (msg) => logger.info(msg)
+      });
+
+      const hasNewReadySelected = sheetSyncRes.quotaDatabase.some(
+        q => q.selectionType === '선정' && (!q.quotaStatus || q.quotaStatus === 'ready')
+      );
+      const nextStatus = (campaign.status === 'completed' && hasNewReadySelected)
+        ? 'ready'
+        : campaign.status;
+
+      CampaignStore.updateCampaign(campaign.id, {
+        status: nextStatus,
+        quotaDatabase: sheetSyncRes.quotaDatabase,
+        quotaSourceFile: sheetSyncRes.quotaSourceFile || campaign.quotaSourceFile
+      });
+
+      const duplicateWarnings = findHrcCrossCampaignDuplicatePhones({
+        targetCampaignId: campaign.id,
+        allCampaigns: CampaignStore.getAllCampaigns()
+      });
+
+      logger.broadcast({
+        type: 'QUOTA_UPDATED',
+        campaignId: campaign.id,
+        quotaDatabase: sheetSyncRes.quotaDatabase
+      });
+
+      const summaryParts = [
+        `총 ${sheetSyncRes.totalCount}건 확인`,
+        `이름·연락처 변경 ${sheetSyncRes.updatedContactCount}건`,
+        ...(sheetSyncRes.addedCount > 0 ? [`신규 번호확보 추가 ${sheetSyncRes.addedCount}건`] : []),
+        ...(sheetSyncRes.buildingRenamedCount > 0 ? [`건물명 갱신 ${sheetSyncRes.buildingRenamedCount}건`] : []),
+        ...(pushToTapi && sheetSyncRes.tapiSyncedCount > 0 ? [`TAPI 서버 반영 ${sheetSyncRes.tapiSyncedCount}건`] : [])
+      ];
+      const dupSuffix = duplicateWarnings.length > 0
+        ? ` | ⚠️ 남은 중복 연락처 ${duplicateWarnings.length}건 (${duplicateWarnings.map(d => `${d.phone}: ${d.items.map(i => `[${i.uid}]${i.name}`).join('↔')}`).join(', ')})`
+        : ' | ✅ 타 계정 포함 중복 연락처 0건';
+      const msg = `구글 시트 ➔ DB 동기화 완료! (${summaryParts.join(' · ')})${dupSuffix}`;
+
+      if (sheetSyncRes.changeDetails.length > 0) {
+        logger.success(`[구글시트 변경 상세] ${sheetSyncRes.changeDetails.join(' / ')}`);
+      }
+      logger.success(`[에너지총조사 구글시트➔DB 동기화 완료] ${msg}`);
+
+      return res.json({
+        success: true,
+        message: msg,
+        ...sheetSyncRes,
+        duplicateWarnings
+      });
+    } catch (err) {
+      logger.error(`[에너지총조사 구글시트➔DB 동기화 오류] ${err.message}`);
+      return res.status(500).json({ success: false, error: err.message });
     }
   });
 
