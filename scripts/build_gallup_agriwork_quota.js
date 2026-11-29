@@ -667,16 +667,14 @@ export async function buildGallupAgriworkQuotaDataset() {
         progress: isDone ? '100%' : (isMultiRegion ? '0%' : '이어하기 대기')
       });
 
-      // 고용인력=있음이며 근로자유형(상근/임시/일용)이 기재된 모든 행 -> 내국인 근로자 부수 설문 생성
-      if (hasEmployed && (rawWorkerCol || sheetWorkerName) && chosenPersona) {
+      // 고용인력=있음이며 구글시트 근로자연락처 열에 실제 전화번호가 기입된 행만 내국인 근로자 설문 대상으로 등록 (미기입 가짜 번호 생성 원천 차단!)
+      const explicitWorkerPhone = extractCleanSheetPhone(sheetWorkerPhoneRaw);
+      if (hasEmployed && explicitWorkerPhone && chosenPersona) {
         const wSeed = hashRespondentSeed(`agri_worker_${listId}`);
         const wTypeClean = /상근|상용/.test(rawWorkerCol)
           ? { label: '상용근로자', code: '1' }
           : (/임시/.test(rawWorkerCol) ? { label: '임시근로자', code: '2' } : { label: '일용근로자', code: '3' });
-        const explicitWorkerPhone = extractCleanSheetPhone(sheetWorkerPhoneRaw);
-        const workerPhone = explicitWorkerPhone
-          ? normalizePhone(explicitWorkerPhone, `worker_phone_${listId}`, usedPhones)
-          : normalizePhone('', `worker_phone_${listId}`, usedPhones);
+        const workerPhone = explicitWorkerPhone;
 
         // 내국인 근로자의 근무 농장 GPS는 농장 소재지(관내면 거주지 읍면동, 관외면 농장 시군구/거주지 폴백) 기준 산출
         const wGps = computeAgriworkGps(isSameDistrictFarm ? sigungu : farmLoc.sigungu, isSameDistrictFarm ? eupMyeon : '', `${listId}_W`);
@@ -686,7 +684,6 @@ export async function buildGallupAgriworkQuotaDataset() {
         const wTotalMin = Math.min(20 * 60 + 20, (vh * 60 + vm) + 35);
         const wVisitTime = `${String(Math.floor(wTotalMin / 60)).padStart(2, '0')}:${String(wTotalMin % 60).padStart(2, '0')}`;
 
-        // 기존 1~169 순번을 100% 보존하기 위해 기존 39건은 legacyWorkerItems에, 신규 추가분(양주 19 + 이설이 27 = 46건)은 extraWorkerItems에 배치
         const targetWorkerBucket = LEGACY_39_WORKER_IDS.has(listId) ? legacyWorkerItems : extraWorkerItems;
 
         targetWorkerBucket.push({

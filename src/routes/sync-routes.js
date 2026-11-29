@@ -950,22 +950,31 @@ export function registerSyncRoutes({
       if (!campaign) {
         return res.status(404).json({ error: '캠페인을 찾을 수 없습니다.' });
       }
-      const quotaDb = campaign.quotaDatabase || [];
-      logger.info(`[농업고용인력 통합 동기화] 캠페인 "${campaign.title}" 구글시트(40878·47837·2283 근로자 정보/연락처) 및 포털 완료 현황 조회 시작...`);
-
-      // 1) 구글시트 최신 근로자 이름·성별·나이·연락처 병합 (런타임 완료/진행 상태 보존)
+      // 1) 구글시트 최신 근로자 이름·성별·나이·연락처 병합 (연락처 기입된 근로자만 활성 유지, 완료 상태는 100% 보존)
+      let quotaDb = [...(campaign.quotaDatabase || [])];
       let sheetSyncedCount = 0;
       let sheetPhoneFilledCount = 0;
       try {
         const { buildGallupAgriworkQuotaDataset } = await import('../../scripts/build_gallup_agriwork_quota.js');
         const sheetDataset = await buildGallupAgriworkQuotaDataset();
+        const freshItems = sheetDataset.items || [];
+        const freshByUid = new Map(freshItems.map(q => [String(q.uid || q.id || '').trim(), q]));
+
+        const prevLen = quotaDb.length;
+        quotaDb = quotaDb.filter(q => {
+          const uidKey = String(q.uid || q.id || '').trim();
+          if (freshByUid.has(uidKey)) return true;
+          if (q.surveySubType !== 'worker') return true;
+          return q.quotaStatus === 'completed' || q.status === '완료' || q.status === '조사완료';
+        });
+        if (quotaDb.length !== prevLen) sheetSyncedCount += Math.abs(prevLen - quotaDb.length);
+
         const existingByUid = new Map(quotaDb.map(q => [String(q.uid || q.id || '').trim(), q]));
-        for (const fresh of (sheetDataset.items || [])) {
+        for (const fresh of freshItems) {
           const uidKey = String(fresh.uid || fresh.id || '').trim();
           const cur = existingByUid.get(uidKey);
           if (!cur) {
-            const nextSeq = quotaDb.length + 1;
-            quotaDb.push({ ...fresh, index: nextSeq, seq: nextSeq });
+            quotaDb.push({ ...fresh });
             sheetSyncedCount++;
             if (fresh.hasSheetPhone) sheetPhoneFilledCount++;
           } else {
@@ -988,6 +997,10 @@ export function registerSyncRoutes({
             if (cur.surveySubType === 'worker' && cur.hasSheetPhone) sheetPhoneFilledCount++;
           }
         }
+        quotaDb.forEach((it, idx) => {
+          it.index = idx + 1;
+          it.seq = idx + 1;
+        });
       } catch (sheetErr) {
         logger.warn(`[농업고용인력 구글시트 동기화 경고] ${sheetErr.message}`);
       }
@@ -1007,7 +1020,11 @@ export function registerSyncRoutes({
         logger.warn(`[농업고용인력 포털 조회 경고 - 시트 동기화만 우선 반영] ${portalErr.message}`);
       }
 
-      CampaignStore.updateCampaign(campaign.id, { quotaDatabase: syncRes.quotaDatabase });
+      const newTitle = `[한국갤럽] 2025년 기준 농업고용인력 실태조사 - 안재은·김미경·이설이 (총 ${syncRes.quotaDatabase.length}건)`;
+      CampaignStore.updateCampaign(campaign.id, {
+        title: newTitle,
+        quotaDatabase: syncRes.quotaDatabase
+      });
 
       const agriQuotaPath = path.join(quotasDir, 'quota_gallup_agriwork_2025.json');
       if (fs.existsSync(agriQuotaPath)) {

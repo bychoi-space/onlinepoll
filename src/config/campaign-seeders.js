@@ -1229,12 +1229,32 @@ export function seedInitialCampaigns({
           } else {
             let agriNeedUpdate = false;
             const existingByUid = new Map(existingAgri.quotaDatabase.map(q => [String(q.uid || q.id || '').trim(), q]));
+            const seedByUid = new Map(agriList.map(q => [String(q.uid || q.id || '').trim(), q]));
+
+            // 시트 전화번호가 미기입된 과거 임시(가상번호) 미완료 근로자 슬롯은 정리하되, 이미 완료(completed)된 런타임 기록은 100% 보존
+            const beforeLen = existingAgri.quotaDatabase.length;
+            const keptList = existingAgri.quotaDatabase.filter(q => {
+              const uidKey = String(q.uid || q.id || '').trim();
+              if (seedByUid.has(uidKey)) return true;
+              if (q.surveySubType !== 'worker') return true;
+              const isDone = q.quotaStatus === 'completed' || q.status === '완료' || q.status === '조사완료';
+              return isDone;
+            });
+            if (keptList.length !== beforeLen) {
+              existingAgri.quotaDatabase = keptList;
+              agriNeedUpdate = true;
+            }
+
+            const keptByUid = new Map(existingAgri.quotaDatabase.map(q => [String(q.uid || q.id || '').trim(), q]));
             for (const seedItem of agriList) {
               const uidKey = String(seedItem.uid || seedItem.id || '').trim();
-              const target = existingByUid.get(uidKey);
-              if (!target) {
-                const nextSeq = existingAgri.quotaDatabase.length + 1;
-                existingAgri.quotaDatabase.push({ ...seedItem, index: nextSeq, seq: nextSeq });
+              const target = keptByUid.get(uidKey) || existingByUid.get(uidKey);
+              if (!keptByUid.has(uidKey)) {
+                const mergedNew = target
+                  ? { ...seedItem, quotaStatus: target.quotaStatus || seedItem.quotaStatus, status: target.status || seedItem.status, progress: target.progress || seedItem.progress }
+                  : { ...seedItem };
+                existingAgri.quotaDatabase.push(mergedNew);
+                keptByUid.set(uidKey, mergedNew);
                 agriNeedUpdate = true;
               } else {
                 // 정제된 주소·지역·관내/관외 농장구분·근로자 인적/연락처·규모·갤럽 공식 코드 보강 (런타임 완료 상태는 100% 보존)
@@ -1252,17 +1272,31 @@ export function seedInitialCampaigns({
                 }
               }
             }
+
+            existingAgri.quotaDatabase.forEach((it, idx) => {
+              if (it.index !== idx + 1 || it.seq !== idx + 1) {
+                it.index = idx + 1;
+                it.seq = idx + 1;
+                agriNeedUpdate = true;
+              }
+            });
+
+            const finalOwnerCnt = existingAgri.quotaDatabase.filter(x => x.surveySubType === 'owner').length;
+            const finalWorkerCnt = existingAgri.quotaDatabase.filter(x => x.surveySubType === 'worker').length;
+            const dynamicTitle = `[한국갤럽] 2025년 기준 농업고용인력 실태조사 - 안재은·김미경·이설이 (총 ${existingAgri.quotaDatabase.length}건)`;
+            const dynamicDesc = `한국갤럽 G-CAPI V3 · 경영체 설문(20260168, ${finalOwnerCnt}건) + 내국인 근로자 부수 설문(20260193, ${finalWorkerCnt}건) 통합 · 3계정(양주 안재은 40878 · 동두천 김미경 47837 · 서울과천광주 이설이 2283) 시트 정합 시나리오 · 기존 서명 보존 및 8종 필체 전자서명 · 읍면동 GPS 주입 · 최종 [조사완료] 100% 제출 지원`;
+
             if (
               existingAgri.loginId !== '40878,47837,2283' ||
               existingAgri.surveyorName !== '안재은·김미경·이설이' ||
-              existingAgri.title !== targetTitle
+              existingAgri.title !== dynamicTitle
             ) {
               agriNeedUpdate = true;
             }
             if (agriNeedUpdate) {
               CampaignStore.updateCampaign(agriCampId, {
-                title: targetTitle,
-                description: targetDesc,
+                title: dynamicTitle,
+                description: dynamicDesc,
                 loginId: '40878,47837,2283',
                 surveyorName: '안재은·김미경·이설이',
                 quotaDatabase: existingAgri.quotaDatabase,

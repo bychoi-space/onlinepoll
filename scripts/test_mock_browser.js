@@ -931,11 +931,11 @@ if (
   typeof agriRunnerMod.fetchLiveSheetWorkerOverride !== 'function' ||
   !agriRunnerMod.AGRIWORK_ACCOUNTS['2283'] ||
   agriRunnerMod.AGRIWORK_ACCOUNTS['2283'].surveyorPw !== '840203' ||
-  agriRows.length !== 215 ||
+  agriRows.length !== 162 ||
   agriRows.filter(r => r.surveySubType === 'owner').length !== 130 ||
-  agriRows.filter(r => r.surveySubType === 'worker').length !== 85 ||
-  agriRows.filter(r => r.surveyorId === '2283' && r.surveySubType === 'owner').length !== 42 ||
-  agriRows.filter(r => r.surveyorId === '2283' && r.surveySubType === 'worker').length !== 27
+  agriRows.filter(r => r.surveySubType === 'worker').length !== 32 ||
+  agriRows.filter(r => r.surveySubType === 'worker').some(r => !r.hasSheetPhone || r.surveyorId !== '40878') ||
+  agriRows.filter(r => r.surveyorId === '2283' && r.surveySubType === 'owner').length !== 42
 ) {
   throw new Error(`gallup_agriwork quota/runner check failed: len=${agriRows.length}`);
 }
