@@ -28,7 +28,7 @@ import {
   renderUniversalStep3SegmentPanel,
   resolveSurveySegmentAxes,
   isQuotaItemDone
-} from './modules/quota-segment-filter.js?v=20261127_relim_agri_v1';
+} from './modules/quota-segment-filter.js?v=20261129_hrc_biz_v1';
 import {
   PRESET_STANDARD,
   PRESET_GROWTH,
@@ -52,7 +52,7 @@ import {
   renderAssocQuotaTable,
   renderKmacKbpiQuotaTable,
   renderRelimForestryQuotaTable
-} from './modules/quota-table-renderers.js?v=20261127_relim_agri_v1';
+} from './modules/quota-table-renderers.js?v=20261129_hrc_biz_v1';
 import {
   showToast,
   showConfirmModal,

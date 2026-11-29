@@ -13,6 +13,7 @@ export function seedInitialCampaigns({
   CampaignStore,
   quotasDir,
   findHrcQuotaJsonPath,
+  findHrcBizQuotaJsonPath,
   findGlobalriQuotaJsonPath,
   GALLUP_20263603_DEFAULT_URL
 }) {
@@ -384,6 +385,128 @@ export function seedInitialCampaigns({
             quotaSourceFile: quotaSourceFile || existingCamp.quotaSourceFile
           });
         }
+      }
+    }
+
+    // 2025년 기준 에너지총조사 [상업·공공 사업체] (700193 강영미 15건 · 700189 김정례 15건) 캠페인 자동 시드
+    const resolveBizQuotaPath = typeof findHrcBizQuotaJsonPath === 'function'
+      ? findHrcBizQuotaJsonPath
+      : (lid) => {
+          if (!quotasDir || !fs.existsSync(quotasDir)) return null;
+          const matched = fs.readdirSync(quotasDir).filter(f => f.startsWith(`quota_hrc_energy_biz_2025_${lid}_`) && f.endsWith('.json'));
+          return matched.length > 0 ? path.join(quotasDir, matched[0]) : null;
+        };
+
+    const hrcBizSeedSpecs = [
+      {
+        id: 'camp_hrc_energy_biz_700193',
+        loginId: '700193',
+        surveyorName: '강영미',
+        title: '2025년 기준 에너지총조사 [상업·공공 사업체] - 700193 (강영미 / 선정 15건)',
+        description: '한국리서치 TAPI(2026-89-0342C · List2/Survey2) 상업·공공 사업체 부문 조사 · 서울 노원구 (전수층 대학 3곳 + 본표본 12곳 = 선정 15건)'
+      },
+      {
+        id: 'camp_hrc_energy_biz_700189',
+        loginId: '700189',
+        surveyorName: '김정례',
+        title: '2025년 기준 에너지총조사 [상업·공공 사업체] - 700189 (김정례 / 선정 15건)',
+        description: '한국리서치 TAPI(2026-89-0342C · List2/Survey2) 상업·공공 사업체 부문 조사 · 경기 남양주시 (본표본 선정 15건)'
+      }
+    ];
+
+    const latestCampsForBiz = CampaignStore.getAllCampaigns();
+    for (const bSpec of hrcBizSeedSpecs) {
+      const bPath = resolveBizQuotaPath(bSpec.loginId);
+      if (!bPath || !fs.existsSync(bPath)) continue;
+      try {
+        const bContent = JSON.parse(fs.readFileSync(bPath, 'utf-8'));
+        const bFile = path.basename(bPath);
+        const bList = (bContent.data || bContent.items || []).map((item, idx) => {
+          const uidStr = String(item.uid || '').trim();
+          const isDone = item.quotaStatus === 'completed' || item.status === '완료';
+          return {
+            ...item,
+            index: item.index || idx + 1,
+            seq: item.seq || idx + 1,
+            energySector: 'commercial',
+            companyName: item.companyName || item.buildingName || `사업체_${uidStr}`,
+            buildingName: item.companyName || item.buildingName || `사업체_${uidStr}`,
+            ceoName: item.contactName || item.ceoName || '',
+            slotUrl: `https://tapi.hrcglobal.com/q260342/AnswerInfo2?pid=${uidStr}&page=1`,
+            surveyUrl: `https://tapi.hrcglobal.com/q260342/Survey2?pid=${uidStr}&page=1`,
+            status: isDone ? '완료' : (item.status || '대기'),
+            quotaStatus: isDone ? 'completed' : (item.quotaStatus || 'ready'),
+            progress: isDone ? '100%' : (item.progress || '0%')
+          };
+        });
+
+        const allDone = bList.length > 0 && bList.every(x => x.quotaStatus === 'completed');
+        const existingBizCamp = latestCampsForBiz.find(c => c.id === bSpec.id);
+        if (!existingBizCamp) {
+          const created = CampaignStore.createCampaign({
+            id: bSpec.id,
+            title: bSpec.title,
+            description: bSpec.description,
+            quotaType: 'b2b',
+            surveyType: 'hrc_energy',
+            energySector: 'commercial',
+            loginId: bSpec.loginId,
+            loginPw: bSpec.loginId,
+            surveyorName: bSpec.surveyorName,
+            quotaSourceFile: bFile,
+            quotaDatabase: bList
+          });
+          if (allDone && created) {
+            CampaignStore.updateCampaign(bSpec.id, { status: 'completed' });
+          }
+        } else {
+          const existingMap = new Map((existingBizCamp.quotaDatabase || []).map(q => [String(q.uid || ''), q]));
+          let changed = false;
+          const mergedList = bList.map((seedRow, idx) => {
+            const prev = existingMap.get(String(seedRow.uid));
+            if (!prev) {
+              changed = true;
+              return { ...seedRow, index: idx + 1, seq: idx + 1 };
+            }
+            const nextDone = prev.quotaStatus === 'completed' || seedRow.quotaStatus === 'completed';
+            const nextSigned = Boolean(prev.giftSigned || seedRow.giftSigned);
+            if (
+              prev.quotaStatus !== (nextDone ? 'completed' : prev.quotaStatus) ||
+              Boolean(prev.giftSigned) !== nextSigned ||
+              prev.energySector !== 'commercial' ||
+              !String(prev.slotUrl || '').includes('AnswerInfo2')
+            ) {
+              changed = true;
+            }
+            return {
+              ...prev,
+              ...seedRow,
+              index: idx + 1,
+              seq: idx + 1,
+              status: nextDone ? '완료' : (prev.status || seedRow.status || '대기'),
+              quotaStatus: nextDone ? 'completed' : (prev.quotaStatus || seedRow.quotaStatus || 'ready'),
+              progress: nextDone ? '100%' : (prev.progress || seedRow.progress || '0%'),
+              giftSigned: nextSigned,
+              giftSignerName: seedRow.giftSignerName || prev.giftSignerName || seedRow.contactName,
+              giftSignerPhone: seedRow.giftSignerPhone || prev.giftSignerPhone || seedRow.phone,
+              giftStyleLabel: seedRow.giftStyleLabel || prev.giftStyleLabel || ''
+            };
+          });
+          const mergedAllDone = mergedList.length > 0 && mergedList.every(x => x.quotaStatus === 'completed');
+          const nextCampStatus = mergedAllDone ? 'completed' : 'ready';
+          if (changed || existingBizCamp.title !== bSpec.title || existingBizCamp.status !== nextCampStatus || existingBizCamp.energySector !== 'commercial') {
+            CampaignStore.updateCampaign(existingBizCamp.id, {
+              title: bSpec.title,
+              description: bSpec.description,
+              energySector: 'commercial',
+              status: nextCampStatus,
+              quotaSourceFile: bFile,
+              quotaDatabase: mergedList
+            });
+          }
+        }
+      } catch (bizSeedErr) {
+        console.warn(`[CampaignSeeder] HRC 사업체(${bSpec.loginId}) 시드 경고:`, bizSeedErr.message);
       }
     }
 

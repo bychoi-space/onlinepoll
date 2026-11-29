@@ -14,7 +14,7 @@ import {
   parseExcelQuotaBuffer
 } from './utils/excel.js';
 import { scrapeMetrixSlots } from './engine/metrix-slot-scraper.js';
-import { findHrcQuotaJsonPath } from './engine/hrc-energy-scraper.js';
+import { findHrcQuotaJsonPath, findHrcBizQuotaJsonPath } from './engine/hrc-energy-scraper.js';
 import { findGlobalriQuotaJsonPath } from './engine/globalri-literacy-scraper.js';
 import { GALLUP_20263603_DEFAULT_URL } from './engine/gallup-return-farm-runner.js';
 import { seedInitialCampaigns } from './config/campaign-seeders.js';
@@ -53,6 +53,7 @@ seedInitialCampaigns({
   CampaignStore,
   quotasDir,
   findHrcQuotaJsonPath,
+  findHrcBizQuotaJsonPath,
   findGlobalriQuotaJsonPath,
   GALLUP_20263603_DEFAULT_URL
 });

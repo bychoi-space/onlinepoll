@@ -327,6 +327,7 @@ export function createCampaign(data = {}) {
       loginId: data.loginId || '700275',
       loginPw: data.loginPw || data.loginId || '700275',
       surveyorName: data.surveyorName || '강영미',
+      ...(data.energySector ? { energySector: data.energySector } : {}),
       quotaSourceFile: data.quotaSourceFile || '',
       hrcEnergyPolicy: {
         ...(defaultHrcEnergyPolicy || {}),

@@ -1249,8 +1249,10 @@ export function renderHrcEnergyQuotaTable({
       : `<span class="badge-status ready" style="padding: 2px 8px; opacity: 0.85;">대체 #${escapeHtml(item.cellPriority || '-')}</span>`;
 
     const uidStr = String(item.uid || '-');
-    const infoUrl = item.slotUrl || `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${encodeURIComponent(uidStr)}&page=1`;
-    const bName = item.buildingName || item.companyName || '(건물명 없음)';
+    const isCommercialRow = (item.energySector === 'commercial' || /^3\d{5}$/.test(uidStr));
+    const defaultInfoEndpoint = isCommercialRow ? 'AnswerInfo2' : 'AnswerInfo4';
+    const infoUrl = item.slotUrl || `https://tapi.hrcglobal.com/q260342/${defaultInfoEndpoint}?pid=${encodeURIComponent(uidStr)}&page=1`;
+    const bName = item.buildingName || item.companyName || '(명칭 없음)';
     const sq12Label = item.sq12BuildingName || ((bName && !bName.includes('건물명 없음') && !bName.startsWith('(건물')) ? bName : '없음');
 
     const a51Code = String(item.a51Code || '3');
@@ -1269,6 +1271,36 @@ export function renderHrcEnergyQuotaTable({
     const cpKw = Number(item.contractPowerKw) || 300;
     const gasTxt = String(item.d21UseGas || '2') === '1' ? '도시가스 사용' : '가스 미사용';
 
+    const colSpec1Html = isCommercialRow
+      ? `<div style="display: flex; flex-direction: column; gap: 3px; align-items: center;">
+           <span class="badge-status ready font-bold" style="padding: 2px 7px; font-size: 11px;">${item.isBuildingManager ? '①건물관리주체' : '②호실입주업체'} · ${escapeHtml(String(item.totalBuildings || 1))}동</span>
+           <span class="badge-status success font-bold" style="padding: 2px 7px; font-size: 11px;">종사자 ${escapeHtml(String(item.totalEmp || '-'))}명 (상용 ${escapeHtml(String(item.regularEmp ?? '-'))}명)</span>
+         </div>`
+      : `<div style="display: flex; flex-direction: column; gap: 3px; align-items: center;">
+           <span class="badge-status ready font-bold" style="padding: 2px 7px; font-size: 11px;">${escapeHtml(a51Txt)} · ${escapeHtml(tempTypeTxt)}</span>
+           <span class="badge-status success font-bold" style="padding: 2px 7px; font-size: 11px;">${escapeHtml(t41Txt)}</span>
+         </div>`;
+
+    const colSpec2Html = isCommercialRow
+      ? `<div style="display: flex; flex-direction: column; gap: 3px; align-items: center;">
+           <span class="badge-status pilot font-bold" style="padding: 2px 7px; font-size: 11px;">개별 EHP(전기31)</span>
+           <span style="font-size: 11px; color: #0369a1; font-weight: 700;">${escapeHtml(item.repSpaceName || '사무실')} · LED ${escapeHtml(String(item.ledCount || '-'))}개</span>
+         </div>`
+      : `<div style="display: flex; flex-direction: column; gap: 3px; align-items: center;">
+           <span class="badge-status pilot font-bold" style="padding: 2px 7px; font-size: 11px;" title="${escapeHtml(item.b11Raw || b11Txt)}">${escapeHtml(b11Txt)}</span>
+           <span style="font-size: 11px; color: #0369a1; font-weight: 700;">T71: ${escapeHtml(t71Txt)}</span>
+         </div>`;
+
+    const colSpec3Html = isCommercialRow
+      ? `<div style="display: flex; flex-direction: column; gap: 3px; align-items: center;">
+           <span class="badge-status ${item.useCooking ? 'success' : 'ready'} font-bold" style="padding: 2px 7px; font-size: 11px;">${item.useCooking ? `B3 취사함 (가스 ${escapeHtml(String(item.cookingGasDevices || 3))}대)` : 'B3 취사안함 (전기전용)'}</span>
+           <span style="font-size: 11px; color: #334155; font-weight: 600;">${escapeHtml(item.departmentName || '관리팀')} · ${escapeHtml(gasTxt)}</span>
+         </div>`
+      : `<div style="display: flex; flex-direction: column; gap: 3px; align-items: center;">
+           <span class="badge-status ${c52Arr.includes('9') ? 'ready' : 'success'} font-bold" style="padding: 2px 7px; font-size: 11px;">${escapeHtml(c52Txt)}</span>
+           <span style="font-size: 11px; color: #334155; font-weight: 600;">계약 ${cpKw.toLocaleString()}kW · ${escapeHtml(gasTxt)}</span>
+         </div>`;
+
     return `
       <tr data-row-idx="${seq}" class="${isChecked ? 'globalri-row-checked' : ''}" style="${isSel ? '' : 'opacity: 0.86;'}">
         <td class="text-center">
@@ -1280,29 +1312,14 @@ export function renderHrcEnergyQuotaTable({
         <td class="text-center"><strong>${escapeHtml(item.sido || '')}</strong> ${escapeHtml(item.sigungu || '')}</td>
         <td>
           <strong>${escapeHtml(bName)}</strong>
-          <div class="font-caption text-dim">SQ12: <strong>${escapeHtml(sq12Label)}</strong>${item.expectedTypeCode ? ` · <span class="font-mono">${escapeHtml(item.expectedTypeCode)}</span>` : ''}</div>
+          <div class="font-caption text-dim">${isCommercialRow ? `대표자: <strong>${escapeHtml(item.tapiCeoName || item.contactName || '-')}</strong> · <strong>${escapeHtml(sq12Label)}</strong>` : `SQ12: <strong>${escapeHtml(sq12Label)}</strong>`}${item.expectedTypeCode ? ` · <span class="font-mono">${escapeHtml(item.expectedTypeCode)}</span>` : ''}</div>
           ${item.substitutedFromUid ? `<div class="font-caption text-warning">↳ UID ${escapeHtml(item.substitutedFromUid)} 대체 승계</div>` : ''}
         </td>
         <td><span class="quota-ind-badge">${escapeHtml(getHrcItemMainUse(item))}</span></td>
         <td class="text-center"><span class="badge-main-product">${escapeHtml(item.areaScale || '-')}</span></td>
-        <td class="text-center">
-          <div style="display: flex; flex-direction: column; gap: 3px; align-items: center;">
-            <span class="badge-status ready font-bold" style="padding: 2px 7px; font-size: 11px;">${escapeHtml(a51Txt)} · ${escapeHtml(tempTypeTxt)}</span>
-            <span class="badge-status success font-bold" style="padding: 2px 7px; font-size: 11px;">${escapeHtml(t41Txt)}</span>
-          </div>
-        </td>
-        <td class="text-center">
-          <div style="display: flex; flex-direction: column; gap: 3px; align-items: center;">
-            <span class="badge-status pilot font-bold" style="padding: 2px 7px; font-size: 11px;" title="${escapeHtml(item.b11Raw || b11Txt)}">${escapeHtml(b11Txt)}</span>
-            <span style="font-size: 11px; color: #0369a1; font-weight: 700;">T71: ${escapeHtml(t71Txt)}</span>
-          </div>
-        </td>
-        <td class="text-center">
-          <div style="display: flex; flex-direction: column; gap: 3px; align-items: center;">
-            <span class="badge-status ${c52Arr.includes('9') ? 'ready' : 'success'} font-bold" style="padding: 2px 7px; font-size: 11px;">${escapeHtml(c52Txt)}</span>
-            <span style="font-size: 11px; color: #334155; font-weight: 600;">계약 ${cpKw.toLocaleString()}kW · ${escapeHtml(gasTxt)}</span>
-          </div>
-        </td>
+        <td class="text-center">${colSpec1Html}</td>
+        <td class="text-center">${colSpec2Html}</td>
+        <td class="text-center">${colSpec3Html}</td>
         <td class="text-center font-mono font-caption">${escapeHtml(item.cellKey || '-')}</td>
         <td class="text-center">
           <div><strong>${escapeHtml(item.contactName || item.ceoName || '-')}</strong></div>

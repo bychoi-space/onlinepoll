@@ -185,6 +185,40 @@ export function resolveSurveySegmentAxes(surveyType = '', db = []) {
     ];
   }
 
+  if (surveyType === 'hrc_energy' || surveyType === 'hrc_energy_biz') {
+    const isCommercial = Array.isArray(db) && db.some(it => it?.energySector === 'commercial' || /^3\d{5}$/.test(String(it?.uid || '')));
+    if (isCommercial) {
+      return [
+        {
+          id: 'biz_sector',
+          label: '업종 구분별 (교육·연구 / 공공·보건·복지 / 전문·사무·IT / 음식점·소매·여가)',
+          shortLabel: '업종 구분',
+          extractor: (it) => String(it.mainUse || it.ksicLabel || '기타업종').trim()
+        },
+        {
+          id: 'emp_scale',
+          label: '종사자 규모별',
+          shortLabel: '종사자규모',
+          extractor: (it) => String(it.empScale || '기타규모').trim()
+        },
+        {
+          id: 'manager_cooking',
+          label: '관리주체 · 취사여부별',
+          shortLabel: '관리주체·취사',
+          extractor: (it) => `${it.isBuildingManager ? '건물관리주체' : '호실입주업체'} · ${it.useCooking ? '취사(가스)' : '전기전용'}`
+        }
+      ];
+    }
+    return [
+      {
+        id: 'main_use',
+        label: '주 용도별 (건물 주용도 구분)',
+        shortLabel: '주 용도',
+        extractor: (it) => String(it.mainUse || it.mainUsage || '기타용도').trim()
+      }
+    ];
+  }
+
   if (surveyType === 'metrix_seoul_panel') {
     return [
       {

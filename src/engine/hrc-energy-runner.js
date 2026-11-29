@@ -716,7 +716,12 @@ export async function runHrcEnergySurvey(options = {}) {
 
   const uid = String(slotData.uid || slotData.UID || '').trim();
   if (!uid) {
-    throw new Error('실행할 건물 쿼터의 UID가 없습니다.');
+    throw new Error('실행할 쿼터의 UID가 없습니다.');
+  }
+
+  if (slotData.energySector === 'commercial' || /^3\d{5}$/.test(uid)) {
+    const { runHrcEnergyBizSurvey } = await import('./hrc-energy-biz-runner.js');
+    return await runHrcEnergyBizSurvey(options);
   }
 
   const loginId = String(rawLoginId || slotData.surveyorId || slotData.surveyorAccount || '700275').replace(/[^0-9]/g, '') || '700275';

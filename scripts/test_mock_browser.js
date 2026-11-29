@@ -1037,3 +1037,44 @@ if (!relimTbody.innerHTML.includes(relimRows[0].companyName.slice(0, 4)) || !rel
   throw new Error('relim_forestry quota table render failed');
 }
 console.log('✅ [추가 검증] 2025년 산림·정원산업조사(342건 기초데이터 · 유효목표 197건 · KSIC 46101/46104 100% 정합 · ≤10자 주관식 · DQ 99% 안전대기 · 모의 DOM) 100% 통과');
+
+// 2025년 기준 에너지총조사 [상업·공공 사업체 부문] (700193 강영미 15건 · 700189 김정례 15건) 검증
+const hrcBizMod = await import('../src/engine/hrc-energy-biz-runner.js');
+const hrcBiz700193 = JSON.parse(fsMod.readFileSync('data/quotas/quota_hrc_energy_biz_2025_700193_강영미_전체15개.json', 'utf8')).data;
+const hrcBiz700189 = JSON.parse(fsMod.readFileSync('data/quotas/quota_hrc_energy_biz_2025_700189_김정례_전체15개.json', 'utf8')).data;
+if (hrcBiz700193.length !== 15 || hrcBiz700189.length !== 15) {
+  throw new Error(`HRC commercial quota count mismatch: 700193=${hrcBiz700193.length}, 700189=${hrcBiz700189.length}`);
+}
+const all30Biz = [...hrcBiz700193, ...hrcBiz700189];
+const cookingUids = all30Biz.filter(x => x.useCooking && x.useCityGas).map(x => x.uid).sort();
+const expectedCookingUids = ['302668', '311110', '311111', '311112', '312040', '312489'];
+if (JSON.stringify(cookingUids) !== JSON.stringify(expectedCookingUids)) {
+  throw new Error(`HRC commercial cooking/city-gas UIDs mismatch: ${JSON.stringify(cookingUids)}`);
+}
+for (const bItem of all30Biz) {
+  const plan = hrcBizMod.buildCommercialSurveyPlan(bItem);
+  const sumElecPct = plan.elecHeatPct + plan.elecCoolPct + plan.elecPowerPct + plan.elecLightPct + plan.elecEtcPct;
+  if (sumElecPct !== 100 || plan.monthlyElecKwh.length !== 12 || !/^010-\d{4}-\d{4}$/.test(bItem.phone)) {
+    throw new Error(`HRC commercial plan integrity failed for UID ${bItem.uid}`);
+  }
+}
+const hrcBizAxes = segMod.resolveSurveySegmentAxes('hrc_energy', hrcBiz700193);
+if (hrcBizAxes.length < 3 || hrcBizAxes[0].id !== 'biz_sector') {
+  throw new Error('HRC commercial segment axes failed');
+}
+const hrcBizTbody = makeEl('quota-table-body');
+quotaRenderers.renderHrcEnergyQuotaTable({
+  db: hrcBiz700189,
+  quotaTableBody: hrcBizTbody,
+  campId: 'camp_hrc_energy_biz_700189',
+  checkedHrcSeqs: new Set([1]),
+  selectedHrcMainUses: new Set(),
+  onReRender: () => {},
+  onSelectionChange: () => {},
+  onTriggerBatchRun: () => {}
+});
+if (!hrcBizTbody.innerHTML.includes('AnswerInfo2') || !hrcBizTbody.innerHTML.includes('하남돼지집')) {
+  throw new Error('HRC commercial quota table render failed');
+}
+console.log('✅ [추가 검증] 2025년 에너지총조사 [상업·공공 사업체](700193·700189 30건 · 취사6곳 정합 · 구분자 3축 · 모의 DOM) 100% 통과');
+

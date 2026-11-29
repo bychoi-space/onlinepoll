@@ -8,7 +8,7 @@ import {
   bulkUpdateKstatAccountProgress
 } from '../engine/kstat-sync.js';
 import { scrapeKstatAssocSlots } from '../engine/kstat-assoc-slot-scraper.js';
-import { scrapeHrcEnergySlots } from '../engine/hrc-energy-scraper.js';
+import { scrapeHrcEnergySlots, scrapeHrcEnergyBizSlots } from '../engine/hrc-energy-scraper.js';
 import { signAllCompletedHrcEnergySlots } from '../engine/hrc-energy-runner.js';
 import { scrapeGlobalriLiteracyQuotas } from '../engine/globalri-literacy-scraper.js';
 import {
@@ -365,20 +365,27 @@ export function registerSyncRoutes({
     try {
       const loginId = String(req.body?.loginId || campaign.loginId || '700275').trim();
       const loginPw = String(req.body?.loginPw || campaign.loginPw || loginId).trim();
-      logger.info(`[에너지총조사 상태 동기화 시작] 캠페인 "${campaign.title}" (조사원 ID: ${loginId})`);
+      const isCommercialCamp = (
+        campaign.energySector === 'commercial' ||
+        String(campaign.id || '').includes('_biz_') ||
+        (campaign.quotaDatabase || []).some(q => /^3\d{5}$/.test(String(q?.uid || '')))
+      );
+      logger.info(`[에너지총조사 상태 동기화 시작] 캠페인 "${campaign.title}" (조사원 ID: ${loginId}, 부문: ${isCommercialCamp ? '사업체' : '건물'})`);
 
-      const syncRes = await scrapeHrcEnergySlots({
-        loginId,
-        loginPw,
-        onProgress: (msg) => logger.info(`[HRC TAPI 동기화] ${msg}`)
-      });
+      const syncRes = isCommercialCamp
+        ? await scrapeHrcEnergyBizSlots({ loginId, loginPw })
+        : await scrapeHrcEnergySlots({
+            loginId,
+            loginPw,
+            onProgress: (msg) => logger.info(`[HRC TAPI 동기화] ${msg}`)
+          });
 
       const slotHintMap = {};
       (campaign.quotaDatabase || []).forEach(q => {
         if (q.uid) slotHintMap[String(q.uid)] = q;
       });
       let giftSignSummary = null;
-      if (req.body?.skipGiftSign !== true) {
+      if (!isCommercialCamp && req.body?.skipGiftSign !== true) {
         const completedUids = (syncRes.scrapedSlots || [])
           .filter(s => s.siteStatus === '완료' || (parseInt(String(s.progress).replace(/[^0-9]/g, ''), 10) || 0) >= 100)
           .map(s => String(s.uid));
@@ -416,6 +423,7 @@ export function registerSyncRoutes({
             ...item,
             index: item.index || idx + 1,
             seq: item.seq || idx + 1,
+            ...(isCommercialCamp ? { energySector: 'commercial' } : {}),
             siteStatus: live?.siteStatus || item.siteStatus,
             progress: live?.progress || item.progress || (isComp ? '100%' : '0%'),
             status: isComp ? '완료' : (pctNum > 0 ? `진행중(${pctNum}%)` : (item.status || '대기')),
@@ -427,10 +435,10 @@ export function registerSyncRoutes({
             giftSignerName: signedMeta?.signerName || item.giftSignerName || item.contactName || '',
             giftSignerPhone: signedMeta?.signerPhone || item.giftSignerPhone || item.phone || '',
             giftStyleLabel: signedMeta?.styleLabel || item.giftStyleLabel || '',
-            companyName: item.buildingName || item.companyName || `건물_${uidStr}`,
-            ceoName: signedMeta?.signerName || item.contactName || item.ceoName || '관리소장',
-            slotUrl: `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${uidStr}&page=1`,
-            surveyUrl: `https://tapi.hrcglobal.com/q260342/Survey4?pid=${uidStr}&page=1`
+            companyName: item.companyName || item.buildingName || `${isCommercialCamp ? '사업체' : '건물'}_${uidStr}`,
+            ceoName: signedMeta?.signerName || item.contactName || item.ceoName || '담당자',
+            slotUrl: `https://tapi.hrcglobal.com/q260342/${isCommercialCamp ? 'AnswerInfo2' : 'AnswerInfo4'}?pid=${uidStr}&page=1`,
+            surveyUrl: `https://tapi.hrcglobal.com/q260342/${isCommercialCamp ? 'Survey2' : 'Survey4'}?pid=${uidStr}&page=1`
           };
         });
 
