@@ -4,8 +4,8 @@
  * 쿼터 JSON / XLSX 생성 스크립트
  *
  * 구성:
- * 1) 경영체 설문 (rsid=3154322641): 양주_안재은 66건 + 김미경(동두천) 22건 = 88건 (기완료 19건 + 미완료 69건)
- * 2) 내국인 근로자 부수 설문 (rsid=3111898935): 시트 19열(상근/임시/일용) 표시 & 고용있음 39건 (양주 19건 + 동두천 20건)
+ * 1) 경영체 설문 (rsid=3154322641): 양주_안재은 66건 + 김미경(동두천) 22건 + 서울과천광주_이설이(2283) 42건 = 130건 (기완료 19건 + 미완료 111건)
+ * 2) 내국인 근로자 부수 설문 (rsid=3111898935): 시트 근로자열(상근/임시/일용) 표시 & 고용있음 39건 (양주 19건 + 동두천 20건)
  */
 import fs from 'fs';
 import path from 'path';
@@ -26,6 +26,7 @@ export const AGRIWORK_SHEET_TABS = [
   {
     tabName: '양주_안재은',
     gid: '481207785',
+    schema: 'standard',
     surveyorId: '40878',
     surveyorPw: '840902',
     surveyorName: '안재은',
@@ -35,11 +36,22 @@ export const AGRIWORK_SHEET_TABS = [
   {
     tabName: '김미경',
     gid: '2101238121',
+    schema: 'standard',
     surveyorId: '47837',
     surveyorPw: '660709',
     surveyorName: '김미경',
     sido: '경기도',
     sigungu: '동두천시'
+  },
+  {
+    tabName: '서울과천광주_이설이',
+    gid: '1153888643',
+    schema: 'multi_region',
+    surveyorId: '2283',
+    surveyorPw: '840203',
+    surveyorName: '이설이',
+    sido: '경기도',
+    sigungu: '서울·과천·광주'
   }
 ];
 
@@ -53,7 +65,7 @@ const PORTAL_COMPLETED_OWNER_IDS = new Set([
   'A011375', 'A011402', 'A011416', 'B001433'
 ]);
 
-// 경기도 양주시·동두천시 읍·면·동 중심 GPS 좌표
+// 서울(서초·동작) 및 경기도(양주·동두천·과천·광주) 읍·면·동 중심 GPS 좌표
 export const AGRIWORK_EUP_MYEON_DONG_GPS = {
   // 양주시
   '백석읍': { lat: 37.7885, lng: 126.9860 },
@@ -72,18 +84,57 @@ export const AGRIWORK_EUP_MYEON_DONG_GPS = {
   '지행동': { lat: 37.8920, lng: 127.0545 },
   '탑동동': { lat: 37.8825, lng: 127.1062 },
   '하봉암동': { lat: 37.9495, lng: 127.0672 },
-  '광암동': { lat: 37.9045, lng: 127.0886 }
+  '광암동': { lat: 37.9045, lng: 127.0886 },
+  // 서울특별시 (서초구·동작구 등)
+  '방배동': { lat: 37.4813, lng: 126.9976 },
+  '서초동': { lat: 37.4919, lng: 127.0076 },
+  '양재동': { lat: 37.4705, lng: 127.0413 },
+  '반포동': { lat: 37.5048, lng: 127.0006 },
+  '원지동': { lat: 37.4526, lng: 127.0561 },
+  '신대방동': { lat: 37.4875, lng: 126.9082 },
+  '사당동': { lat: 37.4765, lng: 126.9816 },
+  // 과천시
+  '과천동': { lat: 37.4475, lng: 127.0052 },
+  '별양동': { lat: 37.4265, lng: 126.9936 },
+  '중앙동': { lat: 37.4292, lng: 126.9875 },
+  '원문동': { lat: 37.4222, lng: 126.9918 },
+  '주암동': { lat: 37.4562, lng: 127.0228 },
+  '문원동': { lat: 37.4228, lng: 127.0032 },
+  '갈현동': { lat: 37.4095, lng: 126.9856 },
+  '부림동': { lat: 37.4342, lng: 126.9985 },
+  // 광주시
+  '곤지암읍': { lat: 37.3533, lng: 127.3422 },
+  '초월읍': { lat: 37.3768, lng: 127.2995 },
+  '퇴촌면': { lat: 37.4722, lng: 127.3135 },
+  '태전동': { lat: 37.3912, lng: 127.2295 },
+  '도척면': { lat: 37.3185, lng: 127.3265 },
+  '남종면': { lat: 37.4842, lng: 127.3595 },
+  '남한산성면': { lat: 37.4585, lng: 127.2345 },
+  '경안동': { lat: 37.4112, lng: 127.2572 },
+  '송정동': { lat: 37.4205, lng: 127.2692 },
+  '광남동': { lat: 37.3865, lng: 127.2185 },
+  '신현동': { lat: 37.3675, lng: 127.1575 },
+  '능평동': { lat: 37.3485, lng: 127.1695 }
 };
 
 export function computeAgriworkGps(sigungu = '', eupMyeon = '', seedStr = '') {
-  const key = Object.keys(AGRIWORK_EUP_MYEON_DONG_GPS).find(k => String(eupMyeon || '').includes(k))
-    || (String(sigungu).includes('동두천') ? '생연동' : '백석읍');
+  const sg = String(sigungu || '');
+  const fallbackKey = sg.includes('동두천')
+    ? '생연동'
+    : (sg.includes('과천')
+      ? '중앙동'
+      : (sg.includes('광주')
+        ? '곤지암읍'
+        : (sg.includes('동작')
+          ? '사당동'
+          : (/서울|서초|강남|송파/.test(sg) ? '서초동' : '백석읍'))));
+  const key = Object.keys(AGRIWORK_EUP_MYEON_DONG_GPS).find(k => String(eupMyeon || '').includes(k)) || fallbackKey;
   const base = AGRIWORK_EUP_MYEON_DONG_GPS[key];
   const h = hashRespondentSeed(seedStr || key);
   const dLat = (((h % 200) - 100) * 0.000016);
   const dLng = (((Math.floor(h / 211) % 200) - 100) * 0.000016);
   return {
-    eupMyeon: key,
+    eupMyeon: String(eupMyeon || '').trim() || key,
     latitude: Number((base.lat + dLat).toFixed(6)),
     longitude: Number((base.lng + dLng).toFixed(6))
   };
@@ -121,7 +172,15 @@ export function resolveGallupAgriItemSpec(strataRaw = '', cropRaw = '') {
       ? { isLivestock: false, fullLabel: '특용작물/버섯-(시설) 표고 원목(본수)(410)', code: '410', etcText: '', isFacility: true }
       : { isLivestock: false, fullLabel: '특용작물/버섯-(노지) 표고버섯(원목 본수)(405)', code: '405', etcText: '', isFacility: false };
   }
-  if (/들깨/.test(cClean)) return { isLivestock: false, fullLabel: '특용작물/버섯-들깨(403)', code: '403', etcText: '', isFacility: false };
+  if (/깻잎/.test(cClean) && isFacility) {
+    return { isLivestock: false, fullLabel: '채소/산나물(시설)-깻잎(308)', code: '308', etcText: '', isFacility: true };
+  }
+  if (/들깨|깻잎/.test(cClean)) return { isLivestock: false, fullLabel: '특용작물/버섯-들깨(403)', code: '403', etcText: '', isFacility: false };
+  if (/과채류/.test(cClean)) {
+    return isFacility
+      ? { isLivestock: false, fullLabel: '기타작물-기타 시설 작물(809)', code: '809', etcText: '과채류', isFacility: true }
+      : { isLivestock: false, fullLabel: '기타작물-기타 노지채소(806)', code: '806', etcText: '', isFacility: false };
+  }
   if (/당근/.test(cClean)) return { isLivestock: false, fullLabel: '채소/산나물(노지)-당근(220)', code: '220', etcText: '', isFacility: false };
   if (/대파/.test(cClean)) return { isLivestock: false, fullLabel: '채소/산나물(노지)-대파(210)', code: '210', etcText: '', isFacility: false };
   if (/여름무|^무$/.test(cClean)) {
@@ -225,9 +284,9 @@ function parseCsvText(text) {
   return rows;
 }
 
-function normalizeVisitDate(raw = '') {
+function normalizeVisitDate(raw = '', fallbackDate = '2026-11-02') {
   const m = String(raw || '').trim().match(/^(?:(\d{4})[-./])?(\d{1,2})[-./](\d{1,2})$/);
-  if (!m) return '2026-11-02';
+  if (!m) return fallbackDate;
   return `${m[1] || '2026'}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
 }
 
@@ -271,11 +330,11 @@ function resolveWorkerTypeInfo(rawWorkerCol = '', hasEmployed = false) {
   if (/상근|상용/.test(s)) return { label: '상용근로자', code: '1' };
   if (/임시/.test(s)) return { label: '임시근로자', code: '2' };
   if (/일용/.test(s)) return { label: '일용근로자', code: '3' };
-  // 시트에 고용=있음이나 19열이 비어 있는 경우 기본 일용근로자(내국인) 적용
+  // 시트에 고용=있음이나 근로자 유형 열이 비어 있는 경우 기본 일용근로자(내국인) 적용
   return { label: '일용근로자(기본)', code: '3' };
 }
 
-export function cleanAgriworkAddress(rawAddr = '', sigungu = '양주시', eupMyeon = '') {
+export function cleanAgriworkAddress(rawAddr = '', sigungu = '양주시', eupMyeon = '', sido = '경기도') {
   let s = String(rawAddr || '').trim();
   // 중첩 괄호 포함 연락처·가족 메모 제거 (예: "(010-9142-6610 (아들))", "(박정용(자):010-8869-8754)")
   for (let pass = 0; pass < 4; pass++) {
@@ -284,10 +343,31 @@ export function cleanAgriworkAddress(rawAddr = '', sigungu = '양주시', eupMye
   }
   s = s.replace(/\s*\(\s*\)/g, '').replace(/\s+/g, ' ').trim();
   if (!s) {
-    return `경기도 ${sigungu} ${eupMyeon}`.trim();
+    return `${sido} ${sigungu} ${eupMyeon}`.trim();
   }
   return s;
 }
+
+function resolveMultiRegionLocation(regionCol = '', resAddr = '') {
+  const reg = String(regionCol || '').trim();
+  const addr = String(resAddr || '').trim();
+  if (reg.includes('서울') || /^서울/.test(addr)) {
+    const guMatch = addr.match(/서울(?:특별시)?\s+([가-힣]+구)/);
+    return {
+      sido: '서울특별시',
+      sigungu: guMatch ? guMatch[1] : '서초구'
+    };
+  }
+  if (reg.includes('과천') || /과천시/.test(addr)) {
+    return { sido: '경기도', sigungu: '과천시' };
+  }
+  if (reg.includes('광주') || /광주시/.test(addr)) {
+    return { sido: '경기도', sigungu: '광주시' };
+  }
+  return { sido: '경기도', sigungu: reg || '광주시' };
+}
+
+const STAGGERED_SLOTS = ['09:20', '10:10', '11:00', '11:50', '13:20', '14:10', '15:00', '15:50', '16:40'];
 
 export async function buildGallupAgriworkQuotaDataset() {
   const personaPool = loadRespondentPersonaPool();
@@ -295,8 +375,10 @@ export async function buildGallupAgriworkQuotaDataset() {
   const usedWorkerNames = new Set();
   const usedPhones = new Set();
 
-  const ownerItems = [];
-  const workerItems = [];
+  const legacyOwnerItems = [];
+  const legacyWorkerItems = [];
+  const extraOwnerItems = [];
+  const extraWorkerItems = [];
 
   for (const tab of AGRIWORK_SHEET_TABS) {
     const csvUrl = `https://docs.google.com/spreadsheets/d/${AGRIWORK_GOOGLE_SHEET_ID}/export?format=csv&gid=${tab.gid}`;
@@ -304,37 +386,104 @@ export async function buildGallupAgriworkQuotaDataset() {
     if (!res.ok) throw new Error(`구글시트(${tab.tabName}) 조회 실패: HTTP ${res.status}`);
     const rows = parseCsvText(await res.text());
 
+    let multiIdx = 0;
     for (const r of rows.slice(1)) {
-      const listId = String(r[2] || '').trim();
+      const isMultiRegion = tab.schema === 'multi_region';
+      const listId = String(isMultiRegion ? r[3] : r[2] || '').trim();
       if (!/^[AB]\d{6}$/.test(listId)) continue;
 
-      const ownerName = String(r[5] || '').trim();
+      const ownerName = String(isMultiRegion ? r[6] : r[5] || '').trim();
       usedWorkerNames.add(ownerName);
 
-      const strata = String(r[1] || '').trim();
-      const visitDate = normalizeVisitDate(r[3]);
-      const visitTime = normalizeVisitTime(r[4], ownerItems.length + 1);
-      const rawSex = String(r[6] || String(r[19] || '')).trim();
-      const gender = rawSex ? (rawSex.startsWith('여') ? '여' : '남') : inferGenderByName(ownerName, personaPool);
-      const birthYear = parseInt(String(r[7] || r[20] || '').trim(), 10) || 1960;
-      const age = 2026 - birthYear;
-      const careerYears = parseInt(String(r[8] || r[21] || '').trim(), 10) || 35;
-      const areaPyeong = String(r[9] || '500').replace(/,/g, '').trim();
-      const incomeManwon = String(r[10] || '2500').replace(/,/g, '').trim();
-      const cropName = String(r[11] || '').trim();
-      const eupMyeon = String(r[12] || '').trim();
-      const rawAddress = String(r[13] || '').trim();
-      const address = cleanAgriworkAddress(rawAddress, tab.sigungu, eupMyeon);
-      const phone = normalizePhone(r[14], listId, usedPhones);
-      const entityType = listId.startsWith('B') || String(r[15] || '').includes('법인') ? '농업법인' : '농가';
-      const hasEmployed = String(r[16] || '').trim() === '있음';
-      const rawWorkerCol = String(r[18] || '').trim();
+      let sido = tab.sido;
+      let sigungu = tab.sigungu;
+      let strata = '';
+      let cropName = '';
+      let eupMyeon = '';
+      let address = '';
+      let farmAddress = '';
+      let phone = '';
+      let entityType = '';
+      let hasEmployed = false;
+      let rawWorkerCol = '';
+      let visitDate = '';
+      let visitTime = '';
+      let gender = '';
+      let birthYear = 1960;
+      let age = 66;
+      let careerYears = 35;
+      let areaPyeong = '500';
+      let incomeManwon = '2500';
+
+      if (isMultiRegion) {
+        // 서울과천광주_이설이(2283) 스키마:
+        // [0:No, 1:지역, 2:리스트NO, 3:ID, 4:층화, 5:재배품목, 6:성명, 7:읍면동, 8:거주지 주소, 9:농가 주소(재배지),
+        //  10:휴대전화, 11:집전화, 12:농가/법인, 13:고용인력, 14:방문일자, 15:방문시간, 16:성별, 17:생년, 18:영농경력, 19:평수, 20:수입, 21:방문결과, 22:근로자]
+        const loc = resolveMultiRegionLocation(r[1], r[8]);
+        sido = loc.sido;
+        sigungu = loc.sigungu;
+        strata = String(r[4] || '').trim();
+        cropName = String(r[5] || '').trim();
+        eupMyeon = String(r[7] || '').trim();
+        const rawResAddress = String(r[8] || '').trim();
+        const rawFarmAddress = String(r[9] || '').trim();
+        address = cleanAgriworkAddress(rawResAddress || rawFarmAddress, sigungu, eupMyeon, sido);
+        farmAddress = cleanAgriworkAddress(rawFarmAddress || rawResAddress, sigungu, eupMyeon, sido);
+        phone = normalizePhone(r[10] || r[11], listId, usedPhones);
+        entityType = listId.startsWith('B') || String(r[12] || '').includes('법인') ? '농업법인' : '농가';
+        hasEmployed = String(r[13] || '').trim() === '있음';
+        rawWorkerCol = String(r[22] || '').trim();
+
+        const rowSeed = hashRespondentSeed(`agri_multi_${listId}_${ownerName}`);
+        const dayOffset = Math.floor(multiIdx / STAGGERED_SLOTS.length);
+        const fallbackDate = `2026-11-${String(2 + (dayOffset % 6)).padStart(2, '0')}`;
+        const fallbackTime = STAGGERED_SLOTS[multiIdx % STAGGERED_SLOTS.length];
+        multiIdx++;
+
+        visitDate = normalizeVisitDate(r[14], fallbackDate);
+        const rawTm = String(r[15] || '').trim().match(/^(\d{1,2}):(\d{2})/);
+        visitTime = rawTm ? `${rawTm[1].padStart(2, '0')}:${rawTm[2]}` : fallbackTime;
+
+        const rawSex = String(r[16] || '').trim();
+        gender = rawSex ? (rawSex.startsWith('여') ? '여' : '남') : inferGenderByName(ownerName, personaPool);
+        birthYear = parseInt(String(r[17] || '').trim(), 10) || (1951 + (rowSeed % 18));
+        age = 2026 - birthYear;
+        careerYears = parseInt(String(r[18] || '').trim(), 10) || Math.min(Math.max(10, age - 22), 18 + (Math.floor(rowSeed / 7) % 24));
+        const rawArea = String(r[19] || '').replace(/,/g, '').trim();
+        areaPyeong = rawArea || String(400 + ((Math.floor(rowSeed / 11) % 11) * 100) + ((rowSeed % 5) * 20));
+        const rawIncome = String(r[20] || '').replace(/,/g, '').trim();
+        incomeManwon = rawIncome || String(Math.round((Number(areaPyeong) * (2.5 + ((rowSeed % 6) * 0.25))) / 10) * 10);
+      } else {
+        strata = String(r[1] || '').trim();
+        visitDate = normalizeVisitDate(r[3], '2026-11-02');
+        visitTime = normalizeVisitTime(r[4], legacyOwnerItems.length + 1);
+        const rawSex = String(r[6] || String(r[19] || '')).trim();
+        gender = rawSex ? (rawSex.startsWith('여') ? '여' : '남') : inferGenderByName(ownerName, personaPool);
+        birthYear = parseInt(String(r[7] || r[20] || '').trim(), 10) || 1960;
+        age = 2026 - birthYear;
+        careerYears = parseInt(String(r[8] || r[21] || '').trim(), 10) || 35;
+        areaPyeong = String(r[9] || '500').replace(/,/g, '').trim();
+        incomeManwon = String(r[10] || '2500').replace(/,/g, '').trim();
+        cropName = String(r[11] || '').trim();
+        eupMyeon = String(r[12] || '').trim();
+        const rawAddress = String(r[13] || '').trim();
+        address = cleanAgriworkAddress(rawAddress, sigungu, eupMyeon, sido);
+        farmAddress = address;
+        phone = normalizePhone(r[14], listId, usedPhones);
+        entityType = listId.startsWith('B') || String(r[15] || '').includes('법인') ? '농업법인' : '농가';
+        hasEmployed = String(r[16] || '').trim() === '있음';
+        rawWorkerCol = String(r[18] || '').trim();
+      }
+
       const workerInfo = resolveWorkerTypeInfo(rawWorkerCol, hasEmployed);
       const itemSpec = resolveGallupAgriItemSpec(strata, cropName);
-      const gps = computeAgriworkGps(tab.sigungu, eupMyeon, listId);
+      const gps = computeAgriworkGps(sigungu, eupMyeon, listId);
       const isDone = PORTAL_COMPLETED_OWNER_IDS.has(listId);
 
-      ownerItems.push({
+      const targetOwnerBucket = isMultiRegion ? extraOwnerItems : legacyOwnerItems;
+      const targetWorkerBucket = isMultiRegion ? extraWorkerItems : legacyWorkerItems;
+
+      targetOwnerBucket.push({
         uid: listId,
         id: listId,
         listId,
@@ -346,8 +495,8 @@ export async function buildGallupAgriworkQuotaDataset() {
         surveyorPw: tab.surveyorPw,
         surveyorName: tab.surveyorName,
         sheetTab: tab.tabName,
-        sido: tab.sido,
-        sigungu: tab.sigungu,
+        sido,
+        sigungu,
         eupMyeon: gps.eupMyeon,
         companyName: ownerName,
         name: ownerName,
@@ -378,17 +527,18 @@ export async function buildGallupAgriworkQuotaDataset() {
         visitTime,
         address,
         roadAddress: address,
+        ...(farmAddress && farmAddress !== address ? { farmAddress } : {}),
         phone,
         gpsLat: gps.latitude,
         gpsLng: gps.longitude,
         surveyUrl: `https://gcapi.gallup.co.kr/survey/surveyini_V1.asp?rsid=3154322641&uid=${listId}`,
         slotUrl: `https://agriwork.gallup.co.kr/survey/login.asp`,
-        status: isDone ? '완료' : '대기(진행중)',
+        status: isDone ? '완료' : (isMultiRegion ? '대기' : '대기(진행중)'),
         quotaStatus: isDone ? 'completed' : 'ready',
-        progress: isDone ? '100%' : '이어하기 대기'
+        progress: isDone ? '100%' : (isMultiRegion ? '0%' : '이어하기 대기')
       });
 
-      // 시트 19열에 내국인 근로자(상근/임시/일용)가 명시되어 있고 고용인력=있음인 건 -> 내국인 근로자 부수 설문 생성
+      // 시트 근로자열에 내국인 근로자(상근/임시/일용)가 명시되어 있고 고용인력=있음인 건 -> 내국인 근로자 부수 설문 생성
       if (hasEmployed && rawWorkerCol) {
         const wSeed = hashRespondentSeed(`agri_worker_${listId}`);
         let chosenPersona = null;
@@ -407,14 +557,14 @@ export async function buildGallupAgriworkQuotaDataset() {
           ? { label: '상용근로자', code: '1' }
           : (/임시/.test(rawWorkerCol) ? { label: '임시근로자', code: '2' } : { label: '일용근로자', code: '3' });
         const workerPhone = normalizePhone('', `worker_phone_${listId}`, usedPhones);
-        const wGps = computeAgriworkGps(tab.sigungu, eupMyeon, `${listId}_W`);
+        const wGps = computeAgriworkGps(sigungu, eupMyeon, `${listId}_W`);
 
         // 근로자 조사 시작 시각은 경영체 방문시각 35분 뒤로 자연스럽게 배치
         const [vh, vm] = visitTime.split(':').map(Number);
         const wTotalMin = Math.min(20 * 60 + 20, (vh * 60 + vm) + 35);
         const wVisitTime = `${String(Math.floor(wTotalMin / 60)).padStart(2, '0')}:${String(wTotalMin % 60).padStart(2, '0')}`;
 
-        workerItems.push({
+        targetWorkerBucket.push({
           uid: `${listId}_W`,
           id: `${listId}_W`,
           listId,
@@ -426,8 +576,8 @@ export async function buildGallupAgriworkQuotaDataset() {
           surveyorPw: tab.surveyorPw,
           surveyorName: tab.surveyorName,
           sheetTab: tab.tabName,
-          sido: tab.sido,
-          sigungu: tab.sigungu,
+          sido,
+          sigungu,
           eupMyeon: wGps.eupMyeon,
           companyName: `${chosenPersona.name} (${ownerName} 농장 근로자)`,
           employerName: ownerName,
@@ -469,15 +619,16 @@ export async function buildGallupAgriworkQuotaDataset() {
     }
   }
 
-  const combined = [...ownerItems, ...workerItems].map((it, idx) => ({
+  // 기존 1~127번(안재은·김미경 경영체 88 + 내국인 근로자 39) 순번 100% 보존 후 신규 이설이(2283) 42건(128~169번) 후행 배치
+  const combined = [...legacyOwnerItems, ...legacyWorkerItems, ...extraOwnerItems, ...extraWorkerItems].map((it, idx) => ({
     ...it,
     index: idx + 1,
     seq: idx + 1
   }));
 
   return {
-    ownerCount: ownerItems.length,
-    workerCount: workerItems.length,
+    ownerCount: legacyOwnerItems.length + extraOwnerItems.length,
+    workerCount: legacyWorkerItems.length + extraWorkerItems.length,
     items: combined
   };
 }
@@ -493,7 +644,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
   const payload = {
     type: 'GALLUP_AGRIWORK_2025',
     surveyType: 'gallup_agriwork',
-    title: '2025년 기준 농업고용인력 실태조사 통합 쿼터 (양주 안재은 · 동두천 김미경)',
+    title: '2025년 기준 농업고용인력 실태조사 통합 쿼터 (양주 안재은 · 동두천 김미경 · 서울과천광주 이설이)',
     googleSheetId: AGRIWORK_GOOGLE_SHEET_ID,
     updatedAt: new Date().toISOString(),
     totalCount: items.length,
@@ -507,6 +658,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
     '순번': it.seq,
     '설문구분': it.surveySubTypeLabel,
     '조사원': `${it.surveyorName}(${it.surveyorId})`,
+    '시도': it.sido || '경기도',
     '시군구': it.sigungu,
     '읍면동': it.eupMyeon,
     '리스트ID': it.listId,
@@ -525,6 +677,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
     '방문일시': `${it.visitDate} ${it.visitTime}`,
     '연락처': it.phone,
     '주소': it.address,
+    '농장주소(재배지)': it.farmAddress || it.address,
     '상태': it.status
   }));
   const wb = XLSX.utils.book_new();

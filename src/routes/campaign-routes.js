@@ -1284,8 +1284,8 @@ export function registerCampaignRoutes({
         quotaSourceFile: safeFilename,
         ...(isGallupAgriwork ? {
           surveyType: 'gallup_agriwork',
-          loginId: '40878,47837',
-          surveyorName: '안재은·김미경',
+          loginId: '40878,47837,2283',
+          surveyorName: '안재은·김미경·이설이',
           googleSheetUrl: `https://docs.google.com/spreadsheets/d/${quotaMeta.googleSheetId || '1ONQZjGIa2xIopaMbYS-27B_DMHBH8MlOK7tdDTC6Gz0'}/edit?gid=481207785#gid=481207785`
         } : {}),
         ...(isRelimForestry ? {

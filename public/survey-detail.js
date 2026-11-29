@@ -14,7 +14,7 @@ import {
   renderHrcEnergyBlueprint,
   renderGallupReturnFarmBlueprint,
   renderGallupAgriworkBlueprint
-} from './modules/blueprint-gallup-hrc-kona.js?v=20261127_agriwork_v1';
+} from './modules/blueprint-gallup-hrc-kona.js?v=20261129_agriwork_v2';
 import {
   renderKmacKbpiBlueprint,
   refreshKbpiBrandScanGuidePanel,
@@ -28,7 +28,7 @@ import {
   renderUniversalStep3SegmentPanel,
   resolveSurveySegmentAxes,
   isQuotaItemDone
-} from './modules/quota-segment-filter.js?v=20261129_hrc_biz_v1';
+} from './modules/quota-segment-filter.js?v=20261129_agriwork_v2';
 import {
   PRESET_STANDARD,
   PRESET_GROWTH,
@@ -52,7 +52,7 @@ import {
   renderAssocQuotaTable,
   renderKmacKbpiQuotaTable,
   renderRelimForestryQuotaTable
-} from './modules/quota-table-renderers.js?v=20261129_hrc_biz_v1';
+} from './modules/quota-table-renderers.js?v=20261129_agriwork_v2';
 import {
   showToast,
   showConfirmModal,
@@ -242,7 +242,7 @@ async function initSurveyDetailPage() {
 
     // 조사원 연동 계정 바인딩
     const defaultSurveyor = isGallupAgriwork
-      ? '40878 안재은 · 47837 김미경'
+      ? '40878 안재은 · 47837 김미경 · 2283 이설이'
       : (isRelimForestry
         ? `${camp.accountKey || '2009'} (${camp.surveyorName || '지연옥'})`
         : (isKmacKbpi
@@ -271,7 +271,7 @@ async function initSurveyDetailPage() {
     const quickJumpStep2Label = document.getElementById('quick-jump-step2-label');
     if (isGallupAgriwork) {
       if (step2TitleEl) step2TitleEl.textContent = '2025년 기준 농업고용인력 실태조사 (경영체 + 내국인 근로자) · 시트 정합 시나리오 & 자동완주 정책';
-      if (step2DescEl) step2DescEl.textContent = '마스터 구글시트 기초값(방문일시·성명·생년·경력·평수·수입·품목·고용유형) 100% 정합 시나리오, 현장 기존서명 보존 + 8종 전자서명 자동생성, 포털 2계정(안재은·김미경) 실시간 연동 정책을 설정합니다.';
+      if (step2DescEl) step2DescEl.textContent = '마스터 구글시트 기초값(방문일시·성명·생년·경력·평수·수입·품목·고용유형) 100% 정합 시나리오, 현장 기존서명 보존 + 8종 전자서명 자동생성, 포털 3계정(안재은·김미경·이설이) 실시간 연동 정책을 설정합니다.';
       if (quickJumpStep2Label) quickJumpStep2Label.innerHTML = '<i class="fa-solid fa-tractor"></i> 농업고용인력 자동완주 정책';
     } else if (isRelimForestry) {
       if (step2TitleEl) step2TitleEl.textContent = '2025년 기준 산림·정원산업조사 · 5단계 응답 정합성 가이드 & 구글 시트(선정명단) 연동';
@@ -328,7 +328,7 @@ async function initSurveyDetailPage() {
     const labelExecTargetMarket = document.getElementById('label-exec-target-market');
     if (labelExecTargetMarket) {
       labelExecTargetMarket.textContent = isGallupAgriwork
-        ? '[20260168/20260193] 2025년 기준 농업고용인력 실태조사 - 양주(안재은) · 동두천(김미경)'
+        ? '[20260168/20260193] 2025년 기준 농업고용인력 실태조사 - 양주(안재은) · 동두천(김미경) · 서울과천광주(이설이)'
         : (isRelimForestry
           ? `[S21629axjxr5] 2025년 기준 산림·정원산업조사 (${camp.accountKey || '2009'} ${camp.surveyorName || '지연옥'})`
           : (isKmacKbpi
@@ -392,7 +392,7 @@ async function initSurveyDetailPage() {
     const execSurveyorLabel = document.getElementById('exec-surveyor-label');
     if (execSurveyorLabel) {
       execSurveyorLabel.textContent = isGallupAgriwork
-        ? '40878 안재은 (양주) · 47837 김미경 (동두천)'
+        ? '40878 안재은 · 47837 김미경 · 2283 이설이'
         : (isRelimForestry
           ? `${camp.accountKey || '2009'} ${camp.surveyorName || '지연옥'} (선정 197 · 예비 145)`
           : (isKmacKbpi
@@ -436,7 +436,7 @@ async function initSurveyDetailPage() {
       const btnSyncKstat = document.getElementById('btn-sync-kstat-status');
       if (btnSyncKstat) {
         btnSyncKstat.style.display = 'inline-flex';
-        btnSyncKstat.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> 포털(안재은·김미경) 실시간 현황 동기화';
+        btnSyncKstat.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> 포털(안재은·김미경·이설이) 실시간 현황 동기화';
         let btnExportAns = document.getElementById('btn-export-globalri-answers-top');
         const gsheetUrl = camp.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1ONQZjGIa2xIopaMbYS-27B_DMHBH8MlOK7tdDTC6Gz0/edit?gid=481207785#gid=481207785';
         if (!btnExportAns && btnSyncKstat.parentElement) {
@@ -453,7 +453,7 @@ async function initSurveyDetailPage() {
           btnExportAns.target = '_blank';
           btnExportAns.rel = 'noopener noreferrer';
           btnExportAns.innerHTML = '<i class="fa-solid fa-table"></i> 농업고용인력 마스터 구글 스프레드시트 열기';
-          btnExportAns.title = '2025년 기준 농업고용인력 실태조사 양주_안재은 · 김미경 마스터 구글 스프레드시트를 엽니다';
+          btnExportAns.title = '2025년 기준 농업고용인력 실태조사 안재은·김미경·이설이 마스터 구글 스프레드시트를 엽니다';
           btnExportAns.style.display = 'inline-flex';
         }
       }
@@ -465,7 +465,7 @@ async function initSurveyDetailPage() {
       const waitCnt = qList.filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('완료직전')).length;
       const kstatPill = document.getElementById('badge-kstat-account-pill');
       if (kstatPill) {
-        kstatPill.innerHTML = `<i class="fa-solid fa-tractor text-primary-color"></i> <span>면접원: <strong>40878 안재은(양주) · 47837 김미경(동두천)</strong> · 경영체 <strong>${ownerCnt}건</strong> + 내국인근로자 <strong>${workerCnt}건</strong> (완료 ${doneCnt} · 직전대기 ${waitCnt})</span>`;
+        kstatPill.innerHTML = `<i class="fa-solid fa-tractor text-primary-color"></i> <span>면접원: <strong>40878 안재은(양주) · 47837 김미경(동두천) · 2283 이설이(서울·과천·광주)</strong> · 경영체 <strong>${ownerCnt}건</strong> + 내국인근로자 <strong>${workerCnt}건</strong> (완료 ${doneCnt} · 직전대기 ${waitCnt})</span>`;
       }
 
       const pol = camp.gallupAgriworkPolicy || camp.masterBaseline?.policy || {};
@@ -482,7 +482,7 @@ async function initSurveyDetailPage() {
       }
       const labelSurveyor = document.getElementById('exec-surveyor-label');
       if (labelSurveyor) {
-        labelSurveyor.textContent = '40878 안재은 · 47837 김미경';
+        labelSurveyor.textContent = '40878 안재은 · 47837 김미경 · 2283 이설이';
       }
       const slotCountLabel = document.getElementById('exec-slot-count-label');
       if (slotCountLabel) {
@@ -1153,7 +1153,7 @@ async function initSurveyDetailPage() {
   async function syncGallupAgriworkPortal() {
     if (!currentCampaign?.id) return;
     try {
-      appendLog('info', '🔄 [농업고용인력 포털 실시간 동기화] 안재은(40878) · 김미경(47837) 포털(agriwork.gallup.co.kr/survey/main.asp) 완료 현황을 조회합니다...');
+      appendLog('info', '🔄 [농업고용인력 포털 실시간 동기화] 안재은(40878) · 김미경(47837) · 이설이(2283) 포털(agriwork.gallup.co.kr/survey/main.asp) 완료 현황을 조회합니다...');
       const res = await fetch(`/api/campaigns/${encodeURIComponent(currentCampaign.id)}/sync-gallup-agriwork`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' }
@@ -1963,7 +1963,7 @@ async function initSurveyDetailPage() {
     const isKona = (currentCampaign?.surveyType === 'kona_youth');
 
     const currentSurveyor = isGallupAgriwork
-      ? '40878 안재은(양주) · 47837 김미경(동두천)'
+      ? '40878 안재은(양주) · 47837 김미경(동두천) · 2283 이설이(서울·과천·광주)'
       : (isRelimForestry
         ? `${currentCampaign?.accountKey || '2009'} (${currentCampaign?.surveyorName || '지연옥'})`
         : (isKmacKbpi

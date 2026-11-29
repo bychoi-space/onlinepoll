@@ -19,6 +19,13 @@
       "region": "경기도 동두천시",
       "sheetTab": "김미경",
       "gid": "2101238121"
+    },
+    {
+      "surveyorId": "2283",
+      "surveyorName": "이설이",
+      "region": "서울특별시 · 경기도 과천시 · 경기도 광주시",
+      "sheetTab": "서울과천광주_이설이",
+      "gid": "1153888643"
     }
   ],
   "defaultPolicy": {

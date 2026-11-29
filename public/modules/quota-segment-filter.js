@@ -120,13 +120,18 @@ export function resolveSurveySegmentAxes(surveyType = '', db = []) {
   }
 
   if (surveyType === 'gallup_agriwork') {
+    const resolveAgriSurveyor = (it) => {
+      if (it.surveyorId === '47837') return '김미경(동두천)';
+      if (it.surveyorId === '2283') return '이설이(서울·과천·광주)';
+      return '안재은(양주)';
+    };
     return [
       {
         id: 'surveyor_subtype_worker',
         label: '조사원 · 설문구분 · 근로자유형별 (권장)',
         shortLabel: '조사원·구분·고용',
         extractor: (it) => {
-          const sv = it.surveyorId === '47837' ? '김미경(동두천)' : '안재은(양주)';
+          const sv = resolveAgriSurveyor(it);
           const sub = it.surveySubType === 'worker' ? '내국인근로자' : '경영체';
           const wt = it.workerTypeLabel || it.employedLabel || '고용없음';
           return `${sv} · ${sub} · ${wt}`;
@@ -134,12 +139,22 @@ export function resolveSurveySegmentAxes(surveyType = '', db = []) {
       },
       {
         id: 'subtype_surveyor',
-        label: '설문구분 · 담당 조사원별 (경영체 / 내국인근로자)',
+        label: '설문구분 · 담당 조사원별 (안재은 / 김미경 / 이설이)',
         shortLabel: '설문구분·조사원',
         extractor: (it) => {
-          const sv = it.surveyorId === '47837' ? '김미경(동두천)' : '안재은(양주)';
+          const sv = resolveAgriSurveyor(it);
           const sub = it.surveySubType === 'worker' ? '내국인 근로자 설문' : '경영체 설문';
           return `${sub} - ${sv}`;
+        }
+      },
+      {
+        id: 'surveyor_city',
+        label: '조사원 · 지역(서울/과천/광주/양주/동두천)별',
+        shortLabel: '조사원·지역',
+        extractor: (it) => {
+          const svName = it.surveyorName || (it.surveyorId === '2283' ? '이설이' : (it.surveyorId === '47837' ? '김미경' : '안재은'));
+          const regLabel = it.sido === '서울특별시' ? `서울 ${it.sigungu || ''}`.trim() : (it.sigungu || '양주시');
+          return `${svName}(${it.surveyorId || ''}) · ${regLabel}`;
         }
       },
       {

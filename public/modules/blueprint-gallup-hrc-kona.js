@@ -356,7 +356,7 @@ export function renderGallupAgriworkBlueprint(data, {
   if (titleEl) titleEl.textContent = '2025년 기준 농업고용인력 실태조사 (경영체 + 내국인 근로자) · 시트 정합 시나리오 & 자동완주 정책';
 
   const subtitleEl = document.querySelector('#section-master-blueprint .blueprint-header-subtitle');
-  if (subtitleEl) subtitleEl.textContent = '마스터 구글시트 기초값(방문일시·성명·생년·경력·평수·수입·품목·고용유형) 100% 정합 시나리오, 현장 기존서명 보존 + 8종 전자서명 자동생성, 포털 2계정(안재은·김미경) 연동 정책입니다.';
+  if (subtitleEl) subtitleEl.textContent = '마스터 구글시트 기초값(방문일시·성명·생년·경력·평수·수입·품목·고용유형) 100% 정합 시나리오, 현장 기존서명 보존 + 8종 전자서명 자동생성, 포털 3계정(안재은·김미경·이설이) 연동 정책입니다.';
 
   const pol = data.policy || currentCampaign?.gallupAgriworkPolicy || currentCampaign?.masterBaseline?.policy || {};
   const isFullSubmit = pol.safetyGuard !== true && pol.submitComplete !== false;
@@ -394,7 +394,7 @@ export function renderGallupAgriworkBlueprint(data, {
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button type="button" id="btn-agriwork-step2-sync" class="btn-pill btn-pill-primary font-bold" style="padding: 9px 15px; font-size: 13px;">
-            <i class="fa-solid fa-arrows-rotate"></i> 포털(안재은·김미경) 실시간 현황 동기화
+            <i class="fa-solid fa-arrows-rotate"></i> 포털(안재은·김미경·이설이) 실시간 현황 동기화
           </button>
           <button type="button" id="btn-agriwork-step2-batch" class="btn-pill btn-pill-success font-bold" style="padding: 9px 18px; font-size: 13.5px;">
             <i class="fa-solid fa-rocket"></i> 🚀 체크한 대상 (${checkedCount}건) ${isFullSubmit ? '100% 조사완료' : '완료직전 대기'} 일괄 실행
@@ -452,15 +452,15 @@ export function renderGallupAgriworkBlueprint(data, {
       <div class="blueprint-card-header">
         <div class="blueprint-card-title-group">
           <span class="blueprint-step-pill">규칙 3 · 고용·근로자 시나리오</span>
-          <h3 class="blueprint-stage-title">3. 시트 19열 미기재 '고용 있음' 농가의 기본 근로자 유형</h3>
+          <h3 class="blueprint-stage-title">3. 시트 근로자유형 미기재 '고용 있음' 농가의 기본 근로자 유형</h3>
         </div>
         <span class="badge-status success"><i class="fa-solid fa-users-gear"></i> 정합 시나리오</span>
       </div>
       <div class="blueprint-stage-desc">
-        구글시트 17열이 <code>있음</code>이고 19열(상근/임시/일용)이 명시된 39건은 경영체 설문 + 내국인 근로자 부수 설문(통합 페르소나 DB 1,138명 비중복 배정)을 모두 수행하며, 19열이 비어 있는 '고용 있음' 농가는 아래 기본 유형으로 경영체 고용 문항(문A6~A9)을 완주합니다.
+        구글시트 고용인력이 <code>있음</code>이고 근로자 유형(상근/임시/일용)이 명시된 39건은 경영체 설문 + 내국인 근로자 부수 설문(통합 페르소나 DB 1,138명 비중복 배정)을 모두 수행하며, 근로자 유형 열이 비어 있는 '고용 있음' 농가는 아래 기본 유형으로 경영체 고용 문항(문A6~A9)을 완주합니다.
       </div>
       <div class="p-14">
-        <label class="figma-label font-bold">19열 공란 '고용 있음' 경영체의 기본 근로자 유형</label>
+        <label class="figma-label font-bold">근로자유형 공란 '고용 있음' 경영체의 기본 근로자 유형</label>
         <select id="sel-agriwork-blank-worker" class="figma-select w-full">
           <option value="3" ${String(pol.defaultBlankWorkerType || '3') === '3' ? 'selected' : ''}>일용근로자 (내국인 · AA6_1_5, 권장)</option>
           <option value="2" ${String(pol.defaultBlankWorkerType || '3') === '2' ? 'selected' : ''}>임시근로자 (내국인 · AA6_1_3)</option>
@@ -475,7 +475,7 @@ export function renderGallupAgriworkBlueprint(data, {
           <span class="blueprint-step-pill">규칙 4 · 품목코드·농작업·인력부족</span>
           <h3 class="blueprint-stage-title">4. 75종 작물·축산 공식코드 매핑 및 인력수급 차질(문A10)</h3>
         </div>
-        <span class="badge-status ready"><i class="fa-solid fa-seedling"></i> 45개 품목 검증완료</span>
+        <span class="badge-status ready"><i class="fa-solid fa-seedling"></i> 47개 품목 검증완료</span>
       </div>
       <div class="blueprint-stage-desc">
         논벼·식량·노지/시설채소·과수(<code>ZQ7</code> 적과 활성화)·특용/버섯·화훼·축산(단위 자동매칭)을 갤럽 공식 코드로 매핑하여 문A2~A4를 채우고, 문A10(월별 인력수급 차질) 및 태블릿 번호를 설정합니다.

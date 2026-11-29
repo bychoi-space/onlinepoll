@@ -943,7 +943,7 @@ export function registerSyncRoutes({
     }
   });
 
-  // [한국갤럽 농업고용인력 실태조사] 포털(agriwork.gallup.co.kr) 안재은(40878)·김미경(47837) 실시간 완료/진행 현황 동기화 API
+  // [한국갤럽 농업고용인력 실태조사] 포털(agriwork.gallup.co.kr) 안재은(40878)·김미경(47837)·이설이(2283) 실시간 완료/진행 현황 동기화 API
   app.post('/api/campaigns/:id/sync-gallup-agriwork', async (req, res) => {
     try {
       const campaign = CampaignStore.getCampaignById(req.params.id);
@@ -951,7 +951,7 @@ export function registerSyncRoutes({
         return res.status(404).json({ error: '캠페인을 찾을 수 없습니다.' });
       }
       const quotaDb = campaign.quotaDatabase || [];
-      logger.info(`[농업고용인력 포털 동기화] 캠페인 "${campaign.title}" 안재은(40878)·김미경(47837) 실시간 완료 현황 조회 시작...`);
+      logger.info(`[농업고용인력 포털 동기화] 캠페인 "${campaign.title}" 안재은(40878)·김미경(47837)·이설이(2283) 실시간 완료 현황 조회 시작...`);
 
       const syncRes = await syncGallupAgriworkStatuses({ quotaDatabase: quotaDb });
       CampaignStore.updateCampaign(campaign.id, { quotaDatabase: syncRes.quotaDatabase });

@@ -2,7 +2,7 @@
  * 한국갤럽 2025년 기준 농업고용인력 실태조사 (G-CAPI V3) 전용 자동화 엔진
  * - 경영체 설문: rsid=3154322641 (surveyId=20260168, /survey/survey_V3_20260168.asp)
  * - 내국인 근로자 설문: rsid=3111898935 (surveyId=20260193, /survey/survey_V3.asp)
- * - 조사원 계정: 안재은(40878 / 양주시) · 김미경(47837 / 동두천시)
+ * - 조사원 계정: 안재은(40878 / 양주시) · 김미경(47837 / 동두천시) · 이설이(2283 / 서울·과천·광주)
  */
 import fs from 'fs';
 import path from 'path';
@@ -24,10 +24,12 @@ export const AGRIWORK_GOOGLE_SHEET_URL = `https://docs.google.com/spreadsheets/d
 
 export const AGRIWORK_ACCOUNTS = {
   '40878': { surveyorId: '40878', surveyorPw: '840902', surveyorName: '안재은', sigungu: '양주시', gid: '481207785' },
-  '47837': { surveyorId: '47837', surveyorPw: '660709', surveyorName: '김미경', sigungu: '동두천시', gid: '2101238121' }
+  '47837': { surveyorId: '47837', surveyorPw: '660709', surveyorName: '김미경', sigungu: '동두천시', gid: '2101238121' },
+  '2283':  { surveyorId: '2283',  surveyorPw: '840203', surveyorName: '이설이', sigungu: '서울·과천·광주', gid: '1153888643' }
 };
 
 export const AGRIWORK_EUP_MYEON_DONG_GPS = {
+  // 양주시
   '백석읍': { lat: 37.7885, lng: 126.9860 },
   '광적면': { lat: 37.8264, lng: 126.9822 },
   '장흥면': { lat: 37.7225, lng: 126.9455 },
@@ -39,35 +41,75 @@ export const AGRIWORK_EUP_MYEON_DONG_GPS = {
   '삼숭동': { lat: 37.7988, lng: 127.0935 },
   '덕계동': { lat: 37.8186, lng: 127.0492 },
   '회암동': { lat: 37.8428, lng: 127.0912 },
+  // 동두천시
   '생연동': { lat: 37.9082, lng: 127.0568 },
   '지행동': { lat: 37.8920, lng: 127.0545 },
   '탑동동': { lat: 37.8825, lng: 127.1062 },
   '하봉암동': { lat: 37.9495, lng: 127.0672 },
-  '광암동': { lat: 37.9045, lng: 127.0886 }
+  '광암동': { lat: 37.9045, lng: 127.0886 },
+  // 서울특별시 (서초구·동작구 등)
+  '방배동': { lat: 37.4813, lng: 126.9976 },
+  '서초동': { lat: 37.4919, lng: 127.0076 },
+  '양재동': { lat: 37.4705, lng: 127.0413 },
+  '반포동': { lat: 37.5048, lng: 127.0006 },
+  '원지동': { lat: 37.4526, lng: 127.0561 },
+  '신대방동': { lat: 37.4875, lng: 126.9082 },
+  '사당동': { lat: 37.4765, lng: 126.9816 },
+  // 과천시
+  '과천동': { lat: 37.4475, lng: 127.0052 },
+  '별양동': { lat: 37.4265, lng: 126.9936 },
+  '중앙동': { lat: 37.4292, lng: 126.9875 },
+  '원문동': { lat: 37.4222, lng: 126.9918 },
+  '주암동': { lat: 37.4562, lng: 127.0228 },
+  '문원동': { lat: 37.4228, lng: 127.0032 },
+  '갈현동': { lat: 37.4095, lng: 126.9856 },
+  '부림동': { lat: 37.4342, lng: 126.9985 },
+  // 광주시
+  '곤지암읍': { lat: 37.3533, lng: 127.3422 },
+  '초월읍': { lat: 37.3768, lng: 127.2995 },
+  '퇴촌면': { lat: 37.4722, lng: 127.3135 },
+  '태전동': { lat: 37.3912, lng: 127.2295 },
+  '도척면': { lat: 37.3185, lng: 127.3265 },
+  '남종면': { lat: 37.4842, lng: 127.3595 },
+  '남한산성면': { lat: 37.4585, lng: 127.2345 },
+  '경안동': { lat: 37.4112, lng: 127.2572 },
+  '송정동': { lat: 37.4205, lng: 127.2692 },
+  '광남동': { lat: 37.3865, lng: 127.2185 },
+  '신현동': { lat: 37.3675, lng: 127.1575 },
+  '능평동': { lat: 37.3485, lng: 127.1695 }
 };
 
 export function computeAgriworkGps(sigungu = '', eupMyeon = '', seedStr = '') {
-  const key = Object.keys(AGRIWORK_EUP_MYEON_DONG_GPS).find(k => String(eupMyeon || '').includes(k))
-    || (String(sigungu).includes('동두천') ? '생연동' : '백석읍');
+  const sg = String(sigungu || '');
+  const fallbackKey = sg.includes('동두천')
+    ? '생연동'
+    : (sg.includes('과천')
+      ? '중앙동'
+      : (sg.includes('광주')
+        ? '곤지암읍'
+        : (sg.includes('동작')
+          ? '사당동'
+          : (/서울|서초|강남|송파/.test(sg) ? '서초동' : '백석읍'))));
+  const key = Object.keys(AGRIWORK_EUP_MYEON_DONG_GPS).find(k => String(eupMyeon || '').includes(k)) || fallbackKey;
   const base = AGRIWORK_EUP_MYEON_DONG_GPS[key];
   const h = hashRespondentSeed(seedStr || key);
   const dLat = (((h % 200) - 100) * 0.000016);
   const dLng = (((Math.floor(h / 211) % 200) - 100) * 0.000016);
   return {
-    eupMyeon: key,
+    eupMyeon: String(eupMyeon || '').trim() || key,
     latitude: Number((base.lat + dLat).toFixed(6)),
     longitude: Number((base.lng + dLng).toFixed(6))
   };
 }
 
-export function cleanAgriworkAddress(rawAddr = '', sigungu = '양주시', eupMyeon = '') {
+export function cleanAgriworkAddress(rawAddr = '', sigungu = '양주시', eupMyeon = '', sido = '경기도') {
   let s = String(rawAddr || '').trim();
   for (let pass = 0; pass < 4; pass++) {
     s = s.replace(/\s*\([^()]*(?:\d{2,4}[-.:\s]\d{3,4}|01[016789]|아버지|어머니|아들|딸|남편|배우자|부인|처|자녀|모친|부친|연락처|핸드폰|휴대폰)[^()]*\)/g, '');
     s = s.replace(/\((?:자|모|부|처|형|제)\)/g, '');
   }
   s = s.replace(/\s*\(\s*\)/g, '').replace(/\s+/g, ' ').trim();
-  if (!s) return `경기도 ${sigungu} ${eupMyeon}`.trim();
+  if (!s) return `${sido} ${sigungu} ${eupMyeon}`.trim();
   return s;
 }
 
@@ -98,7 +140,15 @@ export function resolveGallupAgriItemSpec(strataRaw = '', cropRaw = '') {
       ? { isLivestock: false, fullLabel: '특용작물/버섯-(시설) 표고 원목(본수)(410)', code: '410', etcText: '', isFacility: true }
       : { isLivestock: false, fullLabel: '특용작물/버섯-(노지) 표고버섯(원목 본수)(405)', code: '405', etcText: '', isFacility: false };
   }
-  if (/들깨/.test(cClean)) return { isLivestock: false, fullLabel: '특용작물/버섯-들깨(403)', code: '403', etcText: '', isFacility: false };
+  if (/깻잎/.test(cClean) && isFacility) {
+    return { isLivestock: false, fullLabel: '채소/산나물(시설)-깻잎(308)', code: '308', etcText: '', isFacility: true };
+  }
+  if (/들깨|깻잎/.test(cClean)) return { isLivestock: false, fullLabel: '특용작물/버섯-들깨(403)', code: '403', etcText: '', isFacility: false };
+  if (/과채류/.test(cClean)) {
+    return isFacility
+      ? { isLivestock: false, fullLabel: '기타작물-기타 시설 작물(809)', code: '809', etcText: '과채류', isFacility: true }
+      : { isLivestock: false, fullLabel: '기타작물-기타 노지채소(806)', code: '806', etcText: '', isFacility: false };
+  }
   if (/당근/.test(cClean)) return { isLivestock: false, fullLabel: '채소/산나물(노지)-당근(220)', code: '220', etcText: '', isFacility: false };
   if (/대파/.test(cClean)) return { isLivestock: false, fullLabel: '채소/산나물(노지)-대파(210)', code: '210', etcText: '', isFacility: false };
   if (/여름무|^무$/.test(cClean)) {
@@ -214,6 +264,7 @@ const CODE_CALENDAR_OVERRIDES = {
   '107': { 2: [3, 4], 1: [5], 3: [5], 4: [5, 6], 5: [6, 7, 8], 11: [5], 10: [9, 10] }, // 고구마
   '108': { 1: [5, 6], 2: [5, 6], 5: [6, 7], 11: [5, 6], 10: [9, 10] }, // 수수
   '226': { 1: [4, 8], 2: [4, 8], 5: [5, 9], 11: [4, 8], 10: [6, 10, 11] }, // 노지 갓
+  '308': { 2: [8, 9], 4: [10], 5: [10, 11], 11: [9, 10], 10: [1, 2, 3, 12] }, // 시설 깻잎
   '321': { 1: [2], 2: [2], 4: [3], 5: [4, 5], 11: [3, 4], 10: [6, 7] }, // 시설 양배추
   '322': { 1: [2, 9], 2: [2, 9], 5: [3, 10], 11: [2, 9], 10: [4, 5, 11] }, // 시설 갓
   '403': { 1: [6, 7], 2: [6], 4: [7], 5: [7, 8], 11: [6, 7], 10: [10] }, // 들깨
@@ -229,6 +280,7 @@ const CODE_CALENDAR_OVERRIDES = {
   '707': { 4: [3, 4], 6: [3, 4, 8], 5: [5, 6, 7, 8], 11: [3, 4], 10: [3, 4, 10, 11] }, // 조경수(향나무)
   '711': { 2: [2, 3, 8], 4: [3, 4, 9], 5: [4, 5, 9, 10], 11: [3, 9], 10: [4, 5, 10, 11] }, // 초화류(화훼)
   '801': { 1: [4, 5], 2: [5], 5: [6, 7], 11: [5, 6], 10: [8, 9] }, // 사료용 옥수수
+  '806': { 1: [4], 2: [4], 3: [4, 5], 4: [5], 5: [5, 6, 7], 11: [4, 5], 10: [7, 8, 9] }, // 기타 노지채소(과채류 기타)
   '808': { 2: [3, 4, 8], 4: [4, 5], 5: [4, 5, 6, 8, 9], 11: [4, 8], 10: [5, 6, 9, 10] }, // 육묘/채소종자
   '809': { 1: [2, 8], 2: [3, 9], 4: [3, 9], 5: [4, 5, 10], 11: [3, 9], 10: [4, 5, 6, 10, 11] } // 엽경채류
 };
@@ -513,10 +565,13 @@ export async function runGallupAgriworkSurvey({
   const surveyId = isWorkerSurvey ? '20260193' : '20260168';
 
   const accountCfg = AGRIWORK_ACCOUNTS[String(slotData.surveyorId || '')]
-    || (String(slotData.sigungu || '').includes('동두천') ? AGRIWORK_ACCOUNTS['47837'] : AGRIWORK_ACCOUNTS['40878']);
+    || (/과천|광주|서초|동작|서울/.test(`${slotData.sido || ''} ${slotData.sigungu || ''}`)
+      ? AGRIWORK_ACCOUNTS['2283']
+      : (String(slotData.sigungu || '').includes('동두천') ? AGRIWORK_ACCOUNTS['47837'] : AGRIWORK_ACCOUNTS['40878']));
   const surveyorId = String(slotData.surveyorId || accountCfg.surveyorId);
   const surveyorPw = String(slotData.surveyorPw || accountCfg.surveyorPw);
   const sigungu = String(slotData.sigungu || accountCfg.sigungu || '양주시');
+  const sido = String(slotData.sido || (/서초|동작|강남|송파|서울/.test(sigungu) ? '서울특별시' : '경기도'));
   const eupMyeon = String(slotData.eupMyeon || '');
 
   const respName = String(slotData.respondentName || slotData.name || slotData.companyName || '').replace(/\s*\(.*\)$/, '').trim() || '응답자';
@@ -528,7 +583,7 @@ export async function runGallupAgriworkSurvey({
   const incomeManwon = String(slotData.incomeManwon || '2500').replace(/,/g, '').trim();
   const visitDate = String(slotData.visitDate || '2026-11-02').trim();
   const visitTime = String(slotData.visitTime || '10:30').trim();
-  const cleanAddr = cleanAgriworkAddress(slotData.address || slotData.roadAddress || '', sigungu, eupMyeon);
+  const cleanAddr = cleanAgriworkAddress(slotData.address || slotData.roadAddress || '', sigungu, eupMyeon, sido);
   const respPhone = String(slotData.phone || '010-5842-7391').trim();
 
   const hasEmployed = isWorkerSurvey ? true : Boolean(slotData.hasEmployed || slotData.employedLabel === '고용있음');
@@ -943,6 +998,7 @@ export async function runGallupAgriworkSurvey({
         rsid,
         isWorkerSurvey,
         respName,
+        sido,
         sigungu,
         entityType,
         genderCode,
@@ -987,6 +1043,8 @@ export async function runGallupAgriworkSurvey({
         };
 
         const bodyText = document.body.innerText || '';
+        const sidoPrefix = String(sido || '경기도').slice(0, 2);
+        const cityToken = String(sigungu || '양주시').replace(/특별시|광역시|\s+/g, '').replace(/(시|군|구)$/, '') || '양주';
 
         // [A] 내국인 근로자 전용 특수 문항 (Q1~Q10 인적·고용·지역·임금형태, Q122 근로일수/시간, Q133 조사시작/종료일시)
         if (isWorkerSurvey || rsid === '3111898935') {
@@ -1014,19 +1072,20 @@ export async function runGallupAgriworkSurvey({
             if (r) { r.click(); r.checked = true; fire(r); }
             return;
           }
-          // Q2: 근무 농장/축사 지역 (경기도)
+          // Q2: 근무 농장/축사 시도 (서울·경기 등)
           if (/어느 지역에 있습니까/.test(bodyText)) {
-            const r = Array.from(document.querySelectorAll('input[type="radio"]:not(:disabled)')).find(x => /경기/.test(x.closest('td,li,label')?.innerText || ''));
+            const radios = Array.from(document.querySelectorAll('input[type="radio"]:not(:disabled)'));
+            const r = radios.find(x => (x.closest('td,li,label')?.innerText || '').includes(sidoPrefix))
+              || radios.find(x => /경기/.test(x.closest('td,li,label')?.innerText || ''));
             if (r) { r.click(); r.checked = true; fire(r); return; }
           }
-          // Q3: 근무 농장/축사 시군 (양주시 / 동두천시)
-          if (/시군은 어디입니까/.test(bodyText)) {
-            const targetCity = /동두천/.test(sigungu || '') ? '동두천' : '양주';
-            const r = Array.from(document.querySelectorAll('input[type="radio"]:not(:disabled)')).find(x => (x.closest('td,li,label')?.innerText || '').includes(targetCity));
+          // Q3: 근무 농장/축사 시군구 (양주·동두천·과천·광주·서초·동작 등)
+          if (/시군은 어디입니까|시·군·구는 어디/.test(bodyText)) {
+            const r = Array.from(document.querySelectorAll('input[type="radio"]:not(:disabled)')).find(x => (x.closest('td,li,label')?.innerText || '').includes(cityToken));
             if (r) { r.click(); r.checked = true; fire(r); return; }
             const sel = document.querySelector('select:not(:disabled)');
             if (sel) {
-              const opt = Array.from(sel.options).find(o => o.text.includes(targetCity));
+              const opt = Array.from(sel.options).find(o => o.text.includes(cityToken));
               if (opt) { sel.value = opt.value; fire(sel); return; }
             }
           }
@@ -1057,6 +1116,26 @@ export async function runGallupAgriworkSurvey({
             const y2 = document.querySelector('[name="QST$Q2$_Q2_1"]');
             if (y2 && !y2.disabled && !y2.value.trim()) { y2.value = birthYear; fire(y2); }
           }
+        }
+
+        // [A-2] 경영체 문1(ARA 시도) · 문1-1(gugun 시군구): 기입력 보존 + 미선택 시 서울·과천·광주·양주·동두천 정합 선택
+        if (!isWorkerSurvey && document.querySelector('input[name="ARA"]')) {
+          if (!document.querySelector('input[name="ARA"]:checked')) {
+            const araList = Array.from(document.querySelectorAll('input[name="ARA"]:not(:disabled)'));
+            const rAra = araList.find(x => (x.closest('td,li,label')?.innerText || '').includes(sidoPrefix)) || araList[0];
+            if (rAra) { rAra.click(); rAra.checked = true; fire(rAra); }
+          }
+          return;
+        }
+        if (!isWorkerSurvey && document.querySelector('input[name="gugun"]')) {
+          if (!document.querySelector('input[name="gugun"]:checked')) {
+            const gugunList = Array.from(document.querySelectorAll('input[name="gugun"]:not(:disabled)'));
+            const rGu = gugunList.find(x => (x.closest('td,li,label')?.innerText || '').includes(sigungu))
+              || gugunList.find(x => (x.closest('td,li,label')?.innerText || '').includes(cityToken))
+              || gugunList[0];
+            if (rGu) { rGu.click(); rGu.checked = true; fire(rGu); }
+          }
+          return;
         }
 
         // [B] 경영체 동의/사전 문항 (Z0=1 동의, Q109=1 농작물/가축 판매 있음, Q112=2 위탁영농 없음)
@@ -1617,6 +1696,7 @@ export async function runGallupAgriworkSurvey({
         rsid,
         isWorkerSurvey,
         respName,
+        sido,
         sigungu,
         entityType,
         genderCode,
@@ -1680,7 +1760,7 @@ export async function runGallupAgriworkSurvey({
 }
 
 /**
- * 두 조사원 계정(안재은 40878 / 김미경 47837)의 포털(agriwork.gallup.co.kr/survey/main.asp) 실시간 완료/진행 상태 전수 동기화
+ * 3개 조사원 계정(안재은 40878 / 김미경 47837 / 이설이 2283)의 포털(agriwork.gallup.co.kr/survey/main.asp) 실시간 완료/진행 상태 전수 동기화
  */
 export async function syncGallupAgriworkStatuses({ quotaDatabase = [] } = {}) {
   const browser = await launchChromium({ headless: true });
@@ -1688,10 +1768,12 @@ export async function syncGallupAgriworkStatuses({ quotaDatabase = [] } = {}) {
 
   try {
     for (const acc of Object.values(AGRIWORK_ACCOUNTS)) {
+      const syncLat = acc.surveyorId === '2283' ? 37.4813 : (acc.surveyorId === '47837' ? 37.9082 : 37.8264);
+      const syncLng = acc.surveyorId === '2283' ? 126.9976 : (acc.surveyorId === '47837' ? 127.0568 : 126.9822);
       const context = await browser.newContext({
         locale: 'ko-KR',
         permissions: ['geolocation'],
-        geolocation: { latitude: 37.8264, longitude: 126.9822, accuracy: 15 }
+        geolocation: { latitude: syncLat, longitude: syncLng, accuracy: 15 }
       });
       await context.grantPermissions(['geolocation'], { origin: 'https://agriwork.gallup.co.kr' });
       await context.addInitScript(() => {

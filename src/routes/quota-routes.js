@@ -854,6 +854,8 @@ export function registerQuotaRoutes({
             industryDist['내국인 근로자'] = workerItems.length;
             industryDist['양주(안재은)'] = data.filter(item => item.surveyorId === '40878').length;
             industryDist['동두천(김미경)'] = data.filter(item => item.surveyorId === '47837').length;
+            const leeCnt = data.filter(item => item.surveyorId === '2283').length;
+            if (leeCnt > 0) industryDist['서울·과천·광주(이설이)'] = leeCnt;
             if (doneCnt > 0) industryDist['조사완료'] = doneCnt;
           } else if (isRelimForestry) {
             const effTargets = data.filter(item => item.effectiveRole === '선정(유효)' || item.effectiveRole === '예비(선정대체)').length;
@@ -972,7 +974,7 @@ export function registerQuotaRoutes({
             substituteCount: content.substituteCount || content.reserveCount || null,
             surveyorId: content.surveyorId || content.accountKey || null,
             surveyorName: content.surveyorName || null,
-            marketName: content.marketName || (isGallupAgriwork ? '한국갤럽 농업고용인력 (양주 안재은 · 동두천 김미경)' : (isRelimForestry ? `산림·정원산업조사 · ${content.accountKey || '2009'} ${content.surveyorName || '지연옥'}` : (isKmacKbpi ? '2027 K-BPI 조사 (서울 100 · 인천 50)' : (isAssoc ? `전통시장 상인회 · ${content.surveyorId || ''}` : (isHrcEnergy ? `에너지총조사 [건물] · ${content.surveyorName || ''} (${content.surveyorId || ''})` : (isGlobalriLiteracy ? `성인문해능력조사 · ${content.surveyorName || ''}` : (isGallupReturnFarm ? `귀농귀촌 실태조사 · ${content.surveyorName || ''}` : (isMetrixSeoul ? '서울시 소상공인 사업체패널 5차' : null)))))))),
+            marketName: content.marketName || (isGallupAgriwork ? '한국갤럽 농업고용인력 (안재은 · 김미경 · 이설이)' : (isRelimForestry ? `산림·정원산업조사 · ${content.accountKey || '2009'} ${content.surveyorName || '지연옥'}` : (isKmacKbpi ? '2027 K-BPI 조사 (서울 100 · 인천 50)' : (isAssoc ? `전통시장 상인회 · ${content.surveyorId || ''}` : (isHrcEnergy ? `에너지총조사 [건물] · ${content.surveyorName || ''} (${content.surveyorId || ''})` : (isGlobalriLiteracy ? `성인문해능력조사 · ${content.surveyorName || ''}` : (isGallupReturnFarm ? `귀농귀촌 실태조사 · ${content.surveyorName || ''}` : (isMetrixSeoul ? '서울시 소상공인 사업체패널 5차' : null)))))))),
             keyword: content.keyword,
             count: content.count || data.length,
             targetTotal,
