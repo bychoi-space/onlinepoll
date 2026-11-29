@@ -1237,8 +1237,8 @@ export function seedInitialCampaigns({
                 existingAgri.quotaDatabase.push({ ...seedItem, index: nextSeq, seq: nextSeq });
                 agriNeedUpdate = true;
               } else {
-                // 정제된 주소·지역·갤럽 공식 코드 보강 (런타임 완료 상태는 100% 보존)
-                for (const syncK of ['sido', 'sigungu', 'eupMyeon', 'address', 'roadAddress', 'farmAddress', 'gallupItemLabel', 'gallupItemCode', 'gallupItemEtcText', 'gpsLat', 'gpsLng']) {
+                // 정제된 주소·지역·인적·규모·갤럽 공식 코드 보강 (런타임 완료 상태는 100% 보존)
+                for (const syncK of ['sido', 'sigungu', 'eupMyeon', 'gender', 'age', 'birthYear', 'careerYears', 'areaPyeong', 'incomeManwon', 'address', 'roadAddress', 'farmAddress', 'gallupItemLabel', 'gallupItemCode', 'gallupItemEtcText', 'gpsLat', 'gpsLng']) {
                   if (seedItem[syncK] !== undefined && target[syncK] !== seedItem[syncK]) {
                     target[syncK] = seedItem[syncK];
                     agriNeedUpdate = true;
