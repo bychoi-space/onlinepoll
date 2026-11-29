@@ -76,12 +76,33 @@ export const AGRIWORK_EUP_MYEON_DONG_GPS = {
   '송정동': { lat: 37.4205, lng: 127.2692 },
   '광남동': { lat: 37.3865, lng: 127.2185 },
   '신현동': { lat: 37.3675, lng: 127.1575 },
-  '능평동': { lat: 37.3485, lng: 127.1695 }
+  '능평동': { lat: 37.3485, lng: 127.1695 },
+  // 관외 재배지 주요 시·군 대표 좌표 폴백
+  '이천시': { lat: 37.2720, lng: 127.4350 },
+  '여주시': { lat: 37.2983, lng: 127.6374 },
+  '포천시': { lat: 37.8949, lng: 127.2003 },
+  '고양시': { lat: 37.6584, lng: 126.8320 },
+  '화성시': { lat: 37.1995, lng: 126.8312 },
+  '시흥시': { lat: 37.3800, lng: 126.8029 },
+  '양평군': { lat: 37.4912, lng: 127.4875 },
+  '강화군': { lat: 37.7465, lng: 126.4881 },
+  '강릉시': { lat: 37.7519, lng: 128.8761 },
+  '홍천군': { lat: 37.6970, lng: 127.8887 },
+  '충주시': { lat: 36.9910, lng: 127.9259 },
+  '당진시': { lat: 36.8898, lng: 126.6459 },
+  '보령시': { lat: 36.3334, lng: 126.6129 },
+  '예산군': { lat: 36.6826, lng: 126.8483 },
+  '고창군': { lat: 35.4358, lng: 126.7020 },
+  '남원시': { lat: 35.4164, lng: 127.3904 },
+  '고흥군': { lat: 34.6112, lng: 127.2850 },
+  '상주시': { lat: 36.4109, lng: 128.1591 },
+  '의성군': { lat: 36.3527, lng: 128.6970 }
 };
 
 export function computeAgriworkGps(sigungu = '', eupMyeon = '', seedStr = '') {
   const sg = String(sigungu || '');
-  const fallbackKey = sg.includes('동두천')
+  const directCityKey = Object.keys(AGRIWORK_EUP_MYEON_DONG_GPS).find(k => sg.includes(k));
+  const fallbackKey = directCityKey || (sg.includes('동두천')
     ? '생연동'
     : (sg.includes('과천')
       ? '중앙동'
@@ -89,7 +110,7 @@ export function computeAgriworkGps(sigungu = '', eupMyeon = '', seedStr = '') {
         ? '곤지암읍'
         : (sg.includes('동작')
           ? '사당동'
-          : (/서울|서초|강남|송파/.test(sg) ? '서초동' : '백석읍'))));
+          : (/서울|서초|강남|송파/.test(sg) ? '서초동' : '백석읍')))));
   const key = Object.keys(AGRIWORK_EUP_MYEON_DONG_GPS).find(k => String(eupMyeon || '').includes(k)) || fallbackKey;
   const base = AGRIWORK_EUP_MYEON_DONG_GPS[key];
   const h = hashRespondentSeed(seedStr || key);
@@ -111,6 +132,48 @@ export function cleanAgriworkAddress(rawAddr = '', sigungu = '양주시', eupMye
   s = s.replace(/\s*\(\s*\)/g, '').replace(/\s+/g, ' ').trim();
   if (!s) return `${sido} ${sigungu} ${eupMyeon}`.trim();
   return s;
+}
+
+export function parseKoreanAddressRegion(rawAddr = '', fallbackSido = '경기도', fallbackSigungu = '양주시') {
+  const s = String(rawAddr || '').replace(/^\(\d{5}\)\s*/, '').replace(/\s+/g, ' ').trim();
+  if (!s) {
+    return {
+      sido: fallbackSido,
+      sigungu: fallbackSigungu,
+      sigunguFull: String(fallbackSigungu || '').replace(/\s+/g, '')
+    };
+  }
+  const tokens = s.split(' ');
+  const t0 = tokens[0] || '';
+  let sido = fallbackSido;
+  if (/^서울/.test(t0)) sido = '서울특별시';
+  else if (/^경기/.test(t0)) sido = '경기도';
+  else if (/^인천/.test(t0)) sido = '인천광역시';
+  else if (/^강원/.test(t0)) sido = '강원도';
+  else if (/^충북|^충청북/.test(t0)) sido = '충청북도';
+  else if (/^충남|^충청남/.test(t0)) sido = '충청남도';
+  else if (/^전북|^전라북/.test(t0)) sido = '전북특별자치도';
+  else if (/^전남|^전라남/.test(t0)) sido = '전라남도';
+  else if (/^경북|^경상북/.test(t0)) sido = '경상북도';
+  else if (/^경남|^경상남/.test(t0)) sido = '경상남도';
+  else if (/^부산/.test(t0)) sido = '부산광역시';
+  else if (/^대구/.test(t0)) sido = '대구광역시';
+  else if (/^광주광역/.test(t0)) sido = '광주광역시';
+  else if (/^대전/.test(t0)) sido = '대전광역시';
+  else if (/^울산/.test(t0)) sido = '울산광역시';
+  else if (/^세종/.test(t0)) sido = '세종특별자치시';
+  else if (/^제주/.test(t0)) sido = '제주특별자치도';
+
+  const t1 = (tokens[1] || '').replace(/[,()]/g, '');
+  const t2 = (tokens[2] || '').replace(/[,()]/g, '');
+  if (sido === '세종특별자치시') {
+    return { sido, sigungu: '세종특별자치시', sigunguFull: '세종특별자치시' };
+  }
+  const sigungu = /[시군구]$/.test(t1) ? t1 : fallbackSigungu;
+  const sigunguFull = (/[시]$/.test(t1) && /[구]$/.test(t2))
+    ? `${t1}${t2}`
+    : sigungu;
+  return { sido, sigungu, sigunguFull };
 }
 
 export function resolveGallupAgriItemSpec(strataRaw = '', cropRaw = '') {
@@ -584,6 +647,14 @@ export async function runGallupAgriworkSurvey({
   const visitDate = String(slotData.visitDate || '2026-11-02').trim();
   const visitTime = String(slotData.visitTime || '10:30').trim();
   const cleanAddr = cleanAgriworkAddress(slotData.address || slotData.roadAddress || '', sigungu, eupMyeon, sido);
+  const cleanFarmAddr = cleanAgriworkAddress(slotData.farmAddress || slotData.address || slotData.roadAddress || '', sigungu, eupMyeon, sido);
+  const farmLoc = parseKoreanAddressRegion(cleanFarmAddr, sido, sigungu);
+  const farmSido = String(slotData.farmSido || farmLoc.sido || sido);
+  const farmSigungu = String(slotData.farmSigungu || farmLoc.sigungu || sigungu);
+  const farmSigunguFull = String(slotData.farmSigunguFull || farmLoc.sigunguFull || farmSigungu.replace(/\s+/g, ''));
+  const isSameDistrictFarm = typeof slotData.isSameDistrictFarm === 'boolean'
+    ? slotData.isSameDistrictFarm
+    : (farmSido === sido && farmSigungu === sigungu);
   const respPhone = String(slotData.phone || '010-5842-7391').trim();
 
   const hasEmployed = isWorkerSurvey ? true : Boolean(slotData.hasEmployed || slotData.employedLabel === '고용있음');
@@ -709,6 +780,8 @@ export async function runGallupAgriworkSurvey({
     await waitForStablePage(page);
 
     // 만약 진입 직후 이미 Page LAST에 머물러 있는 슬롯이라면 2단계 되감아 방문일시(TIME/Q133) 및 주소(Q48)를 시트 정합값으로 재보정
+    // 또한 거주지와 농장 주소가 다른 관외 농장(!isSameDistrictFarm) 또는 2283 계정에서 이미 문1~문1-2B를 지나쳐(Page 6~46) 멈춰 있는 경우,
+    // Page 4(동의서명)는 안전하게 보존한 채 직후 단계인 Page 5(문1 거주지 시도)까지 되감아 문1~문1-2B 응답을 100% 확인·재보정!
     const initialPid = await page.evaluate(() => document.querySelector('input[name="p_pageid"]')?.value || '');
     if (initialPid === 'LAST') {
       const rewindSteps = isWorkerSurvey ? 1 : 2;
@@ -718,6 +791,20 @@ export async function runGallupAgriworkSurvey({
         });
         await page.waitForTimeout(300);
         await waitForStablePage(page);
+      }
+    } else if (!isWorkerSurvey && (!isSameDistrictFarm || surveyorId === '2283')) {
+      const initNum = parseInt(initialPid, 10);
+      if (!isNaN(initNum) && initNum > 5 && initNum <= 46) {
+        for (let rw = 0; rw < 20; rw++) {
+          const curP = await page.evaluate(() => document.querySelector('input[name="p_pageid"]')?.value || '');
+          const curNum = parseInt(curP, 10);
+          if (curP === '5' || (!isNaN(curNum) && curNum <= 5)) break;
+          await page.evaluate(() => {
+            if (typeof window.movePrev === 'function') window.movePrev();
+          });
+          await page.waitForTimeout(260);
+          await waitForStablePage(page);
+        }
       }
     }
 
@@ -995,11 +1082,16 @@ export async function runGallupAgriworkSurvey({
 
       // === 페이지별 정합성 응답 주입 ===
       await page.evaluate(async ({
+        metaPid,
         rsid,
         isWorkerSurvey,
         respName,
         sido,
         sigungu,
+        farmSido,
+        farmSigungu,
+        farmSigunguFull,
+        isSameDistrictFarm,
         entityType,
         genderCode,
         birthYear,
@@ -1025,10 +1117,21 @@ export async function runGallupAgriworkSurvey({
         window.__alerts = [];
         const fire = (el) => ['input', 'change', 'keyup', 'blur'].forEach(t => el.dispatchEvent(new Event(t, { bubbles: true })));
         const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+        const unlockGallupCtrl = (el) => {
+          if (!el) return;
+          el.disabled = false;
+          if (el.getAttribute('onclick') === 'return(false);') el.removeAttribute('onclick');
+          if (el.parentElement && el.parentElement.getAttribute('onclick') === 'return(false);') {
+            el.parentElement.removeAttribute('onclick');
+          }
+          if (el.parentElement && el.parentElement.style?.pointerEvents === 'none') {
+            el.parentElement.style.pointerEvents = '';
+          }
+        };
         const checkGallupBox = (cb) => {
           if (!cb || cb.disabled) return;
           const td = cb.closest('td');
-          if (td && td.getAttribute('onclick')) {
+          if (td && td.getAttribute('onclick') && td.getAttribute('onclick') !== 'return(false);') {
             if (!cb.checked) td.click();
           } else {
             cb.click();
@@ -1042,11 +1145,51 @@ export async function runGallupAgriworkSurvey({
           fire(cb);
         };
 
-        const bodyText = document.body.innerText || '';
-        const sidoPrefix = String(sido || '경기도').slice(0, 2);
-        const cityToken = String(sigungu || '양주시').replace(/특별시|광역시|\s+/g, '').replace(/(시|군|구)$/, '') || '양주';
+        // 17개 광역시·도 정확 매칭 (충북/충남, 경북/경남, 경기 광주시/광주광역시, 강원특별자치도/강원도 혼동 원천 차단)
+        const getOptionLabel = (el) => {
+          if (!el) return '';
+          if (el.tagName === 'OPTION') return String(el.text || '').replace(/\s+/g, '');
+          return String(el.closest('label,li,td')?.innerText || '').replace(/\s+/g, '');
+        };
+        const matchKoreanSidoOption = (items, targetSido) => {
+          const t = String(targetSido || '경기도').replace(/\s+/g, '');
+          let rx = /경기/;
+          if (/^서울/.test(t)) rx = /^서울/;
+          else if (/^경기/.test(t)) rx = /^경기/;
+          else if (/^인천/.test(t)) rx = /^인천/;
+          else if (/^강원/.test(t)) rx = /^강원/;
+          else if (/^충북|^충청북/.test(t)) rx = /^충북|^충청북/;
+          else if (/^충남|^충청남/.test(t)) rx = /^충남|^충청남/;
+          else if (/^전북|^전라북/.test(t)) rx = /^전북|^전라북/;
+          else if (/^전남|^전라남/.test(t)) rx = /^전남|^전라남/;
+          else if (/^경북|^경상북/.test(t)) rx = /^경북|^경상북/;
+          else if (/^경남|^경상남/.test(t)) rx = /^경남|^경상남/;
+          else if (/^부산/.test(t)) rx = /^부산/;
+          else if (/^대구/.test(t)) rx = /^대구/;
+          else if (/^광주광역|^광주$/.test(t)) rx = /^광주광역|^광주$/;
+          else if (/^대전/.test(t)) rx = /^대전/;
+          else if (/^울산/.test(t)) rx = /^울산/;
+          else if (/^세종/.test(t)) rx = /^세종/;
+          else if (/^제주/.test(t)) rx = /^제주/;
+          return items.find(el => rx.test(getOptionLabel(el))) || items[0] || null;
+        };
+        // 시·군·구 정밀 매칭 (고양시덕양구 등 행정구 통합 표기 1순위 -> 화성시/광주시/서초구 기본 시군구 2순위 -> 어간 폴백)
+        const matchKoreanSigunguOption = (items, targetFull, targetBase) => {
+          const fullClean = String(targetFull || targetBase || '').replace(/\s+/g, '');
+          const baseClean = String(targetBase || targetFull || '').replace(/\s+/g, '');
+          const coreToken = baseClean.replace(/특별시|광역시|특별자치시|특별자치도/g, '').replace(/(시|군|구)$/, '');
+          return (fullClean && items.find(el => getOptionLabel(el) === fullClean))
+            || (baseClean && items.find(el => getOptionLabel(el) === baseClean))
+            || (fullClean && items.find(el => getOptionLabel(el).includes(fullClean)))
+            || (baseClean && items.find(el => getOptionLabel(el).includes(baseClean)))
+            || (coreToken && items.find(el => getOptionLabel(el).includes(coreToken)))
+            || items[0]
+            || null;
+        };
 
-        // [A] 내국인 근로자 전용 특수 문항 (Q1~Q10 인적·고용·지역·임금형태, Q122 근로일수/시간, Q133 조사시작/종료일시)
+        const bodyText = document.body.innerText || '';
+
+        // [A] 내국인 근로자 전용 특수 문항 (근무 농장 소재지 Q2/Q3는 농장 주소 기준 farmSido / farmSigungu 적용!)
         if (isWorkerSurvey || rsid === '3111898935') {
           if (document.getElementById('QST$Q122$_Q122_1_1')) {
             const c1 = document.getElementById('QST$Q122$_Q122_1_1');
@@ -1072,20 +1215,23 @@ export async function runGallupAgriworkSurvey({
             if (r) { r.click(); r.checked = true; fire(r); }
             return;
           }
-          // Q2: 근무 농장/축사 시도 (서울·경기 등)
+          // Q2: 근무 농장/축사 시도 (농장 소재지 farmSido 매칭)
           if (/어느 지역에 있습니까/.test(bodyText)) {
             const radios = Array.from(document.querySelectorAll('input[type="radio"]:not(:disabled)'));
-            const r = radios.find(x => (x.closest('td,li,label')?.innerText || '').includes(sidoPrefix))
-              || radios.find(x => /경기/.test(x.closest('td,li,label')?.innerText || ''));
+            const r = matchKoreanSidoOption(radios, farmSido);
             if (r) { r.click(); r.checked = true; fire(r); return; }
           }
-          // Q3: 근무 농장/축사 시군구 (양주·동두천·과천·광주·서초·동작 등)
+          // Q3: 근무 농장/축사 시군구 (농장 소재지 farmSigunguFull -> farmSigungu 매칭)
           if (/시군은 어디입니까|시·군·구는 어디/.test(bodyText)) {
-            const r = Array.from(document.querySelectorAll('input[type="radio"]:not(:disabled)')).find(x => (x.closest('td,li,label')?.innerText || '').includes(cityToken));
-            if (r) { r.click(); r.checked = true; fire(r); return; }
+            const radios = Array.from(document.querySelectorAll('input[type="radio"]:not(:disabled)'));
+            if (radios.length > 0) {
+              const r = matchKoreanSigunguOption(radios, farmSigunguFull, farmSigungu);
+              if (r) { r.click(); r.checked = true; fire(r); return; }
+            }
             const sel = document.querySelector('select:not(:disabled)');
             if (sel) {
-              const opt = Array.from(sel.options).find(o => o.text.includes(cityToken));
+              const validOpts = Array.from(sel.options).filter(o => o.value);
+              const opt = matchKoreanSigunguOption(validOpts, farmSigunguFull, farmSigungu);
               if (opt) { sel.value = opt.value; fire(sel); return; }
             }
           }
@@ -1118,32 +1264,103 @@ export async function runGallupAgriworkSurvey({
           }
         }
 
-        // [A-2] 경영체 문1(ARA 시도) · 문1-1(gugun 시군구): 기입력 보존 + 미선택 시 서울·과천·광주·양주·동두천 정합 선택
+        // [A-2] 경영체 문1(거주지 ARA 시도) · 문1-1(거주지 gugun 시군구): 오기입 시에도 시트 거주지 주소 기준으로 100% 정합 보정
         if (!isWorkerSurvey && document.querySelector('input[name="ARA"]')) {
-          if (!document.querySelector('input[name="ARA"]:checked')) {
-            const araList = Array.from(document.querySelectorAll('input[name="ARA"]:not(:disabled)'));
-            const rAra = araList.find(x => (x.closest('td,li,label')?.innerText || '').includes(sidoPrefix)) || araList[0];
-            if (rAra) { rAra.click(); rAra.checked = true; fire(rAra); }
+          const araList = Array.from(document.querySelectorAll('input[name="ARA"]:not(:disabled)'));
+          const rAra = matchKoreanSidoOption(araList, sido);
+          if (rAra && !rAra.checked) {
+            rAra.click(); rAra.checked = true; fire(rAra);
           }
           return;
         }
         if (!isWorkerSurvey && document.querySelector('input[name="gugun"]')) {
-          if (!document.querySelector('input[name="gugun"]:checked')) {
-            const gugunList = Array.from(document.querySelectorAll('input[name="gugun"]:not(:disabled)'));
-            const rGu = gugunList.find(x => (x.closest('td,li,label')?.innerText || '').includes(sigungu))
-              || gugunList.find(x => (x.closest('td,li,label')?.innerText || '').includes(cityToken))
-              || gugunList[0];
-            if (rGu) { rGu.click(); rGu.checked = true; fire(rGu); }
+          const gugunList = Array.from(document.querySelectorAll('input[name="gugun"]:not(:disabled)'));
+          const rGu = matchKoreanSigunguOption(gugunList, sigungu, sigungu);
+          if (rGu && !rGu.checked) {
+            rGu.click(); rGu.checked = true; fire(rGu);
           }
           return;
         }
 
-        // [B] 경영체 동의/사전 문항 (Z0=1 동의, Q109=1 농작물/가축 판매 있음, Q112=2 위탁영농 없음)
-        for (const [qName, targetVal] of [['Z0', '1'], ['Q109', '1'], ['Q112', '2']]) {
-          const r = document.querySelector(`input[name="${qName}"][value="${targetVal}"]`);
-          if (r && !r.disabled) {
-            if (!document.querySelector(`input[name="${qName}"]:checked`)) {
-              r.click(); r.checked = true; fire(r);
+        // [A-3] Section B 타 지역 농장 소재지 (시·도 및 시·군·구 질문 자동 감지 -> farmSido / farmSigunguFull / farmSigungu 선택!)
+        if (!isWorkerSurvey && metaPid !== '5' && metaPid !== '6') {
+          const activeRadios = Array.from(document.querySelectorAll('input[type="radio"]:not(:disabled)'))
+            .filter(r => (r.offsetParent !== null || r.closest('td,li')?.offsetParent !== null) && !/_999[6789]$/.test(r.name || ''));
+          if (activeRadios.length >= 10) {
+            const joinedLabels = activeRadios.map(getOptionLabel).join('|');
+            if (joinedLabels.includes('강원') && joinedLabels.includes('경기') && joinedLabels.includes('충청') && joinedLabels.includes('경상')) {
+              const rFarmSido = matchKoreanSidoOption(activeRadios, farmSido);
+              if (rFarmSido && !rFarmSido.checked) {
+                rFarmSido.click(); rFarmSido.checked = true; fire(rFarmSido);
+              }
+              return;
+            }
+          }
+          if (activeRadios.length >= 2 && /소재지|시\(군·구\)|시·군·구|타\s*지역|위치한|시군은/.test(bodyText)) {
+            const guCount = activeRadios.filter(r => /[시군구]$/.test(getOptionLabel(r))).length;
+            if (guCount >= Math.max(2, Math.floor(activeRadios.length * 0.6))) {
+              const rFarmGu = matchKoreanSigunguOption(activeRadios, farmSigunguFull, farmSigungu);
+              if (rFarmGu && !rFarmGu.checked) {
+                rFarmGu.click(); rFarmGu.checked = true; fire(rFarmGu);
+              }
+              return;
+            }
+          }
+          const activeSelect = Array.from(document.querySelectorAll('select:not(:disabled)'))
+            .find(s => s.offsetParent !== null && !s.name?.startsWith('surveyorMemo'));
+          if (activeSelect && activeSelect.options.length >= 4 && /소재지|시\(군·구\)|시·군·구|타\s*지역|위치한/.test(bodyText)) {
+            const validOpts = Array.from(activeSelect.options).filter(o => o.value);
+            const joinedOpts = validOpts.map(getOptionLabel).join('|');
+            if (joinedOpts.includes('강원') && joinedOpts.includes('경기') && joinedOpts.includes('충청')) {
+              const optSido = matchKoreanSidoOption(validOpts, farmSido);
+              if (optSido) { activeSelect.value = optSido.value; fire(activeSelect); return; }
+            }
+            const guOpts = validOpts.filter(o => /[시군구]$/.test(getOptionLabel(o)));
+            if (guOpts.length >= Math.max(2, Math.floor(validOpts.length * 0.6))) {
+              const optGu = matchKoreanSigunguOption(validOpts, farmSigunguFull, farmSigungu);
+              if (optGu) { activeSelect.value = optGu.value; fire(activeSelect); return; }
+            }
+          }
+        }
+
+        // [B] 경영체 동의(Z0=1) 및 거주지 vs 농장 주소 기반 문1-2A(Q109)·문1-2B(Q112) 정합 응답
+        //  - 관내 농장(거주지 시군구 === 농장 시군구): 문1-2A = 1(있다), 문1-2B = 2(없다)
+        //  - 관외 농장(거주지 시군구 !== 농장 시군구): 문1-2A = 2(없다), 문1-2B = 1(있다, 1개) -> Section B 진입!
+        if (!isWorkerSurvey) {
+          const z0 = document.querySelector('input[name="Z0"][value="1"]');
+          if (z0 && !z0.disabled) {
+            if (!document.querySelector('input[name="Z0"]:checked')) {
+              z0.click(); z0.checked = true; fire(z0);
+            }
+            return;
+          }
+          if (document.querySelector('input[name="Q109"]')) {
+            const targetQ109 = isSameDistrictFarm ? '1' : '2';
+            const r109 = document.querySelector(`input[name="Q109"][value="${targetQ109}"]:not(:disabled)`);
+            if (r109 && !r109.checked) {
+              r109.click(); r109.checked = true; fire(r109);
+            }
+            return;
+          }
+          if (document.querySelector('input[name="Q112"]')) {
+            const targetQ112 = isSameDistrictFarm ? '2' : '1';
+            const r112 = document.querySelector(`input[name="Q112"][value="${targetQ112}"]:not(:disabled)`);
+            const txt112 = document.getElementById('QST$Q112$_Q112_1_TXT') || document.querySelector('input[name$="Q112_1_TXT"]');
+            if (r112 && !r112.checked) {
+              r112.click(); r112.checked = true; fire(r112);
+            }
+            if (txt112) {
+              if (targetQ112 === '1') {
+                txt112.disabled = false;
+                txt112.readOnly = false;
+                if (!txt112.value.trim() || Number(txt112.value) < 1) {
+                  txt112.value = '1';
+                }
+                fire(txt112);
+              } else if (txt112.value.trim() !== '') {
+                txt112.value = '';
+                fire(txt112);
+              }
             }
             return;
           }
@@ -1200,74 +1417,132 @@ export async function runGallupAgriworkSurvey({
           return;
         }
 
-        // [E] Page 12: 문A2 농축산물 생산현황 (농작물 Row 1 / 축산 Row 6)
-        if (document.getElementById('QST$Q6A$_Q6A_1_1')) {
-          const curCode1 = document.getElementById('QST$CODE$_CODE_1')?.value?.trim() || '';
-          const curCode6 = document.getElementById('QST$CODE$_CODE_6')?.value?.trim() || '';
+        // [E] 문A2 / 문B2 농축산물 생산현황 (Section A Q6A 및 Section B 타 지역 농장 생산현황 공통 구조 매칭)
+        const isProdStatusPage = Boolean(
+          document.getElementById('QST$Q6A$_Q6A_1_1')
+          || document.querySelector('textarea[placeholder*="코드 입력 후 검색된 보기"]')
+          || (/생산한\s*농축산물\s*생산현황/.test(bodyText) && document.querySelector('tr[id^="MatrixTr_"][id$="_6"]'))
+        );
+        if (isProdStatusPage) {
+          const triggerRowUpdateHelpers = (rIdx, fullLabel) => {
+            if (rIdx >= 6 && typeof window.setSelectOptions === 'function') {
+              try { window.setSelectOptions(rIdx); } catch (e) { console.warn('setSelectOptions warn:', e); }
+            }
+            if (typeof window.updateEtcFieldState === 'function') {
+              try { window.updateEtcFieldState(String(rIdx), fullLabel); } catch (e) { console.warn('updateEtcFieldState warn:', e); }
+            }
+            if (typeof window.updateQ6C_Q6D_Row === 'function') {
+              try { window.updateQ6C_Q6D_Row(rIdx); } catch (e) { console.warn('updateQ6C_Q6D_Row warn:', e); }
+            }
+            for (const fnKey of Object.keys(window)) {
+              if (/^update[A-Za-z0-9_]*Row$/.test(fnKey) && fnKey !== 'updateQ6C_Q6D_Row' && typeof window[fnKey] === 'function') {
+                try { window[fnKey](rIdx); } catch (e) { console.warn(fnKey, e); }
+              }
+            }
+          };
 
           if (itemSpec.isLivestock) {
-            const a6 = document.getElementById('QST$Q6A$_Q6A_6_1');
-            const code6 = document.getElementById('QST$CODE$_CODE_6');
-            const a6Etc = document.getElementById('QST$Q6A$_Q6A_6_2');
-            const b6 = document.getElementById('QST$Q6B$_Q6B_6_1');
-            const e6 = document.getElementById('QST$Q6E$_Q6E_6_1');
+            const row6 = document.querySelector('tr[id^="MatrixTr_"][id$="_6"]');
+            const tAreas6 = row6 ? Array.from(row6.querySelectorAll('textarea')) : [];
+            const a6 = document.getElementById('QST$Q6A$_Q6A_6_1') || tAreas6[0];
+            const a6Etc = document.getElementById('QST$Q6A$_Q6A_6_2') || tAreas6[1];
+            const code6 = document.getElementById('QST$CODE$_CODE_6') || document.querySelector('input[id*="CODE"][id$="_6"]');
+            const telInps6 = row6 ? Array.from(row6.querySelectorAll('input[type="tel"]')) : [];
+            const b6 = document.getElementById('QST$Q6B$_Q6B_6_1') || telInps6[0];
+            const hiddenUnit6 = document.getElementById('QST$Q6B$_Q6B_6_2') || telInps6[1];
+            const e6 = document.getElementById('QST$Q6E$_Q6E_6_1') || telInps6[telInps6.length - 1];
+            const curCode6 = code6?.value?.trim() || '';
 
-            if (!curCode6 && a6 && code6) {
-              a6.value = itemSpec.fullLabel;
-              fire(a6);
-              code6.value = itemSpec.code;
-              if (typeof window.setSelectOptions === 'function') window.setSelectOptions(6);
-              if (typeof window.updateEtcFieldState === 'function') window.updateEtcFieldState('6', itemSpec.fullLabel);
-              if (typeof window.updateQ6C_Q6D_Row === 'function') window.updateQ6C_Q6D_Row(6);
-              await sleep(120);
+            if (!curCode6 && a6) {
+              const jq = window.jQ || window.jQuery;
+              let selectedOk = false;
+              if (jq && typeof jq(a6).autocomplete === 'function') {
+                try {
+                  const inst = jq(a6).autocomplete('instance');
+                  if (inst && inst.options && typeof inst.options.select === 'function') {
+                    a6.value = itemSpec.fullLabel;
+                    inst.options.select.call(a6, jq.Event('autocompleteselect'), {
+                      item: { label: itemSpec.fullLabel, value: itemSpec.fullLabel }
+                    });
+                    jq(a6).trigger('change').trigger('blur');
+                    fire(a6);
+                    await sleep(120);
+                    selectedOk = Boolean(code6?.value?.trim());
+                  }
+                } catch (_) {
+                  selectedOk = false;
+                }
+              }
+              if (!selectedOk) {
+                a6.value = itemSpec.fullLabel;
+                fire(a6);
+                if (code6) { code6.value = itemSpec.code; fire(code6); }
+                triggerRowUpdateHelpers(6, itemSpec.fullLabel);
+                await sleep(120);
+              }
             }
             if (itemSpec.etcText && a6Etc) {
               a6Etc.disabled = false;
+              a6Etc.readOnly = false;
               if (!a6Etc.value.trim()) { a6Etc.value = itemSpec.etcText; fire(a6Etc); }
             }
             if (b6 && !b6.value.trim()) {
-              // 시트의 사육규모/평수 값이 500 이상이고 한우/젖소/사슴이면 적정 두수로 보정하되 기본 시트 수치 존중
               const rawScale = parseInt(areaPyeong, 10) || 45;
               const scaleVal = ['901', '903', '910'].includes(itemSpec.code) && rawScale > 300 ? String(Math.max(15, Math.round(rawScale / 15))) : String(rawScale);
               b6.value = scaleVal;
               fire(b6);
             }
-            const unitSel = document.getElementById('MatrixTd_Select_Q6B_6_2');
+            const unitSel = document.getElementById('MatrixTd_Select_Q6B_6_2') || row6?.querySelector('select');
             if (unitSel) {
               if (typeof window.setSelectOptions === 'function' && unitSel.options.length <= 1) {
-                window.setSelectOptions(6);
+                try { window.setSelectOptions(6); } catch (e) { console.warn('setSelectOptions(6) warn:', e); }
+              }
+              if (unitSel.options.length <= 1) {
+                const fallbackUnit = ['901', '902', '903', '904', '908', '910'].includes(itemSpec.code)
+                  ? ['1', '두']
+                  : (itemSpec.code === '912' ? ['5', '통'] : (itemSpec.code === '913' ? ['4', '마리'] : ['2', '수']));
+                unitSel.insertAdjacentHTML('beforeend', `<option value="${fallbackUnit[0]}">${fallbackUnit[1]}</option>`);
               }
               if (!unitSel.value && unitSel.options.length > 1) {
                 unitSel.value = unitSel.options[1].value;
-                const hiddenUnit = document.getElementById('QST$Q6B$_Q6B_6_2');
-                if (hiddenUnit) hiddenUnit.value = unitSel.value;
+                if (hiddenUnit6) hiddenUnit6.value = unitSel.value;
                 if (window.jQ) window.jQ(unitSel).trigger('change');
                 fire(unitSel);
               }
             }
-            const d6 = document.querySelector('input[name="Q6D_6"][value="2"]');
-            if (d6 && !d6.disabled && !document.querySelector('input[name="Q6D_6"]:checked')) {
-              d6.click(); d6.checked = true; fire(d6);
+            const visRadios6 = row6
+              ? Array.from(row6.querySelectorAll('input[type="radio"]')).filter(r => r.style.display !== 'none')
+              : Array.from(document.querySelectorAll('input[name="Q6D_6"]'));
+            if (visRadios6.length > 0 && !visRadios6.some(r => r.checked)) {
+              const d6 = visRadios6.find(r => r.value === '2') || visRadios6[0];
+              if (d6) { unlockGallupCtrl(d6); d6.click(); d6.checked = true; fire(d6); }
             }
             if (e6 && !e6.value.trim()) {
               e6.value = incomeManwon || '3000';
               fire(e6);
             }
-            if (!Array.from(document.querySelectorAll('input[name^="Q6G_"]')).some(x => x.checked)) {
-              const g6 = document.getElementById('Q6G_6_1') || document.querySelector('input[name^="Q6G_6"]');
-              if (g6 && !g6.disabled) checkGallupBox(g6);
+            const tableMajorCbs = Array.from((row6?.closest('table') || document).querySelectorAll('input[type="checkbox"]'));
+            if (!tableMajorCbs.some(x => x.checked)) {
+              const g6 = document.getElementById('Q6G_6_1') || row6?.querySelector('input[type="checkbox"]');
+              if (g6) { unlockGallupCtrl(g6); checkGallupBox(g6); }
             }
             return;
           }
 
           // 일반 농작물 (Row 1)
-          const a1 = document.getElementById('QST$Q6A$_Q6A_1_1');
-          const code1 = document.getElementById('QST$CODE$_CODE_1');
-          const a1Etc = document.getElementById('QST$Q6A$_Q6A_1_2');
-          const b1 = document.getElementById('QST$Q6B$_Q6B_1_1');
-          const e1 = document.getElementById('QST$Q6E$_Q6E_1_1');
+          const row1 = document.querySelector('tr[id^="MatrixTr_"][id$="_1"]');
+          const tAreas1 = row1 ? Array.from(row1.querySelectorAll('textarea')) : [];
+          const a1 = document.getElementById('QST$Q6A$_Q6A_1_1') || tAreas1[0];
+          const a1Etc = document.getElementById('QST$Q6A$_Q6A_1_2') || tAreas1[1];
+          const code1 = document.getElementById('QST$CODE$_CODE_1') || document.querySelector('input[id*="CODE"][id$="_1"]');
+          const visTels1 = row1
+            ? Array.from(row1.querySelectorAll('input[type="tel"]')).filter(el => el.style.display !== 'none')
+            : [];
+          const b1 = document.getElementById('QST$Q6B$_Q6B_1_1') || visTels1[0];
+          const e1 = document.getElementById('QST$Q6E$_Q6E_1_1') || visTels1[visTels1.length - 1];
+          const curCode1 = code1?.value?.trim() || '';
 
-          if (!curCode1 && a1 && code1) {
+          if (!curCode1 && a1) {
             const jq = window.jQ || window.jQuery;
             let selectedOk = false;
             if (jq && typeof jq(a1).autocomplete === 'function') {
@@ -1279,99 +1554,135 @@ export async function runGallupAgriworkSurvey({
                     item: { label: itemSpec.fullLabel, value: itemSpec.fullLabel }
                   });
                   jq(a1).trigger('change').trigger('blur');
+                  fire(a1);
                   await sleep(120);
-                  selectedOk = Boolean(code1.value.trim());
+                  selectedOk = Boolean(code1?.value?.trim());
                 }
-              } catch (acErr) {
+              } catch (_) {
                 selectedOk = false;
               }
             }
             if (!selectedOk) {
               a1.value = itemSpec.fullLabel;
               fire(a1);
-              code1.value = itemSpec.code;
-              if (typeof window.updateEtcFieldState === 'function') window.updateEtcFieldState('1', itemSpec.fullLabel);
-              if (typeof window.updateQ6C_Q6D_Row === 'function') window.updateQ6C_Q6D_Row(1);
+              if (code1) { code1.value = itemSpec.code; fire(code1); }
+              triggerRowUpdateHelpers(1, itemSpec.fullLabel);
               await sleep(120);
             }
           }
 
           if (itemSpec.etcText && a1Etc) {
             a1Etc.disabled = false;
+            a1Etc.readOnly = false;
             if (!a1Etc.value.trim()) { a1Etc.value = itemSpec.etcText; fire(a1Etc); }
           }
           if (b1 && !b1.disabled && !b1.value.trim()) {
             b1.value = areaPyeong || '600';
             fire(b1);
           }
-          const cVal = itemSpec.isFacility ? '1' : '2';
-          if (!document.querySelector('input[name="Q6C_1"]:checked')) {
-            const cRadio = document.querySelector(`input[name="Q6C_1"][value="${cVal}"]`);
-            if (cRadio && !cRadio.disabled) { cRadio.click(); cRadio.checked = true; fire(cRadio); }
-          }
-          if (!document.querySelector('input[name="Q6D_1"]:checked')) {
-            const dRadio = document.querySelector('input[name="Q6D_1"][value="2"]');
-            if (dRadio && !dRadio.disabled) { dRadio.click(); dRadio.checked = true; fire(dRadio); }
-          }
           if (e1 && !e1.disabled && !e1.value.trim()) {
             e1.value = incomeManwon || '2500';
             fire(e1);
           }
-          if (!document.querySelector('input[name="Q6F_1"]:checked')) {
-            const fRadio = document.querySelector('input[name="Q6F_1"][value="2"]');
-            if (fRadio && !fRadio.disabled) { fRadio.click(); fRadio.checked = true; fire(fRadio); }
+
+          // Row 1 라디오 3개 그룹 순서: [0] 재배방법(시설1/노지2), [1] 스마트농업(미적용2), [2] 포전매매(없음2)
+          const row1RadioGroups = [];
+          const seenRNames = new Set();
+          for (const r of (row1 ? Array.from(row1.querySelectorAll('input[type="radio"]')) : [])) {
+            if (r.style.display === 'none' || !r.name) continue;
+            if (!seenRNames.has(r.name)) {
+              seenRNames.add(r.name);
+              row1RadioGroups.push(Array.from(row1.querySelectorAll(`input[type="radio"][name="${r.name}"]`)));
+            }
           }
-          if (!Array.from(document.querySelectorAll('input[name^="Q6G_"]')).some(x => x.checked)) {
-            const g1 = document.getElementById('Q6G_1_1') || document.querySelector('input[name^="Q6G_1"]');
-            if (g1 && !g1.disabled) checkGallupBox(g1);
+          const cVal = itemSpec.isFacility ? '1' : '2';
+          const targetRowVals = [cVal, '2', '2'];
+          row1RadioGroups.forEach((grp, idx) => {
+            if (grp.some(r => r.checked)) return;
+            const wanted = targetRowVals[idx] || '2';
+            const rPick = grp.find(r => r.value === wanted) || grp[0];
+            if (rPick && rPick.getAttribute('data-auto-checked') !== 'true') {
+              unlockGallupCtrl(rPick);
+              rPick.click();
+              rPick.checked = true;
+              fire(rPick);
+            }
+          });
+
+          const tableMajorCbs = Array.from((row1?.closest('table') || document).querySelectorAll('input[type="checkbox"]'));
+          if (!tableMajorCbs.some(x => x.checked)) {
+            const g1 = document.getElementById('Q6G_1_1') || row1?.querySelector('input[type="checkbox"]');
+            if (g1) { unlockGallupCtrl(g1); checkGallupBox(g1); }
           }
           return;
         }
 
-        // [F] Page 14: 문A3 농작업 수행·기계화·고용·월별 시기 (1~11행, 12행 기타 제외)
-        if (document.querySelector('input[name="Q7_1"]') && document.querySelector('input[name="Q7C_1_1"]')) {
+        // [F] 문A3 / 문B3 농작업 수행·대행·기계화·고용·월별 시기 (1~11행, Section A & Section B 공통)
+        const isWorkCalendarPage = Boolean(
+          (document.querySelector('input[name="Q7_1"]') && document.querySelector('input[name="Q7C_1_1"]'))
+          || (/농작업별\s*수행.*대행\s*여부/.test(bodyText) && document.querySelector('tr[id^="MatrixTr_"][id$="_10"]'))
+        );
+        if (isWorkCalendarPage) {
           const activeRows = Object.keys(a3Schedule || {}).map(Number);
-          // 고용 근로자 투입 대표 작업줄 선정 (수확 10순위, 제초/방제 5순위, 정식 4순위 중 활성 줄 최대 2개)
           const preferredHireRows = [10, 5, 4, 7, 6, 2, 1].filter(r => activeRows.includes(r)).slice(0, 2);
 
           for (let row = 1; row <= 11; row++) {
+            const rowTr = document.getElementById(`MatrixTr_Q7_${row}`)
+              || Array.from(document.querySelectorAll('tr[id^="MatrixTr_"]')).find(tr => new RegExp(`_${row}$`).test(tr.id));
+            if (!rowTr || rowTr.style.display === 'none') continue;
+
+            const nonExclRadios = Array.from(rowTr.querySelectorAll('input[type="radio"]'))
+              .filter(r => r.name && !/_999[6789]$/.test(r.name));
+            const rGroupNames = [];
+            for (const r of nonExclRadios) {
+              if (!rGroupNames.includes(r.name)) rGroupNames.push(r.name);
+            }
+            const gPerform = rGroupNames[0] ? Array.from(rowTr.querySelectorAll(`input[name="${rGroupNames[0]}"]`)) : [];
+            const gAgency = rGroupNames[1] ? Array.from(rowTr.querySelectorAll(`input[name="${rGroupNames[1]}"]`)) : [];
+            const gMachine = rGroupNames[2] ? Array.from(rowTr.querySelectorAll(`input[name="${rGroupNames[2]}"]`)) : [];
+
+            const yRadio = gPerform.find(r => r.value === '1');
+            const nRadio = gPerform.find(r => r.value === '2');
             const months = a3Schedule[row] || a3Schedule[String(row)];
-            const yRadio = document.querySelector(`input[name="Q7_${row}"][value="1"]`);
-            const nRadio = document.querySelector(`input[name="Q7_${row}"][value="2"]`);
 
             if (months && months.length > 0 && yRadio && !yRadio.disabled) {
               if (!yRadio.checked) {
                 yRadio.click(); yRadio.checked = true; fire(yRadio);
+                if (typeof window.setQuestionEnable === 'function') window.setQuestionEnable(row, true);
                 await sleep(45);
               }
-              const b2 = document.querySelector(`input[name="Q7B_${row}"][value="2"]`);
-              if (b2 && !b2.disabled && !document.querySelector(`input[name="Q7B_${row}"]:checked`)) {
+              const b2 = gAgency.find(r => r.value === '2');
+              if (b2 && !b2.disabled && !gAgency.some(r => r.checked)) {
                 b2.click(); b2.checked = true; fire(b2);
                 await sleep(30);
               }
-              const m1 = document.querySelector(`input[name="Q34_${row}"][value="1"]`);
-              if (m1 && !m1.disabled && !document.querySelector(`input[name="Q34_${row}"]:checked`)) {
+              const m1 = gMachine.find(r => r.value === '1');
+              if (m1 && !m1.disabled && !gMachine.some(r => r.checked)) {
                 m1.click(); m1.checked = true; fire(m1);
               }
-              const anyHireChecked = [1, 2, 3, 9998].some(code => document.getElementById(`Q107_${row}_${code}`)?.checked);
+
+              const rowCbs = Array.from(rowTr.querySelectorAll('input[type="checkbox"]'));
+              const monthCbs = rowCbs.slice(-12);
+              const hireCbs = rowCbs.slice(0, Math.max(0, rowCbs.length - 12));
+              const rNone = rowTr.querySelector('input[type="radio"][name$="_9998"], input[id$="_9998"]');
+
+              const anyHireChecked = hireCbs.some(c => c.checked) || Boolean(rNone?.checked);
               if (!anyHireChecked) {
-                if (hasEmployed && preferredHireRows.includes(row)) {
-                  const c1 = document.getElementById(`Q107_${row}_1`);
-                  if (c1 && !c1.disabled) checkGallupBox(c1);
-                } else {
-                  const rNone = document.getElementById(`Q107_${row}_9998`);
-                  if (rNone && !rNone.disabled) { rNone.click(); rNone.checked = true; fire(rNone); }
+                if (hasEmployed && preferredHireRows.includes(row) && hireCbs[0] && !hireCbs[0].disabled) {
+                  checkGallupBox(hireCbs[0]);
+                } else if (rNone && !rNone.disabled) {
+                  rNone.click(); rNone.checked = true; fire(rNone);
                 }
               }
-              const anyMonthChecked = Array.from({ length: 12 }, (_, idx) => document.getElementById(`Q7C_${row}_${idx + 1}`)?.checked).some(Boolean);
-              if (!anyMonthChecked) {
+              const anyMonthChecked = monthCbs.some(c => c.checked);
+              if (!anyMonthChecked && monthCbs.length === 12) {
                 for (const mo of months) {
-                  const cm = document.getElementById(`Q7C_${row}_${mo}`);
+                  const cm = monthCbs[mo - 1];
                   if (cm && !cm.disabled) checkGallupBox(cm);
                 }
               }
             } else if (nRadio && !nRadio.disabled && nRadio.offsetParent !== null) {
-              if (!document.querySelector(`input[name="Q7_${row}"]:checked`)) {
+              if (!gPerform.some(r => r.checked)) {
                 nRadio.click(); nRadio.checked = true; fire(nRadio);
               }
             }
@@ -1379,21 +1690,32 @@ export async function runGallupAgriworkSurvey({
           return;
         }
 
-        // [G] Page 16: 문A4 자가노동력 (농가 HQ9_1 vs 농업법인 HQ9_2, 축산 Q154 부재 시 12개월 전체 활성)
-        if (document.querySelector('[name="QST$Q9$_Q9_2_1"]') || document.querySelector('[name="QST$Q9$_Q9_3_1"]')) {
-          const isCorp = Boolean(document.getElementById('HQ9_2')?.checked);
-          const hasQ154 = Boolean(document.getElementById('Q154_1_1'));
+        // [G] 문A4 / 문B4 자가노동력 (Section A Q9 및 Section B 접두사 자동 추출)
+        const selfLaborAnchor = document.querySelector('[name="QST$Q9$_Q9_2_1"]')
+          || document.querySelector('[name="QST$Q9$_Q9_3_1"]')
+          || (/자가노동력의\s*월별\s*투입\s*인원/.test(bodyText)
+            ? document.querySelector('input[name^="QST$"][name$="_2_1"], input[name^="QST$"][name$="_3_1"]')
+            : null);
+        if (selfLaborAnchor) {
+          const pfxMatch = selfLaborAnchor.name.match(/^QST\$([^$]+)\$/);
+          const qPfx = pfxMatch ? pfxMatch[1] : 'Q9';
+          const corpRadio = document.getElementById('HQ9_2') || document.querySelector('input[type="radio"][id*="HQ9_2"], input[type="radio"][id$="_2"][name*="HQ"]');
+          const isCorp = corpRadio ? Boolean(corpRadio.checked) : (entityType === '농업법인');
+          const refMonthCb1 = Array.from(document.querySelectorAll('input[type="checkbox"][id$="_1_1"]'))
+            .find(cb => document.getElementById(cb.id.replace(/_1_1$/, '_1_12')));
+          const refMonthBase = refMonthCb1 ? refMonthCb1.id.replace(/_1_1$/, '') : '';
+
           for (let m = 1; m <= 12; m++) {
-            const active = hasQ154 ? Boolean(document.getElementById(`Q154_1_${m}`)?.checked) : true;
+            const active = refMonthBase ? Boolean(document.getElementById(`${refMonthBase}_1_${m}`)?.checked) : true;
             if (isCorp) {
-              const n3 = document.querySelector(`[name="QST$Q9$_Q9_3_${m}"]`);
-              const d4 = document.querySelector(`[name="QST$Q9$_Q9_4_${m}"]`);
+              const n3 = document.querySelector(`[name="QST$${qPfx}$_${qPfx}_3_${m}"]`);
+              const d4 = document.querySelector(`[name="QST$${qPfx}$_${qPfx}_4_${m}"]`);
               if (n3 && !n3.readOnly && (!preserveExistingInputs || !n3.value.trim())) { n3.value = active ? '2' : '0'; fire(n3); }
               if (d4 && !d4.readOnly && (!preserveExistingInputs || !d4.value.trim())) { d4.value = active ? '22' : '0'; fire(d4); }
             } else {
-              const d2 = document.querySelector(`[name="QST$Q9$_Q9_2_${m}"]`);
-              const n5 = document.querySelector(`[name="QST$Q9$_Q9_5_${m}"]`);
-              const d6 = document.querySelector(`[name="QST$Q9$_Q9_6_${m}"]`);
+              const d2 = document.querySelector(`[name="QST$${qPfx}$_${qPfx}_2_${m}"]`);
+              const n5 = document.querySelector(`[name="QST$${qPfx}$_${qPfx}_5_${m}"]`);
+              const d6 = document.querySelector(`[name="QST$${qPfx}$_${qPfx}_6_${m}"]`);
               if (d2 && !d2.readOnly && (!preserveExistingInputs || !d2.value.trim())) { d2.value = active ? '25' : '0'; fire(d2); }
               if (n5 && !n5.readOnly && (!preserveExistingInputs || !n5.value.trim())) { n5.value = active ? '1' : '0'; fire(n5); }
               if (d6 && !d6.readOnly && (!preserveExistingInputs || !d6.value.trim())) { d6.value = active ? '20' : '0'; fire(d6); }
@@ -1402,36 +1724,52 @@ export async function runGallupAgriworkSurvey({
           return;
         }
 
-        // [H] Page 18: 문A6 고용 근로자 유형 (상용 AA6_1_1 / 임시 AA6_1_3 / 일용 AA6_1_5)
-        if (document.getElementById('AA6_1_1') && document.getElementById('AA6_1_5')) {
-          const anyChecked = [1, 2, 3, 4, 5, 6, 7].some(c => document.getElementById(`AA6_1_${c}`)?.checked);
-          if (!preserveExistingInputs || !anyChecked) {
-            const targetCol = workerTypeCode === '1' ? 1 : (workerTypeCode === '2' ? 3 : 5);
-            for (let c = 1; c <= 7; c++) {
-              const cb = document.getElementById(`AA6_1_${c}`);
-              if (!cb || cb.disabled) continue;
-              if (c === targetCol && !cb.checked) checkGallupBox(cb);
-              else if (c !== targetCol && cb.checked) {
-                cb.click();
-                if (cb.checked) cb.checked = false;
-                fire(cb);
-              }
+        // [H] 문A6 / 문B6 고용 근로자 유형 (상용 col 1 / 임시 col 3 / 일용 col 5)
+        const isWorkerTypeMatrix = Boolean(
+          (document.getElementById('AA6_1_1') && document.getElementById('AA6_1_5'))
+          || (/고용한\s*근로자\s*유형을\s*응답/.test(bodyText) && document.querySelector('tr[id^="MatrixTr_"][id$="_1"]'))
+        );
+        if (isWorkerTypeMatrix) {
+          const row1Tr = document.getElementById('MatrixTr_AA6_1') || document.querySelector('tr[id^="MatrixTr_"][id$="_1"]');
+          const row1Cbs = row1Tr ? Array.from(row1Tr.querySelectorAll('input[type="checkbox"]')) : [];
+          if (row1Cbs.length >= 6) {
+            const anyChecked = row1Cbs.some(c => c.checked);
+            if (!preserveExistingInputs || !anyChecked) {
+              const targetIdx = workerTypeCode === '1' ? 0 : (workerTypeCode === '2' ? 2 : 4);
+              row1Cbs.forEach((cb, idx) => {
+                if (!cb || cb.disabled) return;
+                if (idx === targetIdx && !cb.checked) checkGallupBox(cb);
+                else if (idx !== targetIdx && cb.checked) {
+                  cb.click();
+                  if (cb.checked) cb.checked = false;
+                  fire(cb);
+                }
+              });
             }
+            return;
           }
-          return;
         }
 
-        // [I] 성별 근로시간·임금 매트릭스 (문A7-6 / 문A8-6 / 문A9-6: updateControlState)
-        if (typeof window.updateControlState === 'function' || document.getElementById('Q150_2_1') || document.getElementById('Q148_2_1') || document.getElementById('Q149_2_1')) {
-          for (const gId of ['Q148_2_1', 'Q149_2_1', 'Q150_2_1']) {
-            const gCb = document.getElementById(gId);
-            if (gCb && !gCb.disabled && !gCb.checked) {
-              gCb.click();
-              if (!gCb.checked) gCb.checked = true;
-              fire(gCb);
+        // [I] 성별 근로시간·임금 매트릭스 (문A7-6~A9-6 / 문B7-6~B9-6: updateControlState / setEnable 공통)
+        if (
+          typeof window.updateControlState === 'function'
+          || typeof window.setEnable === 'function'
+          || document.getElementById('Q150_2_1')
+          || document.getElementById('Q148_2_1')
+          || document.getElementById('Q149_2_1')
+        ) {
+          const enabledGenderCbs = Array.from(document.querySelectorAll('input[type="checkbox"]:not(:disabled)'))
+            .filter(cb => cb.offsetParent !== null || cb.closest('td,li')?.offsetParent !== null);
+          if (enabledGenderCbs.length > 0 && !enabledGenderCbs.some(cb => cb.checked)) {
+            const pickGenderCb = enabledGenderCbs.find(cb => /_2_1$/.test(cb.id)) || enabledGenderCbs[0];
+            if (pickGenderCb) {
+              pickGenderCb.click();
+              if (!pickGenderCb.checked) pickGenderCb.checked = true;
+              fire(pickGenderCb);
             }
           }
           if (typeof window.updateControlState === 'function') window.updateControlState();
+          if (typeof window.setEnable === 'function') window.setEnable();
           await sleep(70);
           const editInps = Array.from(document.querySelectorAll('input[type="tel"]:not(:disabled):not([readonly]), input[type="text"]:not(:disabled):not([readonly]), input[type="number"]:not(:disabled):not([readonly])'))
             .filter(e => e.offsetParent !== null && !e.name.startsWith('surveyorMemo'));
@@ -1447,7 +1785,7 @@ export async function runGallupAgriworkSurvey({
           return;
         }
 
-        // [J] 채용경로 등 100% 비율 합계 테이블 (문A7-1 / 문A8-1 / 문A9-1)
+        // [J] 채용경로 등 100% 비율 합계 테이블 (문A7-1~A9-1 / 문B7-1~B9-1)
         if (/채용경로별\s*비율|비율을\s*응답|합계가\s*100/.test(bodyText)) {
           const editable = Array.from(document.querySelectorAll('input[type="tel"]:not(:disabled):not([readonly]), input[type="text"]:not(:disabled):not([readonly]), input[type="number"]:not(:disabled):not([readonly])'))
             .filter(e => e.offsetParent !== null && !e.name.startsWith('surveyorMemo') && !e.name.endsWith('_TXT'));
@@ -1471,13 +1809,15 @@ export async function runGallupAgriworkSurvey({
           }
         }
 
-        // [K] 월별 고용근로자 투입 인원·연인원 매트릭스 (Q155/Q156/Q157 또는 축산 월별표)
-        const refMonthPrefix = ['Q155', 'Q156', 'Q157'].find(q => document.getElementById(`${q}_1_1`));
-        if (refMonthPrefix || /월별\s*투입\s*인원|월별\s*연인원/.test(bodyText)) {
+        // [K] 월별 고용근로자 투입 인원·연인원 매트릭스 (Section A Q155~Q157 및 Section B 참조 체크박스 범용 추출)
+        if (/월별\s*투입\s*인원|월별\s*연인원/.test(bodyText) || ['Q155', 'Q156', 'Q157'].some(q => document.getElementById(`${q}_1_1`))) {
+          const refCb1 = Array.from(document.querySelectorAll('input[type="checkbox"][id$="_1_1"]'))
+            .find(cb => document.getElementById(cb.id.replace(/_1_1$/, '_1_12')));
+          const refPrefix = refCb1 ? refCb1.id.replace(/_1_1$/, '') : '';
           const activeMonths = [];
-          if (refMonthPrefix) {
+          if (refPrefix) {
             for (let m = 1; m <= 12; m++) {
-              if (document.getElementById(`${refMonthPrefix}_1_${m}`)?.checked) activeMonths.push(m);
+              if (document.getElementById(`${refPrefix}_1_${m}`)?.checked) activeMonths.push(m);
             }
           }
           const targetMonths = activeMonths.length > 0
@@ -1505,23 +1845,33 @@ export async function runGallupAgriworkSurvey({
           return;
         }
 
-        // [L] Page 46: 인력수급 차질 현황 (AA2_1~12 / AA1)
-        if (document.querySelector('input[name="AA2_1"]')) {
+        // [L] 문A10 / 문B10 인력수급 차질 현황 (AA2_1~12 및 Section B 월별 부족 인원·차질 유무 공통)
+        const isShortagePage = Boolean(
+          document.querySelector('input[name="AA2_1"]')
+          || (/부족\s*인원.*인력\s*수급\s*차질|인력수급\s*차질/.test(bodyText) && document.querySelector('tr[id^="MatrixTr_"][id$="_12"]'))
+        );
+        if (isShortagePage) {
           const shortMonths = shortageMode === '6to9' ? [6, 7, 8, 9] : [];
+          const monthRows = Array.from(document.querySelectorAll('tr[id^="MatrixTr_"]'))
+            .filter(tr => tr.querySelector('input[type="radio"][value="1"]') && tr.querySelector('input[type="radio"][value="2"]'));
           for (let m = 1; m <= 12; m++) {
+            const mRow = monthRows.find(tr => new RegExp(`_${m}$`).test(tr.id));
+            const r1 = document.querySelector(`input[name="AA2_${m}"][value="1"]`) || mRow?.querySelector('input[type="radio"][value="1"]');
+            const r2 = document.querySelector(`input[name="AA2_${m}"][value="2"]`) || mRow?.querySelector('input[type="radio"][value="2"]');
             if (shortMonths.includes(m)) {
-              const r1 = document.querySelector(`input[name="AA2_${m}"][value="1"]`);
               if (r1 && !r1.disabled) { r1.click(); r1.checked = true; fire(r1); }
-              for (let k = 1; k <= 3; k++) {
-                const cell = document.querySelector(`[name="QST$AA1$_AA1_${m}_${k}"]`);
+              const rowCells = mRow
+                ? Array.from(mRow.querySelectorAll('input[type="tel"], input[type="text"], input[type="number"]'))
+                : [1, 2, 3].map(k => document.querySelector(`[name="QST$AA1$_AA1_${m}_${k}"]`)).filter(Boolean);
+              rowCells.forEach((cell, idx) => {
                 if (cell && !cell.disabled && !cell.value.trim()) {
-                  cell.value = k === 3 ? '2' : '0';
+                  cell.value = idx === 2 ? '2' : '0';
                   fire(cell);
                 }
-              }
-            } else {
-              const r2 = document.querySelector(`input[name="AA2_${m}"][value="2"]`);
-              if (r2 && !r2.disabled && (!preserveExistingInputs || !document.querySelector(`input[name="AA2_${m}"]:checked`))) {
+              });
+            } else if (r2 && !r2.disabled) {
+              const rGroupChecked = r2.name ? Boolean(document.querySelector(`input[name="${r2.name}"]:checked`)) : r2.checked;
+              if (!preserveExistingInputs || !rGroupChecked) {
                 r2.click(); r2.checked = true; fire(r2);
               }
             }
@@ -1693,11 +2043,16 @@ export async function runGallupAgriworkSurvey({
           fire(inp);
         }
       }, {
+        metaPid: meta.pid,
         rsid,
         isWorkerSurvey,
         respName,
         sido,
         sigungu,
+        farmSido,
+        farmSigungu,
+        farmSigunguFull,
+        isSameDistrictFarm,
         entityType,
         genderCode,
         birthYear,

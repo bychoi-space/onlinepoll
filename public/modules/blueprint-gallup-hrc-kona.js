@@ -431,13 +431,13 @@ export function renderGallupAgriworkBlueprint(data, {
     <section class="blueprint-card">
       <div class="blueprint-card-header">
         <div class="blueprint-card-title-group">
-          <span class="blueprint-step-pill">규칙 2 · 서명·기입력 보존</span>
-          <h3 class="blueprint-stage-title">2. 현장 기수집 서명·응답 보존 및 8종 한글 필체 자동서명</h3>
+          <span class="blueprint-step-pill">규칙 2 · 서명·거주지/농장주소 분기</span>
+          <h3 class="blueprint-stage-title">2. 기수집 서명 보존 &amp; 거주지 vs 농장 주소(문1~1-2B) 자동 분기</h3>
         </div>
-        <span class="badge-tag-tunable"><i class="fa-solid fa-signature"></i> 보존 + 자동서명</span>
+        <span class="badge-tag-tunable"><i class="fa-solid fa-route"></i> 관내·관외 자동분기</span>
       </div>
       <div class="blueprint-stage-desc">
-        현장에서 이미 받아둔 개인정보 동의서명(<code>Z1/P2</code>)·문1~문2 응답은 100% 원본 보존하고, 비어 있는 서명 패드(동의서 및 답례품 수령증 <code>MZ1/SIGN</code>)에만 8종 필체 한글 전자서명을 생성·업로드(<code>signsave_N.asp</code>)합니다.
+        <code>문1·문1-1</code>은 거주지 시·도/시·군·구를 선택하고, 거주지와 농장(재배지) 시·군·구가 같으면 <code>문1-2A=있다·문1-2B=없다</code>(관내), 다르면 <code>문1-2A=없다·문1-2B=있다(1개)</code> 선택 후 <strong>타 지역 농장 소재지(Section B)</strong>를 완주합니다. 현장 기수집 서명은 100% 보존합니다.
       </div>
       <div class="p-14">
         <label class="figma-label font-bold">기입력 문항 및 서명 보존 정책</label>

@@ -448,9 +448,17 @@ export function renderGallupAgriworkQuotaTable({
     const regionSub = item.sido === '서울특별시'
       ? `서울 ${item.sigungu || ''} ${item.eupMyeon || ''}`.trim()
       : `${item.sigungu || ''} ${item.eupMyeon || ''}`.trim();
+    const isOutFarm = item.isSameDistrictFarm === false;
+    const shortFarmSido = String(item.farmSido || '').replace(/특별자치도|특별자치시|특별시|광역시|도$/g, '');
+    const outFarmRegionTxt = `${shortFarmSido} ${item.farmSigungu || ''}`.trim();
     const addrTooltip = item.farmAddress && item.farmAddress !== item.address
-      ? `거주지: ${item.address} / 재배지: ${item.farmAddress}`
+      ? `거주지(문1): ${item.address}\n재배지(${isOutFarm ? '문1-2B 타지역 1개' : '문1-2A 관내'}): ${item.farmAddress}`
       : (item.address || '');
+    const farmLocBadgeHtml = isOutFarm
+      ? `<div style="margin-top:2px;"><span class="badge-status warning" style="padding:1px 6px; font-size:10.5px; background:#fff7ed; color:#c2410c; border:1px solid #fdba74;" title="${escapeHtml(`문1:${item.sido} ${item.sigungu} ➔ 문1-2A:없다 · 문1-2B:있다(1개) ➔ 타지역 소재지: ${item.farmSido} ${item.farmSigungu} (${item.farmAddress || ''})`)}"><i class="fa-solid fa-route"></i> 관외농장: ${escapeHtml(outFarmRegionTxt)} (1-2B:1개)</span></div>`
+      : (item.farmAddress && item.farmAddress !== item.address
+        ? `<div style="margin-top:2px;"><span class="badge-status ready" style="padding:1px 6px; font-size:10.5px;" title="${escapeHtml(`거주지·농장 동일 시군구(${item.sigungu}) · 문1-2A:있다 · 문1-2B:없다 / 재배지: ${item.farmAddress}`)}">관내농장 (1-2A:있다)</span></div>`
+        : '');
 
     return `
       <tr data-row-idx="${seq}" class="${isChecked ? 'globalri-row-checked' : ''}">
@@ -485,9 +493,10 @@ export function renderGallupAgriworkQuotaTable({
           <div>${escapeHtml(item.visitDate || '')} ${escapeHtml(item.visitTime || '')}</div>
           <div class="text-dim">${escapeHtml(gpsStr)}</div>
         </td>
-        <td style="max-width: 210px;">
+        <td style="max-width: 225px;">
           <div class="font-mono font-bold" style="font-size:12px;">${escapeHtml(item.phone || '-')}</div>
           <div class="font-caption text-dim" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(addrTooltip)}">${escapeHtml(item.address || '-')}</div>
+          ${farmLocBadgeHtml}
         </td>
         <td class="text-center">${statusHtml}</td>
         <td class="text-center">${actionHtml}</td>

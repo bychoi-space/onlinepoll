@@ -943,8 +943,27 @@ if (agriRunnerMod.cleanAgriworkAddress('경기도 양주시 남면 삼일로 100
 if (agriRunnerMod.resolveGallupAgriItemSpec('채소산나물(노지)', '과채류 기타').code !== '806') {
   throw new Error('resolveGallupAgriItemSpec failed for 과채류 기타');
 }
+const parsedGoyang = agriRunnerMod.parseKoreanAddressRegion('경기도 고양시 덕양구 성사동 248', '서울특별시', '서초구');
+const parsedHwaseong = agriRunnerMod.parseKoreanAddressRegion('경기도 화성시 효행구 정남면 발산리 601', '경기도', '과천시');
+const parsedChungbuk = agriRunnerMod.parseKoreanAddressRegion('충청북도 충주시 앙성면 목미리 448-5', '서울특별시', '서초구');
+const parsedChungnam = agriRunnerMod.parseKoreanAddressRegion('충청남도 당진시 정미면 덕삼리 310-3', '서울특별시', '서초구');
+const parsedGangwon = agriRunnerMod.parseKoreanAddressRegion('강원특별자치도 강릉시 저동 190', '서울특별시', '동작구');
+if (
+  parsedGoyang.sido !== '경기도' || parsedGoyang.sigungu !== '고양시' || parsedGoyang.sigunguFull !== '고양시덕양구' ||
+  parsedHwaseong.sido !== '경기도' || parsedHwaseong.sigungu !== '화성시' || parsedHwaseong.sigunguFull !== '화성시효행구' ||
+  parsedChungbuk.sido !== '충청북도' || parsedChungnam.sido !== '충청남도' ||
+  parsedGangwon.sido !== '강원도' || parsedGangwon.sigungu !== '강릉시'
+) {
+  throw new Error('parseKoreanAddressRegion assertion failed');
+}
+const rows2283 = agriRows.filter(r => r.surveyorId === '2283');
+const same2283 = rows2283.filter(r => r.isSameDistrictFarm === true);
+const out2283 = rows2283.filter(r => r.isSameDistrictFarm === false);
+if (same2283.length !== 16 || out2283.length !== 26) {
+  throw new Error(`2283 farm district split mismatch: same=${same2283.length}, out=${out2283.length}`);
+}
 const agriAxes = segMod.resolveSurveySegmentAxes('gallup_agriwork', agriRows);
-if (agriAxes.length < 5 || agriAxes[0].id !== 'surveyor_subtype_worker') {
+if (agriAxes.length < 6 || agriAxes[0].id !== 'surveyor_subtype_worker' || !agriAxes.some(a => a.id === 'farm_location_mode')) {
   throw new Error(`gallup_agriwork segment axes check failed: ${JSON.stringify(agriAxes)}`);
 }
 const agriBpContainer = makeEl('agri-bp-test');
@@ -962,7 +981,8 @@ const agriTbody = makeEl('agri-tbody-test');
 const agriMixedSample = [
   ...agriRows.filter(r => r.quotaStatus === 'completed').slice(0, 2),
   ...agriRows.filter(r => r.surveyorId === '40878' && r.quotaStatus === 'ready').slice(0, 2),
-  ...agriRows.filter(r => r.surveyorId === '2283' && r.quotaStatus === 'ready').slice(0, 2)
+  ...same2283.slice(0, 1),
+  ...out2283.slice(0, 2)
 ];
 quotaRenderers.renderGallupAgriworkQuotaTable({
   db: agriMixedSample,
@@ -977,15 +997,16 @@ quotaRenderers.renderGallupAgriworkQuotaTable({
 const agriBarHtml = elements['agriwork-step1-check-bar']?.innerHTML || '';
 if (
   !agriBpContainer.innerHTML.includes('20260168') ||
-  !agriBpContainer.innerHTML.includes('이설이') ||
+  !agriBpContainer.innerHTML.includes('관내·관외 자동분기') ||
   !agriTbody.innerHTML.includes('btn-row-pilot-agriwork') ||
   !agriTbody.innerHTML.includes('제출완료') ||
+  !agriTbody.innerHTML.includes('관외농장:') ||
   !agriTbody.innerHTML.includes('이설이') ||
   !agriBarHtml.includes('seoul_gwangju_ready')
 ) {
   throw new Error('gallup_agriwork 3-account blueprint/table mock DOM render failed');
 }
-console.log('✅ [추가 검증] 2025년 농업고용인력 실태조사(3계정: 안재은·김미경·이설이 / 경영체 130 + 내국인근로자 39 = 169건 · 구분자 5축 · 모의 DOM) 100% 통과');
+console.log('✅ [추가 검증] 2025년 농업고용인력 실태조사(3계정 169건 · 이설이 관내16/관외26 거주지vs농장주소 분기 · 구분자 6축 · 모의 DOM) 100% 통과');
 
 // 2025년 기준 산림·정원산업조사(relim_forestry) 전용 블루프린트 + 쿼터 정합성 + 구분자 분할 렌더링 검증
 const relimQuotaRaw = JSON.parse(fsMod.readFileSync('data/quotas/quota_relim_forestry_2009.json', 'utf8'));

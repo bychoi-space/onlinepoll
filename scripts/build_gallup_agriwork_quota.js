@@ -367,6 +367,49 @@ function resolveMultiRegionLocation(regionCol = '', resAddr = '') {
   return { sido: '경기도', sigungu: reg || '광주시' };
 }
 
+export function parseKoreanAddressRegion(rawAddr = '', fallbackSido = '경기도', fallbackSigungu = '양주시') {
+  const s = String(rawAddr || '').replace(/^\(\d{5}\)\s*/, '').replace(/\s+/g, ' ').trim();
+  if (!s) {
+    return {
+      sido: fallbackSido,
+      sigungu: fallbackSigungu,
+      sigunguFull: fallbackSigungu.replace(/\s+/g, '')
+    };
+  }
+  const tokens = s.split(' ');
+  const t0 = tokens[0] || '';
+  let sido = fallbackSido;
+  if (/^서울/.test(t0)) sido = '서울특별시';
+  else if (/^경기/.test(t0)) sido = '경기도';
+  else if (/^인천/.test(t0)) sido = '인천광역시';
+  else if (/^강원/.test(t0)) sido = '강원도';
+  else if (/^충북|^충청북/.test(t0)) sido = '충청북도';
+  else if (/^충남|^충청남/.test(t0)) sido = '충청남도';
+  else if (/^전북|^전라북/.test(t0)) sido = '전북특별자치도';
+  else if (/^전남|^전라남/.test(t0)) sido = '전라남도';
+  else if (/^경북|^경상북/.test(t0)) sido = '경상북도';
+  else if (/^경남|^경상남/.test(t0)) sido = '경상남도';
+  else if (/^부산/.test(t0)) sido = '부산광역시';
+  else if (/^대구/.test(t0)) sido = '대구광역시';
+  else if (/^광주광역/.test(t0)) sido = '광주광역시';
+  else if (/^대전/.test(t0)) sido = '대전광역시';
+  else if (/^울산/.test(t0)) sido = '울산광역시';
+  else if (/^세종/.test(t0)) sido = '세종특별자치시';
+  else if (/^제주/.test(t0)) sido = '제주특별자치도';
+
+  const t1 = (tokens[1] || '').replace(/[,()]/g, '');
+  const t2 = (tokens[2] || '').replace(/[,()]/g, '');
+  if (sido === '세종특별자치시') {
+    return { sido, sigungu: '세종특별자치시', sigunguFull: '세종특별자치시' };
+  }
+  const sigungu = /[시군구]$/.test(t1) ? t1 : fallbackSigungu;
+  // 고양시 덕양구 -> 고양시덕양구 (화성시 효행구 등도 둘 다 보유하여 우선순위 매칭)
+  const sigunguFull = (/[시]$/.test(t1) && /[구]$/.test(t2))
+    ? `${t1}${t2}`
+    : sigungu;
+  return { sido, sigungu, sigunguFull };
+}
+
 const STAGGERED_SLOTS = ['09:20', '10:10', '11:00', '11:50', '13:20', '14:10', '15:00', '15:50', '16:40'];
 
 export async function buildGallupAgriworkQuotaDataset() {
@@ -475,6 +518,9 @@ export async function buildGallupAgriworkQuotaDataset() {
         rawWorkerCol = String(r[18] || '').trim();
       }
 
+      const farmLoc = parseKoreanAddressRegion(farmAddress, sido, sigungu);
+      const isSameDistrictFarm = (farmLoc.sido === sido && farmLoc.sigungu === sigungu);
+
       const workerInfo = resolveWorkerTypeInfo(rawWorkerCol, hasEmployed);
       const itemSpec = resolveGallupAgriItemSpec(strata, cropName);
       const gps = computeAgriworkGps(sigungu, eupMyeon, listId);
@@ -498,6 +544,10 @@ export async function buildGallupAgriworkQuotaDataset() {
         sido,
         sigungu,
         eupMyeon: gps.eupMyeon,
+        farmSido: farmLoc.sido,
+        farmSigungu: farmLoc.sigungu,
+        farmSigunguFull: farmLoc.sigunguFull,
+        isSameDistrictFarm,
         companyName: ownerName,
         name: ownerName,
         respondentName: ownerName,
@@ -557,7 +607,8 @@ export async function buildGallupAgriworkQuotaDataset() {
           ? { label: '상용근로자', code: '1' }
           : (/임시/.test(rawWorkerCol) ? { label: '임시근로자', code: '2' } : { label: '일용근로자', code: '3' });
         const workerPhone = normalizePhone('', `worker_phone_${listId}`, usedPhones);
-        const wGps = computeAgriworkGps(sigungu, eupMyeon, `${listId}_W`);
+        // 내국인 근로자의 근무 농장 GPS는 농장 소재지(관내면 거주지 읍면동, 관외면 농장 시군구/거주지 폴백) 기준 산출
+        const wGps = computeAgriworkGps(isSameDistrictFarm ? sigungu : farmLoc.sigungu, isSameDistrictFarm ? eupMyeon : '', `${listId}_W`);
 
         // 근로자 조사 시작 시각은 경영체 방문시각 35분 뒤로 자연스럽게 배치
         const [vh, vm] = visitTime.split(':').map(Number);
@@ -579,6 +630,10 @@ export async function buildGallupAgriworkQuotaDataset() {
           sido,
           sigungu,
           eupMyeon: wGps.eupMyeon,
+          farmSido: farmLoc.sido,
+          farmSigungu: farmLoc.sigungu,
+          farmSigunguFull: farmLoc.sigunguFull,
+          isSameDistrictFarm,
           companyName: `${chosenPersona.name} (${ownerName} 농장 근로자)`,
           employerName: ownerName,
           name: chosenPersona.name,
@@ -606,6 +661,7 @@ export async function buildGallupAgriworkQuotaDataset() {
           visitTime: wVisitTime,
           address,
           roadAddress: address,
+          ...(farmAddress && farmAddress !== address ? { farmAddress } : {}),
           phone: workerPhone,
           gpsLat: wGps.latitude,
           gpsLng: wGps.longitude,
@@ -676,6 +732,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
     '근로자유형': it.workerTypeLabel,
     '방문일시': `${it.visitDate} ${it.visitTime}`,
     '연락처': it.phone,
+    '농장소재구분': it.isSameDistrictFarm !== false ? '관내(동일시군구)' : `관외(${it.farmSido || ''} ${it.farmSigungu || ''})`.trim(),
     '주소': it.address,
     '농장주소(재배지)': it.farmAddress || it.address,
     '상태': it.status

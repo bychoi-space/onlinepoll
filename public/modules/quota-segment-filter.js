@@ -158,6 +158,16 @@ export function resolveSurveySegmentAxes(surveyType = '', db = []) {
         }
       },
       {
+        id: 'farm_location_mode',
+        label: '조사원 · 관내/관외 농장구분별 (문1-2A vs 문1-2B)',
+        shortLabel: '조사원·관내/관외',
+        extractor: (it) => {
+          const sv = resolveAgriSurveyor(it);
+          const locType = it.isSameDistrictFarm === false ? '관외 타지역 농장(문1-2B)' : '관내 동일지역 농장(문1-2A)';
+          return `${sv} · ${locType}`;
+        }
+      },
+      {
         id: 'strata_group',
         label: '층화(재배품목군 · 축산)별',
         shortLabel: '층화·품목군',

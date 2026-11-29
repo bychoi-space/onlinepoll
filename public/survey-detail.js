@@ -14,7 +14,7 @@ import {
   renderHrcEnergyBlueprint,
   renderGallupReturnFarmBlueprint,
   renderGallupAgriworkBlueprint
-} from './modules/blueprint-gallup-hrc-kona.js?v=20261129_agriwork_v2';
+} from './modules/blueprint-gallup-hrc-kona.js?v=20261129_agriwork_v3';
 import {
   renderKmacKbpiBlueprint,
   refreshKbpiBrandScanGuidePanel,
@@ -28,7 +28,7 @@ import {
   renderUniversalStep3SegmentPanel,
   resolveSurveySegmentAxes,
   isQuotaItemDone
-} from './modules/quota-segment-filter.js?v=20261129_agriwork_v2';
+} from './modules/quota-segment-filter.js?v=20261129_agriwork_v3';
 import {
   PRESET_STANDARD,
   PRESET_GROWTH,
@@ -52,7 +52,7 @@ import {
   renderAssocQuotaTable,
   renderKmacKbpiQuotaTable,
   renderRelimForestryQuotaTable
-} from './modules/quota-table-renderers.js?v=20261129_agriwork_v2';
+} from './modules/quota-table-renderers.js?v=20261129_agriwork_v3';
 import {
   showToast,
   showConfirmModal,
@@ -4252,8 +4252,9 @@ async function initSurveyDetailPage() {
     if (isGallupAgriwork) {
       const ownerTargetCnt = targets.filter(b => b.surveySubType === 'owner').length;
       const workerTargetCnt = targets.filter(b => b.surveySubType === 'worker').length;
+      const outFarmCnt = targets.filter(b => b.isSameDistrictFarm === false).length;
       const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} ${b.name}(${b.surveySubType === 'worker' ? '근로자' : '경영체'}·${b.listId})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}건` : '');
-      confirmMsg = `[2025년 기준 농업고용인력 실태조사 - 구분자별 자동 배치]\n📌 선택 대상 ${targets.length}건 (경영체 ${ownerTargetCnt}건 · 내국인근로자 ${workerTargetCnt}건)\n대상: ${targetNameList}\n\n🛡️ 핵심 적용 규칙:\n1. 포털(agriwork.gallup.co.kr) 방문일시·상태 등록 및 포털 기완료건 자동 스킵\n2. 마스터 구글시트 기초값(방문일시·성명·생년·경력·평수·수입·재배품목·고용유형) 100% 정합 시나리오\n3. 현장에서 수집된 기존 서명(Z1/P2) 100% 보존 + 미서명 캔버스 8종 한글 필체 업로드\n4. 양주·동두천 읍면동별 GPS 주입 및 연락처 중복 검증(ajax/phoneChk.asp)\n5. ${safetyGuard ? 'Page LAST(연락처 중복검증 완료)에서 최종 제출 직전 안전 대기' : '✅ 최종 [조사완료] 버튼 클릭까지 진행하여 100% 제출 완료 처리'}\n\n계속하시겠습니까?`;
+      confirmMsg = `[2025년 기준 농업고용인력 실태조사 - 구분자별 자동 배치]\n📌 선택 대상 ${targets.length}건 (경영체 ${ownerTargetCnt}건 · 내국인근로자 ${workerTargetCnt}건 / 관외 타지역 농장 ${outFarmCnt}건)\n대상: ${targetNameList}\n\n🛡️ 핵심 적용 규칙:\n1. 포털(agriwork.gallup.co.kr) 방문일시·상태 등록 및 포털 기완료건 자동 스킵\n2. 문1(거주지 시도·시군구) ➔ 거주지 vs 농장 주소 비교로 관내(문1-2A=있다·1-2B=없다) / 관외(문1-2A=없다·1-2B=있다 1개 ➔ 타지역 소재지 Section B) 자동 분기\n3. 현장에서 수집된 기존 서명(Z1/P2) 100% 보존 + 미서명 캔버스 8종 한글 필체 업로드\n4. 양주·동두천·서울·과천·광주 읍면동별 GPS 주입 및 연락처 중복 검증(ajax/phoneChk.asp)\n5. ${safetyGuard ? 'Page LAST(연락처 중복검증 완료)에서 최종 제출 직전 안전 대기' : '✅ 최종 [조사완료] 버튼 클릭까지 진행하여 100% 제출 완료 처리'}\n\n계속하시겠습니까?`;
     } else if (isKmacKbpi) {
       const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} ${b.name || b.companyName}(${b.region}·${b.gender}·${b.ageGroup})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}명` : '');
       confirmMsg = `[2027년 한국산업의브랜드파워(K-BPI) 조사 - 구분자별 안전 배치]\n📌 선택된 대상자 ${targets.length}명(${targetNameList})에 대해 순차 배치 자동화를 시작합니다.\n\n🛡️ 핵심 적용 규칙:\n1. GP1 위치 주입: 서울=노원구청 / 인천=인천광역시청 (대상자별 50~80m 미세 분산)\n2. 신상정보 등록(010 휴대폰 / 02 일반전화 자동 분기) 및 SQ1 전 항목 '모두 없다'\n3. 구글 시트 구입경험 '없음' 지정 시: 문항 3-11(1~3번 제한 · 4/5번 금지) + 3-13(아니오) + 문항 4·5(없음) 일괄 처리\n4. 문항 4-1 채널: 편의점·동네슈퍼 포함 다양화, 진행상태 및 출제 브랜드/구입경험 구글 시트 자동 기입\n5. ${safetyGuard ? '최종 제출(완료) 직전 화면에서 안전 대기' : '⚠️ 최종 제출(100% 조사 완료) 처리'}\n\n계속하시겠습니까?`;
