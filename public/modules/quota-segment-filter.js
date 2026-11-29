@@ -148,6 +148,16 @@ export function resolveSurveySegmentAxes(surveyType = '', db = []) {
         }
       },
       {
+        id: 'worker_phone_status',
+        label: '근로자 시트 전화번호 기입여부 · 조사원별',
+        shortLabel: '근로자전화·조사원',
+        extractor: (it) => {
+          const sv = resolveAgriSurveyor(it);
+          if (it.surveySubType !== 'worker') return `경영체 설문 · ${sv}`;
+          return it.hasSheetPhone ? `내국인근로자(전화기입 완료) · ${sv}` : `내국인근로자(전화 미기입) · ${sv}`;
+        }
+      },
+      {
         id: 'surveyor_city',
         label: '조사원 · 지역(서울/과천/광주/양주/동두천)별',
         shortLabel: '조사원·지역',

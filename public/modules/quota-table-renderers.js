@@ -362,6 +362,7 @@ export function renderGallupAgriworkQuotaTable({
   const uncompletedItems = db.filter(i => !isDoneFn(i));
   const ownerUncompleted = uncompletedItems.filter(i => i.surveySubType === 'owner');
   const workerUncompleted = uncompletedItems.filter(i => i.surveySubType === 'worker');
+  const workerPhoneReady = workerUncompleted.filter(i => i.hasSheetPhone);
   const yangjuUncompleted = uncompletedItems.filter(i => i.surveyorId === '40878');
   const dongducheonUncompleted = uncompletedItems.filter(i => i.surveyorId === '47837');
   const seoulGwangjuUncompleted = uncompletedItems.filter(i => i.surveyorId === '2283');
@@ -376,10 +377,11 @@ export function renderGallupAgriworkQuotaTable({
           <i class="fa-solid fa-tractor"></i> 빠른 구분 선택:
         </span>
         <button type="button" class="globalri-quick-check-btn agriwork-quick-check-btn" data-quick-check="owner_ready">경영체 미완료 (${ownerUncompleted.length}건)</button>
-        <button type="button" class="globalri-quick-check-btn agriwork-quick-check-btn" data-quick-check="worker_ready">내국인근로자 미완료 (${workerUncompleted.length}건)</button>
-        <button type="button" class="globalri-quick-check-btn agriwork-quick-check-btn" data-quick-check="yangju_ready">양주·안재은 미완료 (${yangjuUncompleted.length}건)</button>
-        <button type="button" class="globalri-quick-check-btn agriwork-quick-check-btn" data-quick-check="dongducheon_ready">동두천·김미경 미완료 (${dongducheonUncompleted.length}건)</button>
-        <button type="button" class="globalri-quick-check-btn agriwork-quick-check-btn" data-quick-check="seoul_gwangju_ready">서울·과천·광주·이설이 미완료 (${seoulGwangjuUncompleted.length}건)</button>
+        <button type="button" class="globalri-quick-check-btn agriwork-quick-check-btn" data-quick-check="worker_phone_ready" title="구글시트 근로자연락처 열에 전화번호가 입력된 근로자만 선택">근로자 전화기입 (${workerPhoneReady.length}건)</button>
+        <button type="button" class="globalri-quick-check-btn agriwork-quick-check-btn" data-quick-check="worker_ready">내국인근로자 전체 (${workerUncompleted.length}건)</button>
+        <button type="button" class="globalri-quick-check-btn agriwork-quick-check-btn" data-quick-check="yangju_ready">양주·안재은 (${yangjuUncompleted.length}건)</button>
+        <button type="button" class="globalri-quick-check-btn agriwork-quick-check-btn" data-quick-check="dongducheon_ready">동두천·김미경 (${dongducheonUncompleted.length}건)</button>
+        <button type="button" class="globalri-quick-check-btn agriwork-quick-check-btn" data-quick-check="seoul_gwangju_ready">서울·과천·광주·이설이 (${seoulGwangjuUncompleted.length}건)</button>
         <button type="button" class="globalri-quick-check-btn agriwork-quick-check-btn" data-quick-check="all_ready">미완료 전체 (${uncompletedItems.length}건)</button>
         <button type="button" class="globalri-quick-check-btn agriwork-quick-check-btn" data-quick-check="none" style="color: #64748b;">선택 해제</button>
       </div>
@@ -387,8 +389,8 @@ export function renderGallupAgriworkQuotaTable({
         <span id="badge-agriwork-checked-count" class="badge-status ready font-bold" style="padding: 5px 12px; font-size: 12.5px;">
           체크됨: <strong>${checkedCount}건</strong> · 직전대기: <strong>${pilotWaitItems.length}건</strong> · 완료: <strong>${completed}건</strong>
         </span>
-        <button type="button" id="btn-agriwork-top-sync" class="btn-pill btn-pill-secondary btn-pill-small font-bold">
-          <i class="fa-solid fa-arrows-rotate text-primary-color"></i> 포털 현황 동기화
+        <button type="button" id="btn-agriwork-top-sync" class="btn-pill btn-pill-secondary btn-pill-small font-bold" title="구글시트 근로자 이름·나이·연락처 최신값 및 포털 완료현황 통합 동기화">
+          <i class="fa-solid fa-arrows-rotate text-primary-color"></i> 시트·포털 통합 동기화
         </button>
         <button type="button" id="btn-agriwork-jump-step2" class="btn-pill btn-pill-primary btn-pill-small font-bold">
           <i class="fa-solid fa-sliders"></i> ↓ 자동화 정책 (STEP 2)
@@ -494,8 +496,13 @@ export function renderGallupAgriworkQuotaTable({
           <div class="text-dim">${escapeHtml(gpsStr)}</div>
         </td>
         <td style="max-width: 225px;">
-          <div class="font-mono font-bold" style="font-size:12px;">${escapeHtml(item.phone || '-')}</div>
-          <div class="font-caption text-dim" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(addrTooltip)}">${escapeHtml(item.address || '-')}</div>
+          <div class="font-mono font-bold" style="font-size:12px;">
+            ${escapeHtml(item.phone || '-')}
+            ${isWorker ? (item.hasSheetPhone
+              ? `<span class="badge-status success" style="padding:1px 5px; font-size:10px; margin-left:4px;">시트연락처</span>`
+              : `<span class="badge-status ready" style="padding:1px 5px; font-size:10px; margin-left:4px;" title="구글시트 근로자연락처 기입 시 자동 반영">연락처 미기입</span>`) : ''}
+          </div>
+          <div class="font-caption text-dim" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(addrTooltip)}">${escapeHtml(isWorker && item.farmAddress ? item.farmAddress : (item.address || '-'))}</div>
           ${farmLocBadgeHtml}
         </td>
         <td class="text-center">${statusHtml}</td>
@@ -544,6 +551,8 @@ export function renderGallupAgriworkQuotaTable({
         checkedAgriworkSeqs.clear();
         if (mode === 'owner_ready') {
           ownerUncompleted.forEach(i => checkedAgriworkSeqs.add(Number(i.index || i.seq)));
+        } else if (mode === 'worker_phone_ready') {
+          workerPhoneReady.forEach(i => checkedAgriworkSeqs.add(Number(i.index || i.seq)));
         } else if (mode === 'worker_ready') {
           workerUncompleted.forEach(i => checkedAgriworkSeqs.add(Number(i.index || i.seq)));
         } else if (mode === 'yangju_ready') {

@@ -609,6 +609,97 @@ async function loginAndPreparePortalSlot(page, {
   }, { listId, isWorkerSurvey, visitDate, visitTime, hasEmployed, needWorkerCheck });
 }
 
+function parseSimpleCsv(text = '') {
+  const rows = [];
+  let row = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { cur += '"'; i++; }
+        else inQuotes = false;
+      } else cur += ch;
+    } else if (ch === '"') inQuotes = true;
+    else if (ch === ',') { row.push(cur); cur = ''; }
+    else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+    else if (ch !== '\r') cur += ch;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+
+export function normalizeKoreanMobilePhone(rawPhone = '') {
+  const digits = String(rawPhone || '').replace(/\D/g, '');
+  if (digits.length === 11 && /^01[016789]/.test(digits)) {
+    return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7, 11)}`;
+  }
+  if (digits.length === 10 && /^01[16789]/.test(digits)) {
+    return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6, 10)}`;
+  }
+  if (digits.length === 8) {
+    return `010-${digits.slice(0, 4)}-${digits.slice(4, 8)}`;
+  }
+  return '';
+}
+
+export async function fetchLiveSheetWorkerOverride(surveyorId = '', listId = '') {
+  const acc = AGRIWORK_ACCOUNTS[String(surveyorId || '')];
+  if (!acc || !acc.gid || !listId) return null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const csvUrl = `https://docs.google.com/spreadsheets/d/${AGRIWORK_GOOGLE_SHEET_ID}/export?format=csv&gid=${acc.gid}`;
+    const res = await fetch(csvUrl, { signal: controller.signal });
+    if (!res.ok) return null;
+    const rows = parseSimpleCsv(await res.text());
+    const isMulti = String(surveyorId) === '2283';
+    const hit = rows.slice(1).find(r => String((isMulti ? r[3] : r[2]) || '').trim() === listId);
+    if (!hit) return null;
+
+    const baseCol = isMulti ? 22 : 18;
+    const rawWType = String(hit[baseCol] || '').trim();
+    const rawWName = String(hit[baseCol + 1] || '').trim();
+    const rawWSex = String(hit[baseCol + 2] || '').trim();
+    const rawWAgeOrBirth = String(hit[baseCol + 3] || '').trim();
+    const rawWPhone = String(hit[baseCol + 4] || '').trim();
+
+    let workerTypeCode = '';
+    let workerTypeLabel = '';
+    if (/상근|상용/.test(rawWType)) { workerTypeCode = '1'; workerTypeLabel = '상용근로자'; }
+    else if (/임시/.test(rawWType)) { workerTypeCode = '2'; workerTypeLabel = '임시근로자'; }
+    else if (/일용/.test(rawWType)) { workerTypeCode = '3'; workerTypeLabel = '일용근로자'; }
+
+    let age = 0;
+    let birthYear = 0;
+    const numVal = parseInt(rawWAgeOrBirth.replace(/\D/g, ''), 10);
+    if (numVal >= 1930 && numVal <= 2008) {
+      birthYear = numVal;
+      age = 2026 - numVal;
+    } else if (numVal >= 18 && numVal <= 95) {
+      age = numVal;
+      birthYear = 2026 - numVal;
+    }
+
+    const cleanPhone = normalizeKoreanMobilePhone(rawWPhone);
+    return {
+      name: rawWName,
+      gender: rawWSex ? (rawWSex.startsWith('여') ? '여' : '남') : '',
+      age,
+      birthYear,
+      workerTypeCode,
+      workerTypeLabel,
+      phone: cleanPhone,
+      hasSheetPhone: Boolean(cleanPhone)
+    };
+  } catch (_) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * 단일 슬롯(경영체 또는 내국인 근로자) E2E 실행
  */
@@ -637,10 +728,15 @@ export async function runGallupAgriworkSurvey({
   const sido = String(slotData.sido || (/서초|동작|강남|송파|서울/.test(sigungu) ? '서울특별시' : '경기도'));
   const eupMyeon = String(slotData.eupMyeon || '');
 
-  const respName = String(slotData.respondentName || slotData.name || slotData.companyName || '').replace(/\s*\(.*\)$/, '').trim() || '응답자';
+  // 내국인 근로자 실행 직전 구글시트 최신 이름·성별·나이·고용유형·연락처 실시간 재조회 (사용자가 시트에 막 기입한 전화번호 즉시 반영!)
+  const liveWorker = isWorkerSurvey ? await fetchLiveSheetWorkerOverride(surveyorId, listId) : null;
+
+  const baseRespName = (liveWorker?.name || slotData.respondentName || slotData.name || slotData.companyName || '');
+  const respName = String(baseRespName).replace(/\s*\(.*\)$/, '').trim() || '응답자';
   const entityType = slotData.entityType || (listId.startsWith('B') ? '농업법인' : '농가');
-  const genderCode = String(slotData.gender || '남').startsWith('여') ? '2' : '1';
-  const birthYear = String(slotData.birthYear || 1962);
+  const resolvedGender = liveWorker?.gender || String(slotData.gender || '남');
+  const genderCode = resolvedGender.startsWith('여') ? '2' : '1';
+  const birthYear = String(liveWorker?.birthYear || slotData.birthYear || 1968);
   const careerYears = String(slotData.careerYears || 35);
   const areaPyeong = String(slotData.areaPyeong || '600').replace(/,/g, '').trim();
   const incomeManwon = String(slotData.incomeManwon || '2500').replace(/,/g, '').trim();
@@ -655,15 +751,14 @@ export async function runGallupAgriworkSurvey({
   const isSameDistrictFarm = typeof slotData.isSameDistrictFarm === 'boolean'
     ? slotData.isSameDistrictFarm
     : (farmSido === sido && farmSigungu === sigungu);
-  const respPhone = String(slotData.phone || '010-5842-7391').trim();
+  const respPhone = String(liveWorker?.phone || slotData.phone || '010-5842-7391').trim();
+  const assignedWorkerGender = String(slotData.assignedWorkerGender || liveWorker?.gender || '남');
 
   const hasEmployed = isWorkerSurvey ? true : Boolean(slotData.hasEmployed || slotData.employedLabel === '고용있음');
   const defaultBlankWorkerCode = String(policy.defaultBlankWorkerType || '3');
   const workerTypeCode = !hasEmployed
     ? '0'
-    : (slotData.hasMarkedWorkerQuota || isWorkerSurvey
-      ? String(slotData.workerTypeCode || defaultBlankWorkerCode)
-      : String(slotData.workerTypeCode || defaultBlankWorkerCode));
+    : String(liveWorker?.workerTypeCode || slotData.workerTypeCode || defaultBlankWorkerCode);
 
   const itemSpec = slotData.gallupItemCode
     ? {
@@ -681,7 +776,7 @@ export async function runGallupAgriworkSurvey({
 
   const gps = (slotData.gpsLat && slotData.gpsLng)
     ? { eupMyeon: eupMyeon || sigungu, latitude: Number(slotData.gpsLat), longitude: Number(slotData.gpsLng) }
-    : computeAgriworkGps(sigungu, eupMyeon, `${listId}_${isWorkerSurvey ? 'W' : 'O'}`);
+    : computeAgriworkGps(isWorkerSurvey && !isSameDistrictFarm ? farmSigungu : sigungu, isWorkerSurvey && !isSameDistrictFarm ? '' : eupMyeon, `${listId}_${isWorkerSurvey ? 'W' : 'O'}`);
 
   const seedNum = hashRespondentSeed(`${listId}_${isWorkerSurvey ? 'W' : 'O'}_${respName}`);
   const preserveExistingInputs = policy.preserveExistingInputs !== false;
@@ -844,6 +939,7 @@ export async function runGallupAgriworkSurvey({
 
       // === 최종 관문 (Page LAST 또는 END 화면) 도달 시 ===
       if (meta.hasPhone || meta.hasLastBtn || meta.pid === 'LAST' || meta.hasEndBtn) {
+        const targetLastAddr = isWorkerSurvey ? cleanFarmAddr : cleanAddr;
         const lastGateRes = await page.evaluate(async ({
           respName,
           respPhone,
@@ -919,7 +1015,7 @@ export async function runGallupAgriworkSurvey({
         }, {
           respName,
           respPhone,
-          cleanAddr,
+          cleanAddr: targetLastAddr,
           tabletNo,
           surveyId,
           seedNum
@@ -928,7 +1024,7 @@ export async function runGallupAgriworkSurvey({
         submittedAnswers.push({
           page: 'LAST',
           question: '최종 응답자 확인 (성명·연락처·주소)',
-          answer: `${respName} / ${lastGateRes.finalPhone} / ${cleanAddr.slice(0, 30)}`
+          answer: `${respName} / ${lastGateRes.finalPhone} / ${targetLastAddr.slice(0, 30)}`
         });
 
         if (safetyGuard) {
@@ -1094,6 +1190,7 @@ export async function runGallupAgriworkSurvey({
         isSameDistrictFarm,
         entityType,
         genderCode,
+        assignedWorkerGender,
         birthYear,
         careerYears,
         areaPyeong,
@@ -1189,18 +1286,42 @@ export async function runGallupAgriworkSurvey({
 
         const bodyText = document.body.innerText || '';
 
-        // [A] 내국인 근로자 전용 특수 문항 (근무 농장 소재지 Q2/Q3는 농장 주소 기준 farmSido / farmSigungu 적용!)
+        // [A] 내국인 근로자 전용 특수 문항 (농장주 설문 입력값 및 근무 농장 소재지 farmSido / farmSigungu 100% 정합 매칭!)
         if (isWorkerSurvey || rsid === '3111898935') {
+          // Q14: 월평균 근로일수 / 1일 평균 근로시간 / 휴게시간 (농장주 문A7~A9의 8시간/일 기준 일치, 비정상 기입력값 자동 보정)
           if (document.getElementById('QST$Q122$_Q122_1_1')) {
             const c1 = document.getElementById('QST$Q122$_Q122_1_1');
             const c2 = document.getElementById('QST$Q122$_Q122_1_2');
             const c3 = document.getElementById('QST$Q122$_Q122_1_3');
             const defaultDays = workerTypeCode === '1' ? '22' : (workerTypeCode === '2' ? '18' : '10');
-            if (c1 && (!preserveExistingInputs || !c1.value.trim())) { c1.value = defaultDays; fire(c1); }
-            if (c2 && (!preserveExistingInputs || !c2.value.trim())) { c2.value = '8'; fire(c2); }
-            if (c3 && (!preserveExistingInputs || !c3.value.trim())) { c3.value = '1'; fire(c3); }
+            const curD = Number(c1?.value?.trim() || 0);
+            const minDays = workerTypeCode === '1' ? 18 : (workerTypeCode === '2' ? 12 : 4);
+            if (c1 && (!preserveExistingInputs || !c1.value.trim() || curD < minDays || curD > 28)) { c1.value = defaultDays; fire(c1); }
+            const curH = Number(c2?.value?.trim() || 0);
+            if (c2 && (!preserveExistingInputs || !c2.value.trim() || curH < 4 || curH > 12)) { c2.value = '8'; fire(c2); }
+            const curBrk = Number(c3?.value?.trim() || 0);
+            if (c3 && (!preserveExistingInputs || !c3.value.trim() || curBrk < 0.5 || curBrk > 3)) { c3.value = '1'; fire(c3); }
             return;
           }
+          // Q14-1: 농번기 / 농한기 하루 평균 근로시간 (Q57_1_1 농번기 8~9시간, Q57_2_1 농한기 6~7시간)
+          if (document.getElementById('QST$Q57$_Q57_1_1') && document.getElementById('QST$Q57$_Q57_2_1')) {
+            const b1 = document.getElementById('QST$Q57$_Q57_1_1');
+            const b2 = document.getElementById('QST$Q57$_Q57_2_1');
+            const ex1 = Boolean(document.getElementById('QST$Q57$_Q57_1_9998')?.checked || document.getElementById('QST$Q57$_Q57_1_9999')?.checked);
+            const ex2 = Boolean(document.getElementById('QST$Q57$_Q57_2_9998')?.checked || document.getElementById('QST$Q57$_Q57_2_9999')?.checked);
+            if (b1 && !ex1 && (!preserveExistingInputs || !b1.value.trim())) {
+              if (typeof window.resetExclusive_Q57_1 === 'function') window.resetExclusive_Q57_1();
+              b1.value = workerTypeCode === '1' ? '9' : '8';
+              fire(b1);
+            }
+            if (b2 && !ex2 && (!preserveExistingInputs || !b2.value.trim())) {
+              if (typeof window.resetExclusive_Q57_2 === 'function') window.resetExclusive_Q57_2();
+              b2.value = workerTypeCode === '1' ? '7' : '6';
+              fire(b2);
+            }
+            return;
+          }
+          // 조사후기록 (Q133_1 시작일시, Q133_2 종료일시)
           if (document.getElementById('QST$Q133$_Q133_1')) {
             const s1 = document.getElementById('QST$Q133$_Q133_1');
             const s2 = document.getElementById('QST$Q133$_Q133_2');
@@ -1208,21 +1329,23 @@ export async function runGallupAgriworkSurvey({
             if (s2) { s2.readOnly = false; s2.value = workerEndDt; fire(s2); }
             return;
           }
-          // Q1: 현재 고용형태 (1:상용, 2:임시, 3:일용)
-          if (/고용형태는 무엇입니까/.test(bodyText) && document.querySelector('input[name="Q1"]')) {
+          // Q1: 현재 고용형태 (내부 문항명 Q9! 1:상용근로자, 2:임시근로자, 3:일용근로자 — 농장주 문A6/문B6와 100% 일치!)
+          if (/고용형태는\s*무엇입니까/.test(bodyText) && (document.querySelector('input[name="Q9"]') || document.querySelector('input[name="Q1"]'))) {
             const targetQ1 = ['1', '2', '3'].includes(String(workerTypeCode)) ? String(workerTypeCode) : '3';
-            const r = document.querySelector(`input[name="Q1"][value="${targetQ1}"]`) || document.querySelector('input[name="Q1"]:not(:disabled)');
+            const qName = document.querySelector('input[name="Q9"]') ? 'Q9' : 'Q1';
+            const r = document.querySelector(`input[name="${qName}"][value="${targetQ1}"]:not(:disabled)`)
+              || document.querySelector(`input[name="${qName}"]:not(:disabled)`);
             if (r) { r.click(); r.checked = true; fire(r); }
             return;
           }
           // Q2: 근무 농장/축사 시도 (농장 소재지 farmSido 매칭)
-          if (/어느 지역에 있습니까/.test(bodyText)) {
+          if (/어느\s*지역\s*에\s*있습니까/.test(bodyText)) {
             const radios = Array.from(document.querySelectorAll('input[type="radio"]:not(:disabled)'));
             const r = matchKoreanSidoOption(radios, farmSido);
             if (r) { r.click(); r.checked = true; fire(r); return; }
           }
           // Q3: 근무 농장/축사 시군구 (농장 소재지 farmSigunguFull -> farmSigungu 매칭)
-          if (/시군은 어디입니까|시·군·구는 어디/.test(bodyText)) {
+          if (/시군\s*은\s*어디입니까|시·군·구는\s*어디/.test(bodyText)) {
             const radios = Array.from(document.querySelectorAll('input[type="radio"]:not(:disabled)'));
             if (radios.length > 0) {
               const r = matchKoreanSigunguOption(radios, farmSigunguFull, farmSigungu);
@@ -1235,32 +1358,109 @@ export async function runGallupAgriworkSurvey({
               if (opt) { sel.value = opt.value; fire(sel); return; }
             }
           }
-          // Q4: 성별 (1:남, 2:여)
-          if (/귀하의 성별은 무엇입니까/.test(bodyText)) {
+          // Q4: 성별 (내부 문항명 Q3: 1 남자, 2 여자 — 시트 근로자성별 정합)
+          if (/귀하의\s*성별\s*은\s*무엇입니까/.test(bodyText)) {
             const r = document.querySelector(`input[type="radio"][value="${genderCode}"]:not(:disabled)`);
             if (r) { r.click(); r.checked = true; fire(r); return; }
           }
-          // Q5: 연령대 (출생연도 기반 정합 매칭)
-          if (/귀하의 연령대는 어떻게/.test(bodyText)) {
+          // Q5: 연령대 (내부 문항명 Q4: 4=50~59세, 5=60~69세, 6=70세 이상 — 시트 근로자나이 정합)
+          if (/귀하의\s*연령대\s*는\s*어떻게/.test(bodyText)) {
             const age = Math.max(20, 2026 - (Number(birthYear) || 1970));
             const decPrefix = age >= 70 ? '70' : (age >= 60 ? '60' : (age >= 50 ? '50' : (age >= 40 ? '40' : (age >= 30 ? '30' : '20'))));
             const rList = Array.from(document.querySelectorAll('input[type="radio"]:not(:disabled)'));
             const r = rList.find(x => (x.closest('td,li,label')?.innerText || '').includes(decPrefix)) || rList[Math.min(3, rList.length - 1)];
             if (r) { r.click(); r.checked = true; fire(r); return; }
           }
-          // Q10: 임금 지급 형태 (상용=월급제, 임시/일용=일급제)
-          if (/임금 지급 형태는 무엇입니까/.test(bodyText)) {
+          // Q7: 고용주 유형 (내부 문항명 Q6: 1=개인 농가, 2=농업법인 — 경영체 유형과 100% 정합!)
+          if (/누구에게\s*고용\s*되어\s*일하고/.test(bodyText) && document.querySelector('input[name="Q6"]')) {
+            const targetEmpOwner = entityType === '농업법인' ? '2' : '1';
+            const r = document.querySelector(`input[name="Q6"][value="${targetEmpOwner}"]:not(:disabled)`);
+            if (r) { r.click(); r.checked = true; fire(r); return; }
+          }
+          // Q8: 한국 농업 분야 종사 기간 (Q10_1 년, Q10_2 개월)
+          if (document.getElementById('QST$Q10$_Q10_1') && document.getElementById('QST$Q10$_Q10_2')) {
+            const yEl = document.getElementById('QST$Q10$_Q10_1');
+            const mEl = document.getElementById('QST$Q10$_Q10_2');
+            if (yEl && (!preserveExistingInputs || !yEl.value.trim())) {
+              yEl.value = String(3 + (seedNum % 9));
+              fire(yEl);
+            }
+            if (mEl && (!preserveExistingInputs || !mEl.value.trim())) {
+              mEl.value = String((seedNum % 6) * 2);
+              fire(mEl);
+            }
+            return;
+          }
+          // Q10: 임금 지급 형태 (상용=1 월급제, 임시/일용=2 일급제)
+          if (/임금\s*지급\s*형태\s*는\s*무엇입니까/.test(bodyText)) {
             const wageKeyword = workerTypeCode === '1' ? '월급' : '일급';
             const rList = Array.from(document.querySelectorAll('input[type="radio"]:not(:disabled)'));
             const r = rList.find(x => (x.closest('td,li,label')?.innerText || '').includes(wageKeyword)) || rList[0];
             if (r) { r.click(); r.checked = true; fire(r); return; }
           }
-          // 구형 Q1+Q2 복합 인적사항 폴백
-          if (document.querySelector('input[name="Q1"]') && document.querySelector('[name="QST$Q2$_Q2_1"]')) {
-            const r1 = document.querySelector(`input[name="Q1"][value="${genderCode}"]`);
-            if (r1 && !document.querySelector('input[name="Q1"]:checked')) { r1.click(); r1.checked = true; fire(r1); }
-            const y2 = document.querySelector('[name="QST$Q2$_Q2_1"]');
-            if (y2 && !y2.disabled && !y2.value.trim()) { y2.value = birthYear; fire(y2); }
+          // Q11: 실제 받는 평균 임금 (Q47_2, 원 단위: 상용 월급제=240만원 내외 / 임시·일용 일급제=13만원 내외 — 농장주 임금과 정합!)
+          if (document.getElementById('QST$Q47$_Q47_2')) {
+            const wEl = document.getElementById('QST$Q47$_Q47_2');
+            const pageScripts = Array.from(document.scripts).map(s => s.textContent || '').join('\n');
+            const rngMatch = pageScripts.match(/(\d+)에서\s*(\d+)\s*사이/);
+            const lo = rngMatch ? Number(rngMatch[1]) : 0;
+            const hi = rngMatch ? Number(rngMatch[2]) : 99999999;
+            let targetWage = workerTypeCode === '1' ? 2400000 : 130000;
+            if (lo >= 1000000 && targetWage < lo) targetWage = 2400000;
+            if (hi <= 500000 && targetWage > hi) targetWage = 130000;
+            targetWage = Math.min(hi, Math.max(lo || 10000, targetWage));
+            if (wEl && (!preserveExistingInputs || !wEl.value.trim() || Number(wEl.value.replace(/,/g, '')) < lo || Number(wEl.value.replace(/,/g, '')) > hi)) {
+              wEl.value = String(targetWage);
+              fire(wEl);
+            }
+            return;
+          }
+          // Q23(건강문제 경험 Q29) & Q32(폭언·폭력·임금체불 등 부당대우 경험 Q76): 배타적 '없음(_9999)' 선택으로 농장 오신고 방지!
+          for (const exclId of ['Q29_9999', 'Q76_9999']) {
+            const exclRadio = document.getElementById(exclId);
+            if (exclRadio && !exclRadio.disabled) {
+              const qPrefix = exclId.split('_')[0];
+              const anyChecked = Array.from(document.querySelectorAll(`input[id^="${qPrefix}_"]`)).some(el => el.checked);
+              if (!preserveExistingInputs || !anyChecked) {
+                exclRadio.click();
+                exclRadio.checked = true;
+                if (typeof window[`excludeCheckBox_${qPrefix}`] === 'function') {
+                  window[`excludeCheckBox_${qPrefix}`](exclRadio);
+                }
+                fire(exclRadio);
+              }
+              return;
+            }
+          }
+          // Q34: 현재 일하는 농장에서 주로 담당하는 품목 (내부 문항명 Q14: 1벼 2식량 3채소 4과수 5화훼 6특용 7축산 — 농장주 품목과 100% 일치!)
+          if (/주로\s*담당\s*하는\s*품목/.test(bodyText) && document.querySelector('input[name="Q14"]')) {
+            const cNum = parseInt(itemSpec.code, 10) || 104;
+            let targetCropGroup = '2';
+            if (itemSpec.isLivestock || cNum >= 900) targetCropGroup = '7';
+            else if (cNum === 100) targetCropGroup = '1';
+            else if ((cNum >= 101 && cNum <= 199) || cNum === 801) targetCropGroup = '2';
+            else if ((cNum >= 200 && cNum <= 399) || [806, 808, 809].includes(cNum)) targetCropGroup = '3';
+            else if (cNum >= 500 && cNum <= 599) targetCropGroup = '4';
+            else if (cNum >= 700 && cNum <= 799) targetCropGroup = '5';
+            else if ((cNum >= 400 && cNum <= 499) || (cNum >= 600 && cNum <= 699)) targetCropGroup = '6';
+            const r = document.querySelector(`input[name="Q14"][value="${targetCropGroup}"]:not(:disabled)`);
+            if (r) { r.click(); r.checked = true; fire(r); return; }
+          }
+          // Q34-1: 주로 담당하는 품목의 생산 환경 (내부 문항명 Q52: 1 노지 재배, 2 시설 재배 — 농장주 노지/시설과 100% 일치!)
+          if (/어떤\s*환경\s*에서\s*생산되고/.test(bodyText) && document.querySelector('input[name="Q52"]')) {
+            const targetEnv = itemSpec.isFacility ? '2' : '1';
+            const r = document.querySelector(`input[name="Q52"][value="${targetEnv}"]:not(:disabled)`);
+            if (r) { r.click(); r.checked = true; fire(r); return; }
+          }
+          // Q38(농업 외 다른 일 Q94=1 없음) & Q39/Q40(앞으로도 농업·현재 사업장 계속 근무 의향 Q96=1, Q91=1 예)
+          for (const posName of ['Q94', 'Q96', 'Q91']) {
+            if (document.querySelector(`input[name="${posName}"]`)) {
+              const r = document.querySelector(`input[name="${posName}"][value="1"]:not(:disabled)`);
+              if (r && (!preserveExistingInputs || !document.querySelector(`input[name="${posName}"]:checked`))) {
+                r.click(); r.checked = true; fire(r);
+              }
+              return;
+            }
           }
         }
 
@@ -1750,7 +1950,7 @@ export async function runGallupAgriworkSurvey({
           }
         }
 
-        // [I] 성별 근로시간·임금 매트릭스 (문A7-6~A9-6 / 문B7-6~B9-6: updateControlState / setEnable 공통)
+        // [I] 성별 근로시간·임금 매트릭스 (문A7-6~A9-6 / 문B7-6~B9-6: updateControlState / setEnable 공통, 근로자 성별 정합 매칭!)
         if (
           typeof window.updateControlState === 'function'
           || typeof window.setEnable === 'function'
@@ -1758,10 +1958,19 @@ export async function runGallupAgriworkSurvey({
           || document.getElementById('Q148_2_1')
           || document.getElementById('Q149_2_1')
         ) {
+          const isFemaleWorker = String(assignedWorkerGender || '남').startsWith('여');
           const enabledGenderCbs = Array.from(document.querySelectorAll('input[type="checkbox"]:not(:disabled)'))
-            .filter(cb => cb.offsetParent !== null || cb.closest('td,li')?.offsetParent !== null);
-          if (enabledGenderCbs.length > 0 && !enabledGenderCbs.some(cb => cb.checked)) {
-            const pickGenderCb = enabledGenderCbs.find(cb => /_2_1$/.test(cb.id)) || enabledGenderCbs[0];
+            .filter(cb => (cb.offsetParent !== null || cb.closest('td,li')?.offsetParent !== null) && !/^(KW|FW|Q159)_/.test(cb.id || ''));
+          // Q150(일용)은 _1_1이 근로시간이고 _2_1(남성)/_3_1(여성)이 성별임; Q11_1(상용)·Q145(임시)는 _1_1(남성)/_2_1(여성)임
+          const hasQ150 = Boolean(document.getElementById('Q150_2_1'));
+          const wantedSuffix = hasQ150
+            ? (isFemaleWorker ? /_3_1$/ : /_2_1$/)
+            : (isFemaleWorker ? /_2_1$/ : /_1_1$/);
+          const genderOnlyCbs = hasQ150
+            ? enabledGenderCbs.filter(cb => !/_1_1$/.test(cb.id))
+            : enabledGenderCbs;
+          if (genderOnlyCbs.length > 0 && !genderOnlyCbs.some(cb => cb.checked)) {
+            const pickGenderCb = genderOnlyCbs.find(cb => wantedSuffix.test(cb.id)) || genderOnlyCbs[0];
             if (pickGenderCb) {
               pickGenderCb.click();
               if (!pickGenderCb.checked) pickGenderCb.checked = true;
@@ -1949,7 +2158,7 @@ export async function runGallupAgriworkSurvey({
           let pick = pool[0];
           if (name === 'P1') {
             pick = pool.find(r => r.value === '1') || pool[0];
-          } else if (['Q101', 'Q14', 'Q139'].includes(name)) {
+          } else if (!isWorkerSurvey && ['Q101', 'Q14', 'Q139'].includes(name)) {
             pick = pool.find(r => r.value === '2') || pool[0];
           } else if (name === 'Q15' && (isWorkerSurvey || rsid === '3111898935')) {
             const wageCode = workerTypeCode === '1' ? '1' : '2';
@@ -1961,6 +2170,9 @@ export async function runGallupAgriworkSurvey({
             } else {
               pick = pool[(seedNum + gIdx) % pool.length];
             }
+          } else if (pool.length === 3 && (isWorkerSurvey || rsid === '3111898935')) {
+            const noOpt = pool.find(r => /없음|없다/.test(r.closest('label,td,li')?.innerText || ''));
+            pick = noOpt || pool[1] || pool[0];
           } else if (pool.length >= 4) {
             const midPool = pool.slice(Math.max(0, Math.floor(pool.length / 2) - 1), Math.min(pool.length, Math.floor(pool.length / 2) + 2));
             pick = midPool[(seedNum + gIdx) % midPool.length] || pool[gIdx % pool.length];
@@ -2055,6 +2267,7 @@ export async function runGallupAgriworkSurvey({
         isSameDistrictFarm,
         entityType,
         genderCode,
+        assignedWorkerGender,
         birthYear,
         careerYears,
         areaPyeong,

@@ -943,7 +943,7 @@ export function registerSyncRoutes({
     }
   });
 
-  // [한국갤럽 농업고용인력 실태조사] 포털(agriwork.gallup.co.kr) 안재은(40878)·김미경(47837)·이설이(2283) 실시간 완료/진행 현황 동기화 API
+  // [한국갤럽 농업고용인력 실태조사] 구글시트(3개 계정 근로자 이름·성별·나이·전화번호) + 포털(agriwork.gallup.co.kr) 통합 동기화 API
   app.post('/api/campaigns/:id/sync-gallup-agriwork', async (req, res) => {
     try {
       const campaign = CampaignStore.getCampaignById(req.params.id);
@@ -951,9 +951,62 @@ export function registerSyncRoutes({
         return res.status(404).json({ error: '캠페인을 찾을 수 없습니다.' });
       }
       const quotaDb = campaign.quotaDatabase || [];
-      logger.info(`[농업고용인력 포털 동기화] 캠페인 "${campaign.title}" 안재은(40878)·김미경(47837)·이설이(2283) 실시간 완료 현황 조회 시작...`);
+      logger.info(`[농업고용인력 통합 동기화] 캠페인 "${campaign.title}" 구글시트(40878·47837·2283 근로자 정보/연락처) 및 포털 완료 현황 조회 시작...`);
 
-      const syncRes = await syncGallupAgriworkStatuses({ quotaDatabase: quotaDb });
+      // 1) 구글시트 최신 근로자 이름·성별·나이·연락처 병합 (런타임 완료/진행 상태 보존)
+      let sheetSyncedCount = 0;
+      let sheetPhoneFilledCount = 0;
+      try {
+        const { buildGallupAgriworkQuotaDataset } = await import('../../scripts/build_gallup_agriwork_quota.js');
+        const sheetDataset = await buildGallupAgriworkQuotaDataset();
+        const existingByUid = new Map(quotaDb.map(q => [String(q.uid || q.id || '').trim(), q]));
+        for (const fresh of (sheetDataset.items || [])) {
+          const uidKey = String(fresh.uid || fresh.id || '').trim();
+          const cur = existingByUid.get(uidKey);
+          if (!cur) {
+            const nextSeq = quotaDb.length + 1;
+            quotaDb.push({ ...fresh, index: nextSeq, seq: nextSeq });
+            sheetSyncedCount++;
+            if (fresh.hasSheetPhone) sheetPhoneFilledCount++;
+          } else {
+            const syncKeys = [
+              'name', 'respondentName', 'ceoName', 'companyName', 'employerName',
+              'gender', 'age', 'ageGroup', 'birthYear', 'workerTypeLabel', 'workerTypeCode',
+              'employedLabel', 'hasMarkedWorkerQuota', 'assignedWorkerName', 'assignedWorkerGender',
+              'phone', 'hasSheetPhone', 'sido', 'sigungu', 'eupMyeon', 'farmSido', 'farmSigungu',
+              'farmSigunguFull', 'isSameDistrictFarm', 'address', 'roadAddress', 'farmAddress',
+              'gpsLat', 'gpsLng'
+            ];
+            let rowChanged = false;
+            for (const k of syncKeys) {
+              if (fresh[k] !== undefined && cur[k] !== fresh[k]) {
+                cur[k] = fresh[k];
+                rowChanged = true;
+              }
+            }
+            if (rowChanged) sheetSyncedCount++;
+            if (cur.surveySubType === 'worker' && cur.hasSheetPhone) sheetPhoneFilledCount++;
+          }
+        }
+      } catch (sheetErr) {
+        logger.warn(`[농업고용인력 구글시트 동기화 경고] ${sheetErr.message}`);
+      }
+
+      // 2) 포털 실시간 완료 현황 동기화
+      let syncRes = {
+        success: true,
+        portalRowCount: 0,
+        updatedCount: 0,
+        ownerCompletedCount: quotaDb.filter(x => x.surveySubType === 'owner' && x.quotaStatus === 'completed').length,
+        workerCompletedCount: quotaDb.filter(x => x.surveySubType === 'worker' && x.quotaStatus === 'completed').length,
+        quotaDatabase: quotaDb
+      };
+      try {
+        syncRes = await syncGallupAgriworkStatuses({ quotaDatabase: quotaDb });
+      } catch (portalErr) {
+        logger.warn(`[농업고용인력 포털 조회 경고 - 시트 동기화만 우선 반영] ${portalErr.message}`);
+      }
+
       CampaignStore.updateCampaign(campaign.id, { quotaDatabase: syncRes.quotaDatabase });
 
       const agriQuotaPath = path.join(quotasDir, 'quota_gallup_agriwork_2025.json');
@@ -961,6 +1014,9 @@ export function registerSyncRoutes({
         try {
           const agriJson = JSON.parse(fs.readFileSync(agriQuotaPath, 'utf-8'));
           agriJson.data = syncRes.quotaDatabase;
+          agriJson.totalCount = syncRes.quotaDatabase.length;
+          agriJson.ownerCount = syncRes.quotaDatabase.filter(x => x.surveySubType === 'owner').length;
+          agriJson.workerCount = syncRes.quotaDatabase.filter(x => x.surveySubType === 'worker').length;
           agriJson.updatedAt = new Date().toISOString();
           writeJsonAtomicSync(agriQuotaPath, agriJson);
         } catch (fileErr) {
@@ -974,16 +1030,18 @@ export function registerSyncRoutes({
         quotaDatabase: syncRes.quotaDatabase
       });
 
-      const msg = `포털 실시간 동기화 완료! (경영체 완료 ${syncRes.ownerCompletedCount}건 · 내국인 근로자 완료 ${syncRes.workerCompletedCount}건 · 상태 갱신 ${syncRes.updatedCount}건)`;
-      logger.success(`[농업고용인력 포털 동기화 완료] ${msg}`);
+      const msg = `시트·포털 통합 동기화 완료! (시트 갱신 ${sheetSyncedCount}건 · 근로자연락처 기입 ${sheetPhoneFilledCount}건 · 경영체 완료 ${syncRes.ownerCompletedCount}건 · 근로자 완료 ${syncRes.workerCompletedCount}건)`;
+      logger.success(`[농업고용인력 통합 동기화 완료] ${msg}`);
       return res.json({
         success: true,
         message: msg,
+        sheetSyncedCount,
+        sheetPhoneFilledCount,
         ...syncRes
       });
     } catch (err) {
-      logger.error('[농업고용인력 포털 동기화 실패]', err);
-      return res.status(500).json({ success: false, error: '포털 동기화 실패: ' + err.message });
+      logger.error('[농업고용인력 통합 동기화 실패]', err);
+      return res.status(500).json({ success: false, error: '동기화 실패: ' + err.message });
     }
   });
 

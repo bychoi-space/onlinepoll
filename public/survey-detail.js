@@ -28,7 +28,7 @@ import {
   renderUniversalStep3SegmentPanel,
   resolveSurveySegmentAxes,
   isQuotaItemDone
-} from './modules/quota-segment-filter.js?v=20261129_agriwork_v3';
+} from './modules/quota-segment-filter.js?v=20261129_agriwork_v4';
 import {
   PRESET_STANDARD,
   PRESET_GROWTH,
@@ -52,7 +52,7 @@ import {
   renderAssocQuotaTable,
   renderKmacKbpiQuotaTable,
   renderRelimForestryQuotaTable
-} from './modules/quota-table-renderers.js?v=20261129_agriwork_v3';
+} from './modules/quota-table-renderers.js?v=20261129_agriwork_v4';
 import {
   showToast,
   showConfirmModal,

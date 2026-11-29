@@ -928,12 +928,14 @@ const agriRows = agriQuotaRaw.data || [];
 if (
   typeof agriRunnerMod.runGallupAgriworkSurvey !== 'function' ||
   typeof agriRunnerMod.syncGallupAgriworkStatuses !== 'function' ||
+  typeof agriRunnerMod.fetchLiveSheetWorkerOverride !== 'function' ||
   !agriRunnerMod.AGRIWORK_ACCOUNTS['2283'] ||
   agriRunnerMod.AGRIWORK_ACCOUNTS['2283'].surveyorPw !== '840203' ||
-  agriRows.length !== 169 ||
+  agriRows.length !== 215 ||
   agriRows.filter(r => r.surveySubType === 'owner').length !== 130 ||
-  agriRows.filter(r => r.surveySubType === 'worker').length !== 39 ||
-  agriRows.filter(r => r.surveyorId === '2283').length !== 42
+  agriRows.filter(r => r.surveySubType === 'worker').length !== 85 ||
+  agriRows.filter(r => r.surveyorId === '2283' && r.surveySubType === 'owner').length !== 42 ||
+  agriRows.filter(r => r.surveyorId === '2283' && r.surveySubType === 'worker').length !== 27
 ) {
   throw new Error(`gallup_agriwork quota/runner check failed: len=${agriRows.length}`);
 }
@@ -956,13 +958,16 @@ if (
 ) {
   throw new Error('parseKoreanAddressRegion assertion failed');
 }
-const rows2283 = agriRows.filter(r => r.surveyorId === '2283');
-const same2283 = rows2283.filter(r => r.isSameDistrictFarm === true);
-const out2283 = rows2283.filter(r => r.isSameDistrictFarm === false);
+const rows2283Owners = agriRows.filter(r => r.surveyorId === '2283' && r.surveySubType === 'owner');
+const same2283 = rows2283Owners.filter(r => r.isSameDistrictFarm === true);
+const out2283 = rows2283Owners.filter(r => r.isSameDistrictFarm === false);
 if (same2283.length !== 16 || out2283.length !== 26) {
   throw new Error(`2283 farm district split mismatch: same=${same2283.length}, out=${out2283.length}`);
 }
 const agriAxes = segMod.resolveSurveySegmentAxes('gallup_agriwork', agriRows);
+if (!agriAxes.some(a => a.id === 'worker_phone_status')) {
+  throw new Error('gallup_agriwork missing worker_phone_status segment axis');
+}
 if (agriAxes.length < 6 || agriAxes[0].id !== 'surveyor_subtype_worker' || !agriAxes.some(a => a.id === 'farm_location_mode')) {
   throw new Error(`gallup_agriwork segment axes check failed: ${JSON.stringify(agriAxes)}`);
 }
