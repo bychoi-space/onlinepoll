@@ -633,11 +633,11 @@ async function loginAndPreparePortalSlot(page, {
     const visitFields = extractFormFields(vDoc.forms.frm);
     setField(visitFields, 'p_listId', listId);
 
-    // 3) 사전 확인사항(survey01.asp) 고용여부 SQ2 미입력 시 자동 저장
+    // 3) 사전 확인사항(survey01.asp) 고용여부 SQ2 미입력 또는 시트 고용여부(1/2)와 불일치 시 강제 동기화!
     const empCode = hasEmployed ? '1' : '2';
     const sDoc = await fetchDoc('survey01.asp', visitFields);
-    const curSq2 = sDoc.querySelector('input[name="SQ2"][checked]');
-    if (!curSq2) {
+    const curSq2Val = sDoc.querySelector('input[name="SQ2"][checked]')?.getAttribute('value') || '';
+    if (curSq2Val !== empCode) {
       const sf = extractFormFields(sDoc.forms.frm).filter(([n]) => n !== 'SQ2');
       setField(sf, 'p_listId', listId);
       sf.push(['SQ2', empCode]);
@@ -926,9 +926,16 @@ export async function runGallupAgriworkSurvey({
     await waitForStablePage(page);
 
     // 만약 진입 직후 이미 Page LAST에 머물러 있는 슬롯이라면 2단계 되감아 방문일시(TIME/Q133) 및 주소(Q48)를 시트 정합값으로 재보정
-    // 또한 거주지와 농장 주소가 다른 관외 농장(!isSameDistrictFarm) 또는 2283 계정에서 이미 문1~문1-2B를 지나쳐(Page 6~46) 멈춰 있는 경우,
-    // Page 4(동의서명)는 안전하게 보존한 채 직후 단계인 Page 5(문1 거주지 시도)까지 되감아 문1~문1-2B 응답을 100% 확인·재보정!
-    const initialPid = await page.evaluate(() => document.querySelector('input[name="p_pageid"]')?.value || '');
+    // 또한 관외 농장(!isSameDistrictFarm)·2283 계정 또는 페이지 내 HBS(고용여부 BASE)가 시트와 불일치하여 중간(Page 5~95, 예: Page 53 문B3)에 멈춰 있는 경우,
+    // Page 3(Z1 동의서명)은 100% 보존한 채 직후 단계인 Page 4(BASE 고용유무 응답베이스)까지 되감아 BASE 및 문1~문1-2B 응답을 정합 재보정!
+    const initCheck = await page.evaluate(({ entityType, hasEmployed }) => {
+      const pid = document.querySelector('input[name="p_pageid"]')?.value || '';
+      const targetBaseVal = entityType === '농업법인' ? (hasEmployed ? '3' : '4') : (hasEmployed ? '1' : '2');
+      const hbsChecked = document.querySelector('input[type="radio"][name$="HBS"]:checked');
+      const hbsMismatch = Boolean(hbsChecked && hbsChecked.value !== targetBaseVal);
+      return { pid, hbsMismatch };
+    }, { entityType, hasEmployed });
+    const initialPid = initCheck.pid;
     if (initialPid === 'LAST') {
       const rewindSteps = isWorkerSurvey ? 1 : 2;
       for (let rw = 0; rw < rewindSteps; rw++) {
@@ -938,17 +945,17 @@ export async function runGallupAgriworkSurvey({
         await page.waitForTimeout(300);
         await waitForStablePage(page);
       }
-    } else if (!isWorkerSurvey && (!isSameDistrictFarm || surveyorId === '2283')) {
+    } else if (!isWorkerSurvey && (!isSameDistrictFarm || surveyorId === '2283' || initCheck.hbsMismatch)) {
       const initNum = parseInt(initialPid, 10);
-      if (!isNaN(initNum) && initNum > 5 && initNum <= 46) {
-        for (let rw = 0; rw < 20; rw++) {
+      if (!isNaN(initNum) && initNum > 4 && initNum <= 95) {
+        for (let rw = 0; rw < 28; rw++) {
           const curP = await page.evaluate(() => document.querySelector('input[name="p_pageid"]')?.value || '');
           const curNum = parseInt(curP, 10);
-          if (curP === '5' || (!isNaN(curNum) && curNum <= 5)) break;
+          if (curP === '4' || (!isNaN(curNum) && curNum <= 4)) break;
           await page.evaluate(() => {
             if (typeof window.movePrev === 'function') window.movePrev();
           });
-          await page.waitForTimeout(260);
+          await page.waitForTimeout(240);
           await waitForStablePage(page);
         }
       }
@@ -1584,17 +1591,16 @@ export async function runGallupAgriworkSurvey({
         //  - 관외 농장(거주지 시군구 !== 농장 시군구): 문1-2A = 2(없다), 문1-2B = 1(있다, 1개) -> Section B 진입!
         if (!isWorkerSurvey) {
           if (document.querySelector('input[name="BASE"]')) {
-            const baseChecked = document.querySelector('input[name="BASE"]:checked');
+            const targetBaseVal = entityType === '농업법인'
+              ? (hasEmployed ? '3' : '4')
+              : (hasEmployed ? '1' : '2');
             const baseHidden = document.getElementById('QST$BASE$_BASE');
-            if (!baseChecked && (!baseHidden || !baseHidden.value.trim())) {
-              const targetBaseVal = entityType === '농업법인'
-                ? (hasEmployed ? '3' : '4')
-                : (hasEmployed ? '1' : '2');
-              const rBase = document.querySelector(`input[name="BASE"][value="${targetBaseVal}"]`);
-              if (rBase) {
-                rBase.checked = true;
-                if (baseHidden) baseHidden.value = targetBaseVal;
-              }
+            const allBaseRadios = Array.from(document.querySelectorAll('input[name="BASE"]'));
+            const rBase = document.querySelector(`input[name="BASE"][value="${targetBaseVal}"]`);
+            if (rBase && (!rBase.checked || (baseHidden && baseHidden.value !== targetBaseVal))) {
+              allBaseRadios.forEach(rb => { rb.checked = (rb === rBase); });
+              if (baseHidden) baseHidden.value = targetBaseVal;
+              fire(rBase);
             }
           }
           const z0 = document.querySelector('input[name="Z0"][value="1"]');
@@ -1893,8 +1899,29 @@ export async function runGallupAgriworkSurvey({
           || (/농작업별\s*수행.*대행\s*여부/.test(bodyText) && document.querySelector('tr[id^="MatrixTr_"][id$="_10"]'))
         );
         if (isWorkCalendarPage) {
+          // 숨김 HBS(근로자 고용여부 체크 BASE: 1=고용있는농가, 2=고용없는농가, 3=고용있는법인, 4=고용없는법인) 시트 정합 동기화
+          const targetHbsVal = entityType === '농업법인'
+            ? (hasEmployed ? '3' : '4')
+            : (hasEmployed ? '1' : '2');
+          const hbsRadios = Array.from(document.querySelectorAll('input[type="radio"][name$="HBS"]'));
+          if (hbsRadios.length >= 4) {
+            const targetHbs = hbsRadios.find(r => r.value === targetHbsVal);
+            if (targetHbs && !targetHbs.checked) {
+              hbsRadios.forEach(r => { r.checked = (r === targetHbs); });
+              const hbsHidden = document.querySelector('input[type="hidden"][id*="HBS"]');
+              if (hbsHidden) hbsHidden.value = targetHbsVal;
+              targetHbs.click();
+              targetHbs.checked = true;
+              fire(targetHbs);
+              if (typeof window.checkQ7 === 'function') { try { window.checkQ7(); } catch (_) {} }
+            }
+          }
+
           const activeRows = Object.keys(a3Schedule || {}).map(Number);
-          const preferredHireRows = [10, 5, 4, 7, 6, 2, 1].filter(r => activeRows.includes(r)).slice(0, 2);
+          let preferredHireRows = [10, 5, 4, 7, 6, 2, 1].filter(r => activeRows.includes(r)).slice(0, 2);
+          if (hasEmployed && preferredHireRows.length === 0 && activeRows.length > 0) {
+            preferredHireRows = [activeRows[activeRows.length - 1]];
+          }
 
           for (let row = 1; row <= 11; row++) {
             const rowTr = document.getElementById(`MatrixTr_Q7_${row}`)
@@ -1914,16 +1941,26 @@ export async function runGallupAgriworkSurvey({
             const yRadio = gPerform.find(r => r.value === '1');
             const nRadio = gPerform.find(r => r.value === '2');
             const months = a3Schedule[row] || a3Schedule[String(row)];
+            const isTargetHireRow = Boolean(hasEmployed && preferredHireRows.includes(row));
 
             if (months && months.length > 0 && yRadio && !yRadio.disabled) {
               if (!yRadio.checked) {
-                yRadio.click(); yRadio.checked = true; fire(yRadio);
+                if (yRadio.parentElement) yRadio.parentElement.click();
+                yRadio.click();
+                yRadio.checked = true;
+                fire(yRadio);
                 if (typeof window.setQuestionEnable === 'function') window.setQuestionEnable(row, true);
                 await sleep(45);
               }
+              const b1 = gAgency.find(r => r.value === '1');
               const b2 = gAgency.find(r => r.value === '2');
-              if (b2 && !b2.disabled && !gAgency.some(r => r.checked)) {
-                b2.click(); b2.checked = true; fire(b2);
+              // 고용 행이거나 아직 대행 여부가 미선택인 경우 반드시 '미대행(2)' 선택 (부모 td 클릭으로 checkQ7B 잠금 해제 보장!)
+              if (b2 && !b2.disabled && (!gAgency.some(r => r.checked) || (isTargetHireRow && b1?.checked))) {
+                if (b2.parentElement) b2.parentElement.click();
+                b2.click();
+                b2.checked = true;
+                fire(b2);
+                if (typeof window.checkQ7B === 'function') { try { window.checkQ7B(row); } catch (_) {} }
                 await sleep(30);
               }
               const m1 = gMachine.find(r => r.value === '1');
@@ -1934,16 +1971,50 @@ export async function runGallupAgriworkSurvey({
               const rowCbs = Array.from(rowTr.querySelectorAll('input[type="checkbox"]'));
               const monthCbs = rowCbs.slice(-12);
               const hireCbs = rowCbs.slice(0, Math.max(0, rowCbs.length - 12));
-              const rNone = rowTr.querySelector('input[type="radio"][name$="_9998"], input[id$="_9998"]');
+              // 주의: <input type="hidden" id="QST$..._9998">가 앞에 있으므로 반드시 type="radio"만 선택해야 함!
+              const rNone = rowTr.querySelector('input[type="radio"][name$="_9998"], input[type="radio"][id$="_9998"]');
 
-              const anyHireChecked = hireCbs.some(c => c.checked) || Boolean(rNone?.checked);
-              if (!anyHireChecked) {
-                if (hasEmployed && preferredHireRows.includes(row) && hireCbs[0] && !hireCbs[0].disabled) {
-                  checkGallupBox(hireCbs[0]);
-                } else if (rNone && !rNone.disabled) {
-                  rNone.click(); rNone.checked = true; fire(rNone);
+              if (hasEmployed) {
+                if (isTargetHireRow && hireCbs[0]) {
+                  // 시트 '고용있음' 농가의 핵심 고용 작업(수확·제초 등): 기존에 '미고용(_9998)'이 잘못 선택되어 있어도 해제 후 '내국인 근로자 고용' 강제 체크!
+                  unlockGallupCtrl(hireCbs[0]);
+                  if (rNone && rNone.checked) {
+                    rNone.checked = false;
+                  }
+                  if (!hireCbs[0].checked) {
+                    checkGallupBox(hireCbs[0]);
+                  }
+                  if (rNone && rNone.checked) {
+                    rNone.checked = false;
+                  }
+                } else if (!hireCbs.some(c => c.checked) && rNone) {
+                  // 그 외 직접 수행 농작업(경운·파종·시비 등)은 '미고용(_9998)' 라디오 정확히 체크
+                  unlockGallupCtrl(rNone);
+                  if (!rNone.checked) {
+                    if (rNone.parentElement && rNone.parentElement.getAttribute('onclick') !== 'return(false);') {
+                      rNone.parentElement.click();
+                    }
+                    rNone.click();
+                    rNone.checked = true;
+                    const exclMatch = (rNone.getAttribute('onclick') || '').match(/excludeCheckBox_[A-Za-z0-9_]+/);
+                    if (exclMatch && typeof window[exclMatch[0]] === 'function') {
+                      try { window[exclMatch[0]](rNone); } catch (_) {}
+                    }
+                    fire(rNone);
+                  }
+                }
+              } else {
+                // 시트 '고용없음' 농가: 혹시 체크된 고용 체크박스가 있으면 모두 해제하고 활성화된 경우에만 미고용 선택
+                hireCbs.forEach(cb => {
+                  if (cb.checked) { cb.checked = false; fire(cb); }
+                });
+                if (rNone && !rNone.disabled && !rNone.checked) {
+                  rNone.click();
+                  rNone.checked = true;
+                  fire(rNone);
                 }
               }
+
               const anyMonthChecked = monthCbs.some(c => c.checked);
               if (!anyMonthChecked && monthCbs.length === 12) {
                 for (const mo of months) {
@@ -1953,7 +2024,10 @@ export async function runGallupAgriworkSurvey({
               }
             } else if (nRadio && !nRadio.disabled && nRadio.offsetParent !== null) {
               if (!gPerform.some(r => r.checked)) {
-                nRadio.click(); nRadio.checked = true; fire(nRadio);
+                if (nRadio.parentElement) nRadio.parentElement.click();
+                nRadio.click();
+                nRadio.checked = true;
+                fire(nRadio);
               }
             }
           }

@@ -920,7 +920,14 @@ export function registerExecutionRoutes({
         finishCampaignTask(campaign.id);
         targetBiz.quotaStatus = 'error';
         CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb, status: 'ready' });
-        logger.error('[파일럿 오류]', err);
+        const errMsg = err?.message || String(err);
+        logger.error(`[파일럿 오류] ${errMsg}`);
+        logger.broadcast({
+          type: 'PILOT_ERROR',
+          campaignId: campaign.id,
+          quotaIndex: targetBiz.index,
+          error: errMsg
+        });
       }
     })());
   });
