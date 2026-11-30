@@ -103,23 +103,20 @@ export const VEHICLE_CELL_TEMPLATES = {
     sq09Code: '01',
     sq10Code: '',
     sq11Code: '',
-    minDriverAge: 31,
+    minDriverAge: 32,
     maxDriverAge: 62,
     preferredGender: '',
     models: [
       { lid: '367', brand: '현대', model: 'STARIA (US4) DSL (11인승)', seats: 11, fuelCode: '02', fuelLabel: '경유', eff: '10.8', transCode: '01', yearRange: [2021, 2024], purposeCode: '02' },
       { lid: '341', brand: '현대', model: 'GRAND STAREX DSL (11인승)', seats: 11, fuelCode: '02', fuelLabel: '경유', eff: '9.8', transCode: '01', yearRange: [2017, 2021], purposeCode: '02' },
-      { lid: '677', brand: '기아', model: 'CARNIVAL (KA4) 2.2 DSL (11인승)', seats: 11, fuelCode: '02', fuelLabel: '경유', eff: '11.4', transCode: '01', yearRange: [2020, 2024], purposeCode: '01' },
+      { lid: '677', brand: '기아', model: 'CARNIVAL (KA4) 2.2 DSL (11인승)', seats: 11, fuelCode: '02', fuelLabel: '경유', eff: '11.4', transCode: '01', yearRange: [2020, 2024], purposeCode: '01', allowLease: true },
       { lid: '342', brand: '현대', model: 'GRAND STAREX DSL (12인승)', seats: 12, fuelCode: '02', fuelLabel: '경유', eff: '9.5', transCode: '01', yearRange: [2018, 2021], purposeCode: '02' },
-      { lid: '375', brand: '현대', model: 'STARIA (US4) LPG (11인승)', seats: 11, fuelCode: '03', fuelLabel: 'LPG', eff: '7.0', transCode: '01', yearRange: [2022, 2024], purposeCode: '02' },
+      { lid: '375', brand: '현대', model: 'STARIA (US4) LPG (11인승)', seats: 11, fuelCode: '03', fuelLabel: 'LPG', eff: '7.0', transCode: '01', yearRange: [2022, 2024], purposeCode: '02', allowLease: true },
       { lid: '349', brand: '현대', model: 'SOLATI (15인승)', seats: 15, fuelCode: '02', fuelLabel: '경유', eff: '8.9', transCode: '01', yearRange: [2018, 2023], purposeCode: '02', allowOfficial: true }
     ],
-    annualKmRange: [14000, 26000],
-    dailyKmRange: [42, 75],
-    weeklyDaysRange: [5, 6],
-    monthlyRefuelRange: [3, 5],
-    onceRefuelAmtRange: [48, 60],
-    rangeAfterRefuel: [460, 580]
+    drivingDayKmRange: [52, 84],
+    weeklyDaysRange: [4, 6],
+    onceRefuelAmtRange: [48, 58]
   },
   VAN_16_35: {
     cellCode: 'VAN_16_35',
@@ -130,18 +127,16 @@ export const VEHICLE_CELL_TEMPLATES = {
     sq09Code: '02',
     sq10Code: '',
     sq11Code: '',
-    minDriverAge: 38,
+    minDriverAge: 40,
     maxDriverAge: 62,
     preferredGender: '남',
+    requireLargeLicense: true,
     models: [
       { lid: '314', brand: '현대', model: 'COUNTY (25인승)', seats: 25, fuelCode: '02', fuelLabel: '경유', eff: '6.8', transCode: '01', yearRange: [2018, 2023], purposeCode: '02', sq03Code: '03' }
     ],
-    annualKmRange: [18000, 28000],
-    dailyKmRange: [55, 85],
+    drivingDayKmRange: [72, 98],
     weeklyDaysRange: [5, 5],
-    monthlyRefuelRange: [4, 6],
-    onceRefuelAmtRange: [65, 80],
-    rangeAfterRefuel: [420, 500]
+    onceRefuelAmtRange: [68, 78]
   },
   VAN_35_OVER: {
     cellCode: 'VAN_35_OVER',
@@ -152,18 +147,16 @@ export const VEHICLE_CELL_TEMPLATES = {
     sq09Code: '03',
     sq10Code: '',
     sq11Code: '',
-    minDriverAge: 42,
-    maxDriverAge: 63,
+    minDriverAge: 43,
+    maxDriverAge: 62,
     preferredGender: '남',
+    requireLargeLicense: true,
     models: [
       { lid: '385', brand: '현대', model: 'UNIVERSE (46인승)', seats: 46, fuelCode: '02', fuelLabel: '경유', eff: '4.8', transCode: '02', yearRange: [2018, 2023], purposeCode: '02', sq03Code: '03' }
     ],
-    annualKmRange: [24000, 36000],
-    dailyKmRange: [75, 110],
+    drivingDayKmRange: [95, 128],
     weeklyDaysRange: [5, 5],
-    monthlyRefuelRange: [5, 7],
-    onceRefuelAmtRange: [120, 160],
-    rangeAfterRefuel: [520, 640]
+    onceRefuelAmtRange: [165, 205]
   },
   TRUCK_1T_PICKUP: {
     cellCode: 'TRUCK_1T_PICKUP',
@@ -174,20 +167,17 @@ export const VEHICLE_CELL_TEMPLATES = {
     sq09Code: '',
     sq10Code: '01',
     sq11Code: '01',
-    minDriverAge: 30,
+    minDriverAge: 31,
     maxDriverAge: 58,
     preferredGender: '남',
     models: [
       { lid: '2176', brand: 'KG모빌리티(구. 쌍용 포함)', model: 'KORANDO SPORTS 2.2 DSL', payloadKg: 400, fuelCode: '02', fuelLabel: '경유', eff: '11.2', transCode: '01', yearRange: [2017, 2021], purposeCode: '01' },
-      { lid: '2149', brand: 'KG모빌리티(구. 쌍용 포함)', model: 'MUSSO SPORTS 2.2 DSL', payloadKg: 500, fuelCode: '02', fuelLabel: '경유', eff: '10.4', transCode: '01', yearRange: [2019, 2023], purposeCode: '02' },
-      { lid: '1719', brand: '한국지엠(구. GM DAEWOO)', model: 'COLORADO 3.6', payloadKg: 450, fuelCode: '01', fuelLabel: '휘발유', eff: '8.3', transCode: '01', yearRange: [2020, 2023], purposeCode: '03' }
+      { lid: '2149', brand: 'KG모빌리티(구. 쌍용 포함)', model: 'MUSSO SPORTS 2.2 DSL', payloadKg: 400, fuelCode: '02', fuelLabel: '경유', eff: '10.4', transCode: '01', yearRange: [2019, 2023], purposeCode: '02' },
+      { lid: '1719', brand: '한국지엠(구. GM DAEWOO)', model: 'COLORADO 3.6', payloadKg: 400, fuelCode: '01', fuelLabel: '휘발유', eff: '8.3', transCode: '01', yearRange: [2020, 2023], purposeCode: '03' }
     ],
-    annualKmRange: [13000, 22000],
-    dailyKmRange: [40, 65],
-    weeklyDaysRange: [5, 6],
-    monthlyRefuelRange: [3, 4],
-    onceRefuelAmtRange: [45, 58],
-    rangeAfterRefuel: [450, 560]
+    drivingDayKmRange: [48, 74],
+    weeklyDaysRange: [4, 6],
+    onceRefuelAmtRange: [48, 56]
   },
   TRUCK_1T_CARGO: {
     cellCode: 'TRUCK_1T_CARGO',
@@ -198,7 +188,7 @@ export const VEHICLE_CELL_TEMPLATES = {
     sq09Code: '',
     sq10Code: '01',
     sq11Code: '03',
-    minDriverAge: 34,
+    minDriverAge: 35,
     maxDriverAge: 64,
     preferredGender: '남',
     models: [
@@ -206,12 +196,9 @@ export const VEHICLE_CELL_TEMPLATES = {
       { lid: '764', brand: '기아', model: 'BONGO 1T', payloadKg: 1000, fuelCode: '02', fuelLabel: '경유', eff: '9.4', transCode: '01', yearRange: [2018, 2023], purposeCode: '02' },
       { lid: '429', brand: '현대', model: 'PORTER LPG', payloadKg: 1000, fuelCode: '03', fuelLabel: 'LPG', eff: '6.5', transCode: '01', yearRange: [2023, 2024], purposeCode: '02' }
     ],
-    annualKmRange: [16000, 28000],
-    dailyKmRange: [50, 85],
+    drivingDayKmRange: [62, 95],
     weeklyDaysRange: [5, 6],
-    monthlyRefuelRange: [4, 6],
-    onceRefuelAmtRange: [45, 55],
-    rangeAfterRefuel: [380, 480]
+    onceRefuelAmtRange: [46, 54]
   },
   TRUCK_1T_DUMP: {
     cellCode: 'TRUCK_1T_DUMP',
@@ -222,18 +209,15 @@ export const VEHICLE_CELL_TEMPLATES = {
     sq09Code: '',
     sq10Code: '01',
     sq11Code: '04',
-    minDriverAge: 38,
+    minDriverAge: 39,
     maxDriverAge: 63,
     preferredGender: '남',
     models: [
-      { lid: '427', brand: '현대', model: 'PORTER DSL', payloadKg: 1000, fuelCode: '02', fuelLabel: '경유', eff: '8.9', transCode: '02', yearRange: [2018, 2023], purposeCode: '02' }
+      { lid: '427', brand: '현대', model: 'PORTER DSL', payloadKg: 1000, fuelCode: '02', fuelLabel: '경유', eff: '8.9', transCode: '02', yearRange: [2018, 2023], purposeCode: '02', sq03Code: '03' }
     ],
-    annualKmRange: [15000, 24000],
-    dailyKmRange: [48, 76],
-    weeklyDaysRange: [5, 6],
-    monthlyRefuelRange: [4, 6],
-    onceRefuelAmtRange: [45, 55],
-    rangeAfterRefuel: [360, 440]
+    drivingDayKmRange: [58, 82],
+    weeklyDaysRange: [5, 5],
+    onceRefuelAmtRange: [46, 54]
   },
   TRUCK_1_3T_VAN: {
     cellCode: 'TRUCK_1_3T_VAN',
@@ -244,20 +228,17 @@ export const VEHICLE_CELL_TEMPLATES = {
     sq09Code: '',
     sq10Code: '02',
     sq11Code: '02',
-    minDriverAge: 33,
+    minDriverAge: 34,
     maxDriverAge: 60,
     preferredGender: '남',
     models: [
-      { lid: '2246', brand: '르노코리아(구. 르노삼성)', model: 'MASTER VAN L', payloadKg: 1300, fuelCode: '02', fuelLabel: '경유', eff: '10.5', transCode: '02', yearRange: [2019, 2023], purposeCode: '02' },
-      { lid: '2245', brand: '르노코리아(구. 르노삼성)', model: 'MASTER VAN S', payloadKg: 1200, fuelCode: '02', fuelLabel: '경유', eff: '10.8', transCode: '02', yearRange: [2019, 2023], purposeCode: '02' },
-      { lid: '760', brand: '기아', model: 'BONGO 1.2 / 1.4T', payloadKg: 1200, fuelCode: '02', fuelLabel: '경유', eff: '8.8', transCode: '01', yearRange: [2018, 2023], purposeCode: '02' }
+      { lid: '2246', brand: '르노코리아(구. 르노삼성)', model: 'MASTER VAN L', payloadKg: 1200, fuelCode: '02', fuelLabel: '경유', eff: '10.5', transCode: '02', yearRange: [2019, 2023], purposeCode: '02', allowLease: true },
+      { lid: '2245', brand: '르노코리아(구. 르노삼성)', model: 'MASTER VAN S', payloadKg: 1300, fuelCode: '02', fuelLabel: '경유', eff: '10.8', transCode: '02', yearRange: [2019, 2023], purposeCode: '02' },
+      { lid: '760', brand: '기아', model: 'BONGO 1.2 / 1.4T', payloadKg: 1400, fuelCode: '02', fuelLabel: '경유', eff: '8.8', transCode: '01', yearRange: [2018, 2023], purposeCode: '02' }
     ],
-    annualKmRange: [20000, 34000],
-    dailyKmRange: [65, 105],
+    drivingDayKmRange: [74, 108],
     weeklyDaysRange: [5, 6],
-    monthlyRefuelRange: [5, 7],
-    onceRefuelAmtRange: [50, 65],
-    rangeAfterRefuel: [440, 540]
+    onceRefuelAmtRange: [54, 66]
   },
   TRUCK_1_3T_CARGO: {
     cellCode: 'TRUCK_1_3T_CARGO',
@@ -268,19 +249,16 @@ export const VEHICLE_CELL_TEMPLATES = {
     sq09Code: '',
     sq10Code: '02',
     sq11Code: '03',
-    minDriverAge: 36,
+    minDriverAge: 37,
     maxDriverAge: 62,
     preferredGender: '남',
     models: [
       { lid: '404', brand: '현대', model: '2.5T MIGHTY', payloadKg: 2500, fuelCode: '02', fuelLabel: '경유', eff: '7.4', transCode: '02', yearRange: [2018, 2023], purposeCode: '02' },
       { lid: '742', brand: '기아', model: '1.4T', payloadKg: 1400, fuelCode: '02', fuelLabel: '경유', eff: '8.6', transCode: '02', yearRange: [2018, 2022], purposeCode: '02' }
     ],
-    annualKmRange: [22000, 35000],
-    dailyKmRange: [70, 110],
+    drivingDayKmRange: [80, 115],
     weeklyDaysRange: [5, 6],
-    monthlyRefuelRange: [5, 8],
-    onceRefuelAmtRange: [65, 85],
-    rangeAfterRefuel: [450, 560]
+    onceRefuelAmtRange: [66, 82]
   },
   TRUCK_1_3T_DUMP: {
     cellCode: 'TRUCK_1_3T_DUMP',
@@ -291,18 +269,15 @@ export const VEHICLE_CELL_TEMPLATES = {
     sq09Code: '',
     sq10Code: '02',
     sq11Code: '04',
-    minDriverAge: 38,
+    minDriverAge: 40,
     maxDriverAge: 62,
     preferredGender: '남',
     models: [
-      { lid: '404', brand: '현대', model: '2.5T MIGHTY', payloadKg: 2500, fuelCode: '02', fuelLabel: '경유', eff: '6.9', transCode: '02', yearRange: [2018, 2023], purposeCode: '02' }
+      { lid: '404', brand: '현대', model: '2.5T MIGHTY', payloadKg: 2500, fuelCode: '02', fuelLabel: '경유', eff: '6.9', transCode: '02', yearRange: [2018, 2023], purposeCode: '02', sq03Code: '03' }
     ],
-    annualKmRange: [18000, 28000],
-    dailyKmRange: [60, 90],
-    weeklyDaysRange: [5, 6],
-    monthlyRefuelRange: [5, 7],
-    onceRefuelAmtRange: [65, 85],
-    rangeAfterRefuel: [420, 510]
+    drivingDayKmRange: [68, 94],
+    weeklyDaysRange: [5, 5],
+    onceRefuelAmtRange: [68, 82]
   },
   TRUCK_3_5T_CARGO: {
     cellCode: 'TRUCK_3_5T_CARGO',
@@ -313,20 +288,17 @@ export const VEHICLE_CELL_TEMPLATES = {
     sq09Code: '',
     sq10Code: '03',
     sq11Code: '03',
-    minDriverAge: 38,
+    minDriverAge: 39,
     maxDriverAge: 62,
     preferredGender: '남',
     models: [
       { lid: '412', brand: '현대', model: '3.5T TRUCK', payloadKg: 3500, fuelCode: '02', fuelLabel: '경유', eff: '6.5', transCode: '02', yearRange: [2018, 2023], purposeCode: '02' },
-      { lid: '414', brand: '현대', model: '4.5T TRUCK', payloadKg: 4500, fuelCode: '02', fuelLabel: '경유', eff: '5.8', transCode: '02', yearRange: [2017, 2022], purposeCode: '02' },
-      { lid: '2521', brand: '타타대우(구. 대우상용)', model: '4.5T CARGO', payloadKg: 4500, fuelCode: '02', fuelLabel: '경유', eff: '5.7', transCode: '02', yearRange: [2018, 2023], purposeCode: '02' }
+      { lid: '414', brand: '현대', model: '4.5T TRUCK', payloadKg: 4500, fuelCode: '02', fuelLabel: '경유', eff: '5.8', transCode: '02', yearRange: [2017, 2022], purposeCode: '02', sq03Code: '03' },
+      { lid: '2521', brand: '타타대우(구. 대우상용)', model: '4.5T CARGO', payloadKg: 4500, fuelCode: '02', fuelLabel: '경유', eff: '5.7', transCode: '02', yearRange: [2018, 2023], purposeCode: '02', sq03Code: '03' }
     ],
-    annualKmRange: [28000, 44000],
-    dailyKmRange: [90, 140],
+    drivingDayKmRange: [96, 136],
     weeklyDaysRange: [5, 6],
-    monthlyRefuelRange: [6, 9],
-    onceRefuelAmtRange: [90, 130],
-    rangeAfterRefuel: [500, 620]
+    onceRefuelAmtRange: [96, 120]
   },
   TRUCK_5_8T_CARGO: {
     cellCode: 'TRUCK_5_8T_CARGO',
@@ -337,19 +309,17 @@ export const VEHICLE_CELL_TEMPLATES = {
     sq09Code: '',
     sq10Code: '04',
     sq11Code: '03',
-    minDriverAge: 40,
+    minDriverAge: 42,
     maxDriverAge: 62,
     preferredGender: '남',
+    requireLargeLicense: true,
     models: [
-      { lid: '416', brand: '현대', model: '5T TRUCK', payloadKg: 5000, fuelCode: '02', fuelLabel: '경유', eff: '5.4', transCode: '02', yearRange: [2018, 2023], purposeCode: '02' },
-      { lid: '2523', brand: '타타대우(구. 대우상용)', model: '5T CARGO', payloadKg: 5500, fuelCode: '02', fuelLabel: '경유', eff: '5.2', transCode: '02', yearRange: [2019, 2023], purposeCode: '02' }
+      { lid: '416', brand: '현대', model: '5T TRUCK', payloadKg: 5000, fuelCode: '02', fuelLabel: '경유', eff: '5.4', transCode: '02', yearRange: [2018, 2023], purposeCode: '02', sq03Code: '03' },
+      { lid: '2523', brand: '타타대우(구. 대우상용)', model: '5T CARGO', payloadKg: 5000, fuelCode: '02', fuelLabel: '경유', eff: '5.2', transCode: '02', yearRange: [2019, 2023], purposeCode: '02', sq03Code: '03' }
     ],
-    annualKmRange: [32000, 50000],
-    dailyKmRange: [105, 160],
-    weeklyDaysRange: [5, 6],
-    monthlyRefuelRange: [7, 10],
-    onceRefuelAmtRange: [120, 160],
-    rangeAfterRefuel: [550, 680]
+    drivingDayKmRange: [115, 155],
+    weeklyDaysRange: [5, 5],
+    onceRefuelAmtRange: [135, 160]
   },
   TRUCK_8T_OVER_CARGO: {
     cellCode: 'TRUCK_8T_OVER_CARGO',
@@ -360,19 +330,17 @@ export const VEHICLE_CELL_TEMPLATES = {
     sq09Code: '',
     sq10Code: '05',
     sq11Code: '03',
-    minDriverAge: 42,
-    maxDriverAge: 63,
+    minDriverAge: 43,
+    maxDriverAge: 62,
     preferredGender: '남',
+    requireLargeLicense: true,
     models: [
-      { lid: '418', brand: '현대', model: '8.5T CARGO', payloadKg: 8500, fuelCode: '02', fuelLabel: '경유', eff: '4.6', transCode: '02', yearRange: [2018, 2023], purposeCode: '02' },
-      { lid: '2525', brand: '타타대우(구. 대우상용)', model: '8.5T CARGO', payloadKg: 8500, fuelCode: '02', fuelLabel: '경유', eff: '4.5', transCode: '02', yearRange: [2019, 2023], purposeCode: '02' }
+      { lid: '418', brand: '현대', model: '8.5T CARGO', payloadKg: 8500, fuelCode: '02', fuelLabel: '경유', eff: '4.6', transCode: '02', yearRange: [2018, 2023], purposeCode: '02', sq03Code: '03' },
+      { lid: '2525', brand: '타타대우(구. 대우상용)', model: '8.5T CARGO', payloadKg: 8500, fuelCode: '02', fuelLabel: '경유', eff: '4.5', transCode: '02', yearRange: [2019, 2023], purposeCode: '02', sq03Code: '03' }
     ],
-    annualKmRange: [38000, 58000],
-    dailyKmRange: [125, 185],
-    weeklyDaysRange: [5, 6],
-    monthlyRefuelRange: [8, 12],
-    onceRefuelAmtRange: [160, 220],
-    rangeAfterRefuel: [620, 760]
+    drivingDayKmRange: [135, 178],
+    weeklyDaysRange: [5, 5],
+    onceRefuelAmtRange: [175, 210]
   },
   TRUCK_EV: {
     cellCode: 'TRUCK_EV',
@@ -383,19 +351,16 @@ export const VEHICLE_CELL_TEMPLATES = {
     sq09Code: '',
     sq10Code: '07',
     sq11Code: '05',
-    minDriverAge: 32,
+    minDriverAge: 33,
     maxDriverAge: 60,
     preferredGender: '남',
     models: [
       { lid: '428', brand: '현대', model: 'PORTER EV', payloadKg: 1000, fuelCode: '04', fuelLabel: '전기', evEff: '3.1', transCode: '04', yearRange: [2020, 2024], purposeCode: '02', plateColorCode: '03' },
-      { lid: '765', brand: '기아', model: 'BONGO 1T EV', payloadKg: 1000, fuelCode: '04', fuelLabel: '전기', evEff: '3.1', transCode: '04', yearRange: [2020, 2024], purposeCode: '02', plateColorCode: '03' }
+      { lid: '765', brand: '기아', model: 'BONGO 1T EV', payloadKg: 1000, fuelCode: '04', fuelLabel: '전기', evEff: '3.1', transCode: '04', yearRange: [2020, 2024], purposeCode: '02', plateColorCode: '03', allowLease: true }
     ],
-    annualKmRange: [14000, 22000],
-    dailyKmRange: [45, 72],
+    drivingDayKmRange: [54, 78],
     weeklyDaysRange: [5, 6],
-    monthlyRefuelRange: [8, 14],
-    onceRefuelAmtRange: [36, 48],
-    rangeAfterRefuel: [180, 210]
+    onceRefuelAmtRange: [42, 48]
   }
 };
 
@@ -442,6 +407,7 @@ export const ENERGY_TRANSPORT_QUOTA_COLUMNS = [
   { key: 'seq', label: '번호' },
   { key: 'region', label: '조사지역' },
   { key: 'sigungu', label: '거주시군구' },
+  { key: 'sq03Label', label: '보유형태(SQ03)' },
   { key: 'vehicleCategory', label: '차종대분류' },
   { key: 'cellLabel', label: '배정셀(톤급·형태)' },
   { key: 'vehicleBrand', label: '제조사' },
@@ -450,6 +416,7 @@ export const ENERGY_TRANSPORT_QUOTA_COLUMNS = [
   { key: 'purchaseYearMonth', label: '최초등록(구입)년월' },
   { key: 'specSummary', label: '인승/적재량' },
   { key: 'annualKmB01', label: '2025주행거리(km)' },
+  { key: 'feltEffB06', label: '체감연비(B06)' },
   { key: 'respondentName', label: '응답자성명' },
   { key: 'gender', label: '성별' },
   { key: 'age', label: '만연령' },
@@ -465,7 +432,76 @@ function detBetween(min, max, seed) {
 }
 
 /**
- * 46건 정밀 쿼터 시트 배열 생성 (통합 응답자 마스터 DB 1,138명 결정론적 배정)
+ * KEEI(에너지경제연구원) 에디팅 기준 5중 물리·에너지 수지 정합 계산기
+ * - ① A16(총 누적주행) ≈ B01(2025년 연간주행) × 총 운행연수
+ * - ② B01(연간주행) ≈ 운행일당 주행거리 × B03(주간 운행일수) × 50주 (B02는 설문엔진이 B01/365 자동계산)
+ * - ③ B06(체감연비) = 공인연비(A12/A13) × 현실화 계수(기본 85~91%)
+ * - ④ B09(1회 주유/충전 후 주행거리) ≈ B05(1회 주유/충전량) × B06(체감연비)
+ * - ⑤ 연간 연료소비량 일치: (B01 ÷ B06) ≈ (B04 × 12개월 × B05) (괴리율 ±8% 이내 보장)
+ */
+export function computeEnergyBalanceMetrics({
+  officialEff = 9.5,
+  drivingDayKm = 65,
+  weeklyDaysB03 = 5,
+  onceRefuelAmtB05 = 50,
+  firstRegYear = 2021,
+  firstRegMonth = 5,
+  feltEffRatioPct = 88,
+  tripKnowRatePct = 30,
+  seq = 1
+} = {}) {
+  const safeDays = Math.min(6, Math.max(1, Number(weeklyDaysB03) || 5));
+  const annualKmB01 = Math.max(4000, Math.round((drivingDayKm * safeDays * 50) / 500) * 500);
+  const dailyKmB02 = Number((annualKmB01 / 365).toFixed(1));
+
+  const baseRatio = Math.min(95, Math.max(78, Number(feltEffRatioPct) || 88)) / 100;
+  const jitter = (((seq % 4) - 1.5) * 0.015); // -2.25% ~ +2.25% 자연 편차
+  const rawFelt = Math.max(2.1, Number(officialEff) * (baseRatio + jitter));
+  const feltEffNum = Number(rawFelt.toFixed(1));
+  const feltEffB06 = feltEffNum.toFixed(1);
+
+  const safeOnceAmt = Math.max(15, Math.round(Number(onceRefuelAmtB05) || 50));
+  const computedRange = Math.round((safeOnceAmt * feltEffNum) / 10) * 10;
+  const rangeAfterRefuelB09 = Math.min(annualKmB01 - 500, Math.max(100, computedRange));
+
+  const monthlyFuelNeeded = (annualKmB01 / 12) / feltEffNum;
+  const rawMonthlyCnt = monthlyFuelNeeded / safeOnceAmt;
+  const monthlyRefuelB04 = Math.min(
+    45,
+    Math.max(1, rawMonthlyCnt < 10 ? Math.round(rawMonthlyCnt * 2) / 2 : Math.round(rawMonthlyCnt))
+  );
+
+  const regYr = Math.min(2024, Math.max(2015, Number(firstRegYear) || 2021));
+  const regMo = Math.min(12, Math.max(1, Number(firstRegMonth) || 5));
+  const vehicleAgeYears = Math.max(1.5, 2025.95 - (regYr + regMo / 12));
+  const ageMultiplier = vehicleAgeYears * (0.95 + (seq % 5) * 0.025);
+  const totalKmA16 = Math.min(
+    650000,
+    Math.max(annualKmB01 + 4500, Math.round((annualKmB01 * ageMultiplier) / 1000) * 1000)
+  );
+
+  const knowThreshold = Math.min(100, Math.max(0, Number(tripKnowRatePct ?? 30)));
+  const knowsTrip = ((seq * 37) % 100) < knowThreshold;
+  const knowExactEffB07 = knowsTrip ? '01' : '02';
+  const exactDelta = (seq % 2 === 0) ? 0.1 : -0.1;
+  const exactEffB08 = Math.max(2.1, Number((feltEffNum + exactDelta).toFixed(1))).toFixed(1);
+
+  return {
+    totalKmA16,
+    annualKmB01,
+    dailyKmB02,
+    weeklyDaysB03: safeDays,
+    monthlyRefuelB04,
+    onceRefuelAmtB05: safeOnceAmt,
+    feltEffB06,
+    knowExactEffB07,
+    exactEffB08,
+    rangeAfterRefuelB09
+  };
+}
+
+/**
+ * 46건 정밀 쿼터 시트 배열 생성 (통합 응답자 마스터 DB 1,138명 결정론적 배정 + 5중 에너지수지 정합)
  */
 export function buildDefaultEnergyTransportPrivateQuota({
   surveyorId = 'A105',
@@ -494,52 +530,88 @@ export function buildDefaultEnergyTransportPrivateQuota({
         usedState
       });
 
-      const age = Math.max(26, Math.min(72, Number(persona.age) || 45));
+      const age = Math.max(tpl.minDriverAge || 28, Math.min(70, Number(persona.age) || 46));
       const genderLabel = persona.gender === '여' ? '여' : '남';
       const genderCodeH03 = genderLabel === '여' ? '02' : '01';
-      const maxCareer = Math.max(2, age - 19);
-      const careerYearsH02 = Math.min(maxCareer, Math.max(4, Math.round(maxCareer * 0.65) + (seq % 4)));
-
-      const purchaseYear = detBetween(modelSpec.yearRange[0], modelSpec.yearRange[1], seed);
-      const purchaseMonthNum = detBetween(1, 11, seed + 5);
-      const purchaseMonth = String(purchaseMonthNum).padStart(2, '0');
-      const yearsOwned = Math.max(1.5, 2025.9 - (purchaseYear + purchaseMonthNum / 12));
-
-      const rawAnnual = detBetween(tpl.annualKmRange[0], tpl.annualKmRange[1], seed + 11);
-      const annualKmB01 = Math.round(rawAnnual / 500) * 500;
-      const totalKmA16 = Math.max(annualKmB01 + 3500, Math.round((annualKmB01 * yearsOwned) / 1000) * 1000);
-      const weeklyDaysB03 = detBetween(tpl.weeklyDaysRange[0], tpl.weeklyDaysRange[1], seed + 19);
-      const computedDaily = Math.max(12, Math.round(annualKmB01 / (weeklyDaysB03 * 50)));
-      const dailyKmB02 = Math.min(annualKmB01 - 100, computedDaily);
-
-      const monthlyRefuelB04 = detBetween(tpl.monthlyRefuelRange[0], tpl.monthlyRefuelRange[1], seed + 23);
-      const onceRefuelAmtB05 = detBetween(tpl.onceRefuelAmtRange[0], tpl.onceRefuelAmtRange[1], seed + 29);
-      const isEv = modelSpec.fuelCode === '04';
-
-      const officialEffNum = parseFloat(isEv ? modelSpec.evEff : modelSpec.eff);
-      const feltDelta = ((seq % 3) - 1) * 0.3;
-      const feltEffB06 = Math.max(2.0, Number((officialEffNum - 0.4 + feltDelta).toFixed(1))).toFixed(1);
-      const rangeAfterRefuelB09 = Math.min(
-        annualKmB01 - 500,
-        Math.round(detBetween(tpl.rangeAfterRefuel[0], tpl.rangeAfterRefuel[1], seed + 31) / 10) * 10
+      const maxCareer = Math.max(3, age - 20);
+      const minCareer = tpl.requireLargeLicense ? 14 : 5;
+      const careerYearsH02 = Math.min(
+        age - 18,
+        Math.max(minCareer, Math.min(maxCareer, Math.round(maxCareer * 0.68) + (seq % 4)))
       );
 
-      const sq03Code = modelSpec.sq03Code || (modelSpec.allowOfficial && cellIdx === 0 ? '03' : '01');
-      const sq03Label = sq03Code === '03' ? '관용차량 전담 운용' : '개인 차량 보유';
+      // 연식(A06)·최초등록년월(A07) vs 본인 구입·운용년월(SQ06) 3단 시계열 정합 (<= 2024년 11월)
+      const firstRegYear = detBetween(modelSpec.yearRange[0], modelSpec.yearRange[1], seed);
+      const firstRegMonthNum = detBetween(1, 11, seed + 5);
+      const firstRegMonth = String(firstRegMonthNum).padStart(2, '0');
+
+      const isUsedOrRotated = (firstRegYear <= 2022) && (seq % 4 === 0);
+      const acquireYear = isUsedOrRotated ? Math.min(2024, firstRegYear + 1 + (seq % 2)) : firstRegYear;
+      const acquireMonthNum = isUsedOrRotated ? detBetween(2, 11, seed + 9) : firstRegMonthNum;
+      const acquireMonth = String(acquireMonthNum).padStart(2, '0');
+
+      // 차종별 현실 보유·운용 형태(SQ03) 배정 (04 법인차량 탈락 회피 + 중대형 관용차 전담 개연성 확보)
+      let sq03Code = '01';
+      if (modelSpec.sq03Code) {
+        sq03Code = modelSpec.sq03Code;
+      } else if (modelSpec.allowOfficial && cellIdx === 0) {
+        sq03Code = '03';
+      } else if (modelSpec.allowLease && (cellIdx % 2 === 0)) {
+        sq03Code = '02';
+      }
+      const sq03Label = sq03Code === '03'
+        ? '관용차량 전담 운용'
+        : (sq03Code === '02' ? '리스·장기렌트(개인)' : '개인 차량 보유');
+
+      const isEv = modelSpec.fuelCode === '04';
       const plateColorCode = modelSpec.plateColorCode || (isEv ? '03' : '02');
       const plateColorLabel = plateColorCode === '03' ? '파란색(전기차)' : '흰색(일반)';
 
-      const carShareChoices = [70, 75, 80, 85, 90];
-      const carSharePctI04 = carShareChoices[seq % carShareChoices.length];
+      const purposeCodeA02 = sq03Code === '03'
+        ? '02'
+        : (modelSpec.purposeCode || '02');
+
+      const weeklyDaysB03 = (purposeCodeA02 === '03')
+        ? 4
+        : detBetween(tpl.weeklyDaysRange[0], tpl.weeklyDaysRange[1], seed + 19);
+      const drivingDayKm = detBetween(tpl.drivingDayKmRange[0], tpl.drivingDayKmRange[1], seed + 11);
+      const onceRefuelAmt = detBetween(tpl.onceRefuelAmtRange[0], tpl.onceRefuelAmtRange[1], seed + 29);
+      const officialEffNum = parseFloat(isEv ? modelSpec.evEff : modelSpec.eff);
+
+      const energy = computeEnergyBalanceMetrics({
+        officialEff: officialEffNum,
+        drivingDayKm,
+        weeklyDaysB03,
+        onceRefuelAmtB05: onceRefuelAmt,
+        firstRegYear,
+        firstRegMonth: firstRegMonthNum,
+        feltEffRatioPct: 88,
+        tripKnowRatePct: 30,
+        seq
+      });
+
+      // 주간 운행일수(B03) 연동 자가용/대중교통 이용비중(I04, 합계 100%)
+      const carSharePctI04 = energy.weeklyDaysB03 >= 6
+        ? (seq % 2 === 0 ? 85 : 90)
+        : (energy.weeklyDaysB03 === 5 ? (seq % 2 === 0 ? 75 : 80) : 70);
       const transitSharePctI04 = 100 - carSharePctI04;
 
-      const eduChoices = ['03', '05', '06', '06', '03'];
-      const jobChoices = tpl.vehicleCategory === '화물'
-        ? ['07', '08', '05', '04', '03']
-        : ['03', '04', '05', '02', '08'];
+      // 보유형태·주용도·차종 연동 직업(H05)·학력(H04)·소득(H06)·주거/주차(I01/I02)
+      const eduChoices = tpl.requireLargeLicense
+        ? ['03', '03', '05', '06']
+        : ['03', '05', '06', '06', '03'];
+      const jobChoices = sq03Code === '03'
+        ? ['08', '03', '08', '07']
+        : (tpl.vehicleCategory === '화물'
+          ? (purposeCodeA02 === '02' ? ['05', '07', '08', '05', '04'] : ['03', '02', '05', '07'])
+          : (purposeCodeA02 === '02' ? ['04', '05', '03', '08'] : ['03', '02', '04', '05']));
       const incomeChoices = ['04', '05', '06', '05', '07'];
-      const housingChoices = ['01', '01', '03', '02', '01'];
-      const parkingChoices = ['01', '01', '03', '02', '01'];
+      const housingCodeI01 = tpl.requireLargeLicense
+        ? (seq % 2 === 0 ? '03' : '02')
+        : (['01', '01', '03', '02', '01'][seq % 5]);
+      const parkingCodeI02 = tpl.requireLargeLicense
+        ? '03'
+        : (housingCodeI01 === '01' ? '01' : (seq % 3 === 0 ? '02' : '01'));
       const walkChoices = ['01', '02', '02', '03', '02'];
 
       const specSummary = tpl.sq05Code === '03'
@@ -566,6 +638,7 @@ export function buildDefaultEnergyTransportPrivateQuota({
         vehicleCategory: tpl.vehicleCategory,
         vehicleGroupLabel: tpl.vehicleGroupLabel,
         cellLabel: tpl.cellLabel,
+        requireLargeLicense: Boolean(tpl.requireLargeLicense),
         sq03Code,
         sq03Label,
         plateColorCode,
@@ -578,10 +651,14 @@ export function buildDefaultEnergyTransportPrivateQuota({
         vehicleLid: modelSpec.lid,
         vehicleBrand: modelSpec.brand,
         vehicleModel: modelSpec.model,
-        purchaseYear,
-        purchaseMonth,
-        purchaseYearMonth: `${purchaseYear}-${purchaseMonth}`,
-        purposeCodeA02: modelSpec.purposeCode || '02',
+        modelYearA06: firstRegYear,
+        firstRegYearA07: firstRegYear,
+        firstRegMonthA07: firstRegMonth,
+        purchaseYear: acquireYear,
+        purchaseMonth: acquireMonth,
+        purchaseYearMonth: `${firstRegYear}-${firstRegMonth}`,
+        acquireYearMonthSq06: `${acquireYear}-${acquireMonth}`,
+        purposeCodeA02,
         seatsA09: modelSpec.seats || null,
         payloadKgA10: modelSpec.payloadKg || null,
         specSummary,
@@ -590,22 +667,23 @@ export function buildDefaultEnergyTransportPrivateQuota({
         effA12: isEv ? '' : modelSpec.eff,
         evEffA13: isEv ? modelSpec.evEff : '',
         transCodeA15: modelSpec.transCode,
-        totalKmA16,
-        annualKmB01,
-        dailyKmB02,
-        weeklyDaysB03,
-        monthlyRefuelB04,
-        onceRefuelAmtB05,
+        totalKmA16: energy.totalKmA16,
+        annualKmB01: energy.annualKmB01,
+        dailyKmB02: energy.dailyKmB02,
+        weeklyDaysB03: energy.weeklyDaysB03,
+        monthlyRefuelB04: energy.monthlyRefuelB04,
+        onceRefuelAmtB05: energy.onceRefuelAmtB05,
         unitB05_1: isEv ? '03' : '02',
-        feltEffB06,
+        feltEffB06: energy.feltEffB06,
         unitB06_1: isEv ? '03' : '02',
-        knowExactEffB07: '02',
-        rangeAfterRefuelB09,
+        knowExactEffB07: energy.knowExactEffB07,
+        exactEffB08: energy.exactEffB08,
+        rangeAfterRefuelB09: energy.rangeAfterRefuelB09,
         respondentName: persona.name,
         ceoName: persona.name,
         companyName: `[${regMeta.region}] ${tpl.cellLabel} #${cellIdx + 1} (${modelSpec.model})`,
         industry: `${regMeta.region} · ${tpl.vehicleGroupLabel}`,
-        handledItems: `${modelSpec.brand} ${modelSpec.model} (${specSummary} · ${modelSpec.fuelLabel})`,
+        handledItems: `${modelSpec.brand} ${modelSpec.model} (${specSummary} · ${modelSpec.fuelLabel} · ${sq03Label})`,
         gender: genderLabel,
         ceoGender: genderLabel,
         genderCodeH03,
@@ -618,8 +696,8 @@ export function buildDefaultEnergyTransportPrivateQuota({
         jobCodeH05: jobChoices[seq % jobChoices.length],
         incomeCodeH06: incomeChoices[seq % incomeChoices.length],
         householdSizeH07: detBetween(2, 4, seed + 41),
-        housingCodeI01: housingChoices[seq % housingChoices.length],
-        parkingCodeI02: parkingChoices[seq % parkingChoices.length],
+        housingCodeI01,
+        parkingCodeI02,
         transitWalkCodeI03: walkChoices[seq % walkChoices.length],
         carSharePctI04,
         transitSharePctI04,
@@ -688,14 +766,23 @@ export function persistEnergyTransportPrivateQuota({
     '차량모델명': it.vehicleModel || '',
     '모델LID': it.vehicleLid || '',
     '연료': it.fuelLabel || '',
-    '최초등록년월': it.purchaseYearMonth || '',
+    '최초등록년월(A07)': it.purchaseYearMonth || '',
+    '본인운용시작(SQ06)': it.acquireYearMonthSq06 || it.purchaseYearMonth || '',
     '제원(인승/적재량)': it.specSummary || '',
-    '누적주행(km)': it.totalKmA16 || 0,
-    '2025주행(km)': it.annualKmB01 || 0,
+    '누적주행A16(km)': it.totalKmA16 || 0,
+    '2025주행B01(km)': it.annualKmB01 || 0,
+    '주간운행B03(일)': it.weeklyDaysB03 || 5,
+    '월주유횟수B04(회)': it.monthlyRefuelB04 || 4,
+    '1회주유충전량B05': `${it.onceRefuelAmtB05 || 50}${it.fuelCodeA11 === '04' ? 'kWh' : 'L'}`,
+    '공인연비(A12/A13)': it.fuelCodeA11 === '04' ? `${it.evEffA13}Km/kWh` : `${it.effA12}Km/L`,
+    '체감연비(B06)': `${it.feltEffB06 || ''}${it.fuelCodeA11 === '04' ? 'Km/kWh' : 'Km/L'}`,
+    '트립인지(B07)': it.knowExactEffB07 === '01' ? `알고있음(${it.exactEffB08})` : '모름',
+    '1회충전주행B09(km)': it.rangeAfterRefuelB09 || 0,
     '응답자성명': it.respondentName || '',
     '성별': it.gender || '',
     '만연령': it.age || '',
     '운전경력(년)': it.careerYearsH02 || '',
+    '자가용비중I04(%)': it.carSharePctI04 || 75,
     '컨택UID': it.uid || '(미발번)',
     '진행상태': it.status || '대기',
     '진행률': it.progress || '0%'

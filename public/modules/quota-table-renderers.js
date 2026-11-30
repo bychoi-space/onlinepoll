@@ -3113,8 +3113,8 @@ export function renderEnergyTransportQuotaTable({
           <div class="font-caption text-dim">제원: ${escapeHtml(item.specSummary || '-')}</div>
         </td>
         <td class="font-mono">
-          <div>누적: <strong>${Number(item.totalKmA16 || 0).toLocaleString()}</strong>km</div>
-          <div class="font-caption text-dim">25년: ${Number(item.annualKmB01 || 0).toLocaleString()}km</div>
+          <div>누적: <strong>${Number(item.totalKmA16 || 0).toLocaleString()}</strong>km / 25년: <strong>${Number(item.annualKmB01 || 0).toLocaleString()}</strong>km</div>
+          <div class="font-caption text-dim">체감 ${escapeHtml(String(item.feltEffB06 || '-'))}${item.fuelCodeA11 === '04' ? 'Km/kWh' : 'Km/L'} · 월${escapeHtml(String(item.monthlyRefuelB04 || '-'))}회×${escapeHtml(String(item.onceRefuelAmtB05 || '-'))}${item.fuelCodeA11 === '04' ? 'kWh' : 'L'}</div>
         </td>
         <td>
           <div><strong>${escapeHtml(item.respondentName || '-')}</strong> (${escapeHtml(item.gender || '-')} · 만${escapeHtml(String(item.age || '-'))}세)</div>

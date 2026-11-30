@@ -13,7 +13,8 @@ import {
   ENERGY_TRANSPORT_PRIVATE_JOIN_DOMAIN,
   ENERGY_TRANSPORT_PRIVATE_REAL_AK,
   ENERGY_TRANSPORT_PRIVATE_TEST_AK,
-  ENERGY_TRANSPORT_PRIVATE_DEFAULT_CU_ID
+  ENERGY_TRANSPORT_PRIVATE_DEFAULT_CU_ID,
+  computeEnergyBalanceMetrics
 } from './energy-transport-scraper.js';
 
 function generateGetDataRandomUid() {
@@ -335,11 +336,86 @@ async function acceptAnySurveyConfirmModal(page) {
 }
 
 /**
+ * STEP 2 오토서베이 응답 가이드(policy)를 개별 슬롯 응답값에 동적 반영 및 5중 에너지수지 검증
+ */
+export function resolveRuntimeSlotAnswers(slotData = {}, policy = {}, quotaIndex = 1) {
+  const seq = Number(slotData.seq || slotData.index || quotaIndex || 1);
+  const isEv = String(slotData.fuelCodeA11 || '') === '04';
+  const ownershipStrategy = String(policy.ownershipStrategy || 'auto_realistic');
+  const energyGuard = String(policy.energyBalanceGuard || 'strict_5way');
+  const feltEffRatioPct = Math.min(95, Math.max(78, Number(policy.feltEffRatioPct ?? 88)));
+  const tripKnowRatePct = Math.min(100, Math.max(0, Number(policy.tripKnowRatePct ?? 30)));
+
+  let sq03Code = String(slotData.sq03Code || '01');
+  if (ownershipStrategy === 'all_personal') {
+    sq03Code = '01';
+  } else if (ownershipStrategy === 'prefer_official') {
+    const isMediumOrLarge = (Number(slotData.seatsA09) >= 15) || (Number(slotData.payloadKgA10) >= 2500) || slotData.sq11Code === '04';
+    if (isMediumOrLarge) sq03Code = '03';
+  }
+  if (sq03Code === '04' || sq03Code === '05') sq03Code = '01';
+
+  const firstRegYear = Math.min(2024, Math.max(2015, Number(slotData.firstRegYearA07 || slotData.modelYearA06 || slotData.purchaseYear) || 2021));
+  const firstRegMonth = String(slotData.firstRegMonthA07 || slotData.purchaseMonth || '05').padStart(2, '0');
+  const acquireYear = Math.min(2024, Math.max(firstRegYear, Number(slotData.purchaseYear) || firstRegYear));
+  const acquireMonthNum = (acquireYear === firstRegYear)
+    ? Math.max(Number(firstRegMonth), Number(slotData.purchaseMonth) || Number(firstRegMonth))
+    : (Number(slotData.purchaseMonth) || 6);
+  const acquireMonth = String(Math.min(12, Math.max(1, acquireMonthNum))).padStart(2, '0');
+
+  const officialEff = parseFloat(isEv ? (slotData.evEffA13 || '3.1') : (slotData.effA12 || '9.5'));
+  const weeklyDays = Math.min(6, Math.max(1, Number(slotData.weeklyDaysB03) || 5));
+  const baseAnnual = Number(slotData.annualKmB01) || 18000;
+  const drivingDayKm = Math.max(25, Math.round(baseAnnual / (weeklyDays * 50)));
+
+  const needDynamicRebalance =
+    energyGuard !== 'quota_raw' &&
+    (feltEffRatioPct !== 88 || tripKnowRatePct !== 30 || !slotData.exactEffB08);
+
+  const balanced = needDynamicRebalance
+    ? computeEnergyBalanceMetrics({
+        officialEff,
+        drivingDayKm,
+        weeklyDaysB03: weeklyDays,
+        onceRefuelAmtB05: Number(slotData.onceRefuelAmtB05) || (isEv ? 45 : 52),
+        firstRegYear,
+        firstRegMonth: Number(firstRegMonth),
+        feltEffRatioPct,
+        tripKnowRatePct,
+        seq
+      })
+    : null;
+
+  return {
+    ...slotData,
+    sq03Code,
+    purposeCodeA02: sq03Code === '03' ? '02' : (slotData.purposeCodeA02 || '02'),
+    modelYearA06: firstRegYear,
+    firstRegYearA07: firstRegYear,
+    firstRegMonthA07: firstRegMonth,
+    purchaseYear: acquireYear,
+    purchaseMonth: acquireMonth,
+    ...(balanced ? {
+      totalKmA16: balanced.totalKmA16,
+      annualKmB01: balanced.annualKmB01,
+      dailyKmB02: balanced.dailyKmB02,
+      weeklyDaysB03: balanced.weeklyDaysB03,
+      monthlyRefuelB04: balanced.monthlyRefuelB04,
+      onceRefuelAmtB05: balanced.onceRefuelAmtB05,
+      feltEffB06: balanced.feltEffB06,
+      knowExactEffB07: balanced.knowExactEffB07,
+      exactEffB08: balanced.exactEffB08,
+      rangeAfterRefuelB09: balanced.rangeAfterRefuelB09
+    } : {})
+  };
+}
+
+/**
  * 2026년 에너지총조사 수송부문(자가용·관용차, SNUM=6470) 단일 슬롯 실행
  */
 export async function runEnergyTransportPrivateSurvey(options = {}) {
   const {
-    slotData = {},
+    slotData: rawSlotData = {},
     policy = {},
     quotaIndex = 1,
     safetyGuard = true,
@@ -347,6 +423,8 @@ export async function runEnergyTransportPrivateSurvey(options = {}) {
     reportDir = null,
     onProgress = () => {}
   } = options;
+
+  const slotData = resolveRuntimeSlotAnswers(rawSlotData, policy, quotaIndex);
 
   const stopBeforeComplete = (policy.stopBeforeComplete !== undefined)
     ? Boolean(policy.stopBeforeComplete)
@@ -625,12 +703,12 @@ export async function runEnergyTransportPrivateSurvey(options = {}) {
           await selectQuestionRadio(page, 'A02', slotData.purposeCodeA02 || '02');
           actions.push(`A02=${slotData.purposeCodeA02 || '02'}`);
         } else if (qName === 'A06') {
-          const yr = String(Math.min(2024, Number(slotData.purchaseYear) || 2021));
+          const yr = String(Math.min(2024, Number(slotData.modelYearA06 || slotData.firstRegYearA07 || slotData.purchaseYear) || 2021));
           await fillQuestionInputs(page, 'A06', [yr]);
           actions.push(`A06=${yr}`);
         } else if (qName === 'A07') {
-          const yr = String(Math.min(2024, Number(slotData.purchaseYear) || 2021));
-          const mo = String(slotData.purchaseMonth || '05').padStart(2, '0');
+          const yr = String(Math.min(2024, Number(slotData.firstRegYearA07 || slotData.modelYearA06 || slotData.purchaseYear) || 2021));
+          const mo = String(slotData.firstRegMonthA07 || slotData.purchaseMonth || '05').padStart(2, '0');
           await fillQuestionInputs(page, 'A07', [yr, mo]);
           actions.push(`A07=${yr}-${mo}`);
         } else if (qName === 'A08') {
@@ -685,7 +763,7 @@ export async function runEnergyTransportPrivateSurvey(options = {}) {
           await fillCheckWithNumberAndUnit(page, {
             checkQName: 'B05',
             checkVal: '01',
-            numberVal: slotData.onceRefuelAmtB05 || (isEv ? 42 : 50),
+            numberVal: slotData.onceRefuelAmtB05 || (isEv ? 45 : 50),
             unitQName: 'B05_1',
             unitVal: slotData.unitB05_1 || (isEv ? '03' : '02')
           });
@@ -697,7 +775,7 @@ export async function runEnergyTransportPrivateSurvey(options = {}) {
           await fillCheckWithNumberAndUnit(page, {
             checkQName: 'B06',
             checkVal: '01',
-            numberVal: slotData.feltEffB06 || (isEv ? '2.9' : '8.8'),
+            numberVal: slotData.feltEffB06 || (isEv ? '2.8' : '8.8'),
             unitQName: 'B06_1',
             unitVal: slotData.unitB06_1 || (isEv ? '03' : '02')
           });
@@ -709,14 +787,15 @@ export async function runEnergyTransportPrivateSurvey(options = {}) {
           actions.push(`B07=${slotData.knowExactEffB07 || '02'}`);
         } else if (qName === 'B08') {
           const isEv = slotData.fuelCodeA11 === '04';
+          const exactVal = slotData.exactEffB08 || slotData.feltEffB06 || (isEv ? '2.8' : '8.9');
           await fillCheckWithNumberAndUnit(page, {
             checkQName: 'B08',
             checkVal: '01',
-            numberVal: slotData.feltEffB06 || (isEv ? '3.0' : '9.0'),
+            numberVal: exactVal,
             unitQName: 'B08_1',
             unitVal: slotData.unitB06_1 || (isEv ? '03' : '02')
           });
-          actions.push('B08 실제연비 입력');
+          actions.push(`B08=${exactVal}`);
         } else if (qName === 'B08_1') {
           // B08에서 통합 처리됨
         } else if (qName === 'B09') {

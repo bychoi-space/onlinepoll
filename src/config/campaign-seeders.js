@@ -1467,13 +1467,17 @@ export function seedInitialCampaigns({
           const defaultEtpPolicy = {
             stopBeforeComplete: true,
             loginId: 'A105',
-            loginPw: 'A105'
+            loginPw: 'A105',
+            ownershipStrategy: 'auto_realistic',
+            energyBalanceGuard: 'strict_5way',
+            feltEffRatioPct: 88,
+            tripKnowRatePct: 30
           };
           if (!existingEtp) {
             CampaignStore.createCampaign({
               id: etpCampId,
               title: '[글로벌리서치] 2026년 에너지총조사 (수송부문 - 자가용·관용차) - A105 김정례 (46건)',
-              description: 'g-smartdata.co.kr Contact(SNUM=6470) ➔ seolmoon.com(GR20260827-1-001-03) · 서울 12건 + 인천 18건 + 경기 16건 = 총 46건(승합 19건 + 화물 27건) 배정표 100% 매핑 · 1,138인 통합 응답자 페르소나 DB 중복방지 배정 · 차종 LID 코드북(8,322종) 정합 · AGREE/GIFT01(99%) 완료직전 안전 대기',
+              description: 'g-smartdata.co.kr Contact(SNUM=6470) ➔ seolmoon.com(GR20260827-1-001-03) · 서울 12건 + 인천 18건 + 경기 16건 = 총 46건(승합 19건 + 화물 27건) · KEEI 5중 물리·에너지 수지 균형 공식 · 차종별 개인/관용 현실배분 · 1,138인 통합 페르소나 DB · AGREE/GIFT01(99%) 완료직전 안전 대기',
               quotaType: 'b2b',
               surveyType: 'energy_transport_private',
               loginId: 'A105',
@@ -1482,6 +1486,7 @@ export function seedInitialCampaigns({
               quotaSourceFile: etpFile,
               energyTransportPolicy: defaultEtpPolicy,
               surveyBlueprintPolicy: defaultEtpPolicy,
+              masterBaseline: { policy: defaultEtpPolicy },
               hasMasterBlueprint: true,
               guidelineConfig: {
                 surveyUrl: 'https://g-smartdata.co.kr/Contact/Login/?SNUM=6470',
@@ -1491,14 +1496,46 @@ export function seedInitialCampaigns({
               },
               quotaDatabase: etpList
             });
-          } else if (!Array.isArray(existingEtp.quotaDatabase) || existingEtp.quotaDatabase.length === 0) {
-            CampaignStore.updateCampaign(etpCampId, {
-              quotaDatabase: etpList,
-              quotaSourceFile: etpFile,
-              energyTransportPolicy: existingEtp.energyTransportPolicy || defaultEtpPolicy,
-              surveyBlueprintPolicy: existingEtp.surveyBlueprintPolicy || defaultEtpPolicy,
-              hasMasterBlueprint: true
-            });
+          } else {
+            const mergedPolicy = {
+              ...defaultEtpPolicy,
+              ...(existingEtp.energyTransportPolicy || existingEtp.surveyBlueprintPolicy || {})
+            };
+            const curDb = Array.isArray(existingEtp.quotaDatabase) ? existingEtp.quotaDatabase : [];
+            if (curDb.length === 0) {
+              CampaignStore.updateCampaign(etpCampId, {
+                quotaDatabase: etpList,
+                quotaSourceFile: etpFile,
+                energyTransportPolicy: mergedPolicy,
+                surveyBlueprintPolicy: mergedPolicy,
+                masterBaseline: existingEtp.masterBaseline || { policy: mergedPolicy },
+                hasMasterBlueprint: true
+              });
+            } else {
+              // 아직 컨택 UID가 발번되지 않은 대기(ready) 행은 최신 5중 에너지수지·제원 정합 값으로 무손실 보강
+              const freshBySeq = new Map(etpList.map(r => [Number(r.seq || r.index), r]));
+              let upgradedRows = 0;
+              const nextDb = curDb.map((row, idx) => {
+                const seqKey = Number(row.seq || row.index || (idx + 1));
+                const fresh = freshBySeq.get(seqKey);
+                const isUntouched = !row.uid && (!row.quotaStatus || row.quotaStatus === 'ready') && !row.customGuide;
+                if (fresh && isUntouched && !row.exactEffB08) {
+                  upgradedRows++;
+                  return { ...fresh };
+                }
+                return row;
+              });
+              const needPolicySync = !existingEtp.energyTransportPolicy?.ownershipStrategy || upgradedRows > 0;
+              if (needPolicySync) {
+                CampaignStore.updateCampaign(etpCampId, {
+                  quotaDatabase: nextDb,
+                  energyTransportPolicy: mergedPolicy,
+                  surveyBlueprintPolicy: mergedPolicy,
+                  masterBaseline: existingEtp.masterBaseline || { policy: mergedPolicy },
+                  hasMasterBlueprint: true
+                });
+              }
+            }
           }
         }
       }

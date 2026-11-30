@@ -56,6 +56,9 @@ const filesToCheck = [
   'src/engine/kona-runner.js',
   'src/engine/gallup-agriwork-runner.js',
   'scripts/build_gallup_agriwork_quota.js',
+  'public/modules/blueprint-energy-transport.js',
+  'src/engine/energy-transport-scraper.js',
+  'src/engine/energy-transport-runner.js',
   'src/ai/persona.js',
   'src/ai/decision.js'
 ];
@@ -1289,9 +1292,35 @@ if (etpSeoul !== 12 || etpIncheon !== 18 || etpGyeonggi !== 16 || etpVan !== 19 
   throw new Error(`energy_transport_private quota matrix mismatch: 서울=${etpSeoul}, 인천=${etpIncheon}, 경기=${etpGyeonggi}, 승합=${etpVan}, 화물=${etpTruck}, uniqueNames=${etpUniqueNames}`);
 }
 for (const r of etpRows) {
-  if (Number(r.purchaseYear) > 2024 || Number(r.totalKmA16) < Number(r.annualKmB01) || Number(r.annualKmB01) <= Number(r.rangeAfterRefuelB09)) {
-    throw new Error(`energy_transport_private numeric trap invariant violated on #${r.index}`);
+  const fKm = Number(r.annualKmB01) / parseFloat(r.feltEffB06);
+  const fRef = Number(r.monthlyRefuelB04) * 12 * Number(r.onceRefuelAmtB05);
+  const fuelDiffPct = Math.abs(fKm - fRef) / fKm * 100;
+  if (
+    Number(r.purchaseYear) > 2024 ||
+    Number(r.modelYearA06) > 2024 ||
+    Number(r.purchaseYear) < Number(r.firstRegYearA07) ||
+    Number(r.totalKmA16) <= Number(r.annualKmB01) ||
+    Number(r.annualKmB01) <= Number(r.rangeAfterRefuelB09) ||
+    Number(r.careerYearsH02) > Number(r.age) - 18 ||
+    fuelDiffPct > 12.0
+  ) {
+    throw new Error(`energy_transport_private 5-way balance violated on #${r.index} (fuelDiff=${fuelDiffPct.toFixed(2)}%)`);
   }
+}
+const etpOfficialCnt = etpRows.filter(r => r.sq03Code === '03').length;
+const etpKnowB07Cnt = etpRows.filter(r => r.knowExactEffB07 === '01').length;
+if (etpOfficialCnt < 8 || etpKnowB07Cnt < 10) {
+  throw new Error(`energy_transport_private distribution check failed: official=${etpOfficialCnt}, knowB07=${etpKnowB07Cnt}`);
+}
+
+const etpRunnerMod = await import('../src/engine/energy-transport-runner.js');
+const overriddenSlot = etpRunnerMod.resolveRuntimeSlotAnswers(etpRows[0], {
+  ownershipStrategy: 'all_personal',
+  feltEffRatioPct: 84,
+  tripKnowRatePct: 100
+}, 1);
+if (overriddenSlot.sq03Code !== '01' || overriddenSlot.knowExactEffB07 !== '01') {
+  throw new Error('resolveRuntimeSlotAnswers policy override check failed');
 }
 
 const etpBpMod = await import('../public/modules/blueprint-energy-transport.js');
@@ -1306,8 +1335,27 @@ const etpPol = etpBpMod.renderEnergyTransportBlueprint(
     btnSaveBaseline: saveBtnEl
   }
 );
-if (!etpPol.stopBeforeComplete || etpPol.loginId !== 'A105' || !container.innerHTML.includes('SNUM=6470') || !container.innerHTML.includes('AGREE')) {
+if (
+  !etpPol.stopBeforeComplete ||
+  etpPol.loginId !== 'A105' ||
+  etpPol.ownershipStrategy !== 'auto_realistic' ||
+  etpPol.feltEffRatioPct !== 88 ||
+  !container.innerHTML.includes('SNUM=6470') ||
+  !container.innerHTML.includes('sel-etp-ownership-strategy') ||
+  !container.innerHTML.includes('sel-etp-energy-guard') ||
+  !container.innerHTML.includes('AGREE')
+) {
   throw new Error('energy_transport_private blueprint render failed');
+}
+elements['inp-etp-login-id'] = { ...makeEl('inp-etp-login-id'), value: 'A105' };
+elements['inp-etp-login-pw'] = { ...makeEl('inp-etp-login-pw'), value: 'A105' };
+elements['sel-etp-ownership-strategy'] = { ...makeEl('sel-etp-ownership-strategy'), value: 'auto_realistic' };
+elements['sel-etp-energy-guard'] = { ...makeEl('sel-etp-energy-guard'), value: 'strict_5way' };
+elements['inp-etp-felt-eff-pct'] = { ...makeEl('inp-etp-felt-eff-pct'), value: '89' };
+elements['inp-etp-trip-know-pct'] = { ...makeEl('inp-etp-trip-know-pct'), value: '35' };
+const collectedEtpPol = etpBpMod.collectEnergyTransportPolicyFromDom(etpPol);
+if (!collectedEtpPol.stopBeforeComplete || collectedEtpPol.feltEffRatioPct !== 89 || collectedEtpPol.tripKnowRatePct !== 35) {
+  throw new Error('collectEnergyTransportPolicyFromDom check failed');
 }
 
 const etpAxes = segMod.resolveSurveySegmentAxes('energy_transport_private', etpRows);
@@ -1331,5 +1379,5 @@ quotaRenderers.renderEnergyTransportQuotaTable({
 if (!etpTbody.innerHTML.includes(etpRows[0].respondentName) || !etpBarEl.innerHTML.includes('btn-etp-top-batch-run')) {
   throw new Error('energy_transport_private quota table mock DOM render failed');
 }
-console.log('✅ [추가 검증] 2026년 에너지총조사 수송부문(자가용·관용차 46건 · 서울12/인천18/경기16 · 승합19/화물27 · 공인LID · AGREE 99% 안전대기 · 모의 DOM) 100% 통과');
+console.log('✅ [추가 검증] 2026년 에너지총조사 수송부문(자가용·관용차 46건 · KEEI 5중 에너지수지 · 관용/개인 배분 · B07/B08 분산 · AGREE 99% 안전대기 · 모의 DOM) 100% 통과');
 
