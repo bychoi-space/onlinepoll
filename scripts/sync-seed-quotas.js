@@ -117,9 +117,22 @@ function mergeQuotaItem(prev, remoteItem) {
 
   const isHrcItem = Boolean(remoteItem.surveyorAccount || prev.surveyorAccount || remoteItem.sq12BuildingName || prev.sq12BuildingName);
   const remoteContactUpdated = Boolean(isHrcItem && remoteItem.contactName && remoteItem.contactName !== prev.contactName);
+  const isAgriItem = Boolean(remoteItem.surveySubType || prev.surveySubType || String(remoteItem.rsid || '') === '3154322641' || String(remoteItem.rsid || '') === '3111898935');
 
   return {
     ...baseSpread,
+    ...(isAgriItem
+      ? {
+        ...(remoteItem.farmSido !== undefined ? { farmSido: remoteItem.farmSido } : {}),
+        ...(remoteItem.farmSigungu !== undefined ? { farmSigungu: remoteItem.farmSigungu } : {}),
+        ...(remoteItem.farmSigunguFull !== undefined ? { farmSigunguFull: remoteItem.farmSigunguFull } : {}),
+        ...(remoteItem.isSameDistrictFarm !== undefined ? { isSameDistrictFarm: remoteItem.isSameDistrictFarm } : {}),
+        ...(remoteItem.farmAddress !== undefined ? { farmAddress: remoteItem.farmAddress } : {}),
+        ...(remoteItem.assignedWorkerName !== undefined ? { assignedWorkerName: remoteItem.assignedWorkerName } : {}),
+        ...(remoteItem.assignedWorkerGender !== undefined ? { assignedWorkerGender: remoteItem.assignedWorkerGender } : {}),
+        ...(remoteItem.hasSheetPhone !== undefined ? { hasSheetPhone: remoteItem.hasSheetPhone } : {})
+      }
+      : {}),
     ...(isHrcItem && remoteItem.selectionType ? { selectionType: remoteItem.selectionType } : {}),
     ...(remoteContactUpdated
       ? {
@@ -266,6 +279,16 @@ function main() {
       if (fk && !localByKey.has(fk)) localByKey.set(fk, r);
     }
 
+    const isAgriworkFile = baseName === 'quota_gallup_agriwork_2025.json';
+    const hasRemovedAgriWorkers = isAgriworkFile && localRows.some(locItem => {
+      if (locItem.surveySubType !== 'worker') return false;
+      const isLocDone = locItem.quotaStatus === 'completed' || locItem.status === '완료' || locItem.status === '조사완료';
+      if (isLocDone) return false;
+      const k = getItemKey(locItem);
+      const fk = getFallbackIdKey(locItem);
+      return !remoteRows.some(r => getItemKey(r) === k || (!r.surveyorId && fk && getFallbackIdKey(r) === fk));
+    });
+
     const hasNewRemoteItems = remoteRows.some(r => {
       const k = getItemKey(r);
       const fk = getFallbackIdKey(r);
@@ -283,6 +306,15 @@ function main() {
         if (r.phone && r.phone !== prev.phone) return true;
         if (r.selectionType && r.selectionType !== prev.selectionType) return true;
       }
+      if (isAgriworkFile) {
+        const agriSyncKeys = [
+          'farmSido', 'farmSigungu', 'farmSigunguFull', 'isSameDistrictFarm',
+          'gender', 'birthYear', 'careerYears', 'areaPyeong', 'incomeManwon',
+          'workerTypeCode', 'workerTypeLabel', 'assignedWorkerName', 'assignedWorkerGender',
+          'phone', 'hasSheetPhone', 'farmAddress'
+        ];
+        if (agriSyncKeys.some(ak => r[ak] !== undefined && r[ak] !== prev[ak])) return true;
+      }
       return ['education', 'job', 'householdIncome', 'maritalStatus', 'familySize', 'childrenCount', 'surveyDistrict', 'surveyDong', 'ceilingHeightM', 'phoneDuplicateWarning']
         .some(field => r[field] && !prev[field]);
     });
@@ -293,6 +325,7 @@ function main() {
       staleSiblingFiles.length === 0 &&
       !hasNewRemoteItems &&
       !hasNewRemoteFields &&
+      !hasRemovedAgriWorkers &&
       remoteRows.length <= baseLocalRows.length &&
       remoteAccLen <= localAccLen
     ) {
@@ -315,7 +348,7 @@ function main() {
       };
     });
 
-    // 로컬에만 있던 커스텀/진행 완료 항목 보존 (단, 전화번호 필터링된 HRC 계정의 미진행 번호미보유 행은 재주입하지 않음)
+    // 로컬에만 있던 커스텀/진행 완료 항목 보존 (단, 전화번호 필터링된 HRC 계정 및 농업고용인력 미기입 근로자 슬롯은 재주입하지 않음)
     const phoneDigitsRe = /\d{8,11}/;
     for (const locItem of localRows) {
       const k = getItemKey(locItem);
@@ -329,6 +362,13 @@ function main() {
           (locItem.progress && locItem.progress !== '0%');
         const hasValidPhone = phoneDigitsRe.test(String(locItem.phone || '').replace(/\D/g, ''));
         if (!isLocDoneOrActive && !hasValidPhone) continue;
+      }
+      if (isAgriworkFile && locItem.surveySubType === 'worker') {
+        const isWorkerDone =
+          locItem.quotaStatus === 'completed' ||
+          locItem.status === '완료' ||
+          locItem.status === '조사완료';
+        if (!isWorkerDone) continue;
       }
       const nextIdx = mergedRows.length + 1;
       mergedRows.push({

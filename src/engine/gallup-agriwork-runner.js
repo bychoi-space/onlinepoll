@@ -508,16 +508,42 @@ async function loginAndPreparePortalSlot(page, {
   hasEmployed,
   needWorkerCheck
 }) {
-  await page.goto(AGRIWORK_DEFAULT_PORTAL_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
-  await page.fill('input[name="login_id"]', String(surveyorId));
-  await page.fill('input[name="password"]', String(surveyorPw));
-  await Promise.all([
-    page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 30000 }),
-    page.evaluate(() => window.fnSubmit())
-  ]);
+  const tryPortalLogin = async (candidateId) => {
+    await page.goto(AGRIWORK_DEFAULT_PORTAL_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page.evaluate(() => { window.__alerts = []; });
+    await page.fill('input[name="login_id"]', String(candidateId));
+    await page.fill('input[name="password"]', String(surveyorPw));
+    await Promise.all([
+      page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 30000 }),
+      page.evaluate(() => window.fnSubmit())
+    ]);
+    // login_proc.asp는 성공 시 <script>location.href='/survey/main.asp';</script>를 반환함
+    for (let w = 0; w < 12; w++) {
+      if (page.url().toLowerCase().includes('main.asp')) break;
+      await page.waitForTimeout(200);
+    }
+    const loginAlerts = await page.evaluate(() => {
+      const a = [...(window.__alerts || [])];
+      window.__alerts = [];
+      return a;
+    });
+    if (!page.url().toLowerCase().includes('main.asp') && loginAlerts.length === 0) {
+      await page.goto('https://agriwork.gallup.co.kr/survey/main.asp', { waitUntil: 'domcontentloaded', timeout: 30000 });
+    }
+    const isLoggedIn = await page.evaluate(() => {
+      const html = document.body?.innerHTML || '';
+      return html.includes('fnLogout') || html.includes('로그아웃') || document.querySelectorAll('tr[onclick*="fnSubmit2"]').length > 0;
+    });
+    return { isLoggedIn, loginAlerts };
+  };
 
-  if (!page.url().toLowerCase().includes('main.asp')) {
-    await page.goto('https://agriwork.gallup.co.kr/survey/main.asp', { waitUntil: 'domcontentloaded', timeout: 30000 });
+  let authRes = await tryPortalLogin(surveyorId);
+  if (!authRes.isLoggedIn && String(surveyorId).length === 4) {
+    const paddedRes = await tryPortalLogin(String(surveyorId).padStart(5, '0'));
+    if (paddedRes.isLoggedIn) authRes = paddedRes;
+  }
+  if (!authRes.isLoggedIn) {
+    throw new Error(`[포털 로그인 실패 · ID:${surveyorId}] ${authRes.loginAlerts.join(' | ') || 'main.asp 세션 확인 불가 (아이디/비밀번호 또는 포털 계정 등록 상태를 확인해 주세요)'}`);
   }
 
   return await page.evaluate(async ({ listId, isWorkerSurvey, visitDate, visitTime, hasEmployed, needWorkerCheck }) => {
@@ -570,18 +596,42 @@ async function loginAndPreparePortalSlot(page, {
       return { alreadyCompleted: true, ownerState, workerState };
     }
 
-    // 2) 방문기록(visitForm.asp) 미입력 시 자동 저장
+    // 2) 방문기록(visitForm.asp): '조사 시작(RESU010001)'이 1차/2차 중 하나라도 저장되어 있어야 survey01.asp가 HTTP 500 없이 열림!
     let vDoc = await fetchDoc(`visitForm.asp?listId=${encodeURIComponent(listId)}`);
-    const curDate = vDoc.querySelector('input[name="p_visitDate1"]')?.getAttribute('value') || '';
-    if (!curDate) {
+    const hasStartResult = (doc) => {
+      const selOpts = Array.from(doc.querySelectorAll('select[name^="p_visitResult"] option[selected]'));
+      return selOpts.some(o => o.getAttribute('value') === 'RESU010001')
+        || Boolean(doc.body?.innerHTML?.includes('fnSurveyPre'));
+    };
+
+    if (!hasStartResult(vDoc)) {
+      const curDate1 = vDoc.querySelector('input[name="p_visitDate1"]')?.getAttribute('value') || '';
+      const curRes1 = vDoc.querySelector('select[name="p_visitResult1"] option[selected]')?.getAttribute('value') || '';
       const vf = extractFormFields(vDoc.forms.frm);
-      setField(vf, 'p_visitDate1', visitDate || '2026-11-02');
-      setField(vf, 'p_visitTime1', visitTime || '10:30');
-      setField(vf, 'p_visitResult1', 'RESU010001');
+      setField(vf, 'p_listId', listId);
+      const safeDate = visitDate || '2026-11-02';
+      const safeTime = visitTime || '10:30';
+
+      if (!curDate1 || !curRes1) {
+        setField(vf, 'p_visitDate1', safeDate);
+        setField(vf, 'p_visitTime1', safeTime);
+        setField(vf, 'p_visitResult1', 'RESU010001');
+      } else if (vDoc.querySelector('input[name="p_visitDate2"]')) {
+        const nextDate = safeDate >= curDate1 ? safeDate : curDate1;
+        setField(vf, 'p_visitDate2', nextDate);
+        setField(vf, 'p_visitTime2', '17:30');
+        setField(vf, 'p_visitResult2', 'RESU010001');
+      } else {
+        setField(vf, 'p_visitDate1', curDate1 || safeDate);
+        setField(vf, 'p_visitTime1', safeTime);
+        setField(vf, 'p_visitResult1', 'RESU010001');
+      }
       await fetchDoc(vDoc.forms.frm?.getAttribute('action') || 'visitForm_proc.asp', vf);
       vDoc = await fetchDoc(`visitForm.asp?listId=${encodeURIComponent(listId)}`);
     }
+
     const visitFields = extractFormFields(vDoc.forms.frm);
+    setField(visitFields, 'p_listId', listId);
 
     // 3) 사전 확인사항(survey01.asp) 고용여부 SQ2 미입력 시 자동 저장
     const empCode = hasEmployed ? '1' : '2';
@@ -589,6 +639,7 @@ async function loginAndPreparePortalSlot(page, {
     const curSq2 = sDoc.querySelector('input[name="SQ2"][checked]');
     if (!curSq2) {
       const sf = extractFormFields(sDoc.forms.frm).filter(([n]) => n !== 'SQ2');
+      setField(sf, 'p_listId', listId);
       sf.push(['SQ2', empCode]);
       await fetchDoc(sDoc.forms.frm?.getAttribute('action') || 'survey01_proc.asp', sf);
     }
@@ -1484,19 +1535,21 @@ export async function runGallupAgriworkSurvey({
 
         // [A-3] Section B 타 지역 농장 소재지 (시·도 및 시·군·구 질문 자동 감지 -> farmSido / farmSigunguFull / farmSigungu 선택!)
         if (!isWorkerSurvey && metaPid !== '5' && metaPid !== '6') {
+          let handledSecBLoc = false;
           const activeRadios = Array.from(document.querySelectorAll('input[type="radio"]:not(:disabled)'))
             .filter(r => (r.offsetParent !== null || r.closest('td,li')?.offsetParent !== null) && !/_999[6789]$/.test(r.name || ''));
           if (activeRadios.length >= 10) {
             const joinedLabels = activeRadios.map(getOptionLabel).join('|');
-            if (joinedLabels.includes('강원') && joinedLabels.includes('경기') && joinedLabels.includes('충청') && joinedLabels.includes('경상')) {
+            if (/강원/.test(joinedLabels) && /경기/.test(joinedLabels) && /충청|충북|충남/.test(joinedLabels) && /경상|경북|경남/.test(joinedLabels)) {
               const rFarmSido = matchKoreanSidoOption(activeRadios, farmSido);
               if (rFarmSido && !rFarmSido.checked) {
                 rFarmSido.click(); rFarmSido.checked = true; fire(rFarmSido);
+                await sleep(50);
               }
-              return;
+              handledSecBLoc = true;
             }
           }
-          if (activeRadios.length >= 2 && /소재지|시\(군·구\)|시·군·구|타\s*지역|위치한|시군은/.test(bodyText)) {
+          if (!handledSecBLoc && activeRadios.length >= 2 && /소재지|시\(군·구\)|시·군·구|타\s*지역|위치한|시군은/.test(bodyText)) {
             const guCount = activeRadios.filter(r => /[시군구]$/.test(getOptionLabel(r))).length;
             if (guCount >= Math.max(2, Math.floor(activeRadios.length * 0.6))) {
               const rFarmGu = matchKoreanSigunguOption(activeRadios, farmSigunguFull, farmSigungu);
@@ -1506,27 +1559,44 @@ export async function runGallupAgriworkSurvey({
               return;
             }
           }
-          const activeSelect = Array.from(document.querySelectorAll('select:not(:disabled)'))
-            .find(s => s.offsetParent !== null && !s.name?.startsWith('surveyorMemo'));
-          if (activeSelect && activeSelect.options.length >= 4 && /소재지|시\(군·구\)|시·군·구|타\s*지역|위치한/.test(bodyText)) {
-            const validOpts = Array.from(activeSelect.options).filter(o => o.value);
-            const joinedOpts = validOpts.map(getOptionLabel).join('|');
-            if (joinedOpts.includes('강원') && joinedOpts.includes('경기') && joinedOpts.includes('충청')) {
-              const optSido = matchKoreanSidoOption(validOpts, farmSido);
-              if (optSido) { activeSelect.value = optSido.value; fire(activeSelect); return; }
-            }
-            const guOpts = validOpts.filter(o => /[시군구]$/.test(getOptionLabel(o)));
-            if (guOpts.length >= Math.max(2, Math.floor(validOpts.length * 0.6))) {
-              const optGu = matchKoreanSigunguOption(validOpts, farmSigunguFull, farmSigungu);
-              if (optGu) { activeSelect.value = optGu.value; fire(activeSelect); return; }
+          const activeSelects = Array.from(document.querySelectorAll('select:not(:disabled)'))
+            .filter(s => s.offsetParent !== null && !s.name?.startsWith('surveyorMemo'));
+          for (const activeSelect of activeSelects) {
+            if (activeSelect.options.length >= 4 && /소재지|시\(군·구\)|시·군·구|타\s*지역|위치한/.test(bodyText)) {
+              const validOpts = Array.from(activeSelect.options).filter(o => o.value);
+              const joinedOpts = validOpts.map(getOptionLabel).join('|');
+              if (/강원/.test(joinedOpts) && /경기/.test(joinedOpts) && /충청|충북|충남/.test(joinedOpts)) {
+                const optSido = matchKoreanSidoOption(validOpts, farmSido);
+                if (optSido) { activeSelect.value = optSido.value; fire(activeSelect); await sleep(50); handledSecBLoc = true; continue; }
+              }
+              const guOpts = validOpts.filter(o => /[시군구]$/.test(getOptionLabel(o)));
+              if (guOpts.length >= Math.max(2, Math.floor(validOpts.length * 0.6))) {
+                const optGu = matchKoreanSigunguOption(validOpts, farmSigunguFull, farmSigungu);
+                if (optGu) { activeSelect.value = optGu.value; handledSecBLoc = true; fire(activeSelect); }
+              }
             }
           }
+          if (handledSecBLoc) return;
         }
 
-        // [B] 경영체 동의(Z0=1) 및 거주지 vs 농장 주소 기반 문1-2A(Q109)·문1-2B(Q112) 정합 응답
+        // [B] 경영체 Page 4 숨김 BASE 폴백 · 동의(Z0=1) · 거주지 vs 농장 주소 기반 문1-2A(Q109)·문1-2B(Q112) 정합 응답
         //  - 관내 농장(거주지 시군구 === 농장 시군구): 문1-2A = 1(있다), 문1-2B = 2(없다)
         //  - 관외 농장(거주지 시군구 !== 농장 시군구): 문1-2A = 2(없다), 문1-2B = 1(있다, 1개) -> Section B 진입!
         if (!isWorkerSurvey) {
+          if (document.querySelector('input[name="BASE"]')) {
+            const baseChecked = document.querySelector('input[name="BASE"]:checked');
+            const baseHidden = document.getElementById('QST$BASE$_BASE');
+            if (!baseChecked && (!baseHidden || !baseHidden.value.trim())) {
+              const targetBaseVal = entityType === '농업법인'
+                ? (hasEmployed ? '3' : '4')
+                : (hasEmployed ? '1' : '2');
+              const rBase = document.querySelector(`input[name="BASE"][value="${targetBaseVal}"]`);
+              if (rBase) {
+                rBase.checked = true;
+                if (baseHidden) baseHidden.value = targetBaseVal;
+              }
+            }
+          }
           const z0 = document.querySelector('input[name="Z0"][value="1"]');
           if (z0 && !z0.disabled) {
             if (!document.querySelector('input[name="Z0"]:checked')) {
@@ -1950,7 +2020,7 @@ export async function runGallupAgriworkSurvey({
           }
         }
 
-        // [I] 성별 근로시간·임금 매트릭스 (문A7-6~A9-6 / 문B7-6~B9-6: updateControlState / setEnable 공통, 근로자 성별 정합 매칭!)
+        // [I] 성별 근로시간·임금 매트릭스 (문A7-6~A9-6 / 문B7-6~B9-6: Section A & Section B 공통, 숨김 1행 _1_1 제외 후 성별 체크박스 정밀 선택!)
         if (
           typeof window.updateControlState === 'function'
           || typeof window.setEnable === 'function'
@@ -1959,22 +2029,31 @@ export async function runGallupAgriworkSurvey({
           || document.getElementById('Q149_2_1')
         ) {
           const isFemaleWorker = String(assignedWorkerGender || '남').startsWith('여');
-          const enabledGenderCbs = Array.from(document.querySelectorAll('input[type="checkbox"]:not(:disabled)'))
-            .filter(cb => (cb.offsetParent !== null || cb.closest('td,li')?.offsetParent !== null) && !/^(KW|FW|Q159)_/.test(cb.id || ''));
-          // Q150(일용)은 _1_1이 근로시간이고 _2_1(남성)/_3_1(여성)이 성별임; Q11_1(상용)·Q145(임시)는 _1_1(남성)/_2_1(여성)임
-          const hasQ150 = Boolean(document.getElementById('Q150_2_1'));
-          const wantedSuffix = hasQ150
+          // 숨김 문항(Question_KW, Question_FW, Question_HQ7_6 등 display:none) 및 radioHide 처리된 1행(평균 근로시간 _1_1, style.display === 'none')을 원천 제외!
+          const genderOnlyCbs = Array.from(document.querySelectorAll('input[type="checkbox"]:not(:disabled)'))
+            .filter(cb => {
+              if (!cb || cb.style.display === 'none' || cb.offsetParent === null) return false;
+              const qWrap = cb.closest('.question');
+              if (qWrap && (qWrap.style.display === 'none' || qWrap.offsetParent === null)) return false;
+              if (/^(KW|FW|BKW|BFW|Q159|BQ159|HQ)_/i.test(cb.id || '')) return false;
+              return /_[1-5]_1$/.test(cb.id || '');
+            });
+
+          // 일용근로자(문A9-6 Q150 / 문B9-6 Section B): 1행(_1_1 평균근로시간)이 radioHide로 숨겨져 있고 2행(_2_1)=내국인 남성, 3행(_3_1)=내국인 여성임!
+          // 상용(문A7-6 Q11_1)·임시(문A8-6 Q145): 1행(_1_1)=내국인 남성, 2행(_2_1)=내국인 여성임!
+          const isDaily5RowMatrix = Boolean(
+            document.getElementById('Q150_2_1')
+            || typeof window.updateControlState === 'function'
+            || Array.from(document.querySelectorAll('input[type="checkbox"][id$="_1_1"]')).some(cb => cb.style.display === 'none' && document.getElementById(cb.id.replace(/_1_1$/, '_5_1')))
+          );
+          const wantedSuffix = isDaily5RowMatrix
             ? (isFemaleWorker ? /_3_1$/ : /_2_1$/)
             : (isFemaleWorker ? /_2_1$/ : /_1_1$/);
-          const genderOnlyCbs = hasQ150
-            ? enabledGenderCbs.filter(cb => !/_1_1$/.test(cb.id))
-            : enabledGenderCbs;
+
           if (genderOnlyCbs.length > 0 && !genderOnlyCbs.some(cb => cb.checked)) {
             const pickGenderCb = genderOnlyCbs.find(cb => wantedSuffix.test(cb.id)) || genderOnlyCbs[0];
             if (pickGenderCb) {
-              pickGenderCb.click();
-              if (!pickGenderCb.checked) pickGenderCb.checked = true;
-              fire(pickGenderCb);
+              checkGallupBox(pickGenderCb);
             }
           }
           if (typeof window.updateControlState === 'function') window.updateControlState();
