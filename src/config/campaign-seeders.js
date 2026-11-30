@@ -32,7 +32,7 @@ export function seedInitialCampaigns({
             needSave = true;
           }
         });
-        if (camp.status === 'completed' && (camp.surveyType === 'globalri_literacy' || camp.surveyType === 'gallup_return_farm' || camp.surveyType === 'gallup_agriwork' || camp.surveyType === 'kmac_kbpi' || camp.surveyType === 'hrc_energy' || camp.surveyType === 'energy_transport_private')) {
+        if (camp.status === 'completed' && (camp.surveyType === 'globalri_literacy' || camp.surveyType === 'gallup_return_farm' || camp.surveyType === 'gallup_agriwork' || camp.surveyType === 'kmac_kbpi' || camp.surveyType === 'hrc_energy' || camp.surveyType === 'energy_transport_private' || camp.surveyType === 'energy_transport_commercial')) {
           const hasUnrunReady = camp.surveyType === 'hrc_energy'
             ? camp.quotaDatabase.some(q => q.selectionType === '선정' && (!q.quotaStatus || q.quotaStatus === 'ready'))
             : camp.quotaDatabase.some(q => !q.quotaStatus || q.quotaStatus === 'ready');
@@ -1453,94 +1453,191 @@ export function seedInitialCampaigns({
       console.warn('[CampaignSeeder] 산림·정원산업조사 캠페인 시드 경고:', relimErr.message);
     }
 
-    // [글로벌리서치] 2026년 에너지총조사 (수송부문 - 자가용·관용차, SNUM=6470 · 김정례 A105 · 총 46건) 자동 시드
+    // [글로벌리서치] 2026년 에너지총조사 (수송부문 - 자가용·관용차 SNUM=6470 [46건×2] & 개인택시·개인화물 S21756wrhm32 [23건×2]) 4대 캠페인 자동 시드
     try {
-      const etpCampId = 'camp_energy_transport_private_a105';
-      const etpFile = 'quota_energy_transport_private_a105.json';
-      const etpPath = path.join(quotasDir, etpFile);
-      if (fs.existsSync(etpPath)) {
+      const privateSpecs = [
+        {
+          id: 'camp_energy_transport_private_a105',
+          loginId: 'A105',
+          surveyorName: '김정례',
+          file: 'quota_energy_transport_private_a105.json',
+          summary: '승합 19건 + 화물 27건'
+        },
+        {
+          id: 'camp_energy_transport_private_a101',
+          loginId: 'A101',
+          surveyorName: '강영미',
+          file: 'quota_energy_transport_private_a101.json',
+          summary: '승합 20건 + 화물 26건'
+        }
+      ];
+
+      for (const pSpec of privateSpecs) {
+        const etpPath = path.join(quotasDir, pSpec.file);
+        if (!fs.existsSync(etpPath)) continue;
         const etpJson = JSON.parse(fs.readFileSync(etpPath, 'utf-8'));
         const etpList = etpJson.data || etpJson.items || [];
-        if (etpList.length > 0) {
-          const allNow = CampaignStore.getAllCampaigns();
-          const existingEtp = allNow.find(c => c.id === etpCampId);
-          const defaultEtpPolicy = {
-            stopBeforeComplete: true,
-            loginId: 'A105',
-            loginPw: 'A105',
-            ownershipStrategy: 'auto_realistic',
-            energyBalanceGuard: 'strict_5way',
-            feltEffRatioPct: 88,
-            tripKnowRatePct: 30
+        if (etpList.length === 0) continue;
+
+        const allNow = CampaignStore.getAllCampaigns();
+        const existingEtp = allNow.find(c => c.id === pSpec.id);
+        const defaultEtpPolicy = {
+          stopBeforeComplete: true,
+          loginId: pSpec.loginId,
+          loginPw: pSpec.loginId,
+          ownershipStrategy: 'auto_realistic',
+          energyBalanceGuard: 'strict_5way',
+          feltEffRatioPct: 88,
+          tripKnowRatePct: 30
+        };
+
+        if (!existingEtp) {
+          CampaignStore.createCampaign({
+            id: pSpec.id,
+            title: `[글로벌리서치] 2026년 에너지총조사 (수송부문 - 자가용·관용차) - ${pSpec.loginId} ${pSpec.surveyorName} (46건)`,
+            description: `g-smartdata.co.kr Contact(SNUM=6470) ➔ seolmoon.com(GR20260827-1-001-03) · 서울 12건 + 인천 18건 + 경기 16건 = 총 46건(${pSpec.summary}) · KEEI 5중 물리·에너지 수지 균형 공식 · 차종별 개인/관용 현실배분 · 1,138인 통합 페르소나 DB · AGREE/GIFT01(99%) 완료직전 안전 대기`,
+            quotaType: 'b2b',
+            surveyType: 'energy_transport_private',
+            loginId: pSpec.loginId,
+            loginPw: pSpec.loginId,
+            surveyorName: pSpec.surveyorName,
+            quotaSourceFile: pSpec.file,
+            energyTransportPolicy: defaultEtpPolicy,
+            surveyBlueprintPolicy: defaultEtpPolicy,
+            masterBaseline: { policy: defaultEtpPolicy },
+            hasMasterBlueprint: true,
+            guidelineConfig: {
+              surveyUrl: 'https://g-smartdata.co.kr/Contact/Login/?SNUM=6470',
+              topic: '2026년 에너지총조사 수송부문 실태조사 (자가용 및 관용자동차)',
+              engine: 'energy_transport_private',
+              headless: true
+            },
+            quotaDatabase: etpList
+          });
+        } else {
+          const mergedPolicy = {
+            ...defaultEtpPolicy,
+            ...(existingEtp.energyTransportPolicy || existingEtp.surveyBlueprintPolicy || {})
           };
-          if (!existingEtp) {
-            CampaignStore.createCampaign({
-              id: etpCampId,
-              title: '[글로벌리서치] 2026년 에너지총조사 (수송부문 - 자가용·관용차) - A105 김정례 (46건)',
-              description: 'g-smartdata.co.kr Contact(SNUM=6470) ➔ seolmoon.com(GR20260827-1-001-03) · 서울 12건 + 인천 18건 + 경기 16건 = 총 46건(승합 19건 + 화물 27건) · KEEI 5중 물리·에너지 수지 균형 공식 · 차종별 개인/관용 현실배분 · 1,138인 통합 페르소나 DB · AGREE/GIFT01(99%) 완료직전 안전 대기',
-              quotaType: 'b2b',
-              surveyType: 'energy_transport_private',
-              loginId: 'A105',
-              loginPw: 'A105',
-              surveyorName: '김정례',
-              quotaSourceFile: etpFile,
-              energyTransportPolicy: defaultEtpPolicy,
-              surveyBlueprintPolicy: defaultEtpPolicy,
-              masterBaseline: { policy: defaultEtpPolicy },
-              hasMasterBlueprint: true,
-              guidelineConfig: {
-                surveyUrl: 'https://g-smartdata.co.kr/Contact/Login/?SNUM=6470',
-                topic: '2026년 에너지총조사 수송부문 실태조사 (자가용 및 관용자동차)',
-                engine: 'energy_transport_private',
-                headless: true
-              },
-              quotaDatabase: etpList
+          const curDb = Array.isArray(existingEtp.quotaDatabase) ? existingEtp.quotaDatabase : [];
+          if (curDb.length === 0) {
+            CampaignStore.updateCampaign(pSpec.id, {
+              quotaDatabase: etpList,
+              quotaSourceFile: pSpec.file,
+              energyTransportPolicy: mergedPolicy,
+              surveyBlueprintPolicy: mergedPolicy,
+              masterBaseline: existingEtp.masterBaseline || { policy: mergedPolicy },
+              hasMasterBlueprint: true
             });
           } else {
-            const mergedPolicy = {
-              ...defaultEtpPolicy,
-              ...(existingEtp.energyTransportPolicy || existingEtp.surveyBlueprintPolicy || {})
-            };
-            const curDb = Array.isArray(existingEtp.quotaDatabase) ? existingEtp.quotaDatabase : [];
-            if (curDb.length === 0) {
-              CampaignStore.updateCampaign(etpCampId, {
-                quotaDatabase: etpList,
-                quotaSourceFile: etpFile,
+            const freshBySeq = new Map(etpList.map(r => [Number(r.seq || r.index), r]));
+            let upgradedRows = 0;
+            const nextDb = curDb.map((row, idx) => {
+              const seqKey = Number(row.seq || row.index || (idx + 1));
+              const fresh = freshBySeq.get(seqKey);
+              const isUntouched = !row.uid && (!row.quotaStatus || row.quotaStatus === 'ready') && !row.customGuide;
+              if (fresh && isUntouched && !row.exactEffB08) {
+                upgradedRows++;
+                return { ...fresh };
+              }
+              return row;
+            });
+            const needPolicySync = !existingEtp.energyTransportPolicy?.ownershipStrategy || upgradedRows > 0;
+            if (needPolicySync) {
+              CampaignStore.updateCampaign(pSpec.id, {
+                quotaDatabase: nextDb,
                 energyTransportPolicy: mergedPolicy,
                 surveyBlueprintPolicy: mergedPolicy,
                 masterBaseline: existingEtp.masterBaseline || { policy: mergedPolicy },
                 hasMasterBlueprint: true
               });
-            } else {
-              // 아직 컨택 UID가 발번되지 않은 대기(ready) 행은 최신 5중 에너지수지·제원 정합 값으로 무손실 보강
-              const freshBySeq = new Map(etpList.map(r => [Number(r.seq || r.index), r]));
-              let upgradedRows = 0;
-              const nextDb = curDb.map((row, idx) => {
-                const seqKey = Number(row.seq || row.index || (idx + 1));
-                const fresh = freshBySeq.get(seqKey);
-                const isUntouched = !row.uid && (!row.quotaStatus || row.quotaStatus === 'ready') && !row.customGuide;
-                if (fresh && isUntouched && !row.exactEffB08) {
-                  upgradedRows++;
-                  return { ...fresh };
-                }
-                return row;
-              });
-              const needPolicySync = !existingEtp.energyTransportPolicy?.ownershipStrategy || upgradedRows > 0;
-              if (needPolicySync) {
-                CampaignStore.updateCampaign(etpCampId, {
-                  quotaDatabase: nextDb,
-                  energyTransportPolicy: mergedPolicy,
-                  surveyBlueprintPolicy: mergedPolicy,
-                  masterBaseline: existingEtp.masterBaseline || { policy: mergedPolicy },
-                  hasMasterBlueprint: true
-                });
-              }
             }
           }
         }
       }
+
+      const commercialSpecs = [
+        {
+          id: 'camp_energy_transport_commercial_a105',
+          loginId: 'A105',
+          surveyorName: '김정례',
+          file: 'quota_energy_transport_commercial_a105.json'
+        },
+        {
+          id: 'camp_energy_transport_commercial_a101',
+          loginId: 'A101',
+          surveyorName: '강영미',
+          file: 'quota_energy_transport_commercial_a101.json'
+        }
+      ];
+
+      for (const cSpec of commercialSpecs) {
+        const etcPath = path.join(quotasDir, cSpec.file);
+        if (!fs.existsSync(etcPath)) continue;
+        const etcJson = JSON.parse(fs.readFileSync(etcPath, 'utf-8'));
+        const etcList = etcJson.data || etcJson.items || [];
+        if (etcList.length === 0) continue;
+
+        const allNow = CampaignStore.getAllCampaigns();
+        const existingEtc = allNow.find(c => c.id === cSpec.id);
+        const defaultEtcPolicy = {
+          stopBeforeComplete: true,
+          loginId: cSpec.loginId,
+          loginPw: cSpec.loginId,
+          taxiEvSharePct: 25,
+          kmScalePct: 100,
+          effScalePct: 100,
+          e1DefaultPolicy: 'AUTO',
+          e3PrimaryPair: '5,6',
+          e4FreightPolicy: '1',
+          e5HydrogenPolicy: '1',
+          e6TaxiTechPolicy: '2',
+          e7TireGradePolicy: '3'
+        };
+
+        if (!existingEtc) {
+          CampaignStore.createCampaign({
+            id: cSpec.id,
+            title: `[글로벌리서치] 2026년 에너지총조사 (수송부문 - 개인택시·개인화물) - ${cSpec.loginId} ${cSpec.surveyorName} (23건)`,
+            description: `GIFT(gift.globalri.it [면접원]) ➔ svybx.kr(PID=S21756wrhm32) · 서울 8건(택시5·화물3) + 인천 8건(택시4·화물4) + 경기 7건(택시3·화물4) = 총 23건 · 실측 DB 010 연락처 무중복 배정 · KEEI 에너지수지(소비량=주행÷연비) 100% 일치 · Out.asp 직전 99% 안전 대기`,
+            quotaType: 'b2b',
+            surveyType: 'energy_transport_commercial',
+            loginId: cSpec.loginId,
+            loginPw: cSpec.loginId,
+            surveyorName: cSpec.surveyorName,
+            quotaSourceFile: cSpec.file,
+            energyTransportCommercialPolicy: defaultEtcPolicy,
+            surveyBlueprintPolicy: defaultEtcPolicy,
+            masterBaseline: { policy: defaultEtcPolicy },
+            hasMasterBlueprint: true,
+            guidelineConfig: {
+              surveyUrl: 'https://gift.globalri.it/outsourcing-login',
+              topic: '2026년 에너지총조사 수송부문 실태조사 (영업용 개인택시·개인화물)',
+              engine: 'energy_transport_commercial',
+              headless: true
+            },
+            quotaDatabase: etcList
+          });
+        } else {
+          const mergedPolicy = {
+            ...defaultEtcPolicy,
+            ...(existingEtc.energyTransportCommercialPolicy || existingEtc.surveyBlueprintPolicy || {})
+          };
+          const curDb = Array.isArray(existingEtc.quotaDatabase) ? existingEtc.quotaDatabase : [];
+          if (curDb.length === 0) {
+            CampaignStore.updateCampaign(cSpec.id, {
+              quotaDatabase: etcList,
+              quotaSourceFile: cSpec.file,
+              energyTransportCommercialPolicy: mergedPolicy,
+              surveyBlueprintPolicy: mergedPolicy,
+              masterBaseline: existingEtc.masterBaseline || { policy: mergedPolicy },
+              hasMasterBlueprint: true
+            });
+          }
+        }
+      }
     } catch (etpErr) {
-      console.warn('[CampaignSeeder] 에너지총조사 수송(자가용) 캠페인 시드 경고:', etpErr.message);
+      console.warn('[CampaignSeeder] 에너지총조사 수송 캠페인 시드 경고:', etpErr.message);
     }
   } catch (err) {
     console.warn('[CampaignSeeder] 초기 캠페인 시드 처리 경고:', err.message);

@@ -27,7 +27,7 @@ export function isQuotaItemDone(item = {}, surveyType = '') {
   if (qs === 'completed' || st === '완료' || st === '조사완료' || st.includes('완료(100%)')) {
     return true;
   }
-  if (surveyType === 'metrix_seoul_panel' || surveyType === 'gallup_return_farm' || surveyType === 'relim_forestry' || surveyType === 'energy_transport_private') {
+  if (surveyType === 'metrix_seoul_panel' || surveyType === 'gallup_return_farm' || surveyType === 'relim_forestry' || surveyType === 'energy_transport_private' || surveyType === 'energy_transport_commercial') {
     if (qs === 'pilot_done' || st.includes('99%') || st.includes('완료직전')) return true;
   }
   if (surveyType === 'metrix_panel') {
@@ -60,6 +60,35 @@ function compareSegmentKeys(a, b) {
  */
 export function resolveSurveySegmentAxes(surveyType = '', db = []) {
   if (!Array.isArray(db) || db.length === 0) return [];
+
+  if (surveyType === 'energy_transport_commercial') {
+    return [
+      {
+        id: 'region_sector',
+        label: '조사지역 · 업종별 (권장 · 서울/인천/경기 × 개인택시·개인화물)',
+        shortLabel: '지역·업종',
+        extractor: (it) => `${it.region || '서울'} · ${it.sectorLabel || '개인택시운송업'}`
+      },
+      {
+        id: 'sector_only',
+        label: '업종별 (개인택시 12건 / 개인화물 11건)',
+        shortLabel: '업종(택시·화물)',
+        extractor: (it) => String(it.sectorLabel || '개인택시운송업').trim()
+      },
+      {
+        id: 'region_only',
+        label: '조사지역별 (서울 8건 / 인천 8건 / 경기 7건)',
+        shortLabel: '조사지역',
+        extractor: (it) => `${it.region || '서울'} (${it.sido || ''})`.trim()
+      },
+      {
+        id: 'binding_status',
+        label: 'GIFT CAPI URL 바인딩 상태별 (바인딩완료 / 미바인딩)',
+        shortLabel: 'CAPI바인딩',
+        extractor: (it) => (it.capiResid || it.slotUrl || it.surveyUrl) ? 'CAPI 바인딩 완료' : 'URL 미바인딩'
+      }
+    ];
+  }
 
   if (surveyType === 'energy_transport_private') {
     return [

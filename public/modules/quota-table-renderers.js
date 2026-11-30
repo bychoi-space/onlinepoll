@@ -52,6 +52,7 @@ export const HRC_B11_OPTIONS = [
 
 export function renderQuotaTableHead({
   quotaTableHead,
+  isEnergyTransportCommercial,
   isEnergyTransportPrivate,
   isGallupAgriwork,
   isRelimForestry,
@@ -65,7 +66,26 @@ export function renderQuotaTableHead({
   isAssoc
 }) {
   if (!quotaTableHead) return;
-  if (isEnergyTransportPrivate) {
+  if (isEnergyTransportCommercial) {
+    quotaTableHead.innerHTML = `
+      <tr>
+        <th class="th-no text-center" style="width: 44px;">
+          <input type="checkbox" id="cb-etc-check-all" class="seg-card-checkbox" title="현재 필터 목록 실행가능 항목 전체 선택/해제" />
+        </th>
+        <th class="th-no">순번</th>
+        <th>조사지역 · 시군구</th>
+        <th>업종 · 사업형태(A3)</th>
+        <th>사업체명 · 대표/차주</th>
+        <th>실측 연락처(010)</th>
+        <th>차종 · 연료 · 운행형태</th>
+        <th>2025 주행 · 연비 · 소비량</th>
+        <th>연간 수송량 · E1계획</th>
+        <th>GIFT CAPI 코드</th>
+        <th class="th-status">진행 상태</th>
+        <th class="text-center" style="min-width: 118px;">개별 실행</th>
+      </tr>
+    `;
+  } else if (isEnergyTransportPrivate) {
     quotaTableHead.innerHTML = `
       <tr>
         <th class="th-no text-center" style="width: 44px;">
@@ -305,6 +325,7 @@ export function renderQuotaTableHead({
 
 export function renderEmptyQuotaTableRow({
   quotaTableBody,
+  isEnergyTransportCommercial,
   isEnergyTransportPrivate,
   isGallupAgriwork,
   isRelimForestry,
@@ -318,7 +339,7 @@ export function renderEmptyQuotaTableRow({
   isAssoc
 }) {
   if (!quotaTableBody) return;
-  const colSpan = isEnergyTransportPrivate
+  const colSpan = (isEnergyTransportCommercial || isEnergyTransportPrivate)
     ? 12
     : (isGallupAgriwork
       ? 14
@@ -331,8 +352,10 @@ export function renderEmptyQuotaTableRow({
             : (isAssoc ? 11 : (isKona ? 9 : 13))))));
 
   let emptyMsg = '아직 구축된 사업자 DB가 없습니다.<br>상단의 <strong>[기존 쿼터 불러오기]</strong>에서 쿼터를 선택해 장착해 주세요.';
-  if (isEnergyTransportPrivate) {
-    emptyMsg = '아직 장착된 에너지총조사(수송·자가용 46건) 쿼터가 없습니다.<br>상단의 <strong>[기존 쿼터 불러오기]</strong>에서 <code>quota_energy_transport_private_a105.json</code>을 선택하거나 <strong>[Contact 실시간 현황 동기화]</strong>를 클릭해 주세요.';
+  if (isEnergyTransportCommercial) {
+    emptyMsg = '아직 장착된 에너지총조사(수송·영업용 23건) 쿼터가 없습니다.<br>상단의 <strong>[기존 쿼터 불러오기]</strong>에서 <code>quota_energy_transport_commercial_a105.json</code> 또는 <code>a101.json</code>을 선택해 장착해 주세요.';
+  } else if (isEnergyTransportPrivate) {
+    emptyMsg = '아직 장착된 에너지총조사(수송·자가용 46건) 쿼터가 없습니다.<br>상단의 <strong>[기존 쿼터 불러오기]</strong>에서 <code>quota_energy_transport_private_a105.json</code> 또는 <code>a101.json</code>을 선택하거나 <strong>[Contact 실시간 현황 동기화]</strong>를 클릭해 주세요.';
   } else if (isGallupAgriwork) {
     emptyMsg = '아직 장착된 농업고용인력 실태조사 쿼터가 없습니다.<br>상단의 <strong>[기존 쿼터 불러오기]</strong>에서 <code>quota_gallup_agriwork_2025</code>를 선택해 장착해 주세요.';
   } else if (isRelimForestry) {
@@ -3200,6 +3223,286 @@ export function renderEnergyTransportQuotaTable({
     }
 
     const btnTopRun = etpBar.querySelector('#btn-etp-top-batch-run');
+    if (btnTopRun && typeof onTriggerBatchRun === 'function') {
+      btnTopRun.addEventListener('click', () => onTriggerBatchRun('selected'));
+    }
+  }
+}
+
+/**
+ * [2026년 에너지총조사 수송부문 - 영업용 개인택시·개인화물 (PID=S21756wrhm32 · 23건)] 전용 STEP 1 쿼터 테이블 렌더러
+ */
+export function renderEnergyTransportCommercialQuotaTable({
+  db = [],
+  quotaTableBody,
+  checkedEtcSeqs = new Set(),
+  selectedSegments = new Set(),
+  activeAxisId = 'region_sector',
+  onAxisChange = null,
+  onSelectionChange = null,
+  onReRender = null,
+  onRunSingle = null,
+  onBindCapiUrls = null,
+  onTriggerBatchRun = null
+}) {
+  if (!quotaTableBody) return;
+
+  const tableScrollContainer = quotaTableBody.closest('.table-scroll-container');
+  let etcBar = document.getElementById('etc-segment-filter-bar');
+  if (!etcBar && tableScrollContainer && tableScrollContainer.parentNode) {
+    etcBar = document.createElement('div');
+    etcBar.id = 'etc-segment-filter-bar';
+    etcBar.className = 'metrix-slim-toolbar kbpi-segment-toolbar';
+    tableScrollContainer.parentNode.insertBefore(etcBar, tableScrollContainer);
+  } else if (etcBar) {
+    etcBar.classList.remove('d-none');
+  }
+
+  const axes = resolveSurveySegmentAxes('energy_transport_commercial', db);
+  const currentAxis = axes.find(a => a.id === activeAxisId) || axes[0];
+  const segStats = computeSegmentStats({ db, surveyType: 'energy_transport_commercial', axis: currentAxis });
+  const validSegSet = new Set(segStats.map(s => s.segName));
+  Array.from(selectedSegments).forEach(s => {
+    if (!validSegSet.has(s)) selectedSegments.delete(s);
+  });
+
+  const indexedDb = db.map((item, idx) => ({
+    item,
+    seq: Number(item.index || item.seq || (idx + 1)),
+    segName: currentAxis ? String(currentAxis.extractor(item, idx) || '기타').trim() : '전체',
+    done: isQuotaItemDone(item, 'energy_transport_commercial')
+  }));
+
+  const isAllMode = (selectedSegments.size === 0);
+  const visibleIndexed = isAllMode
+    ? indexedDb
+    : indexedDb.filter(r => selectedSegments.has(r.segName));
+
+  const actionableCheckedCount = indexedDb.filter(r => r.item.quotaStatus !== 'completed' && checkedEtcSeqs.has(r.seq)).length;
+  const boundCount = db.filter(it => Boolean(it.capiResid || it.slotUrl || it.surveyUrl)).length;
+  const wait99Count = db.filter(it => it.quotaStatus === 'pilot_done' || String(it.status || '').includes('99%')).length;
+  const done100Count = db.filter(it => it.quotaStatus === 'completed' || String(it.status || '').includes('완료(100%)')).length;
+
+  const e1LabelMap = {
+    '1': '1.현재도입중',
+    '2': '2.1년이내도입',
+    '3': '3.2~3년내도입',
+    '4': '4.도입검토중',
+    '5': '5.계획없음(E2)'
+  };
+
+  if (etcBar) {
+    etcBar.innerHTML = `
+      <div class="kbpi-bar-top-row">
+        <div class="kbpi-bar-left">
+          <span class="kbpi-bar-label"><i class="fa-solid fa-filter text-primary-color"></i> 구분자 필터:</span>
+          <select id="sel-etc-step1-axis" class="figma-select seg-axis-select">
+            ${axes.map(ax => `<option value="${escapeHtml(ax.id)}" ${ax.id === currentAxis?.id ? 'selected' : ''}>${escapeHtml(ax.shortLabel)} 기준</option>`).join('')}
+          </select>
+          <button type="button" class="hrc-use-chip ${isAllMode ? 'is-active' : ''}" data-etc-seg="__ALL__">
+            <span>전체</span>
+            <span class="hrc-use-chip-count">${db.length}건 (바인딩 ${boundCount} · 99%대기 ${wait99Count} · 완료 ${done100Count})</span>
+          </button>
+          ${segStats.map(st => {
+            const active = selectedSegments.has(st.segName);
+            const doneCls = st.pending === 0 ? 'is-all-done' : '';
+            return `
+              <button type="button" class="hrc-use-chip ${active ? 'is-active' : ''} ${doneCls}" data-etc-seg="${escapeHtml(st.segName)}">
+                <span>${escapeHtml(st.segName)}</span>
+                <span class="hrc-use-chip-count">${st.pending}/${st.total}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <div class="kbpi-bar-right" style="display:flex; gap:6px; flex-wrap:wrap;">
+          <a href="https://gift.globalri.it/project/pt-project" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-secondary btn-pill-small" style="text-decoration:none;" title="GIFT 포털([면접원] 로그인) ➔ [조사 새로 시작] ➔ [조사시작]에서 svybx.kr URL을 복사하세요">
+            <i class="fa-solid fa-up-right-from-square text-primary-color"></i> GIFT 조사화면 열기
+          </a>
+          <button type="button" class="btn-pill btn-pill-secondary btn-pill-small font-bold" id="btn-etc-step1-bind-capi" title="GIFT에서 발급된 svybx.kr 설문 URL 또는 CAPI_... 코드를 일괄/개별 바인딩합니다">
+            <i class="fa-solid fa-link text-success-color"></i> 🔗 GIFT CAPI 설문 URL 바인딩
+          </button>
+          <button
+            type="button"
+            class="btn-pill btn-pill-primary btn-pill-small font-bold"
+            id="btn-etc-top-batch-run"
+            data-has-targets="${actionableCheckedCount > 0 ? '1' : '0'}"
+            ${actionableCheckedCount === 0 ? 'disabled' : ''}
+          >
+            <i class="fa-solid fa-play"></i> 선택 구분 99% 안전 배치 실행 (${actionableCheckedCount}건)
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  quotaTableBody.innerHTML = visibleIndexed.map(({ item, seq }) => {
+    const isChecked = checkedEtcSeqs.has(seq);
+    const qs = item.quotaStatus || 'ready';
+    const stStr = String(item.status || '대기');
+    const isCompleted = (qs === 'completed' || stStr.includes('완료(100%)') || stStr === '완료');
+    const isWait99 = (!isCompleted && (qs === 'pilot_done' || stStr.includes('99%')));
+    const isRunning = (qs === 'running');
+    const isBound = Boolean(item.capiResid || item.slotUrl || item.surveyUrl);
+
+    let statusBadge = isBound
+      ? '<span class="badge-status ready">바인딩완료(대기)</span>'
+      : '<span class="badge-status" style="background:rgba(148,163,184,0.18); color:#475569;">URL 미바인딩</span>';
+    if (isRunning) {
+      statusBadge = '<span class="badge-status running"><i class="fa-solid fa-spinner fa-spin"></i> 진행중</span>';
+    } else if (isCompleted) {
+      statusBadge = '<span class="badge-status completed">완료(100%)</span>';
+    } else if (isWait99) {
+      statusBadge = `<span class="badge-status pilot">${escapeHtml(stStr.includes('99%') ? stStr : '완료직전(99%)')}</span>`;
+    } else if (qs === 'error') {
+      statusBadge = `<span class="badge-status error" title="${escapeHtml(item.error || '')}">오류</span>`;
+    }
+
+    let actionBtn = '';
+    if (isCompleted) {
+      actionBtn = `<button type="button" class="btn-pill btn-pill-secondary btn-pill-small" disabled style="opacity:0.45;">제출완료</button>`;
+    } else if (isRunning) {
+      actionBtn = `<button type="button" class="btn-pill btn-pill-primary btn-pill-small" disabled><i class="fa-solid fa-spinner fa-spin"></i> 실행중</button>`;
+    } else if (!isBound) {
+      actionBtn = `<button type="button" class="btn-pill btn-pill-secondary btn-pill-small btn-etc-bind-row" data-seq="${seq}" title="먼저 GIFT에서 발급한 CAPI 설문 URL을 이 슬롯에 바인딩합니다"><i class="fa-solid fa-link"></i> URL 바인딩</button>`;
+    } else if (isWait99) {
+      actionBtn = `<button type="button" class="btn-pill btn-pill-secondary btn-pill-small btn-etc-run-single" data-seq="${seq}" title="Out.asp 직전(99%) 안전 대기 상태 재검증">↻ 99% 재검증</button>`;
+    } else {
+      actionBtn = `<button type="button" class="btn-pill btn-pill-primary btn-pill-small btn-etc-run-single" data-seq="${seq}" title="svyF001 ~ 마지막 문항(E5/E7) 저장 및 Out.asp 직전 99% 안전 대기 실행">▷ 99% 실행</button>`;
+    }
+
+    const capiLinkUrl = item.surveyUrl || item.slotUrl || (item.capiResid ? `https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=${encodeURIComponent(item.capiResid)}&rtype=1` : '');
+    const residDisplay = isBound
+      ? `<div style="display:flex; align-items:center; justify-content:center; gap:4px;">
+           <a href="${escapeHtml(capiLinkUrl)}" target="_blank" rel="noopener noreferrer" class="font-mono font-bold text-primary-color" title="설문 화면 새 탭 열기">${escapeHtml(item.capiResid || item.uid || 'CAPI_링크')} ↗</a>
+           <button type="button" class="btn-etc-bind-row" data-seq="${seq}" style="border:none; background:transparent; cursor:pointer; color:#64748b; padding:2px;" title="이 행의 CAPI URL 변경"><i class="fa-solid fa-pen-to-square"></i></button>
+         </div>`
+      : `<button type="button" class="btn-pill btn-pill-secondary btn-pill-small btn-etc-bind-row font-mono" data-seq="${seq}" title="클릭하여 이 슬롯(#${seq})에 GIFT CAPI URL 바인딩">+ CAPI 입력</button>`;
+
+    const isTaxi = (item.sectorCode === 'TAXI' || String(item.sectorLabel || '').includes('택시'));
+    const sectorBadgeCls = isTaxi ? 'pilot' : 'ready';
+    const opShapeLabel = isTaxi ? '개인(D3_2=2)' : `직영 · ${item.d1_1Label || '화물'} · ${item.d1_3Label || ''}`;
+
+    return `
+      <tr class="${isChecked ? 'globalri-row-checked' : ''}" data-row-idx="${seq}">
+        <td class="text-center">
+          <input type="checkbox" class="cb-etc-row seg-card-checkbox" data-seq="${seq}" ${isChecked ? 'checked' : ''} ${isCompleted ? 'disabled' : ''} />
+        </td>
+        <td class="text-center font-mono font-bold">${seq}</td>
+        <td>
+          <div><strong>${escapeHtml(item.region || '-')}</strong> · ${escapeHtml(item.sigungu || '-')}</div>
+          <div class="font-caption text-dim">셀 #${escapeHtml(String(item.cellSeq || 1))}/${escapeHtml(String(item.cellTotal || 1))} · ${escapeHtml(item.surveyorId || '')}</div>
+        </td>
+        <td>
+          <span class="badge-status ${sectorBadgeCls}">${escapeHtml(isTaxi ? '개인택시' : '개인화물')}</span>
+          <div class="font-caption font-bold mt-2">A3=${escapeHtml(String(item.a3Code || ''))} ${escapeHtml(item.a3Label || '')}</div>
+        </td>
+        <td>
+          <div><strong>${escapeHtml(item.companyName || '-')}</strong></div>
+          <div class="font-caption text-dim">대표: <strong>${escapeHtml(item.respondentName || '-')}</strong> (${escapeHtml(item.sq1Dept || '')} · ${escapeHtml(item.gender || '남')})</div>
+        </td>
+        <td class="font-mono">
+          <div><strong>${escapeHtml(item.phone || '-')}</strong></div>
+          <div class="font-caption text-dim">실측DB 무중복</div>
+        </td>
+        <td>
+          <div><strong>${escapeHtml(item.vehicleModelDesc || '-')}</strong></div>
+          <div class="font-caption text-dim">${escapeHtml(item.fuelLabel || '-')} · ${escapeHtml(opShapeLabel)}</div>
+        </td>
+        <td class="font-mono">
+          <div><strong>${Number(item.annualKm || 0).toLocaleString()}</strong>km ÷ <strong>${escapeHtml(String(item.fuelEff || '-'))}</strong>${escapeHtml(item.effUnitLabel || 'km/ℓ')}</div>
+          <div class="font-caption text-dim">소비량: <strong>${Number(item.annualFuelAmt || 0).toLocaleString()}</strong>${escapeHtml(item.fuelUnitLabel || 'ℓ')}/년</div>
+        </td>
+        <td class="font-mono">
+          <div>수송: <strong>${Number(item.annualTransportAmt || 0).toLocaleString()}</strong>${escapeHtml(item.transportUnitLabel || '인')}</div>
+          <div class="font-caption text-dim">${escapeHtml(e1LabelMap[String(item.e1Code || '4')] || `E1=${item.e1Code}`)}</div>
+        </td>
+        <td class="text-center">${residDisplay}</td>
+        <td class="text-center">${statusBadge}</td>
+        <td class="text-center">${actionBtn}</td>
+      </tr>
+    `;
+  }).join('');
+
+  const syncCheckedBySegments = () => {
+    checkedEtcSeqs.clear();
+    if (selectedSegments.size === 0) return;
+    indexedDb.forEach(r => {
+      if (!r.done && selectedSegments.has(r.segName)) {
+        checkedEtcSeqs.add(r.seq);
+      }
+    });
+  };
+
+  const checkAllEl = document.getElementById('cb-etc-check-all');
+  if (checkAllEl) {
+    const actionableVisible = visibleIndexed.filter(r => r.item.quotaStatus !== 'completed');
+    checkAllEl.checked = actionableVisible.length > 0 && actionableVisible.every(r => checkedEtcSeqs.has(r.seq));
+    checkAllEl.onchange = () => {
+      actionableVisible.forEach(r => {
+        if (checkAllEl.checked) checkedEtcSeqs.add(r.seq);
+        else checkedEtcSeqs.delete(r.seq);
+      });
+      if (typeof onReRender === 'function') onReRender(db);
+      if (typeof onSelectionChange === 'function') onSelectionChange();
+    };
+  }
+
+  quotaTableBody.querySelectorAll('.cb-etc-row').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const seq = Number(cb.getAttribute('data-seq'));
+      if (cb.checked) checkedEtcSeqs.add(seq);
+      else checkedEtcSeqs.delete(seq);
+      if (typeof onReRender === 'function') onReRender(db);
+      if (typeof onSelectionChange === 'function') onSelectionChange();
+    });
+  });
+
+  quotaTableBody.querySelectorAll('.btn-etc-run-single').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const seq = Number(btn.getAttribute('data-seq'));
+      if (seq && typeof onRunSingle === 'function') onRunSingle(seq);
+    });
+  });
+
+  quotaTableBody.querySelectorAll('.btn-etc-bind-row').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const seq = Number(btn.getAttribute('data-seq'));
+      if (typeof onBindCapiUrls === 'function') onBindCapiUrls(seq || null);
+    });
+  });
+
+  if (etcBar) {
+    const axisSel = etcBar.querySelector('#sel-etc-step1-axis');
+    if (axisSel) {
+      axisSel.addEventListener('change', () => {
+        selectedSegments.clear();
+        checkedEtcSeqs.clear();
+        if (typeof onAxisChange === 'function') onAxisChange(axisSel.value);
+      });
+    }
+
+    etcBar.querySelectorAll('[data-etc-seg]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const seg = chip.getAttribute('data-etc-seg');
+        if (seg === '__ALL__') {
+          selectedSegments.clear();
+          checkedEtcSeqs.clear();
+        } else if (seg) {
+          if (selectedSegments.has(seg)) selectedSegments.delete(seg);
+          else selectedSegments.add(seg);
+          syncCheckedBySegments();
+        }
+        if (typeof onReRender === 'function') onReRender(db);
+        if (typeof onSelectionChange === 'function') onSelectionChange();
+      });
+    });
+
+    const btnBind = etcBar.querySelector('#btn-etc-step1-bind-capi');
+    if (btnBind && typeof onBindCapiUrls === 'function') {
+      btnBind.addEventListener('click', () => onBindCapiUrls(null));
+    }
+
+    const btnTopRun = etcBar.querySelector('#btn-etc-top-batch-run');
     if (btnTopRun && typeof onTriggerBatchRun === 'function') {
       btnTopRun.addEventListener('click', () => onTriggerBatchRun('selected'));
     }

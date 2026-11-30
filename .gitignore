@@ -18,6 +18,7 @@ data/*
 !data/kbpi_2027_brand_dict.json
 !data/relim_forestry_blueprint.json
 !data/energy_transport_private_blueprint.json
+!data/energy_transport_commercial_blueprint.json
 !data/sample_metrix_sign.png
 !data/ceo_persona_pool.json
 !data/respondent_persona_pool.json

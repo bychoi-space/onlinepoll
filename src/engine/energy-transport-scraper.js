@@ -31,6 +31,48 @@ export const ENERGY_TRANSPORT_PRIVATE_DEFAULT_CU_ID = '42ebb030-d7a7-4a85-98c0-2
 export const ENERGY_TRANSPORT_PRIVATE_QUOTA_JSON = 'quota_energy_transport_private_a105.json';
 export const ENERGY_TRANSPORT_PRIVATE_QUOTA_XLSX = 'quota_energy_transport_private_a105.xlsx';
 
+export const ENERGY_TRANSPORT_PRIVATE_SURVEYOR_PROFILES = {
+  A105: {
+    surveyorId: 'A105',
+    surveyorName: '김정례',
+    agencyCode: '1',
+    interviewerCode: '105',
+    cuId: '42ebb030-d7a7-4a85-98c0-255192c17e94',
+    seedBase: 647000,
+    quotaJson: 'quota_energy_transport_private_a105.json',
+    quotaXlsx: 'quota_energy_transport_private_a105.xlsx'
+  },
+  A101: {
+    surveyorId: 'A101',
+    surveyorName: '강영미',
+    agencyCode: '1',
+    interviewerCode: '101',
+    cuId: '12c8cfa1-0ba3-471e-b93d-d58c365f6b40',
+    seedBase: 659000,
+    quotaJson: 'quota_energy_transport_private_a101.json',
+    quotaXlsx: 'quota_energy_transport_private_a101.xlsx'
+  }
+};
+
+export function getPrivateSurveyorProfile(surveyorId = 'A105', surveyorName = '') {
+  const key = String(surveyorId || 'A105').trim().toUpperCase();
+  if (ENERGY_TRANSPORT_PRIVATE_SURVEYOR_PROFILES[key]) {
+    return ENERGY_TRANSPORT_PRIVATE_SURVEYOR_PROFILES[key];
+  }
+  const codeMatch = key.match(/^A(\d{3})$/);
+  const lower = key.toLowerCase();
+  return {
+    surveyorId: key,
+    surveyorName: surveyorName || key,
+    agencyCode: '1',
+    interviewerCode: codeMatch ? codeMatch[1] : '105',
+    cuId: ENERGY_TRANSPORT_PRIVATE_DEFAULT_CU_ID,
+    seedBase: 670000,
+    quotaJson: `quota_energy_transport_private_${lower}.json`,
+    quotaXlsx: `quota_energy_transport_private_${lower}.xlsx`
+  };
+}
+
 export const REGION_SPECS = {
   서울: {
     region: '서울',
@@ -279,6 +321,26 @@ export const VEHICLE_CELL_TEMPLATES = {
     weeklyDaysRange: [5, 5],
     onceRefuelAmtRange: [68, 82]
   },
+  TRUCK_3_5T_VAN: {
+    cellCode: 'TRUCK_3_5T_VAN',
+    vehicleCategory: '화물',
+    vehicleGroupLabel: '화물 · 3톤 이상~5톤 미만',
+    cellLabel: '화물 3~5톤 미만 · 밴형',
+    sq05Code: '04',
+    sq09Code: '',
+    sq10Code: '03',
+    sq11Code: '02',
+    minDriverAge: 38,
+    maxDriverAge: 62,
+    preferredGender: '남',
+    models: [
+      { lid: '412', brand: '현대', model: '3.5T TRUCK', payloadKg: 3500, fuelCode: '02', fuelLabel: '경유', eff: '6.4', transCode: '02', yearRange: [2019, 2023], purposeCode: '02' },
+      { lid: '414', brand: '현대', model: '4.5T TRUCK', payloadKg: 4500, fuelCode: '02', fuelLabel: '경유', eff: '5.8', transCode: '02', yearRange: [2018, 2023], purposeCode: '02', sq03Code: '03' }
+    ],
+    drivingDayKmRange: [94, 132],
+    weeklyDaysRange: [5, 6],
+    onceRefuelAmtRange: [94, 118]
+  },
   TRUCK_3_5T_CARGO: {
     cellCode: 'TRUCK_3_5T_CARGO',
     vehicleCategory: '화물',
@@ -320,6 +382,26 @@ export const VEHICLE_CELL_TEMPLATES = {
     drivingDayKmRange: [115, 155],
     weeklyDaysRange: [5, 5],
     onceRefuelAmtRange: [135, 160]
+  },
+  TRUCK_5_8T_DUMP: {
+    cellCode: 'TRUCK_5_8T_DUMP',
+    vehicleCategory: '화물',
+    vehicleGroupLabel: '화물 · 5톤 이상~8톤 미만',
+    cellLabel: '화물 5~8톤 미만 · 덤프형',
+    sq05Code: '04',
+    sq09Code: '',
+    sq10Code: '04',
+    sq11Code: '04',
+    minDriverAge: 43,
+    maxDriverAge: 62,
+    preferredGender: '남',
+    requireLargeLicense: true,
+    models: [
+      { lid: '416', brand: '현대', model: '5T TRUCK', payloadKg: 5000, fuelCode: '02', fuelLabel: '경유', eff: '5.1', transCode: '02', yearRange: [2018, 2023], purposeCode: '02', sq03Code: '03' }
+    ],
+    drivingDayKmRange: [95, 135],
+    weeklyDaysRange: [5, 5],
+    onceRefuelAmtRange: [130, 158]
   },
   TRUCK_8T_OVER_CARGO: {
     cellCode: 'TRUCK_8T_OVER_CARGO',
@@ -365,7 +447,7 @@ export const VEHICLE_CELL_TEMPLATES = {
 };
 
 /**
- * 첨부 배정표(서울 12 + 인천 18 + 경기 16 = 총 46건) 정확 1:1 매트릭스 정의
+ * 김정례 조사원(A105) 첨부 배정표(서울 12 + 인천 18 + 경기 16 = 총 46건, 승합 19 + 화물 27) 정확 1:1 매트릭스
  */
 export const ASSIGNMENT_MATRIX = [
   // 서울 (합계 12건)
@@ -402,6 +484,51 @@ export const ASSIGNMENT_MATRIX = [
   { region: '경기', cellCode: 'TRUCK_5_8T_CARGO', count: 1 },
   { region: '경기', cellCode: 'TRUCK_EV', count: 2 }
 ];
+
+/**
+ * 강영미 조사원(A101) 첨부 배정표(서울 12 + 인천 18 + 경기 16 = 총 46건, 승합 20 + 화물 26) 정확 1:1 매트릭스
+ */
+export const ASSIGNMENT_MATRIX_A101 = [
+  // 서울 (합계 12건: 승합 6 + 화물 6)
+  { region: '서울', cellCode: 'VAN_15_UNDER', count: 5 },
+  { region: '서울', cellCode: 'VAN_35_OVER', count: 1 },
+  { region: '서울', cellCode: 'TRUCK_1T_CARGO', count: 1 },
+  { region: '서울', cellCode: 'TRUCK_1_3T_VAN', count: 1 },
+  { region: '서울', cellCode: 'TRUCK_1_3T_CARGO', count: 1 },
+  { region: '서울', cellCode: 'TRUCK_3_5T_CARGO', count: 1 },
+  { region: '서울', cellCode: 'TRUCK_5_8T_DUMP', count: 1 },
+  { region: '서울', cellCode: 'TRUCK_EV', count: 1 },
+
+  // 인천 (합계 18건: 승합 7 + 화물 11)
+  { region: '인천', cellCode: 'VAN_15_UNDER', count: 6 },
+  { region: '인천', cellCode: 'VAN_16_35', count: 1 },
+  { region: '인천', cellCode: 'TRUCK_1T_PICKUP', count: 1 },
+  { region: '인천', cellCode: 'TRUCK_1T_CARGO', count: 2 },
+  { region: '인천', cellCode: 'TRUCK_1_3T_VAN', count: 2 },
+  { region: '인천', cellCode: 'TRUCK_1_3T_DUMP', count: 1 },
+  { region: '인천', cellCode: 'TRUCK_3_5T_CARGO', count: 1 },
+  { region: '인천', cellCode: 'TRUCK_3_5T_VAN', count: 1 },
+  { region: '인천', cellCode: 'TRUCK_8T_OVER_CARGO', count: 1 },
+  { region: '인천', cellCode: 'TRUCK_EV', count: 2 },
+
+  // 경기 (합계 16건: 승합 7 + 화물 9)
+  { region: '경기', cellCode: 'VAN_15_UNDER', count: 6 },
+  { region: '경기', cellCode: 'VAN_35_OVER', count: 1 },
+  { region: '경기', cellCode: 'TRUCK_1T_PICKUP', count: 1 },
+  { region: '경기', cellCode: 'TRUCK_1T_CARGO', count: 1 },
+  { region: '경기', cellCode: 'TRUCK_1T_DUMP', count: 1 },
+  { region: '경기', cellCode: 'TRUCK_1_3T_VAN', count: 1 },
+  { region: '경기', cellCode: 'TRUCK_1_3T_CARGO', count: 1 },
+  { region: '경기', cellCode: 'TRUCK_3_5T_CARGO', count: 1 },
+  { region: '경기', cellCode: 'TRUCK_5_8T_CARGO', count: 1 },
+  { region: '경기', cellCode: 'TRUCK_EV', count: 2 }
+];
+
+export function getAssignmentMatrixForSurveyor(surveyorId = 'A105') {
+  const key = String(surveyorId || 'A105').trim().toUpperCase();
+  if (key === 'A101') return ASSIGNMENT_MATRIX_A101;
+  return ASSIGNMENT_MATRIX;
+}
 
 export const ENERGY_TRANSPORT_QUOTA_COLUMNS = [
   { key: 'seq', label: '번호' },
@@ -505,28 +632,38 @@ export function computeEnergyBalanceMetrics({
  */
 export function buildDefaultEnergyTransportPrivateQuota({
   surveyorId = 'A105',
-  surveyorName = '김정례'
+  surveyorName = '',
+  excludeItems = []
 } = {}) {
-  const usedState = createRespondentUsedState();
+  const profile = getPrivateSurveyorProfile(surveyorId, surveyorName);
+  const resolvedName = surveyorName || profile.surveyorName;
+  const priorExcluded = Array.isArray(excludeItems) && excludeItems.length > 0
+    ? excludeItems
+    : (profile.surveyorId !== 'A105'
+      ? buildDefaultEnergyTransportPrivateQuota({ surveyorId: 'A105', surveyorName: '김정례' })
+      : []);
+  const usedState = createRespondentUsedState(priorExcluded);
+  const matrix = getAssignmentMatrixForSurveyor(profile.surveyorId);
+  const accountOffset = profile.surveyorId === 'A101' ? 5 : 0;
   const rows = [];
   let seq = 1;
 
-  for (const spec of ASSIGNMENT_MATRIX) {
+  for (const spec of matrix) {
     const regMeta = REGION_SPECS[spec.region];
     const tpl = VEHICLE_CELL_TEMPLATES[spec.cellCode];
 
     for (let cellIdx = 0; cellIdx < spec.count; cellIdx++) {
-      const seed = seq * 131 + cellIdx * 37;
-      const modelSpec = tpl.models[(seq + cellIdx) % tpl.models.length];
-      const dist = regMeta.districts[(seq + cellIdx * 3) % regMeta.districts.length];
+      const seed = (seq + accountOffset * 13) * 131 + cellIdx * 37;
+      const modelSpec = tpl.models[(seq + cellIdx + accountOffset) % tpl.models.length];
+      const dist = regMeta.districts[(seq + cellIdx * 3 + accountOffset * 2) % regMeta.districts.length];
 
       // 승합 15인승 이하는 남/여 자연 혼합(남 80%, 여 20%), 화물/중대형승합은 남성 우선 배정
-      const wantedGender = tpl.preferredGender || (seq % 5 === 0 ? '여' : '남');
+      const wantedGender = tpl.preferredGender || ((seq + accountOffset) % 5 === 0 ? '여' : '남');
       const persona = pickRespondentFromPool({
         gender: wantedGender,
         minAge: tpl.minDriverAge,
         maxAge: tpl.maxDriverAge,
-        seed: 647000 + seq * 17,
+        seed: profile.seedBase + seq * 17,
         usedState
       });
 
@@ -537,7 +674,7 @@ export function buildDefaultEnergyTransportPrivateQuota({
       const minCareer = tpl.requireLargeLicense ? 14 : 5;
       const careerYearsH02 = Math.min(
         age - 18,
-        Math.max(minCareer, Math.min(maxCareer, Math.round(maxCareer * 0.68) + (seq % 4)))
+        Math.max(minCareer, Math.min(maxCareer, Math.round(maxCareer * 0.68) + ((seq + accountOffset) % 4)))
       );
 
       // 연식(A06)·최초등록년월(A07) vs 본인 구입·운용년월(SQ06) 3단 시계열 정합 (<= 2024년 11월)
@@ -545,7 +682,7 @@ export function buildDefaultEnergyTransportPrivateQuota({
       const firstRegMonthNum = detBetween(1, 11, seed + 5);
       const firstRegMonth = String(firstRegMonthNum).padStart(2, '0');
 
-      const isUsedOrRotated = (firstRegYear <= 2022) && (seq % 4 === 0);
+      const isUsedOrRotated = (firstRegYear <= 2022) && ((seq + accountOffset) % 4 === 0);
       const acquireYear = isUsedOrRotated ? Math.min(2024, firstRegYear + 1 + (seq % 2)) : firstRegYear;
       const acquireMonthNum = isUsedOrRotated ? detBetween(2, 11, seed + 9) : firstRegMonthNum;
       const acquireMonth = String(acquireMonthNum).padStart(2, '0');
@@ -587,13 +724,13 @@ export function buildDefaultEnergyTransportPrivateQuota({
         firstRegMonth: firstRegMonthNum,
         feltEffRatioPct: 88,
         tripKnowRatePct: 30,
-        seq
+        seq: seq + accountOffset
       });
 
       // 주간 운행일수(B03) 연동 자가용/대중교통 이용비중(I04, 합계 100%)
       const carSharePctI04 = energy.weeklyDaysB03 >= 6
-        ? (seq % 2 === 0 ? 85 : 90)
-        : (energy.weeklyDaysB03 === 5 ? (seq % 2 === 0 ? 75 : 80) : 70);
+        ? ((seq + accountOffset) % 2 === 0 ? 85 : 90)
+        : (energy.weeklyDaysB03 === 5 ? ((seq + accountOffset) % 2 === 0 ? 75 : 80) : 70);
       const transitSharePctI04 = 100 - carSharePctI04;
 
       // 보유형태·주용도·차종 연동 직업(H05)·학력(H04)·소득(H06)·주거/주차(I01/I02)
@@ -607,11 +744,11 @@ export function buildDefaultEnergyTransportPrivateQuota({
           : (purposeCodeA02 === '02' ? ['04', '05', '03', '08'] : ['03', '02', '04', '05']));
       const incomeChoices = ['04', '05', '06', '05', '07'];
       const housingCodeI01 = tpl.requireLargeLicense
-        ? (seq % 2 === 0 ? '03' : '02')
-        : (['01', '01', '03', '02', '01'][seq % 5]);
+        ? ((seq + accountOffset) % 2 === 0 ? '03' : '02')
+        : (['01', '01', '03', '02', '01'][(seq + accountOffset) % 5]);
       const parkingCodeI02 = tpl.requireLargeLicense
         ? '03'
-        : (housingCodeI01 === '01' ? '01' : (seq % 3 === 0 ? '02' : '01'));
+        : (housingCodeI01 === '01' ? '01' : ((seq + accountOffset) % 3 === 0 ? '02' : '01'));
       const walkChoices = ['01', '02', '02', '03', '02'];
 
       const specSummary = tpl.sq05Code === '03'
@@ -624,10 +761,11 @@ export function buildDefaultEnergyTransportPrivateQuota({
         cellSeq: cellIdx + 1,
         cellTotal: spec.count,
         uid: '',
-        surveyorId,
-        surveyorName,
-        agencyCode: '1',
-        interviewerCode: '105',
+        cuId: profile.cuId,
+        surveyorId: profile.surveyorId,
+        surveyorName: resolvedName,
+        agencyCode: profile.agencyCode,
+        interviewerCode: profile.interviewerCode,
         region: regMeta.region,
         sido: regMeta.sido,
         sigungu: dist.name,
@@ -692,13 +830,13 @@ export function buildDefaultEnergyTransportPrivateQuota({
         ageGroup: persona.ageGroup || `${Math.floor(age / 10) * 10}대`,
         birthYear: 2026 - age,
         careerYearsH02,
-        eduCodeH04: eduChoices[seq % eduChoices.length],
-        jobCodeH05: jobChoices[seq % jobChoices.length],
-        incomeCodeH06: incomeChoices[seq % incomeChoices.length],
+        eduCodeH04: eduChoices[(seq + accountOffset) % eduChoices.length],
+        jobCodeH05: jobChoices[(seq + accountOffset) % jobChoices.length],
+        incomeCodeH06: incomeChoices[(seq + accountOffset) % incomeChoices.length],
         householdSizeH07: detBetween(2, 4, seed + 41),
         housingCodeI01,
         parkingCodeI02,
-        transitWalkCodeI03: walkChoices[seq % walkChoices.length],
+        transitWalkCodeI03: walkChoices[(seq + accountOffset) % walkChoices.length],
         carSharePctI04,
         transitSharePctI04,
         slotUrl: ENERGY_TRANSPORT_PRIVATE_PORTAL_URL,
@@ -721,13 +859,15 @@ export function persistEnergyTransportPrivateQuota({
   quotaDatabase = [],
   quotasDir = defaultQuotasDir,
   surveyorId = 'A105',
-  surveyorName = '김정례'
+  surveyorName = ''
 } = {}) {
+  const profile = getPrivateSurveyorProfile(surveyorId, surveyorName);
+  const resolvedName = surveyorName || profile.surveyorName;
   if (!fs.existsSync(quotasDir)) {
     fs.mkdirSync(quotasDir, { recursive: true });
   }
-  const jsonPath = path.join(quotasDir, ENERGY_TRANSPORT_PRIVATE_QUOTA_JSON);
-  const xlsxPath = path.join(quotasDir, ENERGY_TRANSPORT_PRIVATE_QUOTA_XLSX);
+  const jsonPath = path.join(quotasDir, profile.quotaJson);
+  const xlsxPath = path.join(quotasDir, profile.quotaXlsx);
 
   const regionBreakdown = {};
   for (const row of quotaDatabase) {
@@ -736,14 +876,14 @@ export function persistEnergyTransportPrivateQuota({
   }
 
   const payload = {
-    title: `[SNUM 6470] 2026년 에너지총조사 수송부문(자가용·관용차) - ${surveyorName}(${surveyorId}) 46건`,
+    title: `[SNUM 6470] 2026년 에너지총조사 수송부문(자가용·관용차) - ${resolvedName}(${profile.surveyorId}) ${quotaDatabase.length}건`,
     type: 'ENERGY_TRANSPORT_PRIVATE_2026',
     surveyType: 'energy_transport_private',
     snum: ENERGY_TRANSPORT_PRIVATE_SNUM,
     gpid: ENERGY_TRANSPORT_PRIVATE_GPID,
-    surveyorId,
-    surveyorName,
-    marketName: `에너지총조사 수송부문(자가용·관용차) · ${surveyorName}(${surveyorId})`,
+    surveyorId: profile.surveyorId,
+    surveyorName: resolvedName,
+    marketName: `에너지총조사 수송부문(자가용·관용차) · ${resolvedName}(${profile.surveyorId})`,
     updatedAt: new Date().toISOString(),
     targetTotal: quotaDatabase.length,
     count: quotaDatabase.length,

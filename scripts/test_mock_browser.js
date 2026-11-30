@@ -59,6 +59,8 @@ const filesToCheck = [
   'public/modules/blueprint-energy-transport.js',
   'src/engine/energy-transport-scraper.js',
   'src/engine/energy-transport-runner.js',
+  'src/engine/energy-transport-commercial-scraper.js',
+  'src/engine/energy-transport-commercial-runner.js',
   'src/ai/persona.js',
   'src/ai/decision.js'
 ];
@@ -1380,4 +1382,118 @@ if (!etpTbody.innerHTML.includes(etpRows[0].respondentName) || !etpBarEl.innerHT
   throw new Error('energy_transport_private quota table mock DOM render failed');
 }
 console.log('✅ [추가 검증] 2026년 에너지총조사 수송부문(자가용·관용차 46건 · KEEI 5중 에너지수지 · 관용/개인 배분 · B07/B08 분산 · AGREE 99% 안전대기 · 모의 DOM) 100% 통과');
+
+// 4. 4대 수송부문 캠페인 전수(A105 46+23건 + A101 46+23건 = 138건) 및 영업용(S21756wrhm32) 모의 DOM 검증
+const etpA101Rows = JSON.parse(fsMod.readFileSync('data/quotas/quota_energy_transport_private_a101.json', 'utf8')).data || [];
+const etcA105Rows = JSON.parse(fsMod.readFileSync('data/quotas/quota_energy_transport_commercial_a105.json', 'utf8')).data || [];
+const etcA101Rows = JSON.parse(fsMod.readFileSync('data/quotas/quota_energy_transport_commercial_a101.json', 'utf8')).data || [];
+
+if (etpA101Rows.length !== 46 || etcA105Rows.length !== 23 || etcA101Rows.length !== 23) {
+  throw new Error(`4-campaign quota counts mismatch: privA101=${etpA101Rows.length}, commA105=${etcA105Rows.length}, commA101=${etcA101Rows.length}`);
+}
+const all138Rows = [...etpRows, ...etpA101Rows, ...etcA105Rows, ...etcA101Rows];
+const all138Names = new Set(all138Rows.map(r => r.respondentName));
+const all46CommPhones = new Set([...etcA105Rows, ...etcA101Rows].map(r => r.phone));
+if (all138Names.size !== 138 || all46CommPhones.size !== 46) {
+  throw new Error(`Respondent/Phone overlap detected across 138 rows! uniqueNames=${all138Names.size}/138, uniqueCommPhones=${all46CommPhones.size}/46`);
+}
+for (const [label, rows] of [['A105 영업용', etcA105Rows], ['A101 영업용', etcA101Rows]]) {
+  const sCnt = rows.filter(r => r.region === '서울').length;
+  const iCnt = rows.filter(r => r.region === '인천').length;
+  const gCnt = rows.filter(r => r.region === '경기').length;
+  const tCnt = rows.filter(r => r.sectorCode === 'TAXI').length;
+  const fCnt = rows.filter(r => r.sectorCode === 'FREIGHT').length;
+  if (sCnt !== 8 || iCnt !== 8 || gCnt !== 7 || tCnt !== 12 || fCnt !== 11) {
+    throw new Error(`[${label}] regional/sector breakdown mismatch: 서울=${sCnt}, 인천=${iCnt}, 경기=${gCnt}, 택시=${tCnt}, 화물=${fCnt}`);
+  }
+  for (const r of rows) {
+    const expectedFuel = Math.round(Number(r.annualKm) / parseFloat(r.fuelEff));
+    if (Number(r.annualFuelAmt) !== expectedFuel || !/^010-\d{4}-\d{4}$/.test(String(r.phone || ''))) {
+      throw new Error(`[${label}] KEEI energy balance or phone check failed on #${r.seq}: fuel=${r.annualFuelAmt} vs expected=${expectedFuel}, phone=${r.phone}`);
+    }
+  }
+}
+
+// A101 자가용 블루프린트 동적 조사원명(강영미, RE_2=101) 검증
+const etpPolA101 = etpBpMod.renderEnergyTransportBlueprint(
+  { surveyType: 'energy_transport_private', blueprint: etpBlueprintJson, policy: { loginId: 'A101', loginPw: 'A101' } },
+  {
+    campId: 'camp_energy_transport_private_a101',
+    quotaDatabase: etpA101Rows,
+    blueprintStageGrid: container,
+    badgeMasterStatus: badgeEl,
+    btnSaveBaseline: saveBtnEl
+  }
+);
+if (etpPolA101.loginId !== 'A101' || !container.innerHTML.includes('강영미') || !container.innerHTML.includes('RE_2=101')) {
+  throw new Error('A101 dynamic surveyor rendering failed in renderEnergyTransportBlueprint');
+}
+
+// 영업용 블루프린트 및 정책 수집 검증 (Rule 6 버튼 전수 확인)
+const etcBlueprintJson = JSON.parse(fsMod.readFileSync('data/energy_transport_commercial_blueprint.json', 'utf8'));
+const etcPol = etpBpMod.renderEnergyTransportCommercialBlueprint(
+  { surveyType: 'energy_transport_commercial', blueprint: etcBlueprintJson, policy: { loginId: 'A105', loginPw: 'A105' } },
+  {
+    campId: 'camp_energy_transport_commercial_a105',
+    quotaDatabase: etcA105Rows,
+    blueprintStageGrid: container,
+    badgeMasterStatus: badgeEl,
+    btnSaveBaseline: saveBtnEl,
+    onOpenBindCapiModal: () => {}
+  }
+);
+if (
+  !etcPol.stopBeforeComplete ||
+  !container.innerHTML.includes('outsourcing-login') ||
+  !container.innerHTML.includes('pt-project') ||
+  !container.innerHTML.includes('btn-etc-bp-bind-capi') ||
+  !container.innerHTML.includes('export-answers-xlsx')
+) {
+  throw new Error('energy_transport_commercial blueprint action buttons check failed');
+}
+elements['inp-etc-login-id'] = { ...makeEl('inp-etc-login-id'), value: 'A101' };
+elements['inp-etc-login-pw'] = { ...makeEl('inp-etc-login-pw'), value: 'A101' };
+elements['inp-etc-taxi-ev-pct'] = { ...makeEl('inp-etc-taxi-ev-pct'), value: '30' };
+elements['inp-etc-km-scale-pct'] = { ...makeEl('inp-etc-km-scale-pct'), value: '105' };
+elements['inp-etc-eff-scale-pct'] = { ...makeEl('inp-etc-eff-scale-pct'), value: '100' };
+elements['sel-etc-e1-policy'] = { ...makeEl('sel-etc-e1-policy'), value: 'AUTO' };
+elements['sel-etc-e3-pair'] = { ...makeEl('sel-etc-e3-pair'), value: '5,6' };
+elements['sel-etc-e4-freight'] = { ...makeEl('sel-etc-e4-freight'), value: '1' };
+elements['sel-etc-e5-hydrogen'] = { ...makeEl('sel-etc-e5-hydrogen'), value: '1' };
+elements['sel-etc-e6-taxi-tech'] = { ...makeEl('sel-etc-e6-taxi-tech'), value: '2' };
+elements['sel-etc-e7-tire'] = { ...makeEl('sel-etc-e7-tire'), value: '3' };
+const collectedEtcPol = etpBpMod.collectEnergyTransportCommercialPolicyFromDom(etcPol);
+if (!collectedEtcPol.stopBeforeComplete || collectedEtcPol.loginId !== 'A101' || collectedEtcPol.taxiEvSharePct !== 30 || collectedEtcPol.kmScalePct !== 105) {
+  throw new Error('collectEnergyTransportCommercialPolicyFromDom check failed');
+}
+
+const etcAxes = segMod.resolveSurveySegmentAxes('energy_transport_commercial', etcA105Rows);
+if (etcAxes.length < 4 || etcAxes[0].id !== 'region_sector') {
+  throw new Error('energy_transport_commercial segment axes failed');
+}
+
+const etcBarEl = makeEl('etc-segment-filter-bar');
+elements['etc-segment-filter-bar'] = etcBarEl;
+const etcTbody = makeEl('quota-table-body-etc');
+quotaRenderers.renderEnergyTransportCommercialQuotaTable({
+  db: etcA105Rows.slice(0, 3),
+  quotaTableBody: etcTbody,
+  checkedEtcSeqs: new Set([1]),
+  activeAxisId: 'region_sector',
+  selectedSegments: new Set(),
+  onReRender: () => {},
+  onSelectionChange: () => {},
+  onBindCapiUrls: () => {},
+  onTriggerBatchRun: () => {}
+});
+if (
+  !etcTbody.innerHTML.includes(etcA105Rows[0].respondentName) ||
+  !etcTbody.innerHTML.includes(etcA105Rows[0].phone) ||
+  !etcBarEl.innerHTML.includes('btn-etc-step1-bind-capi') ||
+  !etcBarEl.innerHTML.includes('btn-etc-top-batch-run')
+) {
+  throw new Error('energy_transport_commercial quota table mock DOM render failed');
+}
+console.log('✅ [추가 검증] 4대 수송부문 캠페인 전수(A105·A101 총 138건 무중복 · 영업용 46건 실측 010 · KEEI 에너지수지 · GIFT CAPI 바인딩 · 모의 DOM) 100% 통과');
+
 

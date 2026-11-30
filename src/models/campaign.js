@@ -81,6 +81,7 @@ export function createCampaign(data = {}) {
   const isGallupAgriwork = (data.surveyType === 'gallup_agriwork');
   const isRelimForestry = (data.surveyType === 'relim_forestry');
   const isEnergyTransportPrivate = (data.surveyType === 'energy_transport_private');
+  const isEnergyTransportCommercial = (data.surveyType === 'energy_transport_commercial');
   const isGenericB2c = (data.surveyType === 'generic_b2c' || data.quotaType === 'b2c');
 
   let defaultGallupAgriworkPolicy = null;
@@ -186,47 +187,51 @@ export function createCampaign(data = {}) {
   const resolvedQuotaType = data.quotaType || (
     isGallupReturnFarm || isGlobalriLiteracy || isKona || isGenericB2c
       ? 'b2c'
-      : (isGallupAgriwork || isRelimForestry || isAssoc || isMetrix || isMetrixSeoul || isHrcEnergy || resolvedSurveyType === 'kstat_store' ? 'b2b' : 'b2c')
+      : (isEnergyTransportPrivate || isEnergyTransportCommercial || isGallupAgriwork || isRelimForestry || isAssoc || isMetrix || isMetrixSeoul || isHrcEnergy || resolvedSurveyType === 'kstat_store' ? 'b2b' : 'b2c')
   );
 
   const defaultSurveyUrl = isEnergyTransportPrivate
     ? 'https://g-smartdata.co.kr/Contact/Login/?SNUM=6470'
-    : (isGallupAgriwork
-      ? 'https://agriwork.gallup.co.kr/survey/login.asp'
-      : (isRelimForestry
-        ? 'https://relim.svybx.kr/sp7/S21629axjxr5/mlist.asp'
-        : (isGallupReturnFarm
-          ? 'https://www.gallup.co.kr'
-          : (isMetrixSeoul
-            ? 'https://metrix.svybx.kr/sp7/S21401by41s3/mlist.asp'
-            : (isGlobalriLiteracy
-              ? 'https://gift.globalri.it/login'
-              : (isHrcEnergy
-                ? 'https://tapi.hrcglobal.com/Home/Login'
-                : (isKona ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : '')))))));
+    : (isEnergyTransportCommercial
+      ? 'https://gift.globalri.it/outsourcing-login'
+      : (isGallupAgriwork
+        ? 'https://agriwork.gallup.co.kr/survey/login.asp'
+        : (isRelimForestry
+          ? 'https://relim.svybx.kr/sp7/S21629axjxr5/mlist.asp'
+          : (isGallupReturnFarm
+            ? 'https://www.gallup.co.kr'
+            : (isMetrixSeoul
+              ? 'https://metrix.svybx.kr/sp7/S21401by41s3/mlist.asp'
+              : (isGlobalriLiteracy
+                ? 'https://gift.globalri.it/login'
+                : (isHrcEnergy
+                  ? 'https://tapi.hrcglobal.com/Home/Login'
+                  : (isKona ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : ''))))))));
 
   const newCampaign = {
     id: data.id || ('camp_' + Date.now()),
     title: data.title || (
       isEnergyTransportPrivate
         ? '[글로벌리서치] 2026년 에너지총조사 (수송부문 - 자가용·관용차) - A105 김정례 (46건)'
-        : (isGallupAgriwork
-          ? '[한국갤럽] 2025년 기준 농업고용인력 실태조사 (양주 안재은 · 동두천 김미경)'
-          : (isRelimForestry
-            ? '2025년 기준 산림·정원산업조사 - 2009 지연옥'
-          : (isGallupReturnFarm
-            ? '[한국갤럽 20263603] 2026년 귀농귀촌 실태조사(귀농)'
-            : (isMetrixSeoul
-              ? '[메트릭스] (신규/유지) 2026년 서울시 소상공인 사업체 패널조사(5차)'
-              : (isGlobalriLiteracy
-                ? '[GR20260618-1-001-02] 제5차 성인문해능력조사'
-                : (isHrcEnergy
-                  ? '2025년 기준 에너지총조사 (건물 부문)'
-                  : (isKona
-                    ? '2026 화성특례시 만족도 청소년 설문조사'
-                    : (isMetrix
-                      ? '2026 메트릭스 경기도 소상공인 패널조사'
-                      : (isAssoc ? '2026 상인회 조사 캠페인' : '새로운 설문조사 캠페인')))))))))
+        : (isEnergyTransportCommercial
+          ? '[글로벌리서치] 2026년 에너지총조사 (수송부문 - 개인택시·개인화물) - A105 김정례 (23건)'
+          : (isGallupAgriwork
+            ? '[한국갤럽] 2025년 기준 농업고용인력 실태조사 (양주 안재은 · 동두천 김미경)'
+            : (isRelimForestry
+              ? '2025년 기준 산림·정원산업조사 - 2009 지연옥'
+              : (isGallupReturnFarm
+                ? '[한국갤럽 20263603] 2026년 귀농귀촌 실태조사(귀농)'
+                : (isMetrixSeoul
+                  ? '[메트릭스] (신규/유지) 2026년 서울시 소상공인 사업체 패널조사(5차)'
+                  : (isGlobalriLiteracy
+                    ? '[GR20260618-1-001-02] 제5차 성인문해능력조사'
+                    : (isHrcEnergy
+                      ? '2025년 기준 에너지총조사 (건물 부문)'
+                      : (isKona
+                        ? '2026 화성특례시 만족도 청소년 설문조사'
+                        : (isMetrix
+                          ? '2026 메트릭스 경기도 소상공인 패널조사'
+                          : (isAssoc ? '2026 상인회 조사 캠페인' : '새로운 설문조사 캠페인'))))))))))
     ),
     description: data.description || '',
     quotaType: resolvedQuotaType,
@@ -381,6 +386,70 @@ export function createCampaign(data = {}) {
         tabletNo: '',
         ...(defaultGallupAgriworkPolicy || {}),
         ...(data.gallupAgriworkPolicy || {})
+      },
+      hasMasterBlueprint: true
+    } : {}),
+    ...(isEnergyTransportPrivate ? {
+      loginId: data.loginId || 'A105',
+      loginPw: data.loginPw || data.loginId || 'A105',
+      surveyorName: data.surveyorName || (data.loginId === 'A101' ? '강영미' : '김정례'),
+      quotaSourceFile: data.quotaSourceFile || `quota_energy_transport_private_${String(data.loginId || 'a105').toLowerCase()}.json`,
+      energyTransportPolicy: {
+        stopBeforeComplete: true,
+        loginId: data.loginId || 'A105',
+        loginPw: data.loginPw || data.loginId || 'A105',
+        ownershipStrategy: 'auto_realistic',
+        energyBalanceGuard: 'strict_5way',
+        feltEffRatioPct: 88,
+        tripKnowRatePct: 30,
+        ...(data.energyTransportPolicy || data.surveyBlueprintPolicy || {})
+      },
+      surveyBlueprintPolicy: {
+        stopBeforeComplete: true,
+        loginId: data.loginId || 'A105',
+        loginPw: data.loginPw || data.loginId || 'A105',
+        ownershipStrategy: 'auto_realistic',
+        energyBalanceGuard: 'strict_5way',
+        feltEffRatioPct: 88,
+        tripKnowRatePct: 30,
+        ...(data.energyTransportPolicy || data.surveyBlueprintPolicy || {})
+      },
+      hasMasterBlueprint: true
+    } : {}),
+    ...(isEnergyTransportCommercial ? {
+      loginId: data.loginId || 'A105',
+      loginPw: data.loginPw || data.loginId || 'A105',
+      surveyorName: data.surveyorName || (data.loginId === 'A101' ? '강영미' : '김정례'),
+      quotaSourceFile: data.quotaSourceFile || `quota_energy_transport_commercial_${String(data.loginId || 'a105').toLowerCase()}.json`,
+      energyTransportCommercialPolicy: {
+        stopBeforeComplete: true,
+        loginId: data.loginId || 'A105',
+        loginPw: data.loginPw || data.loginId || 'A105',
+        taxiEvSharePct: 25,
+        kmScalePct: 100,
+        effScalePct: 100,
+        e1DefaultPolicy: 'AUTO',
+        e3PrimaryPair: '5,6',
+        e4FreightPolicy: '1',
+        e5HydrogenPolicy: '1',
+        e6TaxiTechPolicy: '2',
+        e7TireGradePolicy: '3',
+        ...(data.energyTransportCommercialPolicy || data.surveyBlueprintPolicy || {})
+      },
+      surveyBlueprintPolicy: {
+        stopBeforeComplete: true,
+        loginId: data.loginId || 'A105',
+        loginPw: data.loginPw || data.loginId || 'A105',
+        taxiEvSharePct: 25,
+        kmScalePct: 100,
+        effScalePct: 100,
+        e1DefaultPolicy: 'AUTO',
+        e3PrimaryPair: '5,6',
+        e4FreightPolicy: '1',
+        e5HydrogenPolicy: '1',
+        e6TaxiTechPolicy: '2',
+        e7TireGradePolicy: '3',
+        ...(data.energyTransportCommercialPolicy || data.surveyBlueprintPolicy || {})
       },
       hasMasterBlueprint: true
     } : {})

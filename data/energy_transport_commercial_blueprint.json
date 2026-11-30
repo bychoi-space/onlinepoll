@@ -1,0 +1,90 @@
+{
+  "surveyId": "energy_transport_commercial_2026",
+  "projectCode": "S21756wrhm32",
+  "pid": "S21756wrhm32",
+  "title": "2026년 에너지총조사 수송부문 실태조사 (영업용 - 개인택시·개인화물)",
+  "description": "글로벌리서치 GIFT(gift.globalri.it ➔ svybx.kr/sp7/S21756wrhm32) 영업용 자동차(개인택시·개인화물) 오토서베이 정밀 응답 가이드. 김정례(A105)·강영미(A101) 조사원별 각 23건(서울 8[택시5·화물3] · 인천 8[택시4·화물4] · 경기 7[택시3·화물4]) 배정표 100% 정합 매핑, 로컬 실측 DB 기반 실제 응답자 성명·010 연락처 무중복 배정, KEEI 에너지수지(연간소비량 = 연간주행거리 ÷ 평균연비) 자동 정합 및 Out.asp 직전 99% 안전 대기를 지원합니다.",
+  "version": "1.0.0",
+  "loginUrl": "https://gift.globalri.it/outsourcing-login",
+  "projectUrl": "https://gift.globalri.it/project/pt-project",
+  "surveyBaseUrl": "https://svybx.kr/sp7/S21756wrhm32/",
+  "accounts": [
+    {
+      "loginId": "A105",
+      "surveyorName": "김정례",
+      "totalSlots": 23,
+      "seoulCount": 8,
+      "incheonCount": 8,
+      "gyeonggiCount": 7,
+      "taxiCount": 12,
+      "freightCount": 11,
+      "quotaFile": "quota_energy_transport_commercial_a105.json"
+    },
+    {
+      "loginId": "A101",
+      "surveyorName": "강영미",
+      "totalSlots": 23,
+      "seoulCount": 8,
+      "incheonCount": 8,
+      "gyeonggiCount": 7,
+      "taxiCount": 12,
+      "freightCount": 11,
+      "quotaFile": "quota_energy_transport_commercial_a101.json"
+    }
+  ],
+  "defaultPolicy": {
+    "stopBeforeComplete": true,
+    "loginId": "A105",
+    "loginPw": "A105",
+    "taxiEvSharePct": 25,
+    "kmScalePct": 100,
+    "effScalePct": 100,
+    "e1DefaultPolicy": "AUTO",
+    "e3PrimaryPair": "5,6",
+    "e4FreightPolicy": "1",
+    "e5HydrogenPolicy": "1",
+    "e6TaxiTechPolicy": "2",
+    "e7TireGradePolicy": "3"
+  },
+  "stages": [
+    {
+      "stage": 1,
+      "pages": "GIFT 포털 ➔ svyF001 ~ svyF002",
+      "title": "GIFT CAPI 슬롯 URL 원클릭 바인딩 & SQ1 실측 작성자 정보 정합",
+      "rules": [
+        "GIFT(gift.globalri.it, 사용자유형: [면접원]) [조사 새로 시작] ➔ [조사시작]에서 발급된 svybx.kr CAPI_... URL을 복사·붙여넣으면 지역×업종 슬롯에 1:1 자동 바인딩",
+        "SQ1_1(소속: 개인택시/용달화물/개별화물) · SQ1_2(직위: 대표) · SQ1_3(성명) · SQ1_4(실측 010 연락처 정규식 검증 통과) 자동 입력, SQ1_5(이메일)는 없음(SQ1_5none=1) 처리로 가짜 이메일 생성 원천 배제"
+      ]
+    },
+    {
+      "stage": 2,
+      "pages": "svyF003 (A1 ~ A3)",
+      "title": "개인사업자 현황 및 신규 CAPI 슬롯 A3 hidden 공백 버그 자동 보정",
+      "rules": [
+        "A1_1(사업체명: '{성명}개인택시' / '{성명}용달화물' / '{성명}개별화물') · A1_3(대표자) · A1_4(010 연락처) 일치 입력, A1_2(홈페이지) 공란 유지",
+        "A2 조직형태: 개인사업체(3) 또는 신규 CAPI 슬롯의 기타(5: '개인사업자') 자동 분기 대응",
+        "신규 CAPI 슬롯에서 A3(사업형태)가 hidden 공란으로 내려와 D1(화물)/D3(택시)가 스킵되는 설문 스크립트 결함을 감지해 A3='4'(개인택시) / '10'(개별화물) / '11'(용달화물) 자동 주입"
+      ]
+    },
+    {
+      "stage": 3,
+      "pages": "svyF010 (D3 택시) / svyF008 (D1 화물)",
+      "title": "RepeatDataModuleBeta 차량행 등록 & KEEI 에너지수지 100% 일치",
+      "rules": [
+        "개인택시(D3): 중형(1,600~1,999cc, 쏘나타·K5 LPi) + 대형(그랜저 LPi · 아이오닉5/EV6 전기 약 25%) 배분, 형태=개인(2), 운행대수=1대, 수동변속=없음(D3_5none=1)",
+        "개인화물(D1): 용달 1톤 이하(포터/봉고 경유·LPG·전기탑차) + 개별 1~5톤 미만(마이티·파비스 경유 카고/윙바디) 배분, 형태=직영(1), 운행대수=1대",
+        "KEEI 에너지수지 공식 100% 일치: [연간 총 소비량(D3_7/D1_7)] == Math.round([2025 연간주행거리] ÷ [평균연비]) (택시 4.6만~6.4만km · 수송 4,300~6,600인 / 화물 3.4만~6.2만km · 수송 210~1,260톤)"
+      ]
+    },
+    {
+      "stage": 4,
+      "pages": "svyF011 ~ svyF017 (E1 ~ E7)",
+      "title": "친환경 전환 계획 · 정책 우선순위 & Out.asp 직전 99% 안전 대기",
+      "rules": [
+        "전기차 운행 슬롯은 E1=1(현재 이미 도입 중), LPG/경유 슬롯은 E1=3·4(도입 예정·검토 중) 및 E1=5(도입계획 없음 ➔ E2 미도입 사유 1~3순위: 초기구입비·충전인프라·주행거리 한계) 현실 분산",
+        "E3 온실가스 감축 정책 1~2순위(친환경차 보급확대·고연비차 교체지원 등), 화물 전용 E4(개체비용·인프라·운송장려금), 택시 전용 E6(전기·하이브리드)·E7(차량·앞뒤타이어 효율등급) 정합 선택",
+        "최종 완료(Out.asp) 직전 마지막 문항(개인화물 svyF015 E5 / 개인택시 svyF017 E7)까지 입력한 뒤 #BtnNextPage 클릭 없이 99% 안전 대기 (응답 검수 보장)"
+      ]
+    }
+  ]
+}

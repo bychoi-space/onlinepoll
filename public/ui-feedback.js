@@ -142,7 +142,8 @@ export function showPromptModal({
   placeholder = '',
   defaultValue = '',
   confirmText = '확인',
-  cancelText = '취소'
+  cancelText = '취소',
+  multiline = false
 } = {}) {
   if (!isRealBrowserDom()) {
     if (typeof globalThis.prompt === 'function') {
@@ -155,6 +156,19 @@ export function showPromptModal({
     const prevFocus = document.activeElement;
     const overlay = document.createElement('div');
     overlay.className = 'ui-dialog-overlay';
+    const inputFieldHtml = multiline
+      ? `<textarea
+          class="ui-dialog-input"
+          rows="5"
+          style="min-height:115px; resize:vertical; font-family:monospace; line-height:1.45;"
+          placeholder="${escapeDialogHtml(placeholder)}"
+        >${escapeDialogHtml(defaultValue)}</textarea>`
+      : `<input
+          type="text"
+          class="ui-dialog-input"
+          placeholder="${escapeDialogHtml(placeholder)}"
+          value="${escapeDialogHtml(defaultValue)}"
+        />`;
     overlay.innerHTML = `
       <div class="ui-dialog-card" role="dialog" aria-modal="true" aria-label="${escapeDialogHtml(title)}">
         <div class="ui-dialog-header">
@@ -164,13 +178,8 @@ export function showPromptModal({
           </h3>
           <button type="button" class="btn-close ui-dialog-close" aria-label="닫기">&times;</button>
         </div>
-        ${message ? `<div class="ui-dialog-message">${escapeDialogHtml(message)}</div>` : ''}
-        <input
-          type="text"
-          class="ui-dialog-input"
-          placeholder="${escapeDialogHtml(placeholder)}"
-          value="${escapeDialogHtml(defaultValue)}"
-        />
+        ${message ? `<div class="ui-dialog-message" style="white-space:pre-line;">${escapeDialogHtml(message)}</div>` : ''}
+        ${inputFieldHtml}
         <div class="ui-dialog-actions">
           <button type="button" class="btn-pill btn-pill-secondary ui-dialog-cancel">${escapeDialogHtml(cancelText)}</button>
           <button type="button" class="btn-pill btn-pill-primary ui-dialog-confirm">${escapeDialogHtml(confirmText)}</button>
@@ -200,7 +209,7 @@ export function showPromptModal({
       if (e.key === 'Escape') {
         e.preventDefault();
         close(null);
-      } else if (e.key === 'Enter' && document.activeElement === inputEl) {
+      } else if (!multiline && e.key === 'Enter' && document.activeElement === inputEl) {
         e.preventDefault();
         submit();
       }

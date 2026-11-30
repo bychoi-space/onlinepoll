@@ -3,8 +3,8 @@
   "projectCode": "GR20260827-1-001-03",
   "snum": 6470,
   "title": "2026년 에너지총조사 수송부문 실태조사 (자가용·관용차)",
-  "description": "글로벌리서치(유니온리서치 외주) 2026년 에너지총조사 수송부문 TAPI(자가용 및 관용자동차, SNUM=6470) 정밀 오토서베이 응답 가이드. 김정례 조사원(A105) 단일 계정 기반 서울(12건)·인천(18건)·경기(16건) 총 46건(승합 19건 + 화물 27건) 층화 배정표 100% 정합 매핑, 에너지경제연구원(KEEI) 사후 에디팅 기준 '주행거리-연비-주유량 5중 물리 수지 균형 공식', 차종별 보유형태(소형 개인·장기렌트 / 중대형 버스·대형화물 관용차 전담), 내장 차종 LID 제원(8,322종) 및 1,138인 통합 페르소나 DB를 적용합니다.",
-  "version": "1.1.0",
+  "description": "글로벌리서치(유니온리서치 외주) 2026년 에너지총조사 수송부문 TAPI(자가용 및 관용자동차, SNUM=6470) 정밀 오토서베이 응답 가이드. 김정례(A105)·강영미(A101) 조사원별 각 46건(서울 12건·인천 18건·경기 16건) 층화 배정표 100% 정합 매핑, 에너지경제연구원(KEEI) 사후 에디팅 기준 '주행거리-연비-주유량 5중 물리 수지 균형 공식', 차종별 보유형태(소형 개인·장기렌트 / 중대형 버스·대형화물 관용차 전담), 내장 차종 LID 제원(8,322종) 및 1,138인 통합 페르소나 DB를 적용합니다.",
+  "version": "1.2.0",
   "loginUrl": "https://g-smartdata.co.kr/Contact/Login/?SNUM=6470",
   "accounts": [
     {
@@ -15,6 +15,15 @@
       "incheonCount": 18,
       "gyeonggiCount": 16,
       "quotaFile": "quota_energy_transport_private_a105.json"
+    },
+    {
+      "loginId": "A101",
+      "surveyorName": "강영미",
+      "totalSlots": 46,
+      "seoulCount": 12,
+      "incheonCount": 18,
+      "gyeonggiCount": 16,
+      "quotaFile": "quota_energy_transport_private_a101.json"
     }
   ],
   "defaultPolicy": {

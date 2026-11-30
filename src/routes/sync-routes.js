@@ -49,6 +49,10 @@ import {
   persistEnergyTransportPrivateQuota,
   syncEnergyTransportPrivateSlots
 } from '../engine/energy-transport-scraper.js';
+import {
+  bindCommercialCapiUrls,
+  persistEnergyTransportCommercialQuota
+} from '../engine/energy-transport-commercial-scraper.js';
 import { logger } from '../utils/logger.js';
 import { writeJsonAtomicSync } from '../utils/atomic-file.js';
 import {
@@ -747,6 +751,20 @@ export function registerSyncRoutes({
         res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${downloadName}`);
         return res.send(buffer);
       }
+      if (campaign.surveyType === 'energy_transport_commercial') {
+        const persisted = persistEnergyTransportCommercialQuota({
+          quotaDatabase: quotaDb,
+          quotasDir,
+          surveyorId: campaign.loginId || 'A105',
+          surveyorName: campaign.surveyorName || '김정례'
+        });
+        const xlsxPath = persisted?.xlsxPath;
+        const buffer = fs.readFileSync(xlsxPath);
+        const downloadName = encodeURIComponent(`2026년_에너지총조사_수송부문_개인택시개인화물_23건_${campaign.loginId || 'A105'}_${campaign.surveyorName || '김정례'}.xlsx`);
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${downloadName}`);
+        return res.send(buffer);
+      }
       if (campaign.surveyType === 'relim_forestry') {
         const persisted = persistRelimForestryQuota({
           quotaDatabase: quotaDb,
@@ -1278,6 +1296,62 @@ export function registerSyncRoutes({
       });
     } catch (err) {
       logger.error('[에너지총조사 수송(자가용) 동기화 오류]', err);
+      return res.status(500).json({ success: false, error: err.message });
+    }
+  });
+
+  // 2026년 에너지총조사 (수송부문 - 영업용 개인택시·개인화물, PID=S21756wrhm32) GIFT CAPI URL 일괄/개별 바인딩
+  app.post('/api/campaigns/:id/bind-commercial-capi-urls', async (req, res) => {
+    try {
+      const campaign = CampaignStore.getCampaignById(req.params.id);
+      if (!campaign) {
+        return res.status(404).json({ success: false, error: '캠페인을 찾을 수 없습니다.' });
+      }
+      const rawInput = String(req.body?.rawInput || req.body?.urlsText || '').trim();
+      const overwriteExisting = Boolean(req.body?.overwriteExisting);
+      if (!rawInput) {
+        return res.status(400).json({ success: false, error: '바인딩할 GIFT CAPI URL 또는 CAPI_ 코드를 입력해 주세요.' });
+      }
+
+      const quotaDb = campaign.quotaDatabase || [];
+      const bindRes = bindCommercialCapiUrls({
+        quotaDatabase: quotaDb,
+        rawInput,
+        overwriteExisting
+      });
+
+      if (bindRes.boundCount === 0) {
+        return res.status(400).json({
+          success: false,
+          error: bindRes.skippedDuplicates.length > 0
+            ? `입력된 CAPI 코드(${bindRes.skippedDuplicates.join(', ')})가 이미 바인딩되어 있습니다.`
+            : '유효한 svybx.kr CAPI URL 또는 CAPI_ 코드를 찾지 못했거나 바인딩 가능한 빈 슬롯이 없습니다.'
+        });
+      }
+
+      persistEnergyTransportCommercialQuota({
+        quotaDatabase: quotaDb,
+        quotasDir,
+        surveyorId: campaign.loginId || 'A105',
+        surveyorName: campaign.surveyorName || '김정례'
+      });
+
+      CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb });
+      logger.broadcast({
+        type: 'QUOTA_UPDATED',
+        campaignId: campaign.id,
+        quotaDatabase: quotaDb
+      });
+      logger.success(`[에너지총조사 수송(영업용) CAPI 바인딩] "${campaign.title}" — 신규 ${bindRes.boundCount}건 바인딩 완료 (총 바인딩 ${bindRes.totalBoundSlots}/${quotaDb.length}건)`);
+
+      return res.json({
+        success: true,
+        message: `GIFT CAPI 설문 URL ${bindRes.boundCount}건이 슬롯에 성공적으로 바인딩되었습니다! (총 ${bindRes.totalBoundSlots}/${quotaDb.length}건 바인딩됨)`,
+        ...bindRes,
+        quotaDatabase: quotaDb
+      });
+    } catch (err) {
+      logger.error('[에너지총조사 수송(영업용) CAPI 바인딩 오류]', err);
       return res.status(500).json({ success: false, error: err.message });
     }
   });
