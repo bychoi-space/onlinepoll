@@ -1174,6 +1174,35 @@ export function seedInitialCampaigns({
                   kbpiNeedUpdate = true;
                 }
               }
+              if (Array.isArray(seedRow.categoryConfigs) && seedRow.categoryConfigs.length > 0) {
+                if (!Array.isArray(row.categoryConfigs)) {
+                  row.categoryConfigs = seedRow.categoryConfigs;
+                  kbpiNeedUpdate = true;
+                } else {
+                  seedRow.categoryConfigs.forEach((sCfg, sIdx) => {
+                    if (!sCfg) return;
+                    if (!row.categoryConfigs[sIdx]) {
+                      row.categoryConfigs[sIdx] = { ...sCfg };
+                      kbpiNeedUpdate = true;
+                      return;
+                    }
+                    const rCfg = row.categoryConfigs[sIdx];
+                    if (!rCfg.categoryName && sCfg.categoryName) {
+                      rCfg.categoryName = sCfg.categoryName;
+                      kbpiNeedUpdate = true;
+                    }
+                    if (!rCfg.purchaseExp && sCfg.purchaseExp) {
+                      rCfg.purchaseExp = sCfg.purchaseExp;
+                      kbpiNeedUpdate = true;
+                    }
+                    const curTop = String(rCfg.topBrand || '').trim();
+                    if ((!curTop || curTop === '있음' || /^\d+$/.test(curTop)) && sCfg.topBrand) {
+                      rCfg.topBrand = rCfg.purchaseExp === '없음' ? '없음' : sCfg.topBrand;
+                      kbpiNeedUpdate = true;
+                    }
+                  });
+                }
+              }
               if (row.quotaStatus === 'pilot_done' && /문항4/.test(String(row.status || ''))) {
                 row.quotaStatus = 'q4_wait';
                 kbpiNeedUpdate = true;

@@ -95,12 +95,14 @@ function mergeQuotaItem(prev, remoteItem) {
     for (let i = 0; i < maxLen; i++) {
       const p = prevCfgs[i] || {};
       const r = remCfgs[i] || {};
+      const pTop = String(p.topBrand || '').trim();
+      const validPrevTop = pTop && pTop !== '있음' && !/^\d+$/.test(pTop) ? pTop : '';
       mergedCategoryConfigs.push({
         slot: i + 1,
         industryKey: p.industryKey || r.industryKey || '',
         categoryName: p.categoryName || r.categoryName || '',
         purchaseExp: p.purchaseExp || r.purchaseExp || '',
-        topBrand: p.topBrand || r.topBrand || '',
+        topBrand: validPrevTop || r.topBrand || '',
         channel: p.channel || r.channel || ''
       });
     }
