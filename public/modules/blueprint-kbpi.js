@@ -468,13 +468,13 @@ export function renderKmacKbpiBlueprint(data = {}, {
       <div class="kbpi-guide-card">
         <div class="kbpi-card-head">
           <span class="kbpi-step-pill">STAGE 2</span>
-          <h3 class="kbpi-card-title">문항 1 ~ 8 공식 브랜드(QO) · 구입경험(있음/없음) 연동 규칙</h3>
+          <h3 class="kbpi-card-title">문항 1 ~ 8 공식 브랜드(QO) · 산업군별 100+ 다중어투 형용사 · 최초상기 고정 규칙</h3>
         </div>
         <ul class="kbpi-rule-list">
-          <li><strong>문항 1·2 (547개 전 산업군 QO 직결 &amp; 중복 브랜드 원천 차단):</strong> <code>QO.INDUSTRY.ANSWERS</code> 공식 브랜드 자동 조회 ➔ 모브랜드·동일명 중복 없이 <code>1-1~1-4</code> 순차 입력(또는 <code>없음(NOA)</code>) 및 동일 응답자 내 중복 품목 간 브랜드 자동 분산</li>
-          <li><strong>문항 3 ('평가항목' 브랜드 드롭다운 선행 선택 + 13/16행 통합):</strong> 상단 <code>평가항목</code> 드롭다운(NGO 등) 열별 중복 없는 순차 선택·잠금 해제 후 <code>1~9</code> 점수 분산, <code>6-1</code> 사유, <code>6-2</code> 추천경험, <code>6-3 ↔ 문항 6</code> AI 검색경험 100% 일치</li>
-          <li><strong>구입경험 '없음' 절대 규칙:</strong> 가이드/시트에서 <code>없음</code> 지정 시 <code>11번 태도</code> <code>1·2·3번</code>만 선택(<code>4·5번</code> 금지) + <code>6-2</code> 직접추천 배제(<code>3·4번</code>) + <code>13번</code> '아니오' + <code>문항 4·5</code> '없음'</li>
-          <li><strong>문항 4·5 ControlsV2 스킨 &amp; 특수 산업군:</strong> 비활성 보기 배제 및 활성 브랜드 정확 선택(문항 4↔5 100% 일치), NGO(국내/해외 중복 없는 후원단체)·진단·세제 전용 문항 및 <code>문항 7·8</code> 기타 제외 1·2순위 선택</li>
+          <li><strong>문항 1·2 (전 산업군 공식 브랜드 직결 &amp; 중복 원천 차단):</strong> <code>QO.INDUSTRY</code> 및 공식 코드북 기반 모브랜드·동일명 중복 없이 <code>1-1(최초상기)~1-4</code> 순차 입력 및 보조인지도 필수 체크</li>
+          <li><strong>문항 3-12 (전 산업군 각 100개+ 맞춤형 형용사 &amp; 다중 어투):</strong> 290개 산업군별 100여 개 고유 연상어를 <code>~하다</code> · <code>~함.</code> · <code>~해서.</code> · <code>~한 편</code> · <code>~해요</code> 등 다양한 어투로 자동 변주하며 동일 응답자 내 유사 어근 중복을 100% 차단</li>
+          <li><strong>문항 4(최근구입) · 문항 5(향후선호) = 무조건 '최초상기 브랜드' 고정:</strong> 구입경험 <code>있음</code> 시 문항 3에서 최초상기 브랜드 열의 이용경험('예')·호감 태도를 보장하고, <strong>문항 4와 문항 5 모두 문항 1-1 최초상기 브랜드를 100% 무조건 선택</strong></li>
+          <li><strong>구입경험 '없음' 절대 규칙:</strong> 가이드/시트에서 <code>없음</code> 지정 시 <code>11번 태도</code> <code>1·2·3번</code>만 선택(<code>4·5번</code> 금지) + <code>6-2</code> 직접추천 배제 + <code>13번</code> '아니오' + <code>문항 4·5</code> '없음'</li>
         </ul>
       </div>
 

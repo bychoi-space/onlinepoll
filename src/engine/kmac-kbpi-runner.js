@@ -28,6 +28,13 @@ import {
   KMAC_ISURVEY_LOGIN_URL,
   loginAndEnterKbpiCapiList
 } from './kmac-kbpi-scraper.js';
+import { KBPI_230_CODEBOOK } from '../config/kbpi-230-codebook.js';
+import {
+  buildCategoryAdjectivePool100,
+  extractKbpiAdjectiveStem,
+  detectKbpiAdjectiveTone,
+  varyKbpiAdjectiveTone
+} from '../config/kbpi-industry-adjectives.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -536,39 +543,76 @@ function saveLearnedCategoryBrands(categoryName, brands = []) {
   }
 }
 
-export function resolveDomainAdjectives(categoryName = '') {
+export function resolveCodebookBrandMap(industryKey = '', categoryName = '') {
+  const ik = String(industryKey || '').trim();
+  if (ik && KBPI_230_CODEBOOK[ik]?.brands) {
+    return KBPI_230_CODEBOOK[ik].brands;
+  }
   const cleanCat = String(categoryName || '').replace(/브랜드$/g, '').trim();
-  if (/약|진통제|치료제|점안액|인공눈물|장장제|검진|병원|한의원|임플란트/.test(cleanCat)) {
-    return ['믿음직하다', '신뢰가는', '편안함', '안심되는', '꼼꼼하다', '체계적임', '친숙함'];
+  if (!cleanCat) return null;
+  const targetNorm = normalizeKbpiBrandKey(cleanCat);
+  for (const entry of Object.values(KBPI_230_CODEBOOK)) {
+    const entryNorm = normalizeKbpiBrandKey(entry?.name || '');
+    if (entryNorm && entryNorm === targetNorm && entry.brands) {
+      return entry.brands;
+    }
   }
-  if (/생성형\s*AI|플랫폼|앱|오픈마켓|뱅킹|거래소|페이|결제|인터넷|모빌리티|카셰어링|OTT/.test(cleanCat)) {
-    return ['빠르다', '편리함', '간편하다', '직관적인', '실용적임', '유용하다', '친숙함', '스마트한'];
+  return null;
+}
+
+export function resolveOfficialBrandAkey(industryKey = '', categoryName = '', brandLabel = '') {
+  const bTrim = String(brandLabel || '').trim();
+  if (!bTrim || bTrim === '없음') return '';
+  const bMap = resolveCodebookBrandMap(industryKey, categoryName);
+  if (!bMap) return '';
+  const entries = Object.entries(bMap);
+  const exact = entries.find(([, label]) => String(label || '').trim() === bTrim);
+  if (exact) return String(exact[0]);
+  const bNorm = normalizeKbpiBrandKey(bTrim);
+  if (!bNorm) return '';
+  const normHit = entries.find(([, label]) => normalizeKbpiBrandKey(label) === bNorm);
+  if (normHit) return String(normHit[0]);
+  const partialHit = entries.find(([, label]) => {
+    const ln = normalizeKbpiBrandKey(label);
+    return ln.length >= 2 && (ln.includes(bNorm) || bNorm.includes(ln));
+  });
+  return partialHit ? String(partialHit[0]) : '';
+}
+
+export function orderBrandsForRespondentContext(brands = [], { categoryName = '', region = '', gender = '' } = {}) {
+  const list = Array.isArray(brands) ? brands.filter(Boolean) : [];
+  if (list.length <= 1) return list;
+  const cat = String(categoryName || '').trim();
+  const reg = String(region || '').trim();
+  const gen = String(gender || '').trim();
+
+  let preferred = [...list];
+
+  // 수도권(서울/인천) 응답자가 병원 품목에서 비수도권 지방 대학병원을 최초상기(1순위)로 선택하지 않도록 우선순위 보정
+  if ((reg.includes('서울') || reg.includes('인천')) && /병원|의료원/.test(cat)) {
+    const nonMetroHospitalRx = /영남대|동아대|부산대|울산대|전남대|충남대|경북대|조선대|계명대|파티마|동의대|대구한의대|동신대|원광대|대전대|청연/;
+    const metroFirst = preferred.filter(b => !nonMetroHospitalRx.test(b));
+    const regionalLater = preferred.filter(b => nonMetroHospitalRx.test(b));
+    if (metroFirst.length >= 3) {
+      preferred = [...metroFirst, ...regionalLater];
+    }
   }
-  if (/은행|카드|보험|증권|금융|은퇴설계/.test(cleanCat)) {
-    return ['믿음직하다', '든든함', '안전한', '신뢰가는', '체계적임', '편리하다', '탄탄함'];
+
+  // 남성 응답자가 여성 전용 색채가 강한 브랜드를 최초상기 1순위로 선택하지 않도록 보정
+  if (gen.startsWith('남')) {
+    const femaleCentricRx = /스튜디오톰보이|미쏘|에블린|비너스|비비안|원더브라|와코루|솔브|섹시쿠키|샤빌|베리시|지그재그|에이블리|브랜디|퀸잇|이화여자대학교/;
+    const neutralFirst = preferred.filter(b => !femaleCentricRx.test(b));
+    const femaleLater = preferred.filter(b => femaleCentricRx.test(b));
+    if (neutralFirst.length >= 3) {
+      preferred = [...neutralFirst, ...femaleLater];
+    }
   }
-  if (/테마파크|워터파크|영화관|리조트|콘도|여행/.test(cleanCat)) {
-    return ['즐겁다', '신나는', '쾌적함', '활기찬', '편안하다', '기분좋은', '다양함'];
-  }
-  if (/호텔|백화점|면세점|프리미엄/.test(cleanCat)) {
-    return ['고급스럽다', '세련됨', '쾌적한', '깔끔함', '품격있는', '편안함', '만족스러운'];
-  }
-  if (/학원|교육|학습|대학|교재/.test(cleanCat)) {
-    return ['체계적인', '유익하다', '꼼꼼함', '전문적인', '믿음직함', '알차다', '탄탄한'];
-  }
-  if (/의류|웨어|패션|정장|캐주얼|구두|운동화|언더웨어|주얼리|교복|침구|SPA/.test(cleanCat)) {
-    return ['세련된', '편안하다', '깔끔함', '실용적인', '트렌디함', '무난하다', '예쁘다'];
-  }
-  if (/화장품|코스메틱|뷰티|샴푸|아토피|바디/.test(cleanCat)) {
-    return ['순하다', '촉촉함', '깔끔하다', '산뜻함', '부드러운', '향기롭다', '트렌디한'];
-  }
-  if (/냉장고|세탁기|건조기|관리기|에어컨|청소기|제습기|정수기|비데|식기세척기|레인지|인덕션|오븐|커피머신|밥솥|안마의자|보일러|도어락|복합기|프로젝터|이어폰|워치|스마트폰|노트북|TV|가전|창호|벽지|바닥재|위생도기|페인트|가구|침대|유모차/.test(cleanCat)) {
-    return ['튼튼하다', '편리함', '세련된', '실용적임', '깔끔하다', '성능좋은', '믿음직함', '안정적인'];
-  }
-  if (/라면|우유|요구르트|요거트|두유|주스|음료|생수|과자|아이스크림|만두|김치|김|소스|참치|국물|즉석밥|식용유|조미료|장류|농산물|축산물|수산물|육|간편식|베이커리|커피|치킨|피자|패스트푸드|레스토랑/.test(cleanCat)) {
-    return ['맛있다', '신선함', '깔끔하다', '친숙함', '고소한', '든든함', '익숙하다', '품질좋은'];
-  }
-  return [];
+
+  return preferred;
+}
+
+export function resolveDomainAdjectives(categoryName = '') {
+  return buildCategoryAdjectivePool100(categoryName, [], 105);
 }
 
 function isSafePartialDictMatch(cleanCat, dictKey) {
@@ -587,7 +631,11 @@ export function pickBrandMatchedAdjective({
   categoryAdjectives = [],
   brandAdjectivesMap = {},
   usedInMatrix = new Set(),
+  usedStemsInMatrix = new Set(),
   priorUsed = new Set(),
+  priorUsedStems = new Set(),
+  usedTonesInMatrix = new Set(),
+  toneSeed = 0,
   fallback = '친숙하다'
 } = {}) {
   const bTrim = String(brandName || '').trim();
@@ -616,20 +664,52 @@ export function pickBrandMatchedAdjective({
     }
   }
 
-  const candidates = Array.from(new Set([
+  const rawCandidates = Array.from(new Set([
     ...matchedBrandWords,
     ...(Array.isArray(categoryAdjectives) ? categoryAdjectives : []),
     fallback
   ].map(s => String(s || '').trim()).filter(Boolean)));
 
-  const freshPick = candidates.find(w => !usedInMatrix?.has(w) && !priorUsed?.has(w));
+  const candidates = toneSeed
+    ? Array.from(new Set(rawCandidates.flatMap((w, idx) => [varyKbpiAdjectiveTone(w, toneSeed + idx * 3), w])))
+    : rawCandidates;
+
+  const isStemFresh = (w) => {
+    const st = extractKbpiAdjectiveStem(w);
+    if (!st) return true;
+    return !usedStemsInMatrix?.has(st) && !priorUsedStems?.has(st);
+  };
+  const isMatrixStemFresh = (w) => {
+    const st = extractKbpiAdjectiveStem(w);
+    return !st || !usedStemsInMatrix?.has(st);
+  };
+
+  // 1순위: 단어·어근 모두 미사용 + 현재 매트릭스 내 다른 어투 우선
+  const freshTonePick = candidates.find(w =>
+    !usedInMatrix?.has(w) &&
+    !priorUsed?.has(w) &&
+    isStemFresh(w) &&
+    !usedTonesInMatrix?.has(detectKbpiAdjectiveTone(w))
+  );
+  if (freshTonePick) return freshTonePick;
+
+  // 2순위: 단어·어근 모두 미사용
+  const freshStemPick = candidates.find(w => !usedInMatrix?.has(w) && !priorUsed?.has(w) && isStemFresh(w));
+  if (freshStemPick) return freshStemPick;
+
+  // 3순위: 단어 미사용 + 매트릭스 내 어근 미사용
+  const freshPick = candidates.find(w => !usedInMatrix?.has(w) && !priorUsed?.has(w) && isMatrixStemFresh(w));
   if (freshPick) return freshPick;
-  const matrixDistinctPick = candidates.find(w => !usedInMatrix?.has(w));
+
+  // 4순위: 매트릭스 내 단어·어근 미사용
+  const matrixDistinctPick = candidates.find(w => !usedInMatrix?.has(w) && isMatrixStemFresh(w))
+    || candidates.find(w => !usedInMatrix?.has(w));
   if (matrixDistinctPick) return matrixDistinctPick;
+
   return candidates[0] || fallback;
 }
 
-export async function resolveCategoryMeta(categoryName, policy = {}) {
+export async function resolveCategoryMeta(categoryName, policy = {}, industryKey = '') {
   const cleanCat = String(categoryName || '').replace(/브랜드$/g, '').trim() || '일반소비재';
   const { baseDict, learned } = loadBrandDictionary();
 
@@ -641,11 +721,14 @@ export async function resolveCategoryMeta(categoryName, policy = {}) {
     if (partialKey) matchedEntry = baseDict.categories[partialKey];
   }
 
+  const codebookMap = resolveCodebookBrandMap(industryKey, cleanCat);
+  const codebookBrands = codebookMap ? Object.values(codebookMap).map(s => String(s || '').trim()).filter(Boolean) : [];
+
   let brands = [];
-  if (learned[cleanCat]?.brands?.length >= 3 || matchedEntry?.brands?.length >= 3) {
+  if (codebookBrands.length >= 3 || learned[cleanCat]?.brands?.length >= 3 || matchedEntry?.brands?.length >= 3) {
     brands = selectDistinctKbpiBrands(
-      [...(learned[cleanCat]?.brands || []), ...(matchedEntry?.brands || [])],
-      24
+      [...codebookBrands, ...(learned[cleanCat]?.brands || []), ...(matchedEntry?.brands || [])],
+      32
     );
   }
 
@@ -655,7 +738,7 @@ export async function resolveCategoryMeta(categoryName, policy = {}) {
       const { GoogleGenerativeAI } = await import('@google/generative-ai');
       const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
       const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
-      const prompt = `한국능률협회컨설팅 K-BPI 소비자 브랜드 조사에서 "${cleanCat}" 산업군에 해당하는 대한민국 실제 유명 대표 브랜드명 6개(중복 없는 서로 다른 기업/단체 브랜드)와, 소비자가 떠올리는 짧은 이미지 표현(형용사/명사 혼합, 예: 깨끗하다, 편리함, 믿음직한) 12개, 실제 주 구매/이용 경로 4개를 JSON으로만 반환해줘. 형식: {"brands":["..."],"adjectives":["..."],"channels":["..."]}`;
+      const prompt = `한국능률협회컨설팅 K-BPI 소비자 브랜드 조사에서 "${cleanCat}" 산업군에 해당하는 대한민국 실제 유명 대표 브랜드명 6개(중복 없는 서로 다른 기업/단체 브랜드)와, 소비자가 떠올리는 짧은 이미지 표현(다양한 어투 예: 깔끔하다, 깔끔함., 깔끔해서., 편리한 편) 20개, 실제 주 구매/이용 경로 4개를 JSON으로만 반환해줘. 형식: {"brands":["..."],"adjectives":["..."],"channels":["..."]}`;
       const resp = await model.generateContent(prompt);
       const txt = resp.response.text().replace(/```json|```/g, '').trim();
       const parsed = JSON.parse(txt);
@@ -665,9 +748,7 @@ export async function resolveCategoryMeta(categoryName, policy = {}) {
         return {
           categoryName: cleanCat,
           brands,
-          adjectives: Array.isArray(parsed.adjectives) && parsed.adjectives.length >= 4
-            ? Array.from(new Set(parsed.adjectives))
-            : Array.from(new Set([...resolveDomainAdjectives(cleanCat), ...(baseDict.defaultAdjectives?.positive || [])])),
+          adjectives: buildCategoryAdjectivePool100(cleanCat, parsed.adjectives || [], 105),
           brandAdjectives: baseDict.brandAdjectives || {},
           channels: resolveSmartChannelPool(cleanCat, policy, baseDict)
         };
@@ -701,11 +782,11 @@ export async function resolveCategoryMeta(categoryName, policy = {}) {
 
   const channels = resolveSmartChannelPool(cleanCat, policy, baseDict);
 
-  // 카테고리 전용 이미지어가 충분히(8개 이상) 있으면 전용 풀을 우선 유지하고, 부족하면 도메인별/기본 이미지어 병합
+  // 산업군별로 항상 100개 이상의 다중 어투 맞춤형 연상 형용사 풀 보장
   const catAdjs = Array.isArray(matchedEntry?.adjectives) ? matchedEntry.adjectives : [];
-  const adjectives = catAdjs.length >= 8
+  const adjectives = catAdjs.length >= 95
     ? Array.from(new Set(catAdjs))
-    : Array.from(new Set([...catAdjs, ...resolveDomainAdjectives(cleanCat), ...(baseDict.defaultAdjectives?.positive || [])]));
+    : buildCategoryAdjectivePool100(cleanCat, catAdjs, 105);
 
   return {
     categoryName: cleanCat,
@@ -1942,6 +2023,7 @@ export async function runKmacKbpiSurvey({
     const respondentUsedBrandNorms = new Set();
     const respondentUsedBrandRoots = new Set();
     const respondentUsedAdjectives = new Set();
+    const respondentUsedAdjectiveStems = new Set();
     const respondentUsedReasons = new Set();
 
     const syncAssignedIndustriesOnce = async (targetFrame) => {
@@ -1986,36 +2068,60 @@ export async function runKmacKbpiSurvey({
         const catIdx = seenCategoriesOrder.length;
         seenCategoriesOrder.push(runtimeKey);
 
-        let liveOfficialBrands = [];
+        let liveOfficialBrandMap = {};
         if (frameToQuery) {
-          liveOfficialBrands = await frameToQuery.evaluate(({ iKey, cName }) => {
+          liveOfficialBrandMap = await frameToQuery.evaluate(({ iKey, cName }) => {
             const answers = window.QO?.INDUSTRY?.ANSWERS;
-            if (!Array.isArray(answers) || answers.length === 0) return [];
+            if (!Array.isArray(answers) || answers.length === 0) return {};
             const norm = (s) => String(s || '').replace(/브랜드$/g, '').replace(/\s+/g, '').toLowerCase();
             const targetNorm = norm(cName);
             const found = (iKey && answers.find(x => String(x.K) === String(iKey))) ||
               answers.find(x => norm(x.DISPLAY || x.INDUSTRY || x.V) === targetNorm);
-            if (!found) return [];
-            const list = [];
+            if (!found) return {};
+            const out = {};
             for (let b = 1; b <= 58; b++) {
               const val = String(found['B' + b] || '').trim();
-              if (val && val !== '없음' && !list.includes(val)) {
-                list.push(val);
+              if (val && val !== '없음') {
+                out[String(b)] = val;
               }
             }
-            return list;
+            return out;
           }, { iKey: cleanIndKey, cName: cleanCat }).catch(err => {
             console.warn('[K-BPI QO 브랜드 조회 경고]', err.message);
-            return [];
+            return {};
           });
         }
 
-        const meta = await resolveCategoryMeta(cleanCat, policy);
+        const liveOfficialBrands = Object.values(liveOfficialBrandMap);
+        const staticCodebookMap = resolveCodebookBrandMap(cleanIndKey, cleanCat) || {};
+        const mergedOfficialMap = Object.keys(liveOfficialBrandMap).length >= 3
+          ? { ...staticCodebookMap, ...liveOfficialBrandMap }
+          : staticCodebookMap;
+        const lookupBrandAkey = (bLabel = '') => {
+          const bt = String(bLabel || '').trim();
+          if (!bt || bt === '없음') return '';
+          const entries = Object.entries(mergedOfficialMap);
+          const ex = entries.find(([, lb]) => String(lb || '').trim() === bt);
+          if (ex) return String(ex[0]);
+          const bn = normalizeKbpiBrandKey(bt);
+          if (!bn) return '';
+          const nh = entries.find(([, lb]) => normalizeKbpiBrandKey(lb) === bn);
+          if (nh) return String(nh[0]);
+          return resolveOfficialBrandAkey(cleanIndKey, cleanCat, bt);
+        };
+
+        const meta = await resolveCategoryMeta(cleanCat, policy, cleanIndKey);
         if (liveOfficialBrands.length >= 3) {
           saveLearnedCategoryBrands(cleanCat, liveOfficialBrands);
         }
-        const brandSource = liveOfficialBrands.length >= 3 ? liveOfficialBrands : meta.brands;
-        const shuffledRawBrands = shuffleWithRng(brandSource, rng);
+        const codebookOfficialBrands = Object.values(mergedOfficialMap);
+        const brandSource = liveOfficialBrands.length >= 3
+          ? liveOfficialBrands
+          : (codebookOfficialBrands.length >= 3 ? codebookOfficialBrands : meta.brands);
+        const shuffledRawBrands = orderBrandsForRespondentContext(
+          shuffleWithRng(brandSource, rng),
+          { categoryName: cleanCat, region, gender }
+        );
         // [중복 브랜드 방지 규칙] 동일 문항 내 모브랜드/문자열 중복 차단 + 동일 응답자 내 선행 품목 사용 브랜드 후순위 배치
         const distinctBrands = selectDistinctKbpiBrands(
           shuffledRawBrands,
@@ -2031,7 +2137,13 @@ export async function runKmacKbpiSurvey({
           if (rk) respondentUsedBrandRoots.add(rk);
         }
 
-        const shuffledAdjs = Array.from(new Set(shuffleWithRng(meta.adjectives, rng)));
+        // 응답자 고유 시드 기반 다중 어투 변주 결합 (응답자 간 동일 문구·어투 반복 방지)
+        const baseShuffledAdjs = shuffleWithRng(meta.adjectives, rng);
+        const respondentToneSeed = hashSeed(`${seq}_${uid}_${cleanIndKey}_${cleanCat}_${catIdx}`);
+        const shuffledAdjs = Array.from(new Set(
+          baseShuffledAdjs.map((w, idx) => (idx % 2 === 0 ? varyKbpiAdjectiveTone(w, respondentToneSeed + idx * 5) : w))
+            .concat(baseShuffledAdjs)
+        ));
         const shuffledChannels = Array.from(new Set(shuffleWithRng(meta.channels, rng)));
         const shuffledPosReasons = Array.from(new Set(shuffleWithRng(Q3_RECOMMEND_REASON_POOLS.positive, rng)));
         const shuffledNeuReasons = Array.from(new Set(shuffleWithRng(Q3_RECOMMEND_REASON_POOLS.neutral, rng)));
@@ -2063,6 +2175,8 @@ export async function runKmacKbpiSurvey({
         });
 
         const aiSearched = (rng() * 100) >= Number(policy.q6NoRate ?? 80);
+        const firstRecalledBrand = unaidedTargetBrands[0] || '';
+        const firstRecalledAkey = lookupBrandAkey(firstRecalledBrand);
 
         while (categoryConfigs.length <= targetCfgIdx) {
           categoryConfigs.push({ slot: categoryConfigs.length + 1, categoryName: '', purchaseExp: '' });
@@ -2071,7 +2185,7 @@ export async function runKmacKbpiSurvey({
         if (cleanIndKey) categoryConfigs[targetCfgIdx].industryKey = cleanIndKey;
         categoryConfigs[targetCfgIdx].categoryName = categoryConfigs[targetCfgIdx].categoryName || cleanCat;
         categoryConfigs[targetCfgIdx].purchaseExp = purchaseExp;
-        categoryConfigs[targetCfgIdx].topBrand = purchaseExp === '없음' ? '없음' : (unaidedTargetBrands[0] || '');
+        categoryConfigs[targetCfgIdx].topBrand = purchaseExp === '없음' ? '없음' : firstRecalledBrand;
         categoryConfigs[targetCfgIdx].channel = purchaseExp === '없음' ? '' : (shuffledChannels[0] || '');
 
         categoryRuntimeMap.set(runtimeKey, {
@@ -2081,6 +2195,10 @@ export async function runKmacKbpiSurvey({
           purchaseExp,
           aiSearched,
           unaidedBrands: unaidedTargetBrands,
+          firstRecalledBrand,
+          firstRecalledAkey,
+          officialBrandMap: mergedOfficialMap,
+          lookupBrandAkey,
           allDistinctBrands: distinctBrands,
           q2CheckedBrands: [],
           adjectives: shuffledAdjs,
@@ -2088,12 +2206,12 @@ export async function runKmacKbpiSurvey({
           posReasons: shuffledPosReasons,
           neuReasons: shuffledNeuReasons,
           selectedChannel: shuffledChannels[0] || '편의점',
-          q4SelectedBrand: purchaseExp === '없음' ? '없음' : (unaidedTargetBrands[0] || ''),
-          q4SelectedAkey: ''
+          q4SelectedBrand: purchaseExp === '없음' ? '없음' : firstRecalledBrand,
+          q4SelectedAkey: purchaseExp === '없음' ? '' : firstRecalledAkey
         });
 
         emitLog(
-          `[품목 #${targetCfgIdx + 1} 감지: ${cleanCat}${cleanIndKey ? `(코드:${cleanIndKey})` : ''}${liveOfficialBrands.length >= 3 ? ` (공식B:${liveOfficialBrands.length}개)` : ''}] 구입경험="${purchaseExp}" | AI검색="${aiSearched ? '예' : '아니오'}" | 상기=[${unaidedTargetBrands.slice(0, 3).join(', ')}]${purchaseExp === '있음' ? ` | 채널="${shuffledChannels[0]}"` : ''}`,
+          `[품목 #${targetCfgIdx + 1} 감지: ${cleanCat}${cleanIndKey ? `(코드:${cleanIndKey})` : ''}${liveOfficialBrands.length >= 3 ? ` (공식B:${liveOfficialBrands.length}개)` : ''}] 구입경험="${purchaseExp}" | AI검색="${aiSearched ? '예' : '아니오'}" | 최초상기="${firstRecalledBrand}"${firstRecalledAkey ? `[코드:${firstRecalledAkey}]` : ''} | 상기=[${unaidedTargetBrands.slice(0, 3).join(', ')}]${purchaseExp === '있음' ? ` | 채널="${shuffledChannels[0]}"` : ''}`,
           'info',
           `CAT${targetCfgIdx + 1}`
         );
@@ -2822,26 +2940,39 @@ export async function runKmacKbpiSurvey({
 
         const actualUnaided = (q1Applied || []).filter(b => b && b !== '없음(NOA)');
         if (actualUnaided.length > 0) {
+          const firstBrand = actualUnaided[0];
+          const firstAkey = typeof catState.lookupBrandAkey === 'function'
+            ? catState.lookupBrandAkey(firstBrand)
+            : resolveOfficialBrandAkey(catState.industryKey, catState.categoryName, firstBrand);
           catState.unaidedBrands = actualUnaided;
+          catState.firstRecalledBrand = firstBrand;
+          catState.firstRecalledAkey = firstAkey;
+          if (catState.purchaseExp !== '없음') {
+            catState.q4SelectedBrand = firstBrand;
+            catState.q4SelectedAkey = firstAkey;
+          }
           if (categoryConfigs[catState.slotIndex]) {
             categoryConfigs[catState.slotIndex].q1Brands = actualUnaided;
+            if (catState.purchaseExp !== '없음') {
+              categoryConfigs[catState.slotIndex].topBrand = firstBrand;
+            }
           }
         }
-        emitLog(`[${catState.categoryName} - 문항 1] 중복 검증 통과 ➔ [${(q1Applied || []).map((v, i) => `1-${i + 1}="${v}"`).join(', ')}]`, 'info', 'Q1');
+        emitLog(`[${catState.categoryName} - 문항 1] 중복 검증 통과 (최초상기="${catState.firstRecalledBrand || '-'}"${catState.firstRecalledAkey ? `[코드:${catState.firstRecalledAkey}]` : ''}) ➔ [${(q1Applied || []).map((v, i) => `1-${i + 1}="${v}"`).join(', ')}]`, 'info', 'Q1');
 
         await surveyPage.waitForTimeout(550);
         await clickNextButton(activeTarget);
         continue;
       }
 
-      // [문항 2] 보조 인지도 (문항 1 응답값 포함 + 중복 없는 랜덤 2~4개 추가 선택 + 공식 브랜드 학습)
+      // [문항 2] 보조 인지도 (문항 1 최초상기 포함 전 응답값 필수 체크 + 중복 없는 랜덤 2~4개 추가 선택 + 공식 브랜드 학습)
       if (info.screenType === 'Q2_AIDED') {
         const catState = await getOrInitCategoryState(info.categoryName, info.industryKey, activeTarget);
         const extraMin = Number(policy.aidedExtraMin ?? 2);
         const extraMax = Math.max(extraMin, Number(policy.aidedExtraMax ?? 4));
         const extraTargetCount = extraMin + Math.floor(rng() * (extraMax - extraMin + 1));
 
-        const q2Result = await activeTarget.evaluate(({ unaidedList, addCount, randSeed }) => {
+        const q2Result = await activeTarget.evaluate(({ unaidedList, firstAkey, addCount, randSeed }) => {
           const normKey = (s) => String(s || '')
             .replace(/브랜드$/g, '')
             .replace(/[\s()[\]{}·•,./'"`’‘“”_-]+/g, '')
@@ -2874,7 +3005,8 @@ export async function runKmacKbpiSurvey({
           for (const cb of checkboxes) {
             const labelText = getCbLabel(cb);
             if (!labelText) continue;
-            if (labelText === '없음' || labelText.includes('모름') || /^NOA_/i.test(cb.name || '')) {
+            const cbAkey = String(cb.getAttribute('akey') || cb.value || '').trim();
+            if (labelText === '없음' || labelText.includes('모름') || /^NOA_/i.test(cb.name || '') || cbAkey === '99' || cbAkey === '999') {
               if (cb.checked && !cb.disabled) {
                 cb.click();
                 if (cb.checked) cb.checked = false;
@@ -2885,7 +3017,8 @@ export async function runKmacKbpiSurvey({
             allOfficialLabels.push(labelText);
             const lbNorm = normKey(labelText);
 
-            const matchesUnaided = unaidedList.some(u => {
+            const matchesFirstAkey = Boolean(firstAkey && cbAkey === String(firstAkey));
+            const matchesUnaided = matchesFirstAkey || unaidedList.some(u => {
               if (!u) return false;
               const uNorm = normKey(u);
               return labelText === u || labelText.includes(u) || u.includes(labelText) || (uNorm && lbNorm && (lbNorm.includes(uNorm) || uNorm.includes(lbNorm)));
@@ -2929,6 +3062,7 @@ export async function runKmacKbpiSurvey({
           return { allOfficialLabels, pickedExtra, checkedLabels };
         }, {
           unaidedList: catState.unaidedBrands,
+          firstAkey: catState.firstRecalledAkey || '',
           addCount: extraTargetCount,
           randSeed: Math.floor(rng() * 1000000)
         });
@@ -2946,16 +3080,27 @@ export async function runKmacKbpiSurvey({
         continue;
       }
 
-      // [문항 3] 다중 브랜드 매트릭스 (상단 '평가항목' 브랜드 드롭다운 선행 선택 + 표준 13행/확장 16행 통합 정합성 엔진)
+      // [문항 3] 다중 브랜드 매트릭스 (최초상기 브랜드 우선 배치/이용경험 보장 + 100개+ 다중 어투·어근 중복방지 형용사 엔진)
       if (info.screenType === 'Q3_MATRIX') {
         const catState = await getOrInitCategoryState(info.categoryName, info.industryKey, activeTarget);
-        const freshCatAdjs = catState.adjectives.filter(w => !respondentUsedAdjectives.has(w));
+        const stripDotOnRetry = sameScreenStuckCount >= 1;
+        const sanitizeAdj = (w) => {
+          const s = String(w || '').trim();
+          return stripDotOnRetry ? s.replace(/[.!?]+$/g, '').trim() : s;
+        };
+
+        const freshStemAdjs = catState.adjectives.filter((w) => {
+          const st = extractKbpiAdjectiveStem(w);
+          return !respondentUsedAdjectives.has(w) && (!st || !respondentUsedAdjectiveStems.has(st));
+        });
+        const freshWordAdjs = catState.adjectives.filter(w => !respondentUsedAdjectives.has(w) && !freshStemAdjs.includes(w));
         const reusedCatAdjs = catState.adjectives.filter(w => respondentUsedAdjectives.has(w));
         const uniqueAdjs = Array.from(new Set([
-          ...freshCatAdjs,
+          ...freshStemAdjs,
+          ...freshWordAdjs,
           ...reusedCatAdjs,
-          '신뢰가는', '믿음직함', '친숙하다', '깔끔함', '실용적인', '안정적인', '대중적인', '만족스러운'
-        ]));
+          '신뢰가는', '믿음직함.', '친숙해서.', '깔끔함', '실용적이라서.', '안정적인 편', '대중적임.', '만족스러워요'
+        ].map(sanitizeAdj).filter(Boolean)));
 
         const allPosReasons = Array.from(new Set([
           ...catState.posReasons,
@@ -2978,40 +3123,41 @@ export async function runKmacKbpiSurvey({
         const brandAdjectiveLookup = {};
         for (const [bKey, bWords] of Object.entries(catState.brandAdjectives || {})) {
           if (!Array.isArray(bWords) || bWords.length === 0) continue;
-          const shuffled = shuffleWithRng(bWords, rng);
+          const shuffled = shuffleWithRng(bWords, rng).map(sanitizeAdj).filter(Boolean);
           brandAdjectiveLookup[bKey] = [
+            ...shuffled.filter((w) => {
+              const st = extractKbpiAdjectiveStem(w);
+              return !respondentUsedAdjectives.has(w) && (!st || !respondentUsedAdjectiveStems.has(st));
+            }),
             ...shuffled.filter(w => !respondentUsedAdjectives.has(w)),
             ...shuffled.filter(w => respondentUsedAdjectives.has(w))
           ];
         }
 
-        const colPlans = [];
-        for (let colIdx = 0; colIdx < 6; colIdx++) {
+        const buildSingleColPlan = (colIdx, forcePrimaryExp = false) => {
           let colHasExp;
           if (catState.purchaseExp === '없음') {
             colHasExp = false; // 구입경험 '없음' 지정 시 전 열 13번 '아니오' + 11번 태도 1·2·3번만 + 6-2번 3·4번만!
-          } else if (colIdx === 0) {
-            colHasExp = true;  // 구입경험 '있음' 시 1번 열은 100% '예'
+          } else if (forcePrimaryExp || colIdx === 0) {
+            colHasExp = true;  // 최초상기 브랜드 열(및 기본 1열)은 100% '예' 보장 -> 문4·문5 활성화 직결!
           } else {
             colHasExp = rng() < 0.75;
           }
-          const scorePlan = generateKbpiMatrixScores(rng, colHasExp, colIdx);
+          const scorePlan = generateKbpiMatrixScores(rng, colHasExp, forcePrimaryExp ? 0 : colIdx);
           const extraPool = colHasExp ? [3, 4, 4, 5, 4, 5] : [3, 3, 4, 3, 4, 5];
           const extendedScores = [...scorePlan.itemScores];
           for (let ex = 0; ex < 16; ex++) {
             extendedScores.push(extraPool[Math.floor(rng() * extraPool.length)]);
           }
 
-          // 6-3) AI 검색경험: 품목 사전 결정값(catState.aiSearched)과 100% 일치 (예일 때 1열 필수 예, 아니오일 때 전 열 아니오)
           const aiSearchedCol = catState.aiSearched
-            ? (colIdx === 0 ? true : (colIdx === 1 ? rng() < 0.35 : false))
+            ? ((forcePrimaryExp || colIdx === 0) ? true : (colIdx === 1 ? rng() < 0.35 : false))
             : false;
 
-          // 6-2) 추천/피추천 경험(0-based index): 이용경험 없으면 [2(추천받음), 3(경험없음)]만 선택, 있으면 [0,1,2,3] 분산
           const rec27PosIdx = Math.floor(rng() * 4);
           const rec27NonUseIdx = rng() < 0.45 ? 2 : 3;
 
-          colPlans.push({
+          return {
             colIdx,
             hasPurchaseExp: colHasExp,
             aiSearchedCol,
@@ -3022,7 +3168,13 @@ export async function runKmacKbpiSurvey({
             adjective: uniqueAdjs[colIdx] || `${uniqueAdjs[colIdx % uniqueAdjs.length]}`,
             posReason: uniquePosReasons[colIdx % uniquePosReasons.length] || '인지도가 높고 신뢰가 가서',
             neuReason: uniqueNeuReasons[colIdx % uniqueNeuReasons.length] || '무난하고 대중적이어서'
-          });
+          };
+        };
+
+        const primaryFirstBrandPlan = buildSingleColPlan(0, catState.purchaseExp !== '없음');
+        const colPlans = [];
+        for (let colIdx = 0; colIdx < 6; colIdx++) {
+          colPlans.push(colIdx === 0 ? primaryFirstBrandPlan : buildSingleColPlan(colIdx, false));
         }
 
         // 1~3열 태도(11번)가 우연히 모두 같은 번호로 겹치면 보조열을 자연 분산
@@ -3036,20 +3188,29 @@ export async function runKmacKbpiSurvey({
           }
         }
 
+        const firstRecalledTarget = catState.firstRecalledBrand || catState.unaidedBrands?.[0] || '';
         const preferredHeaderBrands = Array.from(new Set([
+          firstRecalledTarget,
           ...(catState.unaidedBrands || []),
           ...(catState.q2CheckedBrands || []),
           ...(catState.allDistinctBrands || [])
-        ]));
+        ].filter(Boolean)));
+        const knownOfficialBrands = Object.values(catState.officialBrandMap || {});
 
         const matrixApplied = await activeTarget.evaluate(async ({
           plans,
+          primaryPlan,
+          hasCategoryPurchaseExp,
+          firstBrand,
+          firstAkey,
           preferredBrands,
+          officialBrands,
           brandAdjectivesMap,
           categoryAdjs,
           posReasonPool,
           neuReasonPool,
-          priorUsedAdjs
+          priorUsedAdjs,
+          priorUsedStems
         }) => {
           const waitMs = (ms) => new Promise(res => setTimeout(res, ms));
           const normKey = (s) => String(s || '')
@@ -3057,6 +3218,46 @@ export async function runKmacKbpiSurvey({
             .replace(/[\s()[\]{}·•,./'"`’‘“”_-]+/g, '')
             .toLowerCase()
             .trim();
+
+          // 브라우저 컨텍스트 경량 어근(Stem) & 어투(Tone) 분석기
+          const stemOf = (raw) => {
+            let s = String(raw || '').replace(/[.!?~…,'"()[\]{}·•\s]+/g, '').trim();
+            if (!s) return '';
+            for (const ws of ['한느낌', '느낌', '한편', '편', '이미지', '스타일', '분위기']) {
+              if (s.length >= ws.length + 2 && s.endsWith(ws)) {
+                s = s.slice(0, -ws.length);
+                break;
+              }
+            }
+            const sufs = [
+              '스러워서', '스러움', '스러운', '스럽다', '스러워요',
+              '적이라서', '적임', '적인', '적이다', '적이에요', '직해서', '직함', '직한', '직하다',
+              '이라서', '이어서', '여서', '라서', '해서', '해요', '하다', '함', '한',
+              '좋아서', '좋음', '좋은', '좋다', '좋아요', '있어서', '있음', '있는', '있다', '있어요',
+              '없어서', '없음', '없는', '없다', '없어요', '돼서', '됨', '된', '되다',
+              '워서', '워요', '움', '운', '아서', '어서', '아요', '어요', '이다', '임'
+            ];
+            for (const sf of sufs) {
+              if (s.length >= sf.length + 2 && s.endsWith(sf)) {
+                s = s.slice(0, -sf.length);
+                break;
+              }
+            }
+            const irr = { '부드러': '부드럽', '고급스러': '고급', '만족스러': '만족', '세련됐': '세련', '세련된': '세련', '믿음직': '믿음', '신뢰가': '신뢰', '빨라': '빠르', '빠른': '빠르', '빠름': '빠르', '알찬': '알차', '알참': '알차', '맑은': '맑', '맑음': '맑' };
+            return irr[s] || s.slice(0, 6);
+          };
+
+          const toneOf = (raw) => {
+            const s = String(raw || '').trim();
+            const dot = s.endsWith('.');
+            const b = dot ? s.slice(0, -1).trim() : s;
+            if (/(해서|아서|어서|여서|라서)$/.test(b)) return dot ? 'rsn_d' : 'rsn';
+            if (/(해요|아요|어요|네요|예요|이에요)$/.test(b)) return dot ? 'pol_d' : 'pol';
+            if (/(함|임|음|움|됨|남|감)$/.test(b)) return dot ? 'noun_d' : 'noun';
+            if (/다$/.test(b)) return dot ? 'da_d' : 'da';
+            if (/(느낌|편|이미지|스타일|분위기)$/.test(b)) return 'phrase';
+            return dot ? 'etc_d' : 'etc';
+          };
 
           const triggerInput = (el, val) => {
             if (!el || el.disabled || el.readOnly) return false;
@@ -3137,19 +3338,39 @@ export async function runKmacKbpiSurvey({
 
           const isPlaceholderOptText = (txt) => /^(선택|-\s*선택\s*-?|브랜드\s*선택|평가항목|--)$/i.test(String(txt || '').trim());
 
-          // 화면 상단 '알고 계신 브랜드 : 월드비전, 굿네이버스, 초록우산 어린이재단' 안내 배너 파싱
+          // 화면 상단 '알고 계신 브랜드 : ...' 배너는 후순위 보조 힌트로만 두고, 문항 1 최초상기(firstBrand) 및 비보조상기(preferredBrands)를 무조건 최우선 배치!
           const bodyFullText = document.body?.innerText || '';
           const bannerMatch = bodyFullText.match(/알고\s*계신\s*브랜드\s*[:：]\s*([^\n\r]+)/);
           const bannerBrands = bannerMatch
             ? bannerMatch[1].split(/[,，·|/]+/).map(s => s.trim()).filter(Boolean)
             : [];
-          const orderedBrandHints = [...bannerBrands, ...(Array.isArray(preferredBrands) ? preferredBrands : [])];
+          const orderedBrandHints = Array.from(new Set([
+            firstBrand,
+            ...(Array.isArray(preferredBrands) ? preferredBrands : []),
+            ...bannerBrands
+          ].map(s => String(s || '').trim()).filter(Boolean)));
+
+          const knownBrandNormSet = new Set(
+            [...orderedBrandHints, ...(Array.isArray(officialBrands) ? officialBrands : [])]
+              .map(normKey)
+              .filter(Boolean)
+          );
+          const firstBrandNorm = normKey(firstBrand);
+          const matchesFirstBrand = (label = '', val = '') => {
+            if (firstAkey && String(val) === String(firstAkey)) return true;
+            if (/^ETC1$/i.test(String(val))) return true;
+            const lt = String(label || '').trim();
+            if (!lt || !firstBrand) return false;
+            if (lt === firstBrand) return true;
+            const ln = normKey(lt);
+            if (!ln || !firstBrandNorm) return false;
+            return ln === firstBrandNorm || ln.includes(firstBrandNorm) || firstBrandNorm.includes(ln);
+          };
 
           // =========================================================================
-          // [Phase 1] 상단 '평가항목' 브랜드 드롭다운(<select>) 순차 선택 (Image 2 완벽 대응!)
-          // - 구호개발단체(NGO) 등 평가항목 헤더에서 브랜드를 먼저 선택해야 하위 1)~13) 셀이 생성·활성화되는 구조 처리
+          // [Phase 1] 상단 '평가항목' 브랜드 드롭다운(<select>) 순차 선택
+          // - 1열(targetIdx === 0)에는 무조건 문항 1-1 '최초상기 브랜드(firstBrand)'를 최우선 배정!
           // - 열 간 동일 브랜드 중복 선택 100% 금지 (usedHeaderVals + usedHeaderNorms 추적)
-          // - 앞 열 선택 시 뒤 열(예: 3열) disabled가 해제되는 순차 잠금 구조를 위해 비동기 순차 대기 적용
           // =========================================================================
           let filledHeaderSel = 0;
           const usedHeaderVals = new Set();
@@ -3212,17 +3433,23 @@ export async function runKmacKbpiSurvey({
 
             let pickOpt = null;
             if (unusedRealOpts.length > 0) {
-              for (const hint of orderedBrandHints) {
-                const hNorm = normKey(hint);
-                if (!hNorm) continue;
-                const matched = unusedRealOpts.find(o => {
-                  const oTxt = (o.text || '').trim();
-                  const oNorm = normKey(oTxt);
-                  return oTxt === hint || oNorm === hNorm || oTxt.includes(hint) || hint.includes(oTxt);
-                });
-                if (matched) {
-                  pickOpt = matched;
-                  break;
+              // 1열 선택 시 최초상기 브랜드(akey 또는 텍스트 또는 ETC1) 최우선 고정
+              if (targetIdx === 0 && (firstBrand || firstAkey)) {
+                pickOpt = unusedRealOpts.find(o => matchesFirstBrand(o.text, o.value)) || null;
+              }
+              if (!pickOpt) {
+                for (const hint of orderedBrandHints) {
+                  const hNorm = normKey(hint);
+                  if (!hNorm) continue;
+                  const matched = unusedRealOpts.find(o => {
+                    const oTxt = (o.text || '').trim();
+                    const oNorm = normKey(oTxt);
+                    return oTxt === hint || oNorm === hNorm || oTxt.includes(hint) || hint.includes(oTxt);
+                  });
+                  if (matched) {
+                    pickOpt = matched;
+                    break;
+                  }
                 }
               }
               if (!pickOpt) pickOpt = unusedRealOpts[0];
@@ -3251,39 +3478,73 @@ export async function runKmacKbpiSurvey({
             tables = findMatrixTables();
           }
 
-          // 상단 평가 브랜드 열 헤더 이름 파악 (헤더 드롭다운 선택값 최우선 + hidden/숫자코드 배제 고정 텍스트/인풋 병합)
-          const isValidHeaderBrandLabel = (txt) => {
-            const s = String(txt || '').trim();
-            if (!s || s.length > 40 || isPlaceholderOptText(s)) return false;
-            if (/평가항목|^(항목|구분|문항|\d+)$/.test(s)) return false;
+          // 상단 평가 브랜드 열 헤더 이름 파악 (좌측 질문항목 제목 셀을 배제하고 실제 브랜드 열만 정확 추출!)
+          const nonBrandHeaderRx = /^(평가\s*항목|세부\s*항목|설문\s*문항|설문\s*항목|질문\s*내용|문항\s*내용|질문|항목|구분|문항|내용|분류|번호|\d+)$/i;
+          const isValidHeaderBrandLabel = (txt, cellIdx = 1) => {
+            const s = String(txt || '').replace(/\s+/g, ' ').trim();
+            if (!s || s.length > 42 || isPlaceholderOptText(s)) return false;
+            if (/평가항목/.test(s) || nonBrandHeaderRx.test(s)) return false;
+            if (cellIdx === 0 && knownBrandNormSet.size > 0 && !knownBrandNormSet.has(normKey(s))) {
+              return false;
+            }
             return true;
           };
-          const colBrandNames = headerBrandByCol.filter(b => b && !/^(없음|해당\s*없음|더\s*이상\s*없음|선택)$/.test(b) && isValidHeaderBrandLabel(b));
+
+          const colBrandNames = headerBrandByCol.filter(b => b && !/^(없음|해당\s*없음|더\s*이상\s*없음|선택)$/.test(b) && isValidHeaderBrandLabel(b, 1));
           if (colBrandNames.length === 0) {
             tables.forEach(tb => {
-              tb.querySelectorAll('thead select, thead input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"]), thead div, thead th, thead td, tbody tr:first-child select, tbody tr:first-child input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"]), tbody tr:first-child td').forEach(el => {
-                const tr = el.closest('tr');
-                if (!isHeaderBrandRow(tr)) return;
-                let v = '';
-                if (el.tagName === 'SELECT') {
-                  v = (el.options[el.selectedIndex]?.text || '').trim();
-                } else if (el.tagName === 'INPUT') {
-                  v = (el.value || '').trim();
-                } else {
-                  v = (el.innerText || '').trim();
-                }
-                if (isValidHeaderBrandLabel(v) && colBrandNames.length < 6) {
-                  if (!colBrandNames.includes(v)) colBrandNames.push(v);
-                }
-              });
+              const hdrRows = Array.from(tb.querySelectorAll('thead tr, tbody tr')).filter(isHeaderBrandRow);
+              for (const hr of hdrRows) {
+                const cells = Array.from(hr.querySelectorAll(':scope > th, :scope > td'));
+                cells.forEach((cell, cIdx) => {
+                  if (colBrandNames.length >= 6) return;
+                  // 2열 이상 테이블의 맨 좌측(0번) 셀이 공식 브랜드가 아니면 질문 라벨 헤더이므로 건너뜀
+                  const sel = cell.querySelector('select');
+                  const inp = cell.querySelector('input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"])');
+                  const rawTxt = sel
+                    ? (sel.options[sel.selectedIndex]?.text || '')
+                    : (inp ? (inp.value || '') : (cell.innerText || ''));
+                  const cleanTxt = rawTxt.replace(/\s+/g, ' ').trim();
+                  if (cells.length >= 2 && cIdx === 0 && (!isValidHeaderBrandLabel(cleanTxt, 0))) {
+                    return;
+                  }
+                  if (isValidHeaderBrandLabel(cleanTxt, cIdx) && !colBrandNames.includes(cleanTxt)) {
+                    colBrandNames.push(cleanTxt);
+                  }
+                });
+                if (colBrandNames.length > 0) break;
+              }
             });
           }
+
+          // 고정 열 매트릭스(코드북 번호순 정렬 등)에서 최초상기 브랜드(firstBrand)가 몇 번째 열인지 역추적!
+          const detectedFirstBrandColIdx = colBrandNames.findIndex(b => matchesFirstBrand(b, ''));
+          const matchedFirstBrandLabel = detectedFirstBrandColIdx >= 0 ? colBrandNames[detectedFirstBrandColIdx] : '';
+
+          const getEffectivePlanForCol = (cIdx) => {
+            if (!hasCategoryPurchaseExp) {
+              return plans[cIdx] || plans[0];
+            }
+            // 최초상기 브랜드 열이 확인되면 해당 열에 무조건 구입경험 '예' + 주 이용 고만족 플랜 강제 부여!
+            if (detectedFirstBrandColIdx >= 0 && cIdx === detectedFirstBrandColIdx) {
+              return primaryPlan || plans[0];
+            }
+            // 만약 테이블 헤더에서 열 브랜드명이 추출되지 않은 특수 스킨이면 평가 열(0~3열) 모두 구입경험 '예'를 보장하여 Q4에서 최초상기가 절대 비활성화되지 않도록 보호!
+            if (detectedFirstBrandColIdx < 0 && colBrandNames.length === 0 && cIdx <= 3) {
+              const base = plans[cIdx] || plans[0];
+              return { ...base, hasPurchaseExp: true };
+            }
+            return plans[cIdx] || plans[0];
+          };
 
           const enteredScoresByCol = [[], [], [], [], [], []];
           const lastScoreByCol = [4, 4, 4, 4, 4, 4];
           const colActualHasExp = [null, null, null, null, null, null];
           const priorUsedSet = new Set(Array.isArray(priorUsedAdjs) ? priorUsedAdjs : []);
+          const priorUsedStemSet = new Set(Array.isArray(priorUsedStems) ? priorUsedStems : []);
           const usedMatrixAdjs = new Set();
+          const usedMatrixStems = new Set();
+          const usedMatrixTones = new Set();
           const assignedAdjByCol = [];
           const usedMatrixReasons = new Set();
           const assignedReasonByCol = [];
@@ -3327,13 +3588,29 @@ export async function runKmacKbpiSurvey({
               fallbackAdj
             ].map(s => String(s || '').trim()).filter(Boolean)));
 
+            const isFreshBoth = (w) => {
+              const st = stemOf(w);
+              return !usedMatrixAdjs.has(w) && !priorUsedSet.has(w) && (!st || (!usedMatrixStems.has(st) && !priorUsedStemSet.has(st)));
+            };
+            const isFreshMatrixStem = (w) => {
+              const st = stemOf(w);
+              return !usedMatrixAdjs.has(w) && (!st || !usedMatrixStems.has(st));
+            };
+
+            // 1순위: 응답자 전체 어근 미중복 + 현재 테이블 내 어투(종결어미)까지 다른 표현
             const chosen =
-              candidates.find(w => !usedMatrixAdjs.has(w) && !priorUsedSet.has(w)) ||
+              candidates.find(w => isFreshBoth(w) && !usedMatrixTones.has(toneOf(w))) ||
+              candidates.find(w => isFreshBoth(w)) ||
+              candidates.find(w => !priorUsedSet.has(w) && isFreshMatrixStem(w)) ||
+              candidates.find(w => isFreshMatrixStem(w)) ||
               candidates.find(w => !usedMatrixAdjs.has(w)) ||
               candidates[0] ||
               fallbackAdj;
 
             usedMatrixAdjs.add(chosen);
+            const chosenStem = stemOf(chosen);
+            if (chosenStem) usedMatrixStems.add(chosenStem);
+            usedMatrixTones.add(toneOf(chosen));
             assignedAdjByCol[colIdx] = chosen;
             return chosen;
           };
@@ -3358,13 +3635,14 @@ export async function runKmacKbpiSurvey({
               const trs = Array.from(tb.querySelectorAll('tbody tr')).filter(tr => tr.offsetParent !== null);
               for (const tr of trs) {
                 if (isHeaderBrandRow(tr)) {
-                  // 헤더 행의 고정 input 브랜드명만 보조 수집하고 덮어쓰기 절대 금지! (hidden 숫자코드 배제)
                   if (!isRetryPass && colBrandNames.length === 0) {
-                    tr.querySelectorAll('td, th').forEach(td => {
+                    const cells = Array.from(tr.querySelectorAll(':scope > td, :scope > th'));
+                    cells.forEach((td, cIdx) => {
                       const hdrInp = td.querySelector('input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"])');
                       const hdrSel = td.querySelector('select');
-                      const bv = (hdrSel ? (hdrSel.options[hdrSel.selectedIndex]?.text || '') : (hdrInp?.value || td.innerText || '')).trim();
-                      if (isValidHeaderBrandLabel(bv) && !colBrandNames.includes(bv) && colBrandNames.length < 6) {
+                      const bv = (hdrSel ? (hdrSel.options[hdrSel.selectedIndex]?.text || '') : (hdrInp?.value || td.innerText || '')).replace(/\s+/g, ' ').trim();
+                      if (cells.length >= 2 && cIdx === 0 && !isValidHeaderBrandLabel(bv, 0)) return;
+                      if (isValidHeaderBrandLabel(bv, cIdx) && !colBrandNames.includes(bv) && colBrandNames.length < 6) {
                         colBrandNames.push(bv);
                       }
                     });
@@ -3399,8 +3677,9 @@ export async function runKmacKbpiSurvey({
                 const isNegativeRow = /전환|이탈|불만|피해|부작용|중단/.test(rowTitle);
 
                 dataCells.forEach((td, cIdx) => {
-                  const plan = plans[cIdx] || plans[0];
+                  const plan = getEffectivePlanForCol(cIdx);
                   if (!plan) return;
+                  const isPrimaryBrandCol = (detectedFirstBrandColIdx >= 0 ? cIdx === detectedFirstBrandColIdx : cIdx === 0);
                   const safeCol = Math.min(cIdx, enteredScoresByCol.length - 1);
                   const colBucket = enteredScoresByCol[safeCol];
 
@@ -3417,16 +3696,16 @@ export async function runKmacKbpiSurvey({
                         : (plan.overallSatisfaction || 4);
                       if (!plan.hasPurchaseExp) {
                         choiceIdx = Math.min(2, Math.max(0, choiceIdx)); // 구입경험 없음: 절대 4·5번(idx 3,4) 선택 금지!
-                      } else if (cIdx === 0) {
+                      } else if (isPrimaryBrandCol) {
                         if (dynAvg >= 4 && choiceIdx < 3) choiceIdx = 3;
                         else if (dynAvg <= 3 && choiceIdx >= 3) choiceIdx = 2;
                       } else {
-                        // 보조 열(cIdx >= 1): 구입경험이 있더라도 3번(가치 있는)·4번(흔히 구입)·5번(선호하는) 자연 분산 허용!
+                        // 보조 열: 구입경험이 있더라도 3번(가치 있는)·4번(흔히 구입)·5번(선호하는) 자연 분산 허용!
                         if (dynAvg >= 4 && choiceIdx < 2) choiceIdx = 2;
                         else if (dynAvg <= 3 && choiceIdx >= 3) choiceIdx = 2;
                       }
-                      // 앞선 모든 열과 완전히 동일한 태도 번호가 연속되면(예: 전 열 '내가 흔히 구입/이용하는') 보조열 분산 보정
-                      if (cIdx >= 2 && chosenAttitudeIdxByCol.slice(0, cIdx).length >= 2 && chosenAttitudeIdxByCol.slice(0, cIdx).every(v => v === choiceIdx)) {
+                      // 앞선 모든 열과 완전히 동일한 태도 번호가 연속되면 보조열 분산 보정 (단, 최초상기 주 이용 열은 4·5번 유지)
+                      if (!isPrimaryBrandCol && cIdx >= 2 && chosenAttitudeIdxByCol.slice(0, cIdx).length >= 2 && chosenAttitudeIdxByCol.slice(0, cIdx).every(v => v === choiceIdx)) {
                         if (!plan.hasPurchaseExp) {
                           choiceIdx = choiceIdx === 2 ? 1 : 2;
                         } else {
@@ -3577,7 +3856,7 @@ export async function runKmacKbpiSurvey({
                 if (nk) usedHeaderNorms.add(nk);
               }
             } else {
-              const plan = plans[idx % plans.length] || plans[0];
+              const plan = getEffectivePlanForCol(idx % plans.length);
               const safeIdx = plan.hasPurchaseExp ? (plan.attitudeChoice - 1) : Math.min(2, plan.attitudeChoice - 1);
               targetOpt = validOpts[Math.max(0, Math.min(validOpts.length - 1, safeIdx))] || validOpts[0];
             }
@@ -3597,7 +3876,7 @@ export async function runKmacKbpiSurvey({
           let gIdx = 0;
           for (const grp of globalRadioGroups.values()) {
             if (!grp.some(r => r.checked) && grp.length > 0) {
-              const plan = plans[gIdx % plans.length] || plans[0];
+              const plan = getEffectivePlanForCol(gIdx % plans.length);
               const pick = grp.length >= 5
                 ? (grp[Math.min(grp.length - 1, (plan.overallSatisfaction || 4) - 1)] || grp[0])
                 : (plan.hasPurchaseExp ? grp[0] : grp[grp.length - 1]);
@@ -3614,7 +3893,7 @@ export async function runKmacKbpiSurvey({
             if (String(inp.value || '').trim() !== '') return;
             const trTxt = (inp.closest('tr, div')?.innerText || '').trim();
             const colGuess = idx % plans.length;
-            const plan = plans[colGuess] || plans[0];
+            const plan = getEffectivePlanForCol(colGuess);
             let val = /6-1|이유/.test(trTxt)
               ? pickColReasonText(colGuess, true, plan.posReason)
               : (/이미지|형용사|단어/.test(trTxt) ? pickColBrandAdjective(colGuess, plan.adjective) : plan.overallSatisfaction);
@@ -3644,6 +3923,8 @@ export async function runKmacKbpiSurvey({
             ok: true,
             filledHeaderSel,
             colBrandNames,
+            detectedFirstBrandColIdx,
+            matchedFirstBrandLabel,
             colActualHasExp,
             pickedAdjectives: assignedAdjByCol.filter(Boolean),
             pickedReasons: assignedReasonByCol.filter(Boolean),
@@ -3655,16 +3936,26 @@ export async function runKmacKbpiSurvey({
           };
         }, {
           plans: colPlans,
+          primaryPlan: primaryFirstBrandPlan,
+          hasCategoryPurchaseExp: catState.purchaseExp !== '없음',
+          firstBrand: firstRecalledTarget,
+          firstAkey: catState.firstRecalledAkey || '',
           preferredBrands: preferredHeaderBrands,
+          officialBrands: knownOfficialBrands,
           brandAdjectivesMap: brandAdjectiveLookup,
           categoryAdjs: uniqueAdjs,
           posReasonPool: uniquePosReasons,
           neuReasonPool: uniqueNeuReasons,
-          priorUsedAdjs: Array.from(respondentUsedAdjectives)
+          priorUsedAdjs: Array.from(respondentUsedAdjectives),
+          priorUsedStems: Array.from(respondentUsedAdjectiveStems)
         });
 
         for (const usedAdj of (matrixApplied.pickedAdjectives || [])) {
-          if (usedAdj) respondentUsedAdjectives.add(usedAdj);
+          if (usedAdj) {
+            respondentUsedAdjectives.add(usedAdj);
+            const st = extractKbpiAdjectiveStem(usedAdj);
+            if (st) respondentUsedAdjectiveStems.add(st);
+          }
         }
         for (const usedRsn of (matrixApplied.pickedReasons || [])) {
           if (usedRsn) respondentUsedReasons.add(usedRsn);
@@ -3680,19 +3971,25 @@ export async function runKmacKbpiSurvey({
           }));
         }
 
-        if (Array.isArray(matrixApplied.colBrandNames) && matrixApplied.colBrandNames.length > 0 && catState.purchaseExp === '있음') {
-          const expColIdx = Array.isArray(matrixApplied.colActualHasExp)
-            ? matrixApplied.colActualHasExp.findIndex(v => v === true)
-            : 0;
-          const pickedBrand = matrixApplied.colBrandNames[expColIdx >= 0 ? expColIdx : 0] || matrixApplied.colBrandNames[0];
-          if (pickedBrand) {
-            catState.q4SelectedBrand = pickedBrand;
-            categoryConfigs[catState.slotIndex].topBrand = pickedBrand;
+        // [핵심 절대 규칙] 문항 4(최근구입) · 문항 5(향후선호) 브랜드는 다른 열 브랜드(colBrandNames[0])로 절대 덮어쓰지 않고
+        // 무조건 문항 1-1 '최초상기 브랜드(firstRecalledBrand)'를 100% 유지!
+        if (catState.purchaseExp === '있음') {
+          const lockedFirst = matrixApplied.matchedFirstBrandLabel || catState.firstRecalledBrand || catState.unaidedBrands?.[0] || catState.q4SelectedBrand;
+          if (lockedFirst) {
+            catState.q4SelectedBrand = lockedFirst;
+            if (!catState.q4SelectedAkey) {
+              catState.q4SelectedAkey = typeof catState.lookupBrandAkey === 'function'
+                ? catState.lookupBrandAkey(lockedFirst)
+                : resolveOfficialBrandAkey(catState.industryKey, catState.categoryName, lockedFirst);
+            }
+            if (categoryConfigs[catState.slotIndex]) {
+              categoryConfigs[catState.slotIndex].topBrand = lockedFirst;
+            }
           }
         }
 
         emitLog(
-          `[${catState.categoryName} - 문항 3] 평가 완료 (${matrixApplied.filledHeaderSel ? `평가항목브랜드선택=${matrixApplied.filledHeaderSel}열([${(matrixApplied.colBrandNames || []).join(', ')}]), ` : ''}${matrixApplied.pickedAdjectives?.length ? `이미지=[${matrixApplied.pickedAdjectives.join(', ')}], ` : ''}행=${matrixApplied.rowCount}, 입력=${matrixApplied.filledTxt}, 선택=${matrixApplied.filledSel}, 라디오=${matrixApplied.filledRad}${matrixApplied.emptyControls?.length ? `, 미입력=${matrixApplied.emptyControls.join(',')}` : ''})`,
+          `[${catState.categoryName} - 문항 3] 평가 완료 (${matrixApplied.filledHeaderSel ? `평가항목브랜드선택=${matrixApplied.filledHeaderSel}열([${(matrixApplied.colBrandNames || []).join(', ')}]), ` : ''}${matrixApplied.pickedAdjectives?.length ? `이미지=[${matrixApplied.pickedAdjectives.join(', ')}], ` : ''}최초상기열=${matrixApplied.detectedFirstBrandColIdx >= 0 ? `${matrixApplied.detectedFirstBrandColIdx + 1}열` : '보호모드'}, 행=${matrixApplied.rowCount}, 입력=${matrixApplied.filledTxt}, 선택=${matrixApplied.filledSel}, 라디오=${matrixApplied.filledRad}${matrixApplied.emptyControls?.length ? `, 미입력=${matrixApplied.emptyControls.join(',')}` : ''})`,
           'info',
           'Q3'
         );
@@ -3726,7 +4023,14 @@ export async function runKmacKbpiSurvey({
           };
         }
 
-        const pickedQ4 = await activeTarget.evaluate(({ targetBrand, isNone }) => {
+        const firstTargetBrand = catState.firstRecalledBrand || catState.unaidedBrands?.[0] || catState.q4SelectedBrand || '';
+        const firstTargetAkey = catState.firstRecalledAkey || catState.q4SelectedAkey || (
+          typeof catState.lookupBrandAkey === 'function'
+            ? catState.lookupBrandAkey(firstTargetBrand)
+            : resolveOfficialBrandAkey(catState.industryKey, catState.categoryName, firstTargetBrand)
+        );
+
+        const pickedQ4 = await activeTarget.evaluate(({ targetBrand, targetAkey, isNone }) => {
           const normKey = (s) => String(s || '')
             .replace(/브랜드$/g, '')
             .replace(/[\s()[\]{}·•,./'"`’‘“”_-]+/g, '')
@@ -3773,13 +4077,14 @@ export async function runKmacKbpiSurvey({
             const brandCandidates = allCandidates.filter(m => !m.isNoneOpt);
             if (brandCandidates.length > 0) {
               chosen =
+                (targetAkey && brandCandidates.find(m => m.akey === String(targetAkey))) ||
                 (targetBrand && brandCandidates.find(m => m.label === targetBrand)) ||
                 (targetNorm && brandCandidates.find(m => m.norm && m.norm === targetNorm)) ||
+                brandCandidates.find(m => /^ETC1$/i.test(m.akey)) ||
                 (targetBrand && brandCandidates.find(m => m.label && (m.label.includes(targetBrand) || targetBrand.includes(m.label)))) ||
                 (targetNorm && brandCandidates.find(m => m.norm && (m.norm.includes(targetNorm) || targetNorm.includes(m.norm)))) ||
                 brandCandidates[0];
             } else {
-              // 만약 모든 일반 브랜드가 비활성화되고 '없음'만 활성화된 특수 케이스면 '없음' 안전 선택 (정체 방지!)
               chosen = allCandidates[0];
             }
           }
@@ -3805,16 +4110,23 @@ export async function runKmacKbpiSurvey({
           }
           return { ok: false, label: '', akey: '' };
         }, {
-          targetBrand: catState.q4SelectedBrand,
+          targetBrand: firstTargetBrand,
+          targetAkey: firstTargetAkey,
           isNone: catState.purchaseExp === '없음'
         });
 
         if (pickedQ4?.ok) {
-          if (pickedQ4.label) catState.q4SelectedBrand = pickedQ4.label;
-          catState.q4SelectedAkey = pickedQ4.akey || '';
-          if (pickedQ4.isNoneOpt) catState.purchaseExp = '없음';
+          const finalQ4Label = pickedQ4.isNoneOpt ? '없음' : (pickedQ4.label || firstTargetBrand);
+          if (finalQ4Label) catState.q4SelectedBrand = finalQ4Label;
+          catState.q4SelectedAkey = pickedQ4.akey || firstTargetAkey || '';
+          if (pickedQ4.isNoneOpt) {
+            catState.purchaseExp = '없음';
+          }
+          if (categoryConfigs[catState.slotIndex]) {
+            categoryConfigs[catState.slotIndex].topBrand = finalQ4Label;
+          }
         }
-        emitLog(`[${catState.categoryName} - 문항 4] 최근 구입/이용 브랜드 = "${pickedQ4?.label || catState.q4SelectedBrand}" (akey=${pickedQ4?.akey || '-'})`, 'info', 'Q4');
+        emitLog(`[${catState.categoryName} - 문항 4] 최근 구입/이용 브랜드(최초상기 고정) = "${pickedQ4?.label || catState.q4SelectedBrand}" (akey=${pickedQ4?.akey || '-'})`, 'info', 'Q4');
 
         await surveyPage.waitForTimeout(450);
         await clickNextButton(activeTarget);
@@ -3906,9 +4218,15 @@ export async function runKmacKbpiSurvey({
         continue;
       }
 
-      // [문항 5] 향후 구입/이용 선호 브랜드 (문항 4 응답 브랜드/akey와 100% 동일 선택)
+      // [문항 5] 향후 구입/이용 선호 브랜드 (무조건 문항 1-1 최초상기 브랜드 = 문항 4 응답 브랜드와 100% 일치 선택)
       if (info.screenType === 'Q5_SAME_AS_Q4') {
         const catState = await getOrInitCategoryState(info.categoryName, info.industryKey, activeTarget);
+        const firstPreferBrand = catState.firstRecalledBrand || catState.unaidedBrands?.[0] || catState.q4SelectedBrand || '';
+        const firstPreferAkey = catState.q4SelectedAkey || catState.firstRecalledAkey || (
+          typeof catState.lookupBrandAkey === 'function'
+            ? catState.lookupBrandAkey(firstPreferBrand)
+            : resolveOfficialBrandAkey(catState.industryKey, catState.categoryName, firstPreferBrand)
+        );
         const pickedQ5 = await activeTarget.evaluate(({ sameBrand, sameAkey, isNone }) => {
           const normKey = (s) => String(s || '')
             .replace(/브랜드$/g, '')
@@ -3922,11 +4240,17 @@ export async function runKmacKbpiSurvey({
               const forLabel = r.id ? document.querySelector(`label[for="${CSS.escape(r.id)}"]`) : null;
               const unitBox = r.closest('.answer-unit-box, .s-radio, li, tr');
               const isVis = r.offsetParent !== null || directLabel?.offsetParent !== null || forLabel?.offsetParent !== null || unitBox?.offsetParent !== null;
-              const isDis = Boolean(r.disabled || directLabel?.classList.contains('disabled') || forLabel?.classList.contains('disabled'));
+              const isDis = Boolean(
+                r.disabled ||
+                r.getAttribute('aria-disabled') === 'true' ||
+                directLabel?.classList.contains('disabled') ||
+                forLabel?.classList.contains('disabled') ||
+                unitBox?.classList.contains('disabled')
+              );
               const spanTxt = (directLabel?.querySelector('.radio-value')?.innerText || forLabel?.querySelector('.radio-value')?.innerText || '').trim();
               const label = spanTxt || (forLabel?.innerText || directLabel?.innerText || unitBox?.innerText || '').replace(/\s+/g, ' ').trim();
               const akey = String(r.getAttribute('akey') || r.value || '').trim();
-              const isNoneOpt = akey === '99' || akey === '999' || /^(없음|해당\s*없음)$/.test(label);
+              const isNoneOpt = akey === '99' || akey === '999' || /^(없음|해당\s*없음|구입.*없음|이용.*없음)$/.test(label);
               return { r, directLabel, forLabel, isVis, isDis, label, norm: normKey(label), akey, isNoneOpt };
             })
             .filter(m => m.isVis && !m.isDis);
@@ -3944,7 +4268,9 @@ export async function runKmacKbpiSurvey({
                 (sameAkey && brandCands.find(m => m.akey === String(sameAkey))) ||
                 (sameBrand && brandCands.find(m => m.label === sameBrand)) ||
                 (sameNorm && brandCands.find(m => m.norm && m.norm === sameNorm)) ||
+                brandCands.find(m => /^ETC1$/i.test(m.akey)) ||
                 (sameBrand && brandCands.find(m => m.label && (m.label.includes(sameBrand) || sameBrand.includes(m.label)))) ||
+                (sameNorm && brandCands.find(m => m.norm && (m.norm.includes(sameNorm) || sameNorm.includes(m.norm)))) ||
                 brandCands[0];
             } else {
               chosen = allCandidates[0];
@@ -3963,11 +4289,11 @@ export async function runKmacKbpiSurvey({
           }
           return '';
         }, {
-          sameBrand: catState.q4SelectedBrand,
-          sameAkey: catState.q4SelectedAkey || '',
+          sameBrand: firstPreferBrand,
+          sameAkey: firstPreferAkey,
           isNone: catState.purchaseExp === '없음'
         });
-        emitLog(`[${catState.categoryName} - 문항 5] 문항 4 동일 응답 = "${pickedQ5}"`, 'info', 'Q5');
+        emitLog(`[${catState.categoryName} - 문항 5] 향후 선호 브랜드(최초상기·문항 4 동일) = "${pickedQ5}"`, 'info', 'Q5');
 
         await surveyPage.waitForTimeout(420);
         await clickNextButton(activeTarget);

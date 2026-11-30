@@ -854,10 +854,35 @@ if (pIter1.genderCode !== '여' || pIter1.ageNum < 30 || pIter1.ageNum > 39 || g
 
 console.log(`✅ [추가 검증] 통합 응답자 마스터 DB(${poolStats.totalCount}명) 조회·배정·페르소나 연동 100% 통과`);
 
-// 6. K-BPI 브랜드별 맞춤 이미지어(275개 산업군 · 93개 대표브랜드) & 50~70대 남성 8종 서명 필체 검증
+// 6. K-BPI 브랜드별 맞춤 이미지어(290개 전 산업군 각 100개+ · 다중 어투 · 어근 중복방지) & 50~70대 남성 8종 서명 필체 검증
+const kbpiAdjMod = await import('../src/config/kbpi-industry-adjectives.js');
+const kbpiDictRaw = JSON.parse(fsMod.readFileSync('data/kbpi_2027_brand_dict.json', 'utf8'));
+const allKbpiCatEntries = Object.entries(kbpiDictRaw.categories || {});
+if (allKbpiCatEntries.length < 290) {
+  throw new Error(`Expected >= 290 K-BPI categories, got ${allKbpiCatEntries.length}`);
+}
+for (const [cName, cVal] of allKbpiCatEntries) {
+  if (!Array.isArray(cVal.adjectives) || cVal.adjectives.length < 100) {
+    throw new Error(`Category "${cName}" has fewer than 100 adjectives (${cVal.adjectives?.length || 0})`);
+  }
+}
+if (
+  kbpiAdjMod.extractKbpiAdjectiveStem('깔끔하다') !== kbpiAdjMod.extractKbpiAdjectiveStem('깔끔함.') ||
+  kbpiAdjMod.extractKbpiAdjectiveStem('깔끔하다') !== kbpiAdjMod.extractKbpiAdjectiveStem('깔끔해서.')
+) {
+  throw new Error('extractKbpiAdjectiveStem failed to unify 깔끔하다 / 깔끔함. / 깔끔해서.');
+}
+if (
+  kbpiRunnerMod.resolveOfficialBrandAkey('96', '패션주얼리전문점', '라템') !== '12' ||
+  kbpiRunnerMod.resolveOfficialBrandAkey('42', '소화제', '위청수') !== '8' ||
+  kbpiRunnerMod.resolveOfficialBrandAkey('49', '은행', '하나은행') !== '7'
+) {
+  throw new Error('resolveOfficialBrandAkey failed official codebook verification');
+}
 const kbpiWaterMeta = await kbpiRunnerMod.resolveCategoryMeta('생수');
 const kbpiKimchiMeta = await kbpiRunnerMod.resolveCategoryMeta('김치');
 if (
+  kbpiWaterMeta.adjectives.length < 100 ||
   kbpiWaterMeta.adjectives.includes('자신있는') ||
   kbpiKimchiMeta.brands.includes('딤채') ||
   !kbpiWaterMeta.brandAdjectives?.['제주삼다수']?.length
@@ -875,7 +900,7 @@ for (let sIdx = 0; sIdx < 8; sIdx++) {
     throw new Error(`Signature style ${sIdx} (${st.mode}) produced empty strokes`);
   }
 }
-console.log('✅ [추가 검증] K-BPI 브랜드 맞춤 이미지어(275개 산업군·93개 브랜드) & 50~70대 남성 8종 필체 서명 100% 통과');
+console.log(`✅ [추가 검증] K-BPI 전 산업군(${allKbpiCatEntries.length}종 × 100개+ 다중어투 형용사 · 어근중복차단 · 코드북직결) & 50~70대 남성 8종 필체 서명 100% 통과`);
 
 // 7. K-BPI 실시간 응답 확인 웹 리포트(kbpi-report.html / kbpi-response-summary.js) 통합 검증
 const rptHtml = fsMod.readFileSync('public/kbpi-report.html', 'utf8');
@@ -898,19 +923,32 @@ if (resolvedHosp.brandName !== '동아대학교병원') {
 }
 const parsedQ3Check = kbpiSummaryMod.parseKbpiQ3SavedObject({
   q3Obj: {
-    Q3_1_7: '서비스와 품질이 우수해서', Q3_1_14: '5', Q3_1_15: '5', Q3_1_16: '실용적인', Q3_1_17: '1',
-    Q3_2_7: '주변 평판이 좋아서', Q3_2_14: '4', Q3_2_15: '4', Q3_2_16: '친숙하다', Q3_2_17: '1',
-    Q3_3_7: '무난하고 대중적이어서', Q3_3_14: '3', Q3_3_15: '2', Q3_3_16: '깔끔함', Q3_3_17: '2'
+    Q3_1_7: '서비스와 품질이 우수해서', Q3_1_14: '5', Q3_1_15: '5', Q3_1_16: '깔끔해서.', Q3_1_17: '1',
+    Q3_2_7: '주변 평판이 좋아서', Q3_2_14: '4', Q3_2_15: '4', Q3_2_16: '친숙함.', Q3_2_17: '1',
+    Q3_3_7: '무난하고 대중적이어서', Q3_3_14: '3', Q3_3_15: '2', Q3_3_16: '편리하다', Q3_3_17: '2'
   },
   industryKey: '82',
   q1Brands: ['제주항공', '진에어', '에어부산']
 });
 if (
-  parsedQ3Check.q3Adjectives.join(',') !== '실용적인,친숙하다,깔끔함' ||
+  parsedQ3Check.q3Adjectives.join(',') !== '깔끔해서.,친숙함.,편리하다' ||
   parsedQ3Check.q3Cols[0]?.brand !== '제주항공' ||
   parsedQ3Check.q3Cols[0]?.reason !== '서비스와 품질이 우수해서'
 ) {
   throw new Error(`parseKbpiQ3SavedObject validation failed: ${JSON.stringify(parsedQ3Check)}`);
+}
+const mismatchNotes = kbpiSummaryMod.evaluateKbpiSlotReviewNotes({
+  respondent: { region: '서울', gender: '여' },
+  categoryName: '패션주얼리전문점',
+  purchaseExp: '있음',
+  brandName: '못된고양이',
+  q1Brands: ['라템', '스톤헨지', '미니골드'],
+  channel: '직영 오프라인 매장',
+  q3Adjectives: ['예뻐서.', '고급스러움.', '세련된 느낌'],
+  q3HasSavedData: true
+});
+if (!mismatchNotes.some(n => n.includes('최초상기'))) {
+  throw new Error(`Expected review note flagging Q4/Q5 != 최초상기, got ${JSON.stringify(mismatchNotes)}`);
 }
 const prevFetch = globalThis.fetch;
 globalThis.fetch = async (url) => {
@@ -921,7 +959,7 @@ globalThis.fetch = async (url) => {
 };
 await import('../public/kbpi-report.js');
 await new Promise(r => setTimeout(r, 30));
-console.log('✅ [추가 검증] K-BPI 실시간 웹 응답 리포트(Zero-Inline-Style · 공식 코드북 533종 · 문12 형용사 복원 · 모의 DOM 렌더링) 100% 통과');
+console.log('✅ [추가 검증] K-BPI 실시간 웹 응답 리포트(Zero-Inline-Style · 공식 코드북 533종 · 문12 다중어투 복원 · 최초상기 검수) 100% 통과');
 
 // 한국갤럽 2025년 기준 농업고용인력 실태조사 (gallup_agriwork) 3계정(안재은 40878 · 김미경 47837 · 이설이 2283) 검증
 const { readFileSync } = await import('fs');

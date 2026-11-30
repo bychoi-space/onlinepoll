@@ -3,6 +3,7 @@
  * 실시간 응답 내역 요약 빌더 및 CAPI 서버 저장 응답(PREV_DATA) 읽기 전용 복원 유틸리티
  */
 import { KBPI_230_CODEBOOK } from '../config/kbpi-230-codebook.js';
+import { extractKbpiAdjectiveStem } from '../config/kbpi-industry-adjectives.js';
 import {
   resolveKbpiZqAnswers,
   Q3_RECOMMEND_REASON_POOLS,
@@ -264,11 +265,13 @@ export function parseKbpiQ3SavedObject({
     });
   }
 
-  const isReasonPhrase = (txt = '') => {
+  const isReasonPhrase = (txt = '', rowNum = 0) => {
     const s = String(txt || '').trim();
     if (!s) return false;
     if (KNOWN_Q3_REASON_SET.has(s)) return true;
-    return s.length >= 7 && /\s/.test(s) && /(해서|가서|라서|여서|있어서|없어서|봐서|줘서|많아서|좋아서|편해서|느껴서|때문에)\s*[.!]?$/.test(s);
+    // 12번(또는 확장 15·16번) 행은 떠오르는 이미지(형용사) 행이므로 '~해서.' 어투라도 사유로 오분류하지 않음
+    if (rowNum >= 11) return false;
+    return s.length >= 10 && /\s/.test(s) && /(해서|가서|라서|여서|있어서|없어서|봐서|줘서|많아서|좋아서|편해서|느껴서|때문에)\s*[.!]?$/.test(s);
   };
 
   const sortedCols = Array.from(byCol.keys()).sort((a, b) => a - b);
@@ -293,7 +296,7 @@ export function parseKbpiQ3SavedObject({
       resolvedBrand = candidateColBrands[col - 1];
     }
 
-    // 2) 문항 3-12 떠오르는 이미지(형용사) 및 6-1 추천사유 분리 추출
+    // 2) 문항 3-12 떠오르는 이미지(형용사) 및 6-1 추천사유 분리 추출 (행 번호 우선 + 다중 어투 호환)
     let adjective = explicitAdjByCol.get(col) || '';
     let reason = explicitReasonByCol.get(col) || '';
 
@@ -306,22 +309,24 @@ export function parseKbpiQ3SavedObject({
     });
 
     if (!adjective || !reason) {
-      const adjCands = [];
-      const rsnCands = [];
-      for (const te of textEntries) {
-        if (isReasonPhrase(te.val)) rsnCands.push(te.val);
-        else adjCands.push(te.val);
-      }
-      if (!adjective) {
-        if (adjCands.length > 0) {
-          adjective = adjCands[adjCands.length - 1];
-        } else if (rsnCands.length === 1 && textEntries.length === 1 && maxRow <= 14 && !KNOWN_Q3_REASON_SET.has(rsnCands[0])) {
-          // 6-1 행이 없는 13행 표준 템플릿에서 유일한 주관식 입력값인 경우
-          adjective = rsnCands[0];
+      if (textEntries.length >= 2) {
+        // 6-1 추천사유(앞쪽 행)와 12 연상 형용사(뒤쪽 행)가 모두 존재하는 확장 템플릿
+        const knownRsnIdx = textEntries.findIndex(te => KNOWN_Q3_REASON_SET.has(te.val));
+        if (knownRsnIdx >= 0) {
+          if (!reason) reason = textEntries[knownRsnIdx].val;
+          const rest = textEntries.filter((_, i) => i !== knownRsnIdx);
+          if (!adjective && rest.length > 0) adjective = rest[rest.length - 1].val;
+        } else {
+          if (!reason) reason = textEntries[0].val;
+          if (!adjective) adjective = textEntries[textEntries.length - 1].val;
         }
-      }
-      if (!reason && rsnCands.length > 0 && rsnCands[0] !== adjective) {
-        reason = rsnCands[0];
+      } else if (textEntries.length === 1) {
+        const only = textEntries[0];
+        if (only.row >= 10 || (maxRow <= 14 && !KNOWN_Q3_REASON_SET.has(only.val)) || !isReasonPhrase(only.val, only.row)) {
+          if (!adjective) adjective = only.val;
+        } else if (!reason) {
+          reason = only.val;
+        }
       }
     }
 
@@ -377,13 +382,17 @@ export function evaluateKbpiSlotReviewNotes({
   categoryName = '',
   purchaseExp = '',
   brandName = '',
+  q5BrandName = '',
+  q1Brands = [],
   channel = '',
   q3Adjectives = [],
   q3HasSavedData = false
 }) {
   const notes = [];
   const cat = String(categoryName || '').trim();
-  const br = String(brandName || '').trim();
+  const br = String(brandName || '').replace(/\s*\(문항1 상기 #\d+\)$/, '').trim();
+  const q5Br = String(q5BrandName || '').replace(/\s*\(문항1 상기 #\d+\)$/, '').trim();
+  const firstUnaided = Array.isArray(q1Brands) && q1Brands.length > 0 ? String(q1Brands[0] || '').trim() : '';
   const ch = String(channel || '').trim();
   const gender = String(respondent.gender || respondent.ceoGender || '').trim();
   const region = String(respondent.region || '').trim();
@@ -396,9 +405,14 @@ export function evaluateKbpiSlotReviewNotes({
     if (adjs.some(a => /^\d+$/.test(a))) {
       notes.push('문12 형용사에 숫자값 입력 주의');
     }
-    const normAdjs = adjs.map(a => a.replace(/\s+/g, ''));
+    const normAdjs = adjs.map(a => a.replace(/[.!?\s]+/g, ''));
     if (normAdjs.length >= 2 && new Set(normAdjs).size < normAdjs.length) {
       notes.push(`문12 형용사 열간 중복 (${adjs.join(', ')})`);
+    } else {
+      const stems = adjs.map(extractKbpiAdjectiveStem).filter(Boolean);
+      if (stems.length >= 2 && new Set(stems).size < stems.length) {
+        notes.push(`문12 유사 어근 중복 (${adjs.join(', ')})`);
+      }
     }
   }
 
@@ -407,6 +421,20 @@ export function evaluateKbpiSlotReviewNotes({
   if (!br && !ch) {
     notes.push('로컬 DB 미기록 (상단 [CAPI 서버 응답 동기화] 실행 시 복원 가능)');
     return notes;
+  }
+
+  // 2) 문항 4·5 최근구입/향후선호 브랜드 == 문항 1-1 최초상기 브랜드 일치 여부 검수
+  if (br && firstUnaided && br !== '없음') {
+    const brNorm = normBrandCmp(br);
+    const firstNorm = normBrandCmp(firstUnaided);
+    const isMatched = br === firstUnaided ||
+      (brNorm && firstNorm && (brNorm === firstNorm || brNorm.includes(firstNorm) || firstNorm.includes(brNorm)));
+    if (!isMatched) {
+      notes.push(`문4·5(${br}) ≠ 최초상기(${firstUnaided})`);
+    }
+  }
+  if (br && q5Br && q5Br !== '없음' && normBrandCmp(br) !== normBrandCmp(q5Br)) {
+    notes.push(`문4(${br}) ≠ 문5(${q5Br})`);
   }
 
   const foodRetailSet = new Set(['동네슈퍼', '컬리', '홈플러스', '편의점', 'GS25', 'CU', '이마트', '롯데마트']);
@@ -503,6 +531,9 @@ export function buildKbpiResponseSummary(campaign = {}) {
         : (Array.isArray(cfg.q1Brands) ? cfg.q1Brands : []);
       const rawBrand = capiCat?.q4Code || cfg.topBrand || '';
       const { brandName, brandCode } = resolveOfficialBrandLabel(ik, rawBrand, unaidedList);
+      const { brandName: q5BrandName } = capiCat?.q5Code
+        ? resolveOfficialBrandLabel(ik, capiCat.q5Code, unaidedList)
+        : { brandName: '' };
       const channel = String(capiCat?.channel ?? cfg.channel ?? '').trim();
 
       const q3Cols = Array.isArray(capiCat?.q3Cols) && capiCat.q3Cols.length > 0
@@ -521,6 +552,8 @@ export function buildKbpiResponseSummary(campaign = {}) {
             categoryName: cn,
             purchaseExp: exp,
             brandName,
+            q5BrandName,
+            q1Brands: unaidedList,
             channel,
             q3Adjectives,
             q3HasSavedData
@@ -900,6 +933,7 @@ export async function fetchReadOnlyKbpiCapiAnswers({
           });
 
           const q4Code = pickRadioVal(rawDump[`KBPI_Q4--${ik}`]);
+          const q5Code = pickRadioVal(rawDump[`KBPI_Q5--${ik}`]);
           const q41Code = pickRadioVal(rawDump[`KBPI_Q41--${ik}`]);
           const channel = pickTextVal(rawDump[`KBPI_Q41_CHANNEL--${ik}`]);
           const q6Code = pickRadioVal(rawDump[`KBPI_Q6--${ik}`]);
@@ -915,6 +949,7 @@ export async function fetchReadOnlyKbpiCapiAnswers({
             q3Summary: q3Parsed.q3Summary,
             purchaseExp: q4Code ? (isNone ? '없음' : '있음') : (q3ExpCode === '1' ? '있음' : (q3ExpCode === '2' ? '없음' : '')),
             q4Code,
+            q5Code,
             q41Factor: Q41_FACTOR_LABELS[q41Code] || q41Code,
             channel,
             q6AiSearch: q6Code === '1' ? '예' : (q6Code === '2' ? '아니오' : '')
