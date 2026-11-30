@@ -526,9 +526,10 @@ export function resolveCodebookBrandMap(industryKey = '', categoryName = '') {
   const cleanCat = String(categoryName || '').replace(/브랜드$/g, '').trim();
   if (!cleanCat) return null;
   const targetNorm = normalizeKbpiBrandKey(cleanCat);
+  const strippedNorm = normalizeKbpiBrandKey(cleanCat.replace(/브랜드/g, ''));
   for (const entry of Object.values(KBPI_230_CODEBOOK)) {
     const entryNorm = normalizeKbpiBrandKey(entry?.name || '');
-    if (entryNorm && entryNorm === targetNorm && entry.brands) {
+    if (entryNorm && (entryNorm === targetNorm || (strippedNorm && entryNorm === strippedNorm)) && entry.brands) {
       return entry.brands;
     }
   }
@@ -2067,38 +2068,6 @@ export async function runKmacKbpiSurvey({
           ? liveOfficialBrands
           : (codebookOfficialBrands.length >= 3 ? codebookOfficialBrands : meta.brands);
 
-        // [대중 인지도 순 브랜드 상기 규칙]
-        // - 이종 산업 간(예: 스마트폰 ➔ TV ➔ 냉장고) 삼성/LG/CJ/KB 등 대기업 모브랜드 억제 금지
-        // - 오직 완전히 동일한 품목명(예: 구호개발단체 복수 코드) 재출제 시에만 최초상기 분산 적용
-        const sameCatUsedSet = usedFirstBrandsByCategoryName.get(cleanCat) || null;
-        const awarenessSelection = selectKbpiAwarenessRecallBrands(brandSource, {
-          categoryName: cleanCat,
-          region,
-          gender,
-          rng,
-          priorSameCategoryNorms: sameCatUsedSet
-        });
-        const unaidedTargetBrands = awarenessSelection.unaidedBrands;
-        const distinctBrands = awarenessSelection.allDistinctBrands;
-
-        if (unaidedTargetBrands[0]) {
-          if (!usedFirstBrandsByCategoryName.has(cleanCat)) {
-            usedFirstBrandsByCategoryName.set(cleanCat, new Set());
-          }
-          usedFirstBrandsByCategoryName.get(cleanCat).add(normalizeKbpiBrandKey(unaidedTargetBrands[0]));
-        }
-
-        // 응답자 고유 시드 기반 다중 어투 변주 결합 (응답자 간 동일 문구·어투 반복 방지)
-        const baseShuffledAdjs = shuffleWithRng(meta.adjectives, rng);
-        const respondentToneSeed = hashSeed(`${seq}_${uid}_${cleanIndKey}_${cleanCat}_${catIdx}`);
-        const shuffledAdjs = Array.from(new Set(
-          baseShuffledAdjs.map((w, idx) => (idx % 2 === 0 ? varyKbpiAdjectiveTone(w, respondentToneSeed + idx * 5) : w))
-            .concat(baseShuffledAdjs)
-        ));
-        const shuffledChannels = Array.from(new Set(shuffleWithRng(meta.channels, rng)));
-        const shuffledPosReasons = Array.from(new Set(shuffleWithRng(Q3_RECOMMEND_REASON_POOLS.positive, rng)));
-        const shuffledNeuReasons = Array.from(new Set(shuffleWithRng(Q3_RECOMMEND_REASON_POOLS.neutral, rng)));
-
         // 슬롯 인덱스 매칭: 1) industryKey 일치 -> 2) 아직 배정되지 않은 동일 categoryName 슬롯 -> 3) 순차 catIdx
         let existingSlotIdx = cleanIndKey
           ? categoryConfigs.findIndex((c, sIdx) => !claimedConfigSlots.has(sIdx) && String(c?.industryKey || '').trim() === cleanIndKey)
@@ -2124,6 +2093,44 @@ export async function runKmacKbpiSurvey({
           policy,
           rng
         });
+
+        const presetSheetBrand = purchaseExp === '없음'
+          ? ''
+          : String(categoryConfigs[targetCfgIdx]?.topBrand || '').trim();
+
+        // [대중 인지도 순 브랜드 상기 & 시트 '구입브랜드명' 1:1 연동 규칙]
+        // - 구글 시트 '구입경험N'에 기재된 구입브랜드명(presetSheetBrand)이 있으면 1-1 최초상기(=Q4=Q5)로 최우선 고정
+        // - 이종 산업 간(예: 스마트폰 ➔ TV ➔ 냉장고) 삼성/LG/CJ/KB 등 대기업 모브랜드 억제 금지
+        // - 오직 완전히 동일한 품목명(예: 구호개발단체 복수 코드) 재출제 시에만 최초상기 분산 적용
+        const sameCatUsedSet = usedFirstBrandsByCategoryName.get(cleanCat) || null;
+        const awarenessSelection = selectKbpiAwarenessRecallBrands(brandSource, {
+          categoryName: cleanCat,
+          region,
+          gender,
+          rng,
+          priorSameCategoryNorms: sameCatUsedSet,
+          preferredFirstBrand: presetSheetBrand
+        });
+        const unaidedTargetBrands = awarenessSelection.unaidedBrands;
+        const distinctBrands = awarenessSelection.allDistinctBrands;
+
+        if (unaidedTargetBrands[0]) {
+          if (!usedFirstBrandsByCategoryName.has(cleanCat)) {
+            usedFirstBrandsByCategoryName.set(cleanCat, new Set());
+          }
+          usedFirstBrandsByCategoryName.get(cleanCat).add(normalizeKbpiBrandKey(unaidedTargetBrands[0]));
+        }
+
+        // 응답자 고유 시드 기반 다중 어투 변주 결합 (응답자 간 동일 문구·어투 반복 방지)
+        const baseShuffledAdjs = shuffleWithRng(meta.adjectives, rng);
+        const respondentToneSeed = hashSeed(`${seq}_${uid}_${cleanIndKey}_${cleanCat}_${catIdx}`);
+        const shuffledAdjs = Array.from(new Set(
+          baseShuffledAdjs.map((w, idx) => (idx % 2 === 0 ? varyKbpiAdjectiveTone(w, respondentToneSeed + idx * 5) : w))
+            .concat(baseShuffledAdjs)
+        ));
+        const shuffledChannels = Array.from(new Set(shuffleWithRng(meta.channels, rng)));
+        const shuffledPosReasons = Array.from(new Set(shuffleWithRng(Q3_RECOMMEND_REASON_POOLS.positive, rng)));
+        const shuffledNeuReasons = Array.from(new Set(shuffleWithRng(Q3_RECOMMEND_REASON_POOLS.neutral, rng)));
 
         const aiSearched = (rng() * 100) >= Number(policy.q6NoRate ?? 80);
         const firstRecalledBrand = unaidedTargetBrands[0] || '';

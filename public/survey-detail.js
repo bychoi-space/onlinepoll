@@ -52,7 +52,7 @@ import {
   renderAssocQuotaTable,
   renderKmacKbpiQuotaTable,
   renderRelimForestryQuotaTable
-} from './modules/quota-table-renderers.js?v=20261129_hrc_biz_v3';
+} from './modules/quota-table-renderers.js?v=20261130_kbpi_sheetbrand';
 import {
   showToast,
   showConfirmModal,

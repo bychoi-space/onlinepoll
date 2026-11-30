@@ -1895,7 +1895,7 @@ export function registerCampaignRoutes({
       return res.status(404).json({ error: '대상 쿼터 행을 찾을 수 없습니다.' });
     }
 
-    const configs = normalizeCategoryConfigs(target.categoryConfigs || [], Math.max(20, Number(slot) || 1));
+    const configs = normalizeCategoryConfigs(target.categoryConfigs || [], Math.max(20, Number(slot) || 1), target);
     const slotIdx = Math.max(0, Number(slot) - 1);
     const hasScannedName = Boolean(String(configs[slotIdx]?.categoryName || '').trim());
     const cur = configs[slotIdx]?.purchaseExp || '';
@@ -1903,7 +1903,9 @@ export function registerCampaignRoutes({
       ? (cur === '있음' ? '없음' : '있음')
       : (cur === '있음' ? '없음' : (cur === '없음' ? '' : '있음'));
     configs[slotIdx].purchaseExp = nextExp;
-    target.categoryConfigs = configs;
+    if (nextExp === '없음') configs[slotIdx].topBrand = '없음';
+    else if (nextExp === '있음' && configs[slotIdx].topBrand === '없음') configs[slotIdx].topBrand = '';
+    target.categoryConfigs = normalizeCategoryConfigs(configs, Math.max(20, Number(slot) || 1), target);
 
     CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb });
     persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir });
@@ -1925,8 +1927,9 @@ export function registerCampaignRoutes({
       success: true,
       seq: Number(seq),
       slot: Number(slot),
-      categoryName: configs[slotIdx]?.categoryName || '',
+      categoryName: target.categoryConfigs[slotIdx]?.categoryName || '',
       purchaseExp: nextExp,
+      topBrand: target.categoryConfigs[slotIdx]?.topBrand || '',
       quotaDatabase: quotaDb
     });
   });
@@ -1962,26 +1965,28 @@ export function registerCampaignRoutes({
         const rowSeq = Number(q.seq || q.index || (idx + 1));
         if (mode === 'respondent_slots') {
           if (Number(seq) !== rowSeq) return;
-          const configs = normalizeCategoryConfigs(q.categoryConfigs || [], 20);
+          const configs = normalizeCategoryConfigs(q.categoryConfigs || [], 20, q);
           let rowChanged = false;
           (Array.isArray(slots) ? slots : []).forEach(s => {
             const sIdx = Math.max(0, Number(s.slot || 1) - 1);
             if (configs[sIdx]) {
               const sExp = s.purchaseExp === '없음' ? '없음' : (s.purchaseExp === '' ? '' : '있음');
               configs[sIdx].purchaseExp = sExp;
+              if (sExp === '없음') configs[sIdx].topBrand = '없음';
+              else if (sExp === '있음' && configs[sIdx].topBrand === '없음') configs[sIdx].topBrand = '';
               updatedSlots++;
               rowChanged = true;
             }
           });
           if (rowChanged) {
-            q.categoryConfigs = configs;
+            q.categoryConfigs = normalizeCategoryConfigs(configs, 20, q);
             updatedRespondents++;
           }
           return;
         }
 
         if (seqSet && !seqSet.has(rowSeq)) return;
-        const configs = normalizeCategoryConfigs(q.categoryConfigs || [], 20);
+        const configs = normalizeCategoryConfigs(q.categoryConfigs || [], 20, q);
         let rowChanged = false;
 
         configs.forEach((cfg) => {
@@ -1990,27 +1995,34 @@ export function registerCampaignRoutes({
           if (mode === 'category') {
             if (cName === cleanTargetCat) {
               cfg.purchaseExp = validExp;
+              if (validExp === '없음') cfg.topBrand = '없음';
+              else if (validExp === '있음' && cfg.topBrand === '없음') cfg.topBrand = '';
               updatedSlots++;
               rowChanged = true;
             }
           } else if (mode === 'all') {
             cfg.purchaseExp = validExp;
+            if (validExp === '없음') cfg.topBrand = '없음';
+            else if (validExp === '있음' && cfg.topBrand === '없음') cfg.topBrand = '';
             updatedSlots++;
             rowChanged = true;
           } else if (mode === 'auto_recommend') {
-            cfg.purchaseExp = recommendDefaultPurchaseExp({
+            const recExp = recommendDefaultPurchaseExp({
               categoryName: cName,
               ageGroup: q.ageGroup,
               age: q.age,
               gender: q.gender
             });
+            cfg.purchaseExp = recExp;
+            if (recExp === '없음') cfg.topBrand = '없음';
+            else if (recExp === '있음' && cfg.topBrand === '없음') cfg.topBrand = '';
             updatedSlots++;
             rowChanged = true;
           }
         });
 
         if (rowChanged) {
-          q.categoryConfigs = configs;
+          q.categoryConfigs = normalizeCategoryConfigs(configs, 20, q);
           updatedRespondents++;
         }
       });

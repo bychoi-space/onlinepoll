@@ -12,6 +12,8 @@
  *    - 예) 배달앱: 배달의민족 ➔ 쿠팡이츠 ➔ 요기요 ➔ 땡겨요
  */
 
+import { KBPI_230_CODEBOOK } from './kbpi-230-codebook.js';
+
 // 폐업·서비스종료·합병소멸 브랜드 (전국 공통 비보조 상기 완전 배제)
 export const KBPI_DEFUNCT_OR_OBSCURE_BRANDS = new Set([
   '위메프오',
@@ -377,7 +379,7 @@ export const KBPI_PUBLIC_AWARENESS_BRANDS = {
   'IPTV': ['지니TV', 'B tv', 'U+tv'],
   '간편결제': ['카카오페이', '네이버페이', '삼성페이', '토스페이', 'KB페이', '신한SOL페이'],
   '헤어&뷰티브랜드샵': ['준오헤어', '차홍룸', '이가자헤어비스', '리안헤어', '박승철헤어스투디오', '이철헤어커커'],
-  '브랜드학원': ['메가스터디', '대성학원', '러셀', '종로학원', '이투스247학원', '청솔학원'],
+  '브랜드학원': ['메가스터디', '대성N스쿨', '러셀', '종로엠스쿨', '이투스247학원', '청솔학원', '하이스트', '이강학원'],
   '브랜드치킨전문점': ['교촌치킨', 'BHC치킨', 'BBQ 치킨', '굽네치킨', '푸라닭', '60계치킨', '네네치킨']
 };
 
@@ -387,6 +389,14 @@ function normalizeBrandMatchKey(raw = '') {
     .replace(/[\s()[\]{}·•,./'"`’‘“”_-]+/g, '')
     .toLowerCase()
     .trim();
+}
+
+export function isValidKbpiPurchasedBrandLabel(raw = '') {
+  const s = String(raw || '').trim();
+  if (!s) return false;
+  if (/^(있음|없음|예|아니오|o|x|yes|no|none|null|undefined|선택|-|\d+)$/i.test(s)) return false;
+  if (KBPI_DEFUNCT_OR_OBSCURE_BRANDS.has(s)) return false;
+  return true;
 }
 
 export function extractAwarenessBrandRoot(raw = '') {
@@ -636,10 +646,11 @@ export function selectKbpiAwarenessRecallBrands(
     region = '',
     gender = '',
     rng = Math.random,
-    priorSameCategoryNorms = null
+    priorSameCategoryNorms = null,
+    preferredFirstBrand = ''
   } = {}
 ) {
-  const { rankedDistinctAll, mainstreamPool } = rankKbpiBrandsByPublicAwareness(availableBrands, {
+  const { rankedAll, rankedDistinctAll, mainstreamPool } = rankKbpiBrandsByPublicAwareness(availableBrands, {
     categoryName,
     region,
     gender
@@ -678,23 +689,48 @@ export function selectKbpiAwarenessRecallBrands(
     return 0;
   };
 
-  const remaining = topPool.map((brand, origRank) => ({
+  let remaining = topPool.map((brand, origRank) => ({
     brand,
     origRank,
     weight: RANK_WEIGHTS[origRank] ?? 1
   }));
 
-  // 1) 1-1 최초상기 브랜드 선택: 상위 3개 리더(보기가 2개뿐이면 2개) 내에서만 가중 추출
-  const firstCandidatesCount = Math.min(3, remaining.length);
-  const firstIdx = pickWeightedIndex(
-    remaining.slice(0, firstCandidatesCount),
-    TOP1_WEIGHTS.slice(0, firstCandidatesCount)
-  );
-  const firstPicked = remaining[firstIdx];
-  remaining.splice(firstIdx, 1);
+  // 0) 구글 시트 '구입경험N'에 구입 브랜드명(preferredFirstBrand)이 명시된 경우 해당 공식 브랜드를 1-1 최초상기로 고정!
+  let firstPicked = null;
+  if (isValidKbpiPurchasedBrandLabel(preferredFirstBrand)) {
+    const prefTrim = String(preferredFirstBrand).trim();
+    const prefNorm = normalizeBrandMatchKey(prefTrim);
+    const matchedLabel = rankedAll.find(b => b === prefTrim) ||
+      rankedAll.find(b => normalizeBrandMatchKey(b) === prefNorm) ||
+      rankedAll.find(b => {
+        const bn = normalizeBrandMatchKey(b);
+        return bn.length >= 2 && prefNorm.length >= 2 && (bn.includes(prefNorm) || prefNorm.includes(bn));
+      });
+    if (matchedLabel) {
+      const matchedNorm = normalizeBrandMatchKey(matchedLabel);
+      const matchedRoot = extractAwarenessBrandRoot(matchedLabel);
+      firstPicked = { brand: matchedLabel, origRank: -1, weight: 999 };
+      remaining = remaining.filter(item => {
+        const inorm = normalizeBrandMatchKey(item.brand);
+        const iroot = extractAwarenessBrandRoot(item.brand);
+        return inorm !== matchedNorm && (!matchedRoot || iroot !== matchedRoot);
+      });
+    }
+  }
+
+  // 1) 1-1 최초상기 브랜드 선택: 시트 지정값이 없으면 상위 3개 리더(보기가 2개뿐이면 2개) 내에서만 가중 추출
+  if (!firstPicked) {
+    const firstCandidatesCount = Math.min(3, remaining.length);
+    const firstIdx = pickWeightedIndex(
+      remaining.slice(0, firstCandidatesCount),
+      TOP1_WEIGHTS.slice(0, firstCandidatesCount)
+    );
+    firstPicked = remaining[firstIdx];
+    remaining.splice(firstIdx, 1);
+  }
 
   // 2) 1-2, 1-3, 1-4 브랜드 선택: 남은 상위 대중 브랜드에서 인지도 가중치로 비복원 추출한 뒤 대중 인지도 순(origRank) 정렬!
-  const targetFollowCount = Math.max(0, Math.min(4, topPool.length) - 1);
+  const targetFollowCount = Math.max(0, Math.min(4, Math.max(topPool.length, remaining.length + 1)) - 1);
   const followPicked = [];
   while (followPicked.length < targetFollowCount && remaining.length > 0) {
     const nextIdx = pickWeightedIndex(
@@ -717,3 +753,81 @@ export function selectKbpiAwarenessRecallBrands(
     allDistinctBrands: [...selectedUnaided, ...restDistinct]
   };
 }
+
+let cachedCodebookByName = null;
+function getCodebookBrandsForCategory(industryKey = '', categoryName = '') {
+  const ik = String(industryKey || '').trim();
+  if (ik && KBPI_230_CODEBOOK[ik]?.brands) {
+    return Object.values(KBPI_230_CODEBOOK[ik].brands).map(s => String(s || '').trim()).filter(Boolean);
+  }
+  if (!cachedCodebookByName) {
+    cachedCodebookByName = new Map();
+    for (const entry of Object.values(KBPI_230_CODEBOOK)) {
+      const nm = String(entry?.name || '').trim();
+      if (nm && !cachedCodebookByName.has(nm)) {
+        const list = Object.values(entry.brands || {}).map(s => String(s || '').trim()).filter(Boolean);
+        cachedCodebookByName.set(nm, list);
+        cachedCodebookByName.set(normalizeBrandMatchKey(nm), list);
+      }
+    }
+  }
+  const cleanCat = String(categoryName || '').trim();
+  if (!cleanCat) return [];
+  if (cachedCodebookByName.has(cleanCat)) return cachedCodebookByName.get(cleanCat);
+  const stripTrailing = cleanCat.replace(/브랜드$/g, '').trim();
+  if (cachedCodebookByName.has(stripTrailing)) return cachedCodebookByName.get(stripTrailing);
+  const stripAllBrand = cleanCat.replace(/브랜드/g, '').trim();
+  if (cachedCodebookByName.has(stripAllBrand)) return cachedCodebookByName.get(stripAllBrand);
+  const norm = normalizeBrandMatchKey(stripAllBrand);
+  return cachedCodebookByName.get(norm) || [];
+}
+
+function makeSlotDeterministicRng(seedStr = '') {
+  let h = 2166136261;
+  const s = String(seedStr || 'kbpi');
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  let state = Math.abs(h >>> 0) || 987654321;
+  for (let w = 0; w < 4; w++) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+  }
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+
+/**
+ * 구글 스프레드시트 '구입경험N' 칸에 기재할 응답자·품목별 대중 인지도 대표 구입브랜드 결정론적 산출기
+ */
+export function resolveDefaultKbpiPurchasedBrand({
+  categoryName = '',
+  industryKey = '',
+  region = '서울',
+  gender = '',
+  seq = 1,
+  uid = '',
+  slot = 1,
+  priorSameCategoryNorms = null
+} = {}) {
+  const cleanCat = String(categoryName || '').trim();
+  if (!cleanCat) return '';
+
+  const cbBrands = getCodebookBrandsForCategory(industryKey, cleanCat);
+  const curatedBrands = getCuratedAwarenessList(cleanCat);
+  const source = cbBrands.length >= 2 ? cbBrands : curatedBrands;
+  if (source.length === 0) return '';
+
+  const rng = makeSlotDeterministicRng(`kbpi_purchased_${seq}_${uid}_${slot}_${industryKey}_${cleanCat}`);
+  const { unaidedBrands } = selectKbpiAwarenessRecallBrands(source, {
+    categoryName: cleanCat,
+    region,
+    gender,
+    rng,
+    priorSameCategoryNorms
+  });
+  return unaidedBrands[0] || source[0] || '';
+}
+

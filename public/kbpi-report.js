@@ -440,7 +440,10 @@ function handleExportAllCsv() {
     ];
     for (let i = 0; i < 20; i++) {
       const sl = it.slots?.[i];
-      line.push(sl ? sl.categoryName : '', sl ? sl.purchaseExp : '');
+      const expCell = !sl
+        ? ''
+        : (sl.purchaseExp === '없음' ? '없음' : (sl.brandName || sl.topBrand || sl.purchaseExp || ''));
+      line.push(sl ? sl.categoryName : '', expCell);
     }
     rows.push(line);
   });

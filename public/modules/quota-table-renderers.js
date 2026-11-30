@@ -2525,8 +2525,11 @@ export function renderKmacKbpiQuotaTable({
       ? summaryHead + `<div class="kbpi-cat-chip-wrap">` + filledCfgs.map(c => {
           const exp = c.purchaseExp || '있음';
           const cls = exp === '없음' ? 'is-none' : (exp === '있음' ? 'is-yes' : 'is-auto');
-          const label = c.categoryName ? `${c.slot}.${c.categoryName}: ${exp}` : `품목${c.slot}: ${exp}`;
-          return `<button type="button" class="kbpi-cat-exp-chip ${cls}" data-seq="${seq}" data-slot="${c.slot}" title="클릭하여 구입경험 전환 (있음 ⇄ 없음)">${escapeHtml(label)}</button>`;
+          const brandTxt = (exp === '있음' && c.topBrand && c.topBrand !== '없음' && c.topBrand !== '있음')
+            ? c.topBrand
+            : exp;
+          const label = c.categoryName ? `${c.slot}.${c.categoryName}: ${brandTxt}` : `품목${c.slot}: ${brandTxt}`;
+          return `<button type="button" class="kbpi-cat-exp-chip ${cls}" data-seq="${seq}" data-slot="${c.slot}" title="클릭하여 구입경험 전환 (구입브랜드 ⇄ 없음)">${escapeHtml(label)}</button>`;
         }).join(' ') + `</div>`
       : '<span class="font-caption text-dim">상단 [신상등록 &amp; 브랜드 스캔] 실행 시 출제 전 품목 표시</span>';
 

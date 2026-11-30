@@ -968,16 +968,22 @@ export async function fetchReadOnlyKbpiCapiAnswers({
         }
 
         // 로컬 categoryConfigs 결측 필드(예: #2 이휘진 슬롯 2~20) 및 문12 형용사 안전 보강
-        const updatedConfigs = normalizeCategoryConfigs(item.categoryConfigs || [], 20);
-        updatedConfigs.forEach((cfg) => {
-          const ik = String(cfg.industryKey || '').trim();
-          const cData = categories[ik];
-          if (!cData) return;
-          if (cData.purchaseExp) cfg.purchaseExp = cData.purchaseExp;
-          if (cData.q4Code) {
-            const { brandName } = resolveOfficialBrandLabel(ik, cData.q4Code, cData.q1Brands);
-            cfg.topBrand = cData.purchaseExp === '없음' ? '없음' : (brandName || cData.q4Code);
-          }
+          const updatedConfigs = normalizeCategoryConfigs(item.categoryConfigs || [], 20, item);
+          updatedConfigs.forEach((cfg) => {
+            const ik = String(cfg.industryKey || '').trim();
+            const cData = categories[ik];
+            if (!cData) return;
+            if (cData.purchaseExp) cfg.purchaseExp = cData.purchaseExp;
+            if (cData.q4Code) {
+              const { brandName } = resolveOfficialBrandLabel(ik, cData.q4Code, cData.q1Brands);
+              if (cData.purchaseExp === '없음') {
+                cfg.topBrand = '없음';
+              } else if (brandName) {
+                cfg.topBrand = brandName;
+              } else if (Array.isArray(cData.q1Brands) && cData.q1Brands[0]) {
+                cfg.topBrand = cData.q1Brands[0];
+              }
+            }
           if (cData.channel) {
             cfg.channel = cData.channel;
           }

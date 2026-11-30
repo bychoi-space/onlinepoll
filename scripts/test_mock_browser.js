@@ -1254,4 +1254,21 @@ const incheonGas = rankKbpiBrandsByPublicAwareness(cityGasBrands, {
 if (incheonGas.mainstreamPool[0] !== '인천도시가스') {
   throw new Error(`인천 도시가스 1순위 오배정: ${incheonGas.mainstreamPool.join(', ')}`);
 }
-console.log('✅ [추가 검증] 2027 K-BPI 전 산업군(250개) 대중 인지도 순 브랜드 상기(베이커리·배달앱·지역정합) & 290개 품목 105개 다중어투 형용사 100% 통과');
+// K-BPI v3.3 구글 시트 '구입경험N' = 구입브랜드명 양방향 파싱·출력 정합성 검증
+const roundTripCfgs = kbpiSyncMod.normalizeCategoryConfigs([
+  { slot: 1, categoryName: '베이커리(제과/제빵점)', purchaseExp: '뚜레쥬르' },
+  { slot: 2, categoryName: '배달앱', purchaseExp: '있음' },
+  { slot: 3, categoryName: '엔진오일', purchaseExp: '없음' }
+], 3, { seq: 10, uid: 'Q_TEST_10', region: '서울', gender: '여' });
+if (
+  roundTripCfgs[0].purchaseExp !== '있음' ||
+  roundTripCfgs[0].topBrand !== '뚜레쥬르' ||
+  kbpiSyncMod.formatKbpiPurchaseExpSheetValue(roundTripCfgs[0], { seq: 10 }, 1) !== '뚜레쥬르' ||
+  roundTripCfgs[1].purchaseExp !== '있음' ||
+  !['배달의민족', '쿠팡이츠', '요기요'].includes(roundTripCfgs[1].topBrand) ||
+  roundTripCfgs[2].purchaseExp !== '없음' ||
+  kbpiSyncMod.formatKbpiPurchaseExpSheetValue(roundTripCfgs[2], { seq: 10 }, 3) !== '없음'
+) {
+  throw new Error(`K-BPI sheet purchased-brand round-trip failed: ${JSON.stringify(roundTripCfgs)}`);
+}
+console.log('✅ [추가 검증] 2027 K-BPI 전 산업군(250개) 대중 인지도 순 브랜드 상기 · 구글시트 구입경험=구입브랜드명 양방향 연동 · 105개 다중어투 형용사 100% 통과');

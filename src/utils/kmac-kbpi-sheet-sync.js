@@ -8,6 +8,10 @@ import fs from 'fs';
 import path from 'path';
 import { launchChromium } from './chromium-launcher.js';
 import { writeJsonAtomicSync } from './atomic-file.js';
+import {
+  isValidKbpiPurchasedBrandLabel,
+  resolveDefaultKbpiPurchasedBrand
+} from '../config/kbpi-brand-popularity.js';
 
 export const KBPI_DEFAULT_SHEET_ID = '16XEpH7ru9A3eBpEHQqYm3cd3sMUWNBxqD-1tXoCR8Hg';
 export const KBPI_DEFAULT_SHEET_URL =
@@ -190,24 +194,88 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
   };
 }
 
-export function normalizeCategoryConfigs(rawConfigs = [], maxSlots = 20) {
+export function formatKbpiPurchaseExpSheetValue(cfg = {}, respondent = {}, slotNum = 1, sameCatUsedNorms = null) {
+  const catName = String(cfg?.categoryName || cfg?.brandCategory || '').trim();
+  const exp = String(cfg?.purchaseExp || '').trim();
+  if (!catName) {
+    if (exp === '없음') return '없음';
+    return '';
+  }
+  if (exp === '없음') {
+    return '없음';
+  }
+  if (isValidKbpiPurchasedBrandLabel(cfg?.topBrand)) {
+    return String(cfg.topBrand).trim();
+  }
+  if (isValidKbpiPurchasedBrandLabel(exp)) {
+    return exp;
+  }
+  const resolved = resolveDefaultKbpiPurchasedBrand({
+    categoryName: catName,
+    industryKey: cfg?.industryKey || '',
+    region: respondent?.region || '서울',
+    gender: respondent?.gender || respondent?.ceoGender || '',
+    seq: Number(respondent?.seq || respondent?.index || 1),
+    uid: respondent?.uid || '',
+    slot: Number(cfg?.slot || slotNum || 1),
+    priorSameCategoryNorms: sameCatUsedNorms
+  });
+  return resolved || '있음';
+}
+
+export function normalizeCategoryConfigs(rawConfigs = [], maxSlots = 20, respondentMeta = null) {
   const normalized = [];
   const count = Math.max(maxSlots, Array.isArray(rawConfigs) ? rawConfigs.length : 0);
+  const sameCatUsedMap = new Map();
+
   for (let i = 0; i < count; i++) {
     const src = (Array.isArray(rawConfigs) && rawConfigs[i]) ? rawConfigs[i] : {};
+    const catName = String(src.categoryName || src.brandCategory || '').trim();
     const expRaw = String(src.purchaseExp || '').trim();
     let purchaseExp = '';
+    let topBrand = String(src.topBrand || '').trim();
+
     if (expRaw === '없음' || expRaw.toLowerCase() === 'none' || expRaw === 'X' || expRaw === '아니오') {
       purchaseExp = '없음';
+      topBrand = '없음';
     } else if (expRaw === '있음' || expRaw.toLowerCase() === 'yes' || expRaw === 'O' || expRaw === '예') {
       purchaseExp = '있음';
+    } else if (isValidKbpiPurchasedBrandLabel(expRaw)) {
+      purchaseExp = '있음';
+      topBrand = expRaw;
     }
+
+    if (purchaseExp === '없음') {
+      topBrand = '없음';
+    } else if (catName && (purchaseExp === '있음' || isValidKbpiPurchasedBrandLabel(topBrand))) {
+      if (!purchaseExp) purchaseExp = '있음';
+      if (!isValidKbpiPurchasedBrandLabel(topBrand)) {
+        const sameSet = sameCatUsedMap.get(catName) || null;
+        topBrand = resolveDefaultKbpiPurchasedBrand({
+          categoryName: catName,
+          industryKey: src.industryKey || '',
+          region: respondentMeta?.region || '서울',
+          gender: respondentMeta?.gender || respondentMeta?.ceoGender || '',
+          seq: Number(respondentMeta?.seq || respondentMeta?.index || 1),
+          uid: respondentMeta?.uid || '',
+          slot: i + 1,
+          priorSameCategoryNorms: sameSet
+        });
+      }
+      if (topBrand) {
+        if (!sameCatUsedMap.has(catName)) sameCatUsedMap.set(catName, new Set());
+        sameCatUsedMap.get(catName).add(
+          topBrand.replace(/[\s()[\]{}·•,./'"`’‘“”_-]+/g, '').toLowerCase()
+        );
+      }
+    }
+
     const entry = {
       slot: i + 1,
       industryKey: String(src.industryKey || '').trim(),
-      categoryName: String(src.categoryName || src.brandCategory || '').trim(),
+      categoryName: catName,
       purchaseExp,
-      topBrand: String(src.topBrand || '').trim(),
+      topBrand,
       channel: String(src.channel || '').trim()
     };
     if (Array.isArray(src.q1Brands) && src.q1Brands.length > 0) {
@@ -247,11 +315,12 @@ export function persistKbpiQuotaDatabase({
   }
 
   const enrichedList = list.map((it, idx) => {
-    const demo = enrichKbpiRespondentDemographics({ ...it, seq: it.seq || it.index || idx + 1 });
+    const seqNum = Number(it.seq || it.index || idx + 1);
+    const demo = enrichKbpiRespondentDemographics({ ...it, seq: seqNum });
+    const mergedItem = { ...it, ...demo, seq: seqNum };
     return {
-      ...it,
-      ...demo,
-      categoryConfigs: normalizeCategoryConfigs(it.categoryConfigs, maxSlotCount)
+      ...mergedItem,
+      categoryConfigs: normalizeCategoryConfigs(it.categoryConfigs, maxSlotCount, mergedItem)
     };
   });
 
@@ -271,7 +340,7 @@ export function persistKbpiQuotaDatabase({
   writeJsonAtomicSync(resolvedJsonPath, payload);
 
   const excelRows = enrichedList.map((it, idx) => {
-    const configs = normalizeCategoryConfigs(it.categoryConfigs, maxSlotCount);
+    const configs = normalizeCategoryConfigs(it.categoryConfigs, maxSlotCount, it);
     const row = {
       순번: Number(it.seq || it.index || idx + 1),
       지역: it.region || '',
@@ -294,7 +363,7 @@ export function persistKbpiQuotaDatabase({
     };
     for (let s = 0; s < maxSlotCount; s++) {
       row[`브랜드${s + 1}`] = configs[s]?.categoryName || '';
-      row[`구입경험${s + 1}`] = configs[s]?.purchaseExp || '';
+      row[`구입경험${s + 1}`] = formatKbpiPurchaseExpSheetValue(configs[s], it, s + 1);
     }
     row.GPS기준 = it.gpsLabel || '';
     row.위도 = it.latitude || '';
@@ -422,15 +491,26 @@ export function parseKbpiWorkbookAndMerge({
     }
 
     const maxSlot = Math.max(20, slotCols.length, Array.isArray(prev.categoryConfigs) ? prev.categoryConfigs.length : 0);
-    const prevConfigs = normalizeCategoryConfigs(prev.categoryConfigs || [], maxSlot);
+    const respMeta = { seq, uid, region, gender };
+    const prevConfigs = normalizeCategoryConfigs(prev.categoryConfigs || [], maxSlot, respMeta);
+    const sameCatUsedMap = new Map();
 
     for (const sc of slotCols) {
       const idx = sc.slot - 1;
       const sheetBrand = String(row[sc.brandCol] || '').trim();
       const sheetExpRaw = sc.expCol >= 0 ? String(row[sc.expCol] || '').trim() : '';
       let normExp = '';
-      if (sheetExpRaw === '없음' || sheetExpRaw === '아니오' || sheetExpRaw.toUpperCase() === 'X') normExp = '없음';
-      else if (sheetExpRaw === '있음' || sheetExpRaw === '예' || sheetExpRaw.toUpperCase() === 'O') normExp = '있음';
+      let sheetPurchasedBrand = '';
+
+      if (sheetExpRaw === '없음' || sheetExpRaw === '아니오' || sheetExpRaw.toUpperCase() === 'X' || sheetExpRaw.toLowerCase() === 'none') {
+        normExp = '없음';
+        sheetPurchasedBrand = '없음';
+      } else if (sheetExpRaw === '있음' || sheetExpRaw === '예' || sheetExpRaw.toUpperCase() === 'O' || sheetExpRaw.toLowerCase() === 'yes') {
+        normExp = '있음';
+      } else if (isValidKbpiPurchasedBrandLabel(sheetExpRaw)) {
+        normExp = '있음';
+        sheetPurchasedBrand = sheetExpRaw;
+      }
 
       if (sheetBrand && prevConfigs[idx].categoryName !== sheetBrand) {
         prevConfigs[idx].categoryName = sheetBrand;
@@ -440,26 +520,65 @@ export function parseKbpiWorkbookAndMerge({
         prevConfigs[idx].purchaseExp = normExp;
         updatedCount++;
       }
+
+      const effCat = prevConfigs[idx].categoryName;
+      if (prevConfigs[idx].purchaseExp === '없음') {
+        prevConfigs[idx].topBrand = '없음';
+      } else if (sheetPurchasedBrand && prevConfigs[idx].topBrand !== sheetPurchasedBrand) {
+        prevConfigs[idx].topBrand = sheetPurchasedBrand;
+        updatedCount++;
+      } else if (effCat && prevConfigs[idx].purchaseExp === '있음' && !isValidKbpiPurchasedBrandLabel(prevConfigs[idx].topBrand)) {
+        const sameSet = sameCatUsedMap.get(effCat) || null;
+        prevConfigs[idx].topBrand = resolveDefaultKbpiPurchasedBrand({
+          categoryName: effCat,
+          industryKey: prevConfigs[idx].industryKey || '',
+          region,
+          gender,
+          seq,
+          uid,
+          slot: sc.slot,
+          priorSameCategoryNorms: sameSet
+        });
+        updatedCount++;
+      }
+
+      if (effCat && isValidKbpiPurchasedBrandLabel(prevConfigs[idx].topBrand)) {
+        if (!sameCatUsedMap.has(effCat)) sameCatUsedMap.set(effCat, new Set());
+        sameCatUsedMap.get(effCat).add(
+          prevConfigs[idx].topBrand.replace(/[\s()[\]{}·•,./'"`’‘“”_-]+/g, '').toLowerCase()
+        );
+      }
     }
 
-    const prevIsFinalWait = prev.quotaStatus === 'pilot_done' && !/문항4/.test(String(prev.status || ''));
-    const preserveState = prev.quotaStatus === 'completed' || prevIsFinalWait || prev.quotaStatus === 'scanned';
-    let resolvedQuotaStatus = 'ready';
-    if (preserveState) {
+    const rankStatus = (qsVal = '', stLabel = '') => {
+      if (qsVal === 'completed' || stLabel === '완료') return 5;
+      if ((qsVal === 'pilot_done' && !/문항4/.test(stLabel)) || /완료직전/.test(stLabel)) return 4;
+      if (qsVal === 'q4_wait' || /문항4/.test(stLabel)) return 3;
+      if (qsVal === 'scanned' || /신상등록|스캔완료/.test(stLabel)) return 2;
+      return 1;
+    };
+
+    let sheetQuotaStatus = 'ready';
+    if (sheetStatus === '완료') sheetQuotaStatus = 'completed';
+    else if (/완료직전/.test(sheetStatus)) sheetQuotaStatus = 'pilot_done';
+    else if (/문항4/.test(sheetStatus)) sheetQuotaStatus = 'q4_wait';
+    else if (/신상등록|스캔완료/.test(sheetStatus)) sheetQuotaStatus = 'scanned';
+
+    const prevRank = rankStatus(prev.quotaStatus, String(prev.status || ''));
+    const sheetRank = rankStatus(sheetQuotaStatus, sheetStatus);
+
+    let resolvedQuotaStatus;
+    let nextStatus;
+    if (sheetRank > prevRank) {
+      resolvedQuotaStatus = sheetQuotaStatus;
+      nextStatus = sheetStatus;
+    } else if (prevRank > sheetRank && prevRank >= 2) {
       resolvedQuotaStatus = prev.quotaStatus;
-    } else if (sheetStatus === '완료') {
-      resolvedQuotaStatus = 'completed';
-    } else if (/완료직전/.test(sheetStatus)) {
-      resolvedQuotaStatus = 'pilot_done';
-    } else if (/문항4/.test(sheetStatus)) {
-      resolvedQuotaStatus = 'q4_wait';
-    } else if (/신상등록|스캔완료/.test(sheetStatus)) {
-      resolvedQuotaStatus = 'scanned';
+      nextStatus = prev.status || sheetStatus || '대기';
     } else {
-      resolvedQuotaStatus = prev.quotaStatus === 'pilot_done' ? 'q4_wait' : (prev.quotaStatus || 'ready');
+      resolvedQuotaStatus = sheetQuotaStatus !== 'ready' ? sheetQuotaStatus : (prev.quotaStatus || 'ready');
+      nextStatus = sheetStatus || prev.status || '대기';
     }
-
-    const nextStatus = preserveState ? (prev.status || sheetStatus || '대기') : (sheetStatus || prev.status || '대기');
 
     mergedList.push({
       ...prev,
@@ -575,7 +694,7 @@ async function _syncKbpiProgressToGoogleSheetImpl({
     .map(it => sanitizeCell(it.status || '대기'))
     .join('\n');
 
-  // 2) K4:... (학력 | 직업 | 가구소득 | 결혼여부 | 가족수 | 자녀수 | 조사구 | 조사동 + 브랜드1..N / 구입경험1..N 통합 기입)
+  // 2) K4:... (학력 | 직업 | 가구소득 | 결혼여부 | 가족수 | 자녀수 | 조사구 | 조사동 + 브랜드1..N / 구입경험1..N[구입브랜드명 또는 없음] 통합 기입)
   const metaHeaders = ['학력', '직업', '가구소득', '결혼여부', '가족수', '자녀수', '조사구', '조사동'];
   const pairHeaders = [];
   for (let s = 1; s <= maxSlots; s++) {
@@ -583,7 +702,8 @@ async function _syncKbpiProgressToGoogleSheetImpl({
   }
   const k4Lines = [[...metaHeaders, ...pairHeaders].join('\t')];
   for (const it of sorted) {
-    const cfgs = normalizeCategoryConfigs(it.categoryConfigs, maxSlots);
+    const cfgs = normalizeCategoryConfigs(it.categoryConfigs, maxSlots, it);
+    const sameCatUsedMap = new Map();
     const cells = [
       sanitizeCell(it.education),
       sanitizeCell(it.job),
@@ -595,9 +715,18 @@ async function _syncKbpiProgressToGoogleSheetImpl({
       sanitizeCell(it.surveyDong)
     ];
     for (let s = 0; s < maxSlots; s++) {
+      const cName = cfgs[s]?.categoryName || '';
+      const sameSet = cName ? (sameCatUsedMap.get(cName) || null) : null;
+      const expOrBrand = formatKbpiPurchaseExpSheetValue(cfgs[s], it, s + 1, sameSet);
+      if (cName && isValidKbpiPurchasedBrandLabel(expOrBrand)) {
+        if (!sameCatUsedMap.has(cName)) sameCatUsedMap.set(cName, new Set());
+        sameCatUsedMap.get(cName).add(
+          expOrBrand.replace(/[\s()[\]{}·•,./'"`’‘“”_-]+/g, '').toLowerCase()
+        );
+      }
       cells.push(
-        sanitizeCell(cfgs[s]?.categoryName || ''),
-        sanitizeCell(cfgs[s]?.purchaseExp || '')
+        sanitizeCell(cName),
+        sanitizeCell(expOrBrand)
       );
     }
     k4Lines.push(cells.join('\t'));
