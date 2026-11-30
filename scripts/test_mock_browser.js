@@ -741,8 +741,13 @@ const hrc700189 = JSON.parse(fsMod.default.readFileSync('data/quotas/quota_hrc_e
 const hrc701492 = JSON.parse(fsMod.default.readFileSync('data/quotas/quota_hrc_energy_2025_701492_문선영_전체76개_선정76개.json', 'utf8'));
 const hrc700550 = JSON.parse(fsMod.default.readFileSync('data/quotas/quota_hrc_energy_2025_700550_최미자_전체72개_선정72개.json', 'utf8'));
 const hrc701495 = JSON.parse(fsMod.default.readFileSync('data/quotas/quota_hrc_energy_2025_701495_김재순_전체69개_선정69개.json', 'utf8'));
-const hrc701497 = JSON.parse(fsMod.default.readFileSync('data/quotas/quota_hrc_energy_2025_701497_정소영_전체52개_선정52개.json', 'utf8'));
+const hrc701497 = JSON.parse(fsMod.default.readFileSync('data/quotas/quota_hrc_energy_2025_701497_정소영_전체73개_선정73개.json', 'utf8'));
 const hrcGuideOverlay = JSON.parse(fsMod.default.readFileSync('src/config/hrc-energy-sheet-guides.json', 'utf8'));
+
+const row819341 = (hrc701493.data || []).find(r => String(r.uid) === '819341');
+if (!row819341 || row819341.buildingName !== '용현5동천주교회' || row819341.sq12BuildingName !== '용현5동천주교회') {
+  throw new Error(`HRC 701493 UID 819341 building rename mismatch: ${JSON.stringify(row819341?.buildingName)}`);
+}
 
 const expected701493Names = [
   ['821213', '김원석'],
@@ -778,7 +783,7 @@ if ((hrc700550.data || []).length !== 72 || (hrc700550.data || []).some(r => !r.
 if ((hrc701495.data || []).length !== 69 || (hrc701495.data || []).some(r => !r.phone || !r.contactName || r.sido !== '경기')) {
   throw new Error(`HRC 701495 phone-filtered quota mismatch: total=${(hrc701495.data || []).length}`);
 }
-if ((hrc701497.data || []).length !== 52 || (hrc701497.data || []).some(r => !r.phone || !r.contactName || r.sido !== '서울')) {
+if ((hrc701497.data || []).length !== 73 || (hrc701497.data || []).some(r => !r.phone || !r.contactName || r.sido !== '서울')) {
   throw new Error(`HRC 701497 phone-filtered quota mismatch: total=${(hrc701497.data || []).length}`);
 }
 

@@ -599,6 +599,13 @@ export async function syncHrcEnergyCampaignFromGoogleSheet({
 
       if (bldgChanged && !nameChanged && !phoneChanged) {
         buildingRenamedCount++;
+        changeDetails.push(`건물명변경 [${uid}] ${prev.buildingName || '(공란)'}→${item.buildingName}`);
+      }
+      if ((bldgChanged || nameChanged || phoneChanged) && (item.quotaStatus === 'error' || item.status === '오류' || item.error)) {
+        item.quotaStatus = 'ready';
+        item.status = (item.progress && item.progress !== '0%') ? '진행중' : '대기';
+        delete item.error;
+        delete item.substitutedByUid;
       }
       if (nameChanged || phoneChanged) {
         changedContactItems.push(item);

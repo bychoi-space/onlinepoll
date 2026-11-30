@@ -504,7 +504,13 @@ export function registerSyncRoutes({
         ? 'ready'
         : campaign.status;
 
+      const selectedCnt = sheetSyncRes.quotaDatabase.filter(q => q.selectionType === '선정').length;
+      const nextTitle = String(campaign.title || '').replace(/전화번호 확보 선정\s*\d+건/, `전화번호 확보 선정 ${selectedCnt}건`);
+      const nextDesc = String(campaign.description || '').replace(/전화번호 확보 선정\s*\d+건/, `전화번호 확보 선정 ${selectedCnt}건`);
+
       CampaignStore.updateCampaign(campaign.id, {
+        title: nextTitle || campaign.title,
+        description: nextDesc || campaign.description,
         status: nextStatus,
         quotaDatabase: sheetSyncRes.quotaDatabase,
         quotaSourceFile: sheetSyncRes.quotaSourceFile || campaign.quotaSourceFile

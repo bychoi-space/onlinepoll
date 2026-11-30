@@ -123,8 +123,8 @@ export function seedInitialCampaigns({
         loginId: '701497',
         surveyorName: '정소영',
         requirePhone: true,
-        title: '2025년 기준 에너지총조사 [건물] - 701497 (정소영 / 전화번호 확보 선정 52건)',
-        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 서울 강남·서초·영등포·송파 외 서초/성북 열 (전화번호 확보 선정 52건 · 구글시트 가이드 연동)'
+        title: '2025년 기준 에너지총조사 [건물] - 701497 (정소영 / 전화번호 확보 선정 73건)',
+        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 서울 강남·서초·영등포·송파 외 서초/성북 열 (전화번호 확보 선정 73건 · 구글시트 가이드 연동)'
       }
     ];
 
@@ -314,14 +314,17 @@ export function seedInitialCampaigns({
               needUpdate = true;
               continue;
             }
+            let rowDataCorrected = false;
             for (const gk of GUIDE_SYNC_KEYS) {
               if (qItem[gk] !== undefined && JSON.stringify(target[gk]) !== JSON.stringify(qItem[gk])) {
+                if (gk === 'sq12BuildingName') rowDataCorrected = true;
                 target[gk] = qItem[gk];
                 needUpdate = true;
               }
             }
             for (const nonEmptyKey of ['contactName', 'phone', 'mainUse', 'areaScale', 'sido', 'sigungu', 'sampleType', 'memo']) {
               if (qItem[nonEmptyKey] && target[nonEmptyKey] !== qItem[nonEmptyKey]) {
+                if (nonEmptyKey === 'contactName' || nonEmptyKey === 'phone') rowDataCorrected = true;
                 target[nonEmptyKey] = qItem[nonEmptyKey];
                 if (nonEmptyKey === 'mainUse') target.industry = qItem.mainUse;
                 if (nonEmptyKey === 'contactName') {
@@ -341,6 +344,14 @@ export function seedInitialCampaigns({
             if (qItem.buildingName && target.buildingName !== qItem.buildingName) {
               target.buildingName = qItem.buildingName;
               target.companyName = qItem.buildingName;
+              rowDataCorrected = true;
+              needUpdate = true;
+            }
+            if (rowDataCorrected && (target.quotaStatus === 'error' || target.status === '오류' || target.error)) {
+              target.quotaStatus = 'ready';
+              target.status = (target.progress && target.progress !== '0%') ? '진행중' : '대기';
+              delete target.error;
+              delete target.substitutedByUid;
               needUpdate = true;
             }
             if (qItem.roadAddress && !target.roadAddress) {

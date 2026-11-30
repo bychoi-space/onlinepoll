@@ -118,8 +118,15 @@ function mergeQuotaItem(prev, remoteItem) {
   const isHrcItem = Boolean(remoteItem.surveyorAccount || prev.surveyorAccount || remoteItem.sq12BuildingName || prev.sq12BuildingName);
   const remoteContactUpdated = Boolean(isHrcItem && remoteItem.contactName && remoteItem.contactName !== prev.contactName);
   const isAgriItem = Boolean(remoteItem.surveySubType || prev.surveySubType || String(remoteItem.rsid || '') === '3154322641' || String(remoteItem.rsid || '') === '3111898935');
+  const remoteBuildingUpdated = Boolean(
+    isHrcItem && (
+      (remoteItem.buildingName && remoteItem.buildingName !== prev.buildingName) ||
+      (remoteItem.sq12BuildingName && remoteItem.sq12BuildingName !== prev.sq12BuildingName)
+    )
+  );
+  const resetErroredHrcRow = Boolean((remoteContactUpdated || remoteBuildingUpdated) && prev.quotaStatus === 'error');
 
-  return {
+  const mergedOut = {
     ...baseSpread,
     ...(isAgriItem
       ? {
@@ -134,6 +141,13 @@ function mergeQuotaItem(prev, remoteItem) {
       }
       : {}),
     ...(isHrcItem && remoteItem.selectionType ? { selectionType: remoteItem.selectionType } : {}),
+    ...(remoteBuildingUpdated
+      ? {
+        buildingName: remoteItem.buildingName,
+        sq12BuildingName: remoteItem.sq12BuildingName,
+        companyName: remoteItem.buildingName || remoteItem.companyName || baseSpread.companyName
+      }
+      : {}),
     ...(remoteContactUpdated
       ? {
         contactName: remoteItem.contactName,
@@ -156,8 +170,8 @@ function mergeQuotaItem(prev, remoteItem) {
     manualClosedOverride: manualClosed,
     isClosedBiz: resolvedClosed,
     bizStatus: resolvedBizStatus,
-    quotaStatus: resolvedQuotaStatus,
-    status: resolvedStatus,
+    quotaStatus: resetErroredHrcRow ? 'ready' : resolvedQuotaStatus,
+    status: resetErroredHrcRow ? ((prev.progress && prev.progress !== '0%') ? '진행중' : '대기') : resolvedStatus,
     completedAt: prev.completedAt || remoteItem.completedAt || '',
     pilotAt: remoteItem.pilotAt || prev.pilotAt || '',
     ...(prev.giftSigned || remoteItem.giftSigned
@@ -181,6 +195,14 @@ function mergeQuotaItem(prev, remoteItem) {
       ? (remoteItem.submittedAnswers ?? fallbackEmptyAns)
       : (prev.submittedAnswers ?? fallbackEmptyAns)
   };
+  if (resetErroredHrcRow) {
+    delete mergedOut.error;
+    delete mergedOut.substitutedByUid;
+  }
+  if (isEitherDone) {
+    delete mergedOut.error;
+  }
+  return mergedOut;
 }
 
 function main() {
@@ -216,11 +238,12 @@ function main() {
       continue;
     }
 
-    // HRC 에너지총조사처럼 건수 변경으로 파일명이 바뀐 경우(예: 전체30개 ➔ 전체72개) 구버전 형제 파일 탐색
-    const hrcAccMatch = baseName.match(/^quota_hrc_energy_2025_(\d+)_/);
-    const staleSiblingFiles = (hrcAccMatch && fs.existsSync(dir))
+    // HRC 에너지총조사처럼 건수 변경으로 파일명이 바뀐 경우(예: 전체52개 ➔ 전체73개) 구버전 형제 파일 탐색
+    const hrcAccMatch = baseName.match(/^quota_hrc_energy_(biz_)?2025_(\d+)_/);
+    const hrcPrefix = hrcAccMatch ? `quota_hrc_energy_${hrcAccMatch[1] || ''}2025_${hrcAccMatch[2]}_` : '';
+    const staleSiblingFiles = (hrcPrefix && fs.existsSync(dir))
       ? fs.readdirSync(dir).filter(
-        f => f.startsWith(`quota_hrc_energy_2025_${hrcAccMatch[1]}_`) &&
+        f => f.startsWith(hrcPrefix) &&
           f.endsWith('.json') &&
           f !== baseName &&
           !trackedJsonBasenames.has(f)
@@ -305,6 +328,10 @@ function main() {
         if (r.contactName && r.contactName !== prev.contactName) return true;
         if (r.phone && r.phone !== prev.phone) return true;
         if (r.selectionType && r.selectionType !== prev.selectionType) return true;
+        if (r.buildingName && r.buildingName !== prev.buildingName) return true;
+        if (r.sq12BuildingName && r.sq12BuildingName !== prev.sq12BuildingName) return true;
+        if (r.b11Raw && r.b11Raw !== prev.b11Raw) return true;
+        if (r.cookingFacilityLabel !== prev.cookingFacilityLabel) return true;
       }
       if (isAgriworkFile) {
         const agriSyncKeys = [

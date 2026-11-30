@@ -9136,8 +9136,8 @@
   },
   "802093": {
     "buildingName": "수서동 성당",
-    "contactName": "안인철",
-    "phone": "010-8075-8165",
+    "contactName": "안중철",
+    "phone": "010-6834-0215",
     "sampleType": "예비표본",
     "mainUse": "문화및집회시설",
     "areaScale": "3,000-5,000㎡",
@@ -9402,7 +9402,7 @@
     "expectedTypeCode": "UN",
     "expectedTypeDesc": "대학·교회·교육재단 등",
     "isPublicOrSchool": true,
-    "ceilingHeightM": "3.8",
+    "ceilingHeightM": "6.6",
     "a51Raw": "③ 개별방식",
     "a51Code": "3",
     "t41Raw": "식음료시설",
@@ -13696,7 +13696,7 @@
   },
   "802872": {
     "buildingName": "",
-    "contactName": "조재형",
+    "contactName": "서재현",
     "phone": "010-8174-1842",
     "sampleType": "예비표본",
     "mainUse": "의료시설",
@@ -13741,7 +13741,8 @@
     "cellPriority": 4,
     "cellKey": "서울_1005_1001",
     "quotaCode1": "1005",
-    "quotaCode2": "1001"
+    "quotaCode2": "1001",
+    "quotaStatus": "completed"
   },
   "802937": {
     "buildingName": "기쁨병원",
@@ -14442,7 +14443,7 @@
   },
   "803005": {
     "buildingName": "편안한요양병원",
-    "contactName": "김월록",
+    "contactName": "김형록",
     "phone": "010-8104-6875",
     "sampleType": "예비표본",
     "mainUse": "의료시설",
@@ -14489,7 +14490,8 @@
     "cellPriority": 3,
     "cellKey": "서울_1005_1002",
     "quotaCode1": "1005",
-    "quotaCode2": "1002"
+    "quotaCode2": "1002",
+    "quotaStatus": "completed"
   },
   "803011": {
     "buildingName": "양지빌딩 가동",
@@ -14649,7 +14651,8 @@
     "cellPriority": 4,
     "cellKey": "서울_1005_1002",
     "quotaCode1": "1005",
-    "quotaCode2": "1002"
+    "quotaCode2": "1002",
+    "quotaStatus": "completed"
   },
   "803061": {
     "buildingName": "고려 수 타워",
@@ -14802,11 +14805,12 @@
     "cellPriority": 1,
     "cellKey": "서울_1005_1002",
     "quotaCode1": "1005",
-    "quotaCode2": "1002"
+    "quotaCode2": "1002",
+    "quotaStatus": "completed"
   },
   "803102": {
     "buildingName": "세곡동 재활병원",
-    "contactName": "홍순영",
+    "contactName": "홍주승",
     "phone": "010-8129-5644",
     "sampleType": "본표본",
     "mainUse": "의료시설",
@@ -14853,7 +14857,8 @@
     "cellPriority": 2,
     "cellKey": "서울_1005_1002",
     "quotaCode1": "1005",
-    "quotaCode2": "1002"
+    "quotaCode2": "1002",
+    "quotaStatus": "completed"
   },
   "803139": {
     "buildingName": "혜민병원",
@@ -14904,7 +14909,8 @@
     "cellPriority": 2,
     "cellKey": "서울_1005_1003",
     "quotaCode1": "1005",
-    "quotaCode2": "1003"
+    "quotaCode2": "1003",
+    "quotaStatus": "completed"
   },
   "803143": {
     "buildingName": "원진재단부설 녹색병원",
@@ -15070,7 +15076,7 @@
   },
   "803198": {
     "buildingName": "보훈병원 본관",
-    "contactName": "김현재",
+    "contactName": "이재현",
     "phone": "010-6443-6538",
     "sampleType": "본표본",
     "mainUse": "의료시설",
@@ -15120,7 +15126,8 @@
     "cellPriority": 1,
     "cellKey": "서울_1005_1003",
     "quotaCode1": "1005",
-    "quotaCode2": "1003"
+    "quotaCode2": "1003",
+    "quotaStatus": "completed"
   },
   "803201": {
     "buildingName": "서울대학교병원 대한외래",
@@ -15294,7 +15301,7 @@
   },
   "803236": {
     "buildingName": "강동경희대학교병원 병원동",
-    "contactName": "남궁병",
+    "contactName": "남궁찬",
     "phone": "010-7395-1768",
     "sampleType": "전수층",
     "mainUse": "의료시설",
@@ -15344,11 +15351,12 @@
     "cellPriority": 1,
     "cellKey": "서울_1005_1005",
     "quotaCode1": "1005",
-    "quotaCode2": "1005"
+    "quotaCode2": "1005",
+    "quotaStatus": "completed"
   },
   "803237": {
     "buildingName": "보훈병원 보훈중앙병원",
-    "contactName": "방준형",
+    "contactName": "서찬식",
     "phone": "010-3175-0943",
     "sampleType": "전수층",
     "mainUse": "의료시설",
@@ -15398,7 +15406,8 @@
     "cellPriority": 2,
     "cellKey": "서울_1005_1005",
     "quotaCode1": "1005",
-    "quotaCode2": "1005"
+    "quotaCode2": "1005",
+    "quotaStatus": "completed"
   },
   "803490": {
     "buildingName": "서일대학교 아이동",
@@ -19847,11 +19856,12 @@
     "cellPriority": 1,
     "cellKey": "서울_1007_1002",
     "quotaCode1": "1007",
-    "quotaCode2": "1002"
+    "quotaCode2": "1002",
+    "quotaStatus": "completed"
   },
   "808647": {
     "buildingName": "오렌지타워 한강",
-    "contactName": "이준흥",
+    "contactName": "이흥수",
     "phone": "010-4715-9362",
     "sampleType": "본표본",
     "mainUse": "업무시설",
@@ -19896,7 +19906,8 @@
     "cellPriority": 2,
     "cellKey": "서울_1007_1002",
     "quotaCode1": "1007",
-    "quotaCode2": "1002"
+    "quotaCode2": "1002",
+    "quotaStatus": "completed"
   },
   "808752": {
     "buildingName": "",
@@ -24282,11 +24293,12 @@
     "cellPriority": 1,
     "cellKey": "서울_1007_1003",
     "quotaCode1": "1007",
-    "quotaCode2": "1003"
+    "quotaCode2": "1003",
+    "quotaStatus": "completed"
   },
   "809828": {
     "buildingName": "신관",
-    "contactName": "이호평",
+    "contactName": "이평오",
     "phone": "010-5923-2086",
     "sampleType": "본표본",
     "mainUse": "업무시설",
@@ -24333,7 +24345,8 @@
     "cellPriority": 2,
     "cellKey": "서울_1007_1003",
     "quotaCode1": "1007",
-    "quotaCode2": "1003"
+    "quotaCode2": "1003",
+    "quotaStatus": "completed"
   },
   "810312": {
     "buildingName": "석촌호수 나인파크 A",
@@ -26817,6 +26830,59 @@
     "quotaCode1": "1007",
     "quotaCode2": "1005"
   },
+  "810766": {
+    "buildingName": "아크로 서울포레스트 디타워",
+    "contactName": "한문기",
+    "phone": "010-3928-4356",
+    "sampleType": "전수층",
+    "mainUse": "업무시설",
+    "areaScale": "50,000㎡ 초과",
+    "sido": "서울",
+    "sigungu": "성동구",
+    "memo": "주소지 중복 표본 있음_8148",
+    "roadAddress": "서울 성동구 왕십리로 83-21",
+    "jibunAddress": "서울 성동구 성수동1가 685-700",
+    "sq12BuildingName": "아크로 서울포레스트 디타워",
+    "expectedTypeCode": "OL",
+    "expectedTypeDesc": "대형 오피스(서울 도심 등)",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "2.7",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "식음료시설, 판매시설, 방재실",
+    "t41Codes": [
+      "1",
+      "2",
+      "10"
+    ],
+    "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31]",
+    "b11Codes": [
+      "4"
+    ],
+    "hotWaterOnlyBoiler": false,
+    "c52Raw": "3.ESCO, 7.DR (2020년 이후 준공이면 2.ZEB 인증 확인)",
+    "c52Codes": [
+      "3",
+      "7"
+    ],
+    "zebCheckAfter2020": true,
+    "renewableRaw": "태양광, 지열",
+    "t71Codes": [
+      "1",
+      "3",
+      "10"
+    ],
+    "contractPowerKw": 7500,
+    "d21Raw": "사용한다",
+    "d21UseGas": "1",
+    "estimatedGrossAreaM2": 60000,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 1,
+    "cellKey": "서울_1007_1005",
+    "quotaCode1": "1007",
+    "quotaCode2": "1005"
+  },
   "810768": {
     "buildingName": "더 라움 펜트하우스",
     "contactName": "김현성",
@@ -27028,6 +27094,263 @@
     "quotaCode2": "1005",
     "quotaStatus": "completed"
   },
+  "810774": {
+    "buildingName": "씨드큐브 창동",
+    "contactName": "김민욱",
+    "phone": "010-3906-8531",
+    "sampleType": "전수층",
+    "mainUse": "업무시설",
+    "areaScale": "50,000㎡ 초과",
+    "sido": "서울",
+    "sigungu": "도봉구",
+    "memo": "주소지 중복 표본 있음_7419",
+    "roadAddress": "서울 도봉구 마들로13길 61",
+    "jibunAddress": "서울 도봉구 창동 1-28",
+    "sq12BuildingName": "씨드큐브 창동",
+    "expectedTypeCode": "OL",
+    "expectedTypeDesc": "대형 오피스(서울 도심 등)",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "3.0",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "식음료시설, 판매시설, 방재실",
+    "t41Codes": [
+      "1",
+      "2",
+      "10"
+    ],
+    "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31]",
+    "b11Codes": [
+      "4"
+    ],
+    "hotWaterOnlyBoiler": false,
+    "c52Raw": "3.ESCO, 7.DR (2020년 이후 준공이면 2.ZEB 인증 확인)",
+    "c52Codes": [
+      "3",
+      "7"
+    ],
+    "zebCheckAfter2020": true,
+    "renewableRaw": "태양광, 지열",
+    "t71Codes": [
+      "1",
+      "3",
+      "10"
+    ],
+    "contractPowerKw": 7500,
+    "d21Raw": "사용한다",
+    "d21UseGas": "1",
+    "estimatedGrossAreaM2": 60000,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 2,
+    "cellKey": "서울_1007_1005",
+    "quotaCode1": "1007",
+    "quotaCode2": "1005"
+  },
+  "810796": {
+    "buildingName": "현대41타워",
+    "contactName": "김승형",
+    "phone": "010-7588-3109",
+    "sampleType": "전수층",
+    "mainUse": "업무시설",
+    "areaScale": "50,000㎡ 초과",
+    "sido": "서울",
+    "sigungu": "양천구",
+    "memo": "주소지 중복 표본 있음_8497",
+    "roadAddress": "서울 양천구 목동동로 293",
+    "jibunAddress": "서울 양천구 목동 917-9",
+    "sq12BuildingName": "현대41타워",
+    "expectedTypeCode": "OT",
+    "expectedTypeDesc": "오피스텔·주상복합",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "2.7",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "식음료시설, 판매시설",
+    "t41Codes": [
+      "1",
+      "2"
+    ],
+    "b11Raw": "냉방 개별 15.패키지·룸에어콘[전기31] (또는 4.EHP)",
+    "b11Codes": [
+      "4"
+    ],
+    "hotWaterOnlyBoiler": false,
+    "c52Raw": "없음 (참여 안함)",
+    "c52Codes": [
+      "9"
+    ],
+    "zebCheckAfter2020": false,
+    "renewableRaw": "없음",
+    "t71Codes": [
+      "10"
+    ],
+    "contractPowerKw": 4500,
+    "d21Raw": "사용하지 않는다",
+    "d21UseGas": "2",
+    "estimatedGrossAreaM2": 60000,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 3,
+    "cellKey": "서울_1007_1005",
+    "quotaCode1": "1007",
+    "quotaCode2": "1005"
+  },
+  "810797": {
+    "buildingName": "한국방송회관",
+    "contactName": "배영남",
+    "phone": "010-3983-2689",
+    "sampleType": "전수층",
+    "mainUse": "업무시설",
+    "areaScale": "50,000㎡ 초과",
+    "sido": "서울",
+    "sigungu": "양천구",
+    "memo": "주소지 중복 표본 있음_8502",
+    "roadAddress": "서울 양천구 목동동로 233",
+    "jibunAddress": "서울 양천구 목동 923-5",
+    "sq12BuildingName": "한국방송회관",
+    "expectedTypeCode": "OL",
+    "expectedTypeDesc": "대형 오피스(서울 도심 등)",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "2.8",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "식음료시설, 판매시설, 방재실",
+    "t41Codes": [
+      "1",
+      "2",
+      "10"
+    ],
+    "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31]",
+    "b11Codes": [
+      "4"
+    ],
+    "hotWaterOnlyBoiler": false,
+    "c52Raw": "3.ESCO, 7.DR (2020년 이후 준공이면 2.ZEB 인증 확인)",
+    "c52Codes": [
+      "3",
+      "7"
+    ],
+    "zebCheckAfter2020": true,
+    "renewableRaw": "태양광, 지열",
+    "t71Codes": [
+      "1",
+      "3",
+      "10"
+    ],
+    "contractPowerKw": 7500,
+    "d21Raw": "사용한다",
+    "d21UseGas": "1",
+    "estimatedGrossAreaM2": 60000,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 4,
+    "cellKey": "서울_1007_1005",
+    "quotaCode1": "1007",
+    "quotaCode2": "1005"
+  },
+  "810798": {
+    "buildingName": "현대드림타워",
+    "contactName": "서동현",
+    "phone": "010-7503-1449",
+    "sampleType": "전수층",
+    "mainUse": "업무시설",
+    "areaScale": "50,000㎡ 초과",
+    "sido": "서울",
+    "sigungu": "양천구",
+    "memo": "주소지 중복 표본 있음_8501",
+    "roadAddress": "서울 양천구 목동동로 233-1",
+    "jibunAddress": "서울 양천구 목동 923-14",
+    "sq12BuildingName": "현대드림타워",
+    "expectedTypeCode": "OL",
+    "expectedTypeDesc": "대형 오피스(서울 도심 등)",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "2.9",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "식음료시설, 판매시설, 방재실",
+    "t41Codes": [
+      "1",
+      "2",
+      "10"
+    ],
+    "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31]",
+    "b11Codes": [
+      "4"
+    ],
+    "hotWaterOnlyBoiler": false,
+    "c52Raw": "3.ESCO, 7.DR (2020년 이후 준공이면 2.ZEB 인증 확인)",
+    "c52Codes": [
+      "3",
+      "7"
+    ],
+    "zebCheckAfter2020": true,
+    "renewableRaw": "태양광, 지열",
+    "t71Codes": [
+      "1",
+      "3",
+      "10"
+    ],
+    "contractPowerKw": 7500,
+    "d21Raw": "사용한다",
+    "d21UseGas": "1",
+    "estimatedGrossAreaM2": 60000,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 5,
+    "cellKey": "서울_1007_1005",
+    "quotaCode1": "1007",
+    "quotaCode2": "1005"
+  },
+  "810799": {
+    "buildingName": "목동 현대 하이페리온2 지하동",
+    "contactName": "오승환",
+    "phone": "010-7586-2097",
+    "sampleType": "전수층",
+    "mainUse": "업무시설",
+    "areaScale": "50,000㎡ 초과",
+    "sido": "서울",
+    "sigungu": "양천구",
+    "memo": "주소지 중복 표본 있음_8506",
+    "roadAddress": "서울 양천구 오목로 300",
+    "jibunAddress": "서울 양천구 목동 961",
+    "sq12BuildingName": "목동 현대 하이페리온2 지하동",
+    "expectedTypeCode": "OT",
+    "expectedTypeDesc": "오피스텔·주상복합",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "3.0",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "식음료시설, 판매시설",
+    "t41Codes": [
+      "1",
+      "2"
+    ],
+    "b11Raw": "냉방 개별 15.패키지·룸에어콘[전기31] (또는 4.EHP)",
+    "b11Codes": [
+      "4"
+    ],
+    "hotWaterOnlyBoiler": false,
+    "c52Raw": "없음 (참여 안함)",
+    "c52Codes": [
+      "9"
+    ],
+    "zebCheckAfter2020": false,
+    "renewableRaw": "없음",
+    "t71Codes": [
+      "10"
+    ],
+    "contractPowerKw": 4500,
+    "d21Raw": "사용하지 않는다",
+    "d21UseGas": "2",
+    "estimatedGrossAreaM2": 60000,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 6,
+    "cellKey": "서울_1007_1005",
+    "quotaCode1": "1007",
+    "quotaCode2": "1005"
+  },
   "810817": {
     "buildingName": "구로동복합건물OPUS1",
     "contactName": "이정우",
@@ -27135,6 +27458,324 @@
     "quotaCode1": "1007",
     "quotaCode2": "1005"
   },
+  "810872": {
+    "buildingName": "무역회관",
+    "contactName": "이상익",
+    "phone": "010-4865-3341",
+    "sampleType": "전수층",
+    "mainUse": "업무시설",
+    "areaScale": "50,000㎡ 초과",
+    "sido": "서울",
+    "sigungu": "강남구",
+    "memo": "주소지 중복 표본 있음_6297",
+    "roadAddress": "서울 강남구 영동대로 511",
+    "jibunAddress": "서울 강남구 삼성동 159",
+    "sq12BuildingName": "무역회관",
+    "expectedTypeCode": "OL",
+    "expectedTypeDesc": "대형 오피스(서울 도심 등)",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "2.8",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "식음료시설, 판매시설, 방재실",
+    "t41Codes": [
+      "1",
+      "2",
+      "10"
+    ],
+    "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31]",
+    "b11Codes": [
+      "4"
+    ],
+    "hotWaterOnlyBoiler": false,
+    "c52Raw": "3.ESCO, 7.DR (2020년 이후 준공이면 2.ZEB 인증 확인)",
+    "c52Codes": [
+      "3",
+      "7"
+    ],
+    "zebCheckAfter2020": true,
+    "renewableRaw": "태양광, 지열",
+    "t71Codes": [
+      "1",
+      "3",
+      "10"
+    ],
+    "contractPowerKw": 7500,
+    "d21Raw": "사용한다",
+    "d21UseGas": "1",
+    "estimatedGrossAreaM2": 60000,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 7,
+    "cellKey": "서울_1007_1005",
+    "quotaCode1": "1007",
+    "quotaCode2": "1005"
+  },
+  "810873": {
+    "buildingName": "ASEM 및 한국종합무역센타단지 아셈회관",
+    "contactName": "이영철",
+    "phone": "010-7416-2174",
+    "sampleType": "전수층",
+    "mainUse": "업무시설",
+    "areaScale": "50,000㎡ 초과",
+    "sido": "서울",
+    "sigungu": "강남구",
+    "memo": "주소지 중복 표본 있음_6297",
+    "roadAddress": "서울 강남구 영동대로 511",
+    "jibunAddress": "서울 강남구 삼성동 159",
+    "sq12BuildingName": "ASEM 및 한국종합무역센타단지 아셈회관",
+    "expectedTypeCode": "OL",
+    "expectedTypeDesc": "대형 오피스(서울 도심 등)",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "2.9",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "식음료시설, 판매시설, 방재실",
+    "t41Codes": [
+      "1",
+      "2",
+      "10"
+    ],
+    "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31]",
+    "b11Codes": [
+      "4"
+    ],
+    "hotWaterOnlyBoiler": false,
+    "c52Raw": "3.ESCO, 7.DR (2020년 이후 준공이면 2.ZEB 인증 확인)",
+    "c52Codes": [
+      "3",
+      "7"
+    ],
+    "zebCheckAfter2020": true,
+    "renewableRaw": "태양광, 지열",
+    "t71Codes": [
+      "1",
+      "3",
+      "10"
+    ],
+    "contractPowerKw": 7500,
+    "d21Raw": "사용한다",
+    "d21UseGas": "1",
+    "estimatedGrossAreaM2": 60000,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 8,
+    "cellKey": "서울_1007_1005",
+    "quotaCode1": "1007",
+    "quotaCode2": "1005"
+  },
+  "810874": {
+    "buildingName": "한국도심공항터미널",
+    "contactName": "이영호",
+    "phone": "010-4897-1874",
+    "sampleType": "전수층",
+    "mainUse": "업무시설",
+    "areaScale": "50,000㎡ 초과",
+    "sido": "서울",
+    "sigungu": "강남구",
+    "memo": "주소지 중복 표본 있음_6299",
+    "roadAddress": "서울 강남구 테헤란로87길 22",
+    "jibunAddress": "서울 강남구 삼성동 159-6",
+    "sq12BuildingName": "한국도심공항터미널",
+    "expectedTypeCode": "OL",
+    "expectedTypeDesc": "대형 오피스(서울 도심 등)",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "3.0",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "식음료시설, 판매시설, 방재실",
+    "t41Codes": [
+      "1",
+      "2",
+      "10"
+    ],
+    "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31]",
+    "b11Codes": [
+      "4"
+    ],
+    "hotWaterOnlyBoiler": false,
+    "c52Raw": "3.ESCO, 7.DR (2020년 이후 준공이면 2.ZEB 인증 확인)",
+    "c52Codes": [
+      "3",
+      "7"
+    ],
+    "zebCheckAfter2020": true,
+    "renewableRaw": "태양광, 지열",
+    "t71Codes": [
+      "1",
+      "3",
+      "10"
+    ],
+    "contractPowerKw": 7500,
+    "d21Raw": "사용한다",
+    "d21UseGas": "1",
+    "estimatedGrossAreaM2": 60000,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 9,
+    "cellKey": "서울_1007_1005",
+    "quotaCode1": "1007",
+    "quotaCode2": "1005"
+  },
+  "810875": {
+    "buildingName": "파르나스",
+    "contactName": "임선우",
+    "phone": "010-8386-5892",
+    "sampleType": "전수층",
+    "mainUse": "업무시설",
+    "areaScale": "50,000㎡ 초과",
+    "sido": "서울",
+    "sigungu": "강남구",
+    "memo": "주소지 중복 표본 있음_6301",
+    "roadAddress": "서울 강남구 테헤란로 521",
+    "jibunAddress": "서울 강남구 삼성동 159-8",
+    "sq12BuildingName": "파르나스",
+    "expectedTypeCode": "OL",
+    "expectedTypeDesc": "대형 오피스(서울 도심 등)",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "2.6",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "식음료시설, 판매시설, 방재실",
+    "t41Codes": [
+      "1",
+      "2",
+      "10"
+    ],
+    "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31]",
+    "b11Codes": [
+      "4"
+    ],
+    "hotWaterOnlyBoiler": false,
+    "c52Raw": "3.ESCO, 7.DR (2020년 이후 준공이면 2.ZEB 인증 확인)",
+    "c52Codes": [
+      "3",
+      "7"
+    ],
+    "zebCheckAfter2020": true,
+    "renewableRaw": "태양광, 지열",
+    "t71Codes": [
+      "1",
+      "3",
+      "10"
+    ],
+    "contractPowerKw": 7500,
+    "d21Raw": "사용한다",
+    "d21UseGas": "1",
+    "estimatedGrossAreaM2": 60000,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 10,
+    "cellKey": "서울_1007_1005",
+    "quotaCode1": "1007",
+    "quotaCode2": "1005"
+  },
+  "810884": {
+    "buildingName": "수서현대벤쳐빌",
+    "contactName": "조세훈",
+    "phone": "010-4896-1223",
+    "sampleType": "전수층",
+    "mainUse": "업무시설",
+    "areaScale": "50,000㎡ 초과",
+    "sido": "서울",
+    "sigungu": "강남구",
+    "memo": "주소지 중복 표본 있음_6339",
+    "roadAddress": "서울 강남구 밤고개로1길 10",
+    "jibunAddress": "서울 강남구 수서동 713",
+    "sq12BuildingName": "수서현대벤쳐빌",
+    "expectedTypeCode": "OL",
+    "expectedTypeDesc": "대형 오피스(서울 도심 등)",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "3.0",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "식음료시설, 판매시설, 방재실",
+    "t41Codes": [
+      "1",
+      "2",
+      "10"
+    ],
+    "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31]",
+    "b11Codes": [
+      "4"
+    ],
+    "hotWaterOnlyBoiler": false,
+    "c52Raw": "3.ESCO, 7.DR (2020년 이후 준공이면 2.ZEB 인증 확인)",
+    "c52Codes": [
+      "3",
+      "7"
+    ],
+    "zebCheckAfter2020": true,
+    "renewableRaw": "태양광, 지열",
+    "t71Codes": [
+      "1",
+      "3",
+      "10"
+    ],
+    "contractPowerKw": 7500,
+    "d21Raw": "사용한다",
+    "d21UseGas": "1",
+    "estimatedGrossAreaM2": 60000,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 11,
+    "cellKey": "서울_1007_1005",
+    "quotaCode1": "1007",
+    "quotaCode2": "1005"
+  },
+  "810885": {
+    "buildingName": "수서빌딩",
+    "contactName": "한현재",
+    "phone": "010-6447-9430",
+    "sampleType": "전수층",
+    "mainUse": "업무시설",
+    "areaScale": "50,000㎡ 초과",
+    "sido": "서울",
+    "sigungu": "강남구",
+    "memo": "주소지 중복 표본 있음_6340",
+    "roadAddress": "서울 강남구 광평로 281",
+    "jibunAddress": "서울 강남구 수서동 715",
+    "sq12BuildingName": "수서빌딩",
+    "expectedTypeCode": "OL",
+    "expectedTypeDesc": "대형 오피스(서울 도심 등)",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "2.6",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "식음료시설, 판매시설, 방재실",
+    "t41Codes": [
+      "1",
+      "2",
+      "10"
+    ],
+    "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31]",
+    "b11Codes": [
+      "4"
+    ],
+    "hotWaterOnlyBoiler": false,
+    "c52Raw": "3.ESCO, 7.DR (2020년 이후 준공이면 2.ZEB 인증 확인)",
+    "c52Codes": [
+      "3",
+      "7"
+    ],
+    "zebCheckAfter2020": true,
+    "renewableRaw": "태양광, 지열",
+    "t71Codes": [
+      "1",
+      "3",
+      "10"
+    ],
+    "contractPowerKw": 7500,
+    "d21Raw": "사용한다",
+    "d21UseGas": "1",
+    "estimatedGrossAreaM2": 60000,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 12,
+    "cellKey": "서울_1007_1005",
+    "quotaCode1": "1007",
+    "quotaCode2": "1005"
+  },
   "810908": {
     "buildingName": "메이플레이스호텔",
     "contactName": "김전명",
@@ -27235,6 +27876,55 @@
     "quotaCode2": "1001",
     "quotaStatus": "completed"
   },
+  "810933": {
+    "buildingName": "호텔포코(HOTEL POCO)",
+    "contactName": "김경호",
+    "phone": "010-5945-2968",
+    "sampleType": "본표본",
+    "mainUse": "숙박시설",
+    "areaScale": "3,000-5,000㎡",
+    "sido": "서울",
+    "sigungu": "성동구",
+    "memo": "",
+    "roadAddress": "서울 성동구 성수이로 96",
+    "jibunAddress": "서울 성동구 성수동2가 317-5",
+    "sq12BuildingName": "호텔포코(HOTEL POCO)",
+    "expectedTypeCode": "HT",
+    "expectedTypeDesc": "호텔·숙박 소형",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "2.9",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "식음료시설",
+    "t41Codes": [
+      "1"
+    ],
+    "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31] + 급탕용 중앙 6.온수보일러[도시가스23]",
+    "b11Codes": [
+      "4",
+      "6"
+    ],
+    "hotWaterOnlyBoiler": true,
+    "c52Raw": "없음 (참여 안함)",
+    "c52Codes": [
+      "9"
+    ],
+    "zebCheckAfter2020": false,
+    "renewableRaw": "없음",
+    "t71Codes": [
+      "10"
+    ],
+    "contractPowerKw": 500,
+    "d21Raw": "사용한다",
+    "d21UseGas": "1",
+    "estimatedGrossAreaM2": 4000,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 1,
+    "cellKey": "서울_1008_1001",
+    "quotaCode1": "1008",
+    "quotaCode2": "1001"
+  },
   "810942": {
     "buildingName": "라코지 스테이 서울",
     "contactName": "박진명",
@@ -27334,6 +28024,55 @@
     "guideFromSheet": false,
     "selectionType": "대체",
     "cellPriority": 4,
+    "cellKey": "서울_1008_1001",
+    "quotaCode1": "1008",
+    "quotaCode2": "1001"
+  },
+  "810956": {
+    "buildingName": "론스타모텔",
+    "contactName": "서청중",
+    "phone": "010-2373-1076",
+    "sampleType": "예비표본",
+    "mainUse": "숙박시설",
+    "areaScale": "3,000-5,000㎡",
+    "sido": "서울",
+    "sigungu": "도봉구",
+    "memo": "",
+    "roadAddress": "서울 도봉구 마들로11길 37",
+    "jibunAddress": "서울 도봉구 창동 14-1",
+    "sq12BuildingName": "론스타모텔",
+    "expectedTypeCode": "HT",
+    "expectedTypeDesc": "호텔·숙박 소형",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "2.7",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "식음료시설",
+    "t41Codes": [
+      "1"
+    ],
+    "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31] + 급탕용 중앙 6.온수보일러[도시가스23]",
+    "b11Codes": [
+      "4",
+      "6"
+    ],
+    "hotWaterOnlyBoiler": true,
+    "c52Raw": "없음 (참여 안함)",
+    "c52Codes": [
+      "9"
+    ],
+    "zebCheckAfter2020": false,
+    "renewableRaw": "없음",
+    "t71Codes": [
+      "10"
+    ],
+    "contractPowerKw": 500,
+    "d21Raw": "사용한다",
+    "d21UseGas": "1",
+    "estimatedGrossAreaM2": 4000,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 6,
     "cellKey": "서울_1008_1001",
     "quotaCode1": "1008",
     "quotaCode2": "1001"
@@ -27447,6 +28186,251 @@
     "giftSignerName": "한재우",
     "giftSignerPhone": "010-7418-8038",
     "giftStyleLabel": "스타일 H · 초성 강조 흘림 사인체"
+  },
+  "810960": {
+    "buildingName": "벨라지오관광호텔",
+    "contactName": "이상길",
+    "phone": "010-2135-7261",
+    "sampleType": "예비표본",
+    "mainUse": "숙박시설",
+    "areaScale": "3,000-5,000㎡",
+    "sido": "서울",
+    "sigungu": "은평구",
+    "memo": "",
+    "roadAddress": "서울 은평구 진흥로 205",
+    "jibunAddress": "서울 은평구 불광동 285-14",
+    "sq12BuildingName": "벨라지오관광호텔",
+    "expectedTypeCode": "HT",
+    "expectedTypeDesc": "호텔·숙박 소형",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "2.6",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "식음료시설",
+    "t41Codes": [
+      "1"
+    ],
+    "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31] + 급탕용 중앙 6.온수보일러[도시가스23]",
+    "b11Codes": [
+      "4",
+      "6"
+    ],
+    "hotWaterOnlyBoiler": true,
+    "c52Raw": "없음 (참여 안함)",
+    "c52Codes": [
+      "9"
+    ],
+    "zebCheckAfter2020": false,
+    "renewableRaw": "없음",
+    "t71Codes": [
+      "10"
+    ],
+    "contractPowerKw": 500,
+    "d21Raw": "사용한다",
+    "d21UseGas": "1",
+    "estimatedGrossAreaM2": 4000,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 7,
+    "cellKey": "서울_1008_1001",
+    "quotaCode1": "1008",
+    "quotaCode2": "1001"
+  },
+  "810986": {
+    "buildingName": "여의도호텔",
+    "contactName": "김승학",
+    "phone": "010-2390-8430",
+    "sampleType": "본표본",
+    "mainUse": "숙박시설",
+    "areaScale": "3,000-5,000㎡",
+    "sido": "서울",
+    "sigungu": "영등포구",
+    "memo": "",
+    "roadAddress": "서울 영등포구 국회대로72길 9",
+    "jibunAddress": "서울 영등포구 여의도동 13-12",
+    "sq12BuildingName": "여의도호텔",
+    "expectedTypeCode": "HT",
+    "expectedTypeDesc": "호텔·숙박 소형",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "2.7",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "식음료시설",
+    "t41Codes": [
+      "1"
+    ],
+    "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31] + 급탕용 중앙 6.온수보일러[도시가스23]",
+    "b11Codes": [
+      "4",
+      "6"
+    ],
+    "hotWaterOnlyBoiler": true,
+    "c52Raw": "없음 (참여 안함)",
+    "c52Codes": [
+      "9"
+    ],
+    "zebCheckAfter2020": false,
+    "renewableRaw": "없음",
+    "t71Codes": [
+      "10"
+    ],
+    "contractPowerKw": 500,
+    "d21Raw": "사용한다",
+    "d21UseGas": "1",
+    "estimatedGrossAreaM2": 4000,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 2,
+    "cellKey": "서울_1008_1001",
+    "quotaCode1": "1008",
+    "quotaCode2": "1001"
+  },
+  "810989": {
+    "buildingName": "베니키아 프리미어 여의도 호텔",
+    "contactName": "김재열",
+    "phone": "010-6452-9692",
+    "sampleType": "본표본",
+    "mainUse": "숙박시설",
+    "areaScale": "3,000-5,000㎡",
+    "sido": "서울",
+    "sigungu": "영등포구",
+    "memo": "",
+    "roadAddress": "서울 영등포구 영등포로 389",
+    "jibunAddress": "서울 영등포구 신길동 65-85",
+    "sq12BuildingName": "베니키아 프리미어 여의도 호텔",
+    "expectedTypeCode": "HT",
+    "expectedTypeDesc": "호텔·숙박 소형",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "3.0",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "식음료시설",
+    "t41Codes": [
+      "1"
+    ],
+    "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31] + 급탕용 중앙 6.온수보일러[도시가스23]",
+    "b11Codes": [
+      "4",
+      "6"
+    ],
+    "hotWaterOnlyBoiler": true,
+    "c52Raw": "없음 (참여 안함)",
+    "c52Codes": [
+      "9"
+    ],
+    "zebCheckAfter2020": false,
+    "renewableRaw": "없음",
+    "t71Codes": [
+      "10"
+    ],
+    "contractPowerKw": 500,
+    "d21Raw": "사용한다",
+    "d21UseGas": "1",
+    "estimatedGrossAreaM2": 4000,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 3,
+    "cellKey": "서울_1008_1001",
+    "quotaCode1": "1008",
+    "quotaCode2": "1001"
+  },
+  "810998": {
+    "buildingName": "",
+    "contactName": "서경준",
+    "phone": "010-5961-2847",
+    "sampleType": "본표본",
+    "mainUse": "숙박시설",
+    "areaScale": "3,000-5,000㎡",
+    "sido": "서울",
+    "sigungu": "서초구",
+    "memo": "",
+    "roadAddress": "서울 서초구 반포대로14길 51",
+    "jibunAddress": "서울 서초구 서초동 1594-6",
+    "sq12BuildingName": "없음",
+    "expectedTypeCode": "HT",
+    "expectedTypeDesc": "호텔·숙박 소형",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "2.9",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "식음료시설",
+    "t41Codes": [
+      "1"
+    ],
+    "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31] + 급탕용 중앙 6.온수보일러[도시가스23]",
+    "b11Codes": [
+      "4",
+      "6"
+    ],
+    "hotWaterOnlyBoiler": true,
+    "c52Raw": "없음 (참여 안함)",
+    "c52Codes": [
+      "9"
+    ],
+    "zebCheckAfter2020": false,
+    "renewableRaw": "없음",
+    "t71Codes": [
+      "10"
+    ],
+    "contractPowerKw": 500,
+    "d21Raw": "사용한다",
+    "d21UseGas": "1",
+    "estimatedGrossAreaM2": 4000,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 4,
+    "cellKey": "서울_1008_1001",
+    "quotaCode1": "1008",
+    "quotaCode2": "1001"
+  },
+  "810999": {
+    "buildingName": "",
+    "contactName": "김재학",
+    "phone": "010-7416-8814",
+    "sampleType": "본표본",
+    "mainUse": "숙박시설",
+    "areaScale": "3,000-5,000㎡",
+    "sido": "서울",
+    "sigungu": "서초구",
+    "memo": "",
+    "roadAddress": "서울 서초구 효령로55길 59",
+    "jibunAddress": "서울 서초구 서초동 1595-5",
+    "sq12BuildingName": "없음",
+    "expectedTypeCode": "HT",
+    "expectedTypeDesc": "호텔·숙박 소형",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "3.0",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "식음료시설",
+    "t41Codes": [
+      "1"
+    ],
+    "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31] + 급탕용 중앙 6.온수보일러[도시가스23]",
+    "b11Codes": [
+      "4",
+      "6"
+    ],
+    "hotWaterOnlyBoiler": true,
+    "c52Raw": "없음 (참여 안함)",
+    "c52Codes": [
+      "9"
+    ],
+    "zebCheckAfter2020": false,
+    "renewableRaw": "없음",
+    "t71Codes": [
+      "10"
+    ],
+    "contractPowerKw": 500,
+    "d21Raw": "사용한다",
+    "d21UseGas": "1",
+    "estimatedGrossAreaM2": 4000,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 5,
+    "cellKey": "서울_1008_1001",
+    "quotaCode1": "1008",
+    "quotaCode2": "1001"
   },
   "811016": {
     "buildingName": "톰지호텔",
@@ -29008,6 +29992,102 @@
     "giftSignerName": "강현수",
     "giftSignerPhone": "010-2877-5408",
     "giftStyleLabel": "스타일 C · 속필 사인체 (빠른 흘림+밑줄)"
+  },
+  "811258": {
+    "buildingName": "엘지유플러스 서초2IDC",
+    "contactName": "임광수",
+    "phone": "010-9087-7616",
+    "sampleType": "본표본",
+    "mainUse": "방송통신시설",
+    "areaScale": "5,000-10,000㎡",
+    "sido": "서울",
+    "sigungu": "서초구",
+    "memo": "",
+    "roadAddress": "서울 서초구 남부순환로337가길 40",
+    "jibunAddress": "서울 서초구 서초동 1421-1",
+    "sq12BuildingName": "엘지유플러스 서초2IDC",
+    "expectedTypeCode": "TL",
+    "expectedTypeDesc": "방송통신시설",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "2.9",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "방재실",
+    "t41Codes": [
+      "10"
+    ],
+    "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31]",
+    "b11Codes": [
+      "4"
+    ],
+    "hotWaterOnlyBoiler": false,
+    "c52Raw": "7.DR",
+    "c52Codes": [
+      "7"
+    ],
+    "zebCheckAfter2020": false,
+    "renewableRaw": "없음",
+    "t71Codes": [
+      "10"
+    ],
+    "contractPowerKw": 2250,
+    "d21Raw": "사용하지 않는다",
+    "d21UseGas": "2",
+    "estimatedGrossAreaM2": 7500,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 1,
+    "cellKey": "서울_1009_1002",
+    "quotaCode1": "1009",
+    "quotaCode2": "1002"
+  },
+  "811271": {
+    "buildingName": "엘지유플러스 서초1IDC",
+    "contactName": "서상식",
+    "phone": "010-3279-7730",
+    "sampleType": "본표본",
+    "mainUse": "방송통신시설",
+    "areaScale": "10,000-30,000㎡",
+    "sido": "서울",
+    "sigungu": "서초구",
+    "memo": "",
+    "roadAddress": "서울 서초구 남부순환로 2481",
+    "jibunAddress": "서울 서초구 서초동 1423-1",
+    "sq12BuildingName": "엘지유플러스 서초1IDC",
+    "expectedTypeCode": "TL",
+    "expectedTypeDesc": "방송통신시설",
+    "isPublicOrSchool": false,
+    "ceilingHeightM": "2.7",
+    "a51Raw": "③ 개별방식",
+    "a51Code": "3",
+    "t41Raw": "방재실",
+    "t41Codes": [
+      "10"
+    ],
+    "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31]",
+    "b11Codes": [
+      "4"
+    ],
+    "hotWaterOnlyBoiler": false,
+    "c52Raw": "7.DR",
+    "c52Codes": [
+      "7"
+    ],
+    "zebCheckAfter2020": false,
+    "renewableRaw": "없음",
+    "t71Codes": [
+      "10"
+    ],
+    "contractPowerKw": 4500,
+    "d21Raw": "사용하지 않는다",
+    "d21UseGas": "2",
+    "estimatedGrossAreaM2": 16000,
+    "guideFromSheet": true,
+    "selectionType": "선정",
+    "cellPriority": 1,
+    "cellKey": "서울_1009_1003",
+    "quotaCode1": "1009",
+    "quotaCode2": "1003"
   },
   "811276": {
     "buildingName": "KT 용산 데이터센터",
@@ -33929,7 +35009,7 @@
     "quotaCode2": "1001"
   },
   "819341": {
-    "buildingName": "1,2동",
+    "buildingName": "용현5동천주교회",
     "contactName": "김희원",
     "phone": "010-3537-5214",
     "sampleType": "본표본",
@@ -33940,7 +35020,7 @@
     "memo": "",
     "roadAddress": "",
     "jibunAddress": "",
-    "sq12BuildingName": "1,2동",
+    "sq12BuildingName": "용현5동천주교회",
     "expectedTypeCode": "PB",
     "expectedTypeDesc": "공공 문화·집회·복지시설",
     "isPublicOrSchool": true,

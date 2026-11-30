@@ -1012,6 +1012,8 @@ export async function runHrcEnergySurvey(options = {}) {
     const cleanedSq12 = rawSq12
       .replace(/\(리스트\s*건물명\s*없음\)/g, '')
       .replace(/\(건물명\s*없음\)/g, '')
+      .replace(/\s*,\s*/g, ' ')
+      .replace(/\s+/g, ' ')
       .trim();
     const sq12TargetName = (cleanedSq12 && cleanedSq12 !== '-' && !cleanedSq12.startsWith('건물_'))
       ? cleanedSq12
