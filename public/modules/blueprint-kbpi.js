@@ -468,10 +468,10 @@ export function renderKmacKbpiBlueprint(data = {}, {
       <div class="kbpi-guide-card">
         <div class="kbpi-card-head">
           <span class="kbpi-step-pill">STAGE 2</span>
-          <h3 class="kbpi-card-title">문항 1 ~ 8 공식 브랜드(QO) · 산업군별 100+ 다중어투 형용사 · 최초상기 고정 규칙</h3>
+          <h3 class="kbpi-card-title">문항 1 ~ 8 대중 인지도 순 브랜드 상기 · 100+ 다중어투 형용사 · 최초상기 고정 규칙</h3>
         </div>
         <ul class="kbpi-rule-list">
-          <li><strong>문항 1·2 (전 산업군 공식 브랜드 직결 &amp; 중복 원천 차단):</strong> <code>QO.INDUSTRY</code> 및 공식 코드북 기반 모브랜드·동일명 중복 없이 <code>1-1(최초상기)~1-4</code> 순차 입력 및 보조인지도 필수 체크</li>
+          <li><strong>문항 1·2 (250개 전 산업군 대중 인지도 순 상기 &amp; 단종·영세 배제):</strong> 보편적 대중 인지도 순위(예: 베이커리 <code>파리바게뜨 ➔ 뚜레쥬르 ➔ 성심당</code>, 배달앱 <code>배달의민족 ➔ 쿠팡이츠 ➔ 요기요</code>)로 <code>1-1(최초상기)~1-4</code> 및 보조인지도를 자연스럽게 선택</li>
           <li><strong>문항 3-12 (전 산업군 각 100개+ 맞춤형 형용사 &amp; 다중 어투):</strong> 290개 산업군별 100여 개 고유 연상어를 <code>~하다</code> · <code>~함.</code> · <code>~해서.</code> · <code>~한 편</code> · <code>~해요</code> 등 다양한 어투로 자동 변주하며 동일 응답자 내 유사 어근 중복을 100% 차단</li>
           <li><strong>문항 4(최근구입) · 문항 5(향후선호) = 무조건 '최초상기 브랜드' 고정:</strong> 구입경험 <code>있음</code> 시 문항 3에서 최초상기 브랜드 열의 이용경험('예')·호감 태도를 보장하고, <strong>문항 4와 문항 5 모두 문항 1-1 최초상기 브랜드를 100% 무조건 선택</strong></li>
           <li><strong>구입경험 '없음' 절대 규칙:</strong> 가이드/시트에서 <code>없음</code> 지정 시 <code>11번 태도</code> <code>1·2·3번</code>만 선택(<code>4·5번</code> 금지) + <code>6-2</code> 직접추천 배제 + <code>13번</code> '아니오' + <code>문항 4·5</code> '없음'</li>

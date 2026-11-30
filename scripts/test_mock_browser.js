@@ -1193,3 +1193,65 @@ if (!Array.isArray(mockDupCheck) || mockDupCheck.length === 0) {
   throw new Error('Cross-campaign duplicate phone detection failed');
 }
 console.log('✅ [추가 검증] 2025년 에너지총조사 [상업·공공 사업체](700193·700189 30건 · 취사6곳 정합 · 구글시트➔DB 동기화 · 중복연락처 탐지 · 모의 DOM) 100% 통과');
+
+// K-BPI v3.2 전 산업군(250개 코드북 + 290개 사전) 대중 인지도 순 브랜드 상기 & 105개 다중 어투 형용사 정합성 검증
+const { KBPI_230_CODEBOOK } = await import('../src/config/kbpi-230-codebook.js');
+const {
+  KBPI_PUBLIC_AWARENESS_BRANDS,
+  rankKbpiBrandsByPublicAwareness,
+  selectKbpiAwarenessRecallBrands
+} = await import('../src/config/kbpi-brand-popularity.js');
+const kbpiDictV32 = JSON.parse(fsMod.default.readFileSync('data/kbpi_2027_brand_dict.json', 'utf8'));
+
+for (const [, cbEntry] of Object.entries(KBPI_230_CODEBOOK)) {
+  const indName = cbEntry.name.trim();
+  if (!KBPI_PUBLIC_AWARENESS_BRANDS[indName] || KBPI_PUBLIC_AWARENESS_BRANDS[indName].length < 3) {
+    throw new Error(`Missing curated public awareness ranking for codebook industry: ${indName}`);
+  }
+}
+
+for (const [catName, dictEntry] of Object.entries(kbpiDictV32.categories || {})) {
+  if (!Array.isArray(dictEntry.adjectives) || dictEntry.adjectives.length < 100) {
+    throw new Error(`Category ${catName} has fewer than 100 adjectives (${dictEntry.adjectives?.length})`);
+  }
+}
+
+const bakeryCodebookBrands = Object.values(Object.values(KBPI_230_CODEBOOK).find(x => x.name.trim() === '베이커리(제과/제빵점)').brands);
+const deliveryCodebookBrands = Object.values(Object.values(KBPI_230_CODEBOOK).find(x => x.name.trim() === '배달앱').brands);
+for (let r = 0; r < 200; r++) {
+  const bSel = selectKbpiAwarenessRecallBrands(bakeryCodebookBrands, {
+    categoryName: '베이커리(제과/제빵점)',
+    region: '서울',
+    gender: '여',
+    rng: Math.random
+  });
+  if (!['파리바게뜨', '뚜레쥬르', '성심당'].includes(bSel.unaidedBrands[0])) {
+    throw new Error(`베이커리 1-1 최초상기 이탈: ${bSel.unaidedBrands.join(' -> ')}`);
+  }
+  if (bSel.unaidedBrands.some(b => ['빵굼터', '홍미당', '고려당'].includes(b))) {
+    throw new Error(`베이커리 영세 브랜드 혼입: ${bSel.unaidedBrands.join(' -> ')}`);
+  }
+
+  const dSel = selectKbpiAwarenessRecallBrands(deliveryCodebookBrands, {
+    categoryName: '배달앱',
+    region: '서울',
+    gender: '남',
+    rng: Math.random
+  });
+  if (!['배달의민족', '쿠팡이츠', '요기요'].includes(dSel.unaidedBrands[0])) {
+    throw new Error(`배달앱 1-1 최초상기 이탈: ${dSel.unaidedBrands.join(' -> ')}`);
+  }
+  if (dSel.unaidedBrands.some(b => ['위메프오', '대구로'].includes(b))) {
+    throw new Error(`배달앱 단종/타지역 브랜드 혼입: ${dSel.unaidedBrands.join(' -> ')}`);
+  }
+}
+
+const cityGasBrands = Object.values(Object.values(KBPI_230_CODEBOOK).find(x => x.name.trim() === '도시가스').brands);
+const incheonGas = rankKbpiBrandsByPublicAwareness(cityGasBrands, {
+  categoryName: '도시가스',
+  region: '인천'
+});
+if (incheonGas.mainstreamPool[0] !== '인천도시가스') {
+  throw new Error(`인천 도시가스 1순위 오배정: ${incheonGas.mainstreamPool.join(', ')}`);
+}
+console.log('✅ [추가 검증] 2027 K-BPI 전 산업군(250개) 대중 인지도 순 브랜드 상기(베이커리·배달앱·지역정합) & 290개 품목 105개 다중어투 형용사 100% 통과');
