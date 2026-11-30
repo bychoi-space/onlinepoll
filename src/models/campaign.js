@@ -80,6 +80,7 @@ export function createCampaign(data = {}) {
   const isGallupReturnFarm = (data.surveyType === 'gallup_return_farm');
   const isGallupAgriwork = (data.surveyType === 'gallup_agriwork');
   const isRelimForestry = (data.surveyType === 'relim_forestry');
+  const isEnergyTransportPrivate = (data.surveyType === 'energy_transport_private');
   const isGenericB2c = (data.surveyType === 'generic_b2c' || data.quotaType === 'b2c');
 
   let defaultGallupAgriworkPolicy = null;
@@ -188,27 +189,31 @@ export function createCampaign(data = {}) {
       : (isGallupAgriwork || isRelimForestry || isAssoc || isMetrix || isMetrixSeoul || isHrcEnergy || resolvedSurveyType === 'kstat_store' ? 'b2b' : 'b2c')
   );
 
-  const defaultSurveyUrl = isGallupAgriwork
-    ? 'https://agriwork.gallup.co.kr/survey/login.asp'
-    : (isRelimForestry
-      ? 'https://relim.svybx.kr/sp7/S21629axjxr5/mlist.asp'
-      : (isGallupReturnFarm
-        ? 'https://www.gallup.co.kr'
-        : (isMetrixSeoul
-          ? 'https://metrix.svybx.kr/sp7/S21401by41s3/mlist.asp'
-          : (isGlobalriLiteracy
-            ? 'https://gift.globalri.it/login'
-            : (isHrcEnergy
-              ? 'https://tapi.hrcglobal.com/Home/Login'
-              : (isKona ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : ''))))));
+  const defaultSurveyUrl = isEnergyTransportPrivate
+    ? 'https://g-smartdata.co.kr/Contact/Login/?SNUM=6470'
+    : (isGallupAgriwork
+      ? 'https://agriwork.gallup.co.kr/survey/login.asp'
+      : (isRelimForestry
+        ? 'https://relim.svybx.kr/sp7/S21629axjxr5/mlist.asp'
+        : (isGallupReturnFarm
+          ? 'https://www.gallup.co.kr'
+          : (isMetrixSeoul
+            ? 'https://metrix.svybx.kr/sp7/S21401by41s3/mlist.asp'
+            : (isGlobalriLiteracy
+              ? 'https://gift.globalri.it/login'
+              : (isHrcEnergy
+                ? 'https://tapi.hrcglobal.com/Home/Login'
+                : (isKona ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : '')))))));
 
   const newCampaign = {
     id: data.id || ('camp_' + Date.now()),
     title: data.title || (
-      isGallupAgriwork
-        ? '[한국갤럽] 2025년 기준 농업고용인력 실태조사 (양주 안재은 · 동두천 김미경)'
-        : (isRelimForestry
-          ? '2025년 기준 산림·정원산업조사 - 2009 지연옥'
+      isEnergyTransportPrivate
+        ? '[글로벌리서치] 2026년 에너지총조사 (수송부문 - 자가용·관용차) - A105 김정례 (46건)'
+        : (isGallupAgriwork
+          ? '[한국갤럽] 2025년 기준 농업고용인력 실태조사 (양주 안재은 · 동두천 김미경)'
+          : (isRelimForestry
+            ? '2025년 기준 산림·정원산업조사 - 2009 지연옥'
           : (isGallupReturnFarm
             ? '[한국갤럽 20263603] 2026년 귀농귀촌 실태조사(귀농)'
             : (isMetrixSeoul
@@ -221,7 +226,7 @@ export function createCampaign(data = {}) {
                     ? '2026 화성특례시 만족도 청소년 설문조사'
                     : (isMetrix
                       ? '2026 메트릭스 경기도 소상공인 패널조사'
-                      : (isAssoc ? '2026 상인회 조사 캠페인' : '새로운 설문조사 캠페인'))))))))
+                      : (isAssoc ? '2026 상인회 조사 캠페인' : '새로운 설문조사 캠페인')))))))))
     ),
     description: data.description || '',
     quotaType: resolvedQuotaType,

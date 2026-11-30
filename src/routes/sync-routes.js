@@ -44,6 +44,11 @@ import {
   fetchRelimLiveStatus,
   syncRelimForestryToGoogleSheet
 } from '../engine/relim-forestry-scraper.js';
+import {
+  ENERGY_TRANSPORT_PRIVATE_QUOTA_XLSX,
+  persistEnergyTransportPrivateQuota,
+  syncEnergyTransportPrivateSlots
+} from '../engine/energy-transport-scraper.js';
 import { logger } from '../utils/logger.js';
 import { writeJsonAtomicSync } from '../utils/atomic-file.js';
 import {
@@ -728,6 +733,20 @@ export function registerSyncRoutes({
         return res.status(404).json({ error: '캠페인을 찾을 수 없습니다.' });
       }
       const quotaDb = campaign.quotaDatabase || [];
+      if (campaign.surveyType === 'energy_transport_private') {
+        const persisted = persistEnergyTransportPrivateQuota({
+          quotaDatabase: quotaDb,
+          quotasDir,
+          surveyorId: campaign.loginId || 'A105',
+          surveyorName: campaign.surveyorName || '김정례'
+        });
+        const xlsxPath = persisted?.xlsxPath || path.join(quotasDir, ENERGY_TRANSPORT_PRIVATE_QUOTA_XLSX);
+        const buffer = fs.readFileSync(xlsxPath);
+        const downloadName = encodeURIComponent(`2026년_에너지총조사_수송부문_자가용관용차_46건_${campaign.loginId || 'A105'}_${campaign.surveyorName || '김정례'}.xlsx`);
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${downloadName}`);
+        return res.send(buffer);
+      }
       if (campaign.surveyType === 'relim_forestry') {
         const persisted = persistRelimForestryQuota({
           quotaDatabase: quotaDb,
@@ -1218,6 +1237,47 @@ export function registerSyncRoutes({
       });
     } catch (err) {
       logger.error('[산림·정원산업조사 동기화 오류]', err);
+      return res.status(500).json({ success: false, error: err.message });
+    }
+  });
+
+  // 2026년 에너지총조사 (수송부문 - 자가용·관용차, SNUM=6470) 실시간 Contact 리스트 동기화
+  app.post('/api/campaigns/:id/sync-energy-transport-status', async (req, res) => {
+    try {
+      const campaign = CampaignStore.getCampaignById(req.params.id);
+      if (!campaign) {
+        return res.status(404).json({ success: false, error: '캠페인을 찾을 수 없습니다.' });
+      }
+      const pol = campaign.energyTransportPolicy || campaign.surveyBlueprintPolicy || {};
+      const loginId = req.body?.loginId || pol.loginId || campaign.loginId || 'A105';
+      const loginPw = req.body?.loginPw || pol.loginPw || campaign.loginPw || loginId;
+
+      const syncRes = await syncEnergyTransportPrivateSlots({
+        loginId,
+        loginPw,
+        campaignQuotaDb: campaign.quotaDatabase || [],
+        quotasDir,
+        surveyorName: campaign.surveyorName || '김정례'
+      });
+
+      CampaignStore.updateCampaign(campaign.id, {
+        loginId,
+        loginPw,
+        quotaDatabase: syncRes.quotaDatabase
+      });
+      logger.broadcast({
+        type: 'QUOTA_UPDATED',
+        campaignId: campaign.id,
+        quotaDatabase: syncRes.quotaDatabase
+      });
+
+      return res.json({
+        success: true,
+        message: `Contact(SNUM=6470) 실시간 동기화 완료! (포털 등록 ${syncRes.portalTotalCount}건 · 완료직전 99% ${syncRes.wait99Count}건 · 완료 ${syncRes.completedCount}건)`,
+        ...syncRes
+      });
+    } catch (err) {
+      logger.error('[에너지총조사 수송(자가용) 동기화 오류]', err);
       return res.status(500).json({ success: false, error: err.message });
     }
   });

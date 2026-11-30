@@ -1272,3 +1272,64 @@ if (
   throw new Error(`K-BPI sheet purchased-brand round-trip failed: ${JSON.stringify(roundTripCfgs)}`);
 }
 console.log('✅ [추가 검증] 2027 K-BPI 전 산업군(250개) 대중 인지도 순 브랜드 상기 · 구글시트 구입경험=구입브랜드명 양방향 연동 · 105개 다중어투 형용사 100% 통과');
+
+// 2026년 에너지총조사 수송부문 실태조사(자가용·관용차 46건 · energy_transport_private · SNUM=6470) 정합성 및 모의 DOM 검증
+const etpQuotaRaw = JSON.parse(fsMod.readFileSync('data/quotas/quota_energy_transport_private_a105.json', 'utf8'));
+const etpRows = etpQuotaRaw.data || [];
+if (etpRows.length !== 46) {
+  throw new Error(`Expected 46 energy_transport_private rows, got ${etpRows.length}`);
+}
+const etpSeoul = etpRows.filter(r => r.region === '서울').length;
+const etpIncheon = etpRows.filter(r => r.region === '인천').length;
+const etpGyeonggi = etpRows.filter(r => r.region === '경기').length;
+const etpVan = etpRows.filter(r => r.vehicleCategory === '승합').length;
+const etpTruck = etpRows.filter(r => r.vehicleCategory === '화물').length;
+const etpUniqueNames = new Set(etpRows.map(r => r.respondentName)).size;
+if (etpSeoul !== 12 || etpIncheon !== 18 || etpGyeonggi !== 16 || etpVan !== 19 || etpTruck !== 27 || etpUniqueNames !== 46) {
+  throw new Error(`energy_transport_private quota matrix mismatch: 서울=${etpSeoul}, 인천=${etpIncheon}, 경기=${etpGyeonggi}, 승합=${etpVan}, 화물=${etpTruck}, uniqueNames=${etpUniqueNames}`);
+}
+for (const r of etpRows) {
+  if (Number(r.purchaseYear) > 2024 || Number(r.totalKmA16) < Number(r.annualKmB01) || Number(r.annualKmB01) <= Number(r.rangeAfterRefuelB09)) {
+    throw new Error(`energy_transport_private numeric trap invariant violated on #${r.index}`);
+  }
+}
+
+const etpBpMod = await import('../public/modules/blueprint-energy-transport.js');
+const etpBlueprintJson = JSON.parse(fsMod.readFileSync('data/energy_transport_private_blueprint.json', 'utf8'));
+const etpPol = etpBpMod.renderEnergyTransportBlueprint(
+  { surveyType: 'energy_transport_private', blueprint: etpBlueprintJson, policy: {} },
+  {
+    campId: 'camp_energy_transport_private_a105',
+    quotaDatabase: etpRows,
+    blueprintStageGrid: container,
+    badgeMasterStatus: badgeEl,
+    btnSaveBaseline: saveBtnEl
+  }
+);
+if (!etpPol.stopBeforeComplete || etpPol.loginId !== 'A105' || !container.innerHTML.includes('SNUM=6470') || !container.innerHTML.includes('AGREE')) {
+  throw new Error('energy_transport_private blueprint render failed');
+}
+
+const etpAxes = segMod.resolveSurveySegmentAxes('energy_transport_private', etpRows);
+if (etpAxes.length < 4 || etpAxes[0].id !== 'region_vehicle_group') {
+  throw new Error('energy_transport_private segment axes failed');
+}
+
+const etpBarEl = makeEl('etp-segment-filter-bar');
+elements['etp-segment-filter-bar'] = etpBarEl;
+const etpTbody = makeEl('quota-table-body');
+quotaRenderers.renderEnergyTransportQuotaTable({
+  db: etpRows.slice(0, 3),
+  quotaTableBody: etpTbody,
+  checkedEtpSeqs: new Set([1]),
+  activeAxisId: 'region_vehicle_group',
+  selectedSegments: new Set(),
+  onReRender: () => {},
+  onSelectionChange: () => {},
+  onTriggerBatchRun: () => {}
+});
+if (!etpTbody.innerHTML.includes(etpRows[0].respondentName) || !etpBarEl.innerHTML.includes('btn-etp-top-batch-run')) {
+  throw new Error('energy_transport_private quota table mock DOM render failed');
+}
+console.log('✅ [추가 검증] 2026년 에너지총조사 수송부문(자가용·관용차 46건 · 서울12/인천18/경기16 · 승합19/화물27 · 공인LID · AGREE 99% 안전대기 · 모의 DOM) 100% 통과');
+

@@ -845,8 +845,15 @@ export function registerQuotaRoutes({
           const isKona = content.type === 'KONA_YOUTH' || content.surveyType === 'kona_youth' || lowerFile.includes('kona');
           const isKmacKbpi = content.type === 'KMAC_KBPI' || content.surveyType === 'kmac_kbpi' || lowerFile.includes('kbpi') || lowerFile.includes('kmac');
           const isRelimForestry = content.type === 'RELIM_FORESTRY_2025' || content.surveyType === 'relim_forestry' || content.projectCode === 'S21629axjxr5' || lowerFile.includes('relim_forestry');
+          const isEnergyTransportPrivate = content.type === 'ENERGY_TRANSPORT_PRIVATE_2026' || content.surveyType === 'energy_transport_private' || lowerFile.includes('energy_transport_private');
 
-          if (isGallupAgriwork) {
+          if (isEnergyTransportPrivate) {
+            industryDist['서울'] = data.filter(item => item.region === '서울').length;
+            industryDist['인천'] = data.filter(item => item.region === '인천').length;
+            industryDist['경기'] = data.filter(item => item.region === '경기').length;
+            industryDist['승합'] = data.filter(item => item.vehicleCategory === '승합').length;
+            industryDist['화물'] = data.filter(item => item.vehicleCategory === '화물').length;
+          } else if (isGallupAgriwork) {
             const ownerItems = data.filter(item => item.surveySubType === 'owner');
             const workerItems = data.filter(item => item.surveySubType === 'worker');
             const doneCnt = data.filter(item => item.status === '완료' || item.quotaStatus === 'completed').length;
@@ -966,15 +973,15 @@ export function registerQuotaRoutes({
             mtimeMs: stat.mtimeMs,
             size: stat.size,
             title: content.title || content.name || f,
-            rawType: content.type || (isGallupAgriwork ? 'GALLUP_AGRIWORK_2025' : (isRelimForestry ? 'RELIM_FORESTRY_2025' : (isKmacKbpi ? 'KMAC_KBPI' : (isAssoc ? 'KSTAT_ASSOC' : (isHrcEnergy ? 'HRC_ENERGY_BUILDING' : (isGlobalriLiteracy ? 'GLOBALRI_ADULT_LITERACY' : (isGallupReturnFarm ? 'GALLUP_RETURN_FARM' : (isMetrixSeoul ? 'METRIX_SEOUL_PANEL' : (isMetrix ? 'METRIX_PANEL' : 'MARKETBZ_DIRECT'))))))))),
+            rawType: content.type || (isEnergyTransportPrivate ? 'ENERGY_TRANSPORT_PRIVATE_2026' : (isGallupAgriwork ? 'GALLUP_AGRIWORK_2025' : (isRelimForestry ? 'RELIM_FORESTRY_2025' : (isKmacKbpi ? 'KMAC_KBPI' : (isAssoc ? 'KSTAT_ASSOC' : (isHrcEnergy ? 'HRC_ENERGY_BUILDING' : (isGlobalriLiteracy ? 'GLOBALRI_ADULT_LITERACY' : (isGallupReturnFarm ? 'GALLUP_RETURN_FARM' : (isMetrixSeoul ? 'METRIX_SEOUL_PANEL' : (isMetrix ? 'METRIX_PANEL' : 'MARKETBZ_DIRECT')))))))))),
             rawSurveyType: content.surveyType || null,
-            fallbackSurveyType: isGallupAgriwork ? 'gallup_agriwork' : (isRelimForestry ? 'relim_forestry' : (isKmacKbpi ? 'kmac_kbpi' : (isGallupReturnFarm ? 'gallup_return_farm' : (isGlobalriLiteracy ? 'globalri_literacy' : (isHrcEnergy ? 'hrc_energy' : (isKona ? 'kona_youth' : (isMetrixSeoul ? 'metrix_seoul_panel' : (isMetrix ? 'metrix_panel' : (isAssoc ? 'kstat_assoc' : 'kstat_store'))))))))),
+            fallbackSurveyType: isEnergyTransportPrivate ? 'energy_transport_private' : (isGallupAgriwork ? 'gallup_agriwork' : (isRelimForestry ? 'relim_forestry' : (isKmacKbpi ? 'kmac_kbpi' : (isGallupReturnFarm ? 'gallup_return_farm' : (isGlobalriLiteracy ? 'globalri_literacy' : (isHrcEnergy ? 'hrc_energy' : (isKona ? 'kona_youth' : (isMetrixSeoul ? 'metrix_seoul_panel' : (isMetrix ? 'metrix_panel' : (isAssoc ? 'kstat_assoc' : 'kstat_store')))))))))),
             rawLinkedCampaignId: content.linkedCampaignId || content.campaignId || null,
             selectedCount: content.selectedCount || null,
             substituteCount: content.substituteCount || content.reserveCount || null,
             surveyorId: content.surveyorId || content.accountKey || null,
             surveyorName: content.surveyorName || null,
-            marketName: content.marketName || (isGallupAgriwork ? '한국갤럽 농업고용인력 (안재은 · 김미경 · 이설이)' : (isRelimForestry ? `산림·정원산업조사 · ${content.accountKey || '2009'} ${content.surveyorName || '지연옥'}` : (isKmacKbpi ? '2027 K-BPI 조사 (서울 100 · 인천 50)' : (isAssoc ? `전통시장 상인회 · ${content.surveyorId || ''}` : (isHrcEnergy ? `에너지총조사 [건물] · ${content.surveyorName || ''} (${content.surveyorId || ''})` : (isGlobalriLiteracy ? `성인문해능력조사 · ${content.surveyorName || ''}` : (isGallupReturnFarm ? `귀농귀촌 실태조사 · ${content.surveyorName || ''}` : (isMetrixSeoul ? '서울시 소상공인 사업체패널 5차' : null)))))))),
+            marketName: content.marketName || (isEnergyTransportPrivate ? `에너지총조사 수송(자가용) · ${content.surveyorName || '김정례'}(${content.surveyorId || 'A105'})` : (isGallupAgriwork ? '한국갤럽 농업고용인력 (안재은 · 김미경 · 이설이)' : (isRelimForestry ? `산림·정원산업조사 · ${content.accountKey || '2009'} ${content.surveyorName || '지연옥'}` : (isKmacKbpi ? '2027 K-BPI 조사 (서울 100 · 인천 50)' : (isAssoc ? `전통시장 상인회 · ${content.surveyorId || ''}` : (isHrcEnergy ? `에너지총조사 [건물] · ${content.surveyorName || ''} (${content.surveyorId || ''})` : (isGlobalriLiteracy ? `성인문해능력조사 · ${content.surveyorName || ''}` : (isGallupReturnFarm ? `귀농귀촌 실태조사 · ${content.surveyorName || ''}` : (isMetrixSeoul ? '서울시 소상공인 사업체패널 5차' : null))))))))),
             keyword: content.keyword,
             count: content.count || data.length,
             targetTotal,

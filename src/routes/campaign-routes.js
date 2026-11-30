@@ -669,6 +669,39 @@ export function registerCampaignRoutes({
       });
     }
 
+    // 2026년 에너지총조사 (수송부문 - 자가용·관용차, SNUM=6470) 전용 블루프린트 분기
+    if (campaign.surveyType === 'energy_transport_private') {
+      const etpBpPath = path.join(dataDir, 'energy_transport_private_blueprint.json');
+      let etpBlueprint = {
+        title: '2026년 에너지총조사 수송부문 실태조사 (자가용·관용차)',
+        defaultPolicy: {
+          stopBeforeComplete: true,
+          loginId: 'A105',
+          loginPw: 'A105'
+        },
+        stages: []
+      };
+      if (fs.existsSync(etpBpPath)) {
+        try {
+          etpBlueprint = JSON.parse(fs.readFileSync(etpBpPath, 'utf-8'));
+        } catch (err) {
+          logger.warn(`[EnergyTransportBlueprint] 파싱 경고: ${err.message}`);
+        }
+      }
+      const effectivePolicy = {
+        ...(etpBlueprint.defaultPolicy || {}),
+        ...(campaign.energyTransportPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || {})
+      };
+      return res.json({
+        surveyType: 'energy_transport_private',
+        policy: effectivePolicy,
+        blueprint: etpBlueprint,
+        campaignTitle: campaign.title,
+        slotCount: (campaign.quotaDatabase || []).length,
+        hasCustomBaseline: !!(campaign.energyTransportPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline)
+      });
+    }
+
     // KMAC 2027년 한국산업의브랜드파워(K-BPI) 조사 전용 블루프린트 분기
     if (campaign.surveyType === 'kmac_kbpi') {
       const effectiveKbpiPolicy = {
@@ -918,6 +951,7 @@ export function registerCampaignRoutes({
     const isGallupAgriwork = (campaign.surveyType === 'gallup_agriwork');
     const isKmacKbpi = (campaign.surveyType === 'kmac_kbpi');
     const isRelimForestry = (campaign.surveyType === 'relim_forestry');
+    const isEnergyTransportPrivate = (campaign.surveyType === 'energy_transport_private');
 
     CampaignStore.updateCampaign(campaign.id, {
       masterBaseline: baseline,
@@ -932,6 +966,10 @@ export function registerCampaignRoutes({
         relimPolicy: baseline.policy || baseline.relimPolicy || baseline,
         surveyBlueprintPolicy: baseline.policy || baseline.relimPolicy || baseline,
         ...(baseline.googleSheetUrl ? { googleSheetUrl: baseline.googleSheetUrl } : {})
+      } : {}),
+      ...(isEnergyTransportPrivate ? {
+        energyTransportPolicy: baseline.policy || baseline.energyTransportPolicy || baseline,
+        surveyBlueprintPolicy: baseline.policy || baseline.energyTransportPolicy || baseline
       } : {}),
       ...(isKona ? { konaPolicy: baseline.policy || baseline } : {}),
       ...(isHrcEnergy ? { hrcEnergyPolicy: baseline.policy || baseline } : {}),
@@ -1262,6 +1300,7 @@ export function registerCampaignRoutes({
       const isKona = (quotaMeta.type === 'KONA_YOUTH' || quotaMeta.surveyType === 'kona_youth' || lowerName.includes('kona'));
       const isKmacKbpi = (quotaMeta.type === 'KMAC_KBPI' || quotaMeta.surveyType === 'kmac_kbpi' || lowerName.includes('kbpi') || lowerName.includes('kmac'));
       const isRelimForestry = (quotaMeta.type === 'RELIM_FORESTRY_2025' || quotaMeta.surveyType === 'relim_forestry' || quotaMeta.projectCode === 'S21629axjxr5' || lowerName.includes('relim_forestry'));
+      const isEnergyTransportPrivate = (quotaMeta.type === 'ENERGY_TRANSPORT_PRIVATE_2026' || quotaMeta.surveyType === 'energy_transport_private' || lowerName.includes('energy_transport_private'));
 
       if (businesses.length === 0) {
         return res.status(400).json({ error: '쿼터 파일 내에 사업자 데이터가 없습니다.' });
@@ -1282,6 +1321,12 @@ export function registerCampaignRoutes({
         status: 'ready',
         quotaType: (isGlobalriLiteracy || isGallupReturnFarm || isKona || isKmacKbpi) ? 'b2c' : 'b2b',
         quotaSourceFile: safeFilename,
+        ...(isEnergyTransportPrivate ? {
+          surveyType: 'energy_transport_private',
+          loginId: quotaMeta.surveyorId || campaign.loginId || 'A105',
+          loginPw: quotaMeta.surveyorId || campaign.loginPw || 'A105',
+          surveyorName: quotaMeta.surveyorName || campaign.surveyorName || '김정례'
+        } : {}),
         ...(isGallupAgriwork ? {
           surveyType: 'gallup_agriwork',
           loginId: '40878,47837,2283',
@@ -1407,50 +1452,55 @@ export function registerCampaignRoutes({
       const isGlobalriLiteracy = (quotaMeta.type === 'GLOBALRI_ADULT_LITERACY' || quotaMeta.surveyType === 'globalri_literacy' || lowerName.includes('globalri_adult_literacy'));
       const isKmacKbpi = (quotaMeta.type === 'KMAC_KBPI' || quotaMeta.surveyType === 'kmac_kbpi' || lowerName.includes('kbpi') || lowerName.includes('kmac'));
       const isRelimForestry = (quotaMeta.type === 'RELIM_FORESTRY_2025' || quotaMeta.surveyType === 'relim_forestry' || quotaMeta.projectCode === 'S21629axjxr5' || lowerName.includes('relim_forestry'));
+      const isEnergyTransportPrivate = (quotaMeta.type === 'ENERGY_TRANSPORT_PRIVATE_2026' || quotaMeta.surveyType === 'energy_transport_private' || lowerName.includes('energy_transport_private'));
 
       const newCamp = CampaignStore.createCampaign({
         title: campTitle,
-        description: isGallupAgriwork
-          ? '한국갤럽 G-CAPI V3 · 2025년 기준 농업고용인력 실태조사 (경영체 20260168 + 내국인 근로자 20260193 · 양주 안재은 / 동두천 김미경)'
-          : (isRelimForestry
-            ? `SurveyBox SP7(S21629axjxr5) 2025년 기준 산림·정원산업조사 · 선정 197 + 예비 145건 · KSIC 46101/46104 산림비중 100% · DQ(svyI058.asp, 99%) 완료직전 안전대기`
-            : (isKmacKbpi
-              ? `KMA Research CAPI(ID:230) 2027년 한국산업의브랜드파워(K-BPI) 조사 · 서울 노원구청/인천시청 미세분산 GPS · 품목별 구입경험 연동`
-              : (isGallupReturnFarm
-                ? `한국갤럽 G-CAII(20263603) 2026년 귀농귀촌 실태조사(귀농) · 강원 홍천군 GPS 자동 주입 · 방문기록 검증 · 8종 필체 전자서명 · 완료 직전(Page 118) 안전 정지`
-                : (isMetrixSeoul
-                  ? `메트릭스 Surveybox(S21401by41s3) 2026년 서울시 소상공인 사업체 패널조사(5차) · 동의서(svyA115.asp, 99%) 안전 대기`
-                  : (isGlobalriLiteracy
-                    ? `글로벌리서치 통합조사시스템(GIFT) 제5차 성인문해능력조사 (${quotaMeta.surveyorName || ''})`
-                    : (isHrcEnergy
-                      ? `한국리서치 TAPI(2026-89-0342C) 건물 부문 에너지총조사 (조사원: ${quotaMeta.surveyorId || ''} ${quotaMeta.surveyorName || ''} · 기입력 항목 보존)`
-                      : (isKona
-                        ? '화성특례시 만족도 청소년 설문조사 (코나체인 리서치플랫폼)'
-                        : (isMetrix
-                          ? '메트릭스 경기도 소상공인 사업체패널 3차조사'
-                          : (isAssoc
-                            ? `2026년 전통시장 및 상점가 조사 (상인회 전용 · 조사원: ${quotaMeta.surveyorId || businesses[0]?.surveyorAccount || ''})`
-                            : (quotaMeta.marketName
-                              ? `${quotaMeta.marketName} 온누리상품권 가맹 소상공인 대상 설문조사`
-                              : `${quotaMeta.keyword || '사업주'} 대상 설문조사`)))))))))),
+        description: isEnergyTransportPrivate
+          ? 'g-smartdata.co.kr Contact(SNUM=6470) 2026년 에너지총조사 수송부문(자가용·관용차) · 서울 12 + 인천 18 + 경기 16 = 46건 · AGREE(99%) 안전 대기'
+          : (isGallupAgriwork
+            ? '한국갤럽 G-CAPI V3 · 2025년 기준 농업고용인력 실태조사 (경영체 20260168 + 내국인 근로자 20260193 · 양주 안재은 / 동두천 김미경)'
+            : (isRelimForestry
+              ? `SurveyBox SP7(S21629axjxr5) 2025년 기준 산림·정원산업조사 · 선정 197 + 예비 145건 · KSIC 46101/46104 산림비중 100% · DQ(svyI058.asp, 99%) 완료직전 안전대기`
+              : (isKmacKbpi
+                ? `KMA Research CAPI(ID:230) 2027년 한국산업의브랜드파워(K-BPI) 조사 · 서울 노원구청/인천시청 미세분산 GPS · 품목별 구입경험 연동`
+                : (isGallupReturnFarm
+                  ? `한국갤럽 G-CAII(20263603) 2026년 귀농귀촌 실태조사(귀농) · 강원 홍천군 GPS 자동 주입 · 방문기록 검증 · 8종 필체 전자서명 · 완료 직전(Page 118) 안전 정지`
+                  : (isMetrixSeoul
+                    ? `메트릭스 Surveybox(S21401by41s3) 2026년 서울시 소상공인 사업체 패널조사(5차) · 동의서(svyA115.asp, 99%) 안전 대기`
+                    : (isGlobalriLiteracy
+                      ? `글로벌리서치 통합조사시스템(GIFT) 제5차 성인문해능력조사 (${quotaMeta.surveyorName || ''})`
+                      : (isHrcEnergy
+                        ? `한국리서치 TAPI(2026-89-0342C) 건물 부문 에너지총조사 (조사원: ${quotaMeta.surveyorId || ''} ${quotaMeta.surveyorName || ''} · 기입력 항목 보존)`
+                        : (isKona
+                          ? '화성특례시 만족도 청소년 설문조사 (코나체인 리서치플랫폼)'
+                          : (isMetrix
+                            ? '메트릭스 경기도 소상공인 사업체패널 3차조사'
+                            : (isAssoc
+                              ? `2026년 전통시장 및 상점가 조사 (상인회 전용 · 조사원: ${quotaMeta.surveyorId || businesses[0]?.surveyorAccount || ''})`
+                              : (quotaMeta.marketName
+                                ? `${quotaMeta.marketName} 온누리상품권 가맹 소상공인 대상 설문조사`
+                                : `${quotaMeta.keyword || '사업주'} 대상 설문조사`))))))))))),
         quotaType: (isKona || isGallupReturnFarm || isGlobalriLiteracy || isKmacKbpi) ? 'b2c' : 'b2b',
-        surveyType: isGallupAgriwork
-          ? 'gallup_agriwork'
-          : (isRelimForestry
-            ? 'relim_forestry'
-            : (isKmacKbpi
-              ? 'kmac_kbpi'
-              : (isGallupReturnFarm
-                ? 'gallup_return_farm'
-                : (isMetrixSeoul
-                  ? 'metrix_seoul_panel'
-                  : (isGlobalriLiteracy
-                    ? 'globalri_literacy'
-                    : (isHrcEnergy
-                      ? 'hrc_energy'
-                      : (isKona
-                        ? 'kona_youth'
-                        : (isMetrix ? 'metrix_panel' : (isAssoc ? 'kstat_assoc' : 'kstat_store'))))))))),
+        surveyType: isEnergyTransportPrivate
+          ? 'energy_transport_private'
+          : (isGallupAgriwork
+            ? 'gallup_agriwork'
+            : (isRelimForestry
+              ? 'relim_forestry'
+              : (isKmacKbpi
+                ? 'kmac_kbpi'
+                : (isGallupReturnFarm
+                  ? 'gallup_return_farm'
+                  : (isMetrixSeoul
+                    ? 'metrix_seoul_panel'
+                    : (isGlobalriLiteracy
+                      ? 'globalri_literacy'
+                      : (isHrcEnergy
+                        ? 'hrc_energy'
+                        : (isKona
+                          ? 'kona_youth'
+                          : (isMetrix ? 'metrix_panel' : (isAssoc ? 'kstat_assoc' : 'kstat_store')))))))))),
         quotaSourceFile: safeFilename,
         ...(isGallupAgriwork ? {
           loginId: '40878,47837',

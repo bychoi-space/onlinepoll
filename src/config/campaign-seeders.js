@@ -32,7 +32,7 @@ export function seedInitialCampaigns({
             needSave = true;
           }
         });
-        if (camp.status === 'completed' && (camp.surveyType === 'globalri_literacy' || camp.surveyType === 'gallup_return_farm' || camp.surveyType === 'gallup_agriwork' || camp.surveyType === 'kmac_kbpi' || camp.surveyType === 'hrc_energy')) {
+        if (camp.status === 'completed' && (camp.surveyType === 'globalri_literacy' || camp.surveyType === 'gallup_return_farm' || camp.surveyType === 'gallup_agriwork' || camp.surveyType === 'kmac_kbpi' || camp.surveyType === 'hrc_energy' || camp.surveyType === 'energy_transport_private')) {
           const hasUnrunReady = camp.surveyType === 'hrc_energy'
             ? camp.quotaDatabase.some(q => q.selectionType === '선정' && (!q.quotaStatus || q.quotaStatus === 'ready'))
             : camp.quotaDatabase.some(q => !q.quotaStatus || q.quotaStatus === 'ready');
@@ -1451,6 +1451,59 @@ export function seedInitialCampaigns({
       }
     } catch (relimErr) {
       console.warn('[CampaignSeeder] 산림·정원산업조사 캠페인 시드 경고:', relimErr.message);
+    }
+
+    // [글로벌리서치] 2026년 에너지총조사 (수송부문 - 자가용·관용차, SNUM=6470 · 김정례 A105 · 총 46건) 자동 시드
+    try {
+      const etpCampId = 'camp_energy_transport_private_a105';
+      const etpFile = 'quota_energy_transport_private_a105.json';
+      const etpPath = path.join(quotasDir, etpFile);
+      if (fs.existsSync(etpPath)) {
+        const etpJson = JSON.parse(fs.readFileSync(etpPath, 'utf-8'));
+        const etpList = etpJson.data || etpJson.items || [];
+        if (etpList.length > 0) {
+          const allNow = CampaignStore.getAllCampaigns();
+          const existingEtp = allNow.find(c => c.id === etpCampId);
+          const defaultEtpPolicy = {
+            stopBeforeComplete: true,
+            loginId: 'A105',
+            loginPw: 'A105'
+          };
+          if (!existingEtp) {
+            CampaignStore.createCampaign({
+              id: etpCampId,
+              title: '[글로벌리서치] 2026년 에너지총조사 (수송부문 - 자가용·관용차) - A105 김정례 (46건)',
+              description: 'g-smartdata.co.kr Contact(SNUM=6470) ➔ seolmoon.com(GR20260827-1-001-03) · 서울 12건 + 인천 18건 + 경기 16건 = 총 46건(승합 19건 + 화물 27건) 배정표 100% 매핑 · 1,138인 통합 응답자 페르소나 DB 중복방지 배정 · 차종 LID 코드북(8,322종) 정합 · AGREE/GIFT01(99%) 완료직전 안전 대기',
+              quotaType: 'b2b',
+              surveyType: 'energy_transport_private',
+              loginId: 'A105',
+              loginPw: 'A105',
+              surveyorName: '김정례',
+              quotaSourceFile: etpFile,
+              energyTransportPolicy: defaultEtpPolicy,
+              surveyBlueprintPolicy: defaultEtpPolicy,
+              hasMasterBlueprint: true,
+              guidelineConfig: {
+                surveyUrl: 'https://g-smartdata.co.kr/Contact/Login/?SNUM=6470',
+                topic: '2026년 에너지총조사 수송부문 실태조사 (자가용 및 관용자동차)',
+                engine: 'energy_transport_private',
+                headless: true
+              },
+              quotaDatabase: etpList
+            });
+          } else if (!Array.isArray(existingEtp.quotaDatabase) || existingEtp.quotaDatabase.length === 0) {
+            CampaignStore.updateCampaign(etpCampId, {
+              quotaDatabase: etpList,
+              quotaSourceFile: etpFile,
+              energyTransportPolicy: existingEtp.energyTransportPolicy || defaultEtpPolicy,
+              surveyBlueprintPolicy: existingEtp.surveyBlueprintPolicy || defaultEtpPolicy,
+              hasMasterBlueprint: true
+            });
+          }
+        }
+      }
+    } catch (etpErr) {
+      console.warn('[CampaignSeeder] 에너지총조사 수송(자가용) 캠페인 시드 경고:', etpErr.message);
     }
   } catch (err) {
     console.warn('[CampaignSeeder] 초기 캠페인 시드 처리 경고:', err.message);

@@ -27,7 +27,7 @@ export function isQuotaItemDone(item = {}, surveyType = '') {
   if (qs === 'completed' || st === '완료' || st === '조사완료' || st.includes('완료(100%)')) {
     return true;
   }
-  if (surveyType === 'metrix_seoul_panel' || surveyType === 'gallup_return_farm' || surveyType === 'relim_forestry') {
+  if (surveyType === 'metrix_seoul_panel' || surveyType === 'gallup_return_farm' || surveyType === 'relim_forestry' || surveyType === 'energy_transport_private') {
     if (qs === 'pilot_done' || st.includes('99%') || st.includes('완료직전')) return true;
   }
   if (surveyType === 'metrix_panel') {
@@ -60,6 +60,35 @@ function compareSegmentKeys(a, b) {
  */
 export function resolveSurveySegmentAxes(surveyType = '', db = []) {
   if (!Array.isArray(db) || db.length === 0) return [];
+
+  if (surveyType === 'energy_transport_private') {
+    return [
+      {
+        id: 'region_vehicle_group',
+        label: '조사지역 · 차종군별 (권장 · 서울/인천/경기 × 승합·화물톤급)',
+        shortLabel: '지역·차종군',
+        extractor: (it) => `${it.region || '서울'} · ${it.vehicleGroupLabel || it.cellLabel || '자가용'}`
+      },
+      {
+        id: 'region_only',
+        label: '조사지역별 (서울 12건 / 인천 18건 / 경기 16건)',
+        shortLabel: '조사지역',
+        extractor: (it) => `${it.region || '서울'} (${it.sido || ''})`.trim()
+      },
+      {
+        id: 'vehicle_cell',
+        label: '배정표 차종·톤급·형태별 (13개 세부셀)',
+        shortLabel: '차종·톤급·형태',
+        extractor: (it) => String(it.cellLabel || it.vehicleGroupLabel || '기타차종').trim()
+      },
+      {
+        id: 'region_cell',
+        label: '조사지역 × 세부셀별 (28개 배정표 전체 셀)',
+        shortLabel: '지역×세부셀',
+        extractor: (it) => `${it.region || '서울'} · ${it.cellLabel || '기타'}`
+      }
+    ];
+  }
 
   if (surveyType === 'relim_forestry') {
     return [

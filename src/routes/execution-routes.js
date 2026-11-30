@@ -14,6 +14,11 @@ import {
   persistRelimForestryQuota,
   syncRelimForestryToGoogleSheet
 } from '../engine/relim-forestry-scraper.js';
+import { runEnergyTransportPrivateSurvey } from '../engine/energy-transport-runner.js';
+import {
+  ENERGY_TRANSPORT_PRIVATE_PORTAL_URL,
+  persistEnergyTransportPrivateQuota
+} from '../engine/energy-transport-scraper.js';
 import { runKonaSurvey } from '../engine/kona-runner.js';
 import { runHrcEnergySurvey } from '../engine/hrc-energy-runner.js';
 import { runGlobalriLiteracySurvey } from '../engine/globalri-literacy-runner.js';
@@ -273,6 +278,7 @@ export function registerExecutionRoutes({
     const isGallupAgriworkCampaign = (campaign.surveyType === 'gallup_agriwork');
     const isKmacKbpiCampaign = (campaign.surveyType === 'kmac_kbpi');
     const isRelimForestryCampaign = (campaign.surveyType === 'relim_forestry');
+    const isEnergyTransportPrivateCampaign = (campaign.surveyType === 'energy_transport_private');
 
     if (isKmacKbpiCampaign) {
       try {
@@ -291,7 +297,7 @@ export function registerExecutionRoutes({
 
     const isPilotTargetStrictlyDone = (b) => b.isClosedBiz || b.quotaStatus === 'excluded' || b.quotaStatus === 'completed' || (!/직전|대기/.test(String(b.status || '')) && String(b.status || '').includes('완료')) || (isMetrixCampaign && String(b.status || '').includes('98%'));
     let targetBiz = quotaDb.find(b => Number(b.index || b.seq) === Number(quotaIndex)) || quotaDb[Math.max(0, quotaIndex - 1)];
-    if ((isMetrixCampaign || isKonaCampaign || isGlobalriLiteracyCampaign || isGallupReturnFarmCampaign || isGallupAgriworkCampaign || isMetrixSeoulCampaign || isKmacKbpiCampaign || isRelimForestryCampaign) && targetBiz && isPilotTargetStrictlyDone(targetBiz)) {
+    if ((isMetrixCampaign || isKonaCampaign || isGlobalriLiteracyCampaign || isGallupReturnFarmCampaign || isGallupAgriworkCampaign || isMetrixSeoulCampaign || isKmacKbpiCampaign || isRelimForestryCampaign || isEnergyTransportPrivateCampaign) && targetBiz && isPilotTargetStrictlyDone(targetBiz)) {
       const firstReady = quotaDb.find(b => !isPilotTargetStrictlyDone(b) && (!isRelimForestryCampaign || b.selectionType === '선정' || b.isSubstituteActive));
       if (firstReady) targetBiz = firstReady;
     }
@@ -299,7 +305,7 @@ export function registerExecutionRoutes({
       return res.status(400).json({ error: '실행 대상 쿼터를 찾을 수 없습니다.' });
     }
 
-    const targetUrl = targetBiz.surveyUrl || targetBiz.slotUrl || targetBiz.householdUrl || (isGallupAgriworkCampaign ? AGRIWORK_DEFAULT_PORTAL_URL : (isRelimForestryCampaign ? `https://relim.svybx.kr/?pid=${RELIM_FORESTRY_PID}&grpid=list&resid=${targetBiz.resid}&fwid=${RELIM_FORESTRY_PID}${targetBiz.accountKey || '2009'}` : (isKmacKbpiCampaign ? KBPI_DEFAULT_URL : (isMetrixSeoulCampaign ? `https://metrix.svybx.kr/?pid=S21401by41s3&grpid=list&resid=${targetBiz.resid}&fwid=S21401by41s3${targetBiz.accountKey || targetBiz.akey || '2010'}` : (isGallupReturnFarmCampaign ? GALLUP_20263603_DEFAULT_URL : (isKonaCampaign ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : (isGlobalriLiteracyCampaign ? 'https://gift.globalri.it/login' : '')))))));
+    const targetUrl = targetBiz.surveyUrl || targetBiz.slotUrl || targetBiz.householdUrl || (isEnergyTransportPrivateCampaign ? ENERGY_TRANSPORT_PRIVATE_PORTAL_URL : (isGallupAgriworkCampaign ? AGRIWORK_DEFAULT_PORTAL_URL : (isRelimForestryCampaign ? `https://relim.svybx.kr/?pid=${RELIM_FORESTRY_PID}&grpid=list&resid=${targetBiz.resid}&fwid=${RELIM_FORESTRY_PID}${targetBiz.accountKey || '2009'}` : (isKmacKbpiCampaign ? KBPI_DEFAULT_URL : (isMetrixSeoulCampaign ? `https://metrix.svybx.kr/?pid=S21401by41s3&grpid=list&resid=${targetBiz.resid}&fwid=S21401by41s3${targetBiz.accountKey || targetBiz.akey || '2010'}` : (isGallupReturnFarmCampaign ? GALLUP_20263603_DEFAULT_URL : (isKonaCampaign ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : (isGlobalriLiteracyCampaign ? 'https://gift.globalri.it/login' : ''))))))));
     if (!targetUrl) {
       return res.status(400).json({
         error: isMetrixCampaign
@@ -349,9 +355,30 @@ export function registerExecutionRoutes({
         const isGallupAgriwork = (campaign.surveyType === 'gallup_agriwork');
         const isKmacKbpi = (campaign.surveyType === 'kmac_kbpi');
         const isRelimForestry = (campaign.surveyType === 'relim_forestry');
+        const isEnergyTransportPrivate = (campaign.surveyType === 'energy_transport_private');
         let result;
 
-        if (isGallupAgriwork) {
+        if (isEnergyTransportPrivate) {
+          const etpPol = campaign.energyTransportPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || policy || {};
+          logger.info(`[에너지총조사 수송(자가용) 파일럿 실행] 러너 가동: "${targetBiz.respondentName || targetBiz.companyName}" (#${targetBiz.index || quotaIndex} · [${targetBiz.region}] ${targetBiz.cellLabel} · ${targetBiz.vehicleBrand} ${targetBiz.vehicleModel})`);
+          result = await runEnergyTransportPrivateSurvey({
+            slotData: targetBiz,
+            policy: etpPol,
+            quotaIndex: targetBiz.index || quotaIndex,
+            safetyGuard: (req.body.safetyGuard !== undefined) ? Boolean(req.body.safetyGuard) : true,
+            testMode: false,
+            reportDir: path.join(reportsDir, campaign.id, `etp_item_${targetBiz.index || quotaIndex}_${targetBiz.uid || 'new'}`),
+            onProgress: (info) => {
+              logger.info(`[에너지총조사 수송 파일럿 - ${info.step}] ${info.message}`);
+              logger.broadcast({
+                type: 'PILOT_PROGRESS',
+                campaignId: campaign.id,
+                quotaIndex: targetBiz.index,
+                ...info
+              });
+            }
+          });
+        } else if (isGallupAgriwork) {
           const agriPol = campaign.gallupAgriworkPolicy || campaign.masterBaseline?.policy || policy || {};
           const agriPilotSafetyGuard = (req.body.safetyGuard !== undefined) ? Boolean(req.body.safetyGuard) : true;
           logger.info(`[농업고용인력 파일럿 실행] 러너 가동: "${targetBiz.respondentName || targetBiz.name || targetBiz.companyName}" (ID: ${targetBiz.uid || targetBiz.listId}, ${targetBiz.surveySubTypeLabel || '경영체'})`);
@@ -591,7 +618,27 @@ export function registerExecutionRoutes({
         }
 
         if (result.success) {
-          if (isGallupAgriwork) {
+          if (isEnergyTransportPrivate) {
+            const isCompletedNow = (result.status === 'completed');
+            targetBiz.quotaStatus = isCompletedNow ? 'completed' : 'pilot_done';
+            targetBiz.status = isCompletedNow ? '완료(100%)' : '완료직전(99%)';
+            targetBiz.progress = isCompletedNow ? '100%' : '99% (AGREE 대기)';
+            if (result.uid) targetBiz.uid = result.uid;
+            if (result.cuId) targetBiz.cuId = result.cuId;
+            if (result.surveyUrl) targetBiz.surveyUrl = result.surveyUrl;
+            targetBiz.pilotAt = new Date().toISOString();
+            if (isCompletedNow) targetBiz.completedAt = targetBiz.pilotAt;
+            targetBiz.capturedSteps = result.capturedSteps;
+            if (Array.isArray(result.stepTrace) && result.stepTrace.length > 0) {
+              targetBiz.submittedAnswers = result.stepTrace;
+            }
+            try {
+              persistEnergyTransportPrivateQuota({ quotaDatabase: quotaDb, quotasDir });
+            } catch (exErr) {
+              logger.warn(`[에너지총조사 수송 로컬 쿼터 저장 경고] ${exErr.message}`);
+            }
+            logger.success(`🎉 [에너지총조사 수송(자가용) 파일럿 완료] "${targetBiz.respondentName}" (UID=${targetBiz.uid}, [${targetBiz.region}] ${targetBiz.cellLabel}) ${targetBiz.status} 달성!`);
+          } else if (isGallupAgriwork) {
             const isCompletedNow = (result.status === 'completed');
             targetBiz.quotaStatus = isCompletedNow ? 'completed' : 'pilot_done';
             targetBiz.status = isCompletedNow ? '완료' : '완료직전 대기 (Page LAST)';
@@ -779,7 +826,7 @@ export function registerExecutionRoutes({
             targetBiz.capturedSteps = result.capturedSteps;
           }
 
-          if (!isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isKona && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm && !isMetrixSeoul && isAssoc) {
+          if (!isEnergyTransportPrivate && !isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isKona && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm && !isMetrixSeoul && isAssoc) {
             const evalUrl = targetBiz.evalUrl || (targetBiz.ranId ? `https://kstat.surveys.kr/2026/P26042401AA/index.asp?KID=${targetBiz.ranId}&type=tapi&prid=2026070801&mnid=900001364&srt=2` : null);
             if (evalUrl) {
               logger.info(`[파일럿 2단계] "${targetBiz.marketName || targetBiz.companyName}" 상인회 조사원 평가 작성 자동 연계 시작...`);
@@ -818,7 +865,7 @@ export function registerExecutionRoutes({
                 logger.warn(`[파일럿 평가 경고] 상인회 조사원 평가 연계 중 예외: ${evalErr.message}`);
               }
             }
-          } else if (!isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isKona && !isMetrix && !isMetrixSeoul && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm) {
+          } else if (!isEnergyTransportPrivate && !isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isKona && !isMetrix && !isMetrixSeoul && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm) {
             const evalUrl = targetBiz.evalUrl || (targetBiz.ranId ? `https://kstat.surveys.kr/2026/P26042401BA/index.asp?KID=${targetBiz.ranId}&type=tapi&prid=2026070802&mnid=900001346&srt=2` : null);
             if (evalUrl) {
               logger.info(`[파일럿 2단계] "${targetBiz.companyName}" 조사원 평가항목 작성 자동 연계 시작...`);
@@ -859,7 +906,7 @@ export function registerExecutionRoutes({
             }
           }
 
-          if (!isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isKona && !isMetrix && !isMetrixSeoul && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm) {
+          if (!isEnergyTransportPrivate && !isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isKona && !isMetrix && !isMetrixSeoul && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm) {
             const targetPridSel = isAssoc ? '2026070801' : (campaign.targetPrid || '2026070802');
             await syncKstatSlotStatus({
               pridSel: targetPridSel,
@@ -962,6 +1009,7 @@ export function registerExecutionRoutes({
     const isGallupAgriwork = (campaign.surveyType === 'gallup_agriwork');
     const isKmacKbpi = (campaign.surveyType === 'kmac_kbpi');
     const isRelimForestry = (campaign.surveyType === 'relim_forestry');
+    const isEnergyTransportPrivate = (campaign.surveyType === 'energy_transport_private');
 
     if (isKmacKbpi) {
       try {
@@ -978,23 +1026,25 @@ export function registerExecutionRoutes({
       }
     }
 
-    const effectivePolicy = isGallupAgriwork
-      ? (campaign.gallupAgriworkPolicy || campaign.masterBaseline?.policy || campaign.masterBaseline || policy || {})
-      : (isRelimForestry
-        ? (campaign.relimPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || policy || {})
-        : (isKmacKbpi
-          ? (campaign.kbpiPolicy || campaign.masterBaseline?.policy || campaign.masterBaseline || policy || {})
-          : (isMetrixSeoul
-            ? (campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || campaign.masterBaseline || policy || {})
-            : (isGallupReturnFarm
-              ? (campaign.gallupReturnFarmPolicy || campaign.masterBaseline?.policy || campaign.masterBaseline || policy || {})
-              : (isGlobalriLiteracy
-                ? (campaign.globalriLiteracyPolicy || campaign.masterBaseline?.policy || campaign.masterBaseline || policy || {})
-                : (isHrcEnergy
-                  ? (campaign.hrcEnergyPolicy || policy || {})
-                  : (isKona
-                    ? (campaign.konaPolicy || policy || {})
-                    : (isMetrix ? (campaign.metrixPolicy || policy || {}) : (isAssoc ? (campaign.assocPolicy || policy || {}) : policy)))))))));
+    const effectivePolicy = isEnergyTransportPrivate
+      ? (campaign.energyTransportPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || policy || {})
+      : (isGallupAgriwork
+        ? (campaign.gallupAgriworkPolicy || campaign.masterBaseline?.policy || campaign.masterBaseline || policy || {})
+        : (isRelimForestry
+          ? (campaign.relimPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || policy || {})
+          : (isKmacKbpi
+            ? (campaign.kbpiPolicy || campaign.masterBaseline?.policy || campaign.masterBaseline || policy || {})
+            : (isMetrixSeoul
+              ? (campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || campaign.masterBaseline || policy || {})
+              : (isGallupReturnFarm
+                ? (campaign.gallupReturnFarmPolicy || campaign.masterBaseline?.policy || campaign.masterBaseline || policy || {})
+                : (isGlobalriLiteracy
+                  ? (campaign.globalriLiteracyPolicy || campaign.masterBaseline?.policy || campaign.masterBaseline || policy || {})
+                  : (isHrcEnergy
+                    ? (campaign.hrcEnergyPolicy || policy || {})
+                    : (isKona
+                      ? (campaign.konaPolicy || policy || {})
+                      : (isMetrix ? (campaign.metrixPolicy || policy || {}) : (isAssoc ? (campaign.assocPolicy || policy || {}) : policy))))))))));
 
     const skipCompletedSlots = (effectivePolicy.skipCompletedSlots !== false);
     const skipSlotIndices = (effectivePolicy.skipSlotIndices || '')
@@ -1027,12 +1077,12 @@ export function registerExecutionRoutes({
       if (selectedIndexSet) {
         if (!selectedIndexSet.has(idx)) return false;
         if (isItemStrictlyCompleted(b)) return false;
-        if (isRelimForestry && (b.quotaStatus === 'pilot_done' || String(b.status || '').includes('99%'))) return false;
+        if ((isRelimForestry || isEnergyTransportPrivate) && (b.quotaStatus === 'pilot_done' || String(b.status || '').includes('99%'))) return false;
         return true;
       }
       if (idx < startIndex) return false;
       if (skipSlotIndices.includes(idx)) return false;
-      if ((isGallupAgriwork || isRelimForestry || isKmacKbpi || isMetrix || isMetrixSeoul || isKona || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm) && (b.uid || b.resid || b.memberUid || b.idx || b.id) && skipSlotUids.includes(String(b.memberUid || b.resid || b.uid || b.idx || b.id))) return false;
+      if ((isEnergyTransportPrivate || isGallupAgriwork || isRelimForestry || isKmacKbpi || isMetrix || isMetrixSeoul || isKona || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm) && (b.uid || b.resid || b.memberUid || b.idx || b.id) && skipSlotUids.includes(String(b.memberUid || b.resid || b.uid || b.idx || b.id))) return false;
       if (isRelimForestry && effectivePolicy.targetSelectionOnly !== false && b.selectionType !== '선정' && !b.isSubstituteActive) {
         return false;
       }
@@ -1040,7 +1090,7 @@ export function registerExecutionRoutes({
         return false;
       }
       if (isItemStrictlyCompleted(b)) return false;
-      if ((isGallupReturnFarm || isMetrixSeoul || isRelimForestry) && (b.quotaStatus === 'pilot_done' || String(b.status || '').includes('동의서대기') || String(b.status || '').includes('완료직전대기'))) return false;
+      if ((isEnergyTransportPrivate || isGallupReturnFarm || isMetrixSeoul || isRelimForestry) && (b.quotaStatus === 'pilot_done' || String(b.status || '').includes('동의서대기') || String(b.status || '').includes('완료직전'))) return false;
       if (skipCompletedSlots && isItemStrictlyCompleted(b)) {
         return false;
       }
@@ -1062,7 +1112,7 @@ export function registerExecutionRoutes({
       return res.status(400).json({ error: '연속 실행할 잔여 쿼터가 없습니다. (이미 완료되었거나 안전 대기 상태임)' });
     }
 
-    const unmapped = (isGallupAgriwork || isRelimForestry || isKmacKbpi || isKona || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm || isMetrixSeoul) ? [] : targets.filter(b => !b.slotUrl && !b.surveyUrl);
+    const unmapped = (isEnergyTransportPrivate || isGallupAgriwork || isRelimForestry || isKmacKbpi || isKona || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm || isMetrixSeoul) ? [] : targets.filter(b => !b.slotUrl && !b.surveyUrl);
     if (unmapped.length > 0) {
       return res.status(400).json({
         error: isMetrix
@@ -1101,7 +1151,7 @@ export function registerExecutionRoutes({
           };
 
           const biz = targets[i];
-          const bizUrl = biz.slotUrl || biz.surveyUrl || (isGallupAgriwork ? AGRIWORK_DEFAULT_PORTAL_URL : (isRelimForestry ? `https://relim.svybx.kr/?pid=${RELIM_FORESTRY_PID}&grpid=list&resid=${biz.resid}&fwid=${RELIM_FORESTRY_PID}${biz.accountKey || '2009'}` : (isKmacKbpi ? KBPI_DEFAULT_URL : (isMetrixSeoul ? `https://metrix.svybx.kr/?pid=S21401by41s3&grpid=list&resid=${biz.resid}&fwid=S21401by41s3${biz.accountKey || biz.akey || '2010'}` : (isGallupReturnFarm ? GALLUP_20263603_DEFAULT_URL : (isHrcEnergy ? `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${biz.uid}&page=1` : (isKona ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : '')))))));
+          const bizUrl = biz.slotUrl || biz.surveyUrl || (isEnergyTransportPrivate ? ENERGY_TRANSPORT_PRIVATE_PORTAL_URL : (isGallupAgriwork ? AGRIWORK_DEFAULT_PORTAL_URL : (isRelimForestry ? `https://relim.svybx.kr/?pid=${RELIM_FORESTRY_PID}&grpid=list&resid=${biz.resid}&fwid=${RELIM_FORESTRY_PID}${biz.accountKey || '2009'}` : (isKmacKbpi ? KBPI_DEFAULT_URL : (isMetrixSeoul ? `https://metrix.svybx.kr/?pid=S21401by41s3&grpid=list&resid=${biz.resid}&fwid=S21401by41s3${biz.accountKey || biz.akey || '2010'}` : (isGallupReturnFarm ? GALLUP_20263603_DEFAULT_URL : (isHrcEnergy ? `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${biz.uid}&page=1` : (isKona ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : ''))))))));
           if (!bizUrl) {
             logger.error(`[배치 ${i + 1}/${targets.length}] "${biz.companyName}"에 할당된 설문 URL이 없습니다.`);
             biz.quotaStatus = 'error';
@@ -1122,7 +1172,30 @@ export function registerExecutionRoutes({
 
           let result;
           try {
-            if (isGallupAgriwork) {
+            if (isEnergyTransportPrivate) {
+              const etpBatchSafetyGuard = (effectivePolicy.stopBeforeComplete !== undefined)
+                ? Boolean(effectivePolicy.stopBeforeComplete)
+                : true;
+              result = await runEnergyTransportPrivateSurvey({
+                slotData: biz,
+                policy: effectivePolicy,
+                quotaIndex: biz.index || (i + startIndex),
+                safetyGuard: etpBatchSafetyGuard,
+                testMode: false,
+                reportDir: path.join(reportsDir, campaign.id, `etp_item_${biz.index || (i + startIndex)}_${biz.uid || 'new'}`),
+                onProgress: (info) => {
+                  logger.info(`[에너지총조사 수송 배치 #${biz.index || (i + startIndex)}] [${info.step}] ${info.message}`);
+                  logger.broadcast({
+                    type: 'BATCH_PROGRESS',
+                    campaignId: campaign.id,
+                    quotaIndex: biz.index || (i + startIndex),
+                    itemNumber: i + 1,
+                    totalItems: targets.length,
+                    ...info
+                  });
+                }
+              });
+            } else if (isGallupAgriwork) {
               const agriBatchSafetyGuard = (req.body.safetyGuard !== undefined)
                 ? Boolean(req.body.safetyGuard)
                 : Boolean(effectivePolicy.safetyGuard ?? (effectivePolicy.submitComplete === false));
@@ -1433,7 +1506,26 @@ export function registerExecutionRoutes({
           }
 
           if (result?.success) {
-            if (isGallupAgriwork) {
+            if (isEnergyTransportPrivate) {
+              const isCompletedNow = (result.status === 'completed');
+              biz.quotaStatus = isCompletedNow ? 'completed' : 'pilot_done';
+              biz.status = isCompletedNow ? '완료(100%)' : '완료직전(99%)';
+              biz.progress = isCompletedNow ? '100%' : '99% (AGREE 대기)';
+              if (result.uid) biz.uid = result.uid;
+              if (result.cuId) biz.cuId = result.cuId;
+              if (result.surveyUrl) biz.surveyUrl = result.surveyUrl;
+              biz.completedAt = new Date().toISOString();
+              biz.capturedSteps = result.capturedSteps;
+              if (Array.isArray(result.stepTrace) && result.stepTrace.length > 0) {
+                biz.submittedAnswers = result.stepTrace;
+              }
+              try {
+                persistEnergyTransportPrivateQuota({ quotaDatabase: quotaDb, quotasDir });
+              } catch (exErr) {
+                logger.warn(`[에너지총조사 수송 배치 로컬 쿼터 저장 경고] ${exErr.message}`);
+              }
+              logger.success(`🎉 [에너지총조사 수송(자가용) 배치 ${i + 1}/${targets.length} 완료] "${biz.respondentName}" (UID=${biz.uid}, [${biz.region}] ${biz.cellLabel}) ${biz.status} 달성!`);
+            } else if (isGallupAgriwork) {
               const isCompletedNow = (result.status === 'completed');
               biz.quotaStatus = isCompletedNow ? 'completed' : 'pilot_done';
               biz.status = isCompletedNow ? '완료' : '완료직전 대기 (Page LAST)';
@@ -1623,7 +1715,7 @@ export function registerExecutionRoutes({
               biz.capturedSteps = result.capturedSteps;
             }
 
-            if (!isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isKona && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm && !isMetrixSeoul && isAssoc) {
+            if (!isEnergyTransportPrivate && !isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isKona && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm && !isMetrixSeoul && isAssoc) {
               const evalUrl = biz.evalUrl || (biz.ranId ? `https://kstat.surveys.kr/2026/P26042401AA/index.asp?KID=${biz.ranId}&type=tapi&prid=2026070801&mnid=900001364&srt=2` : null);
               if (evalUrl) {
                 logger.info(`[배치 #${biz.index || (i + startIndex)} 2단계] "${biz.marketName || biz.companyName}" 상인회 조사원 평가 연계 시작...`);
@@ -1666,7 +1758,7 @@ export function registerExecutionRoutes({
               } else {
                 logger.success(`[상인회 배치 ${i + 1}/${targets.length} 완료] "${biz.marketName || biz.companyName}" 본 설문 완료!`);
               }
-            } else if (!isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isKona && !isMetrix && !isMetrixSeoul && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm) {
+            } else if (!isEnergyTransportPrivate && !isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isKona && !isMetrix && !isMetrixSeoul && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm) {
               const evalUrl = biz.evalUrl || (biz.ranId ? `https://kstat.surveys.kr/2026/P26042401BA/index.asp?KID=${biz.ranId}&type=tapi&prid=2026070802&mnid=900001346&srt=2` : null);
               if (evalUrl) {
                 logger.info(`[배치 #${biz.index || (i + startIndex)} 2단계] "${biz.companyName}" 조사원 평가 작성 연계 시작...`);
@@ -1711,7 +1803,7 @@ export function registerExecutionRoutes({
               }
             }
 
-            if (!isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isKona && !isMetrix && !isMetrixSeoul && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm) {
+            if (!isEnergyTransportPrivate && !isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isKona && !isMetrix && !isMetrixSeoul && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm) {
               const batchPridSel = isAssoc ? '2026070801' : (campaign.targetPrid || '2026070802');
               await syncKstatSlotStatus({
                 pridSel: batchPridSel,
@@ -1752,11 +1844,12 @@ export function registerExecutionRoutes({
             } else {
               biz.quotaStatus = 'error';
               biz.error = result?.error || '설문 실행 오류';
+              if (result?.uid && isEnergyTransportPrivate) biz.uid = result.uid;
               if (isMetrix && Array.isArray(result?.submittedAnswers) && result.submittedAnswers.length > 0) {
                 biz.submittedAnswers = result.submittedAnswers;
               }
               logger.error(`[배치 ${i + 1}/${targets.length} 실패] "${biz.name || biz.buildingName || biz.marketName || biz.companyName}": ${result?.error || '설문 실행 오류'}`);
-              if (isMetrix || isKmacKbpi || isRelimForestry) {
+              if (isMetrix || isKmacKbpi || isRelimForestry || isEnergyTransportPrivate) {
                 const haltNotice = `🛑 [배치 즉시 중단] "${biz.name || biz.companyName}" (${biz.resid || biz.uid || '-'}) 진행 중 차단/오류가 발생하여 배치를 안전하게 중단했습니다. 사유: ${result?.error || '설문 진행 차단'}`;
                 haltedByBlock = true;
                 haltedReason = haltNotice;
@@ -1766,6 +1859,12 @@ export function registerExecutionRoutes({
                     persistRelimForestryQuota({ quotaDatabase: quotaDb, quotasDir });
                   } catch (pErr) {
                     logger.warn(`[산림산업조사 중단 시 로컬저장 경고] ${pErr.message}`);
+                  }
+                } else if (isEnergyTransportPrivate) {
+                  try {
+                    persistEnergyTransportPrivateQuota({ quotaDatabase: quotaDb, quotasDir });
+                  } catch (pErr) {
+                    logger.warn(`[에너지총조사 수송 중단 시 로컬저장 경고] ${pErr.message}`);
                   }
                 }
                 CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb });
@@ -1887,6 +1986,7 @@ export function registerExecutionRoutes({
     const isMetrixSeoul = (campaign.surveyType === 'metrix_seoul_panel');
     const isKmacKbpi = (campaign.surveyType === 'kmac_kbpi');
     const isRelimForestry = (campaign.surveyType === 'relim_forestry');
+    const isEnergyTransportPrivate = (campaign.surveyType === 'energy_transport_private');
 
     if (isKmacKbpi) {
       try {
@@ -1904,7 +2004,7 @@ export function registerExecutionRoutes({
     }
 
     const refreshedTarget = quotaDb.find(b => Number(b.index || b.seq) === Number(quotaIndex)) || targetBiz;
-    const targetUrl = refreshedTarget.slotUrl || refreshedTarget.surveyUrl || refreshedTarget.householdUrl || (isGallupAgriwork ? AGRIWORK_DEFAULT_PORTAL_URL : (isRelimForestry ? `https://relim.svybx.kr/?pid=${RELIM_FORESTRY_PID}&grpid=list&resid=${refreshedTarget.resid}&fwid=${RELIM_FORESTRY_PID}${refreshedTarget.accountKey || '2009'}` : (isKmacKbpi ? KBPI_DEFAULT_URL : (isMetrixSeoul ? `https://metrix.svybx.kr/?pid=S21401by41s3&grpid=list&resid=${refreshedTarget.resid}&fwid=S21401by41s3${refreshedTarget.accountKey || refreshedTarget.akey || '2010'}` : (isGallupReturnFarm ? GALLUP_20263603_DEFAULT_URL : (isHrcEnergy ? `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${refreshedTarget.uid}&page=1` : (isKona ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : '')))))));
+    const targetUrl = refreshedTarget.slotUrl || refreshedTarget.surveyUrl || refreshedTarget.householdUrl || (isEnergyTransportPrivate ? ENERGY_TRANSPORT_PRIVATE_PORTAL_URL : (isGallupAgriwork ? AGRIWORK_DEFAULT_PORTAL_URL : (isRelimForestry ? `https://relim.svybx.kr/?pid=${RELIM_FORESTRY_PID}&grpid=list&resid=${refreshedTarget.resid}&fwid=${RELIM_FORESTRY_PID}${refreshedTarget.accountKey || '2009'}` : (isKmacKbpi ? KBPI_DEFAULT_URL : (isMetrixSeoul ? `https://metrix.svybx.kr/?pid=S21401by41s3&grpid=list&resid=${refreshedTarget.resid}&fwid=S21401by41s3${refreshedTarget.accountKey || refreshedTarget.akey || '2010'}` : (isGallupReturnFarm ? GALLUP_20263603_DEFAULT_URL : (isHrcEnergy ? `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${refreshedTarget.uid}&page=1` : (isKona ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : ''))))))));
     if (!targetUrl) {
       return res.status(400).json({
         error: `[${refreshedTarget.marketName || refreshedTarget.companyName}] 쿼터에 설문 URL이 매핑되지 않았습니다.`
@@ -1937,8 +2037,29 @@ export function registerExecutionRoutes({
         const agriSingleSafetyGuard = (req.body.safetyGuard !== undefined)
           ? Boolean(req.body.safetyGuard)
           : Boolean(agriPol.safetyGuard ?? (agriPol.submitComplete === false));
+        const etpPol = campaign.energyTransportPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || {};
+        const etpSingleSafetyGuard = (etpPol.stopBeforeComplete !== undefined)
+          ? Boolean(etpPol.stopBeforeComplete)
+          : (safetyGuard !== false);
 
-        const result = isGallupAgriwork
+        const result = isEnergyTransportPrivate
+          ? await runEnergyTransportPrivateSurvey({
+              slotData: refreshedTarget,
+              policy: etpPol,
+              quotaIndex: refreshedTarget.index || quotaIndex,
+              safetyGuard: etpSingleSafetyGuard,
+              testMode: false,
+              reportDir: path.join(reportsDir, campaign.id, `etp_item_${refreshedTarget.index || quotaIndex}_${refreshedTarget.uid || 'new'}`),
+              onProgress: (info) => {
+                logger.broadcast({
+                  type: 'PILOT_PROGRESS',
+                  campaignId: campaign.id,
+                  quotaIndex: refreshedTarget.index,
+                  ...info
+                });
+              }
+            })
+          : isGallupAgriwork
           ? await runGallupAgriworkSurvey({
               campaign,
               slotData: refreshedTarget,
@@ -2145,7 +2266,24 @@ export function registerExecutionRoutes({
                         }))))))))));
 
         if (result?.success) {
-          if (isGallupAgriwork) {
+          if (isEnergyTransportPrivate) {
+            const isCompletedNow = (result.status === 'completed');
+            refreshedTarget.quotaStatus = isCompletedNow ? 'completed' : 'pilot_done';
+            refreshedTarget.status = isCompletedNow ? '완료(100%)' : '완료직전(99%)';
+            refreshedTarget.progress = isCompletedNow ? '100%' : '99% (AGREE 대기)';
+            if (result.uid) refreshedTarget.uid = result.uid;
+            if (result.cuId) refreshedTarget.cuId = result.cuId;
+            if (result.surveyUrl) refreshedTarget.surveyUrl = result.surveyUrl;
+            if (isCompletedNow) refreshedTarget.completedAt = new Date().toISOString();
+            if (Array.isArray(result.stepTrace) && result.stepTrace.length > 0) {
+              refreshedTarget.submittedAnswers = result.stepTrace;
+            }
+            try {
+              persistEnergyTransportPrivateQuota({ quotaDatabase: quotaDb, quotasDir });
+            } catch (exErr) {
+              logger.warn(`[에너지총조사 수송 단건 로컬 쿼터 저장 경고] ${exErr.message}`);
+            }
+          } else if (isGallupAgriwork) {
             const isCompletedNow = (result.status === 'completed');
             refreshedTarget.quotaStatus = isCompletedNow ? 'completed' : 'pilot_done';
             refreshedTarget.status = isCompletedNow ? '완료' : '완료직전 대기 (Page LAST)';
@@ -2312,7 +2450,7 @@ export function registerExecutionRoutes({
           refreshedTarget.capturedSteps = result.capturedSteps;
           logger.success(`[개별 쿼터 테스트 성공] "${refreshedTarget.name || refreshedTarget.respondentName || refreshedTarget.buildingName || refreshedTarget.marketName || refreshedTarget.companyName}" 완주 완료!`);
 
-          if (!isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isKona && !isMetrix && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm && !isMetrixSeoul && isAssoc) {
+          if (!isEnergyTransportPrivate && !isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isKona && !isMetrix && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm && !isMetrixSeoul && isAssoc) {
             if (!safetyGuard) {
               const evalUrl = refreshedTarget.evalUrl || (refreshedTarget.ranId ? `https://kstat.surveys.kr/2026/P26042401AA/index.asp?KID=${refreshedTarget.ranId}&type=tapi&prid=2026070801&mnid=900001364&srt=2` : null);
               if (evalUrl) {
@@ -2350,7 +2488,7 @@ export function registerExecutionRoutes({
                 }
               }
             }
-          } else if (!isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isKona && !isMetrix && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm && !isMetrixSeoul) {
+          } else if (!isEnergyTransportPrivate && !isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isKona && !isMetrix && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm && !isMetrixSeoul) {
             const evalUrl = refreshedTarget.evalUrl || (refreshedTarget.ranId ? `https://kstat.surveys.kr/2026/P26042401BA/index.asp?KID=${refreshedTarget.ranId}&type=tapi&prid=2026070802&mnid=900001346&srt=2` : null);
             if (evalUrl) {
               try {
@@ -2380,7 +2518,7 @@ export function registerExecutionRoutes({
             }
           }
 
-          if (!isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isKona && !isMetrix && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm && !isMetrixSeoul) {
+          if (!isEnergyTransportPrivate && !isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isKona && !isMetrix && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm && !isMetrixSeoul) {
             const singlePridSel = isAssoc ? '2026070801' : (campaign.targetPrid || '2026070802');
             await syncKstatSlotStatus({
               pridSel: singlePridSel,

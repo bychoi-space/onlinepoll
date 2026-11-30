@@ -196,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const desc = String(c.description || '').toLowerCase();
 
     // 1순위: surveyType 명시적 판별
-    if (['hrc_energy', 'globalri_literacy', 'gallup_return_farm', 'gallup_agriwork', 'kona_youth', 'kmac_kbpi', 'relim_forestry'].includes(type)) {
+    if (['hrc_energy', 'globalri_literacy', 'gallup_return_farm', 'gallup_agriwork', 'kona_youth', 'kmac_kbpi', 'relim_forestry', 'energy_transport_private'].includes(type)) {
       return 'special';
     }
     if (type === 'metrix_panel' || type === 'metrix_seoul_panel') return 'smallbiz';
@@ -206,6 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 2순위: surveyType이 비어있는 레거시 캠페인은 제목 중심으로 판별
     if (
       title.includes('에너지총조사') ||
+      title.includes('수송부문') ||
       title.includes('문해능력') ||
       title.includes('문해력') ||
       title.includes('귀농') ||
@@ -229,6 +230,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function getCategoryMeta(catKey, surveyType = '') {
     const sType = String(surveyType || '').toLowerCase();
+    if (sType === 'energy_transport_private') {
+      return { label: '에너지총조사 [수송·자가용]', icon: 'fa-truck-front', class: 'special' };
+    }
     if (sType === 'relim_forestry') {
       return { label: '산림·정원산업조사', icon: 'fa-tree', class: 'special' };
     }
@@ -379,6 +383,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const isGallupAgriwork = (sType === 'gallup_agriwork');
     const isKmacKbpi = (sType === 'kmac_kbpi');
     const isRelimForestry = (sType === 'relim_forestry');
+    const isEnergyTransportPrivate = (sType === 'energy_transport_private');
     const isAssoc = (cat === 'assoc');
     const isSmallBiz = (cat === 'smallbiz');
     const isCompleted = (c.status === 'completed');
@@ -398,7 +403,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const isMetrixSeoul = (sType === 'metrix_seoul_panel');
     let quotaLabel = '점포 경영실태 (15단계)';
-    if (isGallupAgriwork) {
+    if (isEnergyTransportPrivate) {
+      const wait99Count = (c.quotaDatabase || []).filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('99%')).length;
+      quotaLabel = `서울 12 · 인천 18 · 경기 16 (총 ${dbCount || 46}건 · 99%대기 ${wait99Count}건 / 완료 ${doneItemCount}건)`;
+    } else if (isGallupAgriwork) {
       const owCnt = (c.quotaDatabase || []).filter(q => q.surveySubType === 'owner').length;
       const wkCnt = (c.quotaDatabase || []).filter(q => q.surveySubType === 'worker').length;
       quotaLabel = `경영체 ${owCnt} · 내국인근로자 ${wkCnt} (완료 ${doneItemCount}/${dbCount}건)`;
@@ -427,26 +435,28 @@ document.addEventListener('DOMContentLoaded', () => {
       quotaLabel = '개인 대상 (B2C)';
     }
 
-    const quotaBadgeClass = (isKmacKbpi || isKona || isGlobalriLiteracy || isGallupReturnFarm)
+    const quotaBadgeClass = (isEnergyTransportPrivate || isKmacKbpi || isKona || isGlobalriLiteracy || isGallupReturnFarm)
       ? 'b2c'
       : (isAssoc ? 'assoc' : 'b2b');
-    const quotaIcon = isGallupAgriwork
-      ? 'fa-tractor'
-      : (isRelimForestry
-        ? 'fa-tree'
-        : (isKmacKbpi
-          ? 'fa-award'
-          : (isGlobalriLiteracy
-            ? 'fa-book-open-reader'
-            : (isHrcEnergy
-              ? 'fa-building-circle-check'
-              : (isGallupReturnFarm
-                ? 'fa-tractor'
-                : (isKona
-                  ? 'fa-user-graduate'
-                  : (isAssoc
-                    ? 'fa-sitemap'
-                    : (isSmallBiz ? 'fa-building-user' : 'fa-store'))))))));
+    const quotaIcon = isEnergyTransportPrivate
+      ? 'fa-truck-front'
+      : (isGallupAgriwork
+        ? 'fa-tractor'
+        : (isRelimForestry
+          ? 'fa-tree'
+          : (isKmacKbpi
+            ? 'fa-award'
+            : (isGlobalriLiteracy
+              ? 'fa-book-open-reader'
+              : (isHrcEnergy
+                ? 'fa-building-circle-check'
+                : (isGallupReturnFarm
+                  ? 'fa-tractor'
+                  : (isKona
+                    ? 'fa-user-graduate'
+                    : (isAssoc
+                      ? 'fa-sitemap'
+                      : (isSmallBiz ? 'fa-building-user' : 'fa-store')))))))));
 
     const liveTask = getLiveTaskForCampaign(c.id) || c.liveTask || null;
     const isRunning = isCampaignLiveRunning(c);
@@ -1538,15 +1548,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const market = String(q.marketName || '').toLowerCase();
 
     if (
-      ['hrc_energy', 'globalri_literacy', 'gallup_return_farm', 'gallup_agriwork', 'kona_youth', 'kmac_kbpi', 'relim_forestry'].includes(sType) ||
-      ['HRC_ENERGY_BUILDING', 'GLOBALRI_ADULT_LITERACY', 'GALLUP_RETURN_FARM', 'GALLUP_AGRIWORK_2025', 'KONA_YOUTH', 'KMAC_KBPI_2027', 'RELIM_FORESTRY_2025'].includes(qType) ||
+      ['hrc_energy', 'globalri_literacy', 'gallup_return_farm', 'gallup_agriwork', 'kona_youth', 'kmac_kbpi', 'relim_forestry', 'energy_transport_private'].includes(sType) ||
+      ['HRC_ENERGY_BUILDING', 'GLOBALRI_ADULT_LITERACY', 'GALLUP_RETURN_FARM', 'GALLUP_AGRIWORK_2025', 'KONA_YOUTH', 'KMAC_KBPI_2027', 'RELIM_FORESTRY_2025', 'ENERGY_TRANSPORT_PRIVATE_2026'].includes(qType) ||
       fileName.includes('hrc_energy') ||
       fileName.includes('globalri') ||
       fileName.includes('agriwork') ||
       fileName.includes('gallup') ||
       fileName.includes('kona') ||
       fileName.includes('kmac_kbpi') ||
-      fileName.includes('relim_forestry')
+      fileName.includes('relim_forestry') ||
+      fileName.includes('energy_transport')
     ) {
       return 'special';
     }
@@ -1695,29 +1706,32 @@ document.addEventListener('DOMContentLoaded', () => {
     const isGallup = !isGallupAgriwork && (q.type === 'GALLUP_RETURN_FARM' || sType === 'gallup_return_farm' || String(q.fileName || '').includes('gallup'));
     const isKmacKbpi = (q.type === 'KMAC_KBPI_2027' || sType === 'kmac_kbpi' || String(q.fileName || '').includes('kmac_kbpi'));
     const isRelimForestry = (q.type === 'RELIM_FORESTRY_2025' || sType === 'relim_forestry' || String(q.fileName || '').includes('relim_forestry'));
+    const isEnergyTransportPrivate = (q.type === 'ENERGY_TRANSPORT_PRIVATE_2026' || sType === 'energy_transport_private' || String(q.fileName || '').includes('energy_transport_private'));
 
     const catMeta = getCategoryMeta(cat, sType);
     const compInfo = getQuotaCompletionInfo(q);
     const dateStr = formatShortDate(compInfo.isCompleted ? (compInfo.completedAt || q.createdAt) : q.createdAt);
-    const marketName = q.marketName || (isGallupAgriwork ? '한국갤럽 농업고용인력 (양주·동두천)' : (isRelimForestry ? '산림·정원산업조사 선정·예비 표본' : (isKmacKbpi ? 'KMA Research CAPI 표본' : (isHrcEnergy ? '한국리서치 TAPI 건물표본' : (isGlobalri ? '글로벌리서치 성인문해 표본' : (isGallup ? '한국갤럽 귀농귀촌 표본' : (cat === 'smallbiz' ? '경기도 소상공인 패널' : (cat === 'assoc' ? '전통시장 상인회' : '일반 사업자'))))))));
+    const marketName = q.marketName || (isEnergyTransportPrivate ? '에너지총조사 수송(자가용 46건)' : (isGallupAgriwork ? '한국갤럽 농업고용인력 (양주·동두천)' : (isRelimForestry ? '산림·정원산업조사 선정·예비 표본' : (isKmacKbpi ? 'KMA Research CAPI 표본' : (isHrcEnergy ? '한국리서치 TAPI 건물표본' : (isGlobalri ? '글로벌리서치 성인문해 표본' : (isGallup ? '한국갤럽 귀농귀촌 표본' : (cat === 'smallbiz' ? '경기도 소상공인 패널' : (cat === 'assoc' ? '전통시장 상인회' : '일반 사업자')))))))));
     const isStratified = isQuotaStratified(q);
     const isExcelUpload = (q.requestParams?.samplingMode === 'excel_upload' || String(q.title || '').includes('엑셀업로드'));
 
     const modeBadgeText = isAssoc
       ? 'Kstat 상인회 슬롯'
-      : (isGallupAgriwork
-        ? '갤럽 경영체+근로자 표본'
-        : (isRelimForestry
-          ? 'SP7 선정 197 + 예비 145'
-        : (isKmacKbpi
-          ? 'K-BPI 150명 표본'
-          : (isHrcEnergy
-            ? 'TAPI 건물 표본'
-            : (isGlobalri
-              ? 'GIFT 가구원 표본'
-              : (isGallup
-                ? 'G-CAII 귀농 표본'
-                : (isStratified ? '9대 업종 층화' : (isExcelUpload ? '엑셀 업로드' : '단순 수집'))))))));
+      : (isEnergyTransportPrivate
+        ? 'SNUM 6470 서울·인천·경기 46건'
+        : (isGallupAgriwork
+          ? '갤럽 경영체+근로자 표본'
+          : (isRelimForestry
+            ? 'SP7 선정 197 + 예비 145'
+          : (isKmacKbpi
+            ? 'K-BPI 150명 표본'
+            : (isHrcEnergy
+              ? 'TAPI 건물 표본'
+              : (isGlobalri
+                ? 'GIFT 가구원 표본'
+                : (isGallup
+                  ? 'G-CAII 귀농 표본'
+                  : (isStratified ? '9대 업종 층화' : (isExcelUpload ? '엑셀 업로드' : '단순 수집')))))))));
 
     const iconMap = {
       '★선정(우선)': '⭐', '대체(예비)': '🔄', '조사완료': '✅', '조사완료(99)': '✅', '대기(진행대상)': '⏳', '대기(미진행)': '⏳',

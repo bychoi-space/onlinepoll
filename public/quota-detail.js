@@ -70,6 +70,7 @@ async function initQuotaDetailPage() {
     const sample = currentData[0] || {};
     if (metaStr.includes('agriwork') || metaStr.includes('농업고용') || sample.surveySubType !== undefined) return 'gallup_agriwork';
     if (metaStr.includes('relim') || metaStr.includes('산림') || metaStr.includes('s21629') || sample.ksicCode !== undefined) return 'relim_forestry';
+    if (metaStr.includes('energy_transport') || metaStr.includes('수송') || metaStr.includes('snum=6470') || sample.vehicleLid !== undefined) return 'energy_transport_private';
     if (metaStr.includes('hrc') || metaStr.includes('에너지') || sample.buildingName !== undefined || sample.selectionType !== undefined) return 'hrc_energy';
     if (metaStr.includes('globalri') || metaStr.includes('문해') || sample.lid !== undefined || sample.memberUid !== undefined) return 'globalri_literacy';
     if (metaStr.includes('gallup') || metaStr.includes('귀농') || sample.eupMyeon !== undefined) return 'gallup_return_farm';
@@ -237,6 +238,7 @@ async function initQuotaDetailPage() {
 
     if (nonKstat) {
       const schemaLabels = {
+        energy_transport_private: '에너지총조사 수송부문(자가용·관용차 46건)',
         gallup_agriwork: '한국갤럽 농업고용인력 실태조사 표본',
         relim_forestry: '산림·정원산업조사 선정·예비 표본',
         hrc_energy: '한국리서치 에너지총조사 표본',
