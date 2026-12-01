@@ -1223,7 +1223,7 @@ export function seedInitialCampaigns({
       console.warn('[CampaignSeeder] K-BPI 캠페인 시드 경고:', kbpiErr.message);
     }
 
-    // [한국갤럽] 2025년 기준 농업고용인력 실태조사 (양주 안재은 40878 · 동두천 김미경 47837 · 서울과천광주 이설이 2283 = 경영체 130건 + 내국인 근로자 39건, 총 169건) 자동 시드
+    // [한국갤럽] 2025년 기준 농업고용인력 실태조사 (양주 안재은 40878 · 동두천 김미경 47837 · 서울과천광주 이설이 2283 · 서울 손순천 47736 · 수원성남오산 한상희 25621 = 경영체 221건 + 내국인 근로자 58건, 총 279건) 자동 시드
     try {
       const agriCampId = 'camp_gallup_agriwork_2025';
       const agriFile = 'quota_gallup_agriwork_2025.json';
@@ -1239,8 +1239,8 @@ export function seedInitialCampaigns({
         if (agriList.length > 0) {
           const ownerSeedCnt = agriList.filter(x => x.surveySubType === 'owner').length;
           const workerSeedCnt = agriList.filter(x => x.surveySubType === 'worker').length;
-          const targetTitle = `[한국갤럽] 2025년 기준 농업고용인력 실태조사 - 안재은·김미경·이설이 (총 ${agriList.length}건)`;
-          const targetDesc = `한국갤럽 G-CAPI V3 · 경영체 설문(20260168, ${ownerSeedCnt}건) + 내국인 근로자 부수 설문(20260193, ${workerSeedCnt}건) 통합 · 3계정(양주 안재은 40878 · 동두천 김미경 47837 · 서울과천광주 이설이 2283) 시트 정합 시나리오 · 기존 서명 보존 및 8종 필체 전자서명 · 읍면동 GPS 주입 · 최종 [조사완료] 100% 제출 지원`;
+          const targetTitle = `[한국갤럽] 2025년 기준 농업고용인력 실태조사 - 안재은·김미경·이설이·손순천·한상희 (총 ${agriList.length}건)`;
+          const targetDesc = `한국갤럽 G-CAPI V3 · 경영체 설문(20260168, ${ownerSeedCnt}건) + 내국인 근로자 부수 설문(20260193, ${workerSeedCnt}건) 통합 · 5계정(양주 안재은 40878 · 동두천 김미경 47837 · 서울과천광주 이설이 2283 · 서울 손순천 47736 · 수원성남오산 한상희 25621) 시트 정합 시나리오 · 기존 서명 보존 및 8종 필체 전자서명 · 읍면동 GPS 주입 · 최종 [조사완료] 100% 제출 지원`;
           const existingAgri = CampaignStore.getCampaignById(agriCampId);
           if (!existingAgri) {
             CampaignStore.createCampaign({
@@ -1249,8 +1249,8 @@ export function seedInitialCampaigns({
               description: targetDesc,
               quotaType: 'b2b',
               surveyType: 'gallup_agriwork',
-              loginId: '40878,47837,2283',
-              surveyorName: '안재은·김미경·이설이',
+              loginId: '40878,47837,2283,47736,25621',
+              surveyorName: '안재은·김미경·이설이·손순천·한상희',
               googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1ONQZjGIa2xIopaMbYS-27B_DMHBH8MlOK7tdDTC6Gz0/edit?gid=481207785#gid=481207785',
               quotaSourceFile: agriFile,
               hasMasterBlueprint: true,
@@ -1266,8 +1266,8 @@ export function seedInitialCampaigns({
             CampaignStore.updateCampaign(agriCampId, {
               title: targetTitle,
               description: targetDesc,
-              loginId: '40878,47837,2283',
-              surveyorName: '안재은·김미경·이설이',
+              loginId: '40878,47837,2283,47736,25621',
+              surveyorName: '안재은·김미경·이설이·손순천·한상희',
               quotaDatabase: agriList,
               quotaSourceFile: agriFile,
               hasMasterBlueprint: true
@@ -1304,7 +1304,7 @@ export function seedInitialCampaigns({
                 agriNeedUpdate = true;
               } else {
                 // 정제된 주소·지역·관내/관외 농장구분·근로자 인적/연락처·규모·갤럽 공식 코드 보강 (런타임 완료 상태는 100% 보존)
-                for (const syncK of ['name', 'respondentName', 'ceoName', 'companyName', 'employerName', 'sido', 'sigungu', 'eupMyeon', 'farmSido', 'farmSigungu', 'farmSigunguFull', 'isSameDistrictFarm', 'gender', 'age', 'ageGroup', 'birthYear', 'careerYears', 'areaPyeong', 'incomeManwon', 'workerTypeLabel', 'workerTypeCode', 'employedLabel', 'hasMarkedWorkerQuota', 'assignedWorkerName', 'assignedWorkerGender', 'phone', 'hasSheetPhone', 'address', 'roadAddress', 'farmAddress', 'gallupItemLabel', 'gallupItemCode', 'gallupItemEtcText', 'gpsLat', 'gpsLng']) {
+                for (const syncK of ['name', 'respondentName', 'ceoName', 'companyName', 'employerName', 'sido', 'sigungu', 'resSigunguFull', 'eupMyeon', 'farmSido', 'farmSigungu', 'farmSigunguFull', 'isSameDistrictFarm', 'gender', 'age', 'ageGroup', 'birthYear', 'careerYears', 'areaPyeong', 'incomeManwon', 'hasEmployed', 'workerTypeLabel', 'workerTypeCode', 'employedLabel', 'hasMarkedWorkerQuota', 'assignedWorkerName', 'assignedWorkerGender', 'phone', 'hasSheetPhone', 'address', 'roadAddress', 'farmAddress', 'gallupItemLabel', 'gallupItemCode', 'gallupItemEtcText', 'gpsLat', 'gpsLng', 'surveyorId', 'surveyorName', 'surveyorPw', 'accountKey']) {
                   if (seedItem[syncK] !== undefined && target[syncK] !== seedItem[syncK]) {
                     target[syncK] = seedItem[syncK];
                     agriNeedUpdate = true;
@@ -1329,12 +1329,12 @@ export function seedInitialCampaigns({
 
             const finalOwnerCnt = existingAgri.quotaDatabase.filter(x => x.surveySubType === 'owner').length;
             const finalWorkerCnt = existingAgri.quotaDatabase.filter(x => x.surveySubType === 'worker').length;
-            const dynamicTitle = `[한국갤럽] 2025년 기준 농업고용인력 실태조사 - 안재은·김미경·이설이 (총 ${existingAgri.quotaDatabase.length}건)`;
-            const dynamicDesc = `한국갤럽 G-CAPI V3 · 경영체 설문(20260168, ${finalOwnerCnt}건) + 내국인 근로자 부수 설문(20260193, ${finalWorkerCnt}건) 통합 · 3계정(양주 안재은 40878 · 동두천 김미경 47837 · 서울과천광주 이설이 2283) 시트 정합 시나리오 · 기존 서명 보존 및 8종 필체 전자서명 · 읍면동 GPS 주입 · 최종 [조사완료] 100% 제출 지원`;
+            const dynamicTitle = `[한국갤럽] 2025년 기준 농업고용인력 실태조사 - 안재은·김미경·이설이·손순천·한상희 (총 ${existingAgri.quotaDatabase.length}건)`;
+            const dynamicDesc = `한국갤럽 G-CAPI V3 · 경영체 설문(20260168, ${finalOwnerCnt}건) + 내국인 근로자 부수 설문(20260193, ${finalWorkerCnt}건) 통합 · 5계정(양주 안재은 40878 · 동두천 김미경 47837 · 서울과천광주 이설이 2283 · 서울 손순천 47736 · 수원성남오산 한상희 25621) 시트 정합 시나리오 · 기존 서명 보존 및 8종 필체 전자서명 · 읍면동 GPS 주입 · 최종 [조사완료] 100% 제출 지원`;
 
             if (
-              existingAgri.loginId !== '40878,47837,2283' ||
-              existingAgri.surveyorName !== '안재은·김미경·이설이' ||
+              existingAgri.loginId !== '40878,47837,2283,47736,25621' ||
+              existingAgri.surveyorName !== '안재은·김미경·이설이·손순천·한상희' ||
               existingAgri.title !== dynamicTitle
             ) {
               agriNeedUpdate = true;
@@ -1343,8 +1343,8 @@ export function seedInitialCampaigns({
               CampaignStore.updateCampaign(agriCampId, {
                 title: dynamicTitle,
                 description: dynamicDesc,
-                loginId: '40878,47837,2283',
-                surveyorName: '안재은·김미경·이설이',
+                loginId: '40878,47837,2283,47736,25621',
+                surveyorName: '안재은·김미경·이설이·손순천·한상희',
                 quotaDatabase: existingAgri.quotaDatabase,
                 quotaSourceFile: existingAgri.quotaSourceFile || agriFile,
                 hasMasterBlueprint: true

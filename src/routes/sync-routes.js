@@ -1025,7 +1025,7 @@ export function registerSyncRoutes({
     }
   });
 
-  // [한국갤럽 농업고용인력 실태조사] 구글시트(3개 계정 근로자 이름·성별·나이·전화번호) + 포털(agriwork.gallup.co.kr) 통합 동기화 API
+  // [한국갤럽 농업고용인력 실태조사] 구글시트(5개 계정 기초값·근로자 이름·성별·나이·전화번호) + 포털(agriwork.gallup.co.kr) 통합 동기화 API
   app.post('/api/campaigns/:id/sync-gallup-agriwork', async (req, res) => {
     try {
       const campaign = CampaignStore.getCampaignById(req.params.id);
@@ -1062,11 +1062,13 @@ export function registerSyncRoutes({
           } else {
             const syncKeys = [
               'name', 'respondentName', 'ceoName', 'companyName', 'employerName',
-              'gender', 'age', 'ageGroup', 'birthYear', 'workerTypeLabel', 'workerTypeCode',
+              'gender', 'age', 'ageGroup', 'birthYear', 'careerYears', 'areaPyeong', 'incomeManwon',
+              'hasEmployed', 'workerTypeLabel', 'workerTypeCode',
               'employedLabel', 'hasMarkedWorkerQuota', 'assignedWorkerName', 'assignedWorkerGender',
-              'phone', 'hasSheetPhone', 'sido', 'sigungu', 'eupMyeon', 'farmSido', 'farmSigungu',
+              'phone', 'hasSheetPhone', 'sido', 'sigungu', 'resSigunguFull', 'eupMyeon', 'farmSido', 'farmSigungu',
               'farmSigunguFull', 'isSameDistrictFarm', 'address', 'roadAddress', 'farmAddress',
-              'gpsLat', 'gpsLng'
+              'gallupItemLabel', 'gallupItemCode', 'gallupItemEtcText', 'gpsLat', 'gpsLng',
+              'surveyorId', 'surveyorName', 'surveyorPw', 'accountKey'
             ];
             let rowChanged = false;
             for (const k of syncKeys) {
@@ -1102,9 +1104,11 @@ export function registerSyncRoutes({
         logger.warn(`[농업고용인력 포털 조회 경고 - 시트 동기화만 우선 반영] ${portalErr.message}`);
       }
 
-      const newTitle = `[한국갤럽] 2025년 기준 농업고용인력 실태조사 - 안재은·김미경·이설이 (총 ${syncRes.quotaDatabase.length}건)`;
+      const newTitle = `[한국갤럽] 2025년 기준 농업고용인력 실태조사 - 안재은·김미경·이설이·손순천·한상희 (총 ${syncRes.quotaDatabase.length}건)`;
       CampaignStore.updateCampaign(campaign.id, {
         title: newTitle,
+        loginId: '40878,47837,2283,47736,25621',
+        surveyorName: '안재은·김미경·이설이·손순천·한상희',
         quotaDatabase: syncRes.quotaDatabase
       });
 

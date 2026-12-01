@@ -337,9 +337,11 @@ function main() {
       }
       if (isAgriworkFile) {
         const agriSyncKeys = [
-          'farmSido', 'farmSigungu', 'farmSigunguFull', 'isSameDistrictFarm',
+          'resSigunguFull', 'farmSido', 'farmSigungu', 'farmSigunguFull', 'isSameDistrictFarm',
           'gender', 'birthYear', 'careerYears', 'areaPyeong', 'incomeManwon',
-          'workerTypeCode', 'workerTypeLabel', 'assignedWorkerName', 'assignedWorkerGender',
+          'hasEmployed', 'employedLabel', 'workerTypeCode', 'workerTypeLabel',
+          'assignedWorkerName', 'assignedWorkerGender',
+          'gallupItemCode', 'gallupItemLabel', 'gallupItemEtcText',
           'phone', 'hasSheetPhone', 'farmAddress'
         ];
         if (agriSyncKeys.some(ak => r[ak] !== undefined && r[ak] !== prev[ak])) return true;

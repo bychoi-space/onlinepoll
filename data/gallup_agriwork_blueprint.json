@@ -26,6 +26,20 @@
       "region": "서울특별시 · 경기도 과천시 · 경기도 광주시",
       "sheetTab": "서울과천광주_이설이",
       "gid": "1153888643"
+    },
+    {
+      "surveyorId": "47736",
+      "surveyorName": "손순천",
+      "region": "서울특별시 (성동구 · 송파구 · 동대문구)",
+      "sheetTab": "서울_손순천",
+      "gid": "525787399"
+    },
+    {
+      "surveyorId": "25621",
+      "surveyorName": "한상희",
+      "region": "경기도 수원시 · 성남시 · 오산시",
+      "sheetTab": "수원성남오산_한상희",
+      "gid": "1774174837"
     }
   ],
   "defaultPolicy": {

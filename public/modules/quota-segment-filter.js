@@ -123,6 +123,8 @@ export function resolveSurveySegmentAxes(surveyType = '', db = []) {
     const resolveAgriSurveyor = (it) => {
       if (it.surveyorId === '47837') return '김미경(동두천)';
       if (it.surveyorId === '2283') return '이설이(서울·과천·광주)';
+      if (it.surveyorId === '47736') return '손순천(서울 성동·송파·동대문)';
+      if (it.surveyorId === '25621') return '한상희(수원·성남·오산)';
       return '안재은(양주)';
     };
     return [
@@ -139,7 +141,7 @@ export function resolveSurveySegmentAxes(surveyType = '', db = []) {
       },
       {
         id: 'subtype_surveyor',
-        label: '설문구분 · 담당 조사원별 (안재은 / 김미경 / 이설이)',
+        label: '설문구분 · 담당 조사원별 (안재은 / 김미경 / 이설이 / 손순천 / 한상희)',
         shortLabel: '설문구분·조사원',
         extractor: (it) => {
           const sv = resolveAgriSurveyor(it);
@@ -159,10 +161,15 @@ export function resolveSurveySegmentAxes(surveyType = '', db = []) {
       },
       {
         id: 'surveyor_city',
-        label: '조사원 · 지역(서울/과천/광주/양주/동두천)별',
+        label: '조사원 · 지역(서울/수원·성남·오산/과천·광주/양주/동두천)별',
         shortLabel: '조사원·지역',
         extractor: (it) => {
-          const svName = it.surveyorName || (it.surveyorId === '2283' ? '이설이' : (it.surveyorId === '47837' ? '김미경' : '안재은'));
+          const svName = it.surveyorName || (
+            it.surveyorId === '47736' ? '손순천'
+              : (it.surveyorId === '25621' ? '한상희'
+                : (it.surveyorId === '2283' ? '이설이'
+                  : (it.surveyorId === '47837' ? '김미경' : '안재은')))
+          );
           const regLabel = it.sido === '서울특별시' ? `서울 ${it.sigungu || ''}`.trim() : (it.sigungu || '양주시');
           return `${svName}(${it.surveyorId || ''}) · ${regLabel}`;
         }

@@ -356,7 +356,7 @@ export function renderGallupAgriworkBlueprint(data, {
   if (titleEl) titleEl.textContent = '2025년 기준 농업고용인력 실태조사 (경영체 + 내국인 근로자) · 시트 정합 시나리오 & 자동완주 정책';
 
   const subtitleEl = document.querySelector('#section-master-blueprint .blueprint-header-subtitle');
-  if (subtitleEl) subtitleEl.textContent = '마스터 구글시트 기초값(방문일시·성명·생년·경력·평수·수입·품목·고용유형) 100% 정합 시나리오, 현장 기존서명 보존 + 8종 전자서명 자동생성, 포털 3계정(안재은·김미경·이설이) 연동 정책입니다.';
+  if (subtitleEl) subtitleEl.textContent = '마스터 구글시트 기초값(방문일시·성명·생년·경력·평수·수입·품목·고용유형) 100% 정합 시나리오, 현장 기존서명 보존 + 8종 전자서명 자동생성, 포털 5계정(안재은·김미경·이설이·손순천·한상희) 연동 정책입니다.';
 
   const pol = data.policy || currentCampaign?.gallupAgriworkPolicy || currentCampaign?.masterBaseline?.policy || {};
   const isFullSubmit = pol.safetyGuard !== true && pol.submitComplete !== false;
@@ -394,7 +394,7 @@ export function renderGallupAgriworkBlueprint(data, {
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button type="button" id="btn-agriwork-step2-sync" class="btn-pill btn-pill-primary font-bold" style="padding: 9px 15px; font-size: 13px;">
-            <i class="fa-solid fa-arrows-rotate"></i> 포털(안재은·김미경·이설이) 실시간 현황 동기화
+            <i class="fa-solid fa-arrows-rotate"></i> 포털(안재은·김미경·이설이·손순천·한상희) 실시간 현황 동기화
           </button>
           <button type="button" id="btn-agriwork-step2-batch" class="btn-pill btn-pill-success font-bold" style="padding: 9px 18px; font-size: 13.5px;">
             <i class="fa-solid fa-rocket"></i> 🚀 체크한 대상 (${checkedCount}건) ${isFullSubmit ? '100% 조사완료' : '완료직전 대기'} 일괄 실행

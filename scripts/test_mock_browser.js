@@ -961,7 +961,7 @@ await import('../public/kbpi-report.js');
 await new Promise(r => setTimeout(r, 30));
 console.log('✅ [추가 검증] K-BPI 실시간 웹 응답 리포트(Zero-Inline-Style · 공식 코드북 533종 · 문12 다중어투 복원 · 최초상기 검수) 100% 통과');
 
-// 한국갤럽 2025년 기준 농업고용인력 실태조사 (gallup_agriwork) 3계정(안재은 40878 · 김미경 47837 · 이설이 2283) 검증
+// 한국갤럽 2025년 기준 농업고용인력 실태조사 (gallup_agriwork) 5계정(안재은 40878 · 김미경 47837 · 이설이 2283 · 손순천 47736 · 한상희 25621) 검증
 const { readFileSync } = await import('fs');
 const { join: pathJoin } = await import('path');
 const agriRunnerMod = await import('../src/engine/gallup-agriwork-runner.js');
@@ -972,13 +972,20 @@ if (
   typeof agriRunnerMod.runGallupAgriworkSurvey !== 'function' ||
   typeof agriRunnerMod.syncGallupAgriworkStatuses !== 'function' ||
   typeof agriRunnerMod.fetchLiveSheetWorkerOverride !== 'function' ||
+  typeof agriRunnerMod.fetchLiveSheetOwnerOverride !== 'function' ||
   !agriRunnerMod.AGRIWORK_ACCOUNTS['2283'] ||
   agriRunnerMod.AGRIWORK_ACCOUNTS['2283'].surveyorPw !== '840203' ||
-  agriRows.length !== 162 ||
-  agriRows.filter(r => r.surveySubType === 'owner').length !== 130 ||
-  agriRows.filter(r => r.surveySubType === 'worker').length !== 32 ||
-  agriRows.filter(r => r.surveySubType === 'worker').some(r => !r.hasSheetPhone || r.surveyorId !== '40878') ||
-  agriRows.filter(r => r.surveyorId === '2283' && r.surveySubType === 'owner').length !== 42
+  !agriRunnerMod.AGRIWORK_ACCOUNTS['47736'] ||
+  agriRunnerMod.AGRIWORK_ACCOUNTS['47736'].surveyorPw !== '621017' ||
+  !agriRunnerMod.AGRIWORK_ACCOUNTS['25621'] ||
+  agriRunnerMod.AGRIWORK_ACCOUNTS['25621'].surveyorPw !== '711210' ||
+  agriRows.length !== 279 ||
+  agriRows.filter(r => r.surveySubType === 'owner').length !== 221 ||
+  agriRows.filter(r => r.surveySubType === 'worker').length !== 58 ||
+  agriRows.filter(r => r.surveySubType === 'worker').some(r => !r.hasSheetPhone || !['40878', '47837'].includes(r.surveyorId)) ||
+  agriRows.filter(r => r.surveyorId === '2283' && r.surveySubType === 'owner').length !== 42 ||
+  agriRows.filter(r => r.surveyorId === '47736' && r.surveySubType === 'owner').length !== 35 ||
+  agriRows.filter(r => r.surveyorId === '25621' && r.surveySubType === 'owner').length !== 56
 ) {
   throw new Error(`gallup_agriwork quota/runner check failed: len=${agriRows.length}`);
 }
@@ -987,6 +994,9 @@ if (agriRunnerMod.cleanAgriworkAddress('경기도 양주시 남면 삼일로 100
 }
 if (agriRunnerMod.resolveGallupAgriItemSpec('채소산나물(노지)', '과채류 기타').code !== '806') {
   throw new Error('resolveGallupAgriItemSpec failed for 과채류 기타');
+}
+if (agriRunnerMod.resolveGallupAgriItemSpec('식량작물', '돼지감자').code !== '108') {
+  throw new Error('resolveGallupAgriItemSpec failed for 돼지감자 (must not match 돼지 904)');
 }
 const parsedGoyang = agriRunnerMod.parseKoreanAddressRegion('경기도 고양시 덕양구 성사동 248', '서울특별시', '서초구');
 const parsedHwaseong = agriRunnerMod.parseKoreanAddressRegion('경기도 화성시 효행구 정남면 발산리 601', '경기도', '과천시');
@@ -1007,6 +1017,13 @@ const out2283 = rows2283Owners.filter(r => r.isSameDistrictFarm === false);
 if (same2283.length !== 16 || out2283.length !== 26) {
   throw new Error(`2283 farm district split mismatch: same=${same2283.length}, out=${out2283.length}`);
 }
+const rows47736Owners = agriRows.filter(r => r.surveyorId === '47736' && r.surveySubType === 'owner');
+const rows25621Owners = agriRows.filter(r => r.surveyorId === '25621' && r.surveySubType === 'owner');
+const same25621 = rows25621Owners.filter(r => r.isSameDistrictFarm === true);
+const out25621 = rows25621Owners.filter(r => r.isSameDistrictFarm === false);
+if (rows47736Owners.filter(r => r.isSameDistrictFarm === false).length !== 35 || same25621.length !== 7 || out25621.length !== 49) {
+  throw new Error(`47736/25621 farm district split mismatch`);
+}
 const agriAxes = segMod.resolveSurveySegmentAxes('gallup_agriwork', agriRows);
 if (!agriAxes.some(a => a.id === 'worker_phone_status')) {
   throw new Error('gallup_agriwork missing worker_phone_status segment axis');
@@ -1014,12 +1031,17 @@ if (!agriAxes.some(a => a.id === 'worker_phone_status')) {
 if (agriAxes.length < 6 || agriAxes[0].id !== 'surveyor_subtype_worker' || !agriAxes.some(a => a.id === 'farm_location_mode')) {
   throw new Error(`gallup_agriwork segment axes check failed: ${JSON.stringify(agriAxes)}`);
 }
+const sonSegLabel = agriAxes[0].extractor(rows47736Owners[0]);
+const hanSegLabel = agriAxes[0].extractor(rows25621Owners[0]);
+if (!sonSegLabel.includes('손순천') || !hanSegLabel.includes('한상희')) {
+  throw new Error(`gallup_agriwork 5-surveyor segment extractor failed: ${sonSegLabel} / ${hanSegLabel}`);
+}
 const agriBpContainer = makeEl('agri-bp-test');
 agriBpMod.renderGallupAgriworkBlueprint(
   { surveyType: 'gallup_agriwork', policy: { submitComplete: true, safetyGuard: false } },
   {
     getCurrentCampaign: () => ({ surveyType: 'gallup_agriwork', quotaDatabase: agriRows }),
-    checkedAgriworkSeqs: new Set([1, 2, 128]),
+    checkedAgriworkSeqs: new Set([1, 2, 189, 224]),
     badgeMasterStatus: badgeEl,
     btnSaveBaseline: saveBtnEl,
     blueprintStageGrid: agriBpContainer
@@ -1028,15 +1050,16 @@ agriBpMod.renderGallupAgriworkBlueprint(
 const agriTbody = makeEl('agri-tbody-test');
 const agriMixedSample = [
   ...agriRows.filter(r => r.quotaStatus === 'completed').slice(0, 2),
-  ...agriRows.filter(r => r.surveyorId === '40878' && r.quotaStatus === 'ready').slice(0, 2),
+  ...agriRows.filter(r => r.surveyorId === '40878' && r.quotaStatus === 'ready').slice(0, 1),
   ...same2283.slice(0, 1),
-  ...out2283.slice(0, 2)
+  ...rows47736Owners.slice(0, 1),
+  ...rows25621Owners.slice(0, 2)
 ];
 quotaRenderers.renderGallupAgriworkQuotaTable({
   db: agriMixedSample,
   quotaTableBody: agriTbody,
-  checkedAgriworkSeqs: new Set([128]),
-  completed: 19,
+  checkedAgriworkSeqs: new Set([189]),
+  completed: 162,
   onReRender: () => {},
   onSelectionChange: () => {},
   onTriggerBatchRun: () => {},
@@ -1049,12 +1072,14 @@ if (
   !agriTbody.innerHTML.includes('btn-row-pilot-agriwork') ||
   !agriTbody.innerHTML.includes('제출완료') ||
   !agriTbody.innerHTML.includes('관외농장:') ||
-  !agriTbody.innerHTML.includes('이설이') ||
-  !agriBarHtml.includes('seoul_gwangju_ready')
+  !agriTbody.innerHTML.includes('손순천') ||
+  !agriTbody.innerHTML.includes('한상희') ||
+  !agriBarHtml.includes('son_seoul_ready') ||
+  !agriBarHtml.includes('han_gyeonggi_ready')
 ) {
-  throw new Error('gallup_agriwork 3-account blueprint/table mock DOM render failed');
+  throw new Error('gallup_agriwork 5-account blueprint/table mock DOM render failed');
 }
-console.log('✅ [추가 검증] 2025년 농업고용인력 실태조사(3계정 169건 · 이설이 관내16/관외26 거주지vs농장주소 분기 · 구분자 6축 · 모의 DOM) 100% 통과');
+console.log('✅ [추가 검증] 2025년 농업고용인력 실태조사(5계정 279건 · 손순천35/한상희56 · 거주지vs농장주소 분기 · 구분자 7축 · 모의 DOM) 100% 통과');
 
 // 2025년 기준 산림·정원산업조사(relim_forestry) 전용 블루프린트 + 쿼터 정합성 + 구분자 분할 렌더링 검증
 const relimQuotaRaw = JSON.parse(fsMod.readFileSync('data/quotas/quota_relim_forestry_2009.json', 'utf8'));
