@@ -329,6 +329,11 @@ function main() {
       if (!prev) return false;
       if (r.mbzEnrichedAt && r.mbzEnrichedAt !== prev.mbzEnrichedAt) return true;
       if (r.financialSource && r.financialSource !== prev.financialSource) return true;
+      if (countSubmittedAnswers(r.submittedAnswers) > countSubmittedAnswers(prev.submittedAnswers)) return true;
+      if (r.quotaStatus === 'completed' && prev.quotaStatus !== 'completed') return true;
+      if (r.quotaStatus && r.quotaStatus !== 'ready' && r.quotaStatus !== prev.quotaStatus && (!prev.quotaStatus || prev.quotaStatus === 'ready')) return true;
+      if (r.phoneNeedsSync === false && prev.phoneNeedsSync !== false) return true;
+      if (r.taxType && r.taxType !== prev.taxType && !prev.manualClosedOverride) return true;
       if (hrcAccMatch) {
         if (r.contactName && r.contactName !== prev.contactName) return true;
         if (r.phone && r.phone !== prev.phone) return true;
@@ -349,8 +354,12 @@ function main() {
         ];
         if (agriSyncKeys.some(ak => r[ak] !== undefined && r[ak] !== prev[ak])) return true;
       }
-      return ['education', 'job', 'householdIncome', 'maritalStatus', 'familySize', 'childrenCount', 'surveyDistrict', 'surveyDong', 'ceilingHeightM', 'phoneDuplicateWarning']
-        .some(field => r[field] && !prev[field]);
+      return [
+        'ceoName', 'ceoGender', 'storePhone', 'excelPhone', 'companyName', 'bizNumber',
+        'road', 'district', 'detailAddress', 'fullAddress',
+        'education', 'job', 'householdIncome', 'maritalStatus', 'familySize', 'childrenCount',
+        'surveyDistrict', 'surveyDong', 'ceilingHeightM', 'phoneDuplicateWarning'
+      ].some(field => r[field] && !prev[field]);
     });
     const remoteAccLen = Array.isArray(remoteObj.accounts) ? remoteObj.accounts.length : 0;
     const localAccLen = Array.isArray(localObj.accounts) ? localObj.accounts.length : 0;
