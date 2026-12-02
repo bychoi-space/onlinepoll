@@ -414,6 +414,8 @@ export function renderGallupAgriworkQuotaTable({
   const yangjuUncompleted = uncompletedItems.filter(i => i.surveyorId === '40878');
   const dongducheonUncompleted = uncompletedItems.filter(i => i.surveyorId === '47837');
   const seoulGwangjuUncompleted = uncompletedItems.filter(i => i.surveyorId === '2283');
+  const sonSeoulUncompleted = uncompletedItems.filter(i => i.surveyorId === '47736');
+  const hanGyeonggiUncompleted = uncompletedItems.filter(i => i.surveyorId === '25621');
   const pilotWaitItems = uncompletedItems.filter(i => i.quotaStatus === 'pilot_done' || String(i.status || '').includes('완료직전'));
   const checkedCount = checkedAgriworkSeqs.size;
 
@@ -430,6 +432,8 @@ export function renderGallupAgriworkQuotaTable({
         <button type="button" class="globalri-quick-check-btn agriwork-quick-check-btn" data-quick-check="yangju_ready">양주·안재은 (${yangjuUncompleted.length}건)</button>
         <button type="button" class="globalri-quick-check-btn agriwork-quick-check-btn" data-quick-check="dongducheon_ready">동두천·김미경 (${dongducheonUncompleted.length}건)</button>
         <button type="button" class="globalri-quick-check-btn agriwork-quick-check-btn" data-quick-check="seoul_gwangju_ready">서울·과천·광주·이설이 (${seoulGwangjuUncompleted.length}건)</button>
+        <button type="button" class="globalri-quick-check-btn agriwork-quick-check-btn" data-quick-check="son_seoul_ready">서울·손순천 (${sonSeoulUncompleted.length}건)</button>
+        <button type="button" class="globalri-quick-check-btn agriwork-quick-check-btn" data-quick-check="han_gyeonggi_ready">수원·성남·오산·한상희 (${hanGyeonggiUncompleted.length}건)</button>
         <button type="button" class="globalri-quick-check-btn agriwork-quick-check-btn" data-quick-check="all_ready">미완료 전체 (${uncompletedItems.length}건)</button>
         <button type="button" class="globalri-quick-check-btn agriwork-quick-check-btn" data-quick-check="none" style="color: #64748b;">선택 해제</button>
       </div>
@@ -609,6 +613,10 @@ export function renderGallupAgriworkQuotaTable({
           dongducheonUncompleted.forEach(i => checkedAgriworkSeqs.add(Number(i.index || i.seq)));
         } else if (mode === 'seoul_gwangju_ready') {
           seoulGwangjuUncompleted.forEach(i => checkedAgriworkSeqs.add(Number(i.index || i.seq)));
+        } else if (mode === 'son_seoul_ready') {
+          sonSeoulUncompleted.forEach(i => checkedAgriworkSeqs.add(Number(i.index || i.seq)));
+        } else if (mode === 'han_gyeonggi_ready') {
+          hanGyeonggiUncompleted.forEach(i => checkedAgriworkSeqs.add(Number(i.index || i.seq)));
         } else if (mode === 'all_ready') {
           uncompletedItems.forEach(i => checkedAgriworkSeqs.add(Number(i.index || i.seq)));
         }

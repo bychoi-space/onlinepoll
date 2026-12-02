@@ -1391,8 +1391,8 @@ export function registerCampaignRoutes({
         } : {}),
         ...(isGallupAgriwork ? {
           surveyType: 'gallup_agriwork',
-          loginId: '40878,47837,2283',
-          surveyorName: '안재은·김미경·이설이',
+          loginId: '40878,47837,2283,47736,25621',
+          surveyorName: '안재은·김미경·이설이·손순천·한상희',
           googleSheetUrl: `https://docs.google.com/spreadsheets/d/${quotaMeta.googleSheetId || '1ONQZjGIa2xIopaMbYS-27B_DMHBH8MlOK7tdDTC6Gz0'}/edit?gid=481207785#gid=481207785`
         } : {}),
         ...(isRelimForestry ? {
@@ -1524,7 +1524,7 @@ export function registerCampaignRoutes({
           : (isEnergyTransportCommercial
             ? 'GIFT(gift.globalri.it [면접원]) ➔ svybx.kr(PID=S21756wrhm32) 2026년 에너지총조사 수송부문(개인택시·개인화물) · 서울 8 + 인천 8 + 경기 7 = 23건 · Out.asp 직전 99% 안전 대기'
             : (isGallupAgriwork
-              ? '한국갤럽 G-CAPI V3 · 2025년 기준 농업고용인력 실태조사 (경영체 20260168 + 내국인 근로자 20260193 · 양주 안재은 / 동두천 김미경)'
+              ? '한국갤럽 G-CAPI V3 · 2025년 기준 농업고용인력 실태조사 (경영체 20260168 + 내국인 근로자 20260193 · 안재은·김미경·이설이·손순천·한상희)'
               : (isRelimForestry
                 ? `SurveyBox SP7(S21629axjxr5) 2025년 기준 산림·정원산업조사 · 선정 197 + 예비 145건 · KSIC 46101/46104 산림비중 100% · DQ(svyI058.asp, 99%) 완료직전 안전대기`
                 : (isKmacKbpi
@@ -1570,8 +1570,8 @@ export function registerCampaignRoutes({
                             : (isMetrix ? 'metrix_panel' : (isAssoc ? 'kstat_assoc' : 'kstat_store'))))))))))),
         quotaSourceFile: safeFilename,
         ...(isGallupAgriwork ? {
-          loginId: '40878,47837',
-          surveyorName: '안재은·김미경',
+          loginId: '40878,47837,2283,47736,25621',
+          surveyorName: '안재은·김미경·이설이·손순천·한상희',
           googleSheetUrl: `https://docs.google.com/spreadsheets/d/${quotaMeta.googleSheetId || '1ONQZjGIa2xIopaMbYS-27B_DMHBH8MlOK7tdDTC6Gz0'}/edit?gid=481207785#gid=481207785`
         } : {}),
         ...(isRelimForestry ? {

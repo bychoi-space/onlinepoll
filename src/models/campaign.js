@@ -371,8 +371,8 @@ export function createCampaign(data = {}) {
       hasMasterBlueprint: true
     } : {}),
     ...(isGallupAgriwork ? {
-      loginId: data.loginId || '40878,47837,2283',
-      surveyorName: data.surveyorName || '안재은·김미경·이설이',
+      loginId: data.loginId || '40878,47837,2283,47736,25621',
+      surveyorName: data.surveyorName || '안재은·김미경·이설이·손순천·한상희',
       googleSheetUrl: data.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1ONQZjGIa2xIopaMbYS-27B_DMHBH8MlOK7tdDTC6Gz0/edit?gid=481207785#gid=481207785',
       quotaSourceFile: data.quotaSourceFile || 'quota_gallup_agriwork_2025.json',
       gallupAgriworkPolicy: {

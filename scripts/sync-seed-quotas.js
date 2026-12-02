@@ -169,6 +169,9 @@ function mergeQuotaItem(prev, remoteItem) {
     childrenCount: prev.childrenCount || remoteItem.childrenCount || '',
     surveyDistrict: prev.surveyDistrict || remoteItem.surveyDistrict || '',
     surveyDong: prev.surveyDong || remoteItem.surveyDong || '',
+    ceoName: remoteContactUpdated ? remoteItem.contactName : (prev.ceoName || remoteItem.ceoName || ''),
+    ceoGender: prev.ceoGender || remoteItem.ceoGender || '',
+    storePhone: prev.storePhone || remoteItem.storePhone || '',
     phone: (prev.phoneNeedsSync === false && prev.phone) ? prev.phone : (remoteItem.phone || prev.phone),
     serverPhone: (prev.phoneNeedsSync === false && prev.serverPhone) ? prev.serverPhone : remoteItem.serverPhone,
     phoneNeedsSync: prev.phoneNeedsSync === false ? false : remoteItem.phoneNeedsSync,
@@ -342,9 +345,11 @@ function main() {
       }
       if (isAgriworkFile) {
         const agriSyncKeys = [
-          'farmSido', 'farmSigungu', 'farmSigunguFull', 'isSameDistrictFarm',
+          'resSigunguFull', 'farmSido', 'farmSigungu', 'farmSigunguFull', 'isSameDistrictFarm',
           'gender', 'birthYear', 'careerYears', 'areaPyeong', 'incomeManwon',
-          'workerTypeCode', 'workerTypeLabel', 'assignedWorkerName', 'assignedWorkerGender',
+          'hasEmployed', 'employedLabel', 'workerTypeCode', 'workerTypeLabel',
+          'assignedWorkerName', 'assignedWorkerGender',
+          'gallupItemCode', 'gallupItemLabel', 'gallupItemEtcText',
           'phone', 'hasSheetPhone', 'farmAddress'
         ];
         if (agriSyncKeys.some(ak => r[ak] !== undefined && r[ak] !== prev[ak])) return true;
