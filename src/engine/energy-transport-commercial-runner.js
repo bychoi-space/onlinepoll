@@ -465,8 +465,31 @@ export async function runEnergyTransportCommercialSlot({
     }
 
     let stepGuard = 0;
+    let interactiveCount = 0;
     let crashRecoveries = 0;
     let stoppedAtStep = '';
+    const surveyStartedAt = Date.now();
+    const rawTargetSec = testMode
+      ? Math.max(0, Number(policy?.testDurationSec || 0))
+      : Math.max(0, Number(policy?.targetDurationSec ?? 120));
+    const jitterSec = rawTargetSec >= 30
+      ? ((((Number(effectiveSlot.seq) || 1) % 5) - 2) * 3 + Math.floor(Math.random() * 7))
+      : 0;
+    const targetTotalMs = rawTargetSec > 0 ? Math.max(8000, (rawTargetSec + jitterSec) * 1000) : 0;
+
+    const paceInteractiveStep = async (isFinalStep = false) => {
+      interactiveCount++;
+      if (targetTotalMs <= 0) return;
+      const elapsedMs = Date.now() - surveyStartedAt;
+      const remainingMs = targetTotalMs - elapsedMs;
+      if (remainingMs <= 600) return;
+      const estTotalPages = effectiveSlot.sectorCode === 'FREIGHT' ? 8 : 9;
+      const baseDelay = Math.max(800, (remainingMs / Math.max(1, estTotalPages - interactiveCount + 1)) - 1200);
+      const delayMs = isFinalStep
+        ? Math.min(45000, Math.max(1000, remainingMs - 1200))
+        : Math.min(18000, Math.max(800, Math.round(baseDelay * (0.85 + Math.random() * 0.3))));
+      await page.waitForTimeout(delayMs);
+    };
 
     const reopenAndResume = async (reason) => {
       crashRecoveries++;
@@ -503,6 +526,7 @@ export async function runEnergyTransportCommercialSlot({
 
       if (/svyF001\.asp/i.test(pageName)) {
         report('svyF001', '12%', '표지 확인');
+        await paceInteractiveStep(false);
         await clickNextAndWaitNavigation(page, 'svyF001');
         continue;
       }
@@ -538,7 +562,7 @@ export async function runEnergyTransportCommercialSlot({
           }
         }, { sqDept: dept, sqTitle: title, sqName: name, sqPhone: phone, sqEmail: email });
 
-        await page.waitForTimeout(200);
+        await paceInteractiveStep(false);
         await clickNextAndWaitNavigation(page, 'svyF002');
         continue;
       }
@@ -608,19 +632,21 @@ export async function runEnergyTransportCommercialSlot({
           etcLabel: effectiveSlot.a2EtcText || '개인사업자'
         });
 
-        await page.waitForTimeout(250);
+        await paceInteractiveStep(false);
         await clickNextAndWaitNavigation(page, 'svyF003');
         continue;
       }
 
       if (/svyF008\.asp/i.test(pageName) && effectiveSlot.sectorCode === 'FREIGHT') {
         report('svyF008', '58%', `D1 영업용 화물차량 운행·연비·소비량 등록 (${effectiveSlot.annualKm.toLocaleString()}km)`);
+        await paceInteractiveStep(false);
         await fillRepeatVehicleModule(page, effectiveSlot, 'FREIGHT');
         continue;
       }
 
       if (/svyF010\.asp/i.test(pageName)) {
         report('svyF010', '58%', `D3 개인택시 운행·연비·소비량 등록 (${effectiveSlot.annualKm.toLocaleString()}km)`);
+        await paceInteractiveStep(false);
         await fillRepeatVehicleModule(page, effectiveSlot, 'TAXI');
         continue;
       }
@@ -628,6 +654,7 @@ export async function runEnergyTransportCommercialSlot({
       if (/svyF011\.asp/i.test(pageName)) {
         report('svyF011', '70%', `E1 친환경 차량 도입 계획 (${effectiveSlot.e1Code})`);
         await selectSp7Radio(page, 'E1', effectiveSlot.e1Code || '4');
+        await paceInteractiveStep(false);
         await clickNextAndWaitNavigation(page, 'svyF011');
         continue;
       }
@@ -635,6 +662,7 @@ export async function runEnergyTransportCommercialSlot({
       if (/svyF012\.asp/i.test(pageName)) {
         report('svyF012', '76%', 'E2 친환경 차량 미도입 이유 1~3순위 선택');
         await selectSp7OrderRanks(page, 'E2', effectiveSlot.e2Ranks || ['1', '2', '4']);
+        await paceInteractiveStep(false);
         await clickNextAndWaitNavigation(page, 'svyF012');
         continue;
       }
@@ -642,6 +670,7 @@ export async function runEnergyTransportCommercialSlot({
       if (/svyF013\.asp/i.test(pageName)) {
         report('svyF013', '82%', 'E3 에너지절약·온실가스 감축 정책 1~2순위 선택');
         await selectSp7OrderRanks(page, 'E3', effectiveSlot.e3Ranks || ['5', '6']);
+        await paceInteractiveStep(false);
         await clickNextAndWaitNavigation(page, 'svyF013');
         continue;
       }
@@ -649,12 +678,14 @@ export async function runEnergyTransportCommercialSlot({
       if (/svyF014\.asp/i.test(pageName)) {
         report('svyF014', '90%', 'E4 노후 경유 화물차 친환경 교체 지원 정책');
         await selectSp7Radio(page, 'E4', effectiveSlot.e4Code || '1');
+        await paceInteractiveStep(false);
         await clickNextAndWaitNavigation(page, 'svyF014');
         continue;
       }
 
       if (/svyF015\.asp/i.test(pageName)) {
         await selectSp7Radio(page, 'E5', effectiveSlot.e5Code || '1');
+        await paceInteractiveStep(effectiveSlot.sectorCode === 'FREIGHT');
         // 개인화물(FREIGHT)은 svyF015 제출 시 E6·E7을 건너뛰고 즉시 Out.asp(100% 완료)로 직행하므로 여기서 안전 대기!
         if (effectiveSlot.sectorCode === 'FREIGHT' && !allowFinalSubmit) {
           stoppedAtStep = 'svyF015_SAFE_WAIT';
@@ -669,6 +700,7 @@ export async function runEnergyTransportCommercialSlot({
       if (/svyF016\.asp/i.test(pageName)) {
         report('svyF016', '94%', 'E6 향후 교체 희망 신기술 택시 선택');
         await selectSp7Radio(page, 'E6', effectiveSlot.e6Code || '2');
+        await paceInteractiveStep(false);
         await clickNextAndWaitNavigation(page, 'svyF016');
         continue;
       }
@@ -677,6 +709,7 @@ export async function runEnergyTransportCommercialSlot({
         await selectSp7Radio(page, 'E7_1', effectiveSlot.e7_1 || '3');
         await selectSp7Radio(page, 'E7_2', effectiveSlot.e7_2 || '3');
         await selectSp7Radio(page, 'E7_3', effectiveSlot.e7_3 || '3');
+        await paceInteractiveStep(true);
         // 개인택시(TAXI)는 svyF017 제출 시 즉시 Out.asp(100% 완료)로 직행하므로 여기서 안전 대기!
         if (!allowFinalSubmit) {
           stoppedAtStep = 'svyF017_SAFE_WAIT';

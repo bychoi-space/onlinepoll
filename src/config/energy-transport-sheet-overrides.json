@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-02T03:05:50.668Z",
+  "updatedAt": "2026-12-02T05:08:57.582Z",
   "googleSheetId": "1B4UhO3zhEciuhATCioNT1ufY2EK-xelKwAMYXzDMQbc",
   "private": {
     "A105": [
@@ -128,7 +128,7 @@
         "respondentName": "방준형",
         "gender": "남",
         "age": 44,
-        "careerYearsH02": 16,
+        "careerYearsH02": 18,
         "phone": "010-7928-6745"
       },
       {
@@ -184,7 +184,7 @@
         "respondentName": "김선희",
         "gender": "남",
         "age": 48,
-        "careerYearsH02": 13,
+        "careerYearsH02": 23,
         "phone": "010-3983-3544"
       },
       {
@@ -192,7 +192,7 @@
         "respondentName": "박호균",
         "gender": "남",
         "age": 45,
-        "careerYearsH02": 10,
+        "careerYearsH02": 21,
         "phone": "010-4871-1438"
       },
       {
@@ -240,7 +240,7 @@
         "respondentName": "안서현",
         "gender": "남",
         "age": 48,
-        "careerYearsH02": 12,
+        "careerYearsH02": 22,
         "phone": "010-3123-7755"
       },
       {
@@ -248,7 +248,7 @@
         "respondentName": "배현우",
         "gender": "남",
         "age": 47,
-        "careerYearsH02": 13,
+        "careerYearsH02": 25,
         "phone": "010-7608-2318"
       },
       {
@@ -256,7 +256,7 @@
         "respondentName": "서승호",
         "gender": "남",
         "age": 49,
-        "careerYearsH02": 10,
+        "careerYearsH02": 25,
         "phone": "010-7632-2436"
       },
       {
@@ -280,7 +280,7 @@
         "respondentName": "박은호",
         "gender": "남",
         "age": 61,
-        "careerYearsH02": 21,
+        "careerYearsH02": 35,
         "phone": "010-7934-7835"
       },
       {
@@ -336,7 +336,7 @@
         "respondentName": "오남우",
         "gender": "남",
         "age": 49,
-        "careerYearsH02": 22,
+        "careerYearsH02": 27,
         "phone": "010-8531-4973"
       },
       {
@@ -352,7 +352,7 @@
         "respondentName": "김시훈",
         "gender": "남",
         "age": 55,
-        "careerYearsH02": 24,
+        "careerYearsH02": 30,
         "phone": "010-4695-9275"
       },
       {
@@ -368,7 +368,7 @@
         "respondentName": "오재명",
         "gender": "남",
         "age": 60,
-        "careerYearsH02": 29,
+        "careerYearsH02": 35,
         "phone": "010-7212-4178"
       }
     ],
@@ -458,7 +458,7 @@
         "respondentName": "이윤종",
         "gender": "남",
         "age": 50,
-        "careerYearsH02": 20,
+        "careerYearsH02": 25,
         "phone": "010-7268-2108"
       },
       {
@@ -521,8 +521,8 @@
         "seq": 19,
         "respondentName": "안인철",
         "gender": "남",
-        "age": 41,
-        "careerYearsH02": 14,
+        "age": 59,
+        "careerYearsH02": 28,
         "phone": "010-5590-9675"
       },
       {
@@ -537,8 +537,8 @@
         "seq": 21,
         "respondentName": "홍성원",
         "gender": "남",
-        "age": 44,
-        "careerYearsH02": 18,
+        "age": 62,
+        "careerYearsH02": 36,
         "phone": "010-4965-9772"
       },
       {
@@ -585,7 +585,7 @@
         "seq": 27,
         "respondentName": "박원준",
         "gender": "남",
-        "age": 43,
+        "age": 51,
         "careerYearsH02": 18,
         "phone": "010-8178-2768"
       },
@@ -593,8 +593,8 @@
         "seq": 28,
         "respondentName": "부기호",
         "gender": "남",
-        "age": 43,
-        "careerYearsH02": 17,
+        "age": 65,
+        "careerYearsH02": 37,
         "phone": "010-7642-8376"
       },
       {
@@ -689,8 +689,8 @@
         "seq": 40,
         "respondentName": "라석주",
         "gender": "남",
-        "age": 63,
-        "careerYearsH02": 30,
+        "age": 67,
+        "careerYearsH02": 40,
         "phone": "010-6536-9958"
       },
       {
@@ -705,16 +705,16 @@
         "seq": 42,
         "respondentName": "임성민",
         "gender": "남",
-        "age": 60,
+        "age": 65,
         "careerYearsH02": 31,
         "phone": "010-4968-2765"
       },
       {
         "seq": 43,
-        "respondentName": "남궁병",
+        "respondentName": "남진혁",
         "gender": "남",
-        "age": 44,
-        "careerYearsH02": 16,
+        "age": 54,
+        "careerYearsH02": 26,
         "phone": "010-5322-6574"
       },
       {
@@ -1031,5 +1031,6 @@
       "010-8460-4791",
       "010-4427-0589"
     ]
-  }
+  },
+  "sheetSyncedRev": 3
 }

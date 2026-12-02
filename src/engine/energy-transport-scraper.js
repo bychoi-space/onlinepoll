@@ -885,7 +885,7 @@ export function buildDefaultEnergyTransportPrivateQuota({
         transitWalkCodeI03: walkChoices[(seq + accountOffset) % walkChoices.length],
         carSharePctI04,
         transitSharePctI04,
-        sheetSyncedRev: 2,
+        sheetSyncedRev: 3,
         slotUrl: ENERGY_TRANSPORT_PRIVATE_PORTAL_URL,
         surveyUrl: ENERGY_TRANSPORT_PRIVATE_PORTAL_URL,
         status: '대기',

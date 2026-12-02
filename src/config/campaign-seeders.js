@@ -1531,6 +1531,7 @@ export function seedInitialCampaigns({
         const existingEtp = allNow.find(c => c.id === pSpec.id);
         const defaultEtpPolicy = {
           stopBeforeComplete: true,
+          targetDurationSec: 120,
           loginId: pSpec.loginId,
           loginPw: pSpec.loginId,
           ownershipStrategy: 'auto_realistic',
@@ -1567,6 +1568,7 @@ export function seedInitialCampaigns({
             ...defaultEtpPolicy,
             ...(existingEtp.energyTransportPolicy || existingEtp.surveyBlueprintPolicy || {})
           };
+          if (!mergedPolicy.targetDurationSec) mergedPolicy.targetDurationSec = 120;
           const curDb = Array.isArray(existingEtp.quotaDatabase) ? existingEtp.quotaDatabase : [];
           if (curDb.length === 0) {
             CampaignStore.updateCampaign(pSpec.id, {
@@ -1584,13 +1586,16 @@ export function seedInitialCampaigns({
               const seqKey = Number(row.seq || row.index || (idx + 1));
               const fresh = freshBySeq.get(seqKey);
               const isUntouched = !row.uid && (!row.quotaStatus || row.quotaStatus === 'ready') && !row.customGuide;
-              if (fresh && isUntouched && (!row.exactEffB08 || row.sheetSyncedRev !== 2)) {
+              if (fresh && isUntouched && (!row.exactEffB08 || row.sheetSyncedRev !== 3)) {
                 upgradedRows++;
                 return { ...fresh };
               }
               return row;
             });
-            const needPolicySync = !existingEtp.energyTransportPolicy?.ownershipStrategy || upgradedRows > 0;
+            const needPolicySync =
+              !existingEtp.energyTransportPolicy?.ownershipStrategy ||
+              !existingEtp.energyTransportPolicy?.targetDurationSec ||
+              upgradedRows > 0;
             if (needPolicySync) {
               CampaignStore.updateCampaign(pSpec.id, {
                 quotaDatabase: nextDb,
@@ -1630,6 +1635,7 @@ export function seedInitialCampaigns({
         const existingEtc = allNow.find(c => c.id === cSpec.id);
         const defaultEtcPolicy = {
           stopBeforeComplete: true,
+          targetDurationSec: 120,
           loginId: cSpec.loginId,
           loginPw: cSpec.loginId,
           taxiEvSharePct: 25,
@@ -1671,6 +1677,7 @@ export function seedInitialCampaigns({
             ...defaultEtcPolicy,
             ...(existingEtc.energyTransportCommercialPolicy || existingEtc.surveyBlueprintPolicy || {})
           };
+          if (!mergedPolicy.targetDurationSec) mergedPolicy.targetDurationSec = 120;
           const curDb = Array.isArray(existingEtc.quotaDatabase) ? existingEtc.quotaDatabase : [];
           if (curDb.length === 0) {
             CampaignStore.updateCampaign(cSpec.id, {
@@ -1688,7 +1695,7 @@ export function seedInitialCampaigns({
               const seqKey = Number(row.seq || row.index || (idx + 1));
               const fresh = freshBySeq.get(seqKey);
               const isUntouched = (!row.quotaStatus || row.quotaStatus === 'ready') && !row.customGuide;
-              if (fresh && isUntouched && row.sheetSyncedRev !== 2) {
+              if (fresh && isUntouched && row.sheetSyncedRev !== 3) {
                 upgradedRows++;
                 return {
                   ...fresh,
@@ -1702,7 +1709,8 @@ export function seedInitialCampaigns({
               }
               return row;
             });
-            if (upgradedRows > 0) {
+            const needEtcPolicySync = !existingEtc.energyTransportCommercialPolicy?.targetDurationSec || upgradedRows > 0;
+            if (needEtcPolicySync) {
               CampaignStore.updateCampaign(cSpec.id, {
                 quotaDatabase: nextDb,
                 energyTransportCommercialPolicy: mergedPolicy,

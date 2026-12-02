@@ -426,9 +426,17 @@ export async function runEnergyTransportPrivateSurvey(options = {}) {
 
   const slotData = resolveRuntimeSlotAnswers(rawSlotData, policy, quotaIndex);
 
-  const stopBeforeComplete = (policy.stopBeforeComplete !== undefined)
-    ? Boolean(policy.stopBeforeComplete)
-    : (safetyGuard !== false);
+  const stopBeforeComplete = (options.safetyGuard !== undefined)
+    ? Boolean(options.safetyGuard)
+    : ((policy.stopBeforeComplete !== undefined) ? Boolean(policy.stopBeforeComplete) : true);
+
+  const rawTargetSec = testMode
+    ? Math.max(0, Number(policy.testDurationSec || 0))
+    : Math.max(0, Number(policy.targetDurationSec ?? 120));
+  const jitterSec = rawTargetSec >= 30
+    ? (((Number(quotaIndex) % 5) - 2) * 3 + Math.floor(Math.random() * 7))
+    : 0;
+  const targetTotalMs = rawTargetSec > 0 ? Math.max(8000, (rawTargetSec + jitterSec) * 1000) : 0;
 
   const loginId = String(slotData.surveyorId || policy.loginId || 'A105').trim();
   const loginPw = String(policy.loginPw || loginId).trim();
@@ -501,7 +509,7 @@ export async function runEnergyTransportPrivateSurvey(options = {}) {
       await dialog.accept().catch(err => logger.warn(`[다이얼로그 수락 경고] ${err.message}`));
     });
 
-    logger.info(`[에너지총조사 수송 러너] #${quotaIndex} ${cellDesc} · 응답자 "${respondentName}" (${slotData.age}세/${slotData.gender}) · UID=${targetUid} (${testMode ? 'TEST검증' : 'REAL실전'}) 진입`);
+    logger.info(`[에너지총조사 수송 러너] #${quotaIndex} ${cellDesc} · 응답자 "${respondentName}" (${slotData.age}세/${slotData.gender}/경력${slotData.careerYearsH02}년) · UID=${targetUid} (${testMode ? 'TEST검증' : 'REAL실전'}${targetTotalMs > 0 ? ` · 목표소요 ${Math.round(targetTotalMs / 1000)}초` : ''}) 진입`);
     onProgress({
       step: 'ENTRY',
       percent: 5,
@@ -522,6 +530,7 @@ export async function runEnergyTransportPrivateSurvey(options = {}) {
         await page.waitForTimeout(1500);
       }
     }
+    const surveyStartedAt = Date.now();
     await page.waitForTimeout(500);
     await captureShot('ENTRY', `${cellDesc} 진입`);
 
@@ -572,12 +581,54 @@ export async function runEnergyTransportPrivateSurvey(options = {}) {
           alertHistory
         };
       }
-      if (qNames.some(n => /^(COMPLETE|COMPLETE2|COMPLETE3|TXT_COMPLETE|TXT_COMPLETE2|TXT_COMPLETE3)$/.test(n))) {
-        await captureShot('COMPLETED', `설문 100% 완료 (${respondentName})`);
+      // 최종 종료 안내(TXT_COMPLETE) 도달 시 즉시 완료 반환
+      if (qNames.some(n => /^(TXT_COMPLETE|TXT_COMPLETE2|TXT_COMPLETE3)$/.test(n))) {
+        const elapsedSec = Math.round((Date.now() - surveyStartedAt) / 1000);
+        await captureShot('COMPLETED', `설문 100% 완료 (${respondentName} · ${elapsedSec}초)`);
         return {
           success: true,
           status: 'completed',
           progress: '100%',
+          elapsedSec,
+          uid: targetUid,
+          cuId,
+          surveyUrl: entryUrl,
+          capturedSteps,
+          stepTrace,
+          alertHistory
+        };
+      }
+      // COMPLETE 중간 완료 커밋 노드 도달 시: #next 버튼이 보이면 클릭하여 TXT_COMPLETE까지 커밋 확정, 숨김 상태면 즉시 완료 반환
+      if (qNames.some(n => /^(COMPLETE|COMPLETE2|COMPLETE3)$/.test(n))) {
+        const hasVisibleNext = await page.evaluate(() => {
+          const btn = document.querySelector('#next');
+          if (!btn) return false;
+          const st = window.getComputedStyle(btn);
+          return st.display !== 'none' && st.visibility !== 'hidden' && btn.offsetParent !== null;
+        });
+        if (hasVisibleNext) {
+          await page.evaluate(() => {
+            const btn = document.querySelector('#next');
+            if (btn) {
+              btn.disabled = false;
+              btn.classList.remove('pure-button-disabled');
+              btn.click();
+            }
+          });
+          await page.waitForFunction(
+            () => Array.from(document.querySelectorAll('[question-name]')).some(el => /^TXT_COMPLETE/.test(el.getAttribute('question-name') || '')),
+            null,
+            { timeout: 8000 }
+          ).catch(err => logger.debug?.(`[COMPLETE -> TXT_COMPLETE 전환 대기] ${err.message}`));
+          await acceptAnySurveyConfirmModal(page);
+        }
+        const elapsedSec = Math.round((Date.now() - surveyStartedAt) / 1000);
+        await captureShot('COMPLETED', `설문 100% 완료 (${respondentName} · ${elapsedSec}초)`);
+        return {
+          success: true,
+          status: 'completed',
+          progress: '100%',
+          elapsedSec,
           uid: targetUid,
           cuId,
           surveyUrl: entryUrl,
@@ -587,37 +638,31 @@ export async function runEnergyTransportPrivateSurvey(options = {}) {
         };
       }
 
+      const isAgreeGiftPage = qNames.includes('AGREE') || qNames.includes('GIFT01') || qNames.includes('GIFT02');
+
       // [대전제 10번] 완료 직전 안전 대기 관문 (AGREE + GIFT01 + GIFT02 페이지)
-      if (qNames.includes('AGREE') || qNames.includes('GIFT01') || qNames.includes('GIFT02')) {
-        if (stopBeforeComplete) {
-          await captureShot('PRE_COMPLETE_AGREE', `완료 직전 안전 대기 (AGREE · ${respondentName})`);
-          logger.info(`[에너지총조사 수송 99% 안전 대기] #${quotaIndex} ${cellDesc} (${targetUid}) — I04까지 전 문항 서버 저장 완료, AGREE/GIFT01 화면에서 안전 대기`);
-          onProgress({
-            step: 'AGREE',
-            percent: 99,
-            message: `[99% 완료직전 안전 대기] ${cellDesc} · 응답자 ${respondentName} (AGREE/GIFT01 대기)`
-          });
-          return {
-            success: true,
-            status: 'pilot_done',
-            stoppedAtStep: 'AGREE',
-            progress: '99% (AGREE 대기)',
-            uid: targetUid,
-            cuId,
-            surveyUrl: entryUrl,
-            capturedSteps,
-            stepTrace,
-            alertHistory
-          };
-        }
-        // 명시적 완료 승인 시에만 GIFT01=02(미동의 완료) 또는 연락처 기입 후 진행
-        if (slotData.phone && /^010\d{8}$/.test(String(slotData.phone).replace(/\D/g, ''))) {
-          await selectQuestionRadio(page, 'GIFT01', '01');
-          await page.waitForTimeout(300);
-          await fillQuestionInputs(page, 'GIFT02', [respondentName, String(slotData.phone).replace(/\D/g, '')]);
-        } else {
-          await selectQuestionRadio(page, 'GIFT01', '02');
-        }
+      if (isAgreeGiftPage && stopBeforeComplete) {
+        const elapsedSec = Math.round((Date.now() - surveyStartedAt) / 1000);
+        await captureShot('PRE_COMPLETE_AGREE', `완료 직전 안전 대기 (AGREE · ${respondentName})`);
+        logger.info(`[에너지총조사 수송 99% 안전 대기] #${quotaIndex} ${cellDesc} (${targetUid}) — I04까지 전 문항 서버 저장 완료 (${elapsedSec}초), AGREE/GIFT01 화면에서 안전 대기`);
+        onProgress({
+          step: 'AGREE',
+          percent: 99,
+          message: `[99% 완료직전 안전 대기] ${cellDesc} · 응답자 ${respondentName} (AGREE/GIFT01 대기 · ${elapsedSec}초)`
+        });
+        return {
+          success: true,
+          status: 'pilot_done',
+          stoppedAtStep: 'AGREE',
+          progress: '99% (AGREE 대기)',
+          elapsedSec,
+          uid: targetUid,
+          cuId,
+          surveyUrl: entryUrl,
+          capturedSteps,
+          stepTrace,
+          alertHistory
+        };
       }
 
       let pct = 15;
@@ -630,6 +675,7 @@ export async function runEnergyTransportPrivateSurvey(options = {}) {
       else if (/^[CDEFG]0/.test(firstQ)) pct = 80;
       else if (/^H0/.test(firstQ)) pct = 88;
       else if (/^I0/.test(firstQ)) pct = 96;
+      else if (isAgreeGiftPage) pct = 99;
       onProgress({
         step: pageKey,
         percent: pct,
@@ -638,8 +684,49 @@ export async function runEnergyTransportPrivateSurvey(options = {}) {
 
       const actions = [];
 
-      for (const q of state.questions) {
-        const qName = q.name;
+      if (isAgreeGiftPage) {
+        const cleanPhone = String(slotData.phone || '').replace(/\D/g, '');
+        if (/^010\d{8}$/.test(cleanPhone)) {
+          await selectQuestionRadio(page, 'GIFT01', '01');
+          await page.waitForFunction(
+            () => {
+              const g2 = document.querySelector('[question-name="GIFT02"]');
+              if (!g2) return false;
+              const st = window.getComputedStyle(g2);
+              const nextBtn = document.querySelector('#next');
+              return st.display !== 'none' && st.visibility !== 'hidden' && (!nextBtn || !nextBtn.classList.contains('pure-button-disabled'));
+            },
+            null,
+            { timeout: 10000 }
+          ).catch(err => logger.warn(`[GIFT02 노출 대기 경고] ${err.message}`));
+          await page.evaluate(({ rName, rPhone }) => {
+            const g2 = document.querySelector('[question-name="GIFT02"]');
+            if (!g2) return;
+            const inps = Array.from(g2.querySelectorAll('input[type="text"], input[type="tel"], input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"])'))
+              .filter(el => !el.disabled && el.offsetParent !== null);
+            inps.forEach((inp, idx) => {
+              const rowText = (inp.closest('tr')?.innerText || '').trim();
+              const isPhoneField = rowText.includes('연락처') || rowText.includes('휴대전화') || (inp.maxLength > 0 && inp.maxLength <= 13) || idx === 1;
+              const val = isPhoneField ? rPhone : rName;
+              inp.value = val;
+              if (typeof window.$ !== 'undefined') {
+                window.$(inp).val(val).trigger('input').trigger('keyup').trigger('change').trigger('blur');
+              } else {
+                inp.dispatchEvent(new Event('input', { bubbles: true }));
+                inp.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+            });
+          }, { rName: respondentName, rPhone: cleanPhone });
+          await page.waitForTimeout(250);
+          await captureShot('GIFT02_FILLED', `답례품 동의 및 연락처 입력 (${respondentName})`);
+          actions.push(`GIFT01=01(동의), GIFT02=${respondentName}/${cleanPhone}`);
+        } else {
+          await selectQuestionRadio(page, 'GIFT01', '02');
+          actions.push('GIFT01=02(미동의)');
+        }
+      } else {
+        for (const q of state.questions) {
+          const qName = q.name;
 
         if (qName === 'RE_1') {
           await selectQuestionRadio(page, 'RE_1', slotData.agencyCode || '1');
@@ -847,6 +934,7 @@ export async function runEnergyTransportPrivateSurvey(options = {}) {
           await selectQuestionRadio(page, qName, '01');
           actions.push(`${qName}=기본선택`);
         }
+        }
       }
 
       stepTrace.push({ step: pageKey, actions: actions.join(', ') });
@@ -863,6 +951,28 @@ export async function runEnergyTransportPrivateSurvey(options = {}) {
       ).catch(err => {
         logger.warn(`[#next 잠금 해제 대기 경고: ${pageKey}] ${err.message}`);
       });
+
+      // 건당 목표 입력시간(기본 약 2분 = 120초) 자연 분배: 각 문항별 TIME_MS 및 전체 LOI 현실화
+      if (targetTotalMs > 0) {
+        const elapsedMs = Date.now() - surveyStartedAt;
+        const remainingMs = targetTotalMs - elapsedMs;
+        if (remainingMs > 600) {
+          let stepDelayMs = 0;
+          if (qNames.includes('I04')) {
+            const reserveAfterI04 = stopBeforeComplete ? 1200 : 4000;
+            stepDelayMs = Math.min(45000, Math.max(1500, remainingMs - reserveAfterI04));
+          } else if (isAgreeGiftPage) {
+            stepDelayMs = Math.min(12000, Math.max(800, remainingMs));
+          } else {
+            const estStepsLeft = Math.max(2, 40 - stepIdx);
+            const avgPerStep = Math.max(250, (remainingMs / estStepsLeft) - 850);
+            stepDelayMs = Math.min(6500, Math.max(250, Math.round(avgPerStep * (0.85 + Math.random() * 0.3))));
+          }
+          if (stepDelayMs > 0) {
+            await page.waitForTimeout(stepDelayMs);
+          }
+        }
+      }
 
       // 입력에 의해 같은 페이지 내 하위 문항(SQ02, A03_2, B05_1 등)이 펼쳐진 뒤의 키를 기준으로 전환 감지
       const beforeClickState = await extractCurrentPageState(page);

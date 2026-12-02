@@ -1245,14 +1245,17 @@ export function registerExecutionRoutes({
           let result;
           try {
             if (isEnergyTransportPrivate) {
-              const etpBatchSafetyGuard = (effectivePolicy.stopBeforeComplete !== undefined)
-                ? Boolean(effectivePolicy.stopBeforeComplete)
-                : true;
+              const etpBatchSafetyGuard = (req.body.safetyGuard !== undefined)
+                ? Boolean(req.body.safetyGuard)
+                : ((effectivePolicy.stopBeforeComplete !== undefined) ? Boolean(effectivePolicy.stopBeforeComplete) : true);
+              const etpRunPolicy = (req.body.targetDurationSec !== undefined)
+                ? { ...effectivePolicy, targetDurationSec: Number(req.body.targetDurationSec) }
+                : effectivePolicy;
               result = await runEnergyTransportPrivateSurvey({
                 slotData: biz,
-                policy: effectivePolicy,
-                loginId: effectivePolicy.loginId || campaign.loginId || biz.surveyorId || 'A105',
-                loginPw: effectivePolicy.loginPw || campaign.loginPw || campaign.loginId || 'A105',
+                policy: etpRunPolicy,
+                loginId: etpRunPolicy.loginId || campaign.loginId || biz.surveyorId || 'A105',
+                loginPw: etpRunPolicy.loginPw || campaign.loginPw || campaign.loginId || 'A105',
                 quotaIndex: biz.index || (i + startIndex),
                 safetyGuard: etpBatchSafetyGuard,
                 testMode: false,
@@ -1270,12 +1273,15 @@ export function registerExecutionRoutes({
                 }
               });
             } else if (isEnergyTransportCommercial) {
-              const etcBatchSafetyGuard = (effectivePolicy.stopBeforeComplete !== undefined)
-                ? Boolean(effectivePolicy.stopBeforeComplete)
-                : true;
+              const etcBatchSafetyGuard = (req.body.safetyGuard !== undefined)
+                ? Boolean(req.body.safetyGuard)
+                : ((effectivePolicy.stopBeforeComplete !== undefined) ? Boolean(effectivePolicy.stopBeforeComplete) : true);
+              const etcRunPolicy = (req.body.targetDurationSec !== undefined)
+                ? { ...effectivePolicy, targetDurationSec: Number(req.body.targetDurationSec) }
+                : effectivePolicy;
               result = await runEnergyTransportCommercialSurvey({
                 slotData: biz,
-                policy: effectivePolicy,
+                policy: etcRunPolicy,
                 safetyGuard: etcBatchSafetyGuard,
                 testMode: false,
                 reportDir: path.join(reportsDir, campaign.id, `etc_item_${biz.index || (i + startIndex)}_${biz.capiResid || 'capi'}`),
@@ -2162,14 +2168,20 @@ export function registerExecutionRoutes({
         const agriSingleSafetyGuard = (req.body.safetyGuard !== undefined)
           ? Boolean(req.body.safetyGuard)
           : Boolean(agriPol.safetyGuard ?? (agriPol.submitComplete === false));
-        const etpPol = campaign.energyTransportPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || {};
-        const etpSingleSafetyGuard = (etpPol.stopBeforeComplete !== undefined)
-          ? Boolean(etpPol.stopBeforeComplete)
-          : (safetyGuard !== false);
-        const etcPol = campaign.energyTransportCommercialPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || {};
-        const etcSingleSafetyGuard = (etcPol.stopBeforeComplete !== undefined)
-          ? Boolean(etcPol.stopBeforeComplete)
-          : (safetyGuard !== false);
+        const etpBasePol = campaign.energyTransportPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || {};
+        const etpPol = (req.body.targetDurationSec !== undefined)
+          ? { ...etpBasePol, targetDurationSec: Number(req.body.targetDurationSec) }
+          : etpBasePol;
+        const etpSingleSafetyGuard = (req.body.safetyGuard !== undefined)
+          ? Boolean(req.body.safetyGuard)
+          : ((etpPol.stopBeforeComplete !== undefined) ? Boolean(etpPol.stopBeforeComplete) : (safetyGuard !== false));
+        const etcBasePol = campaign.energyTransportCommercialPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || {};
+        const etcPol = (req.body.targetDurationSec !== undefined)
+          ? { ...etcBasePol, targetDurationSec: Number(req.body.targetDurationSec) }
+          : etcBasePol;
+        const etcSingleSafetyGuard = (req.body.safetyGuard !== undefined)
+          ? Boolean(req.body.safetyGuard)
+          : ((etcPol.stopBeforeComplete !== undefined) ? Boolean(etcPol.stopBeforeComplete) : (safetyGuard !== false));
 
         const result = isEnergyTransportPrivate
           ? await runEnergyTransportPrivateSurvey({
