@@ -29,12 +29,12 @@ import {
   collectEnergyTransportPolicyFromDom,
   renderEnergyTransportCommercialBlueprint,
   collectEnergyTransportCommercialPolicyFromDom
-} from './modules/blueprint-energy-transport.js?v=20261130_etp_v3';
+} from './modules/blueprint-energy-transport.js?v=20261201_etp_v4';
 import {
   renderUniversalStep3SegmentPanel,
   resolveSurveySegmentAxes,
   isQuotaItemDone
-} from './modules/quota-segment-filter.js?v=20261130_etp_v3';
+} from './modules/quota-segment-filter.js?v=20261201_etp_v4';
 import {
   PRESET_STANDARD,
   PRESET_GROWTH,
@@ -60,7 +60,7 @@ import {
   renderRelimForestryQuotaTable,
   renderEnergyTransportQuotaTable,
   renderEnergyTransportCommercialQuotaTable
-} from './modules/quota-table-renderers.js?v=20261130_etp_v3';
+} from './modules/quota-table-renderers.js?v=20261201_etp_v4';
 import {
   showToast,
   showConfirmModal,

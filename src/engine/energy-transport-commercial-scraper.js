@@ -17,7 +17,10 @@ import {
   createRespondentUsedState,
   pickRespondentFromPool
 } from '../utils/respondent-pool.js';
-import { buildDefaultEnergyTransportPrivateQuota } from './energy-transport-scraper.js';
+import {
+  buildDefaultEnergyTransportPrivateQuota,
+  loadEnergyTransportSheetOverrides
+} from './energy-transport-scraper.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -452,6 +455,11 @@ export function buildDefaultEnergyTransportCommercialQuota({
   );
 
   const regionalPool = loadVerifiedRegionalContactPool(quotasDir);
+  const sheetOverridesAll = loadEnergyTransportSheetOverrides();
+  const sheetMap = new Map(
+    ((sheetOverridesAll.commercial && sheetOverridesAll.commercial[profile.surveyorId]) || [])
+      .map(ov => [Number(ov.seq), ov])
+  );
   const rows = [];
   let seq = 1;
   let taxiCounter = 0;
@@ -460,15 +468,15 @@ export function buildDefaultEnergyTransportCommercialQuota({
   for (const cell of COMMERCIAL_ASSIGNMENT_MATRIX) {
     for (let idx = 0; idx < cell.count; idx++) {
       const seed = (seq + accountOffset * 19) * 157 + idx * 43;
+      const ov = sheetMap.get(seq);
 
       // 1순위: 동일 조사원(김정례/강영미) 해당 지역 남성 실측 응답자
       // 2순위: 타 조사원 해당 지역 남성 실측 응답자
-      // 3순위: 해당 지역 전체 실측 응답자
+      // 3순위: 해당 지역 전체 남성 실측 응답자
       const pickContact = () => {
         const tiers = [
           c => c.region === cell.region && c.gender !== '여' && c.ownerSurveyor.includes(resolvedName),
           c => c.region === cell.region && c.gender !== '여',
-          c => c.region === cell.region,
           c => c.gender !== '여'
         ];
         for (const matcher of tiers) {
@@ -506,6 +514,10 @@ export function buildDefaultEnergyTransportCommercialQuota({
       };
 
       const contact = pickContact();
+      const finalName = (ov && ov.respondentName) ? String(ov.respondentName).trim() : contact.name;
+      const finalPhone = (ov && ov.phone) ? String(ov.phone).trim() : contact.phone;
+      usedState.usedNames.add(finalName);
+      if (finalPhone) usedPhones.add(normalizeMobile010(finalPhone));
       const isTaxi = cell.sectorCode === 'TAXI';
 
       if (isTaxi) {
@@ -535,6 +547,7 @@ export function buildDefaultEnergyTransportCommercialQuota({
         const e6Code = isEv ? '2' : ((taxiCounter + accountOffset) % 3 === 0 ? '1' : '2');
         const e7_2 = (taxiCounter + accountOffset) % 3 === 0 ? '6' : '3';
         const e7_3 = e7_2;
+        const finalCompName = (ov && ov.companyName) ? String(ov.companyName).trim() : '개인택시';
 
         rows.push({
           index: seq,
@@ -550,11 +563,11 @@ export function buildDefaultEnergyTransportCommercialQuota({
           sectorLabel: cell.sectorLabel,
           sq1Dept: '개인택시',
           sq1Title: '대표',
-          respondentName: contact.name,
-          ceoName: contact.name,
+          respondentName: finalName,
+          ceoName: finalName,
           gender: '남',
-          phone: contact.phone,
-          companyName: `${contact.name}개인택시`,
+          phone: finalPhone,
+          companyName: finalCompName,
           industry: `${cell.region} · 개인택시운송업`,
           handledItems: `${tpl.modelDesc} (${tpl.fuelLabel} · ${balance.annualKm.toLocaleString()}km)`,
           a2Code: '3',
@@ -590,6 +603,7 @@ export function buildDefaultEnergyTransportCommercialQuota({
           e7_2,
           e7_3,
           sourceDb: contact.sourceFile,
+          sheetSyncedRev: 2,
           capiResid: '',
           uid: '',
           slotUrl: '',
@@ -619,6 +633,7 @@ export function buildDefaultEnergyTransportCommercialQuota({
         const e3Ranks = (freightCounter + accountOffset) % 2 === 0 ? ['5', '6'] : ['4', '6'];
         const e4Code = ['1', '2', '3', '1'][(freightCounter + accountOffset) % 4];
         const e5Code = (freightCounter + accountOffset) % 2 === 0 ? '1' : '3';
+        const finalCompName = (ov && ov.companyName) ? String(ov.companyName).trim() : `${finalName}${tpl.orgPrefix}`;
 
         rows.push({
           index: seq,
@@ -634,11 +649,11 @@ export function buildDefaultEnergyTransportCommercialQuota({
           sectorLabel: cell.sectorLabel,
           sq1Dept: tpl.orgPrefix,
           sq1Title: '대표',
-          respondentName: contact.name,
-          ceoName: contact.name,
+          respondentName: finalName,
+          ceoName: finalName,
           gender: '남',
-          phone: contact.phone,
-          companyName: `${contact.name}${tpl.orgPrefix}`,
+          phone: finalPhone,
+          companyName: finalCompName,
           industry: `${cell.region} · 개인화물운송업`,
           handledItems: `${tpl.modelDesc} (${tpl.fuelLabel} · ${balance.annualKm.toLocaleString()}km)`,
           a2Code: '3',
@@ -675,6 +690,7 @@ export function buildDefaultEnergyTransportCommercialQuota({
           e7_2: '',
           e7_3: '',
           sourceDb: contact.sourceFile,
+          sheetSyncedRev: 2,
           capiResid: '',
           uid: '',
           slotUrl: '',

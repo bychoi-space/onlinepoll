@@ -1,0 +1,1035 @@
+{
+  "updatedAt": "2026-12-02T03:05:50.668Z",
+  "googleSheetId": "1B4UhO3zhEciuhATCioNT1ufY2EK-xelKwAMYXzDMQbc",
+  "private": {
+    "A105": [
+      {
+        "seq": 1,
+        "respondentName": "전동기",
+        "gender": "남",
+        "age": 55,
+        "careerYearsH02": 25,
+        "phone": "010-2495-8527"
+      },
+      {
+        "seq": 2,
+        "respondentName": "성낙관",
+        "gender": "남",
+        "age": 58,
+        "careerYearsH02": 28,
+        "phone": "010-8394-7835"
+      },
+      {
+        "seq": 3,
+        "respondentName": "고종묵",
+        "gender": "남",
+        "age": 61,
+        "careerYearsH02": 31,
+        "phone": "010-5696-4572"
+      },
+      {
+        "seq": 4,
+        "respondentName": "김성재",
+        "gender": "남",
+        "age": 54,
+        "careerYearsH02": 30,
+        "phone": "010-8206-4761"
+      },
+      {
+        "seq": 5,
+        "respondentName": "장철민",
+        "gender": "남",
+        "age": 56,
+        "careerYearsH02": 36,
+        "phone": "010-8365-8947"
+      },
+      {
+        "seq": 6,
+        "respondentName": "이상윤",
+        "gender": "남",
+        "age": 57,
+        "careerYearsH02": 29,
+        "phone": "010-8479-2547"
+      },
+      {
+        "seq": 7,
+        "respondentName": "김형진",
+        "gender": "남",
+        "age": 44,
+        "careerYearsH02": 19,
+        "phone": "010-9465-6874"
+      },
+      {
+        "seq": 8,
+        "respondentName": "신성수",
+        "gender": "남",
+        "age": 48,
+        "careerYearsH02": 19,
+        "phone": "010-5235-0106"
+      },
+      {
+        "seq": 9,
+        "respondentName": "하장희",
+        "gender": "남",
+        "age": 52,
+        "careerYearsH02": 23,
+        "phone": "010-7757-9991"
+      },
+      {
+        "seq": 10,
+        "respondentName": "곽현모",
+        "gender": "남",
+        "age": 56,
+        "careerYearsH02": 26,
+        "phone": "010-8474-6836"
+      },
+      {
+        "seq": 11,
+        "respondentName": "임경진",
+        "gender": "남",
+        "age": 57,
+        "careerYearsH02": 28,
+        "phone": "010-8776-9410"
+      },
+      {
+        "seq": 12,
+        "respondentName": "김정용",
+        "gender": "남",
+        "age": 62,
+        "careerYearsH02": 41,
+        "phone": "010-8298-9608"
+      },
+      {
+        "seq": 13,
+        "respondentName": "박윤상",
+        "gender": "남",
+        "age": 61,
+        "careerYearsH02": 38,
+        "phone": "010-7967-6584"
+      },
+      {
+        "seq": 14,
+        "respondentName": "박재오",
+        "gender": "남",
+        "age": 56,
+        "careerYearsH02": 30,
+        "phone": "010-5803-8109"
+      },
+      {
+        "seq": 15,
+        "respondentName": "임규형",
+        "gender": "남",
+        "age": 60,
+        "careerYearsH02": 31,
+        "phone": "010-7546-6137"
+      },
+      {
+        "seq": 16,
+        "respondentName": "방준형",
+        "gender": "남",
+        "age": 44,
+        "careerYearsH02": 16,
+        "phone": "010-7928-6745"
+      },
+      {
+        "seq": 17,
+        "respondentName": "박연수",
+        "gender": "남",
+        "age": 47,
+        "careerYearsH02": 19,
+        "phone": "010-2384-9719"
+      },
+      {
+        "seq": 18,
+        "respondentName": "김준석",
+        "gender": "남",
+        "age": 46,
+        "careerYearsH02": 20,
+        "phone": "010-9278-3201"
+      },
+      {
+        "seq": 19,
+        "respondentName": "김종남",
+        "gender": "남",
+        "age": 40,
+        "careerYearsH02": 17,
+        "phone": "010-4965-2869"
+      },
+      {
+        "seq": 20,
+        "respondentName": "김용섭",
+        "gender": "남",
+        "age": 45,
+        "careerYearsH02": 22,
+        "phone": "010-5890-4976"
+      },
+      {
+        "seq": 21,
+        "respondentName": "김제찬",
+        "gender": "남",
+        "age": 56,
+        "careerYearsH02": 27,
+        "phone": "010-8299-5078"
+      },
+      {
+        "seq": 22,
+        "respondentName": "박강현",
+        "gender": "남",
+        "age": 60,
+        "careerYearsH02": 31,
+        "phone": "010-3944-1247"
+      },
+      {
+        "seq": 23,
+        "respondentName": "김선희",
+        "gender": "남",
+        "age": 48,
+        "careerYearsH02": 13,
+        "phone": "010-3983-3544"
+      },
+      {
+        "seq": 24,
+        "respondentName": "박호균",
+        "gender": "남",
+        "age": 45,
+        "careerYearsH02": 10,
+        "phone": "010-4871-1438"
+      },
+      {
+        "seq": 25,
+        "respondentName": "박세화",
+        "gender": "남",
+        "age": 47,
+        "careerYearsH02": 15,
+        "phone": "010-5070-4936"
+      },
+      {
+        "seq": 26,
+        "respondentName": "김동열",
+        "gender": "남",
+        "age": 61,
+        "careerYearsH02": 33,
+        "phone": "010-4824-2871"
+      },
+      {
+        "seq": 27,
+        "respondentName": "김동영",
+        "gender": "남",
+        "age": 62,
+        "careerYearsH02": 18,
+        "phone": "010-8401-7863"
+      },
+      {
+        "seq": 28,
+        "respondentName": "김광우",
+        "gender": "남",
+        "age": 43,
+        "careerYearsH02": 16,
+        "phone": "010-3946-5715"
+      },
+      {
+        "seq": 29,
+        "respondentName": "윤선일",
+        "gender": "남",
+        "age": 49,
+        "careerYearsH02": 24,
+        "phone": "010-2417-2134"
+      },
+      {
+        "seq": 30,
+        "respondentName": "안서현",
+        "gender": "남",
+        "age": 48,
+        "careerYearsH02": 12,
+        "phone": "010-3123-7755"
+      },
+      {
+        "seq": 31,
+        "respondentName": "배현우",
+        "gender": "남",
+        "age": 47,
+        "careerYearsH02": 13,
+        "phone": "010-7608-2318"
+      },
+      {
+        "seq": 32,
+        "respondentName": "서승호",
+        "gender": "남",
+        "age": 49,
+        "careerYearsH02": 10,
+        "phone": "010-7632-2436"
+      },
+      {
+        "seq": 33,
+        "respondentName": "이경훈",
+        "gender": "남",
+        "age": 52,
+        "careerYearsH02": 24,
+        "phone": "010-8485-5676"
+      },
+      {
+        "seq": 34,
+        "respondentName": "한재민",
+        "gender": "남",
+        "age": 58,
+        "careerYearsH02": 30,
+        "phone": "010-7607-6739"
+      },
+      {
+        "seq": 35,
+        "respondentName": "박은호",
+        "gender": "남",
+        "age": 61,
+        "careerYearsH02": 21,
+        "phone": "010-7934-7835"
+      },
+      {
+        "seq": 36,
+        "respondentName": "이호범",
+        "gender": "남",
+        "age": 58,
+        "careerYearsH02": 26,
+        "phone": "010-7602-1293"
+      },
+      {
+        "seq": 37,
+        "respondentName": "민경임",
+        "gender": "남",
+        "age": 60,
+        "careerYearsH02": 28,
+        "phone": "010-8489-5726"
+      },
+      {
+        "seq": 38,
+        "respondentName": "이준규",
+        "gender": "남",
+        "age": 53,
+        "careerYearsH02": 28,
+        "phone": "010-3992-3175"
+      },
+      {
+        "seq": 39,
+        "respondentName": "이영호",
+        "gender": "남",
+        "age": 55,
+        "careerYearsH02": 27,
+        "phone": "010-5891-3212"
+      },
+      {
+        "seq": 40,
+        "respondentName": "김재명",
+        "gender": "남",
+        "age": 57,
+        "careerYearsH02": 30,
+        "phone": "010-3983-7174"
+      },
+      {
+        "seq": 41,
+        "respondentName": "강이준",
+        "gender": "남",
+        "age": 59,
+        "careerYearsH02": 32,
+        "phone": "010-5750-5419"
+      },
+      {
+        "seq": 42,
+        "respondentName": "오남우",
+        "gender": "남",
+        "age": 49,
+        "careerYearsH02": 22,
+        "phone": "010-8531-4973"
+      },
+      {
+        "seq": 43,
+        "respondentName": "이명재",
+        "gender": "남",
+        "age": 53,
+        "careerYearsH02": 25,
+        "phone": "010-7465-6259"
+      },
+      {
+        "seq": 44,
+        "respondentName": "김시훈",
+        "gender": "남",
+        "age": 55,
+        "careerYearsH02": 24,
+        "phone": "010-4695-9275"
+      },
+      {
+        "seq": 45,
+        "respondentName": "김재욱",
+        "gender": "남",
+        "age": 58,
+        "careerYearsH02": 27,
+        "phone": "010-4214-7992"
+      },
+      {
+        "seq": 46,
+        "respondentName": "오재명",
+        "gender": "남",
+        "age": 60,
+        "careerYearsH02": 29,
+        "phone": "010-7212-4178"
+      }
+    ],
+    "A101": [
+      {
+        "seq": 1,
+        "respondentName": "정재학",
+        "gender": "남",
+        "age": 47,
+        "careerYearsH02": 20,
+        "phone": "010-8356-1145"
+      },
+      {
+        "seq": 2,
+        "respondentName": "박진수",
+        "gender": "남",
+        "age": 52,
+        "careerYearsH02": 25,
+        "phone": "010-7939-4387"
+      },
+      {
+        "seq": 3,
+        "respondentName": "최기주",
+        "gender": "남",
+        "age": 54,
+        "careerYearsH02": 23,
+        "phone": "010-2418-2356"
+      },
+      {
+        "seq": 4,
+        "respondentName": "김주석",
+        "gender": "남",
+        "age": 57,
+        "careerYearsH02": 26,
+        "phone": "010-2889-8465"
+      },
+      {
+        "seq": 5,
+        "respondentName": "송지훈",
+        "gender": "남",
+        "age": 43,
+        "careerYearsH02": 18,
+        "phone": "010-2619-1298"
+      },
+      {
+        "seq": 6,
+        "respondentName": "김재균",
+        "gender": "남",
+        "age": 43,
+        "careerYearsH02": 19,
+        "phone": "010-9914-8409"
+      },
+      {
+        "seq": 7,
+        "respondentName": "고동균",
+        "gender": "남",
+        "age": 56,
+        "careerYearsH02": 29,
+        "phone": "010-3946-2372"
+      },
+      {
+        "seq": 8,
+        "respondentName": "김요셉",
+        "gender": "남",
+        "age": 60,
+        "careerYearsH02": 33,
+        "phone": "010-2098-1694"
+      },
+      {
+        "seq": 9,
+        "respondentName": "송민규",
+        "gender": "남",
+        "age": 43,
+        "careerYearsH02": 18,
+        "phone": "010-7173-9548"
+      },
+      {
+        "seq": 10,
+        "respondentName": "황준혁",
+        "gender": "남",
+        "age": 47,
+        "careerYearsH02": 21,
+        "phone": "010-7963-7432"
+      },
+      {
+        "seq": 11,
+        "respondentName": "이윤종",
+        "gender": "남",
+        "age": 50,
+        "careerYearsH02": 20,
+        "phone": "010-7268-2108"
+      },
+      {
+        "seq": 12,
+        "respondentName": "김형호",
+        "gender": "남",
+        "age": 48,
+        "careerYearsH02": 22,
+        "phone": "010-8327-1587"
+      },
+      {
+        "seq": 13,
+        "respondentName": "노대형",
+        "gender": "남",
+        "age": 51,
+        "careerYearsH02": 25,
+        "phone": "010-8205-2870"
+      },
+      {
+        "seq": 14,
+        "respondentName": "엄윤성",
+        "gender": "남",
+        "age": 53,
+        "careerYearsH02": 28,
+        "phone": "010-9916-3997"
+      },
+      {
+        "seq": 15,
+        "respondentName": "이민규",
+        "gender": "남",
+        "age": 43,
+        "careerYearsH02": 18,
+        "phone": "010-4089-6392"
+      },
+      {
+        "seq": 16,
+        "respondentName": "이기원",
+        "gender": "남",
+        "age": 57,
+        "careerYearsH02": 30,
+        "phone": "010-9136-2169"
+      },
+      {
+        "seq": 17,
+        "respondentName": "최병문",
+        "gender": "남",
+        "age": 59,
+        "careerYearsH02": 32,
+        "phone": "010-8361-8524"
+      },
+      {
+        "seq": 18,
+        "respondentName": "한태수",
+        "gender": "남",
+        "age": 61,
+        "careerYearsH02": 32,
+        "phone": "010-2359-9018"
+      },
+      {
+        "seq": 19,
+        "respondentName": "안인철",
+        "gender": "남",
+        "age": 41,
+        "careerYearsH02": 14,
+        "phone": "010-5590-9675"
+      },
+      {
+        "seq": 20,
+        "respondentName": "현경민",
+        "gender": "남",
+        "age": 65,
+        "careerYearsH02": 37,
+        "phone": "010-8108-5113"
+      },
+      {
+        "seq": 21,
+        "respondentName": "홍성원",
+        "gender": "남",
+        "age": 44,
+        "careerYearsH02": 18,
+        "phone": "010-4965-9772"
+      },
+      {
+        "seq": 22,
+        "respondentName": "김정호",
+        "gender": "남",
+        "age": 49,
+        "careerYearsH02": 23,
+        "phone": "010-8973-4275"
+      },
+      {
+        "seq": 23,
+        "respondentName": "문세준",
+        "gender": "남",
+        "age": 52,
+        "careerYearsH02": 27,
+        "phone": "010-8275-4512"
+      },
+      {
+        "seq": 24,
+        "respondentName": "박민준",
+        "gender": "남",
+        "age": 56,
+        "careerYearsH02": 28,
+        "phone": "010-5568-3255"
+      },
+      {
+        "seq": 25,
+        "respondentName": "엄정식",
+        "gender": "남",
+        "age": 41,
+        "careerYearsH02": 16,
+        "phone": "010-9081-5469"
+      },
+      {
+        "seq": 26,
+        "respondentName": "김홍식",
+        "gender": "남",
+        "age": 64,
+        "careerYearsH02": 36,
+        "phone": "010-4891-1496"
+      },
+      {
+        "seq": 27,
+        "respondentName": "박원준",
+        "gender": "남",
+        "age": 43,
+        "careerYearsH02": 18,
+        "phone": "010-8178-2768"
+      },
+      {
+        "seq": 28,
+        "respondentName": "부기호",
+        "gender": "남",
+        "age": 43,
+        "careerYearsH02": 17,
+        "phone": "010-7642-8376"
+      },
+      {
+        "seq": 29,
+        "respondentName": "박윤철",
+        "gender": "남",
+        "age": 48,
+        "careerYearsH02": 24,
+        "phone": "010-2069-7153"
+      },
+      {
+        "seq": 30,
+        "respondentName": "한승호",
+        "gender": "남",
+        "age": 60,
+        "careerYearsH02": 30,
+        "phone": "010-8054-7107"
+      },
+      {
+        "seq": 31,
+        "respondentName": "이지훈",
+        "gender": "남",
+        "age": 53,
+        "careerYearsH02": 27,
+        "phone": "010-3965-6318"
+      },
+      {
+        "seq": 32,
+        "respondentName": "임경수",
+        "gender": "남",
+        "age": 55,
+        "careerYearsH02": 29,
+        "phone": "010-2877-5408"
+      },
+      {
+        "seq": 33,
+        "respondentName": "정기훈",
+        "gender": "남",
+        "age": 57,
+        "careerYearsH02": 29,
+        "phone": "010-8018-1154"
+      },
+      {
+        "seq": 34,
+        "respondentName": "신광훈",
+        "gender": "남",
+        "age": 59,
+        "careerYearsH02": 31,
+        "phone": "010-6493-9265"
+      },
+      {
+        "seq": 35,
+        "respondentName": "조재형",
+        "gender": "남",
+        "age": 43,
+        "careerYearsH02": 18,
+        "phone": "010-8427-4581"
+      },
+      {
+        "seq": 36,
+        "respondentName": "최성재",
+        "gender": "남",
+        "age": 52,
+        "careerYearsH02": 23,
+        "phone": "010-2453-7319"
+      },
+      {
+        "seq": 37,
+        "respondentName": "이경호",
+        "gender": "남",
+        "age": 54,
+        "careerYearsH02": 25,
+        "phone": "010-2539-7681"
+      },
+      {
+        "seq": 38,
+        "respondentName": "이주엽",
+        "gender": "남",
+        "age": 57,
+        "careerYearsH02": 28,
+        "phone": "010-9574-8572"
+      },
+      {
+        "seq": 39,
+        "respondentName": "전승호",
+        "gender": "남",
+        "age": 59,
+        "careerYearsH02": 27,
+        "phone": "010-2871-7691"
+      },
+      {
+        "seq": 40,
+        "respondentName": "라석주",
+        "gender": "남",
+        "age": 63,
+        "careerYearsH02": 30,
+        "phone": "010-6536-9958"
+      },
+      {
+        "seq": 41,
+        "respondentName": "이석환",
+        "gender": "남",
+        "age": 56,
+        "careerYearsH02": 30,
+        "phone": "010-3964-3778"
+      },
+      {
+        "seq": 42,
+        "respondentName": "임성민",
+        "gender": "남",
+        "age": 60,
+        "careerYearsH02": 31,
+        "phone": "010-4968-2765"
+      },
+      {
+        "seq": 43,
+        "respondentName": "남궁병",
+        "gender": "남",
+        "age": 44,
+        "careerYearsH02": 16,
+        "phone": "010-5322-6574"
+      },
+      {
+        "seq": 44,
+        "respondentName": "남궁혁",
+        "gender": "남",
+        "age": 47,
+        "careerYearsH02": 19,
+        "phone": "010-8469-4333"
+      },
+      {
+        "seq": 45,
+        "respondentName": "최동화",
+        "gender": "남",
+        "age": 51,
+        "careerYearsH02": 23,
+        "phone": "010-5846-2935"
+      },
+      {
+        "seq": 46,
+        "respondentName": "이정원",
+        "gender": "남",
+        "age": 54,
+        "careerYearsH02": 26,
+        "phone": "010-8145-2348"
+      }
+    ]
+  },
+  "commercial": {
+    "A105": [
+      {
+        "seq": 1,
+        "respondentName": "이영민",
+        "companyName": "개인택시",
+        "phone": "010-5586-3601"
+      },
+      {
+        "seq": 2,
+        "respondentName": "오경훈",
+        "companyName": "개인택시",
+        "phone": "010-4716-8104"
+      },
+      {
+        "seq": 3,
+        "respondentName": "이형수",
+        "companyName": "개인택시",
+        "phone": "010-8334-1093"
+      },
+      {
+        "seq": 4,
+        "respondentName": "임훈석",
+        "companyName": "개인택시",
+        "phone": "010-5872-9458"
+      },
+      {
+        "seq": 5,
+        "respondentName": "한동훈",
+        "companyName": "개인택시",
+        "phone": "010-8480-7924"
+      },
+      {
+        "seq": 6,
+        "respondentName": "박재식",
+        "companyName": "친절한 용달화물",
+        "phone": "010-5161-9099"
+      },
+      {
+        "seq": 7,
+        "respondentName": "이석원",
+        "companyName": "이석원용달화물",
+        "phone": "010-3118-2755"
+      },
+      {
+        "seq": 8,
+        "respondentName": "김진구",
+        "companyName": "없음",
+        "phone": "010-8069-3681"
+      },
+      {
+        "seq": 9,
+        "respondentName": "이동열",
+        "companyName": "개인택시",
+        "phone": "010-5830-4695"
+      },
+      {
+        "seq": 10,
+        "respondentName": "김현종",
+        "companyName": "개인택시",
+        "phone": "010-9552-7298"
+      },
+      {
+        "seq": 11,
+        "respondentName": "이선재",
+        "companyName": "개인택시",
+        "phone": "010-6403-2243"
+      },
+      {
+        "seq": 12,
+        "respondentName": "여준석",
+        "companyName": "개인택시",
+        "phone": "010-2971-4882"
+      },
+      {
+        "seq": 13,
+        "respondentName": "김영준",
+        "companyName": "없음",
+        "phone": "010-2006-2571"
+      },
+      {
+        "seq": 14,
+        "respondentName": "강구태",
+        "companyName": "없음",
+        "phone": "010-5270-2799"
+      },
+      {
+        "seq": 15,
+        "respondentName": "심윤호",
+        "companyName": "없음",
+        "phone": "010-5619-6485"
+      },
+      {
+        "seq": 16,
+        "respondentName": "장홍철",
+        "companyName": "없음",
+        "phone": "010-4926-6711"
+      },
+      {
+        "seq": 17,
+        "respondentName": "이성문",
+        "companyName": "개인택시",
+        "phone": "010-9156-8947"
+      },
+      {
+        "seq": 18,
+        "respondentName": "고창수",
+        "companyName": "개인택시",
+        "phone": "010-3487-0187"
+      },
+      {
+        "seq": 19,
+        "respondentName": "박성환",
+        "companyName": "개인택시",
+        "phone": "010-9135-3458"
+      },
+      {
+        "seq": 20,
+        "respondentName": "강형우",
+        "companyName": "없음",
+        "phone": "010-8988-8441"
+      },
+      {
+        "seq": 21,
+        "respondentName": "윤영석",
+        "companyName": "윤영석개별화물",
+        "phone": "010-8340-2090"
+      },
+      {
+        "seq": 22,
+        "respondentName": "안재헌",
+        "companyName": "만중용달화물",
+        "phone": "010-6241-8167"
+      },
+      {
+        "seq": 23,
+        "respondentName": "선일성",
+        "companyName": "경기용달",
+        "phone": "010-3378-7137"
+      }
+    ],
+    "A101": [
+      {
+        "seq": 1,
+        "respondentName": "박종길",
+        "companyName": "개인택시",
+        "phone": "010-9170-5772"
+      },
+      {
+        "seq": 2,
+        "respondentName": "제해종",
+        "companyName": "개인택시",
+        "phone": "010-5923-5174"
+      },
+      {
+        "seq": 3,
+        "respondentName": "전용환",
+        "companyName": "개인택시",
+        "phone": "010-9817-2715"
+      },
+      {
+        "seq": 4,
+        "respondentName": "이권준",
+        "companyName": "개인택시",
+        "phone": "010-4427-0645"
+      },
+      {
+        "seq": 5,
+        "respondentName": "배영남",
+        "companyName": "개인택시",
+        "phone": "010-8297-8755"
+      },
+      {
+        "seq": 6,
+        "respondentName": "이영철",
+        "companyName": "화물",
+        "phone": "010-6753-6594"
+      },
+      {
+        "seq": 7,
+        "respondentName": "김순규",
+        "companyName": "개별화물",
+        "phone": "010-6524-4170"
+      },
+      {
+        "seq": 8,
+        "respondentName": "유석구",
+        "companyName": "없음",
+        "phone": "010-7138-0704"
+      },
+      {
+        "seq": 9,
+        "respondentName": "이한규",
+        "companyName": "개인택시",
+        "phone": "010-7603-5175"
+      },
+      {
+        "seq": 10,
+        "respondentName": "윤치용",
+        "companyName": "개인택시",
+        "phone": "010-7652-4581"
+      },
+      {
+        "seq": 11,
+        "respondentName": "김대한",
+        "companyName": "개인택시",
+        "phone": "010-9134-4098"
+      },
+      {
+        "seq": 12,
+        "respondentName": "이준형",
+        "companyName": "개인택시",
+        "phone": "010-3946-6751"
+      },
+      {
+        "seq": 13,
+        "respondentName": "김성우",
+        "companyName": "정기화물",
+        "phone": "010-6318-8356"
+      },
+      {
+        "seq": 14,
+        "respondentName": "오동준",
+        "companyName": "인천용달",
+        "phone": "010-8497-2078"
+      },
+      {
+        "seq": 15,
+        "respondentName": "박종렬",
+        "companyName": "원룸이사",
+        "phone": "010-9809-9425"
+      },
+      {
+        "seq": 16,
+        "respondentName": "정승혁",
+        "companyName": "없음",
+        "phone": "010-3799-4958"
+      },
+      {
+        "seq": 17,
+        "respondentName": "권오성",
+        "companyName": "개인택시",
+        "phone": "010-5297-1743"
+      },
+      {
+        "seq": 18,
+        "respondentName": "김선중",
+        "companyName": "개인택시",
+        "phone": "010-4155-4796"
+      },
+      {
+        "seq": 19,
+        "respondentName": "최민규",
+        "companyName": "개인택시",
+        "phone": "010-3481-2179"
+      },
+      {
+        "seq": 20,
+        "respondentName": "조광석",
+        "companyName": "없음",
+        "phone": "010-7699-1578"
+      },
+      {
+        "seq": 21,
+        "respondentName": "박정배",
+        "companyName": "없음",
+        "phone": "010-5904-8325"
+      },
+      {
+        "seq": 22,
+        "respondentName": "이승철",
+        "companyName": "없음",
+        "phone": "010-5505-2743"
+      },
+      {
+        "seq": 23,
+        "respondentName": "강희철",
+        "companyName": "없음",
+        "phone": "010-9127-9547"
+      }
+    ],
+    "A101_sparePhones": [
+      "010-7587-3468",
+      "010-4967-4027",
+      "010-8103-9842",
+      "010-8460-4791",
+      "010-4427-0589"
+    ]
+  }
+}

@@ -20,6 +20,28 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '../..');
 const defaultQuotasDir = path.join(rootDir, 'data', 'quotas');
+const sheetOverridesPath = path.join(rootDir, 'src', 'config', 'energy-transport-sheet-overrides.json');
+
+export const EDU_LABELS_H04 = {
+  '01': '초등학교 졸업 이하',
+  '02': '중학교 졸업',
+  '03': '고등학교 졸업',
+  '04': '대학교 재학',
+  '05': '전문대학 졸업',
+  '06': '4년제 대학졸업 이상',
+  '07': '대학원 이상'
+};
+
+export function loadEnergyTransportSheetOverrides() {
+  try {
+    if (fs.existsSync(sheetOverridesPath)) {
+      return JSON.parse(fs.readFileSync(sheetOverridesPath, 'utf-8'));
+    }
+  } catch (err) {
+    logger.warn(`[에너지총조사 수송 구글시트 오버라이드 로드 경고] ${err.message}`);
+  }
+  return { private: {}, commercial: {} };
+}
 
 export const ENERGY_TRANSPORT_PRIVATE_SNUM = 6470;
 export const ENERGY_TRANSPORT_PRIVATE_GPID = 'GR20260827-1-001-03';
@@ -545,8 +567,10 @@ export const ENERGY_TRANSPORT_QUOTA_COLUMNS = [
   { key: 'annualKmB01', label: '2025주행거리(km)' },
   { key: 'feltEffB06', label: '체감연비(B06)' },
   { key: 'respondentName', label: '응답자성명' },
+  { key: 'phone', label: '전화번호' },
   { key: 'gender', label: '성별' },
   { key: 'age', label: '만연령' },
+  { key: 'eduLabel', label: '최종학력(H04)' },
   { key: 'careerYearsH02', label: '운전경력(년)' },
   { key: 'uid', label: '컨택UID' },
   { key: 'status', label: '진행상태' }
@@ -645,6 +669,11 @@ export function buildDefaultEnergyTransportPrivateQuota({
   const usedState = createRespondentUsedState(priorExcluded);
   const matrix = getAssignmentMatrixForSurveyor(profile.surveyorId);
   const accountOffset = profile.surveyorId === 'A101' ? 5 : 0;
+  const sheetOverridesAll = loadEnergyTransportSheetOverrides();
+  const sheetMap = new Map(
+    ((sheetOverridesAll.private && sheetOverridesAll.private[profile.surveyorId]) || [])
+      .map(ov => [Number(ov.seq), ov])
+  );
   const rows = [];
   let seq = 1;
 
@@ -656,26 +685,38 @@ export function buildDefaultEnergyTransportPrivateQuota({
       const seed = (seq + accountOffset * 13) * 131 + cellIdx * 37;
       const modelSpec = tpl.models[(seq + cellIdx + accountOffset) % tpl.models.length];
       const dist = regMeta.districts[(seq + cellIdx * 3 + accountOffset * 2) % regMeta.districts.length];
+      const ov = sheetMap.get(seq);
 
-      // 승합 15인승 이하는 남/여 자연 혼합(남 80%, 여 20%), 화물/중대형승합은 남성 우선 배정
-      const wantedGender = tpl.preferredGender || ((seq + accountOffset) % 5 === 0 ? '여' : '남');
+      // 조사대상 기준: 전원 남성('남') · 만 40세~69세(40대~60대) 고정 배정 + 구글시트 확정값 우선 적용
+      const minTargetAge = Math.max(40, tpl.minDriverAge || 42);
+      const maxTargetAge = Math.min(68, Math.max(minTargetAge + 4, tpl.maxDriverAge || 66));
       const persona = pickRespondentFromPool({
-        gender: wantedGender,
-        minAge: tpl.minDriverAge,
-        maxAge: tpl.maxDriverAge,
+        gender: '남',
+        minAge: minTargetAge,
+        maxAge: maxTargetAge,
         seed: profile.seedBase + seq * 17,
         usedState
       });
 
-      const age = Math.max(tpl.minDriverAge || 28, Math.min(70, Number(persona.age) || 46));
-      const genderLabel = persona.gender === '여' ? '여' : '남';
-      const genderCodeH03 = genderLabel === '여' ? '02' : '01';
-      const maxCareer = Math.max(3, age - 20);
-      const minCareer = tpl.requireLargeLicense ? 14 : 5;
-      const careerYearsH02 = Math.min(
-        age - 18,
-        Math.max(minCareer, Math.min(maxCareer, Math.round(maxCareer * 0.68) + ((seq + accountOffset) % 4)))
+      const respondentName = (ov && ov.respondentName) ? String(ov.respondentName).trim() : persona.name;
+      usedState.usedNames.add(respondentName);
+
+      const rawAge = (ov && Number(ov.age) >= 40 && Number(ov.age) <= 69)
+        ? Number(ov.age)
+        : Number(persona.age) || 52;
+      const age = Math.max(40, Math.min(69, rawAge));
+      const genderLabel = '남';
+      const genderCodeH03 = '01';
+      const maxCareer = Math.max(10, age - 20);
+      const minCareer = tpl.requireLargeLicense ? 16 : 12;
+      const defaultCareer = Math.min(
+        age - 19,
+        Math.max(minCareer, Math.min(maxCareer, Math.round(maxCareer * 0.75) + ((seq + accountOffset) % 4)))
       );
+      const careerYearsH02 = (ov && Number(ov.careerYearsH02) >= 5)
+        ? Math.min(age - 18, Number(ov.careerYearsH02))
+        : defaultCareer;
+      const phone = (ov && ov.phone) ? String(ov.phone).trim() : '';
 
       // 연식(A06)·최초등록년월(A07) vs 본인 구입·운용년월(SQ06) 3단 시계열 정합 (<= 2024년 11월)
       const firstRegYear = detBetween(modelSpec.yearRange[0], modelSpec.yearRange[1], seed);
@@ -733,10 +774,13 @@ export function buildDefaultEnergyTransportPrivateQuota({
         : (energy.weeklyDaysB03 === 5 ? ((seq + accountOffset) % 2 === 0 ? 75 : 80) : 70);
       const transitSharePctI04 = 100 - carSharePctI04;
 
-      // 보유형태·주용도·차종 연동 직업(H05)·학력(H04)·소득(H06)·주거/주차(I01/I02)
-      const eduChoices = tpl.requireLargeLicense
-        ? ['03', '03', '05', '06']
-        : ['03', '05', '06', '06', '03'];
+      // 학력(H04): 50~60대(age >= 50)는 고졸('03') 위주(약 83%), 40대는 고졸·전문대·대졸 현실 배분
+      const eduChoices = age >= 50
+        ? ['03', '03', '03', '03', '05', '03']
+        : (tpl.requireLargeLicense ? ['03', '03', '05', '06'] : ['03', '05', '03', '06']);
+      const eduCodeH04 = eduChoices[(seq + accountOffset) % eduChoices.length];
+      const eduLabel = EDU_LABELS_H04[eduCodeH04] || '고등학교 졸업';
+
       const jobChoices = sq03Code === '03'
         ? ['08', '03', '08', '07']
         : (tpl.vehicleCategory === '화물'
@@ -817,8 +861,9 @@ export function buildDefaultEnergyTransportPrivateQuota({
         knowExactEffB07: energy.knowExactEffB07,
         exactEffB08: energy.exactEffB08,
         rangeAfterRefuelB09: energy.rangeAfterRefuelB09,
-        respondentName: persona.name,
-        ceoName: persona.name,
+        respondentName,
+        ceoName: respondentName,
+        phone,
         companyName: `[${regMeta.region}] ${tpl.cellLabel} #${cellIdx + 1} (${modelSpec.model})`,
         industry: `${regMeta.region} · ${tpl.vehicleGroupLabel}`,
         handledItems: `${modelSpec.brand} ${modelSpec.model} (${specSummary} · ${modelSpec.fuelLabel} · ${sq03Label})`,
@@ -827,10 +872,11 @@ export function buildDefaultEnergyTransportPrivateQuota({
         genderCodeH03,
         age,
         ceoAge: age,
-        ageGroup: persona.ageGroup || `${Math.floor(age / 10) * 10}대`,
+        ageGroup: `${Math.floor(age / 10) * 10}대`,
         birthYear: 2026 - age,
         careerYearsH02,
-        eduCodeH04: eduChoices[(seq + accountOffset) % eduChoices.length],
+        eduCodeH04,
+        eduLabel,
         jobCodeH05: jobChoices[(seq + accountOffset) % jobChoices.length],
         incomeCodeH06: incomeChoices[(seq + accountOffset) % incomeChoices.length],
         householdSizeH07: detBetween(2, 4, seed + 41),
@@ -839,6 +885,7 @@ export function buildDefaultEnergyTransportPrivateQuota({
         transitWalkCodeI03: walkChoices[(seq + accountOffset) % walkChoices.length],
         carSharePctI04,
         transitSharePctI04,
+        sheetSyncedRev: 2,
         slotUrl: ENERGY_TRANSPORT_PRIVATE_PORTAL_URL,
         surveyUrl: ENERGY_TRANSPORT_PRIVATE_PORTAL_URL,
         status: '대기',
@@ -919,8 +966,10 @@ export function persistEnergyTransportPrivateQuota({
     '트립인지(B07)': it.knowExactEffB07 === '01' ? `알고있음(${it.exactEffB08})` : '모름',
     '1회충전주행B09(km)': it.rangeAfterRefuelB09 || 0,
     '응답자성명': it.respondentName || '',
+    '전화번호': it.phone || '',
     '성별': it.gender || '',
     '만연령': it.age || '',
+    '최종학력(H04)': it.eduLabel || EDU_LABELS_H04[it.eduCodeH04] || '고등학교 졸업',
     '운전경력(년)': it.careerYearsH02 || '',
     '자가용비중I04(%)': it.carSharePctI04 || 75,
     '컨택UID': it.uid || '(미발번)',

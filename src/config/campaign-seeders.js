@@ -1536,7 +1536,7 @@ export function seedInitialCampaigns({
               const seqKey = Number(row.seq || row.index || (idx + 1));
               const fresh = freshBySeq.get(seqKey);
               const isUntouched = !row.uid && (!row.quotaStatus || row.quotaStatus === 'ready') && !row.customGuide;
-              if (fresh && isUntouched && !row.exactEffB08) {
+              if (fresh && isUntouched && (!row.exactEffB08 || row.sheetSyncedRev !== 2)) {
                 upgradedRows++;
                 return { ...fresh };
               }
@@ -1633,6 +1633,36 @@ export function seedInitialCampaigns({
               masterBaseline: existingEtc.masterBaseline || { policy: mergedPolicy },
               hasMasterBlueprint: true
             });
+          } else {
+            const freshBySeq = new Map(etcList.map(r => [Number(r.seq || r.index), r]));
+            let upgradedRows = 0;
+            const nextDb = curDb.map((row, idx) => {
+              const seqKey = Number(row.seq || row.index || (idx + 1));
+              const fresh = freshBySeq.get(seqKey);
+              const isUntouched = (!row.quotaStatus || row.quotaStatus === 'ready') && !row.customGuide;
+              if (fresh && isUntouched && row.sheetSyncedRev !== 2) {
+                upgradedRows++;
+                return {
+                  ...fresh,
+                  capiResid: row.capiResid || fresh.capiResid || '',
+                  uid: row.uid || fresh.uid || '',
+                  slotUrl: row.slotUrl || fresh.slotUrl || '',
+                  surveyUrl: row.surveyUrl || fresh.surveyUrl || '',
+                  status: row.capiResid ? row.status : fresh.status,
+                  progress: row.capiResid ? row.progress : fresh.progress
+                };
+              }
+              return row;
+            });
+            if (upgradedRows > 0) {
+              CampaignStore.updateCampaign(cSpec.id, {
+                quotaDatabase: nextDb,
+                energyTransportCommercialPolicy: mergedPolicy,
+                surveyBlueprintPolicy: mergedPolicy,
+                masterBaseline: existingEtc.masterBaseline || { policy: mergedPolicy },
+                hasMasterBlueprint: true
+              });
+            }
           }
         }
       }

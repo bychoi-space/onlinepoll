@@ -3140,8 +3140,9 @@ export function renderEnergyTransportQuotaTable({
           <div class="font-caption text-dim">체감 ${escapeHtml(String(item.feltEffB06 || '-'))}${item.fuelCodeA11 === '04' ? 'Km/kWh' : 'Km/L'} · 월${escapeHtml(String(item.monthlyRefuelB04 || '-'))}회×${escapeHtml(String(item.onceRefuelAmtB05 || '-'))}${item.fuelCodeA11 === '04' ? 'kWh' : 'L'}</div>
         </td>
         <td>
-          <div><strong>${escapeHtml(item.respondentName || '-')}</strong> (${escapeHtml(item.gender || '-')} · 만${escapeHtml(String(item.age || '-'))}세)</div>
-          <div class="font-caption text-dim">운전경력 ${escapeHtml(String(item.careerYearsH02 || '-'))}년 · 자가용 ${escapeHtml(String(item.carSharePctI04 || 75))}%</div>
+          <div><strong>${escapeHtml(item.respondentName || '-')}</strong> (${escapeHtml(item.gender || '남')} · 만${escapeHtml(String(item.age || '-'))}세)</div>
+          <div class="font-caption font-mono text-primary-color">${escapeHtml(item.phone || '-')}</div>
+          <div class="font-caption text-dim">${escapeHtml(item.eduLabel || (item.eduCodeH04 === '03' ? '고등학교 졸업' : (item.eduCodeH04 === '05' ? '전문대학 졸업' : '4년제 대졸 이상')))} · 경력 ${escapeHtml(String(item.careerYearsH02 || '-'))}년</div>
         </td>
         <td class="text-center">${uidDisplay}</td>
         <td class="text-center">${statusBadge}</td>

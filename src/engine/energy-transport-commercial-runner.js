@@ -613,7 +613,7 @@ export async function runEnergyTransportCommercialSlot({
         continue;
       }
 
-      if (/svyF008\.asp/i.test(pageName)) {
+      if (/svyF008\.asp/i.test(pageName) && effectiveSlot.sectorCode === 'FREIGHT') {
         report('svyF008', '58%', `D1 영업용 화물차량 운행·연비·소비량 등록 (${effectiveSlot.annualKm.toLocaleString()}km)`);
         await fillRepeatVehicleModule(page, effectiveSlot, 'FREIGHT');
         continue;
@@ -684,6 +684,20 @@ export async function runEnergyTransportCommercialSlot({
           break;
         }
         await clickNextAndWaitNavigation(page, 'svyF017');
+        continue;
+      }
+
+      // SP7 중간 자동분기 패스스루 페이지(svyF004~svyF009, svyF018 등 onload="document.frm.submit()") 대기·복구
+      if (/svyF0(0[4-9]|18)\.asp/i.test(pageName)) {
+        await page.evaluate(() => {
+          const onloadAttr = String(document.body?.getAttribute('onload') || '');
+          const hasUi = Boolean(document.querySelector('#BtnNextPage, #btnAddData'));
+          if (!hasUi && document.frm && (/frm\.submit/i.test(onloadAttr) || document.readyState === 'complete')) {
+            document.frm.submit();
+          }
+        }).catch(err => logger.debug?.(`[SP7 패스스루 전환 중] ${err.message}`));
+        await page.waitForTimeout(400);
+        await waitForSp7InteractivePage(page, 25000);
         continue;
       }
 
