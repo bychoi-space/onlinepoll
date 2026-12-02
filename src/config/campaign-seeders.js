@@ -943,6 +943,14 @@ export function seedInitialCampaigns({
                   match.sheetName = ggItem.sheetName;
                   needGgUpdate = true;
                 }
+                if (!match.companyName && ggItem.companyName) {
+                  match.companyName = ggItem.companyName;
+                  needGgUpdate = true;
+                }
+                if (!match.bizNumber && ggItem.bizNumber) {
+                  match.bizNumber = ggItem.bizNumber;
+                  needGgUpdate = true;
+                }
                 if (!match.ceoName && ggItem.ceoName) {
                   match.ceoName = ggItem.ceoName;
                   needGgUpdate = true;
@@ -1008,14 +1016,20 @@ export function seedInitialCampaigns({
                   match.capturedSteps = ggItem.capturedSteps || match.capturedSteps;
                   needGgUpdate = true;
                 }
-                if (ggItem.quotaStatus && ggItem.quotaStatus !== 'ready' && (match.quotaStatus === 'ready' || !match.quotaStatus)) {
+                const isGgDone = ggItem.quotaStatus === 'completed' || (!/직전|대기/.test(String(ggItem.status || '')) && String(ggItem.status || '').includes('완료'));
+                if (isGgDone && (match.quotaStatus !== 'completed' || !String(match.status || '').includes('완료'))) {
+                  match.quotaStatus = 'completed';
+                  match.status = ggItem.status && String(ggItem.status).includes('완료') ? ggItem.status : '완료';
+                  needGgUpdate = true;
+                } else if (ggItem.quotaStatus && ggItem.quotaStatus !== 'ready' && (match.quotaStatus === 'ready' || !match.quotaStatus)) {
                   match.quotaStatus = ggItem.quotaStatus;
                   match.status = ggItem.status || match.status;
-                  if (ggItem.phoneNeedsSync === false && ggItem.serverPhone) {
-                    match.phone = ggItem.phone || match.phone;
-                    match.serverPhone = ggItem.serverPhone;
-                    match.phoneNeedsSync = false;
-                  }
+                  needGgUpdate = true;
+                }
+                if (ggItem.phoneNeedsSync === false && ggItem.serverPhone && match.phoneNeedsSync !== false) {
+                  match.phone = ggItem.phone || match.phone;
+                  match.serverPhone = ggItem.serverPhone;
+                  match.phoneNeedsSync = false;
                   needGgUpdate = true;
                 }
               }
