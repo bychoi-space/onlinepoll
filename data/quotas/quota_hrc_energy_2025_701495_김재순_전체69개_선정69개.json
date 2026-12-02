@@ -14,7 +14,7 @@
   "selectedCount": 69,
   "subCount": 0,
   "backupCount": 0,
-  "updatedAt": "2026-11-28T06:56:05.831Z",
+  "updatedAt": "2026-12-02T07:48:05.553Z",
   "cellQuotas": [
     {
       "cellKey": "경기_1001_1001",
@@ -614,7 +614,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 500,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -627,7 +627,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4627
     },
     {
       "index": 2,
@@ -686,7 +687,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 850,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -699,7 +700,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 8942
     },
     {
       "index": 3,
@@ -758,7 +760,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 550,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -771,7 +773,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5192
     },
     {
       "index": 4,
@@ -830,7 +833,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 540,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -843,7 +846,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5006
     },
     {
       "index": 5,
@@ -902,7 +906,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 740,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -915,7 +919,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7593
     },
     {
       "index": 6,
@@ -974,7 +979,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 2100,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1044,7 +1049,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 470,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1057,7 +1062,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4397
     },
     {
       "index": 8,
@@ -1115,7 +1121,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 370,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1128,7 +1134,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3717
     },
     {
       "index": 9,
@@ -1186,7 +1193,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 410,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1199,7 +1206,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3731
     },
     {
       "index": 10,
@@ -1258,7 +1266,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 520,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1271,7 +1279,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5467
     },
     {
       "index": 11,
@@ -1330,7 +1339,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1343,7 +1352,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6073
     },
     {
       "index": 12,
@@ -1402,7 +1412,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1900,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1415,7 +1425,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 17651
     },
     {
       "index": 13,
@@ -1473,7 +1484,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 480,
+      "contractPowerKw": 380,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1486,7 +1497,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3290
     },
     {
       "index": 14,
@@ -1544,7 +1556,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 480,
+      "contractPowerKw": 490,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1557,7 +1569,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3980
     },
     {
       "index": 15,
@@ -1615,7 +1628,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 900,
+      "contractPowerKw": 680,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1628,7 +1641,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5980
     },
     {
       "index": 16,
@@ -1686,7 +1700,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 900,
+      "contractPowerKw": 1000,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1699,7 +1713,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 8088
     },
     {
       "index": 17,
@@ -1757,7 +1772,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 6000,
+      "contractPowerKw": 5400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -1827,7 +1842,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 6000,
+      "contractPowerKw": 8400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -1840,7 +1855,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 82776
     },
     {
       "index": 19,
@@ -1898,7 +1914,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 440,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1911,7 +1927,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4146
     },
     {
       "index": 20,
@@ -1969,7 +1986,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 490,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1982,7 +1999,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4846
     },
     {
       "index": 21,
@@ -2058,7 +2076,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 39570
     },
     {
       "index": 22,
@@ -2121,7 +2140,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 25000,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -2134,7 +2153,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 146461
     },
     {
       "index": 23,
@@ -2197,7 +2217,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 10400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -2210,7 +2230,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 59478
     },
     {
       "index": 24,
@@ -2273,7 +2294,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 9100,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -2286,7 +2307,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 50737
     },
     {
       "index": 25,
@@ -2349,7 +2371,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 10200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -2362,7 +2384,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 50987
     },
     {
       "index": 26,
@@ -2425,7 +2448,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 9800,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -2438,7 +2461,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 56662
     },
     {
       "index": 27,
@@ -2501,7 +2525,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 10100,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -2514,7 +2538,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 51772
     },
     {
       "index": 28,
@@ -2572,7 +2597,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 600,
+      "contractPowerKw": 520,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -2585,7 +2610,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3551
     },
     {
       "index": 29,
@@ -2643,7 +2669,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 600,
+      "contractPowerKw": 520,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -2656,7 +2682,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3443
     },
     {
       "index": 30,
@@ -2716,7 +2743,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1125,
+      "contractPowerKw": 820,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -2729,7 +2756,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6412
     },
     {
       "index": 31,
@@ -2787,7 +2815,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1800,
+      "contractPowerKw": 2650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2800,7 +2828,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 20371
     },
     {
       "index": 32,
@@ -2863,7 +2892,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 11100,
+      "contractPowerKw": 16900,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -2876,7 +2905,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 96987
     },
     {
       "index": 33,
@@ -2934,7 +2964,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 340,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2947,7 +2977,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3476
     },
     {
       "index": 34,
@@ -3005,7 +3036,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 350,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3018,7 +3049,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3253
     },
     {
       "index": 35,
@@ -3076,7 +3108,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 310,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3089,7 +3121,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3103
     },
     {
       "index": 36,
@@ -3147,7 +3180,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 450,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3160,7 +3193,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3991
     },
     {
       "index": 37,
@@ -3218,7 +3252,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 330,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3231,7 +3265,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3703
     },
     {
       "index": 38,
@@ -3289,7 +3324,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 390,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3302,7 +3337,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4095
     },
     {
       "index": 39,
@@ -3331,8 +3367,8 @@
       "address": "경기 의정부시 시민로 363",
       "handledItems": "교육연구시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1006",
       "quotaCode2": "1001",
       "memo": "주소지 중복 표본 있음_2710",
@@ -3361,7 +3397,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 260,
+      "contractPowerKw": 250,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3370,10 +3406,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=835254&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=835254&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4399
     },
     {
       "index": 40,
@@ -3402,8 +3440,8 @@
       "address": "경기 구리시 이문안로 68",
       "handledItems": "교육연구시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1006",
       "quotaCode2": "1002",
       "memo": "",
@@ -3432,7 +3470,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 488,
+      "contractPowerKw": 450,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3441,10 +3479,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=837268&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=837268&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7679
     },
     {
       "index": 41,
@@ -3473,8 +3513,8 @@
       "address": "경기 남양주시 진건읍 사릉로372번길 2",
       "handledItems": "교육연구시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1006",
       "quotaCode2": "1002",
       "memo": "",
@@ -3503,7 +3543,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 488,
+      "contractPowerKw": 560,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3512,10 +3552,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=837326&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=837326&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 8848
     },
     {
       "index": 42,
@@ -3544,8 +3586,8 @@
       "address": "경기 남양주시 송산로307번길 50",
       "handledItems": "교육연구시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1006",
       "quotaCode2": "1003",
       "memo": "",
@@ -3574,7 +3616,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 975,
+      "contractPowerKw": 640,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3583,10 +3625,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=838809&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=838809&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 11560
     },
     {
       "index": 43,
@@ -3615,8 +3659,8 @@
       "address": "경기 남양주시 와부읍 수레로 127-20",
       "handledItems": "교육연구시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1006",
       "quotaCode2": "1003",
       "memo": "",
@@ -3645,7 +3689,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 975,
+      "contractPowerKw": 650,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3654,10 +3698,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=838833&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=838833&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 11192
     },
     {
       "index": 44,
@@ -3686,8 +3732,8 @@
       "address": "경기 구리시 경춘로 200",
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "",
@@ -3715,7 +3761,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 300,
+      "contractPowerKw": 280,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3724,10 +3770,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=839991&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=839991&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3806
     },
     {
       "index": 45,
@@ -3756,8 +3804,8 @@
       "address": "경기 남양주시 와부읍 덕소로2번길 87",
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "주소지 중복 표본 있음_1019",
@@ -3785,7 +3833,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 300,
+      "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3794,10 +3842,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=840005&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=840005&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4984
     },
     {
       "index": 46,
@@ -3826,8 +3876,8 @@
       "address": "경기 의정부시 평화로483번길 11",
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "",
@@ -3855,7 +3905,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 580,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3864,10 +3914,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=839749&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=839749&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4002
     },
     {
       "index": 47,
@@ -3896,8 +3948,8 @@
       "address": "경기 의정부시 평화로 492",
       "handledItems": "업무시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1002",
       "memo": "",
@@ -3925,7 +3977,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 563,
+      "contractPowerKw": 370,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3934,10 +3986,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=840433&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=840433&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5175
     },
     {
       "index": 48,
@@ -3966,8 +4020,8 @@
       "address": "경기 의정부시 평화로 516",
       "handledItems": "업무시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1003",
       "memo": "주소지 중복 표본 있음_2711",
@@ -3997,7 +4051,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 1500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4006,10 +4060,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=841302&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=841302&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 12387
     },
     {
       "index": 49,
@@ -4038,8 +4094,8 @@
       "address": "경기 구리시 경춘로 202",
       "handledItems": "업무시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1003",
       "memo": "",
@@ -4069,7 +4125,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 1260,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4078,10 +4134,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=841756&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=841756&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 11132
     },
     {
       "index": 50,
@@ -4110,8 +4168,8 @@
       "address": "경기 구리시 경춘로 254",
       "handledItems": "업무시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1003",
       "memo": "",
@@ -4141,7 +4199,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 2000,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4150,10 +4208,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=841757&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=841757&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 16834
     },
     {
       "index": 51,
@@ -4182,8 +4242,8 @@
       "address": "경기 남양주시 별내1로 6",
       "handledItems": "업무시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1003",
       "memo": "주소지 중복 표본 있음_1011",
@@ -4211,7 +4271,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1125,
+      "contractPowerKw": 2000,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -4220,10 +4280,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=841758&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=841758&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 25577
     },
     {
       "index": 52,
@@ -4252,8 +4314,8 @@
       "address": "경기 남양주시 별내1로 6",
       "handledItems": "업무시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1003",
       "memo": "주소지 중복 표본 있음_1011",
@@ -4281,7 +4343,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1125,
+      "contractPowerKw": 2150,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -4290,10 +4352,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=841759&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=841759&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 27088
     },
     {
       "index": 53,
@@ -4322,8 +4386,8 @@
       "address": "경기 남양주시 별내1로 13-21",
       "handledItems": "업무시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1003",
       "memo": "",
@@ -4351,7 +4415,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1125,
+      "contractPowerKw": 1260,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -4360,10 +4424,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=841760&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=841760&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 14748
     },
     {
       "index": 54,
@@ -4392,8 +4458,8 @@
       "address": "경기 남양주시 별내면 청학로 78",
       "handledItems": "업무시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1003",
       "memo": "",
@@ -4421,7 +4487,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1125,
+      "contractPowerKw": 1440,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -4430,10 +4496,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=841789&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=841789&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 19930
     },
     {
       "index": 55,
@@ -4462,8 +4530,8 @@
       "address": "경기 남양주시 별내1로 6",
       "handledItems": "업무시설",
       "mainProducts": "30,000-50,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1004",
       "memo": "주소지 중복 표본 있음_1011",
@@ -4491,7 +4559,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 3000,
+      "contractPowerKw": 2350,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -4500,10 +4568,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842349&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842349&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 31496
     },
     {
       "index": 56,
@@ -4532,8 +4602,8 @@
       "address": "경기 구리시 원수택로64번길 33",
       "handledItems": "업무시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1005",
       "memo": "주소지 중복 표본 있음_814",
@@ -4561,7 +4631,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 4500,
+      "contractPowerKw": 3600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -4570,10 +4640,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842567&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842567&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 50581
     },
     {
       "index": 57,
@@ -4602,8 +4674,8 @@
       "address": "경기 구리시 안골로63번길 5",
       "handledItems": "숙박시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1008",
       "quotaCode2": "1001",
       "memo": "",
@@ -4631,7 +4703,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 330,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4640,10 +4712,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842693&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842693&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3122
     },
     {
       "index": 58,
@@ -4672,8 +4746,8 @@
       "address": "경기 남양주시 와부읍 수레로 776",
       "handledItems": "숙박시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1008",
       "quotaCode2": "1001",
       "memo": "",
@@ -4701,7 +4775,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 480,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4710,10 +4784,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842694&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842694&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4137
     },
     {
       "index": 59,
@@ -4742,8 +4818,8 @@
       "address": "경기 남양주시 별내면 청학로 77",
       "handledItems": "숙박시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1008",
       "quotaCode2": "1001",
       "memo": "",
@@ -4771,7 +4847,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 600,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4780,10 +4856,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842697&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842697&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4992
     },
     {
       "index": 60,
@@ -4812,8 +4890,8 @@
       "address": "경기 남양주시 별내면 청학로92번길 133",
       "handledItems": "숙박시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1008",
       "quotaCode2": "1001",
       "memo": "",
@@ -4841,7 +4919,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 390,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4850,10 +4928,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842698&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842698&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3603
     },
     {
       "index": 61,
@@ -4882,8 +4962,8 @@
       "address": "경기 의정부시 평화로 558",
       "handledItems": "숙박시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1008",
       "quotaCode2": "1001",
       "memo": "주소지 중복 표본 있음_2715",
@@ -4911,7 +4991,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 470,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4920,10 +5000,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842636&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842636&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4214
     },
     {
       "index": 62,
@@ -4952,8 +5034,8 @@
       "address": "경기 의정부시 호국로1336번길 9-6",
       "handledItems": "숙박시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1008",
       "quotaCode2": "1002",
       "memo": "",
@@ -4981,7 +5063,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 938,
+      "contractPowerKw": 660,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4990,10 +5072,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842782&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842782&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5631
     },
     {
       "index": 63,
@@ -5022,8 +5106,8 @@
       "address": "경기 의정부시 평화로 554",
       "handledItems": "숙박시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1008",
       "quotaCode2": "1002",
       "memo": "",
@@ -5051,7 +5135,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 938,
+      "contractPowerKw": 800,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5060,10 +5144,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842783&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842783&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6989
     },
     {
       "index": 64,
@@ -5092,8 +5178,8 @@
       "address": "경기 구리시 안골로103번길 43-6",
       "handledItems": "숙박시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1008",
       "quotaCode2": "1003",
       "memo": "",
@@ -5121,7 +5207,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 3300,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5130,10 +5216,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842890&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842890&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 29500
     },
     {
       "index": 65,
@@ -5162,8 +5250,8 @@
       "address": "경기 구리시 안골로 65",
       "handledItems": "숙박시설",
       "mainProducts": "30,000-50,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1008",
       "quotaCode2": "1004",
       "memo": "",
@@ -5191,7 +5279,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 5000,
+      "contractPowerKw": 4700,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5200,10 +5288,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842941&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842941&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 37802
     },
     {
       "index": 66,
@@ -5232,8 +5322,8 @@
       "address": "경기 남양주시 조안면 북한강로855번길 138",
       "handledItems": "방송통신시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1009",
       "quotaCode2": "1001",
       "memo": "주소지 중복 표본 있음_1022",
@@ -5260,7 +5350,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1200,
+      "contractPowerKw": 1050,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -5269,10 +5359,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842970&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842970&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3292
     },
     {
       "index": 67,
@@ -5301,8 +5393,8 @@
       "address": "경기 남양주시 와부읍 수레로 35-7",
       "handledItems": "방송통신시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1009",
       "quotaCode2": "1002",
       "memo": "",
@@ -5329,7 +5421,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 2250,
+      "contractPowerKw": 1550,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -5338,10 +5430,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=843020&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=843020&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5121
     },
     {
       "index": 68,
@@ -5370,8 +5464,8 @@
       "address": "경기 남양주시 조안면 북한강로855번길 138",
       "handledItems": "방송통신시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1009",
       "quotaCode2": "1002",
       "memo": "주소지 중복 표본 있음_1022",
@@ -5398,7 +5492,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 2250,
+      "contractPowerKw": 1700,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -5407,10 +5501,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=843021&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=843021&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5656
     },
     {
       "index": 69,
@@ -5439,8 +5535,8 @@
       "address": "경기 남양주시 조안면 북한강로855번길 138",
       "handledItems": "방송통신시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1009",
       "quotaCode2": "1003",
       "memo": "주소지 중복 표본 있음_1022",
@@ -5467,7 +5563,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 4500,
+      "contractPowerKw": 4350,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -5476,10 +5572,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=843076&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=843076&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 13249
     }
   ],
   "items": [
@@ -5539,7 +5637,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 500,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -5552,7 +5650,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4627
     },
     {
       "index": 2,
@@ -5611,7 +5710,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 850,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -5624,7 +5723,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 8942
     },
     {
       "index": 3,
@@ -5683,7 +5783,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 550,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -5696,7 +5796,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5192
     },
     {
       "index": 4,
@@ -5755,7 +5856,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 540,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -5768,7 +5869,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5006
     },
     {
       "index": 5,
@@ -5827,7 +5929,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 740,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -5840,7 +5942,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7593
     },
     {
       "index": 6,
@@ -5899,7 +6002,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 2100,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -5969,7 +6072,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 470,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -5982,7 +6085,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4397
     },
     {
       "index": 8,
@@ -6040,7 +6144,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 370,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6053,7 +6157,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3717
     },
     {
       "index": 9,
@@ -6111,7 +6216,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 410,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6124,7 +6229,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3731
     },
     {
       "index": 10,
@@ -6183,7 +6289,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 520,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6196,7 +6302,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5467
     },
     {
       "index": 11,
@@ -6255,7 +6362,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6268,7 +6375,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6073
     },
     {
       "index": 12,
@@ -6327,7 +6435,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1900,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6340,7 +6448,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 17651
     },
     {
       "index": 13,
@@ -6398,7 +6507,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 480,
+      "contractPowerKw": 380,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6411,7 +6520,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3290
     },
     {
       "index": 14,
@@ -6469,7 +6579,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 480,
+      "contractPowerKw": 490,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6482,7 +6592,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3980
     },
     {
       "index": 15,
@@ -6540,7 +6651,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 900,
+      "contractPowerKw": 680,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6553,7 +6664,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5980
     },
     {
       "index": 16,
@@ -6611,7 +6723,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 900,
+      "contractPowerKw": 1000,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6624,7 +6736,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 8088
     },
     {
       "index": 17,
@@ -6682,7 +6795,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 6000,
+      "contractPowerKw": 5400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -6752,7 +6865,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 6000,
+      "contractPowerKw": 8400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -6765,7 +6878,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 82776
     },
     {
       "index": 19,
@@ -6823,7 +6937,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 440,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6836,7 +6950,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4146
     },
     {
       "index": 20,
@@ -6894,7 +7009,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 490,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6907,7 +7022,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4846
     },
     {
       "index": 21,
@@ -6983,7 +7099,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 39570
     },
     {
       "index": 22,
@@ -7046,7 +7163,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 25000,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -7059,7 +7176,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 146461
     },
     {
       "index": 23,
@@ -7122,7 +7240,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 10400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -7135,7 +7253,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 59478
     },
     {
       "index": 24,
@@ -7198,7 +7317,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 9100,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -7211,7 +7330,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 50737
     },
     {
       "index": 25,
@@ -7274,7 +7394,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 10200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -7287,7 +7407,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 50987
     },
     {
       "index": 26,
@@ -7350,7 +7471,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 9800,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -7363,7 +7484,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 56662
     },
     {
       "index": 27,
@@ -7426,7 +7548,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 10100,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -7439,7 +7561,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 51772
     },
     {
       "index": 28,
@@ -7497,7 +7620,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 600,
+      "contractPowerKw": 520,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -7510,7 +7633,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3551
     },
     {
       "index": 29,
@@ -7568,7 +7692,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 600,
+      "contractPowerKw": 520,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -7581,7 +7705,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3443
     },
     {
       "index": 30,
@@ -7641,7 +7766,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1125,
+      "contractPowerKw": 820,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -7654,7 +7779,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6412
     },
     {
       "index": 31,
@@ -7712,7 +7838,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1800,
+      "contractPowerKw": 2650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7725,7 +7851,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 20371
     },
     {
       "index": 32,
@@ -7788,7 +7915,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 11100,
+      "contractPowerKw": 16900,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -7801,7 +7928,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 96987
     },
     {
       "index": 33,
@@ -7859,7 +7987,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 340,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7872,7 +8000,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3476
     },
     {
       "index": 34,
@@ -7930,7 +8059,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 350,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7943,7 +8072,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3253
     },
     {
       "index": 35,
@@ -8001,7 +8131,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 310,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -8014,7 +8144,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3103
     },
     {
       "index": 36,
@@ -8072,7 +8203,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 450,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -8085,7 +8216,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3991
     },
     {
       "index": 37,
@@ -8143,7 +8275,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 330,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8156,7 +8288,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3703
     },
     {
       "index": 38,
@@ -8214,7 +8347,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 390,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -8227,7 +8360,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4095
     },
     {
       "index": 39,
@@ -8256,8 +8390,8 @@
       "address": "경기 의정부시 시민로 363",
       "handledItems": "교육연구시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1006",
       "quotaCode2": "1001",
       "memo": "주소지 중복 표본 있음_2710",
@@ -8286,7 +8420,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 260,
+      "contractPowerKw": 250,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8295,10 +8429,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=835254&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=835254&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4399
     },
     {
       "index": 40,
@@ -8327,8 +8463,8 @@
       "address": "경기 구리시 이문안로 68",
       "handledItems": "교육연구시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1006",
       "quotaCode2": "1002",
       "memo": "",
@@ -8357,7 +8493,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 488,
+      "contractPowerKw": 450,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8366,10 +8502,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=837268&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=837268&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7679
     },
     {
       "index": 41,
@@ -8398,8 +8536,8 @@
       "address": "경기 남양주시 진건읍 사릉로372번길 2",
       "handledItems": "교육연구시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1006",
       "quotaCode2": "1002",
       "memo": "",
@@ -8428,7 +8566,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 488,
+      "contractPowerKw": 560,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8437,10 +8575,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=837326&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=837326&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 8848
     },
     {
       "index": 42,
@@ -8469,8 +8609,8 @@
       "address": "경기 남양주시 송산로307번길 50",
       "handledItems": "교육연구시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1006",
       "quotaCode2": "1003",
       "memo": "",
@@ -8499,7 +8639,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 975,
+      "contractPowerKw": 640,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8508,10 +8648,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=838809&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=838809&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 11560
     },
     {
       "index": 43,
@@ -8540,8 +8682,8 @@
       "address": "경기 남양주시 와부읍 수레로 127-20",
       "handledItems": "교육연구시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1006",
       "quotaCode2": "1003",
       "memo": "",
@@ -8570,7 +8712,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 975,
+      "contractPowerKw": 650,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8579,10 +8721,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=838833&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=838833&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 11192
     },
     {
       "index": 44,
@@ -8611,8 +8755,8 @@
       "address": "경기 구리시 경춘로 200",
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "",
@@ -8640,7 +8784,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 300,
+      "contractPowerKw": 280,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -8649,10 +8793,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=839991&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=839991&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3806
     },
     {
       "index": 45,
@@ -8681,8 +8827,8 @@
       "address": "경기 남양주시 와부읍 덕소로2번길 87",
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "주소지 중복 표본 있음_1019",
@@ -8710,7 +8856,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 300,
+      "contractPowerKw": 400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -8719,10 +8865,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=840005&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=840005&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4984
     },
     {
       "index": 46,
@@ -8751,8 +8899,8 @@
       "address": "경기 의정부시 평화로483번길 11",
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "",
@@ -8780,7 +8928,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 580,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -8789,10 +8937,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=839749&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=839749&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4002
     },
     {
       "index": 47,
@@ -8821,8 +8971,8 @@
       "address": "경기 의정부시 평화로 492",
       "handledItems": "업무시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1002",
       "memo": "",
@@ -8850,7 +9000,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 563,
+      "contractPowerKw": 370,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -8859,10 +9009,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=840433&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=840433&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5175
     },
     {
       "index": 48,
@@ -8891,8 +9043,8 @@
       "address": "경기 의정부시 평화로 516",
       "handledItems": "업무시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1003",
       "memo": "주소지 중복 표본 있음_2711",
@@ -8922,7 +9074,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 1500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8931,10 +9083,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=841302&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=841302&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 12387
     },
     {
       "index": 49,
@@ -8963,8 +9117,8 @@
       "address": "경기 구리시 경춘로 202",
       "handledItems": "업무시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1003",
       "memo": "",
@@ -8994,7 +9148,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 1260,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9003,10 +9157,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=841756&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=841756&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 11132
     },
     {
       "index": 50,
@@ -9035,8 +9191,8 @@
       "address": "경기 구리시 경춘로 254",
       "handledItems": "업무시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1003",
       "memo": "",
@@ -9066,7 +9222,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 2000,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9075,10 +9231,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=841757&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=841757&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 16834
     },
     {
       "index": 51,
@@ -9107,8 +9265,8 @@
       "address": "경기 남양주시 별내1로 6",
       "handledItems": "업무시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1003",
       "memo": "주소지 중복 표본 있음_1011",
@@ -9136,7 +9294,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1125,
+      "contractPowerKw": 2000,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -9145,10 +9303,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=841758&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=841758&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 25577
     },
     {
       "index": 52,
@@ -9177,8 +9337,8 @@
       "address": "경기 남양주시 별내1로 6",
       "handledItems": "업무시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1003",
       "memo": "주소지 중복 표본 있음_1011",
@@ -9206,7 +9366,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1125,
+      "contractPowerKw": 2150,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -9215,10 +9375,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=841759&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=841759&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 27088
     },
     {
       "index": 53,
@@ -9247,8 +9409,8 @@
       "address": "경기 남양주시 별내1로 13-21",
       "handledItems": "업무시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1003",
       "memo": "",
@@ -9276,7 +9438,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1125,
+      "contractPowerKw": 1260,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -9285,10 +9447,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=841760&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=841760&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 14748
     },
     {
       "index": 54,
@@ -9317,8 +9481,8 @@
       "address": "경기 남양주시 별내면 청학로 78",
       "handledItems": "업무시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1003",
       "memo": "",
@@ -9346,7 +9510,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1125,
+      "contractPowerKw": 1440,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -9355,10 +9519,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=841789&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=841789&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 19930
     },
     {
       "index": 55,
@@ -9387,8 +9553,8 @@
       "address": "경기 남양주시 별내1로 6",
       "handledItems": "업무시설",
       "mainProducts": "30,000-50,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1004",
       "memo": "주소지 중복 표본 있음_1011",
@@ -9416,7 +9582,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 3000,
+      "contractPowerKw": 2350,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -9425,10 +9591,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842349&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842349&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 31496
     },
     {
       "index": 56,
@@ -9457,8 +9625,8 @@
       "address": "경기 구리시 원수택로64번길 33",
       "handledItems": "업무시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1005",
       "memo": "주소지 중복 표본 있음_814",
@@ -9486,7 +9654,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 4500,
+      "contractPowerKw": 3600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -9495,10 +9663,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842567&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842567&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 50581
     },
     {
       "index": 57,
@@ -9527,8 +9697,8 @@
       "address": "경기 구리시 안골로63번길 5",
       "handledItems": "숙박시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1008",
       "quotaCode2": "1001",
       "memo": "",
@@ -9556,7 +9726,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 330,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9565,10 +9735,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842693&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842693&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3122
     },
     {
       "index": 58,
@@ -9597,8 +9769,8 @@
       "address": "경기 남양주시 와부읍 수레로 776",
       "handledItems": "숙박시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1008",
       "quotaCode2": "1001",
       "memo": "",
@@ -9626,7 +9798,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 480,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9635,10 +9807,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842694&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842694&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4137
     },
     {
       "index": 59,
@@ -9667,8 +9841,8 @@
       "address": "경기 남양주시 별내면 청학로 77",
       "handledItems": "숙박시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1008",
       "quotaCode2": "1001",
       "memo": "",
@@ -9696,7 +9870,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 600,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9705,10 +9879,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842697&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842697&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4992
     },
     {
       "index": 60,
@@ -9737,8 +9913,8 @@
       "address": "경기 남양주시 별내면 청학로92번길 133",
       "handledItems": "숙박시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1008",
       "quotaCode2": "1001",
       "memo": "",
@@ -9766,7 +9942,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 390,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9775,10 +9951,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842698&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842698&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3603
     },
     {
       "index": 61,
@@ -9807,8 +9985,8 @@
       "address": "경기 의정부시 평화로 558",
       "handledItems": "숙박시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1008",
       "quotaCode2": "1001",
       "memo": "주소지 중복 표본 있음_2715",
@@ -9836,7 +10014,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 470,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9845,10 +10023,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842636&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842636&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4214
     },
     {
       "index": 62,
@@ -9877,8 +10057,8 @@
       "address": "경기 의정부시 호국로1336번길 9-6",
       "handledItems": "숙박시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1008",
       "quotaCode2": "1002",
       "memo": "",
@@ -9906,7 +10086,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 938,
+      "contractPowerKw": 660,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9915,10 +10095,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842782&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842782&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5631
     },
     {
       "index": 63,
@@ -9947,8 +10129,8 @@
       "address": "경기 의정부시 평화로 554",
       "handledItems": "숙박시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1008",
       "quotaCode2": "1002",
       "memo": "",
@@ -9976,7 +10158,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 938,
+      "contractPowerKw": 800,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9985,10 +10167,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842783&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842783&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6989
     },
     {
       "index": 64,
@@ -10017,8 +10201,8 @@
       "address": "경기 구리시 안골로103번길 43-6",
       "handledItems": "숙박시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1008",
       "quotaCode2": "1003",
       "memo": "",
@@ -10046,7 +10230,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 3300,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10055,10 +10239,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842890&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842890&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 29500
     },
     {
       "index": 65,
@@ -10087,8 +10273,8 @@
       "address": "경기 구리시 안골로 65",
       "handledItems": "숙박시설",
       "mainProducts": "30,000-50,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1008",
       "quotaCode2": "1004",
       "memo": "",
@@ -10116,7 +10302,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 5000,
+      "contractPowerKw": 4700,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10125,10 +10311,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842941&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842941&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 37802
     },
     {
       "index": 66,
@@ -10157,8 +10345,8 @@
       "address": "경기 남양주시 조안면 북한강로855번길 138",
       "handledItems": "방송통신시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1009",
       "quotaCode2": "1001",
       "memo": "주소지 중복 표본 있음_1022",
@@ -10185,7 +10373,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1200,
+      "contractPowerKw": 1050,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -10194,10 +10382,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=842970&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=842970&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3292
     },
     {
       "index": 67,
@@ -10226,8 +10416,8 @@
       "address": "경기 남양주시 와부읍 수레로 35-7",
       "handledItems": "방송통신시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1009",
       "quotaCode2": "1002",
       "memo": "",
@@ -10254,7 +10444,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 2250,
+      "contractPowerKw": 1550,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -10263,10 +10453,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=843020&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=843020&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5121
     },
     {
       "index": 68,
@@ -10295,8 +10487,8 @@
       "address": "경기 남양주시 조안면 북한강로855번길 138",
       "handledItems": "방송통신시설",
       "mainProducts": "5,000-10,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1009",
       "quotaCode2": "1002",
       "memo": "주소지 중복 표본 있음_1022",
@@ -10323,7 +10515,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 2250,
+      "contractPowerKw": 1700,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -10332,10 +10524,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=843021&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=843021&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5656
     },
     {
       "index": 69,
@@ -10364,8 +10558,8 @@
       "address": "경기 남양주시 조안면 북한강로855번길 138",
       "handledItems": "방송통신시설",
       "mainProducts": "10,000-30,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1009",
       "quotaCode2": "1003",
       "memo": "주소지 중복 표본 있음_1022",
@@ -10392,7 +10586,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 4500,
+      "contractPowerKw": 4350,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -10401,10 +10595,12 @@
       "surveyorName": "김재순",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=843076&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=843076&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 13249
     }
   ]
 }

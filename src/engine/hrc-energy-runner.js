@@ -8,6 +8,11 @@ import {
   buildKoreanSignatureStrokes
 } from '../utils/korean-signature.js';
 import { isValidRespondentName, pickRespondentFromPool } from '../utils/respondent-pool.js';
+import {
+  computeRealisticContractPowerKw,
+  computeRealisticEmergencyGenKw,
+  computeRealisticMonthlyElecKwh
+} from '../utils/hrc-contract-power.js';
 
 const HRC_BASE_URL = 'https://tapi.hrcglobal.com';
 
@@ -1081,13 +1086,20 @@ export async function runHrcEnergySurvey(options = {}) {
       '10'
     ]));
 
-    // 계약전력(D1-2-1) 및 비상발전기 용량(계약전력의 20~40% 표준 규격 스냅)
-    const contractPowerKw = Math.max(50, Number(slotData.contractPowerKw || policy.contractPowerKw || 300) || 300);
-    const rawGenKw = contractPowerKw * (0.20 + Math.random() * 0.20);
-    const GEN_STD_SIZES = [30, 50, 75, 100, 120, 150, 180, 200, 250, 280, 300, 350, 400, 500, 600, 750, 1000, 1250, 1500, 2000];
-    const emergencyGenKw = GEN_STD_SIZES.reduce((best, cur) =>
-      Math.abs(cur - rawGenKw) < Math.abs(best - rawGenKw) ? cur : best
-    , GEN_STD_SIZES[0]);
+    // 계약전력(D1-2-1) 및 비상발전기 용량(계약전력의 22~38% 표준 규격 스냅) — q1500 실제 연면적 확인 시 재정밀화됨
+    const contractPowerKw = policy.contractPowerKw
+      ? Math.max(50, Number(policy.contractPowerKw) || 300)
+      : computeRealisticContractPowerKw({
+          uid,
+          actualGrossAreaM2: slotData.actualGrossAreaM2,
+          estimatedGrossAreaM2: slotData.estimatedGrossAreaM2,
+          areaScale: slotData.areaScale || basicInfoState.areaScale,
+          expectedTypeCode: slotData.expectedTypeCode,
+          mainUse: mainUseFull,
+          b11Codes: effectiveB11Codes,
+          d21UseGas: slotData.d21UseGas
+        });
+    const emergencyGenKw = computeRealisticEmergencyGenKw({ uid, contractPowerKw });
 
     // D4-5-1 비상용발전기 월별 경유 소비량(L) — 건물마다 시험가동 주기·용량을 다양하게 생성
     const baseTestLiters = emergencyGenKw <= 120
@@ -1322,7 +1334,25 @@ export async function runHrcEnergySurvey(options = {}) {
       }
       if (step.cv === 'q1500') {
         const areaStr = (step.inputs.find(i => i.variable === 'q1500_op3')?.value || '').replace(/[^0-9.]/g, '');
-        if (areaStr && parseFloat(areaStr) > 0) trackedGrossFloorArea = parseFloat(areaStr);
+        if (areaStr && parseFloat(areaStr) > 0) {
+          trackedGrossFloorArea = parseFloat(areaStr);
+          if (!policy.contractPowerKw) {
+            engPlan.contractPowerKw = computeRealisticContractPowerKw({
+              uid,
+              actualGrossAreaM2: trackedGrossFloorArea,
+              estimatedGrossAreaM2: slotData.estimatedGrossAreaM2,
+              areaScale: slotData.areaScale || basicInfoState.areaScale,
+              expectedTypeCode: slotData.expectedTypeCode,
+              mainUse: engPlan.mainUseFull,
+              b11Codes: engPlan.effectiveB11Codes,
+              d21UseGas: engPlan.useCityGas ? '1' : '2'
+            });
+            engPlan.emergencyGenKw = computeRealisticEmergencyGenKw({
+              uid,
+              contractPowerKw: engPlan.contractPowerKw
+            });
+          }
+        }
       }
       if (step.cv === 'q1650') {
         const yrStr = (step.inputs.find(i => i.variable === 'q1650_op1')?.value || '').replace(/[^0-9]/g, '');

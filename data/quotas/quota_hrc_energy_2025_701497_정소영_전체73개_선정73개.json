@@ -14,7 +14,7 @@
   "selectedCount": 73,
   "subCount": 0,
   "backupCount": 0,
-  "updatedAt": "2026-11-30T02:41:11.226Z",
+  "updatedAt": "2026-12-02T07:48:05.565Z",
   "cellQuotas": [
     {
       "cellKey": "서울_1001_1001",
@@ -616,7 +616,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -629,7 +629,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6107
     },
     {
       "index": 2,
@@ -689,7 +690,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 900,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -702,7 +703,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 8231
     },
     {
       "index": 3,
@@ -762,7 +764,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 850,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -775,7 +777,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7932
     },
     {
       "index": 4,
@@ -835,7 +838,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1120,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -848,7 +851,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 10659
     },
     {
       "index": 5,
@@ -910,7 +914,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 6000,
+      "contractPowerKw": 7000,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -923,7 +927,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 79403
     },
     {
       "index": 6,
@@ -982,7 +987,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 410,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -995,7 +1000,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3829
     },
     {
       "index": 7,
@@ -1054,7 +1060,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 430,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1067,7 +1073,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4065
     },
     {
       "index": 8,
@@ -1127,7 +1134,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1140,7 +1147,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6207
     },
     {
       "index": 9,
@@ -1200,7 +1208,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 720,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1213,7 +1221,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7276
     },
     {
       "index": 10,
@@ -1273,7 +1282,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 580,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1286,7 +1295,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5974
     },
     {
       "index": 11,
@@ -1346,7 +1356,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 740,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1359,7 +1369,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6427
     },
     {
       "index": 12,
@@ -1419,7 +1430,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 2350,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1432,7 +1443,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 20572
     },
     {
       "index": 13,
@@ -1492,7 +1504,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 2350,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1505,7 +1517,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 22480
     },
     {
       "index": 14,
@@ -1568,7 +1581,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 11300,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -1581,7 +1594,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 105492
     },
     {
       "index": 15,
@@ -1640,7 +1654,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 4500,
+      "contractPowerKw": 5800,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1653,7 +1667,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 73089
     },
     {
       "index": 16,
@@ -1712,7 +1727,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 480,
+      "contractPowerKw": 650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1725,7 +1740,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4968
     },
     {
       "index": 17,
@@ -1755,8 +1771,8 @@
       "address": "서울 강남구 광평로 199",
       "handledItems": "문화및집회시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1003",
       "quotaCode2": "1001",
       "memo": "",
@@ -1784,7 +1800,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 330,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -1793,10 +1809,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=802093&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=802093&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3482
     },
     {
       "index": 18,
@@ -1855,7 +1873,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 900,
+      "contractPowerKw": 980,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1868,7 +1886,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 8085
     },
     {
       "index": 19,
@@ -1890,7 +1909,7 @@
       "mainUse": "문화및집회시설",
       "areaScale": "5,000-10,000㎡",
       "estimatedGrossAreaM2": 7500,
-      "ceilingHeightM": "6.6",
+      "ceilingHeightM": "3.8",
       "sido": "서울",
       "sigungu": "강남구",
       "roadAddress": "서울 강남구 논현로 848",
@@ -1927,7 +1946,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 860,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -1940,7 +1959,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 9085
     },
     {
       "index": 20,
@@ -1999,7 +2019,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1800,
+      "contractPowerKw": 1340,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2012,7 +2032,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 11330
     },
     {
       "index": 21,
@@ -2074,7 +2095,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1250,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -2087,7 +2108,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 12710
     },
     {
       "index": 22,
@@ -2149,7 +2171,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1650,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -2162,7 +2184,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 19423
     },
     {
       "index": 23,
@@ -2224,7 +2247,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 4000,
+      "contractPowerKw": 3050,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -2237,7 +2260,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 30548
     },
     {
       "index": 24,
@@ -2296,7 +2320,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 7200,
+      "contractPowerKw": 32000,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2309,7 +2333,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 236869
     },
     {
       "index": 25,
@@ -2368,7 +2393,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 7200,
+      "contractPowerKw": 29700,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2381,7 +2406,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 223985
     },
     {
       "index": 26,
@@ -2440,7 +2466,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 440,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2453,7 +2479,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4281
     },
     {
       "index": 27,
@@ -2513,7 +2540,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 740,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2526,7 +2553,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7494
     },
     {
       "index": 28,
@@ -2586,7 +2614,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 700,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2599,7 +2627,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7338
     },
     {
       "index": 29,
@@ -2659,7 +2688,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 2550,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2672,7 +2701,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 23249
     },
     {
       "index": 30,
@@ -2736,7 +2766,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 8000,
+      "contractPowerKw": 9600,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -2749,7 +2779,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 48429
     },
     {
       "index": 31,
@@ -2813,7 +2844,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 9700,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -2826,7 +2857,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 54117
     },
     {
       "index": 32,
@@ -2890,7 +2922,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 17400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -2903,7 +2935,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 88667
     },
     {
       "index": 33,
@@ -2967,7 +3000,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 29500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -2980,7 +3013,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 169265
     },
     {
       "index": 34,
@@ -3044,7 +3078,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 20200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3057,7 +3091,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 107508
     },
     {
       "index": 35,
@@ -3121,7 +3156,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 20200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3134,7 +3169,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 99964
     },
     {
       "index": 36,
@@ -3198,7 +3234,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 11300,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3211,7 +3247,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 58848
     },
     {
       "index": 37,
@@ -3270,7 +3307,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 600,
+      "contractPowerKw": 750,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3283,7 +3320,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4927
     },
     {
       "index": 38,
@@ -3342,7 +3380,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 600,
+      "contractPowerKw": 500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3355,7 +3393,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3411
     },
     {
       "index": 39,
@@ -3414,7 +3453,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 600,
+      "contractPowerKw": 660,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3427,7 +3466,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4921
     },
     {
       "index": 40,
@@ -3486,7 +3526,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 600,
+      "contractPowerKw": 410,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3499,7 +3539,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3228
     },
     {
       "index": 41,
@@ -3571,7 +3612,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7201
     },
     {
       "index": 42,
@@ -3632,7 +3674,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1125,
+      "contractPowerKw": 1020,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3645,7 +3687,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 8135
     },
     {
       "index": 43,
@@ -3706,7 +3749,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1125,
+      "contractPowerKw": 1250,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3719,7 +3762,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 8316
     },
     {
       "index": 44,
@@ -3780,7 +3824,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1125,
+      "contractPowerKw": 1100,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3793,7 +3837,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7346
     },
     {
       "index": 45,
@@ -3857,7 +3902,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 2775,
+      "contractPowerKw": 4050,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3870,7 +3915,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 22147
     },
     {
       "index": 46,
@@ -3931,7 +3977,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 2250,
+      "contractPowerKw": 1300,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3944,7 +3990,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 10033
     },
     {
       "index": 47,
@@ -4008,7 +4055,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 11100,
+      "contractPowerKw": 10500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4021,7 +4068,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 62927
     },
     {
       "index": 48,
@@ -4085,7 +4133,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 11100,
+      "contractPowerKw": 13500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4098,7 +4146,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 86066
     },
     {
       "index": 49,
@@ -4157,7 +4206,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 938,
+      "contractPowerKw": 1300,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -4170,7 +4219,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 9483
     },
     {
       "index": 50,
@@ -4229,7 +4279,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 938,
+      "contractPowerKw": 800,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -4242,7 +4292,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5622
     },
     {
       "index": 51,
@@ -4303,7 +4354,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 1950,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4316,7 +4367,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 15598
     },
     {
       "index": 52,
@@ -4377,7 +4429,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 3350,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4390,7 +4442,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 27790
     },
     {
       "index": 53,
@@ -4453,7 +4506,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 6300,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4462,10 +4515,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810766&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810766&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 56140
     },
     {
       "index": 54,
@@ -4528,7 +4583,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 15000,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4537,10 +4592,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810774&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810774&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 143533
     },
     {
       "index": 55,
@@ -4599,7 +4656,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 4500,
+      "contractPowerKw": 7800,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -4608,10 +4665,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810796&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810796&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 101347
     },
     {
       "index": 56,
@@ -4674,7 +4733,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 6100,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4683,10 +4742,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810797&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810797&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 51344
     },
     {
       "index": 57,
@@ -4749,7 +4810,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 6200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4758,10 +4819,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810798&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810798&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 51649
     },
     {
       "index": 58,
@@ -4820,7 +4883,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 4500,
+      "contractPowerKw": 6800,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -4829,10 +4892,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810799&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810799&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 79431
     },
     {
       "index": 59,
@@ -4895,7 +4960,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 11900,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4904,10 +4969,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810872&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810872&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 107933
     },
     {
       "index": 60,
@@ -4970,7 +5037,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 17900,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4979,10 +5046,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810873&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810873&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 147061
     },
     {
       "index": 61,
@@ -5054,10 +5123,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810874&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810874&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 66211
     },
     {
       "index": 62,
@@ -5120,7 +5191,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 8100,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5129,10 +5200,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810875&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810875&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 77159
     },
     {
       "index": 63,
@@ -5195,7 +5268,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 10900,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5204,10 +5277,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810884&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810884&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 90081
     },
     {
       "index": 64,
@@ -5270,7 +5345,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 6200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5279,10 +5354,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810885&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810885&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 51567
     },
     {
       "index": 65,
@@ -5341,7 +5418,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 370,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5350,10 +5427,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810933&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810933&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3178
     },
     {
       "index": 66,
@@ -5412,7 +5491,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 470,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5421,10 +5500,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810986&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810986&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4415
     },
     {
       "index": 67,
@@ -5483,7 +5564,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 550,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5492,10 +5573,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810989&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810989&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4886
     },
     {
       "index": 68,
@@ -5554,7 +5637,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 480,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5563,10 +5646,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810998&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810998&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4080
     },
     {
       "index": 69,
@@ -5625,7 +5710,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 380,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5634,10 +5719,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810999&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810999&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3128
     },
     {
       "index": 70,
@@ -5696,7 +5783,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 580,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5705,10 +5792,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810956&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810956&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4910
     },
     {
       "index": 71,
@@ -5767,7 +5856,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 410,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5776,10 +5865,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810960&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810960&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3821
     },
     {
       "index": 72,
@@ -5837,7 +5928,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 2250,
+      "contractPowerKw": 3350,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -5846,10 +5937,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=811258&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=811258&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 9737
     },
     {
       "index": 73,
@@ -5907,7 +6000,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 4500,
+      "contractPowerKw": 3400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -5916,10 +6009,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=811271&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=811271&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 10665
     }
   ],
   "items": [
@@ -5981,7 +6076,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -5994,7 +6089,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6107
     },
     {
       "index": 2,
@@ -6054,7 +6150,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 900,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6067,7 +6163,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 8231
     },
     {
       "index": 3,
@@ -6127,7 +6224,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 850,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6140,7 +6237,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7932
     },
     {
       "index": 4,
@@ -6200,7 +6298,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1120,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6213,7 +6311,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 10659
     },
     {
       "index": 5,
@@ -6275,7 +6374,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 6000,
+      "contractPowerKw": 7000,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -6288,7 +6387,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 79403
     },
     {
       "index": 6,
@@ -6347,7 +6447,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 410,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6360,7 +6460,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3829
     },
     {
       "index": 7,
@@ -6419,7 +6520,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 430,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6432,7 +6533,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4065
     },
     {
       "index": 8,
@@ -6492,7 +6594,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6505,7 +6607,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6207
     },
     {
       "index": 9,
@@ -6565,7 +6668,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 720,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6578,7 +6681,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7276
     },
     {
       "index": 10,
@@ -6638,7 +6742,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 580,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6651,7 +6755,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5974
     },
     {
       "index": 11,
@@ -6711,7 +6816,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 740,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6724,7 +6829,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6427
     },
     {
       "index": 12,
@@ -6784,7 +6890,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 2350,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6797,7 +6903,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 20572
     },
     {
       "index": 13,
@@ -6857,7 +6964,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 2350,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6870,7 +6977,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 22480
     },
     {
       "index": 14,
@@ -6933,7 +7041,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 11300,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -6946,7 +7054,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 105492
     },
     {
       "index": 15,
@@ -7005,7 +7114,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 4500,
+      "contractPowerKw": 5800,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7018,7 +7127,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 73089
     },
     {
       "index": 16,
@@ -7077,7 +7187,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 480,
+      "contractPowerKw": 650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7090,7 +7200,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4968
     },
     {
       "index": 17,
@@ -7120,8 +7231,8 @@
       "address": "서울 강남구 광평로 199",
       "handledItems": "문화및집회시설",
       "mainProducts": "3,000-5,000㎡",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1003",
       "quotaCode2": "1001",
       "memo": "",
@@ -7149,7 +7260,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 330,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -7158,10 +7269,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=802093&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=802093&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3482
     },
     {
       "index": 18,
@@ -7220,7 +7333,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 900,
+      "contractPowerKw": 980,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7233,7 +7346,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 8085
     },
     {
       "index": 19,
@@ -7255,7 +7369,7 @@
       "mainUse": "문화및집회시설",
       "areaScale": "5,000-10,000㎡",
       "estimatedGrossAreaM2": 7500,
-      "ceilingHeightM": "6.6",
+      "ceilingHeightM": "3.8",
       "sido": "서울",
       "sigungu": "강남구",
       "roadAddress": "서울 강남구 논현로 848",
@@ -7292,7 +7406,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 860,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -7305,7 +7419,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 9085
     },
     {
       "index": 20,
@@ -7364,7 +7479,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1800,
+      "contractPowerKw": 1340,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7377,7 +7492,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 11330
     },
     {
       "index": 21,
@@ -7439,7 +7555,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1250,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -7452,7 +7568,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 12710
     },
     {
       "index": 22,
@@ -7514,7 +7631,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1650,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -7527,7 +7644,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 19423
     },
     {
       "index": 23,
@@ -7589,7 +7707,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 4000,
+      "contractPowerKw": 3050,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -7602,7 +7720,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 30548
     },
     {
       "index": 24,
@@ -7661,7 +7780,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 7200,
+      "contractPowerKw": 32000,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7674,7 +7793,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 236869
     },
     {
       "index": 25,
@@ -7733,7 +7853,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 7200,
+      "contractPowerKw": 29700,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7746,7 +7866,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 223985
     },
     {
       "index": 26,
@@ -7805,7 +7926,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 440,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7818,7 +7939,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4281
     },
     {
       "index": 27,
@@ -7878,7 +8000,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 740,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7891,7 +8013,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7494
     },
     {
       "index": 28,
@@ -7951,7 +8074,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 700,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7964,7 +8087,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7338
     },
     {
       "index": 29,
@@ -8024,7 +8148,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 2550,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -8037,7 +8161,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 23249
     },
     {
       "index": 30,
@@ -8101,7 +8226,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 8000,
+      "contractPowerKw": 9600,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8114,7 +8239,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 48429
     },
     {
       "index": 31,
@@ -8178,7 +8304,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 9700,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8191,7 +8317,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 54117
     },
     {
       "index": 32,
@@ -8255,7 +8382,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 17400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8268,7 +8395,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 88667
     },
     {
       "index": 33,
@@ -8332,7 +8460,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 29500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8345,7 +8473,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 169265
     },
     {
       "index": 34,
@@ -8409,7 +8538,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 20200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8422,7 +8551,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 107508
     },
     {
       "index": 35,
@@ -8486,7 +8616,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 20200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8499,7 +8629,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 99964
     },
     {
       "index": 36,
@@ -8563,7 +8694,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 11300,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8576,7 +8707,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 58848
     },
     {
       "index": 37,
@@ -8635,7 +8767,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 600,
+      "contractPowerKw": 750,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8648,7 +8780,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4927
     },
     {
       "index": 38,
@@ -8707,7 +8840,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 600,
+      "contractPowerKw": 500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8720,7 +8853,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3411
     },
     {
       "index": 39,
@@ -8779,7 +8913,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 600,
+      "contractPowerKw": 660,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8792,7 +8926,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4921
     },
     {
       "index": 40,
@@ -8851,7 +8986,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 600,
+      "contractPowerKw": 410,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8864,7 +8999,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3228
     },
     {
       "index": 41,
@@ -8936,7 +9072,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7201
     },
     {
       "index": 42,
@@ -8997,7 +9134,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1125,
+      "contractPowerKw": 1020,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9010,7 +9147,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 8135
     },
     {
       "index": 43,
@@ -9071,7 +9209,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1125,
+      "contractPowerKw": 1250,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9084,7 +9222,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 8316
     },
     {
       "index": 44,
@@ -9145,7 +9284,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1125,
+      "contractPowerKw": 1100,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9158,7 +9297,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7346
     },
     {
       "index": 45,
@@ -9222,7 +9362,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 2775,
+      "contractPowerKw": 4050,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9235,7 +9375,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 22147
     },
     {
       "index": 46,
@@ -9296,7 +9437,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 2250,
+      "contractPowerKw": 1300,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9309,7 +9450,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 10033
     },
     {
       "index": 47,
@@ -9373,7 +9515,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 11100,
+      "contractPowerKw": 10500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9386,7 +9528,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 62927
     },
     {
       "index": 48,
@@ -9450,7 +9593,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 11100,
+      "contractPowerKw": 13500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9463,7 +9606,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 86066
     },
     {
       "index": 49,
@@ -9522,7 +9666,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 938,
+      "contractPowerKw": 1300,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -9535,7 +9679,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 9483
     },
     {
       "index": 50,
@@ -9594,7 +9739,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 938,
+      "contractPowerKw": 800,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -9607,7 +9752,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5622
     },
     {
       "index": 51,
@@ -9668,7 +9814,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 1950,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9681,7 +9827,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 15598
     },
     {
       "index": 52,
@@ -9742,7 +9889,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 3350,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9755,7 +9902,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 27790
     },
     {
       "index": 53,
@@ -9818,7 +9966,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 6300,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9827,10 +9975,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810766&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810766&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 56140
     },
     {
       "index": 54,
@@ -9893,7 +10043,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 15000,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9902,10 +10052,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810774&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810774&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 143533
     },
     {
       "index": 55,
@@ -9964,7 +10116,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 4500,
+      "contractPowerKw": 7800,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -9973,10 +10125,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810796&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810796&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 101347
     },
     {
       "index": 56,
@@ -10039,7 +10193,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 6100,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10048,10 +10202,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810797&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810797&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 51344
     },
     {
       "index": 57,
@@ -10114,7 +10270,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 6200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10123,10 +10279,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810798&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810798&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 51649
     },
     {
       "index": 58,
@@ -10185,7 +10343,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 4500,
+      "contractPowerKw": 6800,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -10194,10 +10352,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810799&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810799&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 79431
     },
     {
       "index": 59,
@@ -10260,7 +10420,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 11900,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10269,10 +10429,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810872&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810872&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 107933
     },
     {
       "index": 60,
@@ -10335,7 +10497,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 17900,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10344,10 +10506,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810873&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810873&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 147061
     },
     {
       "index": 61,
@@ -10419,10 +10583,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810874&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810874&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 66211
     },
     {
       "index": 62,
@@ -10485,7 +10651,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 8100,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10494,10 +10660,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810875&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810875&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 77159
     },
     {
       "index": 63,
@@ -10560,7 +10728,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 10900,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10569,10 +10737,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810884&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810884&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 90081
     },
     {
       "index": 64,
@@ -10635,7 +10805,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 6200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10644,10 +10814,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810885&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810885&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 51567
     },
     {
       "index": 65,
@@ -10706,7 +10878,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 370,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10715,10 +10887,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810933&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810933&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3178
     },
     {
       "index": 66,
@@ -10777,7 +10951,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 470,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10786,10 +10960,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810986&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810986&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4415
     },
     {
       "index": 67,
@@ -10848,7 +11024,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 550,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10857,10 +11033,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810989&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810989&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4886
     },
     {
       "index": 68,
@@ -10919,7 +11097,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 480,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10928,10 +11106,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810998&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810998&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4080
     },
     {
       "index": 69,
@@ -10990,7 +11170,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 380,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10999,10 +11179,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810999&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810999&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3128
     },
     {
       "index": 70,
@@ -11061,7 +11243,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 580,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -11070,10 +11252,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810956&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810956&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4910
     },
     {
       "index": 71,
@@ -11132,7 +11316,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 410,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -11141,10 +11325,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=810960&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=810960&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3821
     },
     {
       "index": 72,
@@ -11202,7 +11388,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 2250,
+      "contractPowerKw": 3350,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -11211,10 +11397,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=811258&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=811258&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 9737
     },
     {
       "index": 73,
@@ -11272,7 +11460,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 4500,
+      "contractPowerKw": 3400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -11281,10 +11469,12 @@
       "surveyorName": "정소영",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=811271&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=811271&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 10665
     }
   ]
 }

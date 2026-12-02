@@ -15,6 +15,7 @@ import {
   pickRespondentFromPool
 } from '../src/utils/respondent-pool.js';
 import { resolveHrcBuildingCeilingHeightM } from '../src/engine/hrc-energy-runner.js';
+import { computeRealisticContractPowerKw } from '../src/utils/hrc-contract-power.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -655,11 +656,7 @@ export async function importHrcEnergyQuotas(xlsxPath = '/tmp/energy_full.xlsx', 
       const b11Raw = String(b11Cell || '').trim() || preset.b11;
       const c52Raw = String(c52Cell || '').trim() || preset.c52;
       const renewableRaw = String(renewCell || '').trim() || preset.renew;
-      const rawKwNum = parseInt(String(kwCell || '').replace(/[^0-9]/g, ''), 10);
       const midM2 = AREA_SCALE_MID_M2[areaScale] || 4000;
-      const contractPowerKw = (!isNaN(rawKwNum) && rawKwNum > 0)
-        ? rawKwNum
-        : Math.max(100, Math.round((midM2 * (preset.kwFactor || 0.10)) / 50) * 50);
       const d21Raw = String(d21Cell || '').trim() || preset.gas;
 
       const a51Code = parseA51Code(a51Raw);
@@ -671,6 +668,18 @@ export async function importHrcEnergyQuotas(xlsxPath = '/tmp/energy_full.xlsx', 
       // B1-1에 도시가스(23) 설비(1:흡수식, 2:소형열병합, 3:GHP, 5:증기보일러, 6:온수보일러)가 포함되면 D2-1은 반드시 '사용한다'(1)
       const hasGasEquip = b11Codes.some(c => ['1', '2', '3', '5', '6'].includes(c));
       const d21UseGas = (d21Raw.includes('사용한다') || hasGasEquip) ? '1' : '2';
+
+      const actualGrossAreaM2 = Number(prev.actualGrossAreaM2) > 0 ? Number(prev.actualGrossAreaM2) : undefined;
+      const contractPowerKw = computeRealisticContractPowerKw({
+        uid,
+        actualGrossAreaM2,
+        estimatedGrossAreaM2: actualGrossAreaM2 || midM2,
+        areaScale,
+        expectedTypeCode,
+        mainUse,
+        b11Codes,
+        d21UseGas
+      });
 
       const isPublicOrSchool = ['SC', 'UN', 'PB', 'PS'].includes(expectedTypeCode) ||
         /학교|대학|공공|청사|주민센터|행정복지|도서관|문화원|보건소/.test(`${mainUse} ${buildingName}`);
@@ -946,9 +955,10 @@ export async function importHrcEnergyQuotas(xlsxPath = '/tmp/energy_full.xlsx', 
         renewableRaw: it.renewableRaw,
         t71Codes: it.t71Codes,
         contractPowerKw: it.contractPowerKw,
+        ...(it.actualGrossAreaM2 ? { actualGrossAreaM2: it.actualGrossAreaM2 } : (prevEntry.actualGrossAreaM2 ? { actualGrossAreaM2: prevEntry.actualGrossAreaM2 } : {})),
         d21Raw: it.d21Raw,
         d21UseGas: it.d21UseGas,
-        estimatedGrossAreaM2: it.estimatedGrossAreaM2,
+        estimatedGrossAreaM2: it.actualGrossAreaM2 || it.estimatedGrossAreaM2,
         guideFromSheet: Boolean(it.guideFromSheet),
         selectionType: it.selectionType,
         cellPriority: it.cellPriority,

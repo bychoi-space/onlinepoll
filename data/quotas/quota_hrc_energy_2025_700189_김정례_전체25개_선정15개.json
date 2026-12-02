@@ -14,7 +14,7 @@
   "selectedCount": 15,
   "subCount": 10,
   "backupCount": 10,
-  "updatedAt": "2026-11-28T06:55:02.022Z",
+  "updatedAt": "2026-12-02T07:48:05.279Z",
   "cellQuotas": [
     {
       "cellKey": "경기_1001_1001",
@@ -142,7 +142,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 500,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -159,7 +159,8 @@
       "contactCount": "2",
       "siteBuildingName": "별내 마들프라자",
       "ceilingHeightM": "2.7",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4690
     },
     {
       "index": 2,
@@ -213,7 +214,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 380,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -230,7 +231,8 @@
       "contactCount": "2",
       "siteBuildingName": "도농플라자",
       "ceilingHeightM": "2.9",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3510
     },
     {
       "index": 3,
@@ -284,7 +286,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 450,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -301,7 +303,8 @@
       "contactCount": "2",
       "siteBuildingName": "메인프라자 주건축물제1동",
       "ceilingHeightM": "2.9",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4316
     },
     {
       "index": 4,
@@ -355,7 +358,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 460,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -372,7 +375,8 @@
       "contactCount": "2",
       "siteBuildingName": "로데오프라자2",
       "ceilingHeightM": "2.6",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4329
     },
     {
       "index": 5,
@@ -443,7 +447,8 @@
       "contactCount": "2",
       "siteBuildingName": "다산법조메디컬타워",
       "ceilingHeightM": "2.9",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3996
     },
     {
       "index": 6,
@@ -497,7 +502,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 380,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -506,14 +511,16 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=828504&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=828504&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "siteBuildingName": "성지프라자",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3498
     },
     {
       "index": 7,
@@ -567,7 +574,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 490,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -576,14 +583,16 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=828505&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=828505&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "siteBuildingName": "다산노블레스",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4675
     },
     {
       "index": 8,
@@ -637,7 +646,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 520,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -646,14 +655,16 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=828507&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=828507&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "siteBuildingName": "성산타워플레이스1",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4503
     },
     {
       "index": 9,
@@ -708,7 +719,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -725,7 +736,8 @@
       "contactCount": "2",
       "siteBuildingName": "진영프라자 주건축물제1동",
       "ceilingHeightM": "2.6",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5826
     },
     {
       "index": 10,
@@ -780,7 +792,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 1000,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -797,7 +809,8 @@
       "contactCount": "2",
       "siteBuildingName": "다산메인타워",
       "ceilingHeightM": "2.9",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 9559
     },
     {
       "index": 11,
@@ -852,7 +865,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 660,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -861,14 +874,16 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=829742&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=829742&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "siteBuildingName": "만복빌딩",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6338
     },
     {
       "index": 12,
@@ -923,7 +938,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -932,15 +947,17 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=829746&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=829746&page=1",
-      "status": "제외(연락처중복)",
-      "quotaStatus": "excluded",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "phoneDuplicateWarning": true,
       "siteBuildingName": "신성프라자",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5547
     },
     {
       "index": 13,
@@ -994,7 +1011,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 900,
+      "contractPowerKw": 680,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1003,14 +1020,16 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=829747&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=829747&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "siteBuildingName": "성산 메디컬 타워",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5585
     },
     {
       "index": 14,
@@ -1065,7 +1084,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1300,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1082,7 +1101,8 @@
       "contactCount": "2",
       "siteBuildingName": "로뎀타워",
       "ceilingHeightM": "2.9",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 13025
     },
     {
       "index": 15,
@@ -1137,7 +1157,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1850,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1154,7 +1174,8 @@
       "contactCount": "2",
       "siteBuildingName": "KB골든타워",
       "ceilingHeightM": "2.9",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 19064
     },
     {
       "index": 16,
@@ -1209,7 +1230,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1250,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1226,7 +1247,8 @@
       "contactCount": "2",
       "siteBuildingName": "트윈타워 A동",
       "ceilingHeightM": "2.8",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 10742
     },
     {
       "index": 17,
@@ -1281,7 +1303,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1250,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1298,7 +1320,8 @@
       "contactCount": "2",
       "siteBuildingName": "강산타워 주건축물제1동 주건축물제1동",
       "ceilingHeightM": "3.0",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 11585
     },
     {
       "index": 18,
@@ -1353,7 +1376,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1200,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1362,14 +1385,16 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=830555&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=830555&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "siteBuildingName": "금곡프라자",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 12563
     },
     {
       "index": 19,
@@ -1423,7 +1448,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 470,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1440,7 +1465,8 @@
       "contactCount": "4",
       "siteBuildingName": "성산타워 플레이스3",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 4221
     },
     {
       "index": 20,
@@ -1494,7 +1520,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 420,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1511,7 +1537,8 @@
       "contactCount": "4",
       "siteBuildingName": "주건축물제1동",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 4031
     },
     {
       "index": 21,
@@ -1565,7 +1592,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 350,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1574,14 +1601,16 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=831415&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=831415&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "siteBuildingName": "금곡종합상가",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3407
     },
     {
       "index": 22,
@@ -1636,7 +1665,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 940,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1645,14 +1674,16 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=832490&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=832490&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "siteBuildingName": "드림프라자",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 9365
     },
     {
       "index": 23,
@@ -1707,7 +1738,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 840,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1716,14 +1747,16 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=832491&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=832491&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "siteBuildingName": "아지타워",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7365
     },
     {
       "index": 24,
@@ -1778,7 +1811,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 2650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1795,7 +1828,8 @@
       "contactCount": "2",
       "siteBuildingName": "브릭스타워",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "actualGrossAreaM2": 25928
     },
     {
       "index": 25,
@@ -1850,7 +1884,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1350,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1867,7 +1901,8 @@
       "contactCount": "4",
       "siteBuildingName": "다산타임프라자",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "actualGrossAreaM2": 12573
     }
   ],
   "items": [
@@ -1923,7 +1958,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 500,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1940,7 +1975,8 @@
       "contactCount": "2",
       "siteBuildingName": "별내 마들프라자",
       "ceilingHeightM": "2.7",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4690
     },
     {
       "index": 2,
@@ -1994,7 +2030,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 380,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2011,7 +2047,8 @@
       "contactCount": "2",
       "siteBuildingName": "도농플라자",
       "ceilingHeightM": "2.9",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3510
     },
     {
       "index": 3,
@@ -2065,7 +2102,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 450,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2082,7 +2119,8 @@
       "contactCount": "2",
       "siteBuildingName": "메인프라자 주건축물제1동",
       "ceilingHeightM": "2.9",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4316
     },
     {
       "index": 4,
@@ -2136,7 +2174,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 460,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2153,7 +2191,8 @@
       "contactCount": "2",
       "siteBuildingName": "로데오프라자2",
       "ceilingHeightM": "2.6",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4329
     },
     {
       "index": 5,
@@ -2224,7 +2263,8 @@
       "contactCount": "2",
       "siteBuildingName": "다산법조메디컬타워",
       "ceilingHeightM": "2.9",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3996
     },
     {
       "index": 6,
@@ -2278,7 +2318,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 380,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2287,14 +2327,16 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=828504&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=828504&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "siteBuildingName": "성지프라자",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3498
     },
     {
       "index": 7,
@@ -2348,7 +2390,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 490,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2357,14 +2399,16 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=828505&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=828505&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "siteBuildingName": "다산노블레스",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4675
     },
     {
       "index": 8,
@@ -2418,7 +2462,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 520,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2427,14 +2471,16 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=828507&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=828507&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "siteBuildingName": "성산타워플레이스1",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4503
     },
     {
       "index": 9,
@@ -2489,7 +2535,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2506,7 +2552,8 @@
       "contactCount": "2",
       "siteBuildingName": "진영프라자 주건축물제1동",
       "ceilingHeightM": "2.6",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5826
     },
     {
       "index": 10,
@@ -2561,7 +2608,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 1000,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2578,7 +2625,8 @@
       "contactCount": "2",
       "siteBuildingName": "다산메인타워",
       "ceilingHeightM": "2.9",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 9559
     },
     {
       "index": 11,
@@ -2633,7 +2681,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 660,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2642,14 +2690,16 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=829742&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=829742&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "siteBuildingName": "만복빌딩",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6338
     },
     {
       "index": 12,
@@ -2704,7 +2754,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2713,15 +2763,17 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=829746&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=829746&page=1",
-      "status": "제외(연락처중복)",
-      "quotaStatus": "excluded",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "phoneDuplicateWarning": true,
       "siteBuildingName": "신성프라자",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5547
     },
     {
       "index": 13,
@@ -2775,7 +2827,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 900,
+      "contractPowerKw": 680,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2784,14 +2836,16 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=829747&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=829747&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "siteBuildingName": "성산 메디컬 타워",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5585
     },
     {
       "index": 14,
@@ -2846,7 +2900,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1300,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2863,7 +2917,8 @@
       "contactCount": "2",
       "siteBuildingName": "로뎀타워",
       "ceilingHeightM": "2.9",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 13025
     },
     {
       "index": 15,
@@ -2918,7 +2973,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1850,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2935,7 +2990,8 @@
       "contactCount": "2",
       "siteBuildingName": "KB골든타워",
       "ceilingHeightM": "2.9",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 19064
     },
     {
       "index": 16,
@@ -2990,7 +3046,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1250,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3007,7 +3063,8 @@
       "contactCount": "2",
       "siteBuildingName": "트윈타워 A동",
       "ceilingHeightM": "2.8",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 10742
     },
     {
       "index": 17,
@@ -3062,7 +3119,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1250,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3079,7 +3136,8 @@
       "contactCount": "2",
       "siteBuildingName": "강산타워 주건축물제1동 주건축물제1동",
       "ceilingHeightM": "3.0",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 11585
     },
     {
       "index": 18,
@@ -3134,7 +3192,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1200,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3143,14 +3201,16 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=830555&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=830555&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "siteBuildingName": "금곡프라자",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 12563
     },
     {
       "index": 19,
@@ -3204,7 +3264,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 470,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3221,7 +3281,8 @@
       "contactCount": "4",
       "siteBuildingName": "성산타워 플레이스3",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 4221
     },
     {
       "index": 20,
@@ -3275,7 +3336,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 420,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3292,7 +3353,8 @@
       "contactCount": "4",
       "siteBuildingName": "주건축물제1동",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 4031
     },
     {
       "index": 21,
@@ -3346,7 +3408,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 350,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3355,14 +3417,16 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=831415&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=831415&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "siteBuildingName": "금곡종합상가",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3407
     },
     {
       "index": 22,
@@ -3417,7 +3481,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 940,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3426,14 +3490,16 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=832490&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=832490&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "siteBuildingName": "드림프라자",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 9365
     },
     {
       "index": 23,
@@ -3488,7 +3554,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 840,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3497,14 +3563,16 @@
       "surveyorName": "김정례",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=832491&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=832491&page=1",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
-      "siteStatus": "",
-      "lastContactStatus": "",
-      "contactCount": "0",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "siteStatus": "완료",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "siteBuildingName": "아지타워",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7365
     },
     {
       "index": 24,
@@ -3559,7 +3627,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 2650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3576,7 +3644,8 @@
       "contactCount": "2",
       "siteBuildingName": "브릭스타워",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "actualGrossAreaM2": 25928
     },
     {
       "index": 25,
@@ -3631,7 +3700,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1350,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3648,7 +3717,8 @@
       "contactCount": "4",
       "siteBuildingName": "다산타임프라자",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "actualGrossAreaM2": 12573
     }
   ]
 }

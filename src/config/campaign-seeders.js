@@ -132,7 +132,7 @@ export function seedInitialCampaigns({
       'sq12BuildingName', 'expectedTypeCode', 'expectedTypeDesc', 'isPublicOrSchool',
       'a51Raw', 'a51Code', 't41Raw', 't41Codes', 'b11Raw', 'b11Codes', 'hotWaterOnlyBoiler',
       'c52Raw', 'c52Codes', 'zebCheckAfter2020', 'renewableRaw', 't71Codes',
-      'contractPowerKw', 'd21Raw', 'd21UseGas', 'estimatedGrossAreaM2', 'guideFromSheet',
+      'contractPowerKw', 'd21Raw', 'd21UseGas', 'estimatedGrossAreaM2', 'actualGrossAreaM2', 'guideFromSheet',
       'selectionType', 'cellPriority', 'cellKey', 'quotaCode1', 'quotaCode2',
       'giftSigned', 'giftBrand', 'giftValue', 'giftSignerName', 'giftSignerPhone', 'giftStyleLabel',
       'ceilingHeightM', 'phoneDuplicateWarning'

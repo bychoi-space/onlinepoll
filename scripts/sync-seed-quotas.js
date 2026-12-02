@@ -147,6 +147,8 @@ function mergeQuotaItem(prev, remoteItem) {
       }
       : {}),
     ...(isHrcItem && remoteItem.selectionType ? { selectionType: remoteItem.selectionType } : {}),
+    ...(isHrcItem && remoteItem.contractPowerKw ? { contractPowerKw: remoteItem.contractPowerKw } : {}),
+    ...(isHrcItem && remoteItem.actualGrossAreaM2 ? { actualGrossAreaM2: remoteItem.actualGrossAreaM2, estimatedGrossAreaM2: remoteItem.actualGrossAreaM2 } : {}),
     ...(remoteBuildingUpdated
       ? {
         buildingName: remoteItem.buildingName,
@@ -345,6 +347,8 @@ function main() {
         if (r.selectionType && r.selectionType !== prev.selectionType) return true;
         if (r.buildingName && r.buildingName !== prev.buildingName) return true;
         if (r.sq12BuildingName && r.sq12BuildingName !== prev.sq12BuildingName) return true;
+        if (r.contractPowerKw && r.contractPowerKw !== prev.contractPowerKw) return true;
+        if (r.actualGrossAreaM2 && r.actualGrossAreaM2 !== prev.actualGrossAreaM2) return true;
         if (r.b11Raw && r.b11Raw !== prev.b11Raw) return true;
         if (r.cookingFacilityLabel !== prev.cookingFacilityLabel) return true;
       }

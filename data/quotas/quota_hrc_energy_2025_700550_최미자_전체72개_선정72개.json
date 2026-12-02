@@ -14,7 +14,7 @@
   "selectedCount": 72,
   "subCount": 0,
   "backupCount": 0,
-  "updatedAt": "2026-11-28T06:55:44.992Z",
+  "updatedAt": "2026-12-02T07:48:05.437Z",
   "cellQuotas": [
     {
       "cellKey": "서울_1001_1001",
@@ -612,7 +612,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 380,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -627,7 +627,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "",
       "ceilingHeightM": "3.0",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3912
     },
     {
       "index": 2,
@@ -683,7 +684,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 330,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -698,7 +699,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "",
       "ceilingHeightM": "2.9",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3252
     },
     {
       "index": 3,
@@ -754,7 +756,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 360,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -769,7 +771,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "이안타워(IAN TOWER)",
       "ceilingHeightM": "3.0",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3653
     },
     {
       "index": 4,
@@ -825,7 +828,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 360,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -840,7 +843,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "명신프라자",
       "ceilingHeightM": "3.0",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3853
     },
     {
       "index": 5,
@@ -896,7 +900,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 350,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -911,7 +915,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "유일빌딩",
       "ceilingHeightM": "2.6",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3310
     },
     {
       "index": 6,
@@ -968,7 +973,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 880,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -983,7 +988,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "경복궁(주차장,화장실)",
       "ceilingHeightM": "2.8",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 8759
     },
     {
       "index": 7,
@@ -1040,7 +1046,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 780,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1055,7 +1061,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "축구회관",
       "ceilingHeightM": "3.0",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7323
     },
     {
       "index": 8,
@@ -1112,7 +1119,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1127,7 +1134,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "",
       "ceilingHeightM": "3.0",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6421
     },
     {
       "index": 9,
@@ -1184,7 +1192,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1199,7 +1207,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "남산타운 스포츠센타",
       "ceilingHeightM": "2.6",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5399
     },
     {
       "index": 10,
@@ -1256,7 +1265,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 820,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1271,7 +1280,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "전농 SK아파트 스포츠센터(141동)",
       "ceilingHeightM": "2.6",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7247
     },
     {
       "index": 11,
@@ -1328,7 +1338,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 900,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1343,7 +1353,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "경희당",
       "ceilingHeightM": "2.9",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 8671
     },
     {
       "index": 12,
@@ -1400,7 +1411,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1415,7 +1426,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "",
       "ceilingHeightM": "2.6",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 13268
     },
     {
       "index": 13,
@@ -1472,7 +1484,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 6000,
+      "contractPowerKw": 5700,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1487,7 +1499,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "씨젠메디칼타워",
       "ceilingHeightM": "2.6",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 54943
     },
     {
       "index": 14,
@@ -1543,7 +1556,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 410,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1558,7 +1571,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "",
       "ceilingHeightM": "3.0",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3712
     },
     {
       "index": 15,
@@ -1614,7 +1628,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 420,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1629,7 +1643,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "힐스테이트 청량리 더퍼스트 힐스에비뉴동",
       "ceilingHeightM": "2.6",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3682
     },
     {
       "index": 16,
@@ -1685,7 +1700,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 360,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1700,7 +1715,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "",
       "ceilingHeightM": "3.0",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3320
     },
     {
       "index": 17,
@@ -1757,7 +1773,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 700,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1772,7 +1788,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "웰빙프라자",
       "ceilingHeightM": "2.7",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6296
     },
     {
       "index": 18,
@@ -1829,7 +1846,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 500,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1844,7 +1861,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "위지상2호",
       "ceilingHeightM": "2.8",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5158
     },
     {
       "index": 19,
@@ -1901,7 +1919,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 680,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1916,7 +1934,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "도화서길디원",
       "ceilingHeightM": "2.9",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6716
     },
     {
       "index": 20,
@@ -1972,7 +1991,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 480,
+      "contractPowerKw": 580,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1987,7 +2006,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "",
       "ceilingHeightM": "4.0",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4420
     },
     {
       "index": 21,
@@ -2043,7 +2063,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 480,
+      "contractPowerKw": 500,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2058,7 +2078,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "일민미술관",
       "ceilingHeightM": "4.2",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3865
     },
     {
       "index": 22,
@@ -2114,7 +2135,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 480,
+      "contractPowerKw": 580,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2129,7 +2150,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "선재서울미술관",
       "ceilingHeightM": "3.9",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4797
     },
     {
       "index": 23,
@@ -2185,7 +2207,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 480,
+      "contractPowerKw": 410,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2200,7 +2222,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "한국마사회 종로지사",
       "ceilingHeightM": "4.2",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3525
     },
     {
       "index": 24,
@@ -2256,7 +2279,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 480,
+      "contractPowerKw": 440,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2271,7 +2294,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "이태원111",
       "ceilingHeightM": "6.6",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3359
     },
     {
       "index": 25,
@@ -2327,7 +2351,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 900,
+      "contractPowerKw": 680,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2342,7 +2366,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "세종문화회관(예술동)",
       "ceilingHeightM": "4.0",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5820
     },
     {
       "index": 26,
@@ -2398,7 +2423,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1800,
+      "contractPowerKw": 1380,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2413,7 +2438,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "",
       "ceilingHeightM": "4.3",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 12065
     },
     {
       "index": 27,
@@ -2469,7 +2495,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 7200,
+      "contractPowerKw": 6900,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2484,7 +2510,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "세종문화회관",
       "ceilingHeightM": "6.5",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 55335
     },
     {
       "index": 28,
@@ -2540,7 +2567,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 7200,
+      "contractPowerKw": 7100,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2555,7 +2582,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "국립현대미술관 서울관",
       "ceilingHeightM": "5.5",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 52125
     },
     {
       "index": 29,
@@ -2611,7 +2639,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 7200,
+      "contractPowerKw": 9500,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2626,7 +2654,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "동대문디자인플라자",
       "ceilingHeightM": "7.5",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 82464
     },
     {
       "index": 30,
@@ -2682,7 +2711,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 340,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2697,7 +2726,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "을지로4구역 지하도상가",
       "ceilingHeightM": "2.7",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3196
     },
     {
       "index": 31,
@@ -2755,7 +2785,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 700,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2768,7 +2798,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6536
     },
     {
       "index": 32,
@@ -2826,7 +2857,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 760,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -2839,7 +2870,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7639
     },
     {
       "index": 33,
@@ -2910,7 +2942,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7221
     },
     {
       "index": 34,
@@ -2973,7 +3006,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 21000,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -2986,7 +3019,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 122917
     },
     {
       "index": 35,
@@ -3049,7 +3083,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 16600,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3062,7 +3096,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 92206
     },
     {
       "index": 36,
@@ -3125,7 +3160,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 34600,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3138,7 +3173,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 177793
     },
     {
       "index": 37,
@@ -3201,7 +3237,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 19300,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3214,7 +3250,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 98996
     },
     {
       "index": 38,
@@ -3290,7 +3327,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 59971
     },
     {
       "index": 39,
@@ -3348,7 +3386,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 600,
+      "contractPowerKw": 650,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3361,7 +3399,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4600
     },
     {
       "index": 40,
@@ -3419,7 +3458,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 600,
+      "contractPowerKw": 460,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3432,7 +3471,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3097
     },
     {
       "index": 41,
@@ -3462,7 +3502,7 @@
       "handledItems": "의료시설",
       "mainProducts": "5,000-10,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1005",
       "quotaCode2": "1002",
       "memo": "",
@@ -3492,7 +3532,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1125,
+      "contractPowerKw": 1050,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3505,7 +3545,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7070
     },
     {
       "index": 42,
@@ -3535,7 +3576,7 @@
       "handledItems": "의료시설",
       "mainProducts": "5,000-10,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1005",
       "quotaCode2": "1002",
       "memo": "",
@@ -3565,7 +3606,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1125,
+      "contractPowerKw": 660,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3578,7 +3619,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5320
     },
     {
       "index": 43,
@@ -3608,7 +3650,7 @@
       "handledItems": "의료시설",
       "mainProducts": "30,000-50,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1005",
       "quotaCode2": "1004",
       "memo": "",
@@ -3641,7 +3683,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7400,
+      "contractPowerKw": 9200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3654,7 +3696,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 48776
     },
     {
       "index": 44,
@@ -3684,7 +3727,7 @@
       "handledItems": "의료시설",
       "mainProducts": "50,000㎡ 초과",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1005",
       "quotaCode2": "1005",
       "memo": "",
@@ -3717,7 +3760,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 11100,
+      "contractPowerKw": 18500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -3730,7 +3773,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 107176
     },
     {
       "index": 45,
@@ -3760,7 +3804,7 @@
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "",
@@ -3788,7 +3832,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 680,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3801,7 +3845,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4849
     },
     {
       "index": 46,
@@ -3831,7 +3876,7 @@
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "",
@@ -3859,7 +3904,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 540,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3872,7 +3917,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4519
     },
     {
       "index": 47,
@@ -3902,7 +3948,7 @@
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "",
@@ -3930,7 +3976,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -3943,7 +3989,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4685
     },
     {
       "index": 48,
@@ -3973,7 +4020,7 @@
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "",
@@ -4001,7 +4048,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 490,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -4014,7 +4061,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3504
     },
     {
       "index": 49,
@@ -4044,7 +4092,7 @@
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "",
@@ -4072,7 +4120,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 420,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -4085,7 +4133,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3136
     },
     {
       "index": 50,
@@ -4115,7 +4164,7 @@
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "",
@@ -4143,7 +4192,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 430,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -4156,7 +4205,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3585
     },
     {
       "index": 51,
@@ -4186,7 +4236,7 @@
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "",
@@ -4214,7 +4264,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 450,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -4227,7 +4277,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3267
     },
     {
       "index": 52,
@@ -4257,7 +4308,7 @@
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "",
@@ -4285,7 +4336,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 550,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -4298,7 +4349,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4008
     },
     {
       "index": 53,
@@ -4328,7 +4380,7 @@
       "handledItems": "업무시설",
       "mainProducts": "5,000-10,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1002",
       "memo": "",
@@ -4356,7 +4408,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 938,
+      "contractPowerKw": 1200,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -4369,7 +4421,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 9706
     },
     {
       "index": 54,
@@ -4399,7 +4452,7 @@
       "handledItems": "업무시설",
       "mainProducts": "5,000-10,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1002",
       "memo": "",
@@ -4427,7 +4480,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 938,
+      "contractPowerKw": 1420,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -4440,7 +4493,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 9933
     },
     {
       "index": 55,
@@ -4470,7 +4524,7 @@
       "handledItems": "업무시설",
       "mainProducts": "10,000-30,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1003",
       "memo": "",
@@ -4500,7 +4554,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 2650,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4513,7 +4567,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 24622
     },
     {
       "index": 56,
@@ -4543,7 +4598,7 @@
       "handledItems": "업무시설",
       "mainProducts": "10,000-30,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1003",
       "memo": "",
@@ -4573,7 +4628,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 1550,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4586,7 +4641,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 13244
     },
     {
       "index": 57,
@@ -4616,7 +4672,7 @@
       "handledItems": "업무시설",
       "mainProducts": "10,000-30,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1003",
       "memo": "",
@@ -4646,7 +4702,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 1350,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4659,7 +4715,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 10945
     },
     {
       "index": 58,
@@ -4689,7 +4746,7 @@
       "handledItems": "업무시설",
       "mainProducts": "30,000-50,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1004",
       "memo": "",
@@ -4721,7 +4778,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 5000,
+      "contractPowerKw": 3600,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4734,7 +4791,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 31982
     },
     {
       "index": 59,
@@ -4764,7 +4822,7 @@
       "handledItems": "업무시설",
       "mainProducts": "50,000㎡ 초과",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1005",
       "memo": "",
@@ -4796,7 +4854,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 16400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4809,7 +4867,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 131549
     },
     {
       "index": 60,
@@ -4839,7 +4898,7 @@
       "handledItems": "업무시설",
       "mainProducts": "50,000㎡ 초과",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1005",
       "memo": "",
@@ -4871,7 +4930,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 5400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4884,7 +4943,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 50203
     },
     {
       "index": 61,
@@ -4914,7 +4974,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "3,000-5,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1001",
       "memo": "",
@@ -4942,7 +5002,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 560,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -4955,7 +5015,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4943
     },
     {
       "index": 62,
@@ -4985,7 +5046,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "3,000-5,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1001",
       "memo": "",
@@ -5013,7 +5074,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 390,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5026,7 +5087,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3388
     },
     {
       "index": 63,
@@ -5056,7 +5118,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "5,000-10,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1002",
       "memo": "",
@@ -5084,7 +5146,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 938,
+      "contractPowerKw": 1250,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5097,7 +5159,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 9974
     },
     {
       "index": 64,
@@ -5127,7 +5190,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "5,000-10,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1002",
       "memo": "",
@@ -5155,7 +5218,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 938,
+      "contractPowerKw": 860,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5168,7 +5231,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7112
     },
     {
       "index": 65,
@@ -5198,7 +5262,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "5,000-10,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1002",
       "memo": "",
@@ -5226,7 +5290,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 938,
+      "contractPowerKw": 840,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5239,7 +5303,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6911
     },
     {
       "index": 66,
@@ -5269,7 +5334,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "5,000-10,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1002",
       "memo": "",
@@ -5297,7 +5362,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 938,
+      "contractPowerKw": 700,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5310,7 +5375,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5770
     },
     {
       "index": 67,
@@ -5340,7 +5406,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "10,000-30,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1003",
       "memo": "",
@@ -5369,7 +5435,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 2250,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5382,7 +5448,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 19413
     },
     {
       "index": 68,
@@ -5412,7 +5479,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "10,000-30,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1003",
       "memo": "",
@@ -5441,7 +5508,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 1250,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5454,7 +5521,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 10422
     },
     {
       "index": 69,
@@ -5484,7 +5552,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "10,000-30,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1003",
       "memo": "",
@@ -5513,7 +5581,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 2150,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5526,7 +5594,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 18306
     },
     {
       "index": 70,
@@ -5556,7 +5625,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "50,000㎡ 초과",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1005",
       "memo": "",
@@ -5585,7 +5654,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 5500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5598,7 +5667,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 51195
     },
     {
       "index": 71,
@@ -5628,7 +5698,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "50,000㎡ 초과",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1005",
       "memo": "",
@@ -5657,7 +5727,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 7000,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -5670,7 +5740,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 67122
     },
     {
       "index": 72,
@@ -5727,7 +5798,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 15000,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -5736,10 +5807,12 @@
       "surveyorName": "최미자",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=811276&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=811276&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 46798
     }
   ],
   "items": [
@@ -5797,7 +5870,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 380,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -5812,7 +5885,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "",
       "ceilingHeightM": "3.0",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3912
     },
     {
       "index": 2,
@@ -5868,7 +5942,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 330,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -5883,7 +5957,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "",
       "ceilingHeightM": "2.9",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3252
     },
     {
       "index": 3,
@@ -5939,7 +6014,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 360,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -5954,7 +6029,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "이안타워(IAN TOWER)",
       "ceilingHeightM": "3.0",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3653
     },
     {
       "index": 4,
@@ -6010,7 +6086,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 360,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6025,7 +6101,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "명신프라자",
       "ceilingHeightM": "3.0",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3853
     },
     {
       "index": 5,
@@ -6081,7 +6158,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 350,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6096,7 +6173,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "유일빌딩",
       "ceilingHeightM": "2.6",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3310
     },
     {
       "index": 6,
@@ -6153,7 +6231,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 880,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6168,7 +6246,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "경복궁(주차장,화장실)",
       "ceilingHeightM": "2.8",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 8759
     },
     {
       "index": 7,
@@ -6225,7 +6304,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 780,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6240,7 +6319,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "축구회관",
       "ceilingHeightM": "3.0",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7323
     },
     {
       "index": 8,
@@ -6297,7 +6377,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6312,7 +6392,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "",
       "ceilingHeightM": "3.0",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6421
     },
     {
       "index": 9,
@@ -6369,7 +6450,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6384,7 +6465,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "남산타운 스포츠센타",
       "ceilingHeightM": "2.6",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5399
     },
     {
       "index": 10,
@@ -6441,7 +6523,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 820,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6456,7 +6538,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "전농 SK아파트 스포츠센터(141동)",
       "ceilingHeightM": "2.6",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7247
     },
     {
       "index": 11,
@@ -6513,7 +6596,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 900,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6528,7 +6611,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "경희당",
       "ceilingHeightM": "2.9",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 8671
     },
     {
       "index": 12,
@@ -6585,7 +6669,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 1400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6600,7 +6684,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "",
       "ceilingHeightM": "2.6",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 13268
     },
     {
       "index": 13,
@@ -6657,7 +6742,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 6000,
+      "contractPowerKw": 5700,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6672,7 +6757,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "씨젠메디칼타워",
       "ceilingHeightM": "2.6",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 54943
     },
     {
       "index": 14,
@@ -6728,7 +6814,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 410,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6743,7 +6829,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "",
       "ceilingHeightM": "3.0",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3712
     },
     {
       "index": 15,
@@ -6799,7 +6886,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 420,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6814,7 +6901,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "힐스테이트 청량리 더퍼스트 힐스에비뉴동",
       "ceilingHeightM": "2.6",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3682
     },
     {
       "index": 16,
@@ -6870,7 +6958,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 360,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6885,7 +6973,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "",
       "ceilingHeightM": "3.0",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3320
     },
     {
       "index": 17,
@@ -6942,7 +7031,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 700,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -6957,7 +7046,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "웰빙프라자",
       "ceilingHeightM": "2.7",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6296
     },
     {
       "index": 18,
@@ -7014,7 +7104,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 500,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7029,7 +7119,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "위지상2호",
       "ceilingHeightM": "2.8",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5158
     },
     {
       "index": 19,
@@ -7086,7 +7177,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 680,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7101,7 +7192,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "도화서길디원",
       "ceilingHeightM": "2.9",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6716
     },
     {
       "index": 20,
@@ -7157,7 +7249,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 480,
+      "contractPowerKw": 580,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7172,7 +7264,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "",
       "ceilingHeightM": "4.0",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4420
     },
     {
       "index": 21,
@@ -7228,7 +7321,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 480,
+      "contractPowerKw": 500,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7243,7 +7336,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "일민미술관",
       "ceilingHeightM": "4.2",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3865
     },
     {
       "index": 22,
@@ -7299,7 +7393,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 480,
+      "contractPowerKw": 580,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7314,7 +7408,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "선재서울미술관",
       "ceilingHeightM": "3.9",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4797
     },
     {
       "index": 23,
@@ -7370,7 +7465,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 480,
+      "contractPowerKw": 410,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7385,7 +7480,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "한국마사회 종로지사",
       "ceilingHeightM": "4.2",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3525
     },
     {
       "index": 24,
@@ -7441,7 +7537,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 480,
+      "contractPowerKw": 440,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7456,7 +7552,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "이태원111",
       "ceilingHeightM": "6.6",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3359
     },
     {
       "index": 25,
@@ -7512,7 +7609,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 900,
+      "contractPowerKw": 680,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7527,7 +7624,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "세종문화회관(예술동)",
       "ceilingHeightM": "4.0",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5820
     },
     {
       "index": 26,
@@ -7583,7 +7681,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1800,
+      "contractPowerKw": 1380,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7598,7 +7696,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "",
       "ceilingHeightM": "4.3",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 12065
     },
     {
       "index": 27,
@@ -7654,7 +7753,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 7200,
+      "contractPowerKw": 6900,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7669,7 +7768,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "세종문화회관",
       "ceilingHeightM": "6.5",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 55335
     },
     {
       "index": 28,
@@ -7725,7 +7825,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 7200,
+      "contractPowerKw": 7100,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7740,7 +7840,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "국립현대미술관 서울관",
       "ceilingHeightM": "5.5",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 52125
     },
     {
       "index": 29,
@@ -7796,7 +7897,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 7200,
+      "contractPowerKw": 9500,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7811,7 +7912,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "동대문디자인플라자",
       "ceilingHeightM": "7.5",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 82464
     },
     {
       "index": 30,
@@ -7867,7 +7969,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 340,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7882,7 +7984,8 @@
       "siteStatus": "완료",
       "siteBuildingName": "을지로4구역 지하도상가",
       "ceilingHeightM": "2.7",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3196
     },
     {
       "index": 31,
@@ -7940,7 +8043,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 700,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -7953,7 +8056,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6536
     },
     {
       "index": 32,
@@ -8011,7 +8115,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 760,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -8024,7 +8128,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7639
     },
     {
       "index": 33,
@@ -8095,7 +8200,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7221
     },
     {
       "index": 34,
@@ -8158,7 +8264,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 21000,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8171,7 +8277,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 122917
     },
     {
       "index": 35,
@@ -8234,7 +8341,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 16600,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8247,7 +8354,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 92206
     },
     {
       "index": 36,
@@ -8310,7 +8418,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 34600,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8323,7 +8431,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 177793
     },
     {
       "index": 37,
@@ -8386,7 +8495,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 19300,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8399,7 +8508,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 98996
     },
     {
       "index": 38,
@@ -8475,7 +8585,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 59971
     },
     {
       "index": 39,
@@ -8533,7 +8644,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 600,
+      "contractPowerKw": 650,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8546,7 +8657,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4600
     },
     {
       "index": 40,
@@ -8604,7 +8716,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 600,
+      "contractPowerKw": 460,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8617,7 +8729,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3097
     },
     {
       "index": 41,
@@ -8647,7 +8760,7 @@
       "handledItems": "의료시설",
       "mainProducts": "5,000-10,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1005",
       "quotaCode2": "1002",
       "memo": "",
@@ -8677,7 +8790,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1125,
+      "contractPowerKw": 1050,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8690,7 +8803,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7070
     },
     {
       "index": 42,
@@ -8720,7 +8834,7 @@
       "handledItems": "의료시설",
       "mainProducts": "5,000-10,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1005",
       "quotaCode2": "1002",
       "memo": "",
@@ -8750,7 +8864,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1125,
+      "contractPowerKw": 660,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8763,7 +8877,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5320
     },
     {
       "index": 43,
@@ -8793,7 +8908,7 @@
       "handledItems": "의료시설",
       "mainProducts": "30,000-50,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1005",
       "quotaCode2": "1004",
       "memo": "",
@@ -8826,7 +8941,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7400,
+      "contractPowerKw": 9200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8839,7 +8954,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 48776
     },
     {
       "index": 44,
@@ -8869,7 +8985,7 @@
       "handledItems": "의료시설",
       "mainProducts": "50,000㎡ 초과",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1005",
       "quotaCode2": "1005",
       "memo": "",
@@ -8902,7 +9018,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 11100,
+      "contractPowerKw": 18500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -8915,7 +9031,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 107176
     },
     {
       "index": 45,
@@ -8945,7 +9062,7 @@
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "",
@@ -8973,7 +9090,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 680,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -8986,7 +9103,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4849
     },
     {
       "index": 46,
@@ -9016,7 +9134,7 @@
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "",
@@ -9044,7 +9162,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 540,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -9057,7 +9175,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4519
     },
     {
       "index": 47,
@@ -9087,7 +9206,7 @@
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "",
@@ -9115,7 +9234,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -9128,7 +9247,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4685
     },
     {
       "index": 48,
@@ -9158,7 +9278,7 @@
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "",
@@ -9186,7 +9306,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 490,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -9199,7 +9319,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3504
     },
     {
       "index": 49,
@@ -9229,7 +9350,7 @@
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "",
@@ -9257,7 +9378,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 420,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -9270,7 +9391,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3136
     },
     {
       "index": 50,
@@ -9300,7 +9422,7 @@
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "",
@@ -9328,7 +9450,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 430,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -9341,7 +9463,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3585
     },
     {
       "index": 51,
@@ -9371,7 +9494,7 @@
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "",
@@ -9399,7 +9522,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 450,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -9412,7 +9535,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3267
     },
     {
       "index": 52,
@@ -9442,7 +9566,7 @@
       "handledItems": "업무시설",
       "mainProducts": "3,000-5,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1001",
       "memo": "",
@@ -9470,7 +9594,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 550,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -9483,7 +9607,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4008
     },
     {
       "index": 53,
@@ -9513,7 +9638,7 @@
       "handledItems": "업무시설",
       "mainProducts": "5,000-10,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1002",
       "memo": "",
@@ -9541,7 +9666,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 938,
+      "contractPowerKw": 1200,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -9554,7 +9679,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 9706
     },
     {
       "index": 54,
@@ -9584,7 +9710,7 @@
       "handledItems": "업무시설",
       "mainProducts": "5,000-10,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1002",
       "memo": "",
@@ -9612,7 +9738,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 938,
+      "contractPowerKw": 1420,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -9625,7 +9751,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 9933
     },
     {
       "index": 55,
@@ -9655,7 +9782,7 @@
       "handledItems": "업무시설",
       "mainProducts": "10,000-30,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1003",
       "memo": "",
@@ -9685,7 +9812,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 2650,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9698,7 +9825,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 24622
     },
     {
       "index": 56,
@@ -9728,7 +9856,7 @@
       "handledItems": "업무시설",
       "mainProducts": "10,000-30,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1003",
       "memo": "",
@@ -9758,7 +9886,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 1550,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9771,7 +9899,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 13244
     },
     {
       "index": 57,
@@ -9801,7 +9930,7 @@
       "handledItems": "업무시설",
       "mainProducts": "10,000-30,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1003",
       "memo": "",
@@ -9831,7 +9960,7 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 1350,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9844,7 +9973,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 10945
     },
     {
       "index": 58,
@@ -9874,7 +10004,7 @@
       "handledItems": "업무시설",
       "mainProducts": "30,000-50,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1004",
       "memo": "",
@@ -9906,7 +10036,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 5000,
+      "contractPowerKw": 3600,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9919,7 +10049,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 31982
     },
     {
       "index": 59,
@@ -9949,7 +10080,7 @@
       "handledItems": "업무시설",
       "mainProducts": "50,000㎡ 초과",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1005",
       "memo": "",
@@ -9981,7 +10112,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 16400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -9994,7 +10125,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 131549
     },
     {
       "index": 60,
@@ -10024,7 +10156,7 @@
       "handledItems": "업무시설",
       "mainProducts": "50,000㎡ 초과",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1007",
       "quotaCode2": "1005",
       "memo": "",
@@ -10056,7 +10188,7 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 5400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10069,7 +10201,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 50203
     },
     {
       "index": 61,
@@ -10099,7 +10232,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "3,000-5,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1001",
       "memo": "",
@@ -10127,7 +10260,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 560,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10140,7 +10273,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 4943
     },
     {
       "index": 62,
@@ -10170,7 +10304,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "3,000-5,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1001",
       "memo": "",
@@ -10198,7 +10332,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 390,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10211,7 +10345,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 3388
     },
     {
       "index": 63,
@@ -10241,7 +10376,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "5,000-10,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1002",
       "memo": "",
@@ -10269,7 +10404,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 938,
+      "contractPowerKw": 1250,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10282,7 +10417,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 9974
     },
     {
       "index": 64,
@@ -10312,7 +10448,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "5,000-10,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1002",
       "memo": "",
@@ -10340,7 +10476,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 938,
+      "contractPowerKw": 860,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10353,7 +10489,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 7112
     },
     {
       "index": 65,
@@ -10383,7 +10520,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "5,000-10,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1002",
       "memo": "",
@@ -10411,7 +10548,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 938,
+      "contractPowerKw": 840,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10424,7 +10561,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 6911
     },
     {
       "index": 66,
@@ -10454,7 +10592,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "5,000-10,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1002",
       "memo": "",
@@ -10482,7 +10620,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 938,
+      "contractPowerKw": 700,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10495,7 +10633,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 5770
     },
     {
       "index": 67,
@@ -10525,7 +10664,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "10,000-30,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1003",
       "memo": "",
@@ -10554,7 +10693,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 2250,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10567,7 +10706,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 19413
     },
     {
       "index": 68,
@@ -10597,7 +10737,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "10,000-30,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1003",
       "memo": "",
@@ -10626,7 +10766,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 1250,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10639,7 +10779,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 10422
     },
     {
       "index": 69,
@@ -10669,7 +10810,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "10,000-30,000㎡",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1003",
       "memo": "",
@@ -10698,7 +10839,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1875,
+      "contractPowerKw": 2150,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10711,7 +10852,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 18306
     },
     {
       "index": 70,
@@ -10741,7 +10883,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "50,000㎡ 초과",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1005",
       "memo": "",
@@ -10770,7 +10912,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 5500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10783,7 +10925,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 51195
     },
     {
       "index": 71,
@@ -10813,7 +10956,7 @@
       "handledItems": "숙박시설",
       "mainProducts": "50,000㎡ 초과",
       "lastContactStatus": "1. 조사성공",
-      "contactCount": "2",
+      "contactCount": "0",
       "quotaCode1": "1008",
       "quotaCode2": "1005",
       "memo": "",
@@ -10842,7 +10985,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 7000,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
@@ -10855,7 +10998,8 @@
       "status": "완료",
       "quotaStatus": "completed",
       "progress": "100%",
-      "surveyCompleted": "완료"
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 67122
     },
     {
       "index": 72,
@@ -10912,7 +11056,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 15000,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -10921,10 +11065,12 @@
       "surveyorName": "최미자",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=811276&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=811276&page=1",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 46798
     }
   ]
 }

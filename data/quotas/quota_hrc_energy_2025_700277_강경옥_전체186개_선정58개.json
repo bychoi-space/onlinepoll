@@ -14,7 +14,7 @@
   "selectedCount": 58,
   "subCount": 128,
   "backupCount": 128,
-  "updatedAt": "2026-11-24T07:42:31.931Z",
+  "updatedAt": "2026-12-02T07:48:05.396Z",
   "cellQuotas": [
     {
       "cellKey": "인천_1001_1001",
@@ -626,7 +626,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 320,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -638,7 +638,8 @@
       "giftSignerName": "김동영",
       "giftSignerPhone": "010-8356-1145",
       "giftStyleLabel": "스타일 C · 속필 사인체 (빠른 흘림+밑줄)",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 3057
     },
     {
       "seq": 2,
@@ -708,7 +709,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 360,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -720,7 +721,8 @@
       "giftSignerName": "김민욱",
       "giftSignerPhone": "010-8392-2084",
       "giftStyleLabel": "스타일 C · 속필 사인체 (빠른 흘림+밑줄)",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 3804
     },
     {
       "seq": 3,
@@ -790,7 +792,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 470,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -802,7 +804,8 @@
       "giftSignerName": "최준완",
       "giftSignerPhone": "010-8265-8761",
       "giftStyleLabel": "스타일 G · 가로 넓은 안정 사인체",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "actualGrossAreaM2": 4995
     },
     {
       "seq": 4,
@@ -884,7 +887,8 @@
       "giftSignerName": "하장희",
       "giftSignerPhone": "010-7988-1135",
       "giftStyleLabel": "스타일 E · 가늘고 둥근 손글씨체",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "actualGrossAreaM2": 3673
     },
     {
       "seq": 5,
@@ -954,7 +958,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 500,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -965,7 +969,9 @@
       "giftSignerName": "양용진",
       "giftSignerPhone": "010-5727-3205",
       "giftStyleLabel": "스타일 F · 세로 장체 (어르신 정자풍)",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "siteBuildingName": "",
+      "actualGrossAreaM2": 4590
     },
     {
       "seq": 6,
@@ -1035,10 +1041,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 330,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 7,
@@ -1109,7 +1117,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 700,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1121,7 +1129,8 @@
       "giftSignerName": "이한규",
       "giftSignerPhone": "010-8327-1587",
       "giftStyleLabel": "스타일 B · 우상향 흘림체 (연속 필기)",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "actualGrossAreaM2": 6161
     },
     {
       "seq": 8,
@@ -1192,7 +1201,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 940,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1204,7 +1213,8 @@
       "giftSignerName": "남준성",
       "giftSignerPhone": "010-3965-6318",
       "giftStyleLabel": "스타일 G · 가로 넓은 안정 사인체",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 9482
     },
     {
       "seq": 9,
@@ -1275,7 +1285,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 760,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1287,7 +1297,8 @@
       "giftSignerName": "성준호",
       "giftSignerPhone": "010-8018-1154",
       "giftStyleLabel": "스타일 F · 세로 장체 (어르신 정자풍)",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "actualGrossAreaM2": 8028
     },
     {
       "seq": 10,
@@ -1357,7 +1368,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 900,
+      "contractPowerKw": 650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -1369,7 +1380,8 @@
       "giftSignerName": "조정준",
       "giftSignerPhone": "010-7652-4581",
       "giftStyleLabel": "스타일 E · 가늘고 둥근 손글씨체",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "actualGrossAreaM2": 5597
     },
     {
       "seq": 11,
@@ -1440,11 +1452,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "한화프라자"
+      "siteBuildingName": "한화프라자",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 12,
@@ -1515,11 +1528,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 940,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "백마타운"
+      "siteBuildingName": "백마타운",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 13,
@@ -1590,11 +1604,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "비이에스타"
+      "siteBuildingName": "비이에스타",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 14,
@@ -1665,10 +1680,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 900,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 15,
@@ -1739,13 +1756,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 2650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "동아웰빙타운",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 25386
     },
     {
       "seq": 16,
@@ -1816,11 +1834,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1600,
+      "contractPowerKw": 2100,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "스테이션 타워"
+      "siteBuildingName": "스테이션 타워",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 17,
@@ -1891,11 +1910,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1600,
+      "contractPowerKw": 1320,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "와이디타워"
+      "siteBuildingName": "와이디타워",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 18,
@@ -1966,11 +1986,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1600,
+      "contractPowerKw": 2350,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "오남프라자빌딩 오남프라자"
+      "siteBuildingName": "오남프라자빌딩 오남프라자",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 19,
@@ -2040,13 +2061,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 360,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "대영빌딩",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "actualGrossAreaM2": 3199
     },
     {
       "seq": 20,
@@ -2116,13 +2138,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 360,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "우림빌딩",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "actualGrossAreaM2": 3258
     },
     {
       "seq": 21,
@@ -2192,13 +2215,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 550,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "부평민자역사 골프연습장",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "actualGrossAreaM2": 4643
     },
     {
       "seq": 22,
@@ -2268,10 +2292,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 490,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 23,
@@ -2344,13 +2370,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 700,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "부평남부체육센터",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 7757
     },
     {
       "seq": 24,
@@ -2421,13 +2448,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "상가동",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "actualGrossAreaM2": 5548
     },
     {
       "seq": 25,
@@ -2498,12 +2526,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "surveyCompleted": "완료",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "siteBuildingName": "",
+      "actualGrossAreaM2": 5707
     },
     {
       "seq": 26,
@@ -2574,13 +2604,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 250,
+      "contractPowerKw": 170,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "인천보건고등학교 3동",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "4.5"
+      "ceilingHeightM": "4.5",
+      "actualGrossAreaM2": 3036
     },
     {
       "seq": 27,
@@ -2650,13 +2681,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 340,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "GM마트",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 3074
     },
     {
       "seq": 28,
@@ -2726,11 +2758,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 460,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "(주)드림유통 제1동"
+      "siteBuildingName": "(주)드림유통 제1동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 29,
@@ -2805,13 +2838,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 3000,
+      "contractPowerKw": 2600,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "우리백화점",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 14813
     },
     {
       "seq": 30,
@@ -2886,11 +2920,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 3200,
+      "contractPowerKw": 2150,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "롯데백화점 부평점"
+      "siteBuildingName": "롯데백화점 부평점",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 31,
@@ -2965,11 +3000,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 3200,
+      "contractPowerKw": 2200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "경남아파트 종합상가동"
+      "siteBuildingName": "경남아파트 종합상가동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 32,
@@ -3044,11 +3080,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 3200,
+      "contractPowerKw": 4950,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천 홈씨씨 1동-인천홈씨씨"
+      "siteBuildingName": "인천 홈씨씨 1동-인천홈씨씨",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 33,
@@ -3123,13 +3160,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 8000,
+      "contractPowerKw": 8600,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "모다 아울렛 인천점 모다 아울렛",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "actualGrossAreaM2": 44661
     },
     {
       "seq": 34,
@@ -3204,13 +3242,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 9500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "롯데마트 부평점",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "actualGrossAreaM2": 50213
     },
     {
       "seq": 35,
@@ -3285,13 +3324,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 11400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "롯데백화점 인천점",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "actualGrossAreaM2": 56920
     },
     {
       "seq": 36,
@@ -3366,13 +3406,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 11200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "뉴코아아울렛 인천점",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 56976
     },
     {
       "seq": 37,
@@ -3442,13 +3483,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 600,
+      "contractPowerKw": 470,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "새봄산부인과병원",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 3228
     },
     {
       "seq": 38,
@@ -3520,13 +3562,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 950,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "정명씨앤디",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "actualGrossAreaM2": 6354
     },
     {
       "seq": 39,
@@ -3598,13 +3641,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 1140,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "한길안과병원",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "actualGrossAreaM2": 8783
     },
     {
       "seq": 40,
@@ -3676,13 +3720,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 920,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "산곡동 251-3 의료시설(새올요양병원)",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 6069
     },
     {
       "seq": 41,
@@ -3754,13 +3799,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 1020,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "승현빌딩",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 7614
     },
     {
       "seq": 42,
@@ -3832,13 +3878,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 750,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "성훈빌딩",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 5138
     },
     {
       "seq": 43,
@@ -3910,13 +3957,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 1250,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "부평힘찬병원",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 8618
     },
     {
       "seq": 44,
@@ -3988,11 +4036,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 1300,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "효광빌딩"
+      "siteBuildingName": "효광빌딩",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 45,
@@ -4064,11 +4113,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 850,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "방그레병원빌딩"
+      "siteBuildingName": "방그레병원빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 46,
@@ -4140,11 +4190,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 750,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "삼보빌딩"
+      "siteBuildingName": "삼보빌딩",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 47,
@@ -4216,11 +4267,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 1040,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천나누리주안병원"
+      "siteBuildingName": "인천나누리주안병원",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 48,
@@ -4292,11 +4344,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 800,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "청담해리슨송도병원빌딩"
+      "siteBuildingName": "청담해리슨송도병원빌딩",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 49,
@@ -4371,13 +4424,14 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 2800,
+      "contractPowerKw": 2200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "가톨릭대학교 인천성모병원 5동",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "actualGrossAreaM2": 13715
     },
     {
       "seq": 50,
@@ -4452,13 +4506,14 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 2800,
+      "contractPowerKw": 3750,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "가톨릭대학교 인천성모병원 10동",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 21728
     },
     {
       "seq": 51,
@@ -4533,11 +4588,12 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 2950,
+      "contractPowerKw": 3500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "가톨릭대학교 인천성모병원 3동"
+      "siteBuildingName": "가톨릭대학교 인천성모병원 3동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 52,
@@ -4612,11 +4668,12 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 2950,
+      "contractPowerKw": 4500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "가톨릭대학교 인천성모병원 4동"
+      "siteBuildingName": "가톨릭대학교 인천성모병원 4동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 53,
@@ -4691,11 +4748,12 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 2950,
+      "contractPowerKw": 2000,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "가톨릭대학교 인천성모병원 1동"
+      "siteBuildingName": "가톨릭대학교 인천성모병원 1동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 54,
@@ -4766,13 +4824,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 250,
+      "contractPowerKw": 270,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "2동",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "actualGrossAreaM2": 4133
     },
     {
       "seq": 55,
@@ -4843,13 +4902,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 250,
+      "contractPowerKw": 280,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "인천부원초등학교 1동",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 4362
     },
     {
       "seq": 56,
@@ -4920,13 +4980,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 250,
+      "contractPowerKw": 270,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "1동",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "actualGrossAreaM2": 4097
     },
     {
       "seq": 57,
@@ -5003,7 +5064,8 @@
       "guideFromSheet": true,
       "siteBuildingName": "경찰종합학교 제1별관교실",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 4653
     },
     {
       "seq": 58,
@@ -5082,7 +5144,8 @@
       "guideFromSheet": true,
       "siteBuildingName": "경찰종합학교 제2생활관",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "actualGrossAreaM2": 3925
     },
     {
       "seq": 59,
@@ -5153,13 +5216,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 250,
+      "contractPowerKw": 270,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "경찰종합학교 체육관",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 4593
     },
     {
       "seq": 60,
@@ -5230,11 +5294,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 250,
+      "contractPowerKw": 240,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "경찰종합학교 제5생활관"
+      "siteBuildingName": "경찰종합학교 제5생활관",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 61,
@@ -5305,11 +5370,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 250,
+      "contractPowerKw": 290,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "경찰종합학교 제3생활관"
+      "siteBuildingName": "경찰종합학교 제3생활관",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 62,
@@ -5379,11 +5445,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 340,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "1동"
+      "siteBuildingName": "1동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 63,
@@ -5453,11 +5520,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 340,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천광역시교육청 신트리도서관 본관동"
+      "siteBuildingName": "인천광역시교육청 신트리도서관 본관동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 64,
@@ -5527,11 +5595,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 390,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천광역시교육청 신트리도서관 신관동"
+      "siteBuildingName": "인천광역시교육청 신트리도서관 신관동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 65,
@@ -5601,11 +5670,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 320,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "체육관"
+      "siteBuildingName": "체육관",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 66,
@@ -5675,11 +5745,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 330,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "신관3"
+      "siteBuildingName": "신관3",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 67,
@@ -5750,11 +5821,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 250,
+      "contractPowerKw": 260,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "산곡중학교 본관"
+      "siteBuildingName": "산곡중학교 본관",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 68,
@@ -5825,11 +5897,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 250,
+      "contractPowerKw": 260,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "산곡중학교 체육관"
+      "siteBuildingName": "산곡중학교 체육관",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 69,
@@ -5902,7 +5975,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 70,
@@ -5973,13 +6048,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1000,
+      "contractPowerKw": 800,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "산곡고등학교",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "actualGrossAreaM2": 13065
     },
     {
       "seq": 71,
@@ -6049,13 +6125,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 300,
+      "contractPowerKw": 260,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "포커스뷰",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 3047
     },
     {
       "seq": 72,
@@ -6125,13 +6202,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 300,
+      "contractPowerKw": 280,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "조양휴캐슬",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 3444
     },
     {
       "seq": 73,
@@ -6201,13 +6279,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 300,
+      "contractPowerKw": 280,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "인 마스터뷰",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "actualGrossAreaM2": 3427
     },
     {
       "seq": 74,
@@ -6277,13 +6356,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 300,
+      "contractPowerKw": 240,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "반석아인스힐1동",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "actualGrossAreaM2": 3041
     },
     {
       "seq": 75,
@@ -6353,11 +6433,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "보광뉴타워"
+      "siteBuildingName": "보광뉴타워",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 76,
@@ -6431,7 +6512,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "투엠레뷰"
+      "siteBuildingName": "투엠레뷰",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 77,
@@ -6505,7 +6587,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "우리드란1(2동)"
+      "siteBuildingName": "우리드란1(2동)",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 78,
@@ -6575,11 +6658,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 660,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "아이챌린지 주건축물제1동"
+      "siteBuildingName": "아이챌린지 주건축물제1동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 79,
@@ -6653,7 +6737,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "프리미엄팰리스"
+      "siteBuildingName": "프리미엄팰리스",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 80,
@@ -6727,7 +6812,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "로뎀레뷰"
+      "siteBuildingName": "로뎀레뷰",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 81,
@@ -6797,11 +6883,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 550,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "어반휴플러스"
+      "siteBuildingName": "어반휴플러스",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 82,
@@ -6871,11 +6958,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 560,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "에코팰리스"
+      "siteBuildingName": "에코팰리스",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 83,
@@ -6945,11 +7033,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 520,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "H.B엘림캐슬"
+      "siteBuildingName": "H.B엘림캐슬",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 84,
@@ -7019,11 +7108,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 520,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "메르시에"
+      "siteBuildingName": "메르시에",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 85,
@@ -7093,11 +7183,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 430,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "해피플러스"
+      "siteBuildingName": "해피플러스",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 86,
@@ -7167,11 +7258,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 560,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "엘비스32"
+      "siteBuildingName": "엘비스32",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 87,
@@ -7241,11 +7333,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 490,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "파크에비뉴"
+      "siteBuildingName": "파크에비뉴",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 88,
@@ -7315,11 +7408,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 640,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "부평 오루체 시티"
+      "siteBuildingName": "부평 오루체 시티",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 89,
@@ -7389,11 +7483,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "로뎀레뷰"
+      "siteBuildingName": "로뎀레뷰",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 90,
@@ -7463,11 +7558,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 520,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "경남해피타운"
+      "siteBuildingName": "경남해피타운",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 91,
@@ -7541,7 +7637,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "캐슬베리"
+      "siteBuildingName": "캐슬베리",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 92,
@@ -7611,11 +7708,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 490,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "센트럴뷰"
+      "siteBuildingName": "센트럴뷰",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 93,
@@ -7685,11 +7783,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 470,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "휴안뷰"
+      "siteBuildingName": "휴안뷰",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 94,
@@ -7763,7 +7862,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "그랑데 시티"
+      "siteBuildingName": "그랑데 시티",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 95,
@@ -7833,11 +7933,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 460,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "메트로시티 101동"
+      "siteBuildingName": "메트로시티 101동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 96,
@@ -7907,11 +8008,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 580,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "메트로시티 102동"
+      "siteBuildingName": "메트로시티 102동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 97,
@@ -7981,11 +8083,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 490,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "메트로시티"
+      "siteBuildingName": "메트로시티",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 98,
@@ -8055,11 +8158,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 540,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "그라페 주건축물제1동"
+      "siteBuildingName": "그라페 주건축물제1동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 99,
@@ -8129,11 +8233,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 550,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "어반메트로"
+      "siteBuildingName": "어반메트로",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 100,
@@ -8207,7 +8312,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "더 베리타스"
+      "siteBuildingName": "더 베리타스",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 101,
@@ -8281,7 +8387,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "현대홈타운"
+      "siteBuildingName": "현대홈타운",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 102,
@@ -8351,11 +8458,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 480,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "HB엘림캐슬"
+      "siteBuildingName": "HB엘림캐슬",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 103,
@@ -8425,11 +8533,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "원우팰리스"
+      "siteBuildingName": "원우팰리스",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 104,
@@ -8503,7 +8612,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "퍼스트City56"
+      "siteBuildingName": "퍼스트City56",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 105,
@@ -8573,11 +8683,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 620,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "서보한마음"
+      "siteBuildingName": "서보한마음",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 106,
@@ -8647,11 +8758,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 540,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "보광팰리스"
+      "siteBuildingName": "보광팰리스",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 107,
@@ -8721,11 +8833,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 580,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "토리하우스"
+      "siteBuildingName": "토리하우스",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 108,
@@ -8795,11 +8908,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 620,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "태강 CITY"
+      "siteBuildingName": "태강 CITY",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 109,
@@ -8869,11 +8983,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "엔에스파크 1동"
+      "siteBuildingName": "엔에스파크 1동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 110,
@@ -8943,11 +9058,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 540,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "서보한마음102"
+      "siteBuildingName": "서보한마음102",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 111,
@@ -9017,11 +9133,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 450,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "카이저캐슬"
+      "siteBuildingName": "카이저캐슬",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 112,
@@ -9091,11 +9208,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 700,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "DS미소가"
+      "siteBuildingName": "DS미소가",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 113,
@@ -9165,11 +9283,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 480,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "부평렉슬아파트"
+      "siteBuildingName": "부평렉슬아파트",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 114,
@@ -9239,11 +9358,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 560,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "홈앤어즈"
+      "siteBuildingName": "홈앤어즈",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 115,
@@ -9313,11 +9433,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 490,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "DS 까사"
+      "siteBuildingName": "DS 까사",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 116,
@@ -9391,7 +9512,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "캐슬린"
+      "siteBuildingName": "캐슬린",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 117,
@@ -9462,11 +9584,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 430,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "부평2동 행정복지센터"
+      "siteBuildingName": "부평2동 행정복지센터",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 118,
@@ -9536,11 +9659,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "건보"
+      "siteBuildingName": "건보",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 119,
@@ -9610,11 +9734,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 580,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "파크팰리스"
+      "siteBuildingName": "파크팰리스",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 120,
@@ -9684,11 +9809,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 700,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "그랑시티"
+      "siteBuildingName": "그랑시티",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 121,
@@ -9758,10 +9884,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 440,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 122,
@@ -9832,13 +9960,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 550,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "부평4동 행정복지센터",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "actualGrossAreaM2": 5274
     },
     {
       "seq": 123,
@@ -9908,13 +10037,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 550,
+      "contractPowerKw": 500,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "하임힐",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 6268
     },
     {
       "seq": 124,
@@ -9984,13 +10114,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 550,
+      "contractPowerKw": 460,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "휴안",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 5522
     },
     {
       "seq": 125,
@@ -10060,11 +10191,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1100,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "힐탑"
+      "siteBuildingName": "힐탑",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 126,
@@ -10134,11 +10266,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 820,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "휴갤러리"
+      "siteBuildingName": "휴갤러리",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 127,
@@ -10208,11 +10341,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1300,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "제이앤와이빌딩"
+      "siteBuildingName": "제이앤와이빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 128,
@@ -10286,7 +10420,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "카이저"
+      "siteBuildingName": "카이저",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 129,
@@ -10356,11 +10491,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 820,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "센트럴아파트"
+      "siteBuildingName": "센트럴아파트",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 130,
@@ -10430,11 +10566,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1300,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "여산빌딩 A동"
+      "siteBuildingName": "여산빌딩 A동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 131,
@@ -10504,11 +10641,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 800,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "센트럴타워"
+      "siteBuildingName": "센트럴타워",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 132,
@@ -10582,7 +10720,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "부평구 보건소"
+      "siteBuildingName": "부평구 보건소",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 133,
@@ -10652,11 +10791,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 800,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "센트럴뷰2차"
+      "siteBuildingName": "센트럴뷰2차",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 134,
@@ -10726,11 +10866,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1380,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "블루밍아파트B동"
+      "siteBuildingName": "블루밍아파트B동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 135,
@@ -10800,11 +10941,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1250,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "TK리즈빌"
+      "siteBuildingName": "TK리즈빌",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 136,
@@ -10874,11 +11016,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 800,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "태진 더 플레이스 1차"
+      "siteBuildingName": "태진 더 플레이스 1차",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 137,
@@ -10948,11 +11091,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 850,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "한결아파트"
+      "siteBuildingName": "한결아파트",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 138,
@@ -11022,11 +11166,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1180,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "골드캐슬"
+      "siteBuildingName": "골드캐슬",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 139,
@@ -11096,11 +11241,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1050,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "휴플러스2차"
+      "siteBuildingName": "휴플러스2차",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 140,
@@ -11170,11 +11316,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1080,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "중앙E클래스22차"
+      "siteBuildingName": "중앙E클래스22차",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 141,
@@ -11244,11 +11391,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1000,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "원일팰리스"
+      "siteBuildingName": "원일팰리스",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 142,
@@ -11318,11 +11466,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1100,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "스위트홈1동"
+      "siteBuildingName": "스위트홈1동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 143,
@@ -11392,11 +11541,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 850,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "태진 더 플레이스 2차"
+      "siteBuildingName": "태진 더 플레이스 2차",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 144,
@@ -11466,11 +11616,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1000,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "플러스타워"
+      "siteBuildingName": "플러스타워",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 145,
@@ -11540,11 +11691,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1020,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "S.J 스카이뷰"
+      "siteBuildingName": "S.J 스카이뷰",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 146,
@@ -11614,11 +11766,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 750,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "해드림뷰"
+      "siteBuildingName": "해드림뷰",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 147,
@@ -11688,11 +11841,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 550,
+      "contractPowerKw": 660,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "파레스오피스텔"
+      "siteBuildingName": "파레스오피스텔",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 148,
@@ -11766,7 +11920,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "비잔티움"
+      "siteBuildingName": "비잔티움",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 149,
@@ -11836,11 +11991,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 550,
+      "contractPowerKw": 540,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "SC제일행복해 주상복합(부평동 642)"
+      "siteBuildingName": "SC제일행복해 주상복합(부평동 642)",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 150,
@@ -11910,11 +12066,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 750,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "서보한마음 101"
+      "siteBuildingName": "서보한마음 101",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 151,
@@ -11984,11 +12141,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1020,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "웨스트레뷰"
+      "siteBuildingName": "웨스트레뷰",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 152,
@@ -12058,11 +12216,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1160,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "웨스트레뷰"
+      "siteBuildingName": "웨스트레뷰",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 153,
@@ -12132,11 +12291,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 900,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "미진씨밀레"
+      "siteBuildingName": "미진씨밀레",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 154,
@@ -12206,10 +12366,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 800,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 155,
@@ -12279,13 +12441,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 980,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "부평쌍용플래티넘",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "actualGrossAreaM2": 13615
     },
     {
       "seq": 156,
@@ -12357,11 +12520,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 1750,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "아레테 아레테뷰"
+      "siteBuildingName": "아레테 아레테뷰",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 157,
@@ -12433,11 +12597,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 3500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "엔에스파크 2동"
+      "siteBuildingName": "엔에스파크 2동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 158,
@@ -12509,11 +12674,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 1350,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "더 갤러리"
+      "siteBuildingName": "더 갤러리",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 159,
@@ -12585,11 +12751,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 1300,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "벨라루체"
+      "siteBuildingName": "벨라루체",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 160,
@@ -12661,11 +12828,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 2300,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "태강 CITY"
+      "siteBuildingName": "태강 CITY",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 161,
@@ -12737,11 +12905,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 1300,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "아이홈"
+      "siteBuildingName": "아이홈",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 162,
@@ -12811,11 +12980,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1200,
+      "contractPowerKw": 1600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "부평 룩소르 주상복합아파트"
+      "siteBuildingName": "부평 룩소르 주상복합아파트",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 163,
@@ -12887,11 +13057,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 2450,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "문화드림빌"
+      "siteBuildingName": "문화드림빌",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 164,
@@ -12963,11 +13134,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 1850,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "웰링턴"
+      "siteBuildingName": "웰링턴",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 165,
@@ -13039,11 +13211,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 1550,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "포레스턴"
+      "siteBuildingName": "포레스턴",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 166,
@@ -13115,11 +13288,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 2850,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "이모시온"
+      "siteBuildingName": "이모시온",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 167,
@@ -13191,11 +13365,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 2550,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "센터빌"
+      "siteBuildingName": "센터빌",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 168,
@@ -13271,7 +13446,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "서보타운"
+      "siteBuildingName": "서보타운",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 169,
@@ -13345,13 +13521,14 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 5000,
+      "contractPowerKw": 4200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "한화생명보험(주)부평사옥",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 36535
     },
     {
       "seq": 170,
@@ -13373,26 +13550,26 @@
       "address": "인천 연수구",
       "handledItems": "업무시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1005",
       "memo": "",
       "surveyorAccount": "700277",
       "surveyorName": "강경옥",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 170,
       "surveyorId": "700277",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=821935&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=821935&page=1",
-      "status": "진행중(75%)",
-      "progress": "75%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "821935",
       "openDate": "선정",
       "slotIndex": 170,
       "slotExtra": "선정 / 0%",
       "ranId": "821935",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "G-Tower 본동",
       "estimatedGrossAreaM2": 60000,
       "roadAddress": "",
@@ -13425,11 +13602,14 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 9000,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "G-Tower 본동"
+      "siteBuildingName": "G-Tower 본동",
+      "ceilingHeightM": "2.6",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 74967
     },
     {
       "seq": 171,
@@ -13451,26 +13631,26 @@
       "address": "인천 연수구",
       "handledItems": "업무시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1005",
       "memo": "",
       "surveyorAccount": "700277",
       "surveyorName": "강경옥",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 171,
       "surveyorId": "700277",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=821936&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=821936&page=1",
-      "status": "진행중(75%)",
-      "progress": "75%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "821936",
       "openDate": "선정",
       "slotIndex": 171,
       "slotExtra": "선정 / 0%",
       "ranId": "821936",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "송도 씨워크 인테라스 한라",
       "estimatedGrossAreaM2": 60000,
       "roadAddress": "",
@@ -13503,11 +13683,14 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 10400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "송도 씨워크 인테라스 한라"
+      "siteBuildingName": "송도 씨워크 인테라스 한라",
+      "ceilingHeightM": "2.7",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 93383
     },
     {
       "seq": 172,
@@ -13529,26 +13712,26 @@
       "address": "인천 연수구",
       "handledItems": "업무시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1005",
       "memo": "",
       "surveyorAccount": "700277",
       "surveyorName": "강경옥",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 172,
       "surveyorId": "700277",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=821937&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=821937&page=1",
-      "status": "진행중(25%)",
-      "progress": "25%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "821937",
       "openDate": "선정",
       "slotIndex": 172,
       "slotExtra": "선정 / 0%",
       "ranId": "821937",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "송도국제업무단지 C8-2블럭 업무복합시설 업무시설",
       "estimatedGrossAreaM2": 60000,
       "roadAddress": "",
@@ -13581,11 +13764,14 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 12700,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "송도국제업무단지 C8-2블럭 업무복합시설 업무시설"
+      "siteBuildingName": "송도국제업무단지 C8-2블럭 업무복합시설 업무시설",
+      "ceilingHeightM": "2.8",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 111669
     },
     {
       "seq": 173,
@@ -13607,26 +13793,26 @@
       "address": "인천 연수구",
       "handledItems": "업무시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1005",
       "memo": "",
       "surveyorAccount": "700277",
       "surveyorName": "강경옥",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 173,
       "surveyorId": "700277",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=821938&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=821938&page=1",
-      "status": "진행중(10%)",
-      "progress": "10%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "821938",
       "openDate": "선정",
       "slotIndex": 173,
       "slotExtra": "선정 / 0%",
       "ranId": "821938",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "송도 센트로드 비동",
       "estimatedGrossAreaM2": 60000,
       "roadAddress": "",
@@ -13659,11 +13845,14 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 6900,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "송도 센트로드 비동"
+      "siteBuildingName": "송도 센트로드 비동",
+      "ceilingHeightM": "2.9",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 56861
     },
     {
       "seq": 174,
@@ -13685,26 +13874,26 @@
       "address": "인천 연수구",
       "handledItems": "업무시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1005",
       "memo": "",
       "surveyorAccount": "700277",
       "surveyorName": "강경옥",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 174,
       "surveyorId": "700277",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=821939&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=821939&page=1",
-      "status": "진행중(10%)",
-      "progress": "10%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "821939",
       "openDate": "선정",
       "slotIndex": 174,
       "slotExtra": "선정 / 0%",
       "ranId": "821939",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "송도 센트로드 에이동",
       "estimatedGrossAreaM2": 60000,
       "roadAddress": "",
@@ -13737,11 +13926,14 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 8900,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "송도 센트로드 에이동"
+      "siteBuildingName": "송도 센트로드 에이동",
+      "ceilingHeightM": "3.0",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 85216
     },
     {
       "seq": 175,
@@ -13763,26 +13955,26 @@
       "address": "인천 연수구",
       "handledItems": "업무시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1005",
       "memo": "",
       "surveyorAccount": "700277",
       "surveyorName": "강경옥",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 175,
       "surveyorId": "700277",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=821940&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=821940&page=1",
-      "status": "진행중(25%)",
-      "progress": "25%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "821940",
       "openDate": "선정",
       "slotIndex": 175,
       "slotExtra": "선정 / 0%",
       "ranId": "821940",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "송도센텀하이브",
       "estimatedGrossAreaM2": 60000,
       "roadAddress": "",
@@ -13815,11 +14007,14 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 26900,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "송도센텀하이브"
+      "siteBuildingName": "송도센텀하이브",
+      "ceilingHeightM": "2.6",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 235892
     },
     {
       "seq": 176,
@@ -13841,26 +14036,26 @@
       "address": "인천 연수구",
       "handledItems": "업무시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1005",
       "memo": "",
       "surveyorAccount": "700277",
       "surveyorName": "강경옥",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 176,
       "surveyorId": "700277",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=821941&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=821941&page=1",
-      "status": "진행중(91%)",
-      "progress": "91%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "821941",
       "openDate": "선정",
       "slotIndex": 176,
       "slotExtra": "선정 / 0%",
       "ranId": "821941",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "부영송도타워",
       "estimatedGrossAreaM2": 60000,
       "roadAddress": "",
@@ -13893,11 +14088,14 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 16100,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "부영송도타워"
+      "siteBuildingName": "부영송도타워",
+      "ceilingHeightM": "2.7",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 148790
     },
     {
       "seq": 177,
@@ -13971,11 +14169,12 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 8600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "힐스테이트 송도 더테라스 105동"
+      "siteBuildingName": "힐스테이트 송도 더테라스 105동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 178,
@@ -14049,11 +14248,12 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 6400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "힐스테이트 송도 더테라스 주차장 및 부대시설동"
+      "siteBuildingName": "힐스테이트 송도 더테라스 주차장 및 부대시설동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 179,
@@ -14127,11 +14327,12 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 6600,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "논현 센트레빌 라메르"
+      "siteBuildingName": "논현 센트레빌 라메르",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 180,
@@ -14201,11 +14402,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 4500,
+      "contractPowerKw": 8200,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "논현2차푸르지오시티"
+      "siteBuildingName": "논현2차푸르지오시티",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 181,
@@ -14281,7 +14483,8 @@
       "guideFromSheet": true,
       "siteBuildingName": "더시티뷰",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 3944
     },
     {
       "seq": 182,
@@ -14351,11 +14554,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 370,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "캐슬원"
+      "siteBuildingName": "캐슬원",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 183,
@@ -14425,11 +14629,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 470,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "뉴캐슬"
+      "siteBuildingName": "뉴캐슬",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 184,
@@ -14500,13 +14705,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1900,
+      "contractPowerKw": 1400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "토요코인 호텔 인천 부평점",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "actualGrossAreaM2": 12052
     },
     {
       "seq": 185,
@@ -14575,12 +14781,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 2250,
+      "contractPowerKw": 2650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "siteBuildingName": "",
+      "actualGrossAreaM2": 7680
     },
     {
       "seq": 186,
@@ -14649,10 +14857,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 2250,
+      "contractPowerKw": 2050,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     }
   ],
   "items": [
@@ -14724,7 +14934,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 320,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -14736,7 +14946,8 @@
       "giftSignerName": "김동영",
       "giftSignerPhone": "010-8356-1145",
       "giftStyleLabel": "스타일 C · 속필 사인체 (빠른 흘림+밑줄)",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 3057
     },
     {
       "seq": 2,
@@ -14806,7 +15017,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 360,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -14818,7 +15029,8 @@
       "giftSignerName": "김민욱",
       "giftSignerPhone": "010-8392-2084",
       "giftStyleLabel": "스타일 C · 속필 사인체 (빠른 흘림+밑줄)",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 3804
     },
     {
       "seq": 3,
@@ -14888,7 +15100,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 470,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -14900,7 +15112,8 @@
       "giftSignerName": "최준완",
       "giftSignerPhone": "010-8265-8761",
       "giftStyleLabel": "스타일 G · 가로 넓은 안정 사인체",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "actualGrossAreaM2": 4995
     },
     {
       "seq": 4,
@@ -14982,7 +15195,8 @@
       "giftSignerName": "하장희",
       "giftSignerPhone": "010-7988-1135",
       "giftStyleLabel": "스타일 E · 가늘고 둥근 손글씨체",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "actualGrossAreaM2": 3673
     },
     {
       "seq": 5,
@@ -15052,7 +15266,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 500,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -15063,7 +15277,9 @@
       "giftSignerName": "양용진",
       "giftSignerPhone": "010-5727-3205",
       "giftStyleLabel": "스타일 F · 세로 장체 (어르신 정자풍)",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "siteBuildingName": "",
+      "actualGrossAreaM2": 4590
     },
     {
       "seq": 6,
@@ -15133,10 +15349,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 330,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 7,
@@ -15207,7 +15425,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 700,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -15219,7 +15437,8 @@
       "giftSignerName": "이한규",
       "giftSignerPhone": "010-8327-1587",
       "giftStyleLabel": "스타일 B · 우상향 흘림체 (연속 필기)",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "actualGrossAreaM2": 6161
     },
     {
       "seq": 8,
@@ -15290,7 +15509,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 940,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -15302,7 +15521,8 @@
       "giftSignerName": "남준성",
       "giftSignerPhone": "010-3965-6318",
       "giftStyleLabel": "스타일 G · 가로 넓은 안정 사인체",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 9482
     },
     {
       "seq": 9,
@@ -15373,7 +15593,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 760,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -15385,7 +15605,8 @@
       "giftSignerName": "성준호",
       "giftSignerPhone": "010-8018-1154",
       "giftStyleLabel": "스타일 F · 세로 장체 (어르신 정자풍)",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "actualGrossAreaM2": 8028
     },
     {
       "seq": 10,
@@ -15455,7 +15676,7 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 900,
+      "contractPowerKw": 650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
@@ -15467,7 +15688,8 @@
       "giftSignerName": "조정준",
       "giftSignerPhone": "010-7652-4581",
       "giftStyleLabel": "스타일 E · 가늘고 둥근 손글씨체",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "actualGrossAreaM2": 5597
     },
     {
       "seq": 11,
@@ -15538,11 +15760,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "한화프라자"
+      "siteBuildingName": "한화프라자",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 12,
@@ -15613,11 +15836,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 940,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "백마타운"
+      "siteBuildingName": "백마타운",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 13,
@@ -15688,11 +15912,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "비이에스타"
+      "siteBuildingName": "비이에스타",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 14,
@@ -15763,10 +15988,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 900,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 15,
@@ -15837,13 +16064,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1500,
+      "contractPowerKw": 2650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "동아웰빙타운",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 25386
     },
     {
       "seq": 16,
@@ -15914,11 +16142,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1600,
+      "contractPowerKw": 2100,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "스테이션 타워"
+      "siteBuildingName": "스테이션 타워",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 17,
@@ -15989,11 +16218,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1600,
+      "contractPowerKw": 1320,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "와이디타워"
+      "siteBuildingName": "와이디타워",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 18,
@@ -16064,11 +16294,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1600,
+      "contractPowerKw": 2350,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "오남프라자빌딩 오남프라자"
+      "siteBuildingName": "오남프라자빌딩 오남프라자",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 19,
@@ -16138,13 +16369,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 360,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "대영빌딩",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "actualGrossAreaM2": 3199
     },
     {
       "seq": 20,
@@ -16214,13 +16446,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 360,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "우림빌딩",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "actualGrossAreaM2": 3258
     },
     {
       "seq": 21,
@@ -16290,13 +16523,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 550,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "부평민자역사 골프연습장",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "actualGrossAreaM2": 4643
     },
     {
       "seq": 22,
@@ -16366,10 +16600,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 490,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 23,
@@ -16442,13 +16678,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 700,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "부평남부체육센터",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 7757
     },
     {
       "seq": 24,
@@ -16519,13 +16756,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "상가동",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "actualGrossAreaM2": 5548
     },
     {
       "seq": 25,
@@ -16596,12 +16834,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "surveyCompleted": "완료",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "siteBuildingName": "",
+      "actualGrossAreaM2": 5707
     },
     {
       "seq": 26,
@@ -16672,13 +16912,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 250,
+      "contractPowerKw": 170,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "인천보건고등학교 3동",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "4.5"
+      "ceilingHeightM": "4.5",
+      "actualGrossAreaM2": 3036
     },
     {
       "seq": 27,
@@ -16748,13 +16989,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 340,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "GM마트",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 3074
     },
     {
       "seq": 28,
@@ -16824,11 +17066,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 460,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "(주)드림유통 제1동"
+      "siteBuildingName": "(주)드림유통 제1동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 29,
@@ -16903,13 +17146,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 3000,
+      "contractPowerKw": 2600,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "우리백화점",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 14813
     },
     {
       "seq": 30,
@@ -16984,11 +17228,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 3200,
+      "contractPowerKw": 2150,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "롯데백화점 부평점"
+      "siteBuildingName": "롯데백화점 부평점",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 31,
@@ -17063,11 +17308,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 3200,
+      "contractPowerKw": 2200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "경남아파트 종합상가동"
+      "siteBuildingName": "경남아파트 종합상가동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 32,
@@ -17142,11 +17388,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 3200,
+      "contractPowerKw": 4950,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천 홈씨씨 1동-인천홈씨씨"
+      "siteBuildingName": "인천 홈씨씨 1동-인천홈씨씨",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 33,
@@ -17221,13 +17468,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 8000,
+      "contractPowerKw": 8600,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "모다 아울렛 인천점 모다 아울렛",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "actualGrossAreaM2": 44661
     },
     {
       "seq": 34,
@@ -17302,13 +17550,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 9500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "롯데마트 부평점",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "actualGrossAreaM2": 50213
     },
     {
       "seq": 35,
@@ -17383,13 +17632,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 11400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "롯데백화점 인천점",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "actualGrossAreaM2": 56920
     },
     {
       "seq": 36,
@@ -17464,13 +17714,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 12000,
+      "contractPowerKw": 11200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "뉴코아아울렛 인천점",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 56976
     },
     {
       "seq": 37,
@@ -17540,13 +17791,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 600,
+      "contractPowerKw": 470,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "새봄산부인과병원",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 3228
     },
     {
       "seq": 38,
@@ -17618,13 +17870,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 950,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "정명씨앤디",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "actualGrossAreaM2": 6354
     },
     {
       "seq": 39,
@@ -17696,13 +17949,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 1140,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "한길안과병원",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "actualGrossAreaM2": 8783
     },
     {
       "seq": 40,
@@ -17774,13 +18028,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 920,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "산곡동 251-3 의료시설(새올요양병원)",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 6069
     },
     {
       "seq": 41,
@@ -17852,13 +18107,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 1020,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "승현빌딩",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 7614
     },
     {
       "seq": 42,
@@ -17930,13 +18186,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 750,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "성훈빌딩",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 5138
     },
     {
       "seq": 43,
@@ -18008,13 +18265,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 1250,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "부평힘찬병원",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 8618
     },
     {
       "seq": 44,
@@ -18086,11 +18344,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 1300,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "효광빌딩"
+      "siteBuildingName": "효광빌딩",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 45,
@@ -18162,11 +18421,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 850,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "방그레병원빌딩"
+      "siteBuildingName": "방그레병원빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 46,
@@ -18238,11 +18498,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 750,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "삼보빌딩"
+      "siteBuildingName": "삼보빌딩",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 47,
@@ -18314,11 +18575,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 1040,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천나누리주안병원"
+      "siteBuildingName": "인천나누리주안병원",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 48,
@@ -18390,11 +18652,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 800,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "청담해리슨송도병원빌딩"
+      "siteBuildingName": "청담해리슨송도병원빌딩",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 49,
@@ -18469,13 +18732,14 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 2800,
+      "contractPowerKw": 2200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "가톨릭대학교 인천성모병원 5동",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "actualGrossAreaM2": 13715
     },
     {
       "seq": 50,
@@ -18550,13 +18814,14 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 2800,
+      "contractPowerKw": 3750,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "가톨릭대학교 인천성모병원 10동",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 21728
     },
     {
       "seq": 51,
@@ -18631,11 +18896,12 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 2950,
+      "contractPowerKw": 3500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "가톨릭대학교 인천성모병원 3동"
+      "siteBuildingName": "가톨릭대학교 인천성모병원 3동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 52,
@@ -18710,11 +18976,12 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 2950,
+      "contractPowerKw": 4500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "가톨릭대학교 인천성모병원 4동"
+      "siteBuildingName": "가톨릭대학교 인천성모병원 4동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 53,
@@ -18789,11 +19056,12 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 2950,
+      "contractPowerKw": 2000,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "가톨릭대학교 인천성모병원 1동"
+      "siteBuildingName": "가톨릭대학교 인천성모병원 1동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 54,
@@ -18864,13 +19132,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 250,
+      "contractPowerKw": 270,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "2동",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "actualGrossAreaM2": 4133
     },
     {
       "seq": 55,
@@ -18941,13 +19210,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 250,
+      "contractPowerKw": 280,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "인천부원초등학교 1동",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 4362
     },
     {
       "seq": 56,
@@ -19018,13 +19288,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 250,
+      "contractPowerKw": 270,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "1동",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "actualGrossAreaM2": 4097
     },
     {
       "seq": 57,
@@ -19101,7 +19372,8 @@
       "guideFromSheet": true,
       "siteBuildingName": "경찰종합학교 제1별관교실",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 4653
     },
     {
       "seq": 58,
@@ -19180,7 +19452,8 @@
       "guideFromSheet": true,
       "siteBuildingName": "경찰종합학교 제2생활관",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "actualGrossAreaM2": 3925
     },
     {
       "seq": 59,
@@ -19251,13 +19524,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 250,
+      "contractPowerKw": 270,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "경찰종합학교 체육관",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 4593
     },
     {
       "seq": 60,
@@ -19328,11 +19602,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 250,
+      "contractPowerKw": 240,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "경찰종합학교 제5생활관"
+      "siteBuildingName": "경찰종합학교 제5생활관",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 61,
@@ -19403,11 +19678,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 250,
+      "contractPowerKw": 290,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "경찰종합학교 제3생활관"
+      "siteBuildingName": "경찰종합학교 제3생활관",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 62,
@@ -19477,11 +19753,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 340,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "1동"
+      "siteBuildingName": "1동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 63,
@@ -19551,11 +19828,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 340,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천광역시교육청 신트리도서관 본관동"
+      "siteBuildingName": "인천광역시교육청 신트리도서관 본관동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 64,
@@ -19625,11 +19903,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 390,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "인천광역시교육청 신트리도서관 신관동"
+      "siteBuildingName": "인천광역시교육청 신트리도서관 신관동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 65,
@@ -19699,11 +19978,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 320,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "체육관"
+      "siteBuildingName": "체육관",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 66,
@@ -19773,11 +20053,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 330,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "신관3"
+      "siteBuildingName": "신관3",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 67,
@@ -19848,11 +20129,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 250,
+      "contractPowerKw": 260,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "산곡중학교 본관"
+      "siteBuildingName": "산곡중학교 본관",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 68,
@@ -19923,11 +20205,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 250,
+      "contractPowerKw": 260,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "산곡중학교 체육관"
+      "siteBuildingName": "산곡중학교 체육관",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 69,
@@ -20000,7 +20283,9 @@
       "contractPowerKw": 400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 70,
@@ -20071,13 +20356,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 1000,
+      "contractPowerKw": 800,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "산곡고등학교",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.8"
+      "ceilingHeightM": "2.8",
+      "actualGrossAreaM2": 13065
     },
     {
       "seq": 71,
@@ -20147,13 +20433,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 300,
+      "contractPowerKw": 260,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "포커스뷰",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 3047
     },
     {
       "seq": 72,
@@ -20223,13 +20510,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 300,
+      "contractPowerKw": 280,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "조양휴캐슬",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 3444
     },
     {
       "seq": 73,
@@ -20299,13 +20587,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 300,
+      "contractPowerKw": 280,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "인 마스터뷰",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "actualGrossAreaM2": 3427
     },
     {
       "seq": 74,
@@ -20375,13 +20664,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 300,
+      "contractPowerKw": 240,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "반석아인스힐1동",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "actualGrossAreaM2": 3041
     },
     {
       "seq": 75,
@@ -20451,11 +20741,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "보광뉴타워"
+      "siteBuildingName": "보광뉴타워",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 76,
@@ -20529,7 +20820,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "투엠레뷰"
+      "siteBuildingName": "투엠레뷰",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 77,
@@ -20603,7 +20895,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "우리드란1(2동)"
+      "siteBuildingName": "우리드란1(2동)",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 78,
@@ -20673,11 +20966,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 660,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "아이챌린지 주건축물제1동"
+      "siteBuildingName": "아이챌린지 주건축물제1동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 79,
@@ -20751,7 +21045,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "프리미엄팰리스"
+      "siteBuildingName": "프리미엄팰리스",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 80,
@@ -20825,7 +21120,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "로뎀레뷰"
+      "siteBuildingName": "로뎀레뷰",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 81,
@@ -20895,11 +21191,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 550,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "어반휴플러스"
+      "siteBuildingName": "어반휴플러스",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 82,
@@ -20969,11 +21266,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 560,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "에코팰리스"
+      "siteBuildingName": "에코팰리스",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 83,
@@ -21043,11 +21341,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 520,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "H.B엘림캐슬"
+      "siteBuildingName": "H.B엘림캐슬",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 84,
@@ -21117,11 +21416,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 520,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "메르시에"
+      "siteBuildingName": "메르시에",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 85,
@@ -21191,11 +21491,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 430,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "해피플러스"
+      "siteBuildingName": "해피플러스",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 86,
@@ -21265,11 +21566,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 560,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "엘비스32"
+      "siteBuildingName": "엘비스32",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 87,
@@ -21339,11 +21641,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 490,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "파크에비뉴"
+      "siteBuildingName": "파크에비뉴",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 88,
@@ -21413,11 +21716,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 640,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "부평 오루체 시티"
+      "siteBuildingName": "부평 오루체 시티",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 89,
@@ -21487,11 +21791,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "로뎀레뷰"
+      "siteBuildingName": "로뎀레뷰",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 90,
@@ -21561,11 +21866,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 520,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "경남해피타운"
+      "siteBuildingName": "경남해피타운",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 91,
@@ -21639,7 +21945,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "캐슬베리"
+      "siteBuildingName": "캐슬베리",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 92,
@@ -21709,11 +22016,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 490,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "센트럴뷰"
+      "siteBuildingName": "센트럴뷰",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 93,
@@ -21783,11 +22091,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 470,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "휴안뷰"
+      "siteBuildingName": "휴안뷰",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 94,
@@ -21861,7 +22170,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "그랑데 시티"
+      "siteBuildingName": "그랑데 시티",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 95,
@@ -21931,11 +22241,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 460,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "메트로시티 101동"
+      "siteBuildingName": "메트로시티 101동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 96,
@@ -22005,11 +22316,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 580,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "메트로시티 102동"
+      "siteBuildingName": "메트로시티 102동",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 97,
@@ -22079,11 +22391,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 490,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "메트로시티"
+      "siteBuildingName": "메트로시티",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 98,
@@ -22153,11 +22466,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 540,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "그라페 주건축물제1동"
+      "siteBuildingName": "그라페 주건축물제1동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 99,
@@ -22227,11 +22541,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 550,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "어반메트로"
+      "siteBuildingName": "어반메트로",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 100,
@@ -22305,7 +22620,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "더 베리타스"
+      "siteBuildingName": "더 베리타스",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 101,
@@ -22379,7 +22695,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "현대홈타운"
+      "siteBuildingName": "현대홈타운",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 102,
@@ -22449,11 +22766,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 480,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "HB엘림캐슬"
+      "siteBuildingName": "HB엘림캐슬",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 103,
@@ -22523,11 +22841,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "원우팰리스"
+      "siteBuildingName": "원우팰리스",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 104,
@@ -22601,7 +22920,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "퍼스트City56"
+      "siteBuildingName": "퍼스트City56",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 105,
@@ -22671,11 +22991,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 620,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "서보한마음"
+      "siteBuildingName": "서보한마음",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 106,
@@ -22745,11 +23066,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 540,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "보광팰리스"
+      "siteBuildingName": "보광팰리스",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 107,
@@ -22819,11 +23141,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 580,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "토리하우스"
+      "siteBuildingName": "토리하우스",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 108,
@@ -22893,11 +23216,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 620,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "태강 CITY"
+      "siteBuildingName": "태강 CITY",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 109,
@@ -22967,11 +23291,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "엔에스파크 1동"
+      "siteBuildingName": "엔에스파크 1동",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 110,
@@ -23041,11 +23366,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 540,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "서보한마음102"
+      "siteBuildingName": "서보한마음102",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 111,
@@ -23115,11 +23441,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 450,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "카이저캐슬"
+      "siteBuildingName": "카이저캐슬",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 112,
@@ -23189,11 +23516,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 700,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "DS미소가"
+      "siteBuildingName": "DS미소가",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 113,
@@ -23263,11 +23591,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 480,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "부평렉슬아파트"
+      "siteBuildingName": "부평렉슬아파트",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 114,
@@ -23337,11 +23666,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 560,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "홈앤어즈"
+      "siteBuildingName": "홈앤어즈",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 115,
@@ -23411,11 +23741,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 490,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "DS 까사"
+      "siteBuildingName": "DS 까사",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 116,
@@ -23489,7 +23820,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "캐슬린"
+      "siteBuildingName": "캐슬린",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 117,
@@ -23560,11 +23892,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 400,
+      "contractPowerKw": 430,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "부평2동 행정복지센터"
+      "siteBuildingName": "부평2동 행정복지센터",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 118,
@@ -23634,11 +23967,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "건보"
+      "siteBuildingName": "건보",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 119,
@@ -23708,11 +24042,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 580,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "파크팰리스"
+      "siteBuildingName": "파크팰리스",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 120,
@@ -23782,11 +24117,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 700,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "그랑시티"
+      "siteBuildingName": "그랑시티",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 121,
@@ -23856,10 +24192,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 440,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 122,
@@ -23930,13 +24268,14 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 750,
+      "contractPowerKw": 550,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "부평4동 행정복지센터",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "actualGrossAreaM2": 5274
     },
     {
       "seq": 123,
@@ -24006,13 +24345,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 550,
+      "contractPowerKw": 500,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "하임힐",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 6268
     },
     {
       "seq": 124,
@@ -24082,13 +24422,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 550,
+      "contractPowerKw": 460,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "휴안",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 5522
     },
     {
       "seq": 125,
@@ -24158,11 +24499,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1100,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "힐탑"
+      "siteBuildingName": "힐탑",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 126,
@@ -24232,11 +24574,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 820,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "휴갤러리"
+      "siteBuildingName": "휴갤러리",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 127,
@@ -24306,11 +24649,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1300,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "제이앤와이빌딩"
+      "siteBuildingName": "제이앤와이빌딩",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 128,
@@ -24384,7 +24728,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "카이저"
+      "siteBuildingName": "카이저",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 129,
@@ -24454,11 +24799,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 820,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "센트럴아파트"
+      "siteBuildingName": "센트럴아파트",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 130,
@@ -24528,11 +24874,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1300,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "여산빌딩 A동"
+      "siteBuildingName": "여산빌딩 A동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 131,
@@ -24602,11 +24949,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 800,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "센트럴타워"
+      "siteBuildingName": "센트럴타워",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 132,
@@ -24680,7 +25028,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "부평구 보건소"
+      "siteBuildingName": "부평구 보건소",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 133,
@@ -24750,11 +25099,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 800,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "센트럴뷰2차"
+      "siteBuildingName": "센트럴뷰2차",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 134,
@@ -24824,11 +25174,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1380,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "블루밍아파트B동"
+      "siteBuildingName": "블루밍아파트B동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 135,
@@ -24898,11 +25249,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1250,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "TK리즈빌"
+      "siteBuildingName": "TK리즈빌",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 136,
@@ -24972,11 +25324,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 800,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "태진 더 플레이스 1차"
+      "siteBuildingName": "태진 더 플레이스 1차",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 137,
@@ -25046,11 +25399,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 850,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "한결아파트"
+      "siteBuildingName": "한결아파트",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 138,
@@ -25120,11 +25474,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1180,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "골드캐슬"
+      "siteBuildingName": "골드캐슬",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 139,
@@ -25194,11 +25549,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1050,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "휴플러스2차"
+      "siteBuildingName": "휴플러스2차",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 140,
@@ -25268,11 +25624,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1080,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "중앙E클래스22차"
+      "siteBuildingName": "중앙E클래스22차",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 141,
@@ -25342,11 +25699,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1000,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "원일팰리스"
+      "siteBuildingName": "원일팰리스",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 142,
@@ -25416,11 +25774,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1100,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "스위트홈1동"
+      "siteBuildingName": "스위트홈1동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 143,
@@ -25490,11 +25849,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 850,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "태진 더 플레이스 2차"
+      "siteBuildingName": "태진 더 플레이스 2차",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 144,
@@ -25564,11 +25924,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1000,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "플러스타워"
+      "siteBuildingName": "플러스타워",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 145,
@@ -25638,11 +25999,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1020,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "S.J 스카이뷰"
+      "siteBuildingName": "S.J 스카이뷰",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 146,
@@ -25712,11 +26074,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 750,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "해드림뷰"
+      "siteBuildingName": "해드림뷰",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 147,
@@ -25786,11 +26149,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 550,
+      "contractPowerKw": 660,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "파레스오피스텔"
+      "siteBuildingName": "파레스오피스텔",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 148,
@@ -25864,7 +26228,8 @@
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "비잔티움"
+      "siteBuildingName": "비잔티움",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 149,
@@ -25934,11 +26299,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 550,
+      "contractPowerKw": 540,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "SC제일행복해 주상복합(부평동 642)"
+      "siteBuildingName": "SC제일행복해 주상복합(부평동 642)",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 150,
@@ -26008,11 +26374,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 750,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "서보한마음 101"
+      "siteBuildingName": "서보한마음 101",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 151,
@@ -26082,11 +26449,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1020,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "웨스트레뷰"
+      "siteBuildingName": "웨스트레뷰",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 152,
@@ -26156,11 +26524,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 1160,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "웨스트레뷰"
+      "siteBuildingName": "웨스트레뷰",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 153,
@@ -26230,11 +26599,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 900,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "미진씨밀레"
+      "siteBuildingName": "미진씨밀레",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 154,
@@ -26304,10 +26674,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 950,
+      "contractPowerKw": 800,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 155,
@@ -26377,13 +26749,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1150,
+      "contractPowerKw": 980,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "siteBuildingName": "부평쌍용플래티넘",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "3.0"
+      "ceilingHeightM": "3.0",
+      "actualGrossAreaM2": 13615
     },
     {
       "seq": 156,
@@ -26455,11 +26828,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 1750,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "아레테 아레테뷰"
+      "siteBuildingName": "아레테 아레테뷰",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 157,
@@ -26531,11 +26905,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 3500,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "엔에스파크 2동"
+      "siteBuildingName": "엔에스파크 2동",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 158,
@@ -26607,11 +26982,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 1350,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "더 갤러리"
+      "siteBuildingName": "더 갤러리",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 159,
@@ -26683,11 +27059,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 1300,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "벨라루체"
+      "siteBuildingName": "벨라루체",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 160,
@@ -26759,11 +27136,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 2300,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "태강 CITY"
+      "siteBuildingName": "태강 CITY",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 161,
@@ -26835,11 +27213,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 1300,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "아이홈"
+      "siteBuildingName": "아이홈",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 162,
@@ -26909,11 +27288,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1200,
+      "contractPowerKw": 1600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "부평 룩소르 주상복합아파트"
+      "siteBuildingName": "부평 룩소르 주상복합아파트",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 163,
@@ -26985,11 +27365,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 2450,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "문화드림빌"
+      "siteBuildingName": "문화드림빌",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 164,
@@ -27061,11 +27442,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 1850,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "웰링턴"
+      "siteBuildingName": "웰링턴",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 165,
@@ -27137,11 +27519,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 1550,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "포레스턴"
+      "siteBuildingName": "포레스턴",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 166,
@@ -27213,11 +27596,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 2850,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "이모시온"
+      "siteBuildingName": "이모시온",
+      "ceilingHeightM": "2.7"
     },
     {
       "seq": 167,
@@ -27289,11 +27673,12 @@
         "1",
         "10"
       ],
-      "contractPowerKw": 2000,
+      "contractPowerKw": 2550,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "센터빌"
+      "siteBuildingName": "센터빌",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 168,
@@ -27369,7 +27754,8 @@
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "서보타운"
+      "siteBuildingName": "서보타운",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 169,
@@ -27443,13 +27829,14 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 5000,
+      "contractPowerKw": 4200,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "한화생명보험(주)부평사옥",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.7"
+      "ceilingHeightM": "2.7",
+      "actualGrossAreaM2": 36535
     },
     {
       "seq": 170,
@@ -27471,26 +27858,26 @@
       "address": "인천 연수구",
       "handledItems": "업무시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1005",
       "memo": "",
       "surveyorAccount": "700277",
       "surveyorName": "강경옥",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 170,
       "surveyorId": "700277",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=821935&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=821935&page=1",
-      "status": "진행중(75%)",
-      "progress": "75%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "821935",
       "openDate": "선정",
       "slotIndex": 170,
       "slotExtra": "선정 / 0%",
       "ranId": "821935",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "G-Tower 본동",
       "estimatedGrossAreaM2": 60000,
       "roadAddress": "",
@@ -27523,11 +27910,14 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 9000,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "G-Tower 본동"
+      "siteBuildingName": "G-Tower 본동",
+      "ceilingHeightM": "2.6",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 74967
     },
     {
       "seq": 171,
@@ -27549,26 +27939,26 @@
       "address": "인천 연수구",
       "handledItems": "업무시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1005",
       "memo": "",
       "surveyorAccount": "700277",
       "surveyorName": "강경옥",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 171,
       "surveyorId": "700277",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=821936&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=821936&page=1",
-      "status": "진행중(75%)",
-      "progress": "75%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "821936",
       "openDate": "선정",
       "slotIndex": 171,
       "slotExtra": "선정 / 0%",
       "ranId": "821936",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "송도 씨워크 인테라스 한라",
       "estimatedGrossAreaM2": 60000,
       "roadAddress": "",
@@ -27601,11 +27991,14 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 10400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "송도 씨워크 인테라스 한라"
+      "siteBuildingName": "송도 씨워크 인테라스 한라",
+      "ceilingHeightM": "2.7",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 93383
     },
     {
       "seq": 172,
@@ -27627,26 +28020,26 @@
       "address": "인천 연수구",
       "handledItems": "업무시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1005",
       "memo": "",
       "surveyorAccount": "700277",
       "surveyorName": "강경옥",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 172,
       "surveyorId": "700277",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=821937&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=821937&page=1",
-      "status": "진행중(25%)",
-      "progress": "25%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "821937",
       "openDate": "선정",
       "slotIndex": 172,
       "slotExtra": "선정 / 0%",
       "ranId": "821937",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "송도국제업무단지 C8-2블럭 업무복합시설 업무시설",
       "estimatedGrossAreaM2": 60000,
       "roadAddress": "",
@@ -27679,11 +28072,14 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 12700,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "송도국제업무단지 C8-2블럭 업무복합시설 업무시설"
+      "siteBuildingName": "송도국제업무단지 C8-2블럭 업무복합시설 업무시설",
+      "ceilingHeightM": "2.8",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 111669
     },
     {
       "seq": 173,
@@ -27705,26 +28101,26 @@
       "address": "인천 연수구",
       "handledItems": "업무시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1005",
       "memo": "",
       "surveyorAccount": "700277",
       "surveyorName": "강경옥",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 173,
       "surveyorId": "700277",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=821938&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=821938&page=1",
-      "status": "진행중(10%)",
-      "progress": "10%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "821938",
       "openDate": "선정",
       "slotIndex": 173,
       "slotExtra": "선정 / 0%",
       "ranId": "821938",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "송도 센트로드 비동",
       "estimatedGrossAreaM2": 60000,
       "roadAddress": "",
@@ -27757,11 +28153,14 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 6900,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "송도 센트로드 비동"
+      "siteBuildingName": "송도 센트로드 비동",
+      "ceilingHeightM": "2.9",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 56861
     },
     {
       "seq": 174,
@@ -27783,26 +28182,26 @@
       "address": "인천 연수구",
       "handledItems": "업무시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1005",
       "memo": "",
       "surveyorAccount": "700277",
       "surveyorName": "강경옥",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 174,
       "surveyorId": "700277",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=821939&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=821939&page=1",
-      "status": "진행중(10%)",
-      "progress": "10%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "821939",
       "openDate": "선정",
       "slotIndex": 174,
       "slotExtra": "선정 / 0%",
       "ranId": "821939",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "송도 센트로드 에이동",
       "estimatedGrossAreaM2": 60000,
       "roadAddress": "",
@@ -27835,11 +28234,14 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 8900,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "송도 센트로드 에이동"
+      "siteBuildingName": "송도 센트로드 에이동",
+      "ceilingHeightM": "3.0",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 85216
     },
     {
       "seq": 175,
@@ -27861,26 +28263,26 @@
       "address": "인천 연수구",
       "handledItems": "업무시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1005",
       "memo": "",
       "surveyorAccount": "700277",
       "surveyorName": "강경옥",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 175,
       "surveyorId": "700277",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=821940&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=821940&page=1",
-      "status": "진행중(25%)",
-      "progress": "25%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "821940",
       "openDate": "선정",
       "slotIndex": 175,
       "slotExtra": "선정 / 0%",
       "ranId": "821940",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "송도센텀하이브",
       "estimatedGrossAreaM2": 60000,
       "roadAddress": "",
@@ -27913,11 +28315,14 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 26900,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "송도센텀하이브"
+      "siteBuildingName": "송도센텀하이브",
+      "ceilingHeightM": "2.6",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 235892
     },
     {
       "seq": 176,
@@ -27939,26 +28344,26 @@
       "address": "인천 연수구",
       "handledItems": "업무시설",
       "mainProducts": "50,000㎡ 초과",
-      "lastContactStatus": "2. 접촉성공",
-      "contactCount": "1",
+      "lastContactStatus": "1. 조사성공",
+      "contactCount": "2",
       "quotaCode1": "1007",
       "quotaCode2": "1005",
       "memo": "",
       "surveyorAccount": "700277",
       "surveyorName": "강경옥",
-      "quotaStatus": "ready",
+      "quotaStatus": "completed",
       "index": 176,
       "surveyorId": "700277",
       "slotUrl": "https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=821941&page=1",
       "surveyUrl": "https://tapi.hrcglobal.com/q260342/Survey4?pid=821941&page=1",
-      "status": "진행중(91%)",
-      "progress": "91%",
+      "status": "완료",
+      "progress": "100%",
       "bizNumber": "821941",
       "openDate": "선정",
       "slotIndex": 176,
       "slotExtra": "선정 / 0%",
       "ranId": "821941",
-      "siteStatus": "진행중",
+      "siteStatus": "완료",
       "sq12BuildingName": "부영송도타워",
       "estimatedGrossAreaM2": 60000,
       "roadAddress": "",
@@ -27991,11 +28396,14 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 16100,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
-      "siteBuildingName": "부영송도타워"
+      "siteBuildingName": "부영송도타워",
+      "ceilingHeightM": "2.7",
+      "surveyCompleted": "완료",
+      "actualGrossAreaM2": 148790
     },
     {
       "seq": 177,
@@ -28069,11 +28477,12 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 8600,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "힐스테이트 송도 더테라스 105동"
+      "siteBuildingName": "힐스테이트 송도 더테라스 105동",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 178,
@@ -28147,11 +28556,12 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 6400,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "힐스테이트 송도 더테라스 주차장 및 부대시설동"
+      "siteBuildingName": "힐스테이트 송도 더테라스 주차장 및 부대시설동",
+      "ceilingHeightM": "2.9"
     },
     {
       "seq": 179,
@@ -28225,11 +28635,12 @@
         "3",
         "10"
       ],
-      "contractPowerKw": 7500,
+      "contractPowerKw": 6600,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "논현 센트레빌 라메르"
+      "siteBuildingName": "논현 센트레빌 라메르",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 180,
@@ -28299,11 +28710,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 4500,
+      "contractPowerKw": 8200,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": false,
-      "siteBuildingName": "논현2차푸르지오시티"
+      "siteBuildingName": "논현2차푸르지오시티",
+      "ceilingHeightM": "2.6"
     },
     {
       "seq": 181,
@@ -28379,7 +28791,8 @@
       "guideFromSheet": true,
       "siteBuildingName": "더시티뷰",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.9"
+      "ceilingHeightM": "2.9",
+      "actualGrossAreaM2": 3944
     },
     {
       "seq": 182,
@@ -28449,11 +28862,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 370,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "캐슬원"
+      "siteBuildingName": "캐슬원",
+      "ceilingHeightM": "3.0"
     },
     {
       "seq": 183,
@@ -28523,11 +28937,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 500,
+      "contractPowerKw": 470,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": false,
-      "siteBuildingName": "뉴캐슬"
+      "siteBuildingName": "뉴캐슬",
+      "ceilingHeightM": "2.8"
     },
     {
       "seq": 184,
@@ -28598,13 +29013,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 1900,
+      "contractPowerKw": 1400,
       "d21Raw": "사용한다",
       "d21UseGas": "1",
       "guideFromSheet": true,
       "siteBuildingName": "토요코인 호텔 인천 부평점",
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "actualGrossAreaM2": 12052
     },
     {
       "seq": 185,
@@ -28673,12 +29089,14 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 2250,
+      "contractPowerKw": 2650,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
       "guideFromSheet": true,
       "surveyCompleted": "완료",
-      "ceilingHeightM": "2.6"
+      "ceilingHeightM": "2.6",
+      "siteBuildingName": "",
+      "actualGrossAreaM2": 7680
     },
     {
       "seq": 186,
@@ -28747,10 +29165,12 @@
       "t71Codes": [
         "10"
       ],
-      "contractPowerKw": 2250,
+      "contractPowerKw": 2050,
       "d21Raw": "사용하지 않는다",
       "d21UseGas": "2",
-      "guideFromSheet": false
+      "guideFromSheet": false,
+      "siteBuildingName": "",
+      "ceilingHeightM": "2.7"
     }
   ]
 }
