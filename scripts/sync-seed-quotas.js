@@ -16,7 +16,11 @@ import { execFileSync } from 'child_process';
 function getItemKey(item) {
   if (!item || typeof item !== 'object') return '';
   const scope = String(item.surveyorId || item.accountKey || item.loginId || '').trim();
-  const id = String(item.uid ?? item.finalId ?? item.id ?? item.listId ?? item.resid ?? '').trim();
+  if (item.cellCode || item.sectorCode || item.sheetSyncedRev) {
+    const seqNum = item.seq ?? item.index;
+    if (seqNum != null) return `${scope}::etp_seq_${seqNum}`;
+  }
+  const id = String(item.uid ?? item.finalId ?? item.id ?? item.listId ?? item.resid ?? item.capiResid ?? '').trim();
   if (!id) return '';
   return `${scope}::${id}`;
 }
@@ -326,6 +330,7 @@ function main() {
       if (!prev) return false;
       if (r.mbzEnrichedAt && r.mbzEnrichedAt !== prev.mbzEnrichedAt) return true;
       if (r.financialSource && r.financialSource !== prev.financialSource) return true;
+      if (r.sheetSyncedRev && r.sheetSyncedRev !== prev.sheetSyncedRev) return true;
       if (hrcAccMatch) {
         if (r.contactName && r.contactName !== prev.contactName) return true;
         if (r.phone && r.phone !== prev.phone) return true;
