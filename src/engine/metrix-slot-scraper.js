@@ -40,6 +40,25 @@ export function getMetrixIndustryKey(industryStr = '') {
   return 'ind_3';
 }
 
+export function inferKoreanCeoGender(ceoName = '', existingGender = '') {
+  const g = String(existingGender || '').trim();
+  if (g.includes('여') || g === '2') return '여성';
+  if (g.includes('남') || g === '1') return '남성';
+  const cleanName = String(ceoName || '').replace(/\s+/g, '').trim();
+  if (cleanName.length < 2) return '남성';
+  const givenName = cleanName.slice(1);
+  const femaleExact = new Set([
+    '보민', '영주', '영미', '정례', '춘희', '연옥', '진주', '미자', '선영', '희정',
+    '재순', '소영', '경옥', '영옥', '수진', '지혜', '은지', '미영', '현정', '성희',
+    '은주', '선미', '정숙', '순자', '영숙', '미숙', '혜진', '지은', '수연', '유진'
+  ]);
+  if (femaleExact.has(givenName)) return '여성';
+  if (/[희숙옥자순미연주란혜림영애경선]$/.test(givenName) && !/^[민태현동준성진병상정재한장]$/.test(givenName[0] || '')) {
+    return '여성';
+  }
+  return '남성';
+}
+
 /**
  * 국세청 홈택스(teht.hometax.go.kr ATTABZAA001R08) 실시간 사업자등록상태(계속/휴업/폐업) 일괄 조회
  * @param {string[]} bizNumbers
@@ -65,34 +84,50 @@ export async function verifyBizStatusViaHometax(bizNumbers = []) {
           'https://teht.hometax.go.kr/websquare/websquare.html?w2xPath=/ui/ab/a/a/UTEABAAA13.xml',
           { waitUntil: 'domcontentloaded', timeout: 20000 }
         );
+        await page.waitForTimeout(600);
 
         const batchRes = await page.evaluate(async ({ nums }) => {
           const out = [];
           for (const bNo of nums) {
-            try {
-              const payload = {
-                dongCode: bNo.substring(3, 5),
-                inqrTrgtClCd: '1',
-                mobYn: 'N',
-                psbSearch: 'Y',
-                pubcUserNo: '',
-                txprDscmNo: bNo,
-                userReqInfoVO: {}
-              };
-              const res = await fetch('/wqAction.do?actionId=ATTABZAA001R08&screenId=UTEABAAA13&popupYn=false&realScreenId=', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json; charset=UTF-8' },
-                body: JSON.stringify(payload)
-              });
-              const data = await res.json();
+            let parsed = null;
+            let lastErr = '';
+            for (let tryIdx = 0; tryIdx < 2; tryIdx++) {
+              try {
+                const payload = {
+                  dongCode: bNo.substring(3, 5),
+                  inqrTrgtClCd: '1',
+                  mobYn: 'N',
+                  psbSearch: 'Y',
+                  pubcUserNo: '',
+                  txprDscmNo: bNo,
+                  userReqInfoVO: {}
+                };
+                const res = await fetch('/wqAction.do?actionId=ATTABZAA001R08&screenId=UTEABAAA13&popupYn=false&realScreenId=', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+                  body: JSON.stringify(payload),
+                  signal: AbortSignal.timeout(6000)
+                });
+                const rawTxt = (await res.text()).trim();
+                if (rawTxt && rawTxt.startsWith('{')) {
+                  parsed = JSON.parse(rawTxt);
+                  break;
+                }
+                await new Promise(r => setTimeout(r, 400));
+              } catch (e) {
+                lastErr = e.message;
+                await new Promise(r => setTimeout(r, 400));
+              }
+            }
+            if (parsed) {
               out.push({
                 bizNo: bNo,
-                trtCntn: data.trtCntn || '',
-                smpcBmanTrtCntn: data.smpcBmanTrtCntn || '',
-                nrgtTxprYn: data.nrgtTxprYn || ''
+                trtCntn: parsed.trtCntn || '',
+                smpcBmanTrtCntn: parsed.smpcBmanTrtCntn || '',
+                nrgtTxprYn: parsed.nrgtTxprYn || ''
               });
-            } catch (e) {
-              out.push({ bizNo: bNo, trtCntn: '', error: e.message });
+            } else {
+              out.push({ bizNo: bNo, trtCntn: '', error: lastErr || 'EMPTY_RESPONSE' });
             }
           }
           return out;
@@ -409,9 +444,26 @@ export async function scrapeMetrix622AllAccounts(options = {}) {
         const sheetMonthlyRent = parseSheetManwon(sRow['월세']);
         const excelDeposit = sheetDeposit !== null ? sheetDeposit : (prev.excelDeposit ?? null);
         const excelMonthlyRent = sheetMonthlyRent !== null ? sheetMonthlyRent : (prev.excelMonthlyRent ?? null);
-        const industryKey = getMetrixIndustryKey(r.industry);
+        const resolvedCompanyName = r.companyName || String(sRow['사업체명'] || prev.companyName || '').trim();
+        const resolvedCeoName = r.ceoName || String(sRow['대표자 성명'] || prev.ceoName || '').trim();
+        const resolvedCeoGender = inferKoreanCeoGender(resolvedCeoName, r.ceoGender || prev.ceoGender || '');
+        const resolvedBizNumber = r.bizNumber || String(sRow['사업자 등록번호'] || prev.bizNumber || '').replace(/\D/g, '');
+        const resolvedStorePhone = String(r.rawMeta?.['사업장'] || sRow['사업장'] || prev.storePhone || '').trim();
+        const resolvedIndustry = r.industry || String(sRow['업종'] || prev.industry || '').trim();
+        const industryKey = getMetrixIndustryKey(resolvedIndustry);
         const rawGuar = String(sRow['보증지원여부'] || r.rawMeta?.['보증지원여부'] || prev.guaranteeSupport || '').trim().toUpperCase();
         const guaranteeSupport = rawGuar === 'O' ? 'O' : (rawGuar === 'X' ? 'X' : rawGuar);
+
+        const sheetGu = String(sRow['구/시'] || '').trim();
+        const sheetRoad = String(sRow['대로/로/길'] || '').trim();
+        const sheetDetail = String(sRow['상세주소'] ?? '').trim();
+        const useSheetSplitAddr = (!r.road && Boolean(sheetRoad));
+        const resolvedArea = r.area || String(sRow['지역'] || prev.area || '').trim();
+        const resolvedDistrict = useSheetSplitAddr ? (sheetGu || resolvedArea || r.district) : (r.district || sheetGu || resolvedArea);
+        const resolvedRoad = r.road || sheetRoad || prev.road || '';
+        const resolvedDetailAddress = useSheetSplitAddr ? (sheetDetail || r.detailAddress) : (r.detailAddress || sheetDetail || prev.detailAddress || '');
+        const resolvedFullAddress = `${resolvedDistrict} ${resolvedRoad} ${resolvedDetailAddress}`.replace(/\s+/g, ' ').trim();
+
         const normalizedStatus = (String(r.status).trim() === '98%' || (prev.status === '진행중(98%)' && String(r.status).includes('98%')))
           ? '진행중(98%)'
           : r.status;
@@ -428,31 +480,32 @@ export async function scrapeMetrix622AllAccounts(options = {}) {
           sheetName: acc.sheetName,
           cuId: sessionInfo.cuId,
           uid: r.uid,
-          companyName: r.companyName,
-          ceoName: r.ceoName,
-          ceoGender: r.ceoGender,
+          companyName: resolvedCompanyName,
+          ceoName: resolvedCeoName,
+          ceoGender: resolvedCeoGender,
           phone: effectivePhone,
           excelPhone,
           serverPhone: r.serverPhone,
+          storePhone: resolvedStorePhone,
           phoneNeedsSync,
           excelDeposit,
           excelMonthlyRent,
-          bizNumber: r.bizNumber,
+          bizNumber: resolvedBizNumber,
           corpNumber: r.corpNumber,
           bizStatus: prev.bizStatus || '계속사업자',
           taxType: prev.taxType || '부가가치세 일반과세자',
           isClosedBiz: Boolean(prev.isClosedBiz),
           manualClosedOverride: Boolean(prev.manualClosedOverride),
           guaranteeSupport,
-          industry: r.industry,
+          industry: resolvedIndustry,
           industryKey,
           bizCategory: r.bizCategory,
           bizForm: r.bizForm,
-          area: r.area,
-          district: r.district,
-          road: r.road,
-          detailAddress: r.detailAddress,
-          fullAddress: r.fullAddress,
+          area: resolvedArea,
+          district: resolvedDistrict,
+          road: resolvedRoad,
+          detailAddress: resolvedDetailAddress,
+          fullAddress: resolvedFullAddress,
           status: normalizedStatus,
           contactResult: r.contactResult,
           lastContactTime: r.lastContactTime,

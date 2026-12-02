@@ -821,11 +821,20 @@ export function seedInitialCampaigns({
             c.surveyType === 'metrix_panel'
         );
 
+        const formatGgAccSummary = (list) => {
+          const cntMap = new Map();
+          (list || []).forEach(it => {
+            const k = it?.surveyorId || '기타';
+            cntMap.set(k, (cntMap.get(k) || 0) + 1);
+          });
+          return Array.from(cntMap.entries()).map(([k, v]) => `${k} ${v}건`).join(' + ') || '5계정';
+        };
+
         if (existingGyeonggiCamps.length === 0) {
           CampaignStore.createCampaign({
             id: gyeonggi622CampId,
             title: `[메트릭스] 2026년 경기도 소상공인 사업체패널 3차조사 (SNUM 622) - ${defaultAccounts.length}계정 통합 ${ggList.length}건 (강영미·김정례·노영미·송춘희·지연옥)`,
-            description: `메트릭스 GetData(SNUM=622) · ${defaultAccounts.length}개 조사원 계정(강영미 54건 + 김정례 55건 + 노영미 62건 + 송춘희 73건 + 지연옥 75건) 통합 · 사업자번호 기반 폐업 리스트 자동 제외 · 컨택 팝업 휴대폰 번호 엑셀(구글시트) 변경 저장 후 [설문참여] · 8대 업종별 맞춤 가이드 체크 및 98%(Step 119) 안전 대기`,
+            description: `메트릭스 GetData(SNUM=622) · ${defaultAccounts.length}개 조사원 계정(${formatGgAccSummary(ggList)}) 통합 · 사업자번호 기반 폐업 리스트 자동 제외 · 컨택 팝업 휴대폰 번호 엑셀(구글시트) 변경 저장 후 [설문참여] · 8대 업종별 맞춤 가이드 체크 및 98%(Step 119) 안전 대기`,
             quotaType: 'b2b',
             surveyType: 'metrix_panel',
             snum: '622',
@@ -932,6 +941,30 @@ export function seedInitialCampaigns({
                   match.surveyorId = ggItem.surveyorId;
                   match.surveyorPw = ggItem.surveyorPw;
                   match.sheetName = ggItem.sheetName;
+                  needGgUpdate = true;
+                }
+                if (!match.ceoName && ggItem.ceoName) {
+                  match.ceoName = ggItem.ceoName;
+                  needGgUpdate = true;
+                }
+                if (!match.ceoGender && ggItem.ceoGender) {
+                  match.ceoGender = ggItem.ceoGender;
+                  needGgUpdate = true;
+                }
+                if (!match.storePhone && ggItem.storePhone) {
+                  match.storePhone = ggItem.storePhone;
+                  needGgUpdate = true;
+                }
+                if (!match.excelPhone && ggItem.excelPhone) {
+                  match.excelPhone = ggItem.excelPhone;
+                  if (!match.phone) match.phone = ggItem.phone || ggItem.excelPhone;
+                  needGgUpdate = true;
+                }
+                if (!match.road && ggItem.road) {
+                  match.district = ggItem.district || match.district;
+                  match.road = ggItem.road;
+                  match.detailAddress = ggItem.detailAddress || match.detailAddress;
+                  match.fullAddress = ggItem.fullAddress || match.fullAddress;
                   needGgUpdate = true;
                 }
                 if (ggItem.guaranteeSupport && match.guaranteeSupport !== ggItem.guaranteeSupport) {
@@ -1071,11 +1104,12 @@ export function seedInitialCampaigns({
             }
 
             if (needGgUpdate) {
-              const totalCnt = Array.isArray(existingGyeonggiCamp.quotaDatabase) ? existingGyeonggiCamp.quotaDatabase.length : ggList.length;
+              const activeDb = Array.isArray(existingGyeonggiCamp.quotaDatabase) ? existingGyeonggiCamp.quotaDatabase : ggList;
+              const totalCnt = activeDb.length;
               const prevTitle = String(existingGyeonggiCamp.title || '');
               const updatedTitle = existingGyeonggiCamp.id === gyeonggi622CampId
                 ? `[메트릭스] 2026년 경기도 소상공인 사업체패널 3차조사 (SNUM 622) - ${defaultAccounts.length}계정 통합 ${totalCnt}건 (강영미·김정례·노영미·송춘희·지연옥)`
-                : ((prevTitle.includes('3계정') || prevTitle.includes('4계정'))
+                : (/\d+계정 통합 \d+건/.test(prevTitle)
                   ? prevTitle
                       .replace(/\d+계정 통합 \d+건/, `${defaultAccounts.length}계정 통합 ${totalCnt}건`)
                       .replace('강영미·김정례·노영미·송춘희)', '강영미·김정례·노영미·송춘희·지연옥)')
@@ -1084,7 +1118,7 @@ export function seedInitialCampaigns({
 
               CampaignStore.updateCampaign(existingGyeonggiCamp.id, {
                 title: updatedTitle,
-                description: `메트릭스 GetData(SNUM=622) · ${defaultAccounts.length}개 조사원 계정(강영미 54건 + 김정례 55건 + 노영미 62건 + 송춘희 73건 + 지연옥 75건) 통합 · 사업자번호 기반 폐업 리스트 자동 제외 · 컨택 팝업 휴대폰 번호 엑셀(구글시트) 변경 저장 후 [설문참여] · 8대 업종별 맞춤 가이드 체크 및 98%(Step 119) 안전 대기`,
+                description: `메트릭스 GetData(SNUM=622) · ${defaultAccounts.length}개 조사원 계정(${formatGgAccSummary(activeDb)}) 통합 · 사업자번호 기반 폐업 리스트 자동 제외 · 컨택 팝업 휴대폰 번호 엑셀(구글시트) 변경 저장 후 [설문참여] · 8대 업종별 맞춤 가이드 체크 및 98%(Step 119) 안전 대기`,
                 accounts: defaultAccounts,
                 sparePhones: ggContent.sparePhones || existingGyeonggiCamp.sparePhones || [],
                 googleSheetUrl: existingGyeonggiCamp.googleSheetUrl || ggContent.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1rp3yBon3PEHrSc71v_j_rs9zdQP2Vv_WS4chL5AUrUM/edit?gid=1453131911#gid=1453131911',

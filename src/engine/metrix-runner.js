@@ -764,27 +764,34 @@ export async function runMetrixSurvey({
         });
 
         const rawPhone = slotData.phone || slotData.contact || rawMeta['휴대폰'] || '010-5392-7259';
-        const phoneParts = rawPhone.replace(/[^0-9]/g, '').match(/^(\d{3})(\d{3,4})(\d{4})$/);
+        const phoneParts = rawPhone.replace(/[^0-9]/g, '').match(/^(\d{3})(\d{4})(\d{4})$/) ||
+                           rawPhone.replace(/[^0-9]/g, '').match(/^(\d{3})(\d{3,4})(\d{4})$/);
         const p1 = phoneParts ? phoneParts[1] : '010';
-        const p2 = phoneParts ? phoneParts[2] : '5392';
+        const p2 = phoneParts && phoneParts[2].length === 4 ? phoneParts[2] : '5392';
         const p3 = phoneParts ? phoneParts[3] : '7259';
 
-        await page.evaluate(({ p1, p2, p3 }) => {
+        const rawStorePhone = String(slotData.storePhone || rawMeta['사업장'] || '').replace(/[^0-9]/g, '');
+        const storeParts = rawStorePhone.match(/^(02|0\d{2,3})(\d{3,4})(\d{4})$/);
+        const sp1 = storeParts ? storeParts[1] : p1;
+        const sp2 = storeParts ? storeParts[2] : p2;
+        const sp3 = storeParts ? storeParts[3] : p3;
+
+        await page.evaluate(({ p1, p2, p3, sp1, sp2, sp3 }) => {
           if (typeof $ !== 'undefined') {
             $('input[data-column="NUMBER_1"]').val(p1).trigger('input').trigger('change');
             $('input[data-column="NUMBER_2"]').val(p2).trigger('input').trigger('change');
             $('input[data-column="NUMBER_3"]').val(p3).trigger('input').trigger('change');
 
-            $('input[data-column="NUMBER_4"]').val(p1).trigger('input').trigger('change');
-            $('input[data-column="NUMBER_5"]').val(p2).trigger('input').trigger('change');
-            $('input[data-column="NUMBER_6"]').val(p3).trigger('input').trigger('change');
+            $('input[data-column="NUMBER_4"]').val(sp1).trigger('input').trigger('change');
+            $('input[data-column="NUMBER_5"]').val(sp2).trigger('input').trigger('change');
+            $('input[data-column="NUMBER_6"]').val(sp3).trigger('input').trigger('change');
 
             const todayStr = new Date().toISOString().slice(0, 10);
             $('input.input-date').val(todayStr).trigger('change');
 
             $('input[type="checkbox"]').prop('checked', true).trigger('change');
           }
-        }, { p1, p2, p3 }).catch(err => console.error('[동의서 입력 오류]:', err.message));
+        }, { p1, p2, p3, sp1, sp2, sp3 }).catch(err => console.error('[동의서 입력 오류]:', err.message));
 
         await sleep(500);
 
@@ -810,7 +817,7 @@ export async function runMetrixSurvey({
           stepIndex: stepCount,
           questionCode: 'CONSENT_동의서서명',
           questionTitle: qTitle,
-          submittedAnswer: `연락처(${p1}-${p2}-${p3}) 기입 · 개인정보/패널동의 체크 · 2중 전자서명(${canvases.length}건) 완료`
+          submittedAnswer: `휴대폰(${p1}-${p2}-${p3}) · 사업장연락처(${sp1}-${sp2}-${sp3}) 기입 · 개인정보/패널동의 체크 · 2중 전자서명(${canvases.length}건) 완료`
         });
 
         const nextBtn = await page.$('#next');
@@ -857,7 +864,12 @@ export async function runMetrixSurvey({
         let forceOverrideGrade = false;
         let targetKeys = [];
 
-        if (gQName === 'Q12_1') {
+        if (gQName === 'Q4') {
+          // 신규패널 전용 문4 창업 주된 동기 (2=직접 경영 희망, 4=적성에 맞음, 3=수입 기대 중심 자연스러운 1·2순위 선택)
+          forceOverrideGrade = true;
+          const motivePool = shuffleKeys(['2', '4', '3']).filter(k => validKeys.includes(k));
+          targetKeys = buildOrderedKeys(motivePool);
+        } else if (gQName === 'Q12_1') {
           forceOverrideGrade = true;
           if (effectivePolicy.q12_1_evalReasonMode === 'fixed') {
             targetKeys = buildOrderedKeys([effectivePolicy.sales_changeReasonRank1 || '1', effectivePolicy.sales_changeReasonRank2 || '2']);
@@ -1056,7 +1068,27 @@ export async function runMetrixSurvey({
         }
         const trendMult = trendMode === 'growth' ? 1.07 : (trendMode === 'decrease' ? 0.93 : 1.0);
 
-        // [규칙 1] 사업장 및 거주지 주소 Readonly 인풋 강제 바인딩 (A10, A14_1) 및 사업체 일반현황(A1~A15) 결측 자동 채움·보호
+        const uidSeed = parseInt(String(slot.uid || quotaIdx || '1').replace(/\D/g, ''), 10) || 1;
+        const defaultOpenYearNum = 2018 + (uidSeed % 4); // 2018~2021 (최근 3개년 2023~2025 매출과 100% 시계열 정합)
+        const defaultOpenMonthNum = 2 + (uidSeed % 10);  // 2~11월
+        const defaultOpenDayNum = 5 + ((uidSeed * 3) % 21); // 5~25일
+        const defaultBirthYearNum = 1970 + (uidSeed % 13); // 1970~1982년생
+
+        const inferIsFemale = () => {
+          const gStr = String(slot.ceoGender || meta['대표자 성별'] || meta.AA12 || '').trim();
+          if (gStr.includes('여') || gStr === '2') return true;
+          if (gStr.includes('남') || gStr === '1') return false;
+          const nm = String(slot.ceoName || meta['대표자 성명'] || meta.AA11 || '').replace(/\s+/g, '').trim();
+          if (nm.length >= 2) {
+            const given = nm.slice(1);
+            if (['보민', '영주', '영미', '정례', '춘희', '연옥', '진주', '미자', '선영', '희정', '재순', '소영', '경옥', '영옥', '수진', '지혜', '은지', '미영', '현정', '성희'].includes(given)) {
+              return true;
+            }
+          }
+          return false;
+        };
+
+        // [규칙 1] 사업장 및 거주지 주소 Readonly 인풋 강제 바인딩 (A10, A14_1, Q48) 및 사업체 일반현황(A1~A15) 결측 자동 채움·보호
         if (pol.general_bindAddressReadonly !== false) {
           const bindAddrBox = (qBoxSelector, cityFallback, guVal, roadVal, detailVal) => {
             const box = document.querySelector(qBoxSelector);
@@ -1071,9 +1103,23 @@ export async function runMetrixSurvey({
             if (d2 && detailVal !== null && !d2.value.trim()) setInputVal(d2, detailVal);
           };
 
-          const resolvedGu = slot.district || meta['구/시'] || meta.AA10 || '광주시';
-          const resolvedRoad = slot.road || meta['대로/로/길'] || meta['AA10 _1'] || '경충대로';
-          const resolvedDetail = slot.detailAddress || meta['상세주소'] || meta['AA10 _2'] || '1층';
+          let rawGu = String(slot.district || meta['구/시'] || meta.AA10 || slot.area || meta['지역'] || '하남시').trim();
+          let rawRoad = String(slot.road || meta['대로/로/길'] || meta['AA10 _1'] || '').trim();
+          let rawDetail = String(slot.detailAddress || meta['상세주소'] || meta['AA10 _2'] || '').trim();
+
+          // 서버 '구/시' 열에 전체 주소가 통째로 들어간 경우(예: "경기도 하남시 미사강변대로 76 6층...") 자동 분리
+          if (!rawRoad && /\s/.test(rawGu)) {
+            const addrMatch = rawGu.replace(/^경기도?\s+/, '').match(/^(\S+[시군구](?:\s+\S+구)?)\s+(\S+(?:대로|로|길|번길|안길))\s*(.*)$/);
+            if (addrMatch) {
+              rawGu = addrMatch[1].trim();
+              rawRoad = addrMatch[2].trim();
+              if (!rawDetail && addrMatch[3]) rawDetail = addrMatch[3].trim();
+            }
+          }
+          const fallbackRoadByArea = rawGu.includes('하남') ? '하남대로' : (rawGu.includes('수원') ? '경수대로' : (rawGu.includes('성남') ? '성남대로' : '중앙로'));
+          const resolvedGu = rawGu || '하남시';
+          const resolvedRoad = rawRoad || fallbackRoadByArea;
+          const resolvedDetail = rawDetail || '1층';
           bindAddrBox('[question-name="A10"]', '경기', resolvedGu, resolvedRoad, resolvedDetail);
           bindAddrBox('[question-name="A14_1"]', meta['AA14 _1'] || '경기', resolvedGu, resolvedRoad, null);
 
@@ -1090,6 +1136,7 @@ export async function runMetrixSurvey({
         if (bodyText.includes('사업체 일반현황')) {
           const indMatch = String(slot.industry || meta['업종'] || meta.AA3 || '').match(/^([1-9])/);
           const indCode = indMatch ? indMatch[1] : (String(indKey || '').replace('ind_', '') || '3');
+          const catStr = String(slot.bizCategory || meta['분류명'] || '').trim();
 
           // A1: 사업체명(간판명)
           const inpA1 = getQField('A1', 'TEXT_1') || document.querySelector('input[qname="A1"]');
@@ -1129,17 +1176,29 @@ export async function runMetrixSurvey({
             selectQRadio('A3', indCode);
           }
 
-          // A4: 사업 종류 주사업 3칸 (TEXT_1~3 필수, TEXT_4~6 비고란 오입력 정리)
+          // A4: 사업 종류 주사업 3칸 (세부분류명 맞춤형 매핑 + TEXT_4~6 비고란 오입력 정리)
           const a4DefaultsByInd = {
-            '1': ['원자재 및 생산설비', '제조 및 가공', slot.bizCategory || '제조품 납품'],
-            '2': ['건설자재 및 장비', '설계 및 시공', slot.bizCategory || '전문 건설 시공'],
-            '3': ['매장 및 취급상품', '도매 및 소매 판매', slot.bizCategory || '상품 판매'],
-            '4': ['숙박 객실 시설', '숙박시설 운영', slot.bizCategory || '숙박 서비스'],
-            '5': ['식재료 및 조리시설', '조리 및 매장 영업', slot.bizCategory || '음식 제공'],
-            '6': ['사무실 및 전문장비', '전문 기술·설계 용역', slot.bizCategory || '전문 기술 서비스'],
-            '7': ['교육장 및 교재', '교육 및 강습 운영', slot.bizCategory || '교육 서비스'],
-            '8': ['여가·체육 시설', '시설 운영 및 강습', slot.bizCategory || '여가·스포츠 서비스'],
-            '9': ['작업장 및 전문도구', '수리 및 대인 서비스', slot.bizCategory || '수리·개인 서비스']
+            '1': ['부품·원자재 및 생산설비', '제조 및 조립·가공', catStr || '제조품 생산·납품'],
+            '2': ['건설자재 및 전문장비', '설계 및 현장 시공', catStr || '전문 건설 시공'],
+            '3': [
+              /셔츠|블라우스|겉옷|의류|신발|가방/.test(catStr) ? '의류 매장 및 취급 의류상품' : '소매 매장 및 취급상품',
+              '매장 진열 및 소매 판매',
+              catStr || '소매 상품 판매'
+            ],
+            '4': ['숙박 객실 시설', '숙박시설 운영', catStr || '숙박 서비스'],
+            '5': [
+              /김밥|분식/.test(catStr) ? '신선 식재료 및 분식 조리시설' : '식재료 및 주방 조리시설',
+              /김밥|분식/.test(catStr) ? '김밥·간편식 조리 및 매장·포장 영업' : '음식 조리 및 매장 영업',
+              catStr || '음식점 운영'
+            ],
+            '6': ['사무실 및 전문장비', '전문 기술·설계 용역', catStr || '전문 기술 서비스'],
+            '7': ['교육장 및 실습교재', '교육 및 강습 프로그램 운영', catStr || '교육 서비스'],
+            '8': [
+              catStr.includes('골프') ? '실내 골프연습 타석 및 장비' : '여가·체육 전용시설',
+              catStr.includes('골프') ? '골프연습장 시설 운영 및 강습' : '체육·여가시설 운영 및 강습',
+              catStr || '스포츠·여가 서비스'
+            ],
+            '9': ['작업장 및 전문도구', '수리 및 대인 서비스', catStr || '수리·개인 서비스']
           };
           const a4Fallbacks = a4DefaultsByInd[indCode] || a4DefaultsByInd['3'];
           const a4Vals = [
@@ -1163,17 +1222,28 @@ export async function runMetrixSurvey({
             selectQRadio('A5', a5Val);
           }
 
-          // A6: 사업장 면적 (평)
+          // A6: 사업장 면적 (평) — 신규패널의 경우 월세·업종 규모에 비례한 현실적 면적 산정
           const inpA6 = getQField('A6', 'NUMBER_1') || document.querySelector('input[qname="A6"]');
           if (inpA6 && !inpA6.value.trim()) {
-            const defaultPyeong = meta.AA6 || pol.general_defaultAreaPyeong || (indCode === '1' ? 45 : 25);
+            const rentNum = Number(slot.excelMonthlyRent || 0);
+            let inferredPyeong = pol.general_defaultAreaPyeong || (indCode === '1' ? 35 : 20);
+            if (rentNum >= 400) inferredPyeong = 150;
+            else if (rentNum >= 200) inferredPyeong = 45;
+            else if (indCode === '1') inferredPyeong = 35;
+            else if (rentNum > 0 && rentNum <= 100) inferredPyeong = indCode === '5' ? 15 : 13;
+            const defaultPyeong = meta.AA6 || inferredPyeong;
             setInputVal(inpA6, defaultPyeong);
           }
 
-          // A7: 사업장 위치 (1=지상 층 + 1_ETC_1, 2=지하 층 + 2_ETC_1)
+          // A7: 사업장 위치 (1=지상 층 + 1_ETC_1, 2=지하 층 + 2_ETC_1) — 상세주소에서 번지수 혼입 없이 실제 층수 자동 파싱
+          const detailForFloor = String(slot.detailAddress || meta['상세주소'] || '');
+          const isBasementAddr = /지하|B\s*[1-9]/i.test(detailForFloor);
+          const floorMatch = detailForFloor.match(/(?:^|[\s(])(\d+)(?:,\d+|~\d+)*\s*층/);
+          const parsedFloor = floorMatch ? floorMatch[1] : '1';
+
           let checkedA7 = document.querySelector('input[type="radio"][qname="A7"]:checked');
           if (!checkedA7) {
-            const a7Key = (String(meta.AA7 || '') === '2') ? '2' : '1';
+            const a7Key = meta.AA7 ? (String(meta.AA7) === '2' ? '2' : '1') : (isBasementAddr ? '2' : '1');
             checkedA7 = selectQRadio('A7', a7Key);
             await new Promise(res => setTimeout(res, 80));
           }
@@ -1182,8 +1252,12 @@ export async function runMetrixSurvey({
             const floorInp = isUnder
               ? (getQField('A7', '2_ETC_1') || getQField('A7', 'NUMBER_2'))
               : (getQField('A7', '1_ETC_1') || getQField('A7', 'NUMBER_1'));
-            if (floorInp && !floorInp.value.trim()) {
-              setInputVal(floorInp, meta['AA7 _2'] || '1', true);
+            if (floorInp) {
+              const targetFlr = String(meta['AA7 _2'] || parsedFloor || '1');
+              const curFlr = floorInp.value.trim();
+              if (!curFlr || (!meta['AA7 _2'] && Number(curFlr) > 15 && Number(targetFlr) <= 15)) {
+                setInputVal(floorInp, targetFlr, true);
+              }
             }
           }
 
@@ -1192,7 +1266,7 @@ export async function runMetrixSurvey({
           if (!checkedA8) {
             const defaultLoc = meta.AA8 && String(meta.AA8) !== '7'
               ? String(meta.AA8)
-              : (indCode === '1' ? '6' : (['2', '6'].includes(indCode) ? '2' : '1'));
+              : (indCode === '1' ? (detailForFloor.includes('호') ? '2' : '6') : (['2', '6'].includes(indCode) ? '2' : '1'));
             selectQRadio('A8', defaultLoc);
           } else if (String(checkedA8.getAttribute('akey') || checkedA8.value) === '7') {
             const etcA8 = getQField('A8', '7_ETC_1') || getQField('A8', 'TEXT_1');
@@ -1203,9 +1277,9 @@ export async function runMetrixSurvey({
           const a9_y = getQField('A9', 'NUMBER_1');
           const a9_m = getQField('A9', 'NUMBER_2');
           const a9_d = getQField('A9', 'NUMBER_3');
-          if (a9_y && !a9_y.value.trim()) setInputVal(a9_y, meta.AA9 || '2019');
-          if (a9_m && !a9_m.value.trim()) setInputVal(a9_m, meta['AA9 _1'] || '3');
-          if (a9_d && !a9_d.value.trim()) setInputVal(a9_d, meta['AA9 _2'] || '15');
+          if (a9_y && !a9_y.value.trim()) setInputVal(a9_y, meta.AA9 || String(defaultOpenYearNum));
+          if (a9_m && !a9_m.value.trim()) setInputVal(a9_m, meta['AA9 _1'] || String(defaultOpenMonthNum));
+          if (a9_d && !a9_d.value.trim()) setInputVal(a9_d, meta['AA9 _2'] || String(defaultOpenDayNum));
 
           // A11: 대표자 성명
           const inpA11 = getQField('A11', 'TEXT_1') || document.querySelector('input[qname="A11"]');
@@ -1215,14 +1289,13 @@ export async function runMetrixSurvey({
 
           // A12: 대표자 성별 (1=남성, 2=여성)
           if (!document.querySelector('input[type="radio"][qname="A12"]:checked')) {
-            const isFem = String(slot.ceoGender || meta['대표자 성별'] || '').includes('여') || String(meta.AA12 || '') === '2';
-            selectQRadio('A12', isFem ? '2' : '1');
+            selectQRadio('A12', inferIsFemale() ? '2' : '1');
           }
 
           // A13: 대표자 출생연도
           const inpA13 = getQField('A13', 'NUMBER_1') || document.querySelector('input[qname="A13"]');
           if (inpA13 && !inpA13.value.trim()) {
-            setInputVal(inpA13, meta.AA13 || '1972');
+            setInputVal(inpA13, meta.AA13 || String(defaultBirthYearNum));
           }
 
           // A14: 대표자 실거주지 (1=경기도 내, 2=경기도 외)
@@ -1573,25 +1646,36 @@ export async function runMetrixSurvey({
               return;
             }
 
-            // (C) 문11-1 영업비용 세부항목 구성 (행 라벨 기반 동적 비율 매핑으로 2025년 영업비용 총합계 100% 일치 보장)
+            // (C) 문11-1 영업비용 세부항목 구성 (시트 월세×12 및 종업원 유무 연동 + 2025년 영업비용 총합계 100% 일치 보장)
             if (bodyText.includes('영업비용') || bodyText.includes('세부 항목') || bodyText.includes('매입비') || bodyText.includes('구입비용')) {
               const matR = Number(pol.cost_materialRatio ?? 50);
-              const rentR = Number(pol.cost_rentRatio ?? 18);
+              const baseRentR = Number(pol.cost_rentRatio ?? 18);
               const taxR = Number(pol.cost_taxRatio ?? 8);
               const laborR = Number(pol.cost_laborRatio ?? 16);
               const feeR = Number(pol.cost_feeAdRatio ?? 4);
               const etcR = Number(pol.cost_otherRatio ?? 4);
+
+              const annualRentManwon = Math.max(0, Math.round((Number(slot.excelMonthlyRent) || 0) * 12));
+              const rentR = (targetTotal > 0 && annualRentManwon > 0)
+                ? Math.max(5, Math.min(48, Math.round((annualRentManwon / targetTotal) * 100)))
+                : baseRentR;
+              const hasEmployeesInMeta = Number(meta.M31 || 0) > 1 ||
+                (Number(meta.M31_2 || 0) + Number(meta.M31_3 || 0) + Number(meta.M31_4 || 0)) > 0;
 
               const dynamicCostRatios = sumInputs.map((inp, idx) => {
                 const rLabel = (inp.closest('tr')?.innerText || '').replace(/\s+/g, ' ');
                 if (rLabel.includes('재료') || rLabel.includes('원자재') || rLabel.includes('구입') || rLabel.includes('매입')) return matR;
                 if (rLabel.includes('임차') || rLabel.includes('임대')) return rentR;
                 if (rLabel.includes('세금') || rLabel.includes('공과금')) return taxR;
-                if (rLabel.includes('대표자') && rLabel.includes('인건비')) return Math.max(0, Math.round(laborR * 0.35));
-                if (rLabel.includes('종업원') || rLabel.includes('인건비')) return Math.max(0, Math.round(laborR * 0.65));
+                if (rLabel.includes('대표자') && rLabel.includes('인건비')) {
+                  return hasEmployeesInMeta ? Math.max(0, Math.round(laborR * 0.35)) : laborR;
+                }
+                if (rLabel.includes('종업원') || rLabel.includes('인건비')) {
+                  return hasEmployeesInMeta ? Math.max(0, Math.round(laborR * 0.65)) : 0;
+                }
                 if (rLabel.includes('수수료') || rLabel.includes('광고')) return feeR;
                 if (rLabel.includes('기타')) return feeR + etcR;
-                return [matR, rentR, taxR, Math.round(laborR * 0.35), Math.round(laborR * 0.65), feeR + etcR][idx] ?? 5;
+                return [matR, rentR, taxR, hasEmployeesInMeta ? Math.round(laborR * 0.35) : laborR, hasEmployeesInMeta ? Math.round(laborR * 0.65) : 0, feeR + etcR][idx] ?? 5;
               });
               distributeRatios(sumInputs, dynamicCostRatios);
               return;
@@ -1612,11 +1696,208 @@ export async function runMetrixSurvey({
         }
 
         // ------------------------------------------------------------------
-        // [3차 본조사 20대 문항별 응답 가이드 정밀 오버라이드 엔진]
+        // [3차 본조사 20대 문항별 응답 가이드 정밀 오버라이드 엔진 + 신규 대체패널(문1~문7, 문45~문55) 전용 정합성 엔진]
         // Metrix [LIST:M*] 자동채움 스크립트가 선행 기입한 값이라도 가이드 설정값을 최우선 적용
         // ------------------------------------------------------------------
         const overriddenQNames = new Set();
         const overriddenInputs = new Set();
+
+        // [신규 대체패널 전용 Part 1: 문1 ~ 문7 창업 현황 정밀 매핑]
+        if (hasVisibleQ('Q1')) {
+          // 1 = 신규창업(처음 설립) ➔ 문7(과거 폐업경험 없음=2) 및 문45(처음 신규창업=1)와 100% 논리 일치
+          selectQRadio('Q1', '1');
+          overriddenQNames.add('Q1');
+        }
+        if (hasVisibleQ('Q1_1')) {
+          const inp1_1 = getQField('Q1_1', 'NUMBER_1') || document.querySelector('[question-name="Q1_1"] input, input[qname="Q1_1"]');
+          if (inp1_1) {
+            const yrs = Math.max(3, 2026 - defaultOpenYearNum);
+            setInputVal(inp1_1, yrs, true);
+            overriddenInputs.add(inp1_1);
+          }
+          overriddenQNames.add('Q1_1');
+        }
+        if (hasVisibleQ('Q1_2') || hasVisibleQ('Q1_2_A')) {
+          // 부모·친인척 사업체 운영 경험: 2 = 없다 (Q1_2_B 자동 비활성/스킵)
+          selectQRadio('Q1_2_A', '2');
+          overriddenQNames.add('Q1_2');
+          overriddenQNames.add('Q1_2_A');
+          overriddenQNames.add('Q1_2_B');
+        }
+        if (hasVisibleQ('Q2')) {
+          // 창업 준비기간: [NUMBER_1]년 [NUMBER_2]개월 (0~11개월 범위 준수, 일반 연도 폴백 오입력 원천 차단)
+          const q2Y = getQField('Q2', 'NUMBER_1');
+          const q2M = getQField('Q2', 'NUMBER_2');
+          const prepMonths = (indKey === 'ind_1' || Number(slot.excelMonthlyRent || 0) >= 300)
+            ? (6 + (uidSeed % 4))  // 제조업·대형시설: 6~9개월
+            : (4 + (uidSeed % 4)); // 일반 소매·음식·서비스: 4~7개월
+          if (q2Y) {
+            setInputVal(q2Y, '0', true);
+            overriddenInputs.add(q2Y);
+          }
+          if (q2M) {
+            setInputVal(q2M, String(prepMonths), true);
+            overriddenInputs.add(q2M);
+          }
+          overriddenQNames.add('Q2');
+        }
+        if (hasVisibleQ('Q3') && getQField('Q3', 'NUMBER_3')) {
+          // 총 창업비용(NUMBER_1억 NUMBER_2만원) = 본인부담금(3,4) + 대출금(5,6) + 정부지원금(7,8)
+          // 시트 보증금(excelDeposit) 및 보증지원여부(O/X)와 100% 정합 연동
+          const depBase = Number(slot.excelDeposit) > 0 ? Math.round(Number(slot.excelDeposit)) : 2000;
+          const facilityByInd = {
+            ind_1: 6000,
+            ind_2: 4500,
+            ind_3: 3500 + (uidSeed % 3) * 500,
+            ind_5: 4000 + (uidSeed % 2) * 500,
+            ind_6: 3500,
+            ind_7: 4500,
+            ind_8: 8000,
+            ind_9: 3500
+          };
+          const initFacility = facilityByInd[indKey] || 4000;
+          const totalStartupManwon = depBase + initFacility;
+          const govStartupManwon = guarValGlobal === 'O'
+            ? Math.min(3000, Math.max(1500, Math.round((totalStartupManwon * 0.3) / 500) * 500))
+            : 0;
+          const loanStartupManwon = 0;
+          const selfStartupManwon = Math.max(1000, totalStartupManwon - govStartupManwon - loanStartupManwon);
+
+          setInputVal(getQField('Q3', 'NUMBER_3'), Math.floor(selfStartupManwon / 10000), true);
+          setInputVal(getQField('Q3', 'NUMBER_4'), selfStartupManwon % 10000, true);
+          setInputVal(getQField('Q3', 'NUMBER_5'), Math.floor(loanStartupManwon / 10000), true);
+          setInputVal(getQField('Q3', 'NUMBER_6'), loanStartupManwon % 10000, true);
+          setInputVal(getQField('Q3', 'NUMBER_7'), Math.floor(govStartupManwon / 10000), true);
+          setInputVal(getQField('Q3', 'NUMBER_8'), govStartupManwon % 10000, true);
+          await new Promise(res => setTimeout(res, 80));
+
+          Array.from(document.querySelectorAll('[question-name="Q3"] input, input[qname="Q3"]')).forEach(el => overriddenInputs.add(el));
+          overriddenQNames.add('Q3');
+        }
+        if (hasVisibleQ('Q5')) {
+          // 창업 준비 과정 애로 수준 (7행 × 6열: 1~5점 척도 + 6=경험없음 ➔ 직선체크 및 6번 오선택 방지)
+          const q5ScoresByRow = [
+            uidSeed % 2 === 0 ? '4' : '3', // 1) 입지선정
+            '3',                           // 2) 업종선택
+            '4',                           // 3) 자금조달
+            indKey === 'ind_1' ? '4' : '3',// 4) 기술확보
+            '2',                           // 5) 인력확보 및 관리
+            '3',                           // 6) 행정절차
+            uidSeed % 2 === 0 ? '3' : '4'  // 7) 경영방법
+          ];
+          for (let vk = 1; vk <= 7; vk++) {
+            const targetHk = q5ScoresByRow[vk - 1] || '3';
+            const r = document.querySelector(`input[type="radio"][qname="Q5"][vkey="${vk}"][hkey="${targetHk}"], input[type="radio"][qname="Q5"][vKey="${vk}"][hkey="${targetHk}"]`) ||
+              document.querySelector(`tr[vkey="${vk}"] input[type="radio"][value="${targetHk}"]`);
+            if (r && !r.disabled) {
+              if (!r.checked) r.click();
+              r.checked = true;
+              if (typeof $ !== 'undefined') $(r).prop('checked', true).trigger('change');
+              if (r.name) overriddenQNames.add(r.name);
+            }
+          }
+          overriddenQNames.add('Q5');
+        }
+        if (hasVisibleQ('Q6')) {
+          // 창업 준비 활동 중요성(Q6_A: 1~5점) 및 수행 여부(Q6_B: 1=수행, 2=미수행)
+          for (let vk = 1; vk <= 5; vk++) {
+            const impScore = vk <= 3 ? (vk === 2 ? '4' : (uidSeed % 2 === 0 ? '4' : '3')) : '3';
+            const didPerform = vk <= 3 ? '1' : '2'; // 사업계획서·시장조사·동종경험=수행(1), 공공·민간 창업교육=미수행(2)
+            const rA = document.querySelector(`input[type="radio"][colname="Q6_A"][vkey="${vk}"][hkey="${impScore}"], input[type="radio"][name="Q6_A_${vk}"][value="${impScore}"]`);
+            const rB = document.querySelector(`input[type="radio"][colname="Q6_B"][vkey="${vk}"][hkey="${didPerform}"], input[type="radio"][name="Q6_B_${vk}"][value="${didPerform}"]`);
+            for (const rb of [rA, rB]) {
+              if (rb && !rb.disabled) {
+                if (!rb.checked) rb.click();
+                rb.checked = true;
+                if (typeof $ !== 'undefined') $(rb).prop('checked', true).trigger('change');
+                if (rb.name) overriddenQNames.add(rb.name);
+              }
+            }
+          }
+          overriddenQNames.add('Q6');
+        }
+        if (hasVisibleQ('Q7')) {
+          // 이전 사업체 폐업 경험: 2 = 아니오 (Q1=1 신규창업과 일치, Q7_1~Q7_3 스킵 후 Q8 직행)
+          selectQRadio('Q7', '2');
+          overriddenQNames.add('Q7');
+        }
+
+        // [신규 대체패널 전용 Part 2: 문45 ~ 문55 과거 창업·직장 이력 정합성 매핑]
+        if (hasVisibleQ('Q45')) {
+          // 현 사업체가 처음 신규창업한 것인지 여부: 1 = 예 (Q45_1~Q50 스킵 후 Q51 직행)
+          selectQRadio('Q45', '1');
+          overriddenQNames.add('Q45');
+        }
+        if (hasVisibleQ('Q45_1')) {
+          const inp45_1 = getQField('Q45_1', 'NUMBER_1') || document.querySelector('[question-name="Q45_1"] input, input[qname="Q45_1"]');
+          if (inp45_1) {
+            setInputVal(inp45_1, '2', true);
+            overriddenInputs.add(inp45_1);
+          }
+          overriddenQNames.add('Q45_1');
+        }
+        if (hasVisibleQ('Q51')) {
+          // 창업 이전 직장 경험 유무: 2 = 아니오 (Q51_1~Q55 스킵 후 Q56_1 직행)
+          selectQRadio('Q51', '2');
+          overriddenQNames.add('Q51');
+        }
+        if (hasVisibleQ('Q51_1')) {
+          const y51 = getQField('Q51_1', 'NUMBER_1');
+          const m51 = getQField('Q51_1', 'NUMBER_2');
+          if (y51) { setInputVal(y51, '5', true); overriddenInputs.add(y51); }
+          if (m51) { setInputVal(m51, '0', true); overriddenInputs.add(m51); }
+          overriddenQNames.add('Q51_1');
+        }
+        if (hasVisibleQ('Q52')) { selectQRadio('Q52', '1'); overriddenQNames.add('Q52'); }
+        if (hasVisibleQ('Q53')) {
+          selectQRadio('Q53', '1');
+          await new Promise(res => setTimeout(res, 60));
+          const age53 = getQField('Q53', '1_ETC_1') || getQField('Q53', 'NUMBER_1');
+          if (age53) { setInputVal(age53, '35', true); overriddenInputs.add(age53); }
+          overriddenQNames.add('Q53');
+        }
+        if (hasVisibleQ('Q54')) { selectQRadio('Q54', '1'); overriddenQNames.add('Q54'); }
+        if (hasVisibleQ('Q55')) { selectQRadio('Q55', '1'); overriddenQNames.add('Q55'); }
+
+        // [문11 최근 3개년(2025·2024·2023) 매출액·영업비용·영업이익 시계열 및 월세·소득 정합 스케일링]
+        if (hasVisibleQ('Q11') && getQField('Q11', 'NUMBER_1')) {
+          const hasPanelSales = useMeta && (Number(meta.M11) > 0 || Number(meta.M11_1) > 0);
+          if (!hasPanelSales) {
+            const annualRentManwon = Math.max(0, Math.round((Number(slot.excelMonthlyRent) || 0) * 12));
+            const baseCostByInd = {
+              ind_1: 16800 + (uidSeed % 3) * 700,
+              ind_2: 15500 + (uidSeed % 3) * 600,
+              ind_3: 8600 + (uidSeed % 4) * 600,
+              ind_5: 11200 + (uidSeed % 3) * 600,
+              ind_6: 11500,
+              ind_7: 12500,
+              ind_8: 18000,
+              ind_9: 8400
+            };
+            const minCostForRent = annualRentManwon > 0 ? Math.round((annualRentManwon * 3.4) / 100) * 100 : 0;
+            const cost2024 = Math.max(baseCostByInd[indKey] || 10000, minCostForRent);
+            const profit2024 = Math.max(3600, Math.round(((Number(pickedOwnerIncomeManwon) || 320) * 12.5) / 100) * 100);
+            const sales2024 = cost2024 + profit2024;
+
+            const sales2023 = Math.round((sales2024 * 0.96) / 100) * 100;
+            const cost2023 = Math.round((cost2024 * 0.96) / 100) * 100;
+            const sales2025Mult = trendMode === 'growth' ? 1.05 : (trendMode === 'decrease' ? 0.95 : 0.99);
+            const cost2025Mult = trendMode === 'growth' ? 1.04 : (trendMode === 'decrease' ? 0.96 : 1.00);
+            const sales2025 = Math.round((sales2024 * sales2025Mult) / 100) * 100;
+            const cost2025 = Math.round((cost2024 * cost2025Mult) / 100) * 100;
+
+            setInputVal(getQField('Q11', 'NUMBER_1'), sales2025, true);
+            setInputVal(getQField('Q11', 'NUMBER_2'), sales2024, true);
+            setInputVal(getQField('Q11', 'NUMBER_3'), sales2023, true);
+            setInputVal(getQField('Q11', 'NUMBER_4'), cost2025, true);
+            setInputVal(getQField('Q11', 'NUMBER_5'), cost2024, true);
+            setInputVal(getQField('Q11', 'NUMBER_6'), cost2023, true);
+            await new Promise(res => setTimeout(res, 80));
+
+            Array.from(document.querySelectorAll('[question-name="Q11"] input, input[qname="Q11"]')).forEach(el => overriddenInputs.add(el));
+            overriddenQNames.add('Q11');
+          }
+        }
 
         // (1) 문10 자금 분리 관리 여부 (랜덤 1~3) & 문10-1 혼용 사유 (1~4 중 랜덤)
         if (hasVisibleQ('Q10')) {
@@ -2419,14 +2700,15 @@ export async function runMetrixSurvey({
             }
           }
 
-          const baseOpenYear = Math.min(2025, Math.max(1980, parseInt(meta.AA9 || '2019', 10) || 2019));
-          const baseOpenMonth = Math.min(12, Math.max(1, parseInt(meta['AA9 _1'] || '3', 10) || 3));
+          const baseOpenYear = Math.min(2025, Math.max(1980, parseInt(meta.AA9 || String(defaultOpenYearNum), 10) || defaultOpenYearNum));
+          const baseOpenMonth = Math.min(12, Math.max(1, parseInt(meta['AA9 _1'] || String(defaultOpenMonthNum), 10) || defaultOpenMonthNum));
           const safeJoinYearNum = Math.min(2025, Math.max(baseOpenYear, 2020));
           const safeJoinMonthNum = (safeJoinYearNum <= baseOpenYear) ? Math.min(12, baseOpenMonth + 1) : 5;
 
           const tag = input.tagName.toLowerCase();
           const guide = (input.getAttribute('data-guide') || input.placeholder || '').toUpperCase();
-          const name = (input.name || input.id || input.getAttribute('qname') || '').toUpperCase();
+          const qBoxName = (input.getAttribute('qname') || input.closest('[question-name]')?.getAttribute('question-name') || '').toUpperCase();
+          const name = (input.name || input.id || qBoxName || '').toUpperCase();
           const dataMin = input.getAttribute('data-min');
           const dataMax = input.getAttribute('data-max');
           const maxLen = input.getAttribute('maxlength');
@@ -2511,7 +2793,7 @@ export async function runMetrixSurvey({
                (/^년/.test(nextUnitTxt) && (maxLen === '4' || /출생|개업|창업|가입|시기|설립|수혜|지원받|취득|시작/.test(bodyText + ' ' + rowText))))
             ) {
               if (bodyText.includes('출생') || bodyText.includes('태어난') || name.includes('AA13')) {
-                input.value = (useMeta && meta.AA13) ? String(meta.AA13) : '1972';
+                input.value = (useMeta && meta.AA13) ? String(meta.AA13) : String(defaultBirthYearNum);
               } else if (bodyText.includes('가입') || name.includes('Q19') || name.includes('Q20') || name.includes('M19')) {
                 input.value = (useMeta && Number(meta.M19_1) >= 1960) ? String(meta.M19_1) : String(safeJoinYearNum);
               } else if (bodyText.includes('개업') || bodyText.includes('창업') || name.includes('AA9')) {
@@ -2591,9 +2873,31 @@ export async function runMetrixSurvey({
               input.value = dataMin ? String(Math.max(0, parseInt(dataMin, 10))) : '1';
             }
           }
-          // 2. 텍스트 / 주관식 인풋 분류 (A1 상호, A2 사업자번호, A4 주요품목, A11 대표자명, 문22/문67 주관식 의견)
+          // 2. 텍스트 / 주관식 인풋 분류 (A1 상호, A2 사업자번호, A4 주요품목, A11 대표자명, 문56-1A/B·문56-2A/B 경기전망 호전·악화사유, 일반 건의)
           else {
-            if (guide.includes('대표') || guide.includes('성명') || name.includes('CEO') || name.includes('NAME') || name.includes('AA11')) {
+            const improveReasonsByInd = {
+              ind_1: '기존 거래처의 꾸준한 재발주 유지와 제품 품질·납기 경쟁력 확보로 수주 흐름이 점진적으로 개선되고 있습니다.',
+              ind_2: '지역 내 유지·보수 및 소규모 시공 수요 회복과 기존 발주처 재계약으로 수주 여건이 완만히 개선되고 있습니다.',
+              ind_3: '단골 고객의 꾸준한 재방문과 시즌별 주력 취급상품 구색 강화로 매장 판매 실적이 완만하게 회복되고 있습니다.',
+              ind_5: '인근 상권 단골 고객 유입과 포장·간편식 주문이 꾸준히 유지되면서 매장 매출 흐름이 소폭 개선되고 있습니다.',
+              ind_6: '기존 고객사의 지속적인 의뢰와 맞춤형 기술·서비스 품질 향상으로 수주 실적이 안정적으로 개선되고 있습니다.',
+              ind_7: '인근 거주 수강생·학부모의 꾸준한 재등록과 교육 프로그램 만족도 향상으로 운영 여건이 완만히 호전되고 있습니다.',
+              ind_8: '기존 회원의 꾸준한 재등록과 시설 환경·강습 프로그램 내실화로 이용객 유입이 안정적으로 개선되고 있습니다.',
+              ind_9: '지역 단골 고객의 반복 이용과 꼼꼼한 시공·대인 서비스 만족도 제고로 영업 흐름이 점진적으로 회복되고 있습니다.'
+            };
+            const worsenReasonsByInd = {
+              ind_1: '원자재·부품 매입단가 및 산업용 전기·물류비 상승과 전방 경기 둔화로 수익성 확보에 부담이 이어지고 있습니다.',
+              ind_5: '식재료 원가 및 공공요금·임차료 부담 증가와 외식 소비심리 위축으로 영업이익 여건이 다소 악화되었습니다.',
+              default: '고물가·고금리 장기화로 소비심리가 위축되고 매입원가·공공요금·임차료 등 고정비 부담이 증가했기 때문입니다.'
+            };
+
+            if (qBoxName === 'Q56_1A' || qBoxName === 'Q56_2A' || rowText.includes('호전이유')) {
+              input.value = improveReasonsByInd[indKey] || improveReasonsByInd.ind_3;
+            } else if (qBoxName === 'Q56_1B' || qBoxName === 'Q56_2B' || rowText.includes('악화이유')) {
+              input.value = worsenReasonsByInd[indKey] || worsenReasonsByInd.default;
+            } else if (qBoxName === 'Q47_1' || (bodyText.includes('직전에 창업한') && bodyText.includes('업종'))) {
+              input.value = slot.bizCategory || slot.industry || '도매 및 소매업';
+            } else if (guide.includes('대표') || guide.includes('성명') || name.includes('CEO') || name.includes('NAME') || name.includes('AA11')) {
               input.value = slot.ceoName || meta.AA11 || '대표자';
             } else if (guide.includes('사업체명') || guide.includes('상호') || name.includes('AA1')) {
               input.value = slot.companyName || meta.AA1 || '사업체';
@@ -2606,7 +2910,12 @@ export async function runMetrixSurvey({
             } else if (guide.includes('전화') || guide.includes('연락처') || name.includes('PHONE')) {
               input.value = slot.phone || meta['휴대폰'] || '010-5392-7259';
             } else if (tag === 'textarea' || guide.includes('의견') || guide.includes('애로') || guide.includes('건의')) {
-              input.value = pol.open_ended_comment || '지속되는 고물가로 인해 원재료비 및 공공요금 부담이 큽니다. 경기신용보증재단 저금리 특례보증 대출 한도 확대와 상환 거치기간 연장, 점포 시설개선 지원이 지속되었으면 합니다.';
+              const rawComment = String(pol.open_ended_comment || '').trim();
+              if (guarValGlobal === 'X' && (!rawComment || rawComment.includes('상환 거치기간 연장'))) {
+                input.value = '고물가로 인한 원재료비·공공요금·임차료 부담 완화를 위해 소상공인 경영안정자금 지원과 점포 환경개선, 지역상권 활성화 지원이 확대되었으면 합니다.';
+              } else {
+                input.value = rawComment || '지속되는 고물가로 인해 원재료비 및 공공요금 부담이 큽니다. 소상공인 저금리 경영안정자금 및 점포 시설개선 지원이 지속되었으면 합니다.';
+              }
             } else {
               input.value = '체계적인 맞춤형 서비스 제공을 통해 고객 만족도를 높이고 있습니다.';
             }
