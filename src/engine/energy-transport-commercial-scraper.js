@@ -954,7 +954,10 @@ export async function scrapeCommercialCapiUrlsFromGift({
       const rcStr = String(rc ?? '').trim();
       const isUncompletedDefault = rcStr === '' || rcStr === '0';
       const hasDoneLabel = /(조사\s*완료|\b완료\b|COMPLETE)/i.test(`${rl} ${crl}`) && !/미완료/.test(`${rl} ${crl}`);
-      const isCompletedOrUsed = (!isUncompletedDefault && rcStr !== 'undefined') || hasDoneLabel || node.isComplete === true;
+      const hasCompleteStamp = Boolean(
+        String(node.completeFieldInterviewerID || node.completeOnlineInterviewerID || node.completeDate || node.completeFieldDate || '').trim()
+      );
+      const isCompletedOrUsed = (!isUncompletedDefault && rcStr !== 'undefined') || hasDoneLabel || hasCompleteStamp || node.isComplete === true;
 
       // 지역·사업형태 등 부가 메타데이터 요약 보존
       const metaSummary = {};
