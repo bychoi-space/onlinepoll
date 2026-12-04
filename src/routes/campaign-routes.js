@@ -18,8 +18,10 @@ import {
 import {
   MAX_CONCURRENT_TASKS,
   getActiveTasksList,
-  isCampaignTaskRunning
+  isCampaignTaskRunning,
+  checkCanSyncCampaign
 } from '../services/task-manager.js';
+import { resolveQuotaReadPath } from '../services/quota-storage.js';
 import { writeJsonAtomicSync } from '../utils/atomic-file.js';
 import { logger } from '../utils/logger.js';
 import {
@@ -1261,6 +1263,11 @@ export function registerCampaignRoutes({
       return res.status(404).json({ error: '캠페인을 찾을 수 없습니다.' });
     }
 
+    const syncCheck = checkCanSyncCampaign(campaign);
+    if (!syncCheck.ok) {
+      return res.status(409).json({ error: syncCheck.error });
+    }
+
     const { b2bKeyword, targetCount = 2, selectedFields = [] } = req.body;
     const keyword = b2bKeyword || campaign.quotaConfig?.b2bKeyword || '소프트웨어';
     const count = parseInt(targetCount, 10) || campaign.quotaConfig?.targetCount || 2;
@@ -1320,13 +1327,14 @@ export function registerCampaignRoutes({
     }
 
     const safeFilename = path.basename(quotaFileName);
-    const jsonPath = path.join(quotasDir, safeFilename);
+    let jsonPath = resolveQuotaReadPath(safeFilename, quotasDir);
 
-    if (!fs.existsSync(jsonPath)) {
+    if (!jsonPath || !fs.existsSync(jsonPath)) {
       ensureAssocCampaignQuotaFiles();
+      jsonPath = resolveQuotaReadPath(safeFilename, quotasDir);
     }
 
-    if (!fs.existsSync(jsonPath)) {
+    if (!jsonPath || !fs.existsSync(jsonPath)) {
       return res.status(404).json({ error: '쿼터 파일을 찾을 수 없습니다.' });
     }
 
@@ -1476,13 +1484,14 @@ export function registerCampaignRoutes({
     }
 
     const safeFilename = path.basename(quotaFileName);
-    const jsonPath = path.join(quotasDir, safeFilename);
+    let jsonPath = resolveQuotaReadPath(safeFilename, quotasDir);
 
-    if (!fs.existsSync(jsonPath)) {
+    if (!jsonPath || !fs.existsSync(jsonPath)) {
       ensureAssocCampaignQuotaFiles();
+      jsonPath = resolveQuotaReadPath(safeFilename, quotasDir);
     }
 
-    if (!fs.existsSync(jsonPath)) {
+    if (!jsonPath || !fs.existsSync(jsonPath)) {
       return res.status(404).json({ error: '쿼터 파일을 찾을 수 없습니다.' });
     }
 

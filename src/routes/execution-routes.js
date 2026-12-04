@@ -71,12 +71,19 @@ import {
   MAX_CONCURRENT_TASKS,
   getActiveTasksList,
   isCampaignTaskRunning,
+  wasCampaignTaskStopped,
+  clearCampaignStoppedFlag,
   checkCanStartCampaignTask,
   startCampaignTask,
   stopCampaignTask,
   stopAllCampaignTasks,
   finishCampaignTask
 } from '../services/task-manager.js';
+import {
+  scheduleBatchGoogleSheetSync,
+  flushBatchGoogleSheetSync
+} from '../utils/google-sheet-writer.js';
+import { resolveQuotaReadPath } from '../services/quota-storage.js';
 import { writeJsonAtomicSync } from '../utils/atomic-file.js';
 import {
   runWithSurveyDeviceContext,
@@ -89,14 +96,44 @@ export function registerExecutionRoutes({
   quotasDir,
   reportsDir
 }) {
+  /**
+   * 장시간 배치 가동 중 타 행 편집 유실을 막기 위해 해당 단일 행만 최신 DB에 패치하고
+   * 경량 행 델타(QUOTA_ITEM_UPDATED) + 호환성 QUOTA_UPDATED 이벤트를 발행합니다.
+   */
+  function persistRowAndBroadcast(campaignId, rowObj, campaignMetaPatch = {}, broadcastFull = true) {
+    const mutated = CampaignStore.mutateCampaignQuotaItem(
+      campaignId,
+      rowObj,
+      (prev) => Object.assign(prev, rowObj),
+      campaignMetaPatch
+    );
+    const freshQuotaDb = mutated?.campaign?.quotaDatabase || [];
+    if (mutated && mutated.rowIndex >= 0 && mutated.item) {
+      logger.broadcast({
+        type: 'QUOTA_ITEM_UPDATED',
+        campaignId,
+        rowIndex: mutated.rowIndex,
+        item: mutated.item
+      });
+    }
+    if (broadcastFull) {
+      logger.broadcast({
+        type: 'QUOTA_UPDATED',
+        campaignId,
+        quotaDatabase: freshQuotaDb
+      });
+    }
+    return freshQuotaDb;
+  }
+
   function persistGallupAgriworkQuotaDatabase({ quotaDatabase = [] }) {
-    const agriPath = path.join(quotasDir, 'quota_gallup_agriwork_2025.json');
+    const agriPath = resolveQuotaReadPath('quota_gallup_agriwork_2025.json', quotasDir) || path.join(quotasDir, 'quota_gallup_agriwork_2025.json');
     if (!fs.existsSync(agriPath)) return;
     try {
       const parsed = JSON.parse(fs.readFileSync(agriPath, 'utf-8'));
       parsed.data = quotaDatabase;
       parsed.updatedAt = new Date().toISOString();
-      writeJsonAtomicSync(agriPath, parsed);
+      writeJsonAtomicSync(path.join(quotasDir, 'quota_gallup_agriwork_2025.json'), parsed);
     } catch (err) {
       logger.warn(`[농업고용인력 로컬 쿼터 JSON 저장 경고] ${err.message}`);
     }
@@ -342,19 +379,17 @@ export function registerExecutionRoutes({
       }
     });
 
+    const prevPilotQuotaStatus = (targetBiz.quotaStatus && targetBiz.quotaStatus !== 'running')
+      ? targetBiz.quotaStatus
+      : 'ready';
     startCampaignTask(campaign, 'pilot', { current: 0, total: 1, percent: 0 });
     targetBiz.quotaStatus = 'running';
-    CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb, status: 'running' });
     logger.runWithCampaignContext(campaign.id, () => {
       logger.info(`[파일럿 검증 시작] 캠페인 "${campaign.title}" ➔ 대상: "${targetBiz.companyName}" (${targetBiz.resid || targetBiz.capiResid || targetBiz.uid || targetBiz.idx || targetBiz.bizNumber || ''}) (슬롯: ${targetBiz.slotIndex ? '#' + targetBiz.slotIndex : '단독'} · 가동 슬롯: ${getActiveTasksList().length}/${MAX_CONCURRENT_TASKS})`);
-      logger.broadcast({
-        type: 'QUOTA_UPDATED',
-        campaignId: campaign.id,
-        quotaDatabase: quotaDb
-      });
+      persistRowAndBroadcast(campaign.id, targetBiz, { status: 'running' });
     });
 
-    const kbpiStopStep = campaign.policy?.pilotStopAtStep || campaign.guidelineConfig?.kbpiPolicy?.pilotStopAtStep || 'FINAL_GATE';
+    const kbpiStopStep = campaign.kbpiPolicy?.pilotStopAtStep || campaign.policy?.pilotStopAtStep || campaign.guidelineConfig?.kbpiPolicy?.pilotStopAtStep || 'FINAL_GATE';
     res.json({
       success: true,
       message: isKmacKbpiCampaign
@@ -1013,10 +1048,8 @@ export function registerExecutionRoutes({
           }
 
           finishCampaignTask(campaign.id);
-          CampaignStore.updateCampaign(campaign.id, {
-            quotaDatabase: quotaDb,
-            status: 'ready'
-          });
+          clearCampaignStoppedFlag(campaign.id);
+          persistRowAndBroadcast(campaign.id, targetBiz, { status: 'ready' });
           logger.success(`🎉 [파일럿 검증 완료] "${targetBiz.companyName}" 1건 시뮬레이션이 무결점 완료되었습니다!`);
           logger.broadcast({
             type: 'PILOT_COMPLETED',
@@ -1027,29 +1060,57 @@ export function registerExecutionRoutes({
             capturedSteps: result.capturedSteps
           });
         } else {
+          const stoppedNow = wasCampaignTaskStopped(campaign.id) || !isCampaignTaskRunning(campaign.id);
           finishCampaignTask(campaign.id);
+          if (stoppedNow) {
+            clearCampaignStoppedFlag(campaign.id);
+            targetBiz.quotaStatus = prevPilotQuotaStatus;
+            delete targetBiz.error;
+            persistRowAndBroadcast(campaign.id, targetBiz, { status: 'ready' });
+            logger.warn(`⏹️ [파일럿 중지됨] 사용자 요청으로 파일럿 실행이 안전하게 중단되었습니다.`);
+            logger.broadcast({
+              type: 'BATCH_HALTED',
+              campaignId: campaign.id,
+              stoppedByUser: true
+            });
+          } else {
+            targetBiz.quotaStatus = 'error';
+            persistRowAndBroadcast(campaign.id, targetBiz, { status: 'ready' });
+            logger.error(`[파일럿 실패] ${result.error || result.message}`);
+            logger.broadcast({
+              type: 'PILOT_ERROR',
+              campaignId: campaign.id,
+              quotaIndex: targetBiz.index,
+              error: result.error || result.message
+            });
+          }
+        }
+      } catch (err) {
+        const stoppedNow = wasCampaignTaskStopped(campaign.id) || !isCampaignTaskRunning(campaign.id);
+        finishCampaignTask(campaign.id);
+        if (stoppedNow) {
+          clearCampaignStoppedFlag(campaign.id);
+          targetBiz.quotaStatus = prevPilotQuotaStatus;
+          delete targetBiz.error;
+          persistRowAndBroadcast(campaign.id, targetBiz, { status: 'ready' });
+          logger.warn(`⏹️ [파일럿 중지됨] 사용자 요청으로 파일럿 실행이 안전하게 중단되었습니다.`);
+          logger.broadcast({
+            type: 'BATCH_HALTED',
+            campaignId: campaign.id,
+            stoppedByUser: true
+          });
+        } else {
           targetBiz.quotaStatus = 'error';
-          CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb, status: 'ready' });
-          logger.error(`[파일럿 실패] ${result.error || result.message}`);
+          persistRowAndBroadcast(campaign.id, targetBiz, { status: 'ready' });
+          const errMsg = err?.message || String(err);
+          logger.error(`[파일럿 오류] ${errMsg}`);
           logger.broadcast({
             type: 'PILOT_ERROR',
             campaignId: campaign.id,
             quotaIndex: targetBiz.index,
-            error: result.error || result.message
+            error: errMsg
           });
         }
-      } catch (err) {
-        finishCampaignTask(campaign.id);
-        targetBiz.quotaStatus = 'error';
-        CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb, status: 'ready' });
-        const errMsg = err?.message || String(err);
-        logger.error(`[파일럿 오류] ${errMsg}`);
-        logger.broadcast({
-          type: 'PILOT_ERROR',
-          campaignId: campaign.id,
-          quotaIndex: targetBiz.index,
-          error: errMsg
-        });
       }
     })()));
   });
@@ -1069,7 +1130,7 @@ export function registerExecutionRoutes({
       });
     }
 
-    const { policy = {}, startIndex = 1, safetyGuard = false, targetIndices = null } = req.body;
+    const { policy = {}, startIndex = 1, safetyGuard = true, targetIndices = null } = req.body;
     const selectedIndexSet = (Array.isArray(targetIndices) && targetIndices.length > 0)
       ? new Set(targetIndices.map(n => Number(n)).filter(n => !isNaN(n)))
       : null;
@@ -1239,21 +1300,19 @@ export function registerExecutionRoutes({
           };
 
           const biz = targets[i];
+          const prevItemQuotaStatus = (biz.quotaStatus && biz.quotaStatus !== 'running')
+            ? biz.quotaStatus
+            : 'ready';
           const bizUrl = biz.slotUrl || biz.surveyUrl || (isEnergyTransportPrivate ? ENERGY_TRANSPORT_PRIVATE_PORTAL_URL : (isGallupAgriwork ? AGRIWORK_DEFAULT_PORTAL_URL : (isRelimForestry ? `https://relim.svybx.kr/?pid=${RELIM_FORESTRY_PID}&grpid=list&resid=${biz.resid}&fwid=${RELIM_FORESTRY_PID}${biz.accountKey || '2009'}` : (isKmacKbpi ? KBPI_DEFAULT_URL : (isMetrixSeoul ? `https://metrix.svybx.kr/?pid=S21401by41s3&grpid=list&resid=${biz.resid}&fwid=S21401by41s3${biz.accountKey || biz.akey || '2010'}` : (isGallupReturnFarm ? GALLUP_20263603_DEFAULT_URL : (isHrcEnergy ? `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${biz.uid}&page=1` : (isKona ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : ''))))))));
           if (!bizUrl) {
             logger.error(`[배치 ${i + 1}/${targets.length}] "${biz.companyName}"에 할당된 설문 URL이 없습니다.`);
             biz.quotaStatus = 'error';
-            CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb });
+            persistRowAndBroadcast(campaign.id, biz);
             continue;
           }
 
           biz.quotaStatus = 'running';
-          CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb });
-          logger.broadcast({
-            type: 'QUOTA_UPDATED',
-            campaignId: campaign.id,
-            quotaDatabase: quotaDb
-          });
+          persistRowAndBroadcast(campaign.id, biz);
 
           const slotInfo = biz.slotIndex ? ` [Kstat 슬롯 #${biz.slotIndex} ${biz.slotExtra || ''}]` : '';
           logger.info(`[배치 진행 ${i + 1}/${targets.length}] "${biz.buildingName || biz.marketName || biz.companyName}" (${biz.resid || biz.capiResid || biz.uid || biz.idx || biz.bizNumber || biz.regCode || ''})${slotInfo} 설문 자동화 시작...`);
@@ -1463,7 +1522,14 @@ export function registerExecutionRoutes({
                 }
               });
 
-              if (!result?.success && effectivePolicy.autoFallbackToSub !== false && biz.selectionType === '선정' && biz.cellKey) {
+              if (
+                !result?.success &&
+                isCampaignTaskRunning(campaign.id) &&
+                !wasCampaignTaskStopped(campaign.id) &&
+                effectivePolicy.autoFallbackToSub !== false &&
+                biz.selectionType === '선정' &&
+                biz.cellKey
+              ) {
                 const subCandidates = quotaDb
                   .filter(s => {
                     if (s.selectionType !== '대체' || s.cellKey !== biz.cellKey) return false;
@@ -1476,9 +1542,13 @@ export function registerExecutionRoutes({
                   .sort((a, b) => (a.cellPriority || 99) - (b.cellPriority || 99));
 
                 for (const sub of subCandidates) {
+                  if (!isCampaignTaskRunning(campaign.id) || wasCampaignTaskStopped(campaign.id)) {
+                    break;
+                  }
+                  const prevSubStatus = (sub.quotaStatus && sub.quotaStatus !== 'running') ? sub.quotaStatus : 'ready';
                   logger.warn(`🔄 [선정➔대체 자동 승계] UID ${biz.uid} 오류 발생 ➔ 동일 표본층(${biz.cellKey}) 고유 연락처 보유 대체 후보 UID ${sub.uid} (${sub.buildingName || sub.roadAddress})로 자동 전환!`);
                   sub.quotaStatus = 'running';
-                  CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb });
+                  persistRowAndBroadcast(campaign.id, sub);
 
                   const subRes = await runHrcEnergySurvey({
                     slotData: sub,
@@ -1501,6 +1571,13 @@ export function registerExecutionRoutes({
                     }
                   }).catch(e => ({ success: false, error: e.message }));
 
+                  if (!isCampaignTaskRunning(campaign.id) || wasCampaignTaskStopped(campaign.id)) {
+                    sub.quotaStatus = prevSubStatus;
+                    delete sub.error;
+                    persistRowAndBroadcast(campaign.id, sub);
+                    break;
+                  }
+
                   if (subRes?.success) {
                     const isSubStoppedReview = (subRes.status === 'stopped_at_review' || safetyGuard);
                     sub.quotaStatus = isSubStoppedReview ? 'pilot_done' : 'completed';
@@ -1517,6 +1594,7 @@ export function registerExecutionRoutes({
                       sub.giftSignerPhone = subRes.giftSignResult.signerPhone || sub.phone || '';
                       sub.giftStyleLabel = subRes.giftSignResult.styleLabel || '';
                     }
+                    persistRowAndBroadcast(campaign.id, sub, {}, false);
                     biz.substitutedByUid = sub.uid;
                     biz.status = isSubStoppedReview ? `대체검증대기(${sub.uid})` : `대체완료(${sub.uid})`;
                     result = subRes;
@@ -1524,6 +1602,7 @@ export function registerExecutionRoutes({
                   } else {
                     sub.quotaStatus = 'error';
                     sub.error = subRes?.error || '대체 실행 실패';
+                    persistRowAndBroadcast(campaign.id, sub, {}, false);
                   }
                 }
               }
@@ -1725,11 +1804,11 @@ export function registerExecutionRoutes({
               try {
                 persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir });
                 if (effectivePolicy.autoSyncGoogleSheet !== false) {
-                  await syncKbpiProgressToGoogleSheet({
-                    quotaDatabase: quotaDb,
+                  await scheduleBatchGoogleSheetSync(campaign.id, () => syncKbpiProgressToGoogleSheet({
+                    quotaDatabase: CampaignStore.getCampaignById(campaign.id)?.quotaDatabase || quotaDb,
                     sheetUrl: campaign.googleSheetUrl || KBPI_DEFAULT_SHEET_URL,
                     quotasDir
-                  }).catch(syncErr => logger.warn(`[K-BPI 배치 구글시트 기록 경고] ${syncErr.message}`));
+                  }), { everyN: 5 }).catch(syncErr => logger.warn(`[K-BPI 배치 구글시트 기록 경고] ${syncErr.message}`));
                 }
               } catch (exErr) {
                 logger.warn(`[K-BPI 로컬 쿼터 저장 경고] ${exErr.message}`);
@@ -1755,14 +1834,14 @@ export function registerExecutionRoutes({
                 persistSeoulPanelQuotaDatabase({ quotaDatabase: quotaDb });
                 const ansXlsxPath = path.join(quotasDir, 'seoul_panel_answers_163.xlsx');
                 buildSeoulPanelAnswersExcel({ quotaDatabase: quotaDb, filePath: ansXlsxPath });
-                await syncSeoulPanelAnswersToGoogleSheet({
-                  quotaDatabase: quotaDb,
+                await scheduleBatchGoogleSheetSync(campaign.id, () => syncSeoulPanelAnswersToGoogleSheet({
+                  quotaDatabase: CampaignStore.getCampaignById(campaign.id)?.quotaDatabase || quotaDb,
                   sheetUrl: campaign.googleSheetUrl || SEOUL_PANEL_DEFAULT_GSHEET_URL
-                });
+                }), { everyN: 5 });
               } catch (exErr) {
                 logger.warn(`[서울시 소상공인 패널 답변 엑셀/구글시트 자동저장 경고] ${exErr.message}`);
               }
-              logger.success(`🎉 [서울시 소상공인 패널 배치 ${i + 1}/${targets.length} 완료] "${biz.companyName}" (resid=${biz.resid}) ${biz.status} 달성 및 구글 시트 자동 기록 완료!`);
+              logger.success(`🎉 [서울시 소상공인 패널 배치 ${i + 1}/${targets.length} 완료] "${biz.companyName}" (resid=${biz.resid}) ${biz.status} 달성!`);
             } else if (isGallupReturnFarm) {
               biz.quotaStatus = 'pilot_done';
               biz.status = '완료직전 대기 (Page 118)';
@@ -1798,11 +1877,14 @@ export function registerExecutionRoutes({
                 persistGlobalriQuotaDatabase({ quotaDatabase: quotaDb });
                 const ansXlsxPath = path.join(quotasDir, `globalri_literacy_answers_${campaign.loginId?.slice(-4) || '7791'}.xlsx`);
                 buildGlobalriAnswersExcel({ quotaDatabase: quotaDb, filePath: ansXlsxPath });
-                await syncGlobalriAnswersToGoogleSheet({ quotaDatabase: quotaDb, pullFromSeolmoon: false });
+                await scheduleBatchGoogleSheetSync(campaign.id, () => syncGlobalriAnswersToGoogleSheet({
+                  quotaDatabase: CampaignStore.getCampaignById(campaign.id)?.quotaDatabase || quotaDb,
+                  pullFromSeolmoon: false
+                }), { everyN: 5 });
               } catch (exErr) {
                 logger.warn(`[성인문해능력조사 답변 엑셀/구글시트 자동저장 경고] ${exErr.message}`);
               }
-              logger.success(`🎉 [성인문해능력조사 배치 ${i + 1}/${targets.length} 완료] "${biz.respondentName || biz.companyName}" (UID: ${biz.memberUid || biz.uid}) ${biz.status} 달성 및 구글시트 갱신 완료!`);
+              logger.success(`🎉 [성인문해능력조사 배치 ${i + 1}/${targets.length} 완료] "${biz.respondentName || biz.companyName}" (UID: ${biz.memberUid || biz.uid}) ${biz.status} 달성!`);
             } else if (isHrcEnergy) {
               if (!biz.substitutedByUid) {
                 const isStoppedReview = (result.status === 'stopped_at_review' || safetyGuard);
@@ -1846,14 +1928,14 @@ export function registerExecutionRoutes({
                 persistGyeonggiPanelQuotaDatabase({ quotaDatabase: quotaDb });
                 const ansXlsxPath = path.join(quotasDir, 'gyeonggi_panel_622_answers.xlsx');
                 buildGyeonggiPanelAnswersExcel({ quotaDatabase: quotaDb, filePath: ansXlsxPath });
-                await syncGyeonggiPanelAnswersToGoogleSheet({
-                  quotaDatabase: quotaDb,
+                await scheduleBatchGoogleSheetSync(campaign.id, () => syncGyeonggiPanelAnswersToGoogleSheet({
+                  quotaDatabase: CampaignStore.getCampaignById(campaign.id)?.quotaDatabase || quotaDb,
                   sheetUrl: campaign.googleSheetUrl || GYEONGGI_PANEL_DEFAULT_GSHEET_URL
-                });
+                }), { everyN: 5 });
               } catch (exErr) {
                 logger.warn(`[경기도 소상공인 패널 답변 엑셀/구글시트 자동저장 경고] ${exErr.message}`);
               }
-              logger.success(`🎉 [메트릭스 배치 ${i + 1}/${targets.length} 완료] "${biz.companyName}" (UID: ${biz.uid}) ${biz.quotaStatus} 달성 및 구글 시트('오토서베이_응답내역') 기록 완료!`);
+              logger.success(`🎉 [메트릭스 배치 ${i + 1}/${targets.length} 완료] "${biz.companyName}" (UID: ${biz.uid}) ${biz.quotaStatus} 달성!`);
             } else {
               biz.quotaStatus = safetyGuard ? 'pilot_done' : 'completed';
               biz.completedAt = new Date().toISOString();
@@ -1979,7 +2061,14 @@ export function registerExecutionRoutes({
               }
             }
           } else {
-            if (isMetrix && result?.excluded) {
+            if (!isCampaignTaskRunning(campaign.id) || wasCampaignTaskStopped(campaign.id)) {
+              stoppedByUser = true;
+              biz.quotaStatus = prevItemQuotaStatus;
+              delete biz.error;
+              persistRowAndBroadcast(campaign.id, biz);
+              logger.warn(`⏹️ [배치 일시중지] 사용자 요청에 의해 현재 진행 항목("${biz.name || biz.buildingName || biz.marketName || biz.companyName}")을 대기 상태로 안전 복원하고 배치를 종료합니다.`);
+              break;
+            } else if (isMetrix && result?.excluded) {
               biz.quotaStatus = 'excluded';
               biz.error = result?.error || '';
               logger.warn(result?.error || `[폐업 제외] "${biz.companyName}" 제외 처리`);
@@ -2001,23 +2090,18 @@ export function registerExecutionRoutes({
                 logger.error(haltNotice);
                 if (isRelimForestry) {
                   try {
-                    persistRelimForestryQuota({ quotaDatabase: quotaDb, quotasDir });
+                    persistRelimForestryQuota({ quotaDatabase: CampaignStore.getCampaignById(campaign.id)?.quotaDatabase || quotaDb, quotasDir });
                   } catch (pErr) {
                     logger.warn(`[산림산업조사 중단 시 로컬저장 경고] ${pErr.message}`);
                   }
                 } else if (isEnergyTransportPrivate) {
                   try {
-                    persistEnergyTransportPrivateQuota({ quotaDatabase: quotaDb, quotasDir });
+                    persistEnergyTransportPrivateQuota({ quotaDatabase: CampaignStore.getCampaignById(campaign.id)?.quotaDatabase || quotaDb, quotasDir });
                   } catch (pErr) {
                     logger.warn(`[에너지총조사 수송 중단 시 로컬저장 경고] ${pErr.message}`);
                   }
                 }
-                CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb });
-                logger.broadcast({
-                  type: 'QUOTA_UPDATED',
-                  campaignId: campaign.id,
-                  quotaDatabase: quotaDb
-                });
+                persistRowAndBroadcast(campaign.id, biz);
                 logger.broadcast({
                   type: 'PILOT_ERROR',
                   campaignId: campaign.id,
@@ -2029,20 +2113,21 @@ export function registerExecutionRoutes({
             }
           }
 
-          CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb });
-          logger.broadcast({
-            type: 'QUOTA_UPDATED',
-            campaignId: campaign.id,
-            quotaDatabase: quotaDb
-          });
+          persistRowAndBroadcast(campaign.id, biz);
           await new Promise(r => setTimeout(r, 1000));
         }
 
+        // 보류 중인 디바운스 구글 시트 동기화가 있으면 배치 종료 시 최종 반영
+        await flushBatchGoogleSheetSync(campaign.id).catch((fErr) => {
+          logger.warn(`[배치 마감 구글시트 최종 동기화 경고] ${fErr.message}`);
+        });
+
+        const latestQuotaDb = CampaignStore.getCampaignById(campaign.id)?.quotaDatabase || quotaDb;
         const checkPool = isHrcEnergy
-          ? quotaDb.filter(b => b.selectionType === '선정')
+          ? latestQuotaDb.filter(b => b.selectionType === '선정')
           : (isRelimForestry
-            ? quotaDb.filter(b => b.effectiveRole === '선정(유효)' || b.effectiveRole === '예비(선정대체)')
-            : quotaDb);
+            ? latestQuotaDb.filter(b => b.effectiveRole === '선정(유효)' || b.effectiveRole === '예비(선정대체)')
+            : latestQuotaDb);
         const allQuotasFinished = checkPool.length > 0 && checkPool.every(b =>
           b.isClosedBiz ||
           b.quotaStatus === 'excluded' ||
@@ -2060,6 +2145,7 @@ export function registerExecutionRoutes({
         const nextCampaignStatus = allQuotasFinished ? 'completed' : 'ready';
 
         finishCampaignTask(campaign.id);
+        clearCampaignStoppedFlag(campaign.id);
         CampaignStore.updateCampaign(campaign.id, { status: nextCampaignStatus });
         if (haltedByBlock) {
           logger.warn(`🛑 [선택 배치 일시중단] 캠페인 "${campaign.title}" 배치 진행 중 문항 검증 막힘이 감지되어 안전하게 중단되었습니다. (원인 확인 후 재가동 가능)`);
@@ -2088,6 +2174,8 @@ export function registerExecutionRoutes({
         }
       } catch (err) {
         finishCampaignTask(campaign.id);
+        clearCampaignStoppedFlag(campaign.id);
+        await flushBatchGoogleSheetSync(campaign.id).catch(() => {});
         logger.error('[배치 실행 중 오류]', err);
         CampaignStore.updateCampaign(campaign.id, { status: 'ready' });
       }
@@ -2159,14 +2247,12 @@ export function registerExecutionRoutes({
       });
     }
 
+    const prevSingleQuotaStatus = (refreshedTarget.quotaStatus && refreshedTarget.quotaStatus !== 'running')
+      ? refreshedTarget.quotaStatus
+      : 'ready';
     startCampaignTask(campaign, 'single', { current: 0, total: 1, percent: 0 });
     refreshedTarget.quotaStatus = 'running';
-    CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb, status: 'running' });
-    logger.broadcast({
-      type: 'QUOTA_UPDATED',
-      campaignId: campaign.id,
-      quotaDatabase: quotaDb
-    });
+    persistRowAndBroadcast(campaign.id, refreshedTarget, { status: 'running' });
 
     const slotNotice = refreshedTarget.slotIndex ? ` [Kstat 슬롯 #${refreshedTarget.slotIndex} ${refreshedTarget.slotExtra || ''}]` : '';
     logger.info(`[개별 쿼터 테스트] "${refreshedTarget.name || refreshedTarget.respondentName || refreshedTarget.buildingName || refreshedTarget.marketName || refreshedTarget.companyName}" (순번: #${refreshedTarget.index || quotaIndex})${slotNotice} 1건 실행 시작...`);
@@ -2756,30 +2842,35 @@ export function registerExecutionRoutes({
             }
           }
         } else {
-          refreshedTarget.quotaStatus = 'error';
-          refreshedTarget.error = result?.error || '테스트 오류';
-          if (isMetrix && Array.isArray(result?.submittedAnswers) && result.submittedAnswers.length > 0) {
-            refreshedTarget.submittedAnswers = result.submittedAnswers;
+          const stoppedNow = wasCampaignTaskStopped(campaign.id) || !isCampaignTaskRunning(campaign.id);
+          if (stoppedNow) {
+            refreshedTarget.quotaStatus = prevSingleQuotaStatus;
+            delete refreshedTarget.error;
+            logger.warn(`⏹️ [개별 쿼터 실행 중지됨] 사용자 요청으로 실행이 안전하게 중단되었습니다.`);
+          } else {
+            refreshedTarget.quotaStatus = 'error';
+            refreshedTarget.error = result?.error || '테스트 오류';
+            if (isMetrix && Array.isArray(result?.submittedAnswers) && result.submittedAnswers.length > 0) {
+              refreshedTarget.submittedAnswers = result.submittedAnswers;
+            }
+            logger.error(`[개별 쿼터 테스트 실패] "${refreshedTarget.name || refreshedTarget.marketName || refreshedTarget.companyName}": ${result?.error || '테스트 오류'}`);
           }
-          logger.error(`[개별 쿼터 테스트 실패] "${refreshedTarget.name || refreshedTarget.marketName || refreshedTarget.companyName}": ${result?.error || '테스트 오류'}`);
         }
 
         finishCampaignTask(campaign.id);
-        CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb, status: 'ready' });
-        logger.broadcast({
-          type: 'QUOTA_UPDATED',
-          campaignId: campaign.id,
-          quotaDatabase: quotaDb
-        });
+        clearCampaignStoppedFlag(campaign.id);
+        persistRowAndBroadcast(campaign.id, refreshedTarget, { status: 'ready' });
       } catch (err) {
+        const stoppedNow = wasCampaignTaskStopped(campaign.id) || !isCampaignTaskRunning(campaign.id);
         finishCampaignTask(campaign.id);
-        refreshedTarget.quotaStatus = 'error';
-        CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb, status: 'ready' });
-        logger.broadcast({
-          type: 'QUOTA_UPDATED',
-          campaignId: campaign.id,
-          quotaDatabase: quotaDb
-        });
+        clearCampaignStoppedFlag(campaign.id);
+        if (stoppedNow) {
+          refreshedTarget.quotaStatus = prevSingleQuotaStatus;
+          delete refreshedTarget.error;
+        } else {
+          refreshedTarget.quotaStatus = 'error';
+        }
+        persistRowAndBroadcast(campaign.id, refreshedTarget, { status: 'ready' });
       }
     })()));
   });

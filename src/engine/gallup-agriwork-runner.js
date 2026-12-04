@@ -977,7 +977,7 @@ export async function runGallupAgriworkSurvey({
   policy = {},
   quotaIndex = 1,
   pilotMode = false,
-  safetyGuard = false,
+  safetyGuard = true,
   reportDir = '',
   onProgress = () => {}
 }) {

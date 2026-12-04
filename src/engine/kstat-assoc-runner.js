@@ -618,9 +618,9 @@ export async function runKstatAssocSurvey(options = {}) {
 
         await captureStep('24_AGREE', '최종동의화면');
 
-        if (pilotMode && safetyGuard) {
-          logger.info(`[상인회 파일럿 완결] "${marketName}" 25단계 전수 검증 완료! (Agree 안전 정지)`);
-          onProgress({ step: 'COMPLETED', message: `[파일럿 성공] "${marketName}" 25단계 전수 검증 완료 (제출 직전 안전 정지)` });
+        if (pilotMode || safetyGuard) {
+          logger.info(`[상인회 파일럿/안전대기 완결] "${marketName}" 25단계 전수 검증 완료! (Agree 안전 정지)`);
+          onProgress({ step: 'COMPLETED', message: `[안전 정지] "${marketName}" 25단계 전수 검증 완료 (제출 직전 안전 대기)` });
           return {
             success: true,
             marketName,

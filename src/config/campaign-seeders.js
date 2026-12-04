@@ -5,7 +5,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import * as XLSX from 'xlsx';
-import { writeJsonAtomicSync } from '../utils/atomic-file.js';
+import { writeJsonAtomicSync, writeBufferAtomicSync } from '../utils/atomic-file.js';
+import { resolveQuotaReadPath, listMergedQuotaFiles } from '../services/quota-storage.js';
 
 const __seederDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -17,6 +18,7 @@ export function seedInitialCampaigns({
   findGlobalriQuotaJsonPath,
   GALLUP_20263603_DEFAULT_URL
 }) {
+  const runSeed = () => {
   try {
     const allBootCamps = CampaignStore.getAllCampaigns();
     allBootCamps.forEach(camp => {
@@ -254,7 +256,7 @@ export function seedInitialCampaigns({
               const newWb = XLSX.utils.book_new();
               const newWs = XLSX.utils.json_to_sheet(excelRows);
               XLSX.utils.book_append_sheet(newWb, newWs, '건물쿼터');
-              fs.writeFileSync(xlsxPath, XLSX.write(newWb, { type: 'buffer', bookType: 'xlsx' }));
+              writeBufferAtomicSync(xlsxPath, XLSX.write(newWb, { type: 'buffer', bookType: 'xlsx' }));
             } catch (xlsxErr) {
               console.warn(`[CampaignSeeder] HRC 엑셀 동기화 경고(${spec.loginId}):`, xlsxErr.message);
             }
@@ -403,9 +405,9 @@ export function seedInitialCampaigns({
     const resolveBizQuotaPath = typeof findHrcBizQuotaJsonPath === 'function'
       ? findHrcBizQuotaJsonPath
       : (lid) => {
-          if (!quotasDir || !fs.existsSync(quotasDir)) return null;
-          const matched = fs.readdirSync(quotasDir).filter(f => f.startsWith(`quota_hrc_energy_biz_2025_${lid}_`) && f.endsWith('.json'));
-          return matched.length > 0 ? path.join(quotasDir, matched[0]) : null;
+          const entries = listMergedQuotaFiles(quotasDir, '.json')
+            .filter(e => e.fileName.startsWith(`quota_hrc_energy_biz_2025_${lid}_`));
+          return entries.length > 0 ? entries[0].filePath : null;
         };
 
     const hrcBizSeedSpecs = [
@@ -633,7 +635,7 @@ export function seedInitialCampaigns({
     // [20263603] 2026년 귀농귀촌 실태조사(귀농) - 홍천군 백영자 (선정 70명) 자동 시드
     const gallupCampId = 'camp_gallup_return_farm_20263603';
     const existingGallupCamp = CampaignStore.getAllCampaigns().find(c => c.id === gallupCampId);
-    const gallupQuotaPath = path.join(quotasDir, 'quota_gallup_20263603_hongcheon.json');
+    const gallupQuotaPath = resolveQuotaReadPath('quota_gallup_20263603_hongcheon.json', quotasDir);
     if (fs.existsSync(gallupQuotaPath)) {
       try {
         const galContent = JSON.parse(fs.readFileSync(gallupQuotaPath, 'utf-8'));
@@ -698,7 +700,7 @@ export function seedInitialCampaigns({
     // [메트릭스] (신규/유지) 2026년 서울시 소상공인 사업체 패널조사(5차) (계정 2010 송준희 74건 + 2016 정소영 89건 = 총 163건) 자동 시드
     const seoulPanelCampId = 'camp_metrix_seoul_panel_2026';
     const existingSeoulCamp = CampaignStore.getAllCampaigns().find(c => c.id === seoulPanelCampId);
-    const seoulQuotaPath = path.join(quotasDir, 'quota_metrix_seoul_panel_163.json');
+    const seoulQuotaPath = resolveQuotaReadPath('quota_metrix_seoul_panel_163.json', quotasDir);
     if (fs.existsSync(seoulQuotaPath)) {
       try {
         const spContent = JSON.parse(fs.readFileSync(seoulQuotaPath, 'utf-8'));
@@ -777,7 +779,7 @@ export function seedInitialCampaigns({
 
     // [메트릭스] 2026년 경기도 소상공인 사업체패널 3차조사 (SNUM 622) - 5계정 통합 319건 (강영미 54건 + 김정례 55건 + 노영미 62건 + 송춘희 73건 + 지연옥 75건) 자동 시드
     const gyeonggi622CampId = 'camp_metrix_gyeonggi_622_2026';
-    const gyeonggiQuotaPath = path.join(quotasDir, 'quota_metrix_gyeonggi_622_all.json');
+    const gyeonggiQuotaPath = resolveQuotaReadPath('quota_metrix_gyeonggi_622_all.json', quotasDir);
     if (fs.existsSync(gyeonggiQuotaPath)) {
       try {
         const ggContent = JSON.parse(fs.readFileSync(gyeonggiQuotaPath, 'utf-8'));
@@ -1153,7 +1155,7 @@ export function seedInitialCampaigns({
     try {
       const kbpiCampId = 'camp_kmac_kbpi_5911000005645';
       const kbpiFile = 'quota_kmac_kbpi_5911000005645.json';
-      const kbpiPath = path.join(quotasDir, kbpiFile);
+      const kbpiPath = resolveQuotaReadPath(kbpiFile, quotasDir);
       if (fs.existsSync(kbpiPath)) {
         const kbpiJson = JSON.parse(fs.readFileSync(kbpiPath, 'utf-8'));
         const kbpiList = kbpiJson.data || kbpiJson.items || [];
@@ -1275,7 +1277,7 @@ export function seedInitialCampaigns({
     try {
       const agriCampId = 'camp_gallup_agriwork_2025';
       const agriFile = 'quota_gallup_agriwork_2025.json';
-      const agriPath = path.join(quotasDir, agriFile);
+      const agriPath = resolveQuotaReadPath(agriFile, quotasDir);
       if (fs.existsSync(agriPath)) {
         const agriJson = JSON.parse(fs.readFileSync(agriPath, 'utf-8'));
         const agriList = (agriJson.data || []).map((item, idx) => ({
@@ -1409,7 +1411,7 @@ export function seedInitialCampaigns({
     try {
       const relimCampId = 'camp_relim_forestry_2009';
       const relimFile = 'quota_relim_forestry_2009.json';
-      const relimPath = path.join(quotasDir, relimFile);
+      const relimPath = resolveQuotaReadPath(relimFile, quotasDir);
       if (fs.existsSync(relimPath)) {
         const relimJson = JSON.parse(fs.readFileSync(relimPath, 'utf-8'));
         const relimList = relimJson.data || relimJson.items || [];
@@ -1521,7 +1523,7 @@ export function seedInitialCampaigns({
       ];
 
       for (const pSpec of privateSpecs) {
-        const etpPath = path.join(quotasDir, pSpec.file);
+        const etpPath = resolveQuotaReadPath(pSpec.file, quotasDir);
         if (!fs.existsSync(etpPath)) continue;
         const etpJson = JSON.parse(fs.readFileSync(etpPath, 'utf-8'));
         const etpList = etpJson.data || etpJson.items || [];
@@ -1625,7 +1627,7 @@ export function seedInitialCampaigns({
       ];
 
       for (const cSpec of commercialSpecs) {
-        const etcPath = path.join(quotasDir, cSpec.file);
+        const etcPath = resolveQuotaReadPath(cSpec.file, quotasDir);
         if (!fs.existsSync(etcPath)) continue;
         const etcJson = JSON.parse(fs.readFileSync(etcPath, 'utf-8'));
         const etcList = etcJson.data || etcJson.items || [];
@@ -1727,6 +1729,13 @@ export function seedInitialCampaigns({
     }
   } catch (err) {
     console.warn('[CampaignSeeder] 초기 캠페인 시드 처리 경고:', err.message);
+  }
+  };
+
+  if (typeof CampaignStore.withDeferredFlush === 'function') {
+    CampaignStore.withDeferredFlush(runSeed);
+  } else {
+    runSeed();
   }
 }
 

@@ -1,40 +1,89 @@
 /**
  * 설문 캠페인 및 조사 쿼터 DB 관리 모델 (Campaign Store)
- * data/campaigns.json 파일에 설문 캠페인과 수집된 실존 사업자 DB를 영구 저장합니다.
+ * - data/campaigns.json 파일에 설문 캠페인과 수집된 실존 사업자 DB를 원자적으로 영구 저장합니다.
+ * - SurveyEngineRegistry 연동으로 14종 설문 정책 필드 정합성 보장 (`globalriLiteracyPolicy`, `kbpiPolicy`, `relimForestryPolicy` 등)
+ * - 장시간 배치 가동 중 사용자 UI 편집/시트 동기화 유실(Lost Update)을 원천 방지하는 행 단위 원자적 패치(`mutateCampaignQuotaItem`) 지원
+ * - 서버 부팅 시더(`seedInitialCampaigns`) 대량 병합 시 디스크 I/O를 1회로 압축하는 트랜잭션 배치 플러시(`withDeferredFlush`) 지원
  */
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { writeJsonAtomicSync } from '../utils/atomic-file.js';
+import {
+  getSurveyEngineDescriptor,
+  loadDefaultBlueprintPolicy
+} from '../engine/core/survey-registry.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '../..');
-const dataDir = path.join(rootDir, 'data');
-const campaignsFile = path.join(dataDir, 'campaigns.json');
+const defaultDataDir = path.join(rootDir, 'data');
+const defaultCampaignsFile = path.join(defaultDataDir, 'campaigns.json');
+
+let customCampaignDbPath = process.env.CAMPAIGN_DB_PATH || null;
+let cachedCampaigns = null;
+let lastLoadedMtimeMs = 0;
+let deferFlushDepth = 0;
+let deferredDirty = false;
+
+function getStorePath() {
+  return customCampaignDbPath || defaultCampaignsFile;
+}
+
+/**
+ * 단위 테스트 격리용 DB 경로 지정 헬퍼 (실제 data/campaigns.json 오염 방지)
+ */
+export function setCampaignDbPath(filePath = null) {
+  customCampaignDbPath = filePath || null;
+  cachedCampaigns = null;
+  lastLoadedMtimeMs = 0;
+  deferFlushDepth = 0;
+  deferredDirty = false;
+}
 
 // data 디렉터리 및 파일 초기화 (AGENTS.md 제2원칙: 거짓/더미 캠페인 생성 금지)
 function initStore() {
-  if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, { recursive: true });
+  const targetFile = getStorePath();
+  const dir = path.dirname(targetFile);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
   }
-  if (!fs.existsSync(campaignsFile)) {
-    writeJsonAtomicSync(campaignsFile, []);
+  if (!fs.existsSync(targetFile)) {
+    writeJsonAtomicSync(targetFile, []);
   }
 }
 
 initStore();
 
-let cachedCampaigns = null;
-let lastLoadedMtimeMs = 0;
-
 function flushCacheToDisk(campaigns) {
   cachedCampaigns = campaigns;
-  writeJsonAtomicSync(campaignsFile, campaigns);
+  if (deferFlushDepth > 0) {
+    deferredDirty = true;
+    return;
+  }
+  const targetFile = getStorePath();
+  writeJsonAtomicSync(targetFile, campaigns);
   try {
-    lastLoadedMtimeMs = fs.statSync(campaignsFile).mtimeMs;
+    lastLoadedMtimeMs = fs.statSync(targetFile).mtimeMs;
   } catch (err) {
     console.warn('[CampaignStore] mtime 갱신 경고:', err.message);
+  }
+}
+
+/**
+ * 다건 연속 시드/갱신 작업을 묶어 디스크 쓰기를 마지막 1회로 병합합니다.
+ */
+export function withDeferredFlush(fn) {
+  getAllCampaigns();
+  deferFlushDepth += 1;
+  try {
+    return fn();
+  } finally {
+    deferFlushDepth = Math.max(0, deferFlushDepth - 1);
+    if (deferFlushDepth === 0 && deferredDirty && cachedCampaigns) {
+      deferredDirty = false;
+      flushCacheToDisk(cachedCampaigns);
+    }
   }
 }
 
@@ -43,12 +92,13 @@ function flushCacheToDisk(campaigns) {
  */
 export function getAllCampaigns() {
   initStore();
+  const targetFile = getStorePath();
   try {
-    const stat = fs.statSync(campaignsFile);
-    if (cachedCampaigns && stat.mtimeMs === lastLoadedMtimeMs) {
+    const stat = fs.statSync(targetFile);
+    if (cachedCampaigns && (deferFlushDepth > 0 || stat.mtimeMs === lastLoadedMtimeMs)) {
       return cachedCampaigns;
     }
-    const content = fs.readFileSync(campaignsFile, 'utf-8');
+    const content = fs.readFileSync(targetFile, 'utf-8');
     cachedCampaigns = JSON.parse(content || '[]');
     lastLoadedMtimeMs = stat.mtimeMs;
     return cachedCampaigns;
@@ -67,175 +117,64 @@ export function getCampaignById(id) {
 }
 
 /**
- * 새 캠페인 생성
+ * 새 캠페인 생성 (SurveyEngineRegistry 표준 정책 연동)
  */
 export function createCampaign(data = {}) {
   const campaigns = getAllCampaigns();
-  const isAssoc = (data.surveyType === 'kstat_assoc');
-  const isMetrix = (data.surveyType === 'metrix_panel');
-  const isMetrixSeoul = (data.surveyType === 'metrix_seoul_panel');
-  const isKona = (data.surveyType === 'kona_youth');
-  const isHrcEnergy = (data.surveyType === 'hrc_energy');
-  const isGlobalriLiteracy = (data.surveyType === 'globalri_literacy');
-  const isGallupReturnFarm = (data.surveyType === 'gallup_return_farm');
-  const isGallupAgriwork = (data.surveyType === 'gallup_agriwork');
-  const isRelimForestry = (data.surveyType === 'relim_forestry');
-  const isEnergyTransportPrivate = (data.surveyType === 'energy_transport_private');
-  const isEnergyTransportCommercial = (data.surveyType === 'energy_transport_commercial');
-  const isGenericB2c = (data.surveyType === 'generic_b2c' || data.quotaType === 'b2c');
-
-  let defaultGallupAgriworkPolicy = null;
-  if (isGallupAgriwork) {
-    const agriBpPath = path.join(dataDir, 'gallup_agriwork_blueprint.json');
-    if (fs.existsSync(agriBpPath)) {
-      try {
-        const bp = JSON.parse(fs.readFileSync(agriBpPath, 'utf-8'));
-        defaultGallupAgriworkPolicy = bp.defaultPolicy || {};
-      } catch (err) {
-        console.warn('[CampaignStore] 농업고용인력 블루프린트 로드 경고:', err.message);
-      }
-    }
-  }
-
-  let defaultAssocPolicy = null;
-  if (isAssoc) {
-    const assocBpPath = path.join(dataDir, 'kstat_assoc_blueprint.json');
-    if (fs.existsSync(assocBpPath)) {
-      try {
-        const bp = JSON.parse(fs.readFileSync(assocBpPath, 'utf-8'));
-        defaultAssocPolicy = bp.defaultPolicy;
-      } catch (err) {
-        console.warn('[CampaignStore] 상인회 블루프린트 로드 경고:', err.message);
-      }
-    }
-    if (!defaultAssocPolicy) {
-      defaultAssocPolicy = {
-        preserveExistingInputs: true,
-        skipCompletedSlots: true,
-        eval_H1_1_cleanliness: 4,
-        eval_H1_2_entrance: 4,
-        eval_H1_3_parking: 3,
-        eval_H1_4_floor: 4,
-        eval_H1_jitter: true,
-        eval_H2_1_specialStreet: '2',
-        eval_H2_1_customText: '먹거리 및 패션 특화골목',
-        eval_H2_2_specialProduct: '2',
-        eval_H2_2_customText: '지역 대표 먹거리 및 신선식품',
-        eval_H2_3_brandMark: '2',
-        eval_H2_3_customText: '',
-        eval_H2_4_brandUsage: '2',
-        eval_H2_4_customText: ''
-      };
-    }
-  }
-
-  let defaultMetrixPolicy = null;
-  if (isMetrix) {
-    const metrixBpPath = path.join(dataDir, 'metrix_survey_blueprint.json');
-    if (fs.existsSync(metrixBpPath)) {
-      try {
-        const bp = JSON.parse(fs.readFileSync(metrixBpPath, 'utf-8'));
-        defaultMetrixPolicy = bp.defaultPolicy;
-      } catch (err) {
-        console.warn('[CampaignStore] 메트릭스 블루프린트 로드 경고:', err.message);
-      }
-    }
-  }
-
-  let defaultKonaPolicy = null;
-  if (isKona) {
-    const konaBpPath = path.join(dataDir, 'kona_youth_blueprint.json');
-    if (fs.existsSync(konaBpPath)) {
-      try {
-        const bp = JSON.parse(fs.readFileSync(konaBpPath, 'utf-8'));
-        defaultKonaPolicy = bp.defaultPolicy;
-      } catch (err) {
-        console.warn('[CampaignStore] 코나체인 블루프린트 로드 경고:', err.message);
-      }
-    }
-  }
-
-  let defaultHrcEnergyPolicy = null;
-  if (isHrcEnergy) {
-    const hrcBpPath = path.join(dataDir, 'hrc_energy_blueprint.json');
-    if (fs.existsSync(hrcBpPath)) {
-      try {
-        const bp = JSON.parse(fs.readFileSync(hrcBpPath, 'utf-8'));
-        defaultHrcEnergyPolicy = bp.defaultPolicy;
-      } catch (err) {
-        console.warn('[CampaignStore] 에너지총조사 블루프린트 로드 경고:', err.message);
-      }
-    }
-  }
-
-  let defaultGlobalriPolicy = null;
-  let defaultAgeGroupBaselines = null;
-  if (isGlobalriLiteracy) {
-    const globalriBpPath = path.join(dataDir, 'globalri_literacy_blueprint.json');
-    if (fs.existsSync(globalriBpPath)) {
-      try {
-        const bp = JSON.parse(fs.readFileSync(globalriBpPath, 'utf-8'));
-        defaultGlobalriPolicy = bp.defaultPolicy || {};
-        defaultAgeGroupBaselines = bp.defaultAgeGroupBaselines || (bp.defaultPolicy && bp.defaultPolicy.ageGroups) || {};
-      } catch (err) {
-        console.warn('[CampaignStore] 성인문해능력조사 블루프린트 로드 경고:', err.message);
-      }
-    }
-  }
-
   const resolvedSurveyType = data.surveyType || (data.quotaType === 'b2c' ? 'generic_b2c' : 'kstat_store');
-  const resolvedQuotaType = data.quotaType || (
-    isGallupReturnFarm || isGlobalriLiteracy || isKona || isGenericB2c
-      ? 'b2c'
-      : (isEnergyTransportPrivate || isEnergyTransportCommercial || isGallupAgriwork || isRelimForestry || isAssoc || isMetrix || isMetrixSeoul || isHrcEnergy || resolvedSurveyType === 'kstat_store' ? 'b2b' : 'b2c')
-  );
+  const desc = getSurveyEngineDescriptor(resolvedSurveyType);
+  const resolvedQuotaType = data.quotaType || desc.quotaType || 'b2b';
+  const defaultSurveyUrl = desc.defaultSurveyUrl || '';
 
-  const defaultSurveyUrl = isEnergyTransportPrivate
-    ? 'https://g-smartdata.co.kr/Contact/Login/?SNUM=6470'
-    : (isEnergyTransportCommercial
-      ? 'https://gift.globalri.it/outsourcing-login'
-      : (isGallupAgriwork
-        ? 'https://agriwork.gallup.co.kr/survey/login.asp'
-        : (isRelimForestry
-          ? 'https://relim.svybx.kr/sp7/S21629axjxr5/mlist.asp'
-          : (isGallupReturnFarm
-            ? 'https://www.gallup.co.kr'
-            : (isMetrixSeoul
-              ? 'https://metrix.svybx.kr/sp7/S21401by41s3/mlist.asp'
-              : (isGlobalriLiteracy
-                ? 'https://gift.globalri.it/login'
-                : (isHrcEnergy
-                  ? 'https://tapi.hrcglobal.com/Home/Login'
-                  : (isKona ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : ''))))))));
+  const loadedBp = loadDefaultBlueprintPolicy(resolvedSurveyType);
+  const bpDefaultPolicy = loadedBp?.defaultPolicy || null;
+  const bpRaw = loadedBp?.blueprint || null;
+
+  const isAssoc = resolvedSurveyType === 'kstat_assoc';
+  const isMetrix = resolvedSurveyType === 'metrix_panel';
+  const isMetrixSeoul = resolvedSurveyType === 'metrix_seoul_panel';
+  const isKona = resolvedSurveyType === 'kona_youth';
+  const isHrcEnergy = resolvedSurveyType === 'hrc_energy';
+  const isGlobalriLiteracy = resolvedSurveyType === 'globalri_literacy';
+  const isGallupReturnFarm = resolvedSurveyType === 'gallup_return_farm';
+  const isGallupAgriwork = resolvedSurveyType === 'gallup_agriwork';
+  const isKmacKbpi = resolvedSurveyType === 'kmac_kbpi';
+  const isRelimForestry = resolvedSurveyType === 'relim_forestry';
+  const isEnergyTransportPrivate = resolvedSurveyType === 'energy_transport_private';
+  const isEnergyTransportCommercial = resolvedSurveyType === 'energy_transport_commercial';
+
+  const fallbackAssocPolicy = bpDefaultPolicy || {
+    preserveExistingInputs: true,
+    skipCompletedSlots: true,
+    eval_H1_1_cleanliness: 4,
+    eval_H1_2_entrance: 4,
+    eval_H1_3_parking: 3,
+    eval_H1_4_floor: 4,
+    eval_H1_jitter: true,
+    eval_H2_1_specialStreet: '2',
+    eval_H2_1_customText: '먹거리 및 패션 특화골목',
+    eval_H2_2_specialProduct: '2',
+    eval_H2_2_customText: '지역 대표 먹거리 및 신선식품',
+    eval_H2_3_brandMark: '2',
+    eval_H2_3_customText: '',
+    eval_H2_4_brandUsage: '2',
+    eval_H2_4_customText: ''
+  };
+
+  const mergedGlobalriPolicy = isGlobalriLiteracy
+    ? {
+        ...(bpDefaultPolicy || {}),
+        ...(data.globalriPolicy || {}),
+        ...(data.globalriLiteracyPolicy || {})
+      }
+    : null;
 
   const newCampaign = {
     id: data.id || ('camp_' + Date.now()),
-    title: data.title || (
-      isEnergyTransportPrivate
-        ? '[글로벌리서치] 2026년 에너지총조사 (수송부문 - 자가용·관용차) - A105 김정례 (46건)'
-        : (isEnergyTransportCommercial
-          ? '[글로벌리서치] 2026년 에너지총조사 (수송부문 - 개인택시·개인화물) - A105 김정례 (23건)'
-          : (isGallupAgriwork
-            ? '[한국갤럽] 2025년 기준 농업고용인력 실태조사 (양주 안재은 · 동두천 김미경)'
-            : (isRelimForestry
-              ? '2025년 기준 산림·정원산업조사 - 2009 지연옥'
-              : (isGallupReturnFarm
-                ? '[한국갤럽 20263603] 2026년 귀농귀촌 실태조사(귀농)'
-                : (isMetrixSeoul
-                  ? '[메트릭스] (신규/유지) 2026년 서울시 소상공인 사업체 패널조사(5차)'
-                  : (isGlobalriLiteracy
-                    ? '[GR20260618-1-001-02] 제5차 성인문해능력조사'
-                    : (isHrcEnergy
-                      ? '2025년 기준 에너지총조사 (건물 부문)'
-                      : (isKona
-                        ? '2026 화성특례시 만족도 청소년 설문조사'
-                        : (isMetrix
-                          ? '2026 메트릭스 경기도 소상공인 패널조사'
-                          : (isAssoc ? '2026 상인회 조사 캠페인' : '새로운 설문조사 캠페인'))))))))))
-    ),
+    title: data.title || desc.defaultTitle || '새로운 설문조사 캠페인',
     description: data.description || '',
     quotaType: resolvedQuotaType,
-    surveyType: resolvedSurveyType, // 'kstat_store' | 'kstat_assoc' | 'metrix_panel' | 'metrix_seoul_panel' | 'kona_youth' | 'hrc_energy' | 'globalri_literacy' | 'gallup_return_farm' | 'gallup_agriwork' | 'relim_forestry' | 'generic_b2c'
+    surveyType: resolvedSurveyType,
     status: 'ready',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -311,7 +250,7 @@ export function createCampaign(data = {}) {
     } : {}),
     ...(isAssoc ? {
       assocPolicy: {
-        ...(defaultAssocPolicy || {}),
+        ...fallbackAssocPolicy,
         ...(data.assocPolicy || {})
       },
       hasMasterBlueprint: true
@@ -320,7 +259,7 @@ export function createCampaign(data = {}) {
       ...(data.googleSheetUrl ? { googleSheetUrl: data.googleSheetUrl } : {}),
       ...(data.quotaSourceFile ? { quotaSourceFile: data.quotaSourceFile } : {}),
       metrixPolicy: {
-        ...(defaultMetrixPolicy || {}),
+        ...(bpDefaultPolicy || {}),
         ...(data.metrixPolicy || {})
       },
       hasMasterBlueprint: true
@@ -328,40 +267,39 @@ export function createCampaign(data = {}) {
     ...(isKona ? {
       konaPolicy: {
         preserveExistingInputs: true,
-        ...(defaultKonaPolicy || {}),
+        ...(bpDefaultPolicy || {}),
         ...(data.konaPolicy || {})
       },
       hasMasterBlueprint: true
     } : {}),
     ...(isHrcEnergy ? {
-      loginId: data.loginId || '700275',
-      loginPw: data.loginPw || data.loginId || '700275',
-      surveyorName: data.surveyorName || '강영미',
+      loginId: data.loginId || '',
+      loginPw: data.loginPw || data.loginId || '',
+      surveyorName: data.surveyorName || '',
       ...(data.energySector ? { energySector: data.energySector } : {}),
       quotaSourceFile: data.quotaSourceFile || '',
       hrcEnergyPolicy: {
-        ...(defaultHrcEnergyPolicy || {}),
+        ...(bpDefaultPolicy || {}),
         ...(data.hrcEnergyPolicy || {})
       },
       hasMasterBlueprint: true
     } : {}),
     ...(isGlobalriLiteracy ? {
-      loginId: data.loginId || '01071447791',
-      loginPw: data.loginPw || '2038020',
-      surveyorName: data.surveyorName || '노영미7791',
+      loginId: data.loginId || '',
+      loginPw: data.loginPw || '',
+      surveyorName: data.surveyorName || '',
       projectCode: data.projectCode || 'GR20260618-1-001-02',
       quotaSourceFile: data.quotaSourceFile || 'quota_globalri_adult_literacy_7791.json',
-      globalriPolicy: {
-        ...(defaultGlobalriPolicy || {}),
-        ...(data.globalriPolicy || {})
-      },
-      ageGroupBaselines: data.ageGroupBaselines || defaultAgeGroupBaselines || {},
+      // 양쪽 키 모두 호환 유지 (`globalriLiteracyPolicy` + `globalriPolicy`)
+      globalriLiteracyPolicy: mergedGlobalriPolicy,
+      globalriPolicy: mergedGlobalriPolicy,
+      ageGroupBaselines: data.ageGroupBaselines || bpRaw?.defaultAgeGroupBaselines || bpDefaultPolicy?.ageGroups || {},
       hasMasterBlueprint: true
     } : {}),
     ...(isGallupReturnFarm ? {
-      loginId: data.loginId || '076_000009',
-      surveyorName: data.surveyorName || '백영자',
-      googleSheetUrl: data.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1Hoai6ggQWxNVTW5SyxEsvpNtMOlBO1z_ThmM6cZ6gRg/edit?gid=1470110969#gid=1470110969',
+      loginId: data.loginId || '',
+      surveyorName: data.surveyorName || '',
+      googleSheetUrl: data.googleSheetUrl || '',
       quotaSourceFile: data.quotaSourceFile || 'quota_gallup_20263603_hongcheon.json',
       gallupReturnFarmPolicy: {
         stopBeforeFinalSubmit: true,
@@ -371,21 +309,61 @@ export function createCampaign(data = {}) {
       hasMasterBlueprint: true
     } : {}),
     ...(isGallupAgriwork ? {
-      loginId: data.loginId || '40878,47837,2283,47736,25621',
-      surveyorName: data.surveyorName || '안재은·김미경·이설이·손순천·한상희',
-      googleSheetUrl: data.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1ONQZjGIa2xIopaMbYS-27B_DMHBH8MlOK7tdDTC6Gz0/edit?gid=481207785#gid=481207785',
+      loginId: data.loginId || '',
+      surveyorName: data.surveyorName || '',
+      googleSheetUrl: data.googleSheetUrl || '',
       quotaSourceFile: data.quotaSourceFile || 'quota_gallup_agriwork_2025.json',
       gallupAgriworkPolicy: {
         preserveExistingInputs: true,
         preserveExistingSignatures: true,
         skipCompletedSlots: true,
         defaultBlankWorkerType: '3',
-        submitComplete: true,
-        safetyGuard: false,
+        submitComplete: false,
+        safetyGuard: true,
         shortageMode: 'none',
         tabletNo: '',
-        ...(defaultGallupAgriworkPolicy || {}),
+        ...(bpDefaultPolicy || {}),
         ...(data.gallupAgriworkPolicy || {})
+      },
+      hasMasterBlueprint: true
+    } : {}),
+    ...(isKmacKbpi ? {
+      loginId: data.loginId || '',
+      loginPw: data.loginPw || '',
+      surveyorName: data.surveyorName || '',
+      googleSheetUrl: data.googleSheetUrl || '',
+      quotaSourceFile: data.quotaSourceFile || 'quota_kmac_kbpi_5911000005645.json',
+      kbpiPolicy: {
+        pilotStopAtStep: 'FINAL_WAIT',
+        stopBeforeComplete: true,
+        autoSyncGoogleSheet: true,
+        ...(data.kbpiPolicy || {})
+      },
+      hasMasterBlueprint: true
+    } : {}),
+    ...(isRelimForestry ? {
+      loginId: data.loginId || '',
+      loginPw: data.loginPw || '',
+      surveyorName: data.surveyorName || '',
+      googleSheetUrl: data.googleSheetUrl || '',
+      quotaSourceFile: data.quotaSourceFile || 'quota_relim_forestry_2009.json',
+      relimForestryPolicy: {
+        stopBeforeFinalSubmit: true,
+        haltOnUnhandledSubjective: true,
+        autoSyncGoogleSheet: true,
+        ksic100PercentCodes: ['46101', '46104'],
+        subjectiveMaxChars: 10,
+        ...(bpDefaultPolicy || {}),
+        ...(data.relimForestryPolicy || data.surveyBlueprintPolicy || {})
+      },
+      surveyBlueprintPolicy: {
+        stopBeforeFinalSubmit: true,
+        haltOnUnhandledSubjective: true,
+        autoSyncGoogleSheet: true,
+        ksic100PercentCodes: ['46101', '46104'],
+        subjectiveMaxChars: 10,
+        ...(bpDefaultPolicy || {}),
+        ...(data.relimForestryPolicy || data.surveyBlueprintPolicy || {})
       },
       hasMasterBlueprint: true
     } : {}),
@@ -402,6 +380,7 @@ export function createCampaign(data = {}) {
         energyBalanceGuard: 'strict_5way',
         feltEffRatioPct: 88,
         tripKnowRatePct: 30,
+        ...(bpDefaultPolicy || {}),
         ...(data.energyTransportPolicy || data.surveyBlueprintPolicy || {})
       },
       surveyBlueprintPolicy: {
@@ -412,6 +391,7 @@ export function createCampaign(data = {}) {
         energyBalanceGuard: 'strict_5way',
         feltEffRatioPct: 88,
         tripKnowRatePct: 30,
+        ...(bpDefaultPolicy || {}),
         ...(data.energyTransportPolicy || data.surveyBlueprintPolicy || {})
       },
       hasMasterBlueprint: true
@@ -434,6 +414,7 @@ export function createCampaign(data = {}) {
         e5HydrogenPolicy: '1',
         e6TaxiTechPolicy: '2',
         e7TireGradePolicy: '3',
+        ...(bpDefaultPolicy || {}),
         ...(data.energyTransportCommercialPolicy || data.surveyBlueprintPolicy || {})
       },
       surveyBlueprintPolicy: {
@@ -449,6 +430,7 @@ export function createCampaign(data = {}) {
         e5HydrogenPolicy: '1',
         e6TaxiTechPolicy: '2',
         e7TireGradePolicy: '3',
+        ...(bpDefaultPolicy || {}),
         ...(data.energyTransportCommercialPolicy || data.surveyBlueprintPolicy || {})
       },
       hasMasterBlueprint: true
@@ -461,7 +443,7 @@ export function createCampaign(data = {}) {
 }
 
 /**
- * 캠페인 정보 업데이트
+ * 캠페인 정보 업데이트 (id 불변성 보호 포함)
  */
 export function updateCampaign(id, updateData = {}) {
   const campaigns = getAllCampaigns();
@@ -477,15 +459,117 @@ export function updateCampaign(id, updateData = {}) {
     completedAt = nowIso;
   }
 
+  // 외부 API 요청(PUT)에 의한 캠페인 ID 변조 방지
+  const { id: _ignoredId, ...safeUpdateData } = updateData || {};
+
   campaigns[index] = {
     ...prev,
-    ...updateData,
+    ...safeUpdateData,
+    id: prev.id,
     ...(completedAt ? { completedAt } : {}),
     updatedAt: nowIso
   };
 
   flushCacheToDisk(campaigns);
   return campaigns[index];
+}
+
+/**
+ * 최신 저장소 상태 위에서 안전하게 캠페인 부분 변이(Mutate) 수행
+ */
+export function mutateCampaign(id, mutatorFn) {
+  const campaigns = getAllCampaigns();
+  const index = campaigns.findIndex(c => c.id === id);
+  if (index === -1) return null;
+
+  const current = campaigns[index];
+  const maybeNext = mutatorFn(current);
+  const resolved = (maybeNext && typeof maybeNext === 'object') ? maybeNext : current;
+  resolved.id = current.id;
+  resolved.updatedAt = new Date().toISOString();
+  if (resolved.status === 'completed' && !resolved.completedAt) {
+    resolved.completedAt = resolved.updatedAt;
+  }
+  campaigns[index] = resolved;
+  flushCacheToDisk(campaigns);
+  return campaigns[index];
+}
+
+function getStableQuotaIdentity(item) {
+  if (!item || typeof item !== 'object') return '';
+  const scope = String(item.surveyorId || item.accountKey || item.loginId || '').trim();
+  const uid = String(item.uid ?? item.memberUid ?? item.finalId ?? item.listId ?? item.resid ?? item.ranId ?? '').trim();
+  if (uid) return `${scope}::uid::${uid}`;
+  const seq = item.seq ?? item.index;
+  if (seq != null) return `${scope}::seq::${seq}`;
+  return '';
+}
+
+/**
+ * 장시간 배치 실행 중 다른 행의 사용자 편집/동기화 내역을 절대 덮어쓰지 않고
+ * 지정된 단일 쿼터 행(targetRefOrPredicate)만 최신 DB 위에서 원자적으로 패치합니다.
+ */
+export function mutateCampaignQuotaItem(id, targetRefOrPredicate, itemPatchOrFn, campaignMetaPatch = {}) {
+  const campaigns = getAllCampaigns();
+  const index = campaigns.findIndex(c => c.id === id);
+  if (index === -1) return null;
+
+  const current = campaigns[index];
+  const list = Array.isArray(current.quotaDatabase) ? current.quotaDatabase : [];
+
+  let rowIdx = -1;
+  if (typeof targetRefOrPredicate === 'function') {
+    rowIdx = list.findIndex(targetRefOrPredicate);
+  } else if (typeof targetRefOrPredicate === 'number') {
+    rowIdx = list.findIndex(row => Number(row?.index ?? row?.seq) === targetRefOrPredicate);
+    if (rowIdx === -1 && targetRefOrPredicate >= 0 && targetRefOrPredicate < list.length) {
+      rowIdx = targetRefOrPredicate;
+    }
+  } else if (targetRefOrPredicate && typeof targetRefOrPredicate === 'object') {
+    rowIdx = list.indexOf(targetRefOrPredicate);
+    if (rowIdx === -1) {
+      const targetKey = getStableQuotaIdentity(targetRefOrPredicate);
+      if (targetKey) {
+        rowIdx = list.findIndex(row => getStableQuotaIdentity(row) === targetKey);
+      }
+    }
+  }
+
+  let updatedItem = null;
+  if (rowIdx >= 0 && rowIdx < list.length) {
+    const prevItem = list[rowIdx];
+    if (typeof itemPatchOrFn === 'function') {
+      const res = itemPatchOrFn(prevItem, rowIdx);
+      updatedItem = (res && typeof res === 'object') ? res : prevItem;
+    } else if (itemPatchOrFn && typeof itemPatchOrFn === 'object') {
+      updatedItem = { ...prevItem, ...itemPatchOrFn };
+    } else {
+      updatedItem = prevItem;
+    }
+    list[rowIdx] = updatedItem;
+  }
+
+  const nowIso = new Date().toISOString();
+  const { id: _ignoredId, quotaDatabase: _ignoredDb, ...safeMeta } = campaignMetaPatch || {};
+  let completedAt = current.completedAt;
+  if (safeMeta.status === 'completed' && current.status !== 'completed') {
+    completedAt = nowIso;
+  }
+
+  campaigns[index] = {
+    ...current,
+    ...safeMeta,
+    quotaDatabase: list,
+    ...(completedAt ? { completedAt } : {}),
+    updatedAt: nowIso
+  };
+
+  flushCacheToDisk(campaigns);
+  return {
+    campaign: campaigns[index],
+    rowIndex: rowIdx,
+    item: updatedItem
+  };
 }
 
 /**

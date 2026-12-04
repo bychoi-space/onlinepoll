@@ -2,7 +2,7 @@
  * [2026년 에너지총조사 수송부문 실태조사 - 자가용·관용차 (g-smartdata.co.kr / SNUM=6470)]
  * STEP 2 오토서베이 응답 가이드 설정 및 5중 물리·에너지 수지 요약 렌더러
  */
-import { escapeHtml } from './blueprint-utils.js';
+import { escapeHtml, configureStep2Header } from './blueprint-utils.js?v=20261204_sys_v5';
 
 export function collectEnergyTransportPolicyFromDom(prevPolicy = {}) {
   const loginIdEl = document.getElementById('inp-etp-login-id');
@@ -41,11 +41,13 @@ export function renderEnergyTransportBlueprint(data = {}, {
 } = {}) {
   if (!blueprintStageGrid) return data.policy || {};
 
-  const groupNavCard = document.querySelector('.group-nav-card, #group-tabs-bar');
-  if (groupNavCard) groupNavCard.style.display = 'none';
-  const presetBtns = document.querySelectorAll('#btn-preset-standard, #btn-preset-growth, #btn-preset-traditional, #btn-preset-rotation, #btn-import-campaign-baseline');
-  presetBtns.forEach(b => {
-    if (b) b.style.display = 'none';
+  configureStep2Header({
+    showKstatGroups: false,
+    showPresets: false,
+    showTemplatePicker: false,
+    showLegend: false,
+    stepTitle: '2026년 에너지총조사 수송부문(자가용·관용차) KEEI 5중 에너지수지 기준점',
+    stepSubtitle: '연간 주행거리 · 공인/체감연비 · 월간 유류비 · 트립 로그 간 5중 물리 정합성과 AGREE(99%) 안전대기를 관리합니다.'
   });
 
   const policy = {
@@ -281,11 +283,13 @@ export function renderEnergyTransportCommercialBlueprint(data = {}, {
 } = {}) {
   if (!blueprintStageGrid) return data.policy || {};
 
-  const groupNavCard = document.querySelector('.group-nav-card, #group-tabs-bar');
-  if (groupNavCard) groupNavCard.style.display = 'none';
-  const presetBtns = document.querySelectorAll('#btn-preset-standard, #btn-preset-growth, #btn-preset-traditional, #btn-preset-rotation, #btn-import-campaign-baseline');
-  presetBtns.forEach(b => {
-    if (b) b.style.display = 'none';
+  configureStep2Header({
+    showKstatGroups: false,
+    showPresets: false,
+    showTemplatePicker: false,
+    showLegend: false,
+    stepTitle: '2026년 에너지총조사 수송부문(영업용 개인택시·화물) KEEI 기준점',
+    stepSubtitle: 'GIFT CAPI 슬롯 연동 · 택시/화물 에너지 소비 정합성 및 완료 직전(99%) 안전대기 가이드를 관리합니다.'
   });
 
   const policy = {

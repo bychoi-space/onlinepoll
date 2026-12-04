@@ -5,8 +5,8 @@
 import * as XLSX from 'xlsx';
 import fs from 'fs';
 import path from 'path';
-import { launchChromium } from './chromium-launcher.js';
-import { writeJsonAtomicSync } from './atomic-file.js';
+import { writeGoogleSheetData } from './google-sheet-writer.js';
+import { writeJsonAtomicSync, writeBufferAtomicSync } from './atomic-file.js';
 
 export const GLOBALRI_DEFAULT_GSHEET_URL =
   'https://docs.google.com/spreadsheets/d/1-Zh2ERZGkeetwdg_oNlfPBfuVMOAGBL1-J8nYnjURTs/edit?gid=0#gid=0';
@@ -791,15 +791,11 @@ export function buildGlobalriAnswersExcel({ quotaDatabase = [], filePath = null 
   wsSummary['!cols'] = autoFitColumns(summaryRows, 10, 36);
   XLSX.utils.book_append_sheet(wb, wsSummary, '시트1');
 
+  const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
   if (filePath) {
-    const dir = path.dirname(filePath);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    XLSX.writeFile(wb, filePath);
+    writeBufferAtomicSync(filePath, buf);
   }
-
-  return XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+  return buf;
 }
 
 // 배치 실행 중 다중 브라우저가 동시에 구글 시트를 열지 못하도록 직렬화 큐(Mutex) 적용
@@ -848,83 +844,33 @@ async function _syncGlobalriAnswersToGoogleSheetImpl({
   const fullTsv = allLines.join('\n');
   const populatedRowCount = summaryRows.filter(r => r.a01 || r.a02 || r.c18).length;
 
-  let browser;
+  const targetUrl = sheetUrl || GLOBALRI_DEFAULT_GSHEET_URL;
+  const idMatch = String(targetUrl).match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  const gidMatch = String(targetUrl).match(/[?&#]gid=(\d+)/);
+  const spreadsheetId = idMatch ? idMatch[1] : '1-Zh2ERZGkeetwdg_oNlfPBfuVMOAGBL1-J8nYnjURTs';
+  const gid = gidMatch ? gidMatch[1] : '0';
+
   try {
-    browser = await launchChromium({ headless: true, args: ['--ignore-certificate-errors'] });
-    const context = await browser.newContext({
-      viewport: { width: 1440, height: 900 },
-      permissions: ['clipboard-read', 'clipboard-write'],
-      ignoreHTTPSErrors: true
+    const res = await writeGoogleSheetData({
+      spreadsheetId,
+      gid,
+      sheetEditUrl: targetUrl,
+      anchorCell: 'A1',
+      clearBeforeWrite: true,
+      tsvText: fullTsv,
+      label: 'GlobalriSheetSync'
     });
-    const page = await context.newPage();
-    await page.goto(sheetUrl, { waitUntil: 'domcontentloaded', timeout: 35000 });
-    await page.waitForTimeout(4500);
-
-    // 팝업/배너 닫기
-    await page.keyboard.press('Escape');
-    await page.waitForTimeout(300);
-
-    // 이름 상자(#t-name-box)를 통해 정확히 A1 셀로 이동
-    const focusCellA1 = async () => {
-      const nameBox = page.locator('#t-name-box, .waffle-name-box');
-      if ((await nameBox.count()) > 0) {
-        await nameBox.first().click({ timeout: 3000 }).catch(err => console.warn(`이름상자 클릭 경고: ${err.message}`));
-        await page.waitForTimeout(150);
-        await page.keyboard.press('Control+A');
-        await page.keyboard.type('A1');
-        await page.keyboard.press('Enter');
-        await page.waitForTimeout(450);
-      } else {
-        await page.mouse.click(120, 260);
-        await page.waitForTimeout(300);
-        await page.keyboard.press('Control+Home');
-        await page.waitForTimeout(350);
-      }
-    };
-
-    await focusCellA1();
-
-    // 기존 시트 전체 선택 후 삭제
-    await page.keyboard.press('Control+A');
-    await page.waitForTimeout(250);
-    await page.keyboard.press('Control+A');
-    await page.waitForTimeout(250);
-    await page.keyboard.press('Delete');
-    await page.waitForTimeout(600);
-
-    // 다시 A1 셀로 정확히 복귀
-    await focusCellA1();
-
-    // Google Sheets의 숨겨진 붙여넣기 수신기(.cell-input / activeElement)에 합성 Paste 이벤트 전달
-    await page.evaluate(async ({ tsvText }) => {
-      try {
-        await navigator.clipboard.writeText(tsvText);
-      } catch (clipErr) {
-        console.warn('클립보드 기록 경고:', clipErr.message);
-      }
-      const dt = new DataTransfer();
-      dt.setData('text/plain', tsvText);
-      const pasteEvent = new ClipboardEvent('paste', {
-        clipboardData: dt,
-        bubbles: true,
-        cancelable: true
-      });
-      const target = document.querySelector('.cell-input') || document.activeElement || document.body;
-      target.dispatchEvent(pasteEvent);
-    }, { tsvText: fullTsv });
-
-    await page.waitForTimeout(5500);
+    if (!res.synced) {
+      return { success: false, error: res.error || '구글 시트 반영 실패' };
+    }
     return {
       success: true,
+      mode: res.mode,
       lineCount: allLines.length,
       populatedRowCount
     };
   } catch (err) {
     return { success: false, error: err.message };
-  } finally {
-    if (browser) {
-      await browser.close().catch(e => console.warn('[Browser close 경고]', e.message));
-    }
   }
 }
 

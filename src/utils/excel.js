@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { splitHandledAndMainProducts } from '../engine/hybrid-quota.js';
 import { fillMissingCeoPersona } from '../engine/enricher.js';
+import { writeBufferAtomicSync } from './atomic-file.js';
 
 /**
  * 사업자 데이터 배열을 Excel(.xlsx) 파일로 변환하여 저장
@@ -50,14 +51,8 @@ export function exportBusinessesToExcel({ data = [], columns = [], filePath }) {
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, '조사쿼터_사업자목록');
 
-  // 디렉터리 확인 및 저장
-  const dir = path.dirname(filePath);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-
-  XLSX.writeFile(workbook, filePath);
-  return filePath;
+  const buf = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+  return writeBufferAtomicSync(filePath, buf);
 }
 
 /**

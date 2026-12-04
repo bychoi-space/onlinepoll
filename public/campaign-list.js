@@ -5,7 +5,22 @@
  * - 카드형(Grid) ⇄ 리스트형(Compact Table) 뷰 전환, 정렬, 페이지네이션(더보기)
  */
 
-document.addEventListener('DOMContentLoaded', () => {
+import {
+  SURVEY_UI_REGISTRY,
+  SURVEY_AGENCY_OPTIONS,
+  resolveCampaignAgencyKey
+} from './modules/survey-ui-registry.js?v=20261204_sys_v5';
+import { showToast, showConfirmModal } from './ui-feedback.js?v=20261204_sys_v5';
+
+const runDashboardWhenReady = (fn) => {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', fn);
+  } else {
+    fn();
+  }
+};
+
+runDashboardWhenReady(() => {
   // ------------------------------------------------------------------------
   // 0. 공통 날짜(KST 당일 판별) 및 포맷 헬퍼
   // ------------------------------------------------------------------------
@@ -135,6 +150,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const chipStatusRunning = document.getElementById('chip-status-running');
   const badgeStatusRunning = document.getElementById('badge-status-running');
   const liveRunningBanner = document.getElementById('live-running-banner');
+  const selectCampaignAgency = document.getElementById('select-campaign-agency');
   const selectCampaignSort = document.getElementById('select-campaign-sort');
   const viewToggleBtns = document.querySelectorAll('#campaign-view-toggle .view-toggle-btn');
   const inputSearch = document.getElementById('input-campaign-search');
@@ -145,6 +161,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnResetFilters = document.getElementById('btn-reset-filters');
 
   const PAGE_SIZE = 24;
+  const PIN_STORAGE_KEY = 'autosurvey_pinned_campaigns';
+  const DASHBOARD_STATE_KEY = 'autosurvey_dashboard_state';
+
   let allCampaigns = [];
   let liveRunningState = {
     activeCount: 0,
@@ -153,6 +172,7 @@ document.addEventListener('DOMContentLoaded', () => {
     runningTasks: []
   };
   let currentCategory = 'all';     // 'all' | 'traditional' | 'assoc' | 'smallbiz' | 'special'
+  let currentAgency = 'all';       // 'all' | 'kstat' | 'metrix' | 'hrc' | 'globalri' | 'gallup' | 'kmac' | 'relim'
   let currentStatus = 'all';       // 'all' (진행+오늘완료 상단 / 이전완료 보관함) | 'running' | 'active' | 'completed'
   let currentSort = 'priority';    // 'priority' | 'newest' | 'name' | 'count'
   let currentViewMode = 'grid';    // 'grid' | 'list'
@@ -162,6 +182,85 @@ document.addEventListener('DOMContentLoaded', () => {
   let mainVisibleLimit = PAGE_SIZE;
   let archiveExpanded = false;
   let archiveVisibleLimit = PAGE_SIZE;
+
+  function loadPinnedSet() {
+    try {
+      const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(PIN_STORAGE_KEY) : null;
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr.map(String) : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  let pinnedCampaignSet = loadPinnedSet();
+
+  function isCampaignPinned(id) {
+    return Boolean(id && pinnedCampaignSet.has(String(id)));
+  }
+
+  function toggleCampaignPin(id) {
+    if (!id) return false;
+    const key = String(id);
+    let nowPinned = false;
+    if (pinnedCampaignSet.has(key)) {
+      pinnedCampaignSet.delete(key);
+    } else {
+      pinnedCampaignSet.add(key);
+      nowPinned = true;
+    }
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(PIN_STORAGE_KEY, JSON.stringify(Array.from(pinnedCampaignSet)));
+      }
+    } catch (_) {}
+    return nowPinned;
+  }
+
+  function saveDashboardViewState() {
+    try {
+      if (typeof sessionStorage === 'undefined') return;
+      sessionStorage.setItem(DASHBOARD_STATE_KEY, JSON.stringify({
+        category: currentCategory,
+        agency: currentAgency,
+        status: currentStatus,
+        sort: currentSort,
+        viewMode: currentViewMode,
+        search: currentSearchQuery
+      }));
+    } catch (_) {}
+  }
+
+  function restoreDashboardViewState() {
+    try {
+      if (typeof sessionStorage === 'undefined') return;
+      const raw = sessionStorage.getItem(DASHBOARD_STATE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || typeof saved !== 'object') return;
+
+      if (saved.category) currentCategory = saved.category;
+      if (saved.agency) currentAgency = saved.agency;
+      if (saved.status) currentStatus = saved.status;
+      if (saved.sort) currentSort = saved.sort;
+      if (saved.viewMode === 'list' || saved.viewMode === 'grid') currentViewMode = saved.viewMode;
+      if (typeof saved.search === 'string') currentSearchQuery = saved.search;
+
+      filterCatPills.forEach(p => {
+        p.classList.toggle('active', (p.getAttribute('data-category') || 'all') === currentCategory);
+      });
+      statusChips.forEach(c => {
+        c.classList.toggle('active', (c.getAttribute('data-status') || 'all') === currentStatus);
+      });
+      viewToggleBtns.forEach(b => {
+        b.classList.toggle('active', (b.getAttribute('data-view') || 'grid') === currentViewMode);
+      });
+      if (selectCampaignAgency) selectCampaignAgency.value = currentAgency;
+      if (selectCampaignSort) selectCampaignSort.value = currentSort;
+      if (inputSearch) inputSearch.value = currentSearchQuery;
+      if (btnClearSearch) btnClearSearch.classList.toggle('d-none', !currentSearchQuery);
+    } catch (_) {}
+  }
 
   function getLiveTaskForCampaign(campaignId) {
     if (!campaignId) return null;
@@ -302,10 +401,14 @@ document.addEventListener('DOMContentLoaded', () => {
     return isCompletedOnToday(getCampaignCompletionTimestamp(c));
   }
 
-  // 정렬 헬퍼
+  // 정렬 헬퍼 (상단 고정 ⭐ 최우선 -> 선택 정렬 기준)
   function sortCampaignList(list) {
     const arr = [...list];
     arr.sort((a, b) => {
+      const pinA = isCampaignPinned(a.id) ? 1 : 0;
+      const pinB = isCampaignPinned(b.id) ? 1 : 0;
+      if (pinA !== pinB) return pinB - pinA;
+
       if (currentSort === 'name') {
         return String(a.title || '').localeCompare(String(b.title || ''), 'ko');
       }
@@ -334,11 +437,14 @@ document.addEventListener('DOMContentLoaded', () => {
     return arr;
   }
 
-  // 카테고리 + 검색어 기준 1차 필터링 (상태 분리는 이후 단계에서 처리)
+  // 카테고리 + 수행기관 + 검색어 기준 1차 필터링 (상태 분리는 이후 단계에서 처리)
   function getBaseFilteredCampaigns() {
     return allCampaigns.filter(c => {
       const cat = getCampaignCategory(c);
       if (currentCategory !== 'all' && cat !== currentCategory) {
+        return false;
+      }
+      if (currentAgency !== 'all' && resolveCampaignAgencyKey(c) !== currentAgency) {
         return false;
       }
       if (currentSearchQuery) {
@@ -553,7 +659,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderCampaignCardsHtml(campaigns) {
     return campaigns.map(c => {
       const info = buildCampaignDisplayInfo(c);
-      const cardClass = `campaign-card ${info.isAssoc ? 'assoc-card' : ''} ${info.isRunning ? 'running-card' : ''} ${info.isCompleted ? 'completed-card' : ''} ${info.isTodayDone ? 'completed-today-card' : ''}`;
+      const isPinned = isCampaignPinned(c.id);
+      const isKbpi = String(c.surveyType || '').toLowerCase() === 'kmac_kbpi';
+      const cardClass = `campaign-card ${info.isAssoc ? 'assoc-card' : ''} ${info.isRunning ? 'running-card' : ''} ${info.isCompleted ? 'completed-card' : ''} ${info.isTodayDone ? 'completed-today-card' : ''} ${isPinned ? 'pinned-card' : ''}`;
       const progCur = Number(info.liveTask?.progress?.current || 0);
       const progTot = Number(info.liveTask?.progress?.total || 0);
       const progPct = progTot > 0
@@ -567,6 +675,9 @@ document.addEventListener('DOMContentLoaded', () => {
           <div>
             <div class="campaign-card-header">
               <div class="flex-center-gap-6 flex-wrap">
+                <button type="button" class="btn-pin-campaign ${isPinned ? 'is-pinned' : ''}" data-id="${escapeHtml(c.id)}" title="${isPinned ? '상단 고정 해제' : '이 캠페인을 상단에 고정'}">
+                  <i class="fa-${isPinned ? 'solid' : 'regular'} fa-star"></i>
+                </button>
                 <span class="badge-category ${info.catMeta.class}"><i class="fa-solid ${info.catMeta.icon}"></i> ${info.catMeta.label}</span>
                 <span class="badge-quota-type ${info.quotaBadgeClass}"><i class="fa-solid ${info.quotaIcon}"></i> ${info.quotaLabel}</span>
               </div>
@@ -622,9 +733,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 : (info.isCompleted
                   ? `<a href="survey-detail.html?id=${encodeURIComponent(c.id)}" class="btn-pill btn-pill-completed"><i class="fa-solid fa-clipboard-check"></i> 결과 및 작업실 열람 <i class="fa-solid fa-arrow-right"></i></a>`
                   : `<a href="survey-detail.html?id=${encodeURIComponent(c.id)}" class="btn-pill btn-pill-primary btn-enter-room">설문 작업실 입장 <i class="fa-solid fa-arrow-right"></i></a>`)}
-              <button type="button" class="btn-icon-circle btn-delete" data-id="${escapeHtml(c.id)}" title="캠페인 삭제">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
+              <div class="flex-center-gap-6">
+                ${isKbpi ? `<a href="kbpi-report.html" class="btn-compact-open" title="K-BPI 제출 응답 요약 리포트 확인"><i class="fa-solid fa-clipboard-check"></i> 응답확인</a>` : ''}
+                <button type="button" class="btn-icon-circle btn-delete" data-id="${escapeHtml(c.id)}" data-title="${escapeHtml(c.title || '')}" data-count="${info.dbCount}" title="캠페인 삭제">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -650,15 +764,22 @@ document.addEventListener('DOMContentLoaded', () => {
           <tbody>
             ${campaigns.map(c => {
               const info = buildCampaignDisplayInfo(c);
+              const isPinned = isCampaignPinned(c.id);
+              const isKbpi = String(c.surveyType || '').toLowerCase() === 'kmac_kbpi';
               const progCur = Number(info.liveTask?.progress?.current || 0);
               const progTot = Number(info.liveTask?.progress?.total || 0);
               const progPct = progTot > 0
                 ? Math.min(100, Math.round((progCur / progTot) * 100))
                 : Number(info.liveTask?.progress?.percent || 0);
               return `
-                <tr class="${info.isRunning ? 'row-running' : ''} ${info.isCompleted ? 'row-completed' : ''} ${info.isTodayDone ? 'row-completed-today' : ''}" data-id="${escapeHtml(c.id)}">
+                <tr class="${info.isRunning ? 'row-running' : ''} ${info.isCompleted ? 'row-completed' : ''} ${info.isTodayDone ? 'row-completed-today' : ''} ${isPinned ? 'row-pinned' : ''}" data-id="${escapeHtml(c.id)}">
                   <td class="col-cat">
-                    <span class="badge-category ${info.catMeta.class}"><i class="fa-solid ${info.catMeta.icon}"></i> ${info.catMeta.label}</span>
+                    <div class="flex-center-gap-6">
+                      <button type="button" class="btn-pin-campaign ${isPinned ? 'is-pinned' : ''}" data-id="${escapeHtml(c.id)}" title="${isPinned ? '상단 고정 해제' : '이 캠페인을 상단에 고정'}">
+                        <i class="fa-${isPinned ? 'solid' : 'regular'} fa-star"></i>
+                      </button>
+                      <span class="badge-category ${info.catMeta.class}"><i class="fa-solid ${info.catMeta.icon}"></i> ${info.catMeta.label}</span>
+                    </div>
                   </td>
                   <td class="col-title">
                     <div class="compact-title-wrap">
@@ -687,12 +808,13 @@ document.addEventListener('DOMContentLoaded', () => {
                       <a href="survey-detail.html?id=${encodeURIComponent(c.id)}" class="btn-compact-open ${info.isRunning ? 'is-running' : (info.isCompleted ? 'is-completed' : '')}">
                         ${info.isRunning ? '<i class="fa-solid fa-satellite-dish"></i> 모니터링' : (info.isCompleted ? '<i class="fa-solid fa-clipboard-check"></i> 열람' : '<i class="fa-solid fa-arrow-right"></i> 작업실')}
                       </a>
+                      ${isKbpi ? `<a href="kbpi-report.html" class="btn-compact-open" title="K-BPI 제출 응답 요약 리포트"><i class="fa-solid fa-chart-column"></i> 응답확인</a>` : ''}
                       ${info.isRunning ? `
                         <button type="button" class="btn-stop-inline btn-stop-campaign" data-id="${escapeHtml(c.id)}" data-title="${escapeHtml(c.title || '')}" title="이 캠페인 배치 중지">
                           <i class="fa-solid fa-stop"></i> 중지
                         </button>
                       ` : ''}
-                      <button type="button" class="btn-icon-circle btn-delete" data-id="${escapeHtml(c.id)}" title="캠페인 삭제">
+                      <button type="button" class="btn-icon-circle btn-delete" data-id="${escapeHtml(c.id)}" data-title="${escapeHtml(c.title || '')}" data-count="${info.dbCount}" title="캠페인 삭제">
                         <i class="fa-solid fa-trash-can"></i>
                       </button>
                     </div>
@@ -709,31 +831,61 @@ document.addEventListener('DOMContentLoaded', () => {
   async function stopCampaignById(campaignId, campaignTitle = '') {
     if (!campaignId) return;
     const label = campaignTitle ? `"${campaignTitle}"` : `ID: ${campaignId}`;
-    if (!confirm(`${label} 캠페인의 자동 배치를 중지하시겠습니까?\n(동시 가동 중인 다른 캠페인 배치는 중단 없이 계속 진행됩니다.)`)) {
-      return;
-    }
+    const ok = await showConfirmModal({
+      title: '설문 자동 배치 중지 확인',
+      message: `${label} 캠페인의 자동 배치를 중지하시겠습니까?\n(동시 가동 중인 다른 캠페인 배치는 중단 없이 계속 진행됩니다.)`,
+      confirmText: '배치 중지',
+      danger: true
+    });
+    if (!ok) return;
+
     try {
       await fetch('/api/survey/stop', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ campaignId })
       });
+      showToast(`${label} 배치 중지 요청이 전송되었습니다.`, 'info');
       await loadCampaigns();
     } catch (err) {
-      alert('배치 중지 요청 실패: ' + err.message);
+      showToast('배치 중지 요청 실패: ' + err.message, 'error');
     }
   }
 
   function bindCampaignDeleteButtons(rootEl) {
     if (!rootEl) return;
+    rootEl.querySelectorAll('.btn-pin-campaign').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = btn.getAttribute('data-id');
+        const pinned = toggleCampaignPin(id);
+        showToast(pinned ? '⭐ 캠페인을 목록 상단에 고정했습니다.' : '상단 고정을 해제했습니다.', 'info');
+        applyFiltersAndRender();
+      });
+    });
     rootEl.querySelectorAll('.btn-delete').forEach(btn => {
       btn.addEventListener('click', async (e) => {
         e.stopPropagation();
         const id = btn.getAttribute('data-id');
-        if (confirm('정말로 이 설문 캠페인을 삭제하시겠습니까?')) {
-          await fetch(`/api/campaigns/${id}`, { method: 'DELETE' });
-          loadCampaigns();
+        const title = btn.getAttribute('data-title') || id;
+        const count = Number(btn.getAttribute('data-count') || 0);
+        const ok = await showConfirmModal({
+          title: '⚠️ 설문 캠페인 삭제 확인',
+          message: `"${title}" 캠페인${count > 0 ? ` (장착 쿼터 ${count}건)` : ''}을 정말 삭제하시겠습니까?\n삭제된 캠페인 설정은 되돌릴 수 없습니다.`,
+          confirmText: '영구 삭제',
+          cancelText: '취소',
+          danger: true
+        });
+        if (!ok) return;
+        const res = await fetch(`/api/campaigns/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          showToast(errData.error || '캠페인 삭제에 실패했습니다.', 'error');
+          return;
         }
+        showToast(`"${title}" 캠페인이 삭제되었습니다.`, 'success');
+        loadCampaigns();
       });
     });
     rootEl.querySelectorAll('.btn-stop-campaign').forEach(btn => {
@@ -840,6 +992,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 필터 적용 및 상단(진행+오늘완료) / 하단(이전완료 보관함) 분리 렌더링
   function applyFiltersAndRender() {
+    saveDashboardViewState();
     renderLiveRunningBannerAndChip();
 
     const baseFiltered = sortCampaignList(getBaseFilteredCampaigns());
@@ -848,19 +1001,15 @@ document.addEventListener('DOMContentLoaded', () => {
     let archiveItems = [];
 
     if (currentStatus === 'running') {
-      // '배치 가동중' 선택 시 현재 실시간 자동 배치가 가동 중인 캠페인만 표시
       mainItems = baseFiltered.filter(c => isCampaignLiveRunning(c));
       archiveItems = [];
     } else if (currentStatus === 'active') {
-      // '진행·대기만' 선택 시 미완료 항목만 상단 표시
       mainItems = baseFiltered.filter(c => c.status !== 'completed');
       archiveItems = [];
     } else if (currentStatus === 'completed') {
-      // '완료만' 선택 시 오늘완료 + 이전완료 전체를 상단 메인 영역에 바로 표시
       mainItems = baseFiltered.filter(c => c.status === 'completed');
       archiveItems = [];
     } else {
-      // 기본 '전체 (진행+오늘완료)': 진행·대기중 + 오늘(당일) 완료된 건은 상단 메인에 노출, 어제 이전 완료 건은 하단 보관함으로 분리
       mainItems = baseFiltered.filter(c => c.status !== 'completed' || isCampaignCompletedToday(c));
       archiveItems = baseFiltered.filter(c => c.status === 'completed' && !isCampaignCompletedToday(c));
     }
@@ -870,20 +1019,24 @@ document.addEventListener('DOMContentLoaded', () => {
       : baseFiltered.length;
     renderCampaignMainAndArchive(mainItems, archiveItems, effectiveMatchedCount);
 
-    // 필터 활성화 상태 안내 스트립 동기화
-    const isFiltered = (currentCategory !== 'all' || currentStatus !== 'all' || !!currentSearchQuery);
+    // 필터 활성화 상태 안내 스트립 동기화 (XSS escape 보장)
+    const isFiltered = (currentCategory !== 'all' || currentAgency !== 'all' || currentStatus !== 'all' || !!currentSearchQuery);
     if (filterStatusInfoBar) {
       if (isFiltered) {
         filterStatusInfoBar.classList.remove('d-none');
         const filterDesc = [];
         if (currentCategory !== 'all') {
           const catMeta = getCategoryMeta(currentCategory);
-          filterDesc.push(`카테고리: ${catMeta.label}`);
+          filterDesc.push(`카테고리: ${escapeHtml(catMeta.label)}`);
+        }
+        if (currentAgency !== 'all') {
+          const agencyLabel = SURVEY_AGENCY_OPTIONS.find(a => a.value === currentAgency)?.label || currentAgency;
+          filterDesc.push(`수행기관: ${escapeHtml(agencyLabel)}`);
         }
         if (currentStatus === 'running') filterDesc.push('상태: 배치 가동중만');
         else if (currentStatus === 'completed') filterDesc.push('상태: 완료만');
         else if (currentStatus === 'active') filterDesc.push('상태: 진행·대기만');
-        if (currentSearchQuery) filterDesc.push(`검색어: "${currentSearchQuery}"`);
+        if (currentSearchQuery) filterDesc.push(`검색어: "${escapeHtml(currentSearchQuery)}"`);
 
         const totalShown = mainItems.length + archiveItems.length;
         if (filterInfoLabel) {
@@ -1281,6 +1434,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  if (selectCampaignAgency) {
+    selectCampaignAgency.addEventListener('change', () => {
+      currentAgency = selectCampaignAgency.value || 'all';
+      mainVisibleLimit = PAGE_SIZE;
+      archiveVisibleLimit = PAGE_SIZE;
+      applyFiltersAndRender();
+    });
+  }
+
   if (selectCampaignSort) {
     selectCampaignSort.addEventListener('change', () => {
       currentSort = selectCampaignSort.value || 'priority';
@@ -1299,12 +1461,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function resetAllFilters() {
     currentCategory = 'all';
+    currentAgency = 'all';
     currentStatus = 'all';
     currentSort = 'priority';
     currentSearchQuery = '';
     mainVisibleLimit = PAGE_SIZE;
     archiveVisibleLimit = PAGE_SIZE;
     if (inputSearch) inputSearch.value = '';
+    if (selectCampaignAgency) selectCampaignAgency.value = 'all';
     if (selectCampaignSort) selectCampaignSort.value = 'priority';
     if (btnClearSearch) btnClearSearch.classList.add('d-none');
     if (autocompleteDropdown) autocompleteDropdown.classList.add('hidden');
@@ -1473,23 +1637,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const quotaTypeRadios = document.querySelectorAll('input[name="new-quota-type"]');
   const surveyTypeGroup = document.getElementById('new-survey-type-group');
-  const syncSurveyTypeGroupVisibility = () => {
+  const selectNewSurveyType = document.getElementById('select-new-survey-type');
+
+  const syncSurveyTypeOptions = () => {
     const selectedQuotaType = document.querySelector('input[name="new-quota-type"]:checked')?.value || 'b2b';
     if (surveyTypeGroup) {
-      surveyTypeGroup.style.display = selectedQuotaType === 'b2c' ? 'none' : '';
+      surveyTypeGroup.style.display = '';
+    }
+    if (selectNewSurveyType) {
+      const matchingEngines = Object.values(SURVEY_UI_REGISTRY).filter(spec => spec.quotaType === selectedQuotaType);
+      selectNewSurveyType.innerHTML = matchingEngines
+        .map(spec => `<option value="${escapeHtml(spec.surveyType)}">${escapeHtml(spec.modalLabel)} [${escapeHtml(spec.agencyLabel)}]</option>`)
+        .join('');
     }
   };
-  quotaTypeRadios.forEach(r => r.addEventListener('change', syncSurveyTypeGroupVisibility));
-  syncSurveyTypeGroupVisibility();
+  quotaTypeRadios.forEach(r => r.addEventListener('change', syncSurveyTypeOptions));
+  syncSurveyTypeOptions();
 
   formNew?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const title = document.getElementById('new-title').value.trim();
     const description = document.getElementById('new-desc').value.trim();
     const quotaType = document.querySelector('input[name="new-quota-type"]:checked')?.value || 'b2b';
-    const surveyType = quotaType === 'b2c'
-      ? 'generic_b2c'
-      : (document.querySelector('input[name="new-survey-type"]:checked')?.value || 'kstat_store');
+    const surveyType = selectNewSurveyType?.value
+      || document.querySelector('input[name="new-survey-type"]:checked')?.value
+      || (quotaType === 'b2c' ? 'generic_b2c' : 'kstat_store');
 
     try {
       const res = await fetch('/api/campaigns', {
@@ -1499,13 +1671,9 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       const newCamp = await res.json();
       if (!res.ok) throw new Error(newCamp.error || '캠페인 생성 실패');
-      window.location.href = `survey-detail.html?id=${newCamp.id}`;
+      window.location.href = `survey-detail.html?id=${encodeURIComponent(newCamp.id)}`;
     } catch (err) {
-      if (window.AutoSurveyUI?.showToast) {
-        window.AutoSurveyUI.showToast('캠페인 생성에 실패했습니다: ' + err.message, 'error');
-      } else {
-        alert('캠페인 생성에 실패했습니다: ' + err.message);
-      }
+      showToast('캠페인 생성에 실패했습니다: ' + err.message, 'error');
     }
   });
 
@@ -2052,13 +2220,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const filterDesc = [];
         if (currentQuotaCategory !== 'all') {
           const catMeta = getCategoryMeta(currentQuotaCategory);
-          filterDesc.push(`카테고리: ${catMeta.label}`);
+          filterDesc.push(`카테고리: ${escapeHtml(catMeta.label)}`);
         }
         if (currentQuotaStatus === 'active') filterDesc.push('상태: 작업대상만');
         else if (currentQuotaStatus === 'completed') filterDesc.push('상태: 설문완료만');
         if (currentQuotaMode === 'stratified') filterDesc.push('방식: 층화 표본');
         else if (currentQuotaMode === 'simple') filterDesc.push('방식: 단순·엑셀');
-        if (currentQuotaSearchQuery) filterDesc.push(`검색어: "${currentQuotaSearchQuery}"`);
+        if (currentQuotaSearchQuery) filterDesc.push(`검색어: "${escapeHtml(currentQuotaSearchQuery)}"`);
 
         const totalShown = mainQuotas.length + archiveQuotas.length;
         if (quotaFilterInfoLabel) {
@@ -2488,7 +2656,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (statExcelSync) statExcelSync.textContent = `${rate}%`;
   }
 
-  // 초기 로딩 분기
+  // 초기 로딩 분기 (이전 필터/뷰 상태 복원 포함)
+  restoreDashboardViewState();
   const initialHash = window.location.hash.replace('#', '');
   if (initialHash === 'quotas') {
     switchTab('quotas');

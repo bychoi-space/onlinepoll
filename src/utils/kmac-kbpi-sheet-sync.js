@@ -6,7 +6,7 @@
 import * as XLSX from 'xlsx';
 import fs from 'fs';
 import path from 'path';
-import { launchChromium } from './chromium-launcher.js';
+import { writeGoogleSheetData } from './google-sheet-writer.js';
 import { writeJsonAtomicSync } from './atomic-file.js';
 import {
   isValidKbpiPurchasedBrandLabel,
@@ -733,72 +733,39 @@ async function _syncKbpiProgressToGoogleSheetImpl({
   }
   const k4Tsv = k4Lines.join('\n');
 
-  let browser;
+  const targetUrl = sheetUrl || KBPI_DEFAULT_SHEET_URL;
+  const idMatch = String(targetUrl).match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  const spreadsheetId = idMatch ? idMatch[1] : KBPI_DEFAULT_SHEET_ID;
+
   try {
-    const proxyServer = process.env.HTTPS_PROXY || process.env.HTTP_PROXY || '';
-    browser = await launchChromium({
-      headless: true,
-      args: ['--ignore-certificate-errors'],
-      ...(proxyServer ? { proxy: { server: proxyServer } } : {})
+    const res = await writeGoogleSheetData({
+      spreadsheetId,
+      sheetEditUrl: targetUrl,
+      targetTabName: tabName,
+      clearBeforeWrite: false,
+      blocks: [
+        { anchorCell: 'H5', tsvText: statusTsv },
+        { anchorCell: 'K4', tsvText: k4Tsv }
+      ],
+      ensureTabCallback: async (page) => {
+        const tabLocator = page.locator('.docs-sheet-tab-name', { hasText: tabName });
+        if ((await tabLocator.count()) > 0) {
+          await tabLocator.first().click();
+          await page.waitForTimeout(1600);
+        }
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(200);
+      },
+      label: 'KbpiSheetSync'
     });
-    const context = await browser.newContext({
-      viewport: { width: 1500, height: 900 },
-      permissions: ['clipboard-read', 'clipboard-write'],
-      ignoreHTTPSErrors: true
-    });
-    const page = await context.newPage();
-    await page.goto(sheetUrl || KBPI_DEFAULT_SHEET_URL, {
-      waitUntil: 'domcontentloaded',
-      timeout: 40000
-    });
-    await page.waitForTimeout(4500);
 
-    const tabLocator = page.locator('.docs-sheet-tab-name', { hasText: tabName });
-    if ((await tabLocator.count()) > 0) {
-      await tabLocator.first().click();
-      await page.waitForTimeout(2000);
+    if (!res.synced) {
+      return { success: false, error: res.error || '구글 시트 반영 실패' };
     }
-
-    await page.keyboard.press('Escape');
-    await page.waitForTimeout(250);
-
-    const pasteAtCell = async (cellRef, textToPaste) => {
-      const nameBox = page.locator('#t-name-box, .waffle-name-box').first();
-      await nameBox.click({ timeout: 4000 });
-      await page.waitForTimeout(150);
-      await page.keyboard.press('Control+A');
-      await page.keyboard.type(cellRef);
-      await page.keyboard.press('Enter');
-      await page.waitForTimeout(450);
-
-      await page.evaluate(
-        async ({ text }) => {
-          try {
-            await navigator.clipboard.writeText(text);
-          } catch (clipErr) {
-            console.warn('클립보드 복사 경고:', clipErr.message);
-          }
-          const dt = new DataTransfer();
-          dt.setData('text/plain', text);
-          const pasteEvt = new ClipboardEvent('paste', {
-            clipboardData: dt,
-            bubbles: true,
-            cancelable: true
-          });
-          const target = document.querySelector('.cell-input') || document.activeElement || document.body;
-          target.dispatchEvent(pasteEvt);
-        },
-        { text: textToPaste }
-      );
-      await page.waitForTimeout(2800);
-    };
-
-    await pasteAtCell('H5', statusTsv);
-    await pasteAtCell('K4', k4Tsv);
-    await page.waitForTimeout(3200);
 
     return {
       success: true,
+      mode: res.mode,
       syncedRows: sorted.length,
       maxSlots
     };
@@ -807,9 +774,5 @@ async function _syncKbpiProgressToGoogleSheetImpl({
       success: false,
       error: err.message
     };
-  } finally {
-    if (browser) {
-      await browser.close().catch(err => console.warn('[K-BPI Sheet Sync Browser Close 경고]', err.message));
-    }
   }
 }

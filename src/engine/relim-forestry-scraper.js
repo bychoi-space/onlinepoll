@@ -8,6 +8,7 @@ import fs from 'fs';
 import path from 'path';
 import * as XLSX from 'xlsx';
 import { launchChromium } from '../utils/chromium-launcher.js';
+import { writeGoogleSheetData } from '../utils/google-sheet-writer.js';
 import { writeJsonAtomicSync } from '../utils/atomic-file.js';
 import { logger } from '../utils/logger.js';
 
@@ -374,59 +375,40 @@ export async function syncRelimForestryToGoogleSheet({
   }
   const j1Tsv = tsvLines.join('\n');
 
-  let browser;
+  const targetUrl = sheetUrl || RELIM_FORESTRY_SHEET_URL;
+  const idMatch = String(targetUrl).match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  const gidMatch = String(targetUrl).match(/[?&#]gid=(\d+)/);
+  const spreadsheetId = idMatch ? idMatch[1] : RELIM_FORESTRY_SHEET_ID;
+  const gid = gidMatch ? gidMatch[1] : '2054505699';
+
   try {
-    browser = await launchChromium({
-      headless: true,
-      args: ['--ignore-certificate-errors', '--disable-gpu']
+    const res = await writeGoogleSheetData({
+      spreadsheetId,
+      gid,
+      sheetEditUrl: targetUrl,
+      targetTabName: tabName,
+      anchorCell: 'J1',
+      clearBeforeWrite: false,
+      tsvText: j1Tsv,
+      ensureTabCallback: async (page) => {
+        const tabLocator = page.locator('.docs-sheet-tab-name', { hasText: tabName });
+        if ((await tabLocator.count()) > 0) {
+          await tabLocator.first().click();
+          await page.waitForTimeout(1500);
+        }
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(200);
+      },
+      label: 'RelimForestrySheetSync'
     });
-    const context = await browser.newContext({
-      viewport: { width: 1500, height: 900 },
-      permissions: ['clipboard-read', 'clipboard-write'],
-      ignoreHTTPSErrors: true
-    });
-    const page = await context.newPage();
-    await page.goto(sheetUrl, { waitUntil: 'domcontentloaded', timeout: 40000 });
-    await page.waitForTimeout(4500);
 
-    const tabLocator = page.locator('.docs-sheet-tab-name', { hasText: tabName });
-    if ((await tabLocator.count()) > 0) {
-      await tabLocator.first().click();
-      await page.waitForTimeout(1800);
+    if (!res.synced) {
+      return { success: false, error: res.error || '구글 시트 반영 실패' };
     }
-
-    await page.keyboard.press('Escape');
-    await page.waitForTimeout(250);
-
-    const nameBox = page.locator('#t-name-box, .waffle-name-box').first();
-    await nameBox.click({ timeout: 5000 });
-    await page.waitForTimeout(150);
-    await page.keyboard.press('Control+A');
-    await page.keyboard.type('J1');
-    await page.keyboard.press('Enter');
-    await page.waitForTimeout(500);
-
-    await page.evaluate(async ({ text }) => {
-      try {
-        await navigator.clipboard.writeText(text);
-      } catch (clipErr) {
-        console.warn('클립보드 복사 경고:', clipErr.message);
-      }
-      const dt = new DataTransfer();
-      dt.setData('text/plain', text);
-      const pasteEvt = new ClipboardEvent('paste', {
-        clipboardData: dt,
-        bubbles: true,
-        cancelable: true
-      });
-      const target = document.querySelector('.cell-input') || document.activeElement || document.body;
-      target.dispatchEvent(pasteEvt);
-    }, { text: j1Tsv });
-
-    await page.waitForTimeout(4500);
 
     return {
       success: true,
+      mode: res.mode,
       syncedRows: normalized.length,
       columnsWritten: headersFromJ.length
     };
@@ -436,9 +418,5 @@ export async function syncRelimForestryToGoogleSheet({
       success: false,
       error: err.message
     };
-  } finally {
-    if (browser) {
-      await browser.close().catch(e => logger.warn(`[RelimForestrySheetSync] 브라우저 종료 경고: ${e.message}`));
-    }
   }
 }

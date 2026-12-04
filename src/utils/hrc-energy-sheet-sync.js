@@ -7,7 +7,7 @@ import os from 'os';
 import path from 'path';
 import * as XLSX from 'xlsx';
 import { launchChromium } from './chromium-launcher.js';
-import { writeJsonAtomicSync } from './atomic-file.js';
+import { writeJsonAtomicSync, writeBufferAtomicSync } from './atomic-file.js';
 import { parsePhoneParts } from '../engine/hrc-energy-runner.js';
 import { importHrcEnergyQuotas, ACCOUNT_SHEETS } from '../../scripts/import_hrc_energy_quotas.js';
 import { logger } from './logger.js';
@@ -247,7 +247,7 @@ function mergeCommercialSheetRows({ wb, loginId, existingQuotaDb, quotasDir }) {
     const outWb = XLSX.utils.book_new();
     const outWs = XLSX.utils.json_to_sheet(excelRows);
     XLSX.utils.book_append_sheet(outWb, outWs, '상업공공사업체쿼터');
-    XLSX.writeFile(outWb, xlsxPath);
+    writeBufferAtomicSync(xlsxPath, XLSX.write(outWb, { type: 'buffer', bookType: 'xlsx' }));
   }
 
   return { merged, sheetName: matchedSheetName, savedJsonFile };

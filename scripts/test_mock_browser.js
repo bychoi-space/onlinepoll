@@ -58,10 +58,31 @@ const filesToCheck = [
   'src/engine/gallup-agriwork-runner.js',
   'scripts/build_gallup_agriwork_quota.js',
   'public/modules/blueprint-energy-transport.js',
+  'public/modules/blueprint-relim-forestry.js',
+  'public/modules/survey-ui-registry.js',
+  'public/modules/detail-sse-monitor.js',
+  'public/modules/detail-kstat-slots.js',
+  'public/modules/detail-inline-editor.js',
+  'src/engine/core/base-session.js',
+  'src/engine/core/survey-registry.js',
+  'src/services/quota-storage.js',
+  'src/utils/google-sheet-writer.js',
+  'src/utils/excel.js',
+  'src/utils/seoul-panel-answer-excel.js',
+  'src/utils/globalri-answer-excel.js',
+  'src/utils/hrc-energy-sheet-sync.js',
+  'src/engine/relim-forestry-scraper.js',
+  'src/engine/kstat-assoc-runner.js',
+  'src/engine/hrc-energy-runner.js',
+  'src/engine/hrc-energy-biz-runner.js',
+  'src/engine/hrc-energy-scraper.js',
+  'src/engine/globalri-literacy-runner.js',
+  'src/engine/globalri-literacy-scraper.js',
   'src/engine/energy-transport-scraper.js',
   'src/engine/energy-transport-runner.js',
   'src/engine/energy-transport-commercial-scraper.js',
   'src/engine/energy-transport-commercial-runner.js',
+  'scripts/sync-seed-quotas.js',
   'src/ai/persona.js',
   'src/ai/decision.js'
 ];
@@ -1521,5 +1542,200 @@ if (
   throw new Error('energy_transport_commercial quota table mock DOM render failed');
 }
 console.log('✅ [추가 검증] 4대 수송부문 캠페인 전수(A105·A101 총 138건 무중복 · 영업용 46건 실측 010 · KEEI 에너지수지 · GIFT CAPI 바인딩 · 모의 DOM) 100% 통과');
+
+// ============================================================================
+// [Phase 0~2 전사 아키텍처 · 보안 · 런타임 격리 · UI/UX 정밀 검증]
+// ============================================================================
+{
+  const fsMod = await import('fs');
+  const osMod = await import('os');
+  const pathMod = await import('path');
+
+  // 1) CSS 모듈 분리 + Progressive Disclosure (.hidden 존중) + Sticky 오프셋(top: 72px) 검증
+  const cssManifest = fsMod.readFileSync('public/custom-styles.css', 'utf-8');
+  const expectedCssModules = [
+    '01-common-and-layout.css',
+    '02-detail-steps-and-auth.css',
+    '03-quota-and-blueprint.css',
+    '04-workflow-modals-and-drawer.css',
+    '05-survey-engines-and-feedback.css',
+    '06-ux-enhancements.css'
+  ];
+  for (const modName of expectedCssModules) {
+    if (!cssManifest.includes(modName) || !fsMod.existsSync(pathMod.join('public/styles', modName))) {
+      throw new Error(`CSS 모듈 누락: ${modName}`);
+    }
+  }
+  const css04 = fsMod.readFileSync('public/styles/04-workflow-modals-and-drawer.css', 'utf-8');
+  if (/#section-master-blueprint\s*\{/.test(css04) || !css04.includes('#section-master-blueprint:not(.hidden):not(.d-none)')) {
+    throw new Error('Progressive Disclosure 위반: #section-master-blueprint 가 .hidden 클래스를 무시하고 있습니다.');
+  }
+  if (!css04.includes('top: 72px;')) {
+    throw new Error('.survey-quick-jump-bar sticky top: 72px 미적용');
+  }
+
+  // 2) HTML 필수 UX 요소 검증 (Empty State 기본 hidden, STEP 1 검색바, 정산 로그아웃, 14종 캠페인 모달 ID)
+  const detailHtml = fsMod.readFileSync('public/survey-detail.html', 'utf-8');
+  if (!detailHtml.includes('id="quota-table-search-bar"') || !detailHtml.includes('id="input-detail-quota-search"')) {
+    throw new Error('survey-detail.html STEP 1 검색 툴바 누락');
+  }
+  if (!/class="[^"]*\bhidden\b[^"]*"[^>]*id="section-master-blueprint"/.test(detailHtml)) {
+    throw new Error('survey-detail.html #section-master-blueprint 초기 hidden 클래스 누락');
+  }
+  const settlementHtml = fsMod.readFileSync('public/settlement.html', 'utf-8');
+  if (!settlementHtml.includes('id="btn-global-logout"')) {
+    throw new Error('settlement.html #btn-global-logout 버튼 누락');
+  }
+  const indexHtml = fsMod.readFileSync('public/index.html', 'utf-8');
+  if (!indexHtml.includes('id="new-survey-type-group"') || !indexHtml.includes('id="select-campaign-agency"')) {
+    throw new Error('index.html #new-survey-type-group 또는 #select-campaign-agency 누락');
+  }
+
+  // 3) SafetyGuard 논리 버그 수정 검증 (kstat-assoc-runner: pilotMode || safetyGuard, 타 러너 기본값 safetyGuard = true)
+  const assocRunnerSrc = fsMod.readFileSync('src/engine/kstat-assoc-runner.js', 'utf-8');
+  if (assocRunnerSrc.includes('if (pilotMode && safetyGuard)') || !assocRunnerSrc.includes('if (pilotMode || safetyGuard)')) {
+    throw new Error('kstat-assoc-runner.js safetyGuard 논리식(pilotMode || safetyGuard) 미수정');
+  }
+  for (const runnerFile of [
+    'src/engine/kona-runner.js',
+    'src/engine/gallup-agriwork-runner.js',
+    'src/engine/globalri-literacy-runner.js',
+    'src/engine/hrc-energy-runner.js',
+    'src/engine/hrc-energy-biz-runner.js'
+  ]) {
+    const src = fsMod.readFileSync(runnerFile, 'utf-8');
+    if (/safetyGuard\s*=\s*false/.test(src)) {
+      throw new Error(`Rule 10 위반: ${runnerFile} 에 safetyGuard = false 기본값이 남아 있습니다.`);
+    }
+  }
+
+  // 4) SurveyEngineRegistry 14대 설문 선언형 카탈로그 & 유효 모수 필터 검증
+  const registryMod = await import('../src/engine/core/survey-registry.js');
+  const allDescriptors = registryMod.listSurveyEngineDescriptors();
+  if (allDescriptors.length < 14) {
+    throw new Error(`SurveyEngineRegistry 등록 설문 수 부족: ${allDescriptors.length}`);
+  }
+  const relimSamplePool = [
+    { index: 1, effectiveRole: '선정(유효)', quotaStatus: 'pilot_done', status: '완료직전(99%)' },
+    { index: 2, effectiveRole: '선정(폐업대체됨)', isClosedBiz: true, quotaStatus: 'excluded' },
+    { index: 3, effectiveRole: '예비(미사용대기)', quotaStatus: 'ready' }
+  ];
+  const relimEff = registryMod.filterEffectiveTargetPool(relimSamplePool, 'relim_forestry');
+  if (relimEff.length !== 1 || !registryMod.isQuotaRowSafeWaiting(relimEff[0])) {
+    throw new Error('SurveyEngineRegistry relim_forestry 유효 모수 필터링 오류');
+  }
+
+  // 5) CampaignStore.mutateCampaignQuotaItem 원자적 단일 행 패치 검증 (임시 DB 격리 테스트)
+  const campModel = await import('../src/models/campaign.js');
+  const CampaignStoreRef = campModel.CampaignStore || campModel.default || campModel;
+  const tmpDir = fsMod.mkdtempSync(pathMod.join(osMod.tmpdir(), 'autosurvey_test_'));
+  const tmpCampDb = pathMod.join(tmpDir, 'campaigns.json');
+  try {
+    campModel.setCampaignDbPath(tmpCampDb);
+    const created = CampaignStoreRef.createCampaign({
+      title: '원자적 행 패치 검증 캠페인',
+      surveyType: 'kstat_store'
+    });
+    CampaignStoreRef.updateCampaign(created.id, {
+      quotaDatabase: [
+        { index: 1, seq: 1, companyName: '점포1', phone: '010-1111-1111', quotaStatus: 'ready' },
+        { index: 2, seq: 2, companyName: '점포2', phone: '010-2222-2222', quotaStatus: 'ready' }
+      ]
+    });
+    // 사용자 UI에서 2번 행 연락처를 먼저 수정했다고 가정
+    CampaignStoreRef.mutateCampaignQuotaItem(created.id, 2, (row) => ({
+      ...row,
+      phone: '010-9999-8888'
+    }));
+    // 동시에 배치 러너가 1번 행 완료 상태를 기록하더라도 2번 행 수정분이 덮어써지지 않아야 함
+    CampaignStoreRef.mutateCampaignQuotaItem(created.id, 1, (row) => ({
+      ...row,
+      quotaStatus: 'pilot_done'
+    }));
+    const reloaded = CampaignStoreRef.getCampaignById(created.id);
+    if (
+      reloaded.quotaDatabase[0].quotaStatus !== 'pilot_done' ||
+      reloaded.quotaDatabase[1].phone !== '010-9999-8888'
+    ) {
+      throw new Error('mutateCampaignQuotaItem 동시 행 보존 검증 실패');
+    }
+  } finally {
+    campModel.setCampaignDbPath(null);
+    fsMod.rmSync(tmpDir, { recursive: true, force: true });
+  }
+
+  // 6) QuotaStorage + atomic-file 시드 보호(data/quotas -> data/runtime/quotas 자동 격리) 검증
+  const quotaStorageMod = await import('../src/services/quota-storage.js');
+  const atomicMod = await import('../src/utils/atomic-file.js');
+  const tmpRuntimeQuotaDir = fsMod.mkdtempSync(pathMod.join(osMod.tmpdir(), 'autosurvey_rt_quota_'));
+  try {
+    quotaStorageMod.setQuotaRuntimeDir(tmpRuntimeQuotaDir);
+    const fakeSeedTarget = pathMod.resolve('data/quotas/__unit_test_never_touch_seed__.json');
+    const actualWritten = atomicMod.writeJsonAtomicSync(fakeSeedTarget, { count: 1, data: [{ index: 1 }] });
+    if (fsMod.existsSync(fakeSeedTarget)) {
+      fsMod.unlinkSync(fakeSeedTarget);
+      throw new Error('시드 디렉터리(data/quotas) 오염 발생 — 런타임 리다이렉트 실패');
+    }
+    if (!actualWritten.startsWith(tmpRuntimeQuotaDir) || !fsMod.existsSync(actualWritten)) {
+      throw new Error('런타임 쿼터 격리 경로 기록 실패');
+    }
+  } finally {
+    quotaStorageMod.setQuotaRuntimeDir(null);
+    fsMod.rmSync(tmpRuntimeQuotaDir, { recursive: true, force: true });
+  }
+
+  // 7) TaskManager 중지 플래그 보존 & 가동 중 동기화 차단 검증
+  const tmMod = await import('../src/services/task-manager.js');
+  const mockCampObj = { id: '__test_stop_camp__', title: '테스트 캠페인', status: 'running' };
+  tmMod.startCampaignTask(mockCampObj, 'batch', { current: 0, total: 5, percent: 0 });
+  const syncBlockCheck = tmMod.checkCanSyncCampaign(mockCampObj);
+  if (syncBlockCheck.ok) {
+    throw new Error('배치 가동 중 동기화 차단(checkCanSyncCampaign) 미작동');
+  }
+  await tmMod.stopCampaignTask('__test_stop_camp__');
+  if (!tmMod.wasCampaignTaskStopped('__test_stop_camp__')) {
+    throw new Error('stopCampaignTask 호출 후 wasCampaignTaskStopped 플래그 유실');
+  }
+  tmMod.finishCampaignTask('__test_stop_camp__');
+  tmMod.clearCampaignStoppedFlag('__test_stop_camp__');
+
+  // 8) GoogleSheetWriter 원본 보호 시트 가드 검증 & 터미널 500줄 링버퍼 캡 검증
+  const gsheetWriter = await import('../src/utils/google-sheet-writer.js');
+  let blockedSourceTab = false;
+  try {
+    await gsheetWriter.writeGoogleSheetData({
+      spreadsheetId: '12JbrVKTAEyAmEzPOp9W7HvdLa2ghN6cES3wFbikIa4g',
+      targetTabName: '원본데이터',
+      rows: [['A', 'B']]
+    });
+  } catch (err) {
+    if (String(err.message).includes('원본 보호 시트')) blockedSourceTab = true;
+  }
+  if (!blockedSourceTab) {
+    throw new Error('GoogleSheetWriter 원본 보호 시트(원본데이터) 덮어쓰기 차단 미작동');
+  }
+
+  const sseMonitorMod = await import('../public/modules/detail-sse-monitor.js');
+  const ringEl = {
+    childNodes: [],
+    scrollTop: 0,
+    scrollHeight: 100,
+    get firstChild() { return this.childNodes[0] || null; },
+    appendChild(node) { this.childNodes.push(node); },
+    removeChild(node) {
+      const i = this.childNodes.indexOf(node);
+      if (i >= 0) this.childNodes.splice(i, 1);
+    }
+  };
+  for (let i = 0; i < 620; i++) {
+    sseMonitorMod.appendBoundedTerminalLog(ringEl, 'info', `로그 #${i}`, '12:00:00');
+  }
+  if (ringEl.childNodes.length !== 500) {
+    throw new Error(`터미널 링버퍼 500줄 상한 검증 실패 (실제: ${ringEl.childNodes.length})`);
+  }
+
+  console.log('✅ [Phase 0~2 통합 검증] CSS 모듈화·Progressive Disclosure·SafetyGuard·14종 설문 레지스트리·원자적 행 패치·시드 격리·시트 원본 보호·링버퍼 100% 통과');
+}
+
 
 

@@ -20,10 +20,10 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   
   <!-- CSS Stylesheets -->
-  <link rel="stylesheet" href="tokens.css?v=20261119_clean_v1">
-  <link rel="stylesheet" href="figma-base.css?v=20261119_clean_v1">
-  <link rel="stylesheet" href="campaign.css?v=20261119_clean_v1">
-  <link rel="stylesheet" href="custom-styles.css?v=20261124_kbpi_v31">
+  <link rel="stylesheet" href="tokens.css?v=20261204_sys_v5">
+  <link rel="stylesheet" href="figma-base.css?v=20261204_sys_v5">
+  <link rel="stylesheet" href="campaign.css?v=20261204_sys_v5">
+  <link rel="stylesheet" href="custom-styles.css?v=20261204_sys_v5">
 </head>
 <body>
 
@@ -294,6 +294,35 @@
           </div>
         </details>
 
+        <!-- STEP 1 전 설문 공통 실시간 검색 · 행 표시 개수 필터 바 -->
+        <div id="quota-table-search-bar" class="quota-table-search-bar hidden mb-10" role="search">
+          <div class="quota-search-input-wrap">
+            <i class="fa-solid fa-magnifying-glass quota-search-icon" aria-hidden="true"></i>
+            <input
+              type="search"
+              id="input-detail-quota-search"
+              class="quota-search-input"
+              placeholder="상호명, 응답자/대표자, UID, 전화번호, 주소, 조사원, 진행상태 검색..."
+              autocomplete="off"
+            />
+            <button type="button" id="btn-clear-detail-quota-search" class="btn-clear-quota-search hidden" title="검색어 지우기" aria-label="검색어 지우기">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <div class="quota-search-meta-wrap">
+            <span id="label-detail-quota-filter-count" class="quota-filter-count-badge">전체 0건</span>
+            <label class="quota-pagesize-label" for="select-detail-page-size">
+              <span>표시</span>
+              <select id="select-detail-page-size" class="quota-pagesize-select">
+                <option value="all" selected>전체 보기</option>
+                <option value="50">상위 50건</option>
+                <option value="100">상위 100건</option>
+                <option value="200">상위 200건</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
         <!-- 통일된 와이드 쿼터 진행 테이블 (12개 표준 컬럼 + 진행 상태) -->
         <div class="quota-clean-box wide-box">
           <div class="table-scroll-container wide-table-container">
@@ -335,7 +364,7 @@
     </section>
 
     <!-- [STEP 2] 마스터 설문조사 & 조사원 평가 기준점 에디터 (17단계 전수) - 실행 전 검토 단계로 전진 배치 -->
-    <section class="clean-section-card blueprint-integrated-section mb-32" id="section-master-blueprint">
+    <section class="clean-section-card blueprint-integrated-section mb-32 hidden" id="section-master-blueprint">
       
       <!-- 런타임 락 알림 배너 (배치 가동 중 마스터 기준점 조작 보호) -->
       <div id="blueprint-runtime-lock-banner" class="blueprint-runtime-lock-banner hidden">
@@ -439,7 +468,7 @@
         <div class="blueprint-group-info-bar mt-12 flex-between">
           <div class="group-target-stores font-caption text-secondary-color" id="group-target-stores-list">
             <i class="fa-solid fa-store text-primary-color"></i> <strong id="label-active-group-name">1번 그룹 [식품군]</strong> 적용 대상 점포:
-            <span class="text-white" id="list-active-group-stores">대기 중...</span>
+            <span class="text-strong" id="list-active-group-stores">대기 중...</span>
           </div>
           <div class="group-copy-actions flex-center-gap-8">
             <button type="button" class="btn-chip" id="btn-import-campaign-baseline" title="다른 캠페인(예: 풍납시장)의 1/2/3그룹 설정을 이 캠페인에 복사">
@@ -462,7 +491,7 @@
     </section>
 
     <!-- [STEP 3] 자동화 실행 제어 파이프라인 (전폭 실행 마스터 카드) -->
-    <section class="clean-section-card mb-40" id="section-execution">
+    <section class="clean-section-card mb-40 hidden" id="section-execution">
       <div class="section-card-inner">
         <form id="campaign-config-form">
 
@@ -490,14 +519,14 @@
           <div class="execution-target-summary-strip mb-20">
             <div class="target-summary-left flex-center-gap-12">
               <span class="badge-status ready font-bold" id="badge-exec-engine">케이스탯 TAPI 전용</span>
-              <span class="font-caption text-white font-bold" id="label-exec-target-market">2026 전통시장 및 점포경영 실태조사</span>
+              <span class="font-caption text-strong font-bold" id="label-exec-target-market">2026 전통시장 및 점포경영 실태조사</span>
               <span class="badge-status badge-blueprint ready" id="badge-blueprint-status">
                 <i class="fa-solid fa-check-double"></i> 17단계 기준점 연동 완료
               </span>
             </div>
             <div class="target-summary-right flex-center-gap-12 font-caption text-dim">
-              <span><i class="fa-solid fa-link text-primary-color"></i> 슬롯 매핑: <strong class="text-white font-mono font-bold" id="exec-slot-count-label">0건</strong></span>
-              <span><i class="fa-solid fa-user-check text-success"></i> 조사원: <strong class="text-white font-bold" id="exec-surveyor-label">가온김영옥</strong></span>
+              <span><i class="fa-solid fa-link text-primary-color"></i> 슬롯 매핑: <strong class="text-strong font-mono font-bold" id="exec-slot-count-label">0건</strong></span>
+              <span><i class="fa-solid fa-user-check text-success"></i> 조사원: <strong class="text-strong font-bold" id="exec-surveyor-label">가온김영옥</strong></span>
             </div>
           </div>
 
@@ -711,7 +740,7 @@
         <div class="form-group mb-8">
           <label class="custom-cb-label">
             <input type="checkbox" id="check-reset-quota-status" />
-            <span class="font-bold text-white">전체 점포의 실행 상태를 '대기(ready)'로 강제 초기화하기 (주의: 체크 해제 시 기존 완료 점포 상태 보존)</span>
+            <span class="font-bold text-strong">전체 점포의 실행 상태를 '대기(ready)'로 강제 초기화하기 (주의: 체크 해제 시 기존 완료 점포 상태 보존)</span>
           </label>
           <p class="font-caption text-dim m-0 pl-24">수동 추가한 점포의 슬롯만 매핑할 때는 체크를 해제해 두시면 기존에 완료된 점포들의 상태가 그대로 유지됩니다.</p>
         </div>
@@ -878,7 +907,7 @@
     </div>
   </div>
 
-  <script type="module" src="survey-detail.js?v=20261201_etp_v4"></script>
-  <script type="module" src="nav-auth.js?v=20261119_hrc_guide_v2"></script>
+  <script type="module" src="survey-detail.js?v=20261204_sys_v5"></script>
+  <script type="module" src="nav-auth.js?v=20261204_sys_v5"></script>
 </body>
 </html>

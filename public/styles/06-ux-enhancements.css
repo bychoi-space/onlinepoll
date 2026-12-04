@@ -1,0 +1,233 @@
+/* ==========================================================================
+   AutoSurvey AI - Phase 0~2 시스템·현장 UX 고도화 스타일시트 (06-ux-enhancements.css)
+   - 라이트 카드 내 텍스트 시인성(.text-strong)
+   - STEP 1 전 설문 공통 실시간 검색 & 행 표시 개수 컨트롤 바
+   - 와이드 테이블 좌측 첫 컬럼 Sticky 고정
+   - 대시보드 캠페인 상단 고정(⭐ Pin) 및 수행기관 필터 정렬
+   - 768px 이하 태블릿/모바일 현장 대응 반응형 규칙
+   ========================================================================== */
+
+.text-strong {
+  color: #0f172a;
+}
+
+/* STEP 1 전 설문 공통 실시간 검색 · 행 표시 개수 툴바 */
+.quota-table-search-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  flex-wrap: wrap;
+}
+
+.quota-table-search-bar.hidden {
+  display: none !important;
+}
+
+.quota-search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 320px;
+  max-width: 560px;
+}
+
+.quota-search-icon {
+  position: absolute;
+  left: 12px;
+  color: #64748b;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.quota-search-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 34px 0 34px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 13px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.quota-search-input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.btn-clear-quota-search {
+  position: absolute;
+  right: 8px;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.btn-clear-quota-search:hover {
+  background: #cbd5e1;
+  color: #0f172a;
+}
+
+.quota-search-meta-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.quota-filter-count-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.quota-pagesize-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.quota-pagesize-select {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* 와이드 쿼터 테이블 좌측 첫 컬럼 Sticky 고정 (가로 스크롤 중 식별성 유지) */
+.wide-table-container .wide-table thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background: #f8fafc;
+  box-shadow: 1px 0 0 #e2e8f0;
+}
+
+.wide-table-container .wide-table tbody td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #ffffff;
+  box-shadow: 1px 0 0 #f1f5f9;
+}
+
+.wide-table-container .wide-table tbody tr:hover td:first-child {
+  background: #f8fafc;
+}
+
+/* 대시보드 캠페인 상단 고정(⭐ Pin) 버튼 & 고정 카드 강조 */
+.btn-pin-campaign {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.btn-pin-campaign:hover {
+  border-color: #f59e0b;
+  color: #f59e0b;
+  background: #fffbeb;
+}
+
+.btn-pin-campaign.is-pinned {
+  border-color: #fcd34d;
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.campaign-card.pinned-card {
+  border-color: #fcd34d;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.08);
+}
+
+.compact-list-table tr.row-pinned td {
+  background: rgba(254, 243, 199, 0.25);
+}
+
+/* 모바일 / 소형 태블릿 (<= 768px) 현장 점검 반응형 보정 */
+@media (max-width: 768px) {
+  .figma-container,
+  .detail-unified-container,
+  .qb-workspace-container {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  .clean-section-card {
+    padding: 16px !important;
+  }
+
+  .survey-quick-jump-bar {
+    top: 60px;
+    padding: 8px 10px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .quick-jump-status {
+    display: none;
+  }
+
+  .floating-monitor-drawer {
+    top: 60px !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    right: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  .bind-slots-grid-2col,
+  .grid-3col {
+    grid-template-columns: 1fr !important;
+  }
+
+  .quota-table-search-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .quota-search-input-wrap {
+    max-width: 100%;
+    flex: 1 1 auto;
+  }
+}

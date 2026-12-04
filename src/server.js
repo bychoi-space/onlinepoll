@@ -26,13 +26,55 @@ import { registerExecutionRoutes } from './routes/execution-routes.js';
 import { registerQuotaRoutes } from './routes/quota-routes.js';
 import { registerSettlementRoutes } from './routes/settlement-routes.js';
 
+import { listSurveyEngineDescriptors } from './engine/core/survey-registry.js';
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// 미들웨어 등록
-app.use(cors({ origin: true, credentials: true }));
+if (process.env.TRUST_PROXY === '1' || process.env.TRUST_PROXY === 'true') {
+  app.set('trust proxy', 1);
+}
+
+const allowedOriginsSet = new Set(
+  String(process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean)
+);
+
+// 보안 헤더 및 동일 출처(Same-Origin) / 허용 도메인 전용 CORS 보호
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (!origin) return next();
+  let allow = allowedOriginsSet.has(origin);
+  if (!allow) {
+    try {
+      const originHost = new URL(origin).host;
+      if (originHost && originHost === req.headers.host) {
+        allow = true;
+      }
+    } catch (_) {
+      allow = false;
+    }
+  }
+  if (!allow) {
+    return cors({ origin: false })(req, res, next);
+  }
+  return cors({ origin, credentials: true })(req, res, next);
+});
+
 app.use(express.json({ limit: '20mb' }));
 app.use(authGate); // 모든 정적 파일, /reports 스크린샷 및 API 보호
+app.get('/api/survey-engines', (_req, res) => {
+  res.json({ engines: listSurveyEngineDescriptors() });
+});
 app.use(express.static(path.join(rootDir, 'public')));
 
 // 리포트 및 쿼터 디렉터리 준비

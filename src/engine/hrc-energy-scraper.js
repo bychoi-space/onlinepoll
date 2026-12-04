@@ -4,7 +4,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import * as XLSX from 'xlsx';
 import { logger } from '../utils/logger.js';
-import { writeJsonAtomicSync } from '../utils/atomic-file.js';
+import { writeJsonAtomicSync, writeBufferAtomicSync } from '../utils/atomic-file.js';
+import { listMergedQuotaFiles } from '../services/quota-storage.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -25,24 +26,20 @@ export const HRC_ACCOUNTS = {
 };
 
 /**
- * 로컬 data/quotas/ 폴더에서 특정 조사원 계정의 에너지총조사 쿼터 JSON 파일 경로를 반환
+ * 로컬 data/runtime/quotas (우선) 및 data/quotas/ 폴더에서 특정 조사원 계정의 에너지총조사 쿼터 JSON 파일 경로를 반환
  */
 export function findHrcQuotaJsonPath(loginId) {
-  if (!fs.existsSync(quotasDir)) return null;
-  const files = fs.readdirSync(quotasDir).filter(f => f.startsWith(`quota_hrc_energy_2025_${loginId}_`) && f.endsWith('.json'));
-  if (files.length === 0) return null;
-  files.sort((a, b) => {
-    const cntA = parseInt((a.match(/전체(\d+)개/) || [])[1] || '0', 10);
-    const cntB = parseInt((b.match(/전체(\d+)개/) || [])[1] || '0', 10);
+  const entries = listMergedQuotaFiles(quotasDir, '.json')
+    .filter(e => e.fileName.startsWith(`quota_hrc_energy_2025_${loginId}_`));
+  if (entries.length === 0) return null;
+  entries.sort((a, b) => {
+    const cntA = parseInt((a.fileName.match(/전체(\d+)개/) || [])[1] || '0', 10);
+    const cntB = parseInt((b.fileName.match(/전체(\d+)개/) || [])[1] || '0', 10);
     if (cntB !== cntA) return cntB - cntA;
-    try {
-      const mA = fs.statSync(path.join(quotasDir, a)).mtimeMs;
-      const mB = fs.statSync(path.join(quotasDir, b)).mtimeMs;
-      if (mB !== mA) return mB - mA;
-    } catch (_) {}
-    return b.localeCompare(a);
+    if (b.mtimeMs !== a.mtimeMs) return b.mtimeMs - a.mtimeMs;
+    return b.fileName.localeCompare(a.fileName);
   });
-  return path.join(quotasDir, files[0]);
+  return entries[0].filePath;
 }
 
 /**
@@ -226,7 +223,7 @@ export async function scrapeHrcEnergySlots(options = {}) {
       const newWb = XLSX.utils.book_new();
       const newWs = XLSX.utils.json_to_sheet(excelRows);
       XLSX.utils.book_append_sheet(newWb, newWs, '건물쿼터');
-      fs.writeFileSync(xlsxPath, XLSX.write(newWb, { type: 'buffer', bookType: 'xlsx' }));
+      writeBufferAtomicSync(xlsxPath, XLSX.write(newWb, { type: 'buffer', bookType: 'xlsx' }));
       updatedQuota = content;
     }
 
@@ -248,24 +245,20 @@ export async function scrapeHrcEnergySlots(options = {}) {
 }
 
 /**
- * 로컬 data/quotas/ 폴더에서 특정 조사원 계정의 에너지총조사 [상업·공공 사업체] 쿼터 JSON 경로 반환
+ * 로컬 data/runtime/quotas (우선) 및 data/quotas/ 폴더에서 특정 조사원 계정의 에너지총조사 [상업·공공 사업체] 쿼터 JSON 경로 반환
  */
 export function findHrcBizQuotaJsonPath(loginId) {
-  if (!fs.existsSync(quotasDir)) return null;
-  const files = fs.readdirSync(quotasDir).filter(f => f.startsWith(`quota_hrc_energy_biz_2025_${loginId}_`) && f.endsWith('.json'));
-  if (files.length === 0) return null;
-  files.sort((a, b) => {
-    const cntA = parseInt((a.match(/전체(\d+)개/) || [])[1] || '0', 10);
-    const cntB = parseInt((b.match(/전체(\d+)개/) || [])[1] || '0', 10);
+  const entries = listMergedQuotaFiles(quotasDir, '.json')
+    .filter(e => e.fileName.startsWith(`quota_hrc_energy_biz_2025_${loginId}_`));
+  if (entries.length === 0) return null;
+  entries.sort((a, b) => {
+    const cntA = parseInt((a.fileName.match(/전체(\d+)개/) || [])[1] || '0', 10);
+    const cntB = parseInt((b.fileName.match(/전체(\d+)개/) || [])[1] || '0', 10);
     if (cntB !== cntA) return cntB - cntA;
-    try {
-      const mA = fs.statSync(path.join(quotasDir, a)).mtimeMs;
-      const mB = fs.statSync(path.join(quotasDir, b)).mtimeMs;
-      if (mB !== mA) return mB - mA;
-    } catch (_) {}
-    return b.localeCompare(a);
+    if (b.mtimeMs !== a.mtimeMs) return b.mtimeMs - a.mtimeMs;
+    return b.fileName.localeCompare(a.fileName);
   });
-  return path.join(quotasDir, files[0]);
+  return entries[0].filePath;
 }
 
 /**

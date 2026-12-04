@@ -2,7 +2,7 @@
  * [2025년 기준 산림·정원산업조사 (relim.svybx.kr / S21629axjxr5)]
  * STEP 2 마스터 정합성 가이드 및 구글 스프레드시트('선정명단') 연동 설정 렌더러
  */
-import { escapeHtml } from './blueprint-utils.js';
+import { escapeHtml, configureStep2Header } from './blueprint-utils.js?v=20261204_sys_v5';
 
 export function collectRelimForestryPolicyFromDom(prevPolicy = {}) {
   const autoSyncEl = document.getElementById('chk-relim-auto-sync-sheet');
@@ -27,12 +27,13 @@ export function renderRelimForestryBlueprint(data = {}, {
 } = {}) {
   if (!blueprintStageGrid) return data.policy || {};
 
-  // Kstat 전용 그룹 탭바 숨김 처리
-  const groupNavCard = document.querySelector('.group-nav-card, #group-tabs-bar');
-  if (groupNavCard) groupNavCard.style.display = 'none';
-  const presetBtns = document.querySelectorAll('#btn-preset-standard, #btn-preset-growth, #btn-preset-traditional, #btn-preset-rotation, #btn-import-campaign-baseline');
-  presetBtns.forEach(b => {
-    if (b) b.style.display = 'none';
+  configureStep2Header({
+    showKstatGroups: false,
+    showPresets: false,
+    showTemplatePicker: false,
+    showLegend: false,
+    stepTitle: '2025년 기준 산림·정원산업조사 응답 정책 & KSIC 정합 가이드',
+    stepSubtitle: '기초데이터 342건 · 유효 선정목표 197건 기준 KSIC 매출 비중(46101/46104 100%) 및 완료 직전(DQ 99%) 안전대기 규칙을 관리합니다.'
   });
 
   const policy = {

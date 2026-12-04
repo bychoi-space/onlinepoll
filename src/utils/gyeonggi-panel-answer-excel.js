@@ -9,8 +9,8 @@
 import * as XLSX from 'xlsx';
 import fs from 'fs';
 import path from 'path';
-import { launchChromium } from './chromium-launcher.js';
-import { writeJsonAtomicSync } from './atomic-file.js';
+import { writeGoogleSheetData } from './google-sheet-writer.js';
+import { writeJsonAtomicSync, writeBufferAtomicSync } from './atomic-file.js';
 
 export const GYEONGGI_PANEL_DEFAULT_GSHEET_URL =
   'https://docs.google.com/spreadsheets/d/1rp3yBon3PEHrSc71v_j_rs9zdQP2Vv_WS4chL5AUrUM/edit?gid=1453131911#gid=1453131911';
@@ -299,15 +299,11 @@ export function buildGyeonggiPanelAnswersExcel({ quotaDatabase = [], filePath = 
     XLSX.utils.book_append_sheet(wb, wsAll, `전체쿼터현황_${overviewRows.length}건`);
   }
 
+  const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
   if (filePath) {
-    const dir = path.dirname(filePath);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    XLSX.writeFile(wb, filePath);
+    writeBufferAtomicSync(filePath, buf);
   }
-
-  return XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+  return buf;
 }
 
 let gyeonggiSheetSyncQueue = Promise.resolve();
@@ -361,168 +357,90 @@ async function _syncGyeonggiPanelAnswersToGoogleSheetImpl({
   const allLines = rowsToTsvLines(answerRows);
   const fullTsv = allLines.join('\n');
   const editUrl = getSpreadsheetEditUrl(sheetUrl);
+  const idMatch = String(editUrl).match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  const spreadsheetId = idMatch ? idMatch[1] : '1rp3yBon3PEHrSc71v_j_rs9zdQP2Vv_WS4chL5AUrUM';
 
-  let browser;
   try {
-    browser = await launchChromium({ headless: true, args: ['--ignore-certificate-errors'] });
-    const context = await browser.newContext({
-      viewport: { width: 1440, height: 900 },
-      permissions: ['clipboard-read', 'clipboard-write'],
-      ignoreHTTPSErrors: true
-    });
-    const page = await context.newPage();
-    await page.goto(editUrl, {
-      waitUntil: 'domcontentloaded',
-      timeout: 35000
-    });
-    await page.waitForSelector('.docs-sheet-tab', { timeout: 25000 });
-    await page.waitForTimeout(3500);
-    await page.keyboard.press('Escape');
-    await page.waitForTimeout(300);
+    let resolvedGid = null;
+    const res = await writeGoogleSheetData({
+      spreadsheetId,
+      sheetEditUrl: editUrl,
+      targetTabName: tabName,
+      anchorCell: 'A1',
+      clearBeforeWrite: true,
+      tsvText: fullTsv,
+      protectedTabs: [...PROTECTED_SOURCE_TABS],
+      ensureTabCallback: async (page) => {
+        await page.waitForSelector('.docs-sheet-tab', { timeout: 25000 });
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(250);
 
-    const readTabsState = async () => {
-      return await page.evaluate(() => {
-        const tabs = Array.from(document.querySelectorAll('.docs-sheet-tab')).map((el, idx) => {
-          const nameEl = el.querySelector('.docs-sheet-tab-name');
-          const name = (nameEl ? nameEl.textContent : el.textContent || '').trim();
-          const isActive = el.classList.contains('docs-sheet-active-tab');
-          return { idx, name, isActive };
+        const readTabsState = async () => page.evaluate(() => {
+          const tabs = Array.from(document.querySelectorAll('.docs-sheet-tab')).map((el, idx) => {
+            const nameEl = el.querySelector('.docs-sheet-tab-name');
+            const name = (nameEl ? nameEl.textContent : el.textContent || '').trim();
+            const isActive = el.classList.contains('docs-sheet-active-tab');
+            return { idx, name, isActive };
+          });
+          const active = tabs.find(t => t.isActive) || null;
+          return { tabs, activeName: active ? active.name : '' };
         });
-        const active = tabs.find(t => t.isActive) || null;
-        return { tabs, activeName: active ? active.name : '' };
-      });
-    };
 
-    let tabState = await readTabsState();
-    const existingTargetTab = tabState.tabs.find(t => t.name === tabName);
+        let tabState = await readTabsState();
+        const existingTargetTab = tabState.tabs.find(t => t.name === tabName);
 
-    if (existingTargetTab) {
-      if (!existingTargetTab.isActive) {
-        const tabLocator = page.locator('.docs-sheet-tab').filter({ hasText: tabName }).first();
-        await tabLocator.click({ timeout: 5000 });
-        await page.waitForTimeout(1800);
-      }
-    } else {
-      // 새 시트 추가 버튼 클릭
-      const addBtn = page.locator('.docs-sheet-add-button, [aria-label="Add Sheet"], [aria-label="시트 추가"]').first();
-      await addBtn.click({ timeout: 5000 });
-      await page.waitForTimeout(2500);
-
-      tabState = await readTabsState();
-      if (!tabState.activeName || PROTECTED_SOURCE_TABS.has(tabState.activeName)) {
-        throw new Error(`새 시트 생성 후 활성 시트가 안전하지 않습니다 (현재 활성 탭: "${tabState.activeName}")`);
-      }
-
-      // 새로 생성된 탭 이름을 '오토서베이_응답내역'으로 변경 (1차: 탭 이름 더블클릭)
-      const activeNameLoc = page.locator('.docs-sheet-active-tab .docs-sheet-tab-name').first();
-      await activeNameLoc.dblclick({ timeout: 4000 }).catch(err => {
-        console.warn(`[시트 탭 더블클릭 경고]: ${err.message}`);
-      });
-      await page.waitForTimeout(450);
-      await page.keyboard.press('Control+A');
-      await page.keyboard.type(tabName, { delay: 35 });
-      await page.keyboard.press('Enter');
-      await page.waitForTimeout(1400);
-
-      tabState = await readTabsState();
-      if (tabState.activeName !== tabName) {
-        // 2차 폴백: 활성 탭 드롭다운 메뉴 -> 이름 바꾸기(Rename)
-        const dropLoc = page.locator('.docs-sheet-active-tab .docs-sheet-tab-dropdown').first();
-        if ((await dropLoc.count()) > 0) {
-          await dropLoc.click({ timeout: 3000 });
-          await page.waitForTimeout(500);
-          const renameItem = page.locator('.goog-menuitem').filter({ hasText: /Rename|이름 바꾸기/i }).first();
-          if ((await renameItem.count()) > 0) {
-            await renameItem.click({ timeout: 3000 });
-            await page.waitForTimeout(450);
-            await page.keyboard.press('Control+A');
-            await page.keyboard.type(tabName, { delay: 35 });
-            await page.keyboard.press('Enter');
-            await page.waitForTimeout(1400);
+        if (existingTargetTab) {
+          if (!existingTargetTab.isActive) {
+            const tabLocator = page.locator('.docs-sheet-tab').filter({ hasText: tabName }).first();
+            await tabLocator.click({ timeout: 5000 });
+            await page.waitForTimeout(1600);
           }
+        } else {
+          const addBtn = page.locator('.docs-sheet-add-button, [aria-label="Add Sheet"], [aria-label="시트 추가"]').first();
+          await addBtn.click({ timeout: 5000 });
+          await page.waitForTimeout(2200);
+
+          tabState = await readTabsState();
+          if (!tabState.activeName || PROTECTED_SOURCE_TABS.has(tabState.activeName)) {
+            throw new Error(`새 시트 생성 후 활성 시트가 안전하지 않습니다 (현재 활성 탭: "${tabState.activeName}")`);
+          }
+
+          const activeNameLoc = page.locator('.docs-sheet-active-tab .docs-sheet-tab-name').first();
+          await activeNameLoc.dblclick({ timeout: 4000 }).catch(err => {
+            console.warn(`[시트 탭 더블클릭 경고]: ${err.message}`);
+          });
+          await page.waitForTimeout(400);
+          await page.keyboard.press('Control+A');
+          await page.keyboard.type(tabName, { delay: 30 });
+          await page.keyboard.press('Enter');
+          await page.waitForTimeout(1200);
         }
-      }
-    }
 
-    // [절대 안전가드] 붙여넣기 전 현재 활성 시트가 원본 시트가 아니며 정확히 목표 탭인지 검증
-    const verifiedState = await readTabsState();
-    if (!verifiedState.activeName || PROTECTED_SOURCE_TABS.has(verifiedState.activeName)) {
-      throw new Error(`원본 쿼터 시트 보호를 위해 작업을 중단했습니다 (활성 탭: "${verifiedState.activeName}")`);
-    }
-    if (verifiedState.activeName !== tabName) {
-      throw new Error(`목표 시트("${tabName}") 활성화 확인 실패 (현재 활성 탭: "${verifiedState.activeName}")`);
-    }
-
-    const focusCellA1 = async () => {
-      const nameBox = page.locator('#t-name-box, .waffle-name-box');
-      if ((await nameBox.count()) > 0) {
-        await nameBox
-          .first()
-          .click({ timeout: 3000 })
-          .catch(err => console.warn(`이름상자 클릭 경고: ${err.message}`));
-        await page.waitForTimeout(150);
-        await page.keyboard.press('Control+A');
-        await page.keyboard.type('A1');
-        await page.keyboard.press('Enter');
-        await page.waitForTimeout(450);
-      } else {
-        await page.mouse.click(120, 260);
-        await page.waitForTimeout(300);
-        await page.keyboard.press('Control+Home');
-        await page.waitForTimeout(350);
-      }
-    };
-
-    await focusCellA1();
-
-    await page.keyboard.press('Control+A');
-    await page.waitForTimeout(250);
-    await page.keyboard.press('Control+A');
-    await page.waitForTimeout(250);
-    await page.keyboard.press('Delete');
-    await page.waitForTimeout(600);
-
-    await focusCellA1();
-
-    await page.evaluate(
-      async ({ tsvText }) => {
-        try {
-          await navigator.clipboard.writeText(tsvText);
-        } catch (clipErr) {
-          console.warn('클립보드 기록 경고:', clipErr.message);
+        const verifiedState = await readTabsState();
+        if (!verifiedState.activeName || PROTECTED_SOURCE_TABS.has(verifiedState.activeName) || verifiedState.activeName !== tabName) {
+          throw new Error(`목표 시트("${tabName}") 활성화 확인 실패 (현재 활성 탭: "${verifiedState.activeName}")`);
         }
-        const dt = new DataTransfer();
-        dt.setData('text/plain', tsvText);
-        const pasteEvent = new ClipboardEvent('paste', {
-          clipboardData: dt,
-          bubbles: true,
-          cancelable: true
-        });
-        const target =
-          document.querySelector('.cell-input') || document.activeElement || document.body;
-        target.dispatchEvent(pasteEvent);
+
+        const gidMatch = page.url().match(/gid=(\d+)/);
+        if (gidMatch) resolvedGid = gidMatch[1];
       },
-      { tsvText: fullTsv }
-    );
+      label: 'GyeonggiPanelSheetSync'
+    });
 
-    await page.waitForTimeout(6000);
-    const finalUrl = page.url();
-    const gidMatch = finalUrl.match(/gid=(\d+)/);
-    const tabGid = gidMatch ? gidMatch[1] : null;
+    if (!res.synced) {
+      return { success: false, error: res.error || '구글 시트 반영 실패' };
+    }
 
     return {
       success: true,
-      tabName: verifiedState.activeName,
-      tabGid,
-      sheetUrl: tabGid ? `${editUrl}#gid=${tabGid}` : editUrl,
+      mode: res.mode,
+      tabName: res.tabTitle || tabName,
+      tabGid: resolvedGid,
+      sheetUrl: resolvedGid ? `${editUrl}#gid=${resolvedGid}` : editUrl,
       lineCount: allLines.length,
       populatedRowCount
     };
   } catch (err) {
     return { success: false, error: err.message };
-  } finally {
-    if (browser) {
-      await browser.close().catch(e => console.warn('[Browser close 경고]', e.message));
-    }
   }
 }

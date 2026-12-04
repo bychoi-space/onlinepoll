@@ -1,5 +1,26 @@
-// public/nav-auth.js - 전역 상단 네비게이션 인증, 401 세션 가드 및 접근성 모달 초기화
-import { bindAccessibleModals, showConfirmModal } from './ui-feedback.js';
+// public/nav-auth.js - 전역 상단 네비게이션 인증, 401 세션 가드(딥링크 보존) 및 접근성 모달 초기화
+import { bindAccessibleModals, showConfirmModal } from './ui-feedback.js?v=20261204_sys_v5';
+
+function buildSafeLoginRedirectUrl() {
+  try {
+    const loc = window.location;
+    if (!loc) return '/login.html';
+    const currentPath = `${loc.pathname || ''}${loc.search || ''}${loc.hash || ''}`;
+    if (
+      currentPath &&
+      currentPath.startsWith('/') &&
+      !currentPath.startsWith('//') &&
+      !currentPath.startsWith('/login') &&
+      currentPath !== '/' &&
+      currentPath !== '/index.html'
+    ) {
+      return `/login.html?next=${encodeURIComponent(currentPath)}`;
+    }
+  } catch (_) {
+    // ignore
+  }
+  return '/login.html';
+}
 
 function installGlobal401FetchGuard() {
   if (
@@ -25,7 +46,7 @@ function installGlobal401FetchGuard() {
       const isLoginPage = window.location?.pathname?.endsWith('/login.html') || window.location?.pathname === '/login';
 
       if (res && res.status === 401 && isApiCall && !isAuthEndpoint && !isLoginPage) {
-        window.location.href = '/login.html';
+        window.location.href = buildSafeLoginRedirectUrl();
       }
     } catch (_) {
       // Ignore URL inspection errors so original response is always returned

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 import { logger } from '../utils/logger.js';
 import { exportBusinessesToExcel } from '../utils/excel.js';
 import { writeJsonAtomicSync } from '../utils/atomic-file.js';
+import { resolveQuotaReadPath, listMergedQuotaFiles } from '../services/quota-storage.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -71,12 +72,11 @@ export const GLOBALRI_QUOTA_COLUMNS = [
 ];
 
 export function findGlobalriQuotaJsonPath(interviewerCode = '7791') {
-  if (!fs.existsSync(quotasDir)) return null;
-  const exact = path.join(quotasDir, `quota_globalri_adult_literacy_${interviewerCode}.json`);
+  const exact = resolveQuotaReadPath(`quota_globalri_adult_literacy_${interviewerCode}.json`, quotasDir);
   if (fs.existsSync(exact)) return exact;
-  const files = fs.readdirSync(quotasDir).filter(f => f.startsWith('quota_globalri_adult_literacy') && f.endsWith('.json'));
-  if (files.length > 0) return path.join(quotasDir, files[0]);
-  return null;
+  const fallback = listMergedQuotaFiles(quotasDir, '.json')
+    .find(e => e.fileName.startsWith('quota_globalri_adult_literacy'));
+  return fallback ? fallback.filePath : null;
 }
 
 /**

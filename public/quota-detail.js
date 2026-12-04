@@ -640,7 +640,7 @@ async function initQuotaDetailPage() {
       const indOptions = ['농산물', '축산물', '수산물', '가공식품', '의류신발', '가정용품', '음식점업', '기타소매', '근린상권'];
       cell.innerHTML = `
         <select class="inline-cell-select-md">
-          ${indOptions.map(opt => `<option value="${opt}" ${currentVal === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+          ${indOptions.map(opt => `<option value="${escapeHtml(opt)}" ${currentVal === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
         </select>
       `;
       const select = cell.querySelector('select');
@@ -665,7 +665,7 @@ async function initQuotaDetailPage() {
     } else if (field === 'ceoAge') {
       const currentVal = item.ceoAge || '';
       cell.innerHTML = `
-        <input type="number" min="20" max="95" class="inline-cell-input" value="${currentVal}" placeholder="나이" />
+        <input type="number" min="20" max="95" class="inline-cell-input" value="${escapeHtml(currentVal)}" placeholder="나이" />
       `;
       const input = cell.querySelector('input');
       input.focus();
@@ -763,7 +763,7 @@ async function initQuotaDetailPage() {
     } catch (err) {
       markDirty(true);
       if (quotaSyncStatusMsg) {
-        quotaSyncStatusMsg.innerHTML = '<span class="text-error">자동 저장 실패: ' + err.message + '</span>';
+        quotaSyncStatusMsg.innerHTML = '<span class="text-error">자동 저장 실패: ' + escapeHtml(err?.message || String(err)) + '</span>';
       }
     }
   }

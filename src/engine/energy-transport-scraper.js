@@ -10,7 +10,7 @@ import { fileURLToPath } from 'url';
 import * as XLSX from 'xlsx';
 import { launchChromium } from '../utils/chromium-launcher.js';
 import { logger } from '../utils/logger.js';
-import { writeJsonAtomicSync } from '../utils/atomic-file.js';
+import { writeJsonAtomicSync, writeBufferAtomicSync } from '../utils/atomic-file.js';
 import {
   createRespondentUsedState,
   pickRespondentFromPool
@@ -980,7 +980,7 @@ export function persistEnergyTransportPrivateQuota({
   const wb = XLSX.utils.book_new();
   const ws = XLSX.utils.json_to_sheet(excelRows);
   XLSX.utils.book_append_sheet(wb, ws, '자가용관용차_46건');
-  XLSX.writeFile(wb, xlsxPath);
+  writeBufferAtomicSync(xlsxPath, XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }));
 
   return { jsonPath, xlsxPath, payload };
 }

@@ -20,10 +20,10 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   
   <!-- CSS Stylesheets -->
-  <link rel="stylesheet" href="tokens.css?v=20261119_clean_v1">
-  <link rel="stylesheet" href="figma-base.css?v=20261119_clean_v1">
-  <link rel="stylesheet" href="campaign.css?v=20261119_clean_v1">
-  <link rel="stylesheet" href="custom-styles.css?v=20261124_kbpi_v31">
+  <link rel="stylesheet" href="tokens.css?v=20261204_sys_v5">
+  <link rel="stylesheet" href="figma-base.css?v=20261204_sys_v5">
+  <link rel="stylesheet" href="campaign.css?v=20261204_sys_v5">
+  <link rel="stylesheet" href="custom-styles.css?v=20261204_sys_v5">
 </head>
 <body>
 
@@ -40,7 +40,6 @@
         <li><a href="#campaigns" id="tab-nav-campaigns" class="nav-link-item active"><i class="fa-solid fa-list-check"></i> 설문 캠페인</a></li>
         <li><a href="#quotas" id="tab-nav-quotas" class="nav-link-item"><i class="fa-solid fa-database"></i> 조사 쿼터 보관함</a></li>
         <li><a href="quota-builder.html" class="nav-link-item"><i class="fa-solid fa-plus-circle"></i> 새 쿼터 생성기</a></li>
-        <li><a href="kbpi-report.html" class="nav-link-item"><i class="fa-solid fa-clipboard-check"></i> K-BPI 응답 확인</a></li>
         <li><a href="settlement.html" class="nav-link-item"><i class="fa-solid fa-coins"></i> 조사 정산</a></li>
       </ul>
 
@@ -148,6 +147,18 @@
               <button type="button" class="status-chip" data-status="active"><span class="status-dot-sm ready"></span>진행·대기만</button>
               <button type="button" class="status-chip" data-status="completed"><span class="status-dot-sm completed"></span>완료만</button>
             </div>
+
+            <!-- 수행기관 선택 필터 -->
+            <select id="select-campaign-agency" class="sort-select-control" title="수행기관 필터">
+              <option value="all">전체 수행기관</option>
+              <option value="kstat">케이스탯 (Kstat)</option>
+              <option value="metrix">메트릭스 (Metrix)</option>
+              <option value="hrc">한국리서치 (HRC)</option>
+              <option value="globalri">글로벌리서치</option>
+              <option value="gallup">한국갤럽</option>
+              <option value="kmac">한국능률협회컨설팅 (KMAC)</option>
+              <option value="relim">리림리서치 · 기타</option>
+            </select>
 
             <!-- 정렬 선택 -->
             <select id="select-campaign-sort" class="sort-select-control" title="정렬 기준 선택">
@@ -394,20 +405,19 @@
             </label>
           </div>
         </div>
-        <div class="form-group mb-20">
-          <label class="figma-label">설문 엔진 유형 <span class="required">*</span></label>
-          <div class="segmented-mode-group m-0">
-            <label class="segmented-mode-item active" id="modal-tab-survey-store">
-              <input type="radio" name="new-survey-type" value="kstat_store" checked />
-              <i class="fa-solid fa-store"></i>
-              <span>전통시장 점포조사 (15단계)</span>
-            </label>
-            <label class="segmented-mode-item" id="modal-tab-survey-assoc">
-              <input type="radio" name="new-survey-type" value="kstat_assoc" />
-              <i class="fa-solid fa-sitemap"></i>
-              <span>상인회 실태조사 (25단계)</span>
-            </label>
-          </div>
+        <div class="form-group mb-20" id="new-survey-type-group">
+          <label class="figma-label" for="select-new-survey-type">설문 엔진 유형 <span class="required">*</span></label>
+          <select id="select-new-survey-type" name="new-survey-type" class="figma-input">
+            <option value="kstat_store">케이스탯 전통시장 점포조사 (15단계)</option>
+            <option value="kstat_assoc">케이스탯 상인회 실태조사 (24단계)</option>
+            <option value="metrix_panel">메트릭스 경기도 소상공인패널 3차 (SNUM=622)</option>
+            <option value="metrix_seoul_panel">메트릭스 서울시 소상공인패널 5차</option>
+            <option value="hrc_energy">한국리서치 에너지총조사 (건물·사업체)</option>
+            <option value="energy_transport_private">에너지총조사 수송부문 (자가용·관용차)</option>
+            <option value="energy_transport_commercial">에너지총조사 수송부문 (영업용 택시·화물)</option>
+            <option value="gallup_agriwork">한국갤럽 농업고용인력 실태조사</option>
+            <option value="relim_forestry">리림 2025년 산림·정원산업조사</option>
+          </select>
         </div>
         <div class="modal-actions flex-end gap-10">
           <button type="button" class="btn-pill btn-pill-secondary" id="btn-cancel-modal">취소</button>
@@ -419,7 +429,7 @@
     </div>
   </div>
 
-  <script type="module" src="campaign-list.js?v=20261130_etp_v3"></script>
-  <script type="module" src="nav-auth.js?v=20261119_clean_v1"></script>
+  <script type="module" src="campaign-list.js?v=20261204_sys_v5"></script>
+  <script type="module" src="nav-auth.js?v=20261204_sys_v5"></script>
 </body>
 </html>

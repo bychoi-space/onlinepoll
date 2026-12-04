@@ -4,6 +4,12 @@
 import fs from 'fs';
 import path from 'path';
 import { writeJsonAtomicSync } from '../utils/atomic-file.js';
+import {
+  resolveQuotaReadPath,
+  quotaFileExists,
+  listMergedQuotaFiles,
+  deleteQuotaFiles
+} from '../services/quota-storage.js';
 
 const BASE_FIELD_LABELS = {
   companyName: '상호',
@@ -408,9 +414,9 @@ export function registerQuotaRoutes({
   app.get('/api/quota/download/:filename', (req, res) => {
     const filename = req.params.filename;
     const safeFilename = path.basename(filename);
-    const filePath = path.join(quotasDir, safeFilename);
+    const filePath = resolveQuotaReadPath(safeFilename, quotasDir);
 
-    if (!fs.existsSync(filePath)) {
+    if (!filePath || !fs.existsSync(filePath)) {
       return res.status(404).json({ error: '파일을 찾을 수 없습니다.' });
     }
 
@@ -814,19 +820,20 @@ export function registerQuotaRoutes({
       const allCampaigns = (CampaignStore && typeof CampaignStore.getAllCampaigns === 'function')
         ? CampaignStore.getAllCampaigns()
         : [];
-      const files = fs.readdirSync(quotasDir).filter(f => f.endsWith('.json'));
-      const activeFileSet = new Set(files);
+      const mergedEntries = listMergedQuotaFiles(quotasDir, '.json');
+      const activeFileSet = new Set(mergedEntries.map(e => e.fileName));
       for (const cachedKey of quotaSummaryCache.keys()) {
         if (!activeFileSet.has(cachedKey)) {
           quotaSummaryCache.delete(cachedKey);
         }
       }
 
-      const list = files.map(f => {
-        const jsonPath = path.join(quotasDir, f);
-        const stat = fs.statSync(jsonPath);
+      const list = mergedEntries.map(entry => {
+        const f = entry.fileName;
+        const jsonPath = entry.fullPath;
+        const stat = entry.stat;
         const excelName = f.replace('.json', '.xlsx');
-        const hasExcel = fs.existsSync(path.join(quotasDir, excelName));
+        const hasExcel = quotaFileExists(excelName, quotasDir);
 
         let meta = quotaSummaryCache.get(f);
         if (!meta || meta.mtimeMs !== stat.mtimeMs || meta.size !== stat.size) {
@@ -1066,17 +1073,18 @@ export function registerQuotaRoutes({
   app.get('/api/quota/:fileName', (req, res) => {
     try {
       const safeFilename = path.basename(req.params.fileName);
-      const jsonPath = path.join(quotasDir, safeFilename);
-      if (!fs.existsSync(jsonPath)) {
+      let jsonPath = resolveQuotaReadPath(safeFilename, quotasDir);
+      if (!jsonPath || !fs.existsSync(jsonPath)) {
         ensureAssocCampaignQuotaFiles();
+        jsonPath = resolveQuotaReadPath(safeFilename, quotasDir);
       }
-      if (!fs.existsSync(jsonPath)) {
+      if (!jsonPath || !fs.existsSync(jsonPath)) {
         return res.status(404).json({ error: '해당 쿼터 파일을 찾을 수 없습니다.' });
       }
 
       const content = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
       const excelName = safeFilename.replace('.json', '.xlsx');
-      const hasExcel = fs.existsSync(path.join(quotasDir, excelName));
+      const hasExcel = quotaFileExists(excelName, quotasDir);
 
       res.json({
         success: true,
@@ -1093,11 +1101,12 @@ export function registerQuotaRoutes({
   app.put('/api/quota/:fileName', (req, res) => {
     try {
       const safeFilename = path.basename(req.params.fileName);
-      const jsonPath = path.join(quotasDir, safeFilename);
-      if (!fs.existsSync(jsonPath)) {
+      let jsonPath = resolveQuotaReadPath(safeFilename, quotasDir);
+      if (!jsonPath || !fs.existsSync(jsonPath)) {
         ensureAssocCampaignQuotaFiles();
+        jsonPath = resolveQuotaReadPath(safeFilename, quotasDir);
       }
-      if (!fs.existsSync(jsonPath)) {
+      if (!jsonPath || !fs.existsSync(jsonPath)) {
         return res.status(404).json({ error: '해당 쿼터 파일을 찾을 수 없습니다.' });
       }
 
@@ -1129,7 +1138,7 @@ export function registerQuotaRoutes({
           } else {
             if (!/^https?:\/\//i.test(rawUrl) && /^[A-Za-z0-9_-]{6,20}$/.test(rawUrl)) {
               rawUrl = isAssoc
-                ? `https://kstat.surveys.kr/2026/P26042401A/index.asp?KID=${rawUrl}&type=tapi&prid=2026070801&mnid=2026070801&srt=1`
+                ? `https://kstat.surveys.kr/2026/P26042401A/index.asp?KID=${rawUrl}&type=tapi&prid=2026070801&mnid=900001364&srt=1`
                 : `https://kstat.surveys.kr/2026/P26042401B/index.asp?KID=${rawUrl}&type=tapi&prid=2026070802&mnid=900001346&srt=1`;
             }
             normalized.slotUrl = rawUrl;
@@ -1139,7 +1148,7 @@ export function registerQuotaRoutes({
               normalized.ranId = kidMatch[1];
               if (!normalized.evalUrl) {
                 normalized.evalUrl = isAssoc
-                  ? `https://kstat.surveys.kr/2026/P26042401AA/index.asp?KID=${normalized.ranId}&type=tapi&prid=2026070801&mnid=2026070801&srt=2`
+                  ? `https://kstat.surveys.kr/2026/P26042401AA/index.asp?KID=${normalized.ranId}&type=tapi&prid=2026070801&mnid=900001364&srt=2`
                   : `https://kstat.surveys.kr/2026/P26042401BA/index.asp?KID=${normalized.ranId}&type=tapi&prid=2026070802&mnid=900001346&srt=2`;
               }
             }
@@ -1269,19 +1278,11 @@ export function registerQuotaRoutes({
   app.delete('/api/quota/:fileName', (req, res) => {
     try {
       const safeFilename = path.basename(req.params.fileName);
-      const jsonPath = path.join(quotasDir, safeFilename);
-      if (!fs.existsSync(jsonPath)) {
+      if (!quotaFileExists(safeFilename, quotasDir)) {
         return res.status(404).json({ error: '해당 쿼터 파일을 찾을 수 없습니다.' });
       }
 
-      fs.unlinkSync(jsonPath);
-
-      const excelName = safeFilename.replace('.json', '.xlsx');
-      const excelPath = path.join(quotasDir, excelName);
-      if (fs.existsSync(excelPath)) {
-        fs.unlinkSync(excelPath);
-      }
-
+      deleteQuotaFiles(safeFilename, quotasDir);
       logger.info(`[쿼터 삭제 완료] "${safeFilename}" 및 엑셀 파일이 삭제되었습니다.`);
 
       res.json({
@@ -1302,9 +1303,9 @@ export function registerQuotaRoutes({
     }
 
     const safeFilename = path.basename(fileName);
-    const jsonPath = path.join(quotasDir, safeFilename);
+    const jsonPath = resolveQuotaReadPath(safeFilename, quotasDir);
 
-    if (!fs.existsSync(jsonPath)) {
+    if (!jsonPath || !fs.existsSync(jsonPath)) {
       return res.status(404).json({ error: '해당 쿼터 파일을 찾을 수 없습니다.' });
     }
 

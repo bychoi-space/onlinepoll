@@ -60,12 +60,29 @@ import {
   syncHrcEnergyCampaignFromGoogleSheet,
   findHrcCrossCampaignDuplicatePhones
 } from '../utils/hrc-energy-sheet-sync.js';
+import { checkCanSyncCampaign } from '../services/task-manager.js';
 
 export function registerSyncRoutes({
   app,
   quotasDir,
   syncAssocCampaignToQuotaFile
 }) {
+  // 배치가 가동 중인 캠페인(또는 동일 조사원 계정)에 대해 외부 포털 스크래핑/동기화가 세션을 튕기지 않도록 보호
+  app.use('/api/campaigns/:id', (req, res, next) => {
+    if (req.method !== 'POST') return next();
+    const subPath = String(req.path || '');
+    const isExternalSyncOrBind = /^\/(sync-|bind-)/.test(subPath);
+    if (!isExternalSyncOrBind) return next();
+    const camp = CampaignStore.getCampaignById(req.params.id);
+    if (!camp) return next();
+    const check = checkCanSyncCampaign(camp);
+    if (!check.ok) {
+      logger.warn(`[동기화 충돌 차단] ${check.error}`);
+      return res.status(409).json({ error: check.error });
+    }
+    return next();
+  });
+
   // 케이스탯 슬롯 파싱 및 쿼터 바인딩 API
   app.post('/api/kstat/fetch-slots', async (req, res) => {
     const { listUrl, marketName = '', maxPages = 5, loginId, loginPw } = req.body;

@@ -1458,7 +1458,20 @@ export function renderHrcEnergyQuotaTable({
       const seq = Number(cb.getAttribute('data-seq'));
       if (cb.checked) checkedHrcSeqs.add(seq);
       else checkedHrcSeqs.delete(seq);
-      if (typeof onReRender === 'function') onReRender(db);
+      const tr = cb.closest('tr');
+      if (tr) tr.classList.toggle('row-focused', cb.checked);
+      if (cbAll) {
+        cbAll.checked = visibleSeqs.length > 0 && visibleSeqs.every(s => checkedHrcSeqs.has(s));
+      }
+      const nextCnt = visibleIndexed.filter(r => !isHrcItemDone(r.item) && checkedHrcSeqs.has(r.seq)).length;
+      const topBtn = document.getElementById('btn-hrc-top-batch-run');
+      if (topBtn) {
+        topBtn.dataset.hasTargets = nextCnt > 0 ? '1' : '0';
+        topBtn.disabled = nextCnt === 0;
+        topBtn.className = `btn-pill ${nextCnt > 0 ? 'btn-pill-primary' : 'btn-pill-secondary'} btn-pill-small font-bold`;
+        topBtn.style.cssText = nextCnt > 0 ? 'background:#16a34a; border-color:#16a34a; color:#fff;' : '';
+        topBtn.innerHTML = `<i class="fa-solid fa-play"></i> ${nextCnt > 0 ? `${isAllUsesMode ? '체크 쿼터' : `[${escapeHtml(activeUseSummaryLabel)}]`} 배치 바로 실행 (${nextCnt}건)` : '실행할 용도/쿼터를 선택하세요 (0건)'}`;
+      }
       if (typeof onSelectionChange === 'function') onSelectionChange();
     });
   });
@@ -2653,7 +2666,18 @@ export function renderKmacKbpiQuotaTable({
       const seq = Number(cb.getAttribute('data-seq'));
       if (cb.checked) checkedKbpiSeqs.add(seq);
       else checkedKbpiSeqs.delete(seq);
-      if (typeof onReRender === 'function') onReRender(db);
+      const tr = cb.closest('tr');
+      if (tr) tr.classList.toggle('row-focused', cb.checked);
+      if (cbAll) {
+        cbAll.checked = visiblePendingSeqs.length > 0 && visiblePendingSeqs.every(s => checkedKbpiSeqs.has(s));
+      }
+      const nextCnt = visibleIndexed.filter(r => !r.done && checkedKbpiSeqs.has(r.seq)).length;
+      const topBtn = kbpiBar?.querySelector('#btn-kbpi-top-batch-run') || document.getElementById('btn-kbpi-top-batch-run');
+      if (topBtn) {
+        topBtn.dataset.hasTargets = nextCnt > 0 ? '1' : '0';
+        topBtn.disabled = nextCnt === 0;
+        topBtn.innerHTML = `<i class="fa-solid fa-play"></i> 선택 구분 배치 실행 (${nextCnt}명)`;
+      }
       if (typeof onSelectionChange === 'function') onSelectionChange();
     });
   });
@@ -2937,7 +2961,18 @@ export function renderRelimForestryQuotaTable({
       const seq = Number(cb.getAttribute('data-seq'));
       if (cb.checked) checkedRelimSeqs.add(seq);
       else checkedRelimSeqs.delete(seq);
-      if (typeof onReRender === 'function') onReRender(db);
+      const tr = cb.closest('tr');
+      if (tr) tr.classList.toggle('row-focused', cb.checked);
+      if (cbAll) {
+        cbAll.checked = visibleSelectableSeqs.length > 0 && visibleSelectableSeqs.every(s => checkedRelimSeqs.has(s));
+      }
+      const nextCnt = visibleSelectableSeqs.filter(s => checkedRelimSeqs.has(s)).length;
+      const topBtn = relimBar?.querySelector('#btn-relim-top-batch-run') || document.getElementById('btn-relim-top-batch-run');
+      if (topBtn) {
+        topBtn.dataset.hasTargets = nextCnt > 0 ? '1' : '0';
+        topBtn.disabled = nextCnt === 0;
+        topBtn.innerHTML = `<i class="fa-solid fa-play"></i> 선택 구분 99% 안전 배치 실행 (${nextCnt}건)`;
+      }
       if (typeof onSelectionChange === 'function') onSelectionChange();
     });
   });
@@ -3188,7 +3223,18 @@ export function renderEnergyTransportQuotaTable({
       const seq = Number(cb.getAttribute('data-seq'));
       if (cb.checked) checkedEtpSeqs.add(seq);
       else checkedEtpSeqs.delete(seq);
-      if (typeof onReRender === 'function') onReRender(db);
+      const tr = cb.closest('tr');
+      if (tr) tr.classList.toggle('row-focused', cb.checked);
+      if (checkAllEl) {
+        checkAllEl.checked = actionableVisible.length > 0 && actionableVisible.every(r => checkedEtpSeqs.has(r.seq));
+      }
+      const nextCnt = actionableVisible.filter(r => checkedEtpSeqs.has(r.seq)).length;
+      const topBtn = etpBar?.querySelector('#btn-etp-top-batch-run') || document.getElementById('btn-etp-top-batch-run');
+      if (topBtn) {
+        topBtn.dataset.hasTargets = nextCnt > 0 ? '1' : '0';
+        topBtn.disabled = nextCnt === 0;
+        topBtn.innerHTML = `<i class="fa-solid fa-play"></i> 선택 구분 99% 안전 배치 실행 (${nextCnt}건)`;
+      }
       if (typeof onSelectionChange === 'function') onSelectionChange();
     });
   });
@@ -3461,7 +3507,18 @@ export function renderEnergyTransportCommercialQuotaTable({
       const seq = Number(cb.getAttribute('data-seq'));
       if (cb.checked) checkedEtcSeqs.add(seq);
       else checkedEtcSeqs.delete(seq);
-      if (typeof onReRender === 'function') onReRender(db);
+      const tr = cb.closest('tr');
+      if (tr) tr.classList.toggle('row-focused', cb.checked);
+      if (checkAllEl) {
+        checkAllEl.checked = actionableVisible.length > 0 && actionableVisible.every(r => checkedEtcSeqs.has(r.seq));
+      }
+      const nextCnt = actionableVisible.filter(r => checkedEtcSeqs.has(r.seq)).length;
+      const topBtn = etcBar?.querySelector('#btn-etc-top-batch-run') || document.getElementById('btn-etc-top-batch-run');
+      if (topBtn) {
+        topBtn.dataset.hasTargets = nextCnt > 0 ? '1' : '0';
+        topBtn.disabled = nextCnt === 0;
+        topBtn.innerHTML = `<i class="fa-solid fa-play"></i> 선택 구분 99% 안전 배치 실행 (${nextCnt}건)`;
+      }
       if (typeof onSelectionChange === 'function') onSelectionChange();
     });
   });

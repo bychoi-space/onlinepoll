@@ -2,46 +2,46 @@
  * 설문조사 상세 작업실 제어 스크립트 (survey-detail.js)
  * 2-Tier 와이드 쿼터 뷰, 쿼터 항목별 진행 트래커, 2-Phase 파일럿 & 배치 파이프라인 제어
  */
-import { escapeHtml } from './modules/blueprint-utils.js';
-import { syncMetrixInputsToState, renderMetrixBlueprint } from './modules/blueprint-metrix.js';
-import { renderAssocBlueprint } from './modules/blueprint-assoc.js';
+import { escapeHtml, configureStep2Header } from './modules/blueprint-utils.js?v=20261204_sys_v5';
+import { syncMetrixInputsToState, renderMetrixBlueprint } from './modules/blueprint-metrix.js?v=20261204_sys_v5';
+import { renderAssocBlueprint } from './modules/blueprint-assoc.js?v=20261204_sys_v5';
 import {
   resolveGlobalriAgeGroupKey,
   createGlobalriBlueprintController
-} from './modules/blueprint-globalri.js';
+} from './modules/blueprint-globalri.js?v=20261204_sys_v5';
 import {
   renderKonaBlueprint,
   renderHrcEnergyBlueprint,
   renderGallupReturnFarmBlueprint,
   renderGallupAgriworkBlueprint
-} from './modules/blueprint-gallup-hrc-kona.js?v=20261130_agriwork_5acc';
+} from './modules/blueprint-gallup-hrc-kona.js?v=20261204_sys_v5';
 import {
   renderKmacKbpiBlueprint,
   refreshKbpiBrandScanGuidePanel,
   collectKmacKbpiPolicyFromDom
-} from './modules/blueprint-kbpi.js?v=20261130_kbpi_pop1';
+} from './modules/blueprint-kbpi.js?v=20261204_sys_v5';
 import {
   renderRelimForestryBlueprint,
   collectRelimForestryPolicyFromDom
-} from './modules/blueprint-relim-forestry.js?v=20261127_relim_v1';
+} from './modules/blueprint-relim-forestry.js?v=20261204_sys_v5';
 import {
   renderEnergyTransportBlueprint,
   collectEnergyTransportPolicyFromDom,
   renderEnergyTransportCommercialBlueprint,
   collectEnergyTransportCommercialPolicyFromDom
-} from './modules/blueprint-energy-transport.js?v=20261201_etp_v4';
+} from './modules/blueprint-energy-transport.js?v=20261204_sys_v5';
 import {
   renderUniversalStep3SegmentPanel,
   resolveSurveySegmentAxes,
   isQuotaItemDone
-} from './modules/quota-segment-filter.js?v=20261201_etp_v4';
+} from './modules/quota-segment-filter.js?v=20261204_sys_v5';
 import {
   PRESET_STANDARD,
   PRESET_GROWTH,
   PRESET_TRADITIONAL,
   PRESET_ROTATION,
   renderKstatStoreStages
-} from './modules/blueprint-kstat-store.js?v=20261124_kstat_a10b4';
+} from './modules/blueprint-kstat-store.js?v=20261204_sys_v5';
 import {
   renderQuotaTableHead,
   renderEmptyQuotaTableRow,
@@ -60,13 +60,22 @@ import {
   renderRelimForestryQuotaTable,
   renderEnergyTransportQuotaTable,
   renderEnergyTransportCommercialQuotaTable
-} from './modules/quota-table-renderers.js?v=20261201_etp_v4';
+} from './modules/quota-table-renderers.js?v=20261204_sys_v5';
+import {
+  createResilientSseMonitor,
+  appendBoundedTerminalLog
+} from './modules/detail-sse-monitor.js?v=20261204_sys_v5';
+import { initKstatSlotAndMerchantModals } from './modules/detail-kstat-slots.js?v=20261204_sys_v5';
+import {
+  handleEditableQuotaCellClick,
+  createAutoSaveCampaignQuotas
+} from './modules/detail-inline-editor.js?v=20261204_sys_v5';
 import {
   showToast,
   showConfirmModal,
   showPromptModal,
   showSelectModal
-} from './ui-feedback.js';
+} from './ui-feedback.js?v=20261204_sys_v5';
 
 
 async function initSurveyDetailPage() {
@@ -74,7 +83,7 @@ async function initSurveyDetailPage() {
   const campId = urlParams.get('id');
 
   if (!campId) {
-    alert('잘못된 접근입니다. 캠페인 ID가 없습니다.');
+    showToast('잘못된 접근입니다. 캠페인 ID가 없습니다.', 'error');
     window.location.href = 'index.html';
     return;
   }
@@ -2286,11 +2295,119 @@ async function initSurveyDetailPage() {
   }
 
   // ------------------------------------------------------------------------
-  // 2. 쿼터 테이블 렌더링 & 항목별 진행 트래커 (와이드 뷰)
+  // 2. 쿼터 테이블 렌더링 & 항목별 진행 트래커 (와이드 뷰 + 실시간 검색·페이지 크기 제어)
   // ------------------------------------------------------------------------
+  const quotaTableSearchBar = document.getElementById('quota-table-search-bar');
+  const inputDetailQuotaSearch = document.getElementById('input-detail-quota-search');
+  const btnClearDetailQuotaSearch = document.getElementById('btn-clear-detail-quota-search');
+  const selectDetailPageSize = document.getElementById('select-detail-page-size');
+  const labelDetailQuotaFilterCount = document.getElementById('label-detail-quota-filter-count');
+
+  let detailQuotaSearchQuery = '';
+  let detailQuotaPageSize = 'all';
+  let detailSearchDebounceTimer = null;
+
+  function matchesDetailQuotaRow(item, qLower) {
+    if (!qLower) return true;
+    const fields = [
+      item?.index,
+      item?.seq,
+      item?.uid,
+      item?.memberUid,
+      item?.finalId,
+      item?.listId,
+      item?.ranId,
+      item?.capiResid,
+      item?.companyName,
+      item?.buildingName,
+      item?.sq12BuildingName,
+      item?.marketName,
+      item?.ceoName,
+      item?.contactName,
+      item?.respondentName,
+      item?.name,
+      item?.phone,
+      item?.excelPhone,
+      item?.storePhone,
+      item?.bizNumber,
+      item?.industry,
+      item?.ksicCode,
+      item?.ksicName,
+      item?.mainUse,
+      item?.sectorLabel,
+      item?.vehicleCategory,
+      item?.vehicleModelDesc,
+      item?.region,
+      item?.sido,
+      item?.sigungu,
+      item?.address,
+      item?.roadAddress,
+      item?.surveyorId,
+      item?.surveyorName,
+      item?.accountKey,
+      item?.quotaStatus,
+      item?.status,
+      item?.effectiveRole,
+      item?.selectionType
+    ];
+    return fields.some(val => val !== null && val !== undefined && String(val).toLowerCase().includes(qLower));
+  }
+
+  function buildFilteredQuotaView(fullDb) {
+    const qTrim = String(detailQuotaSearchQuery || '').trim();
+    const qLower = qTrim.toLowerCase();
+    const matched = qLower ? fullDb.filter(row => matchesDetailQuotaRow(row, qLower)) : fullDb;
+    const limitNum = detailQuotaPageSize === 'all' ? 0 : parseInt(detailQuotaPageSize, 10);
+    const sliced = (limitNum > 0 && matched.length > limitNum) ? matched.slice(0, limitNum) : matched;
+
+    if (btnClearDetailQuotaSearch) {
+      btnClearDetailQuotaSearch.classList.toggle('hidden', !qTrim);
+    }
+    if (labelDetailQuotaFilterCount) {
+      if (qTrim && limitNum > 0 && matched.length > sliced.length) {
+        labelDetailQuotaFilterCount.textContent = `검색 ${matched.length}건 중 상위 ${sliced.length}건 (전체 ${fullDb.length}건)`;
+      } else if (qTrim) {
+        labelDetailQuotaFilterCount.textContent = `검색 결과 ${matched.length}건 / 전체 ${fullDb.length}건`;
+      } else if (limitNum > 0 && fullDb.length > sliced.length) {
+        labelDetailQuotaFilterCount.textContent = `상위 ${sliced.length}건 표시 / 전체 ${fullDb.length}건`;
+      } else {
+        labelDetailQuotaFilterCount.textContent = `전체 ${fullDb.length}건`;
+      }
+    }
+    return { viewDb: sliced, matchedCount: matched.length, hasSearchFilter: Boolean(qTrim) };
+  }
+
+  if (inputDetailQuotaSearch) {
+    inputDetailQuotaSearch.addEventListener('input', (ev) => {
+      detailQuotaSearchQuery = ev.target.value || '';
+      if (detailSearchDebounceTimer) clearTimeout(detailSearchDebounceTimer);
+      detailSearchDebounceTimer = setTimeout(() => {
+        renderQuotaTable(currentCampaign?.quotaDatabase || []);
+      }, 120);
+    });
+  }
+
+  if (btnClearDetailQuotaSearch) {
+    btnClearDetailQuotaSearch.addEventListener('click', () => {
+      detailQuotaSearchQuery = '';
+      if (inputDetailQuotaSearch) inputDetailQuotaSearch.value = '';
+      renderQuotaTable(currentCampaign?.quotaDatabase || []);
+    });
+  }
+
+  if (selectDetailPageSize) {
+    selectDetailPageSize.addEventListener('change', (ev) => {
+      detailQuotaPageSize = ev.target.value || 'all';
+      renderQuotaTable(currentCampaign?.quotaDatabase || []);
+    });
+  }
+
   function renderQuotaTable(db) {
-    // KPI 카운트 집계
-    const total = db.length;
+    const fullDb = Array.isArray(db) ? db : [];
+    const reRenderFull = () => renderQuotaTable(currentCampaign?.quotaDatabase || fullDb);
+
+    // KPI 카운트 집계 (항상 전체 원본 쿼터 기준 유지)
+    const total = fullDb.length;
     const isHrcEnergy = (currentCampaign?.surveyType === 'hrc_energy');
     const isGlobalriLiteracy = (currentCampaign?.surveyType === 'globalri_literacy');
     const isGallupReturnFarm = (currentCampaign?.surveyType === 'gallup_return_farm');
@@ -2305,7 +2422,7 @@ async function initSurveyDetailPage() {
     let completed = 0;
     let mappedSlots = 0;
 
-    db.forEach(item => {
+    fullDb.forEach(item => {
       const st = item.quotaStatus || item.status || 'ready';
       if (st === 'pilot_done' || st === '진행중(98%)' || String(st).includes('98%') || String(st).includes('99%') || String(item.status || '').includes('99%') || String(st).includes('F05_2') || String(st).includes('완료직전')) pilot++;
       else if (st === 'completed' || st === '완료' || st === '조사완료' || String(item.status || '').includes('완료(100%)')) completed++;
@@ -2315,7 +2432,7 @@ async function initSurveyDetailPage() {
     });
 
     if (isRelimForestry) {
-      const effItems = db.filter(i => i.effectiveRole === '선정(유효)' || i.effectiveRole === '예비(선정대체)');
+      const effItems = fullDb.filter(i => i.effectiveRole === '선정(유효)' || i.effectiveRole === '예비(선정대체)');
       const effTotal = effItems.length || total;
       const effReady = Math.max(0, effTotal - pilot - completed);
       kpiTotal.textContent = `${effTotal} (전체 ${total})`;
@@ -2325,7 +2442,7 @@ async function initSurveyDetailPage() {
       const rate = effTotal > 0 ? Math.round(((pilot + completed) / effTotal) * 100) : 0;
       kpiRate.textContent = `${rate}%`;
     } else if (isHrcEnergy) {
-      const selItems = db.filter(i => i.selectionType === '선정');
+      const selItems = fullDb.filter(i => i.selectionType === '선정');
       const selTotal = selItems.length || total;
       const selDone = selItems.filter(i => i.quotaStatus === 'completed' || i.status === '완료').length;
       const selReady = Math.max(0, selTotal - selDone);
@@ -2389,6 +2506,9 @@ async function initSurveyDetailPage() {
     }
     if (total === 0 && universalStep3PanelTop) {
       universalStep3PanelTop.classList.add('d-none');
+    }
+    if (quotaTableSearchBar) {
+      quotaTableSearchBar.classList.toggle('hidden', total === 0);
     }
 
     if (total === 0) {
@@ -2459,36 +2579,36 @@ async function initSurveyDetailPage() {
     if (execSurveyorLabel) execSurveyorLabel.textContent = currentSurveyor;
     if (execSlotCountLabel) {
       if (isEnergyTransportCommercial) {
-        const taxiCnt = db.filter(i => i.sectorCode === 'TAXI' || String(i.sectorLabel || '').includes('택시')).length;
-        const frtCnt = db.filter(i => i.sectorCode === 'FREIGHT' || String(i.sectorLabel || '').includes('화물')).length;
+        const taxiCnt = fullDb.filter(i => i.sectorCode === 'TAXI' || String(i.sectorLabel || '').includes('택시')).length;
+        const frtCnt = fullDb.filter(i => i.sectorCode === 'FREIGHT' || String(i.sectorLabel || '').includes('화물')).length;
         execSlotCountLabel.textContent = `개인택시 ${taxiCnt}건 · 개인화물 ${frtCnt}건 (CAPI 바인딩 ${mappedSlots}/${total}건)`;
       } else if (isEnergyTransportPrivate) {
-        const vanCnt = db.filter(i => i.vehicleCategory === '승합').length;
-        const truckCnt = db.filter(i => i.vehicleCategory === '화물').length;
+        const vanCnt = fullDb.filter(i => i.vehicleCategory === '승합').length;
+        const truckCnt = fullDb.filter(i => i.vehicleCategory === '화물').length;
         execSlotCountLabel.textContent = `승합 ${vanCnt}건 · 화물 ${truckCnt}건 (서울12·인천18·경기16 총 ${total}건)`;
       } else if (isGallupAgriwork) {
-        const ownerCnt = db.filter(i => i.surveySubType === 'owner').length;
-        const workerCnt = db.filter(i => i.surveySubType === 'worker').length;
+        const ownerCnt = fullDb.filter(i => i.surveySubType === 'owner').length;
+        const workerCnt = fullDb.filter(i => i.surveySubType === 'worker').length;
         execSlotCountLabel.textContent = `경영체 ${ownerCnt}건 · 근로자 ${workerCnt}건 (총 ${total}건 장착)`;
       } else if (isRelimForestry) {
-        const effCnt = db.filter(i => i.effectiveRole === '선정(유효)' || i.effectiveRole === '예비(선정대체)').length || 197;
+        const effCnt = fullDb.filter(i => i.effectiveRole === '선정(유효)' || i.effectiveRole === '예비(선정대체)').length || 197;
         execSlotCountLabel.textContent = `유효목표 ${effCnt}건 / 전체 ${total}건 장착`;
       } else if (isKmacKbpi) {
-        const seoulCnt = db.filter(i => i.region === '서울').length;
-        const incheonCnt = db.filter(i => i.region === '인천').length;
+        const seoulCnt = fullDb.filter(i => i.region === '서울').length;
+        const incheonCnt = fullDb.filter(i => i.region === '인천').length;
         execSlotCountLabel.textContent = `서울 ${seoulCnt}명 · 인천 ${incheonCnt}명 (총 ${total}명 장착)`;
       } else if (isMetrixSeoul) {
         execSlotCountLabel.textContent = `2개 계정(2010·2016) ${total}개 사업체 장착`;
       } else if (isMetrix) {
-        const closedCnt = db.filter(i => i.isClosedBiz || String(i.bizStatus || '').includes('폐업') || i.quotaStatus === 'excluded').length;
-        const uniqAccCnt = new Set(db.map(i => i.surveyorId || i.loginId).filter(Boolean)).size || 4;
+        const closedCnt = fullDb.filter(i => i.isClosedBiz || String(i.bizStatus || '').includes('폐업') || i.quotaStatus === 'excluded').length;
+        const uniqAccCnt = new Set(fullDb.map(i => i.surveyorId || i.loginId).filter(Boolean)).size || 4;
         execSlotCountLabel.textContent = `${uniqAccCnt}계정 ${total}건 (유효 ${total - closedCnt}건)`;
       } else if (isGallupReturnFarm) {
         execSlotCountLabel.textContent = `선정명단 ${total}명 장착`;
       } else if (isGlobalriLiteracy) {
         execSlotCountLabel.textContent = `진행중 대상자 ${total}명 장착`;
       } else if (isHrcEnergy) {
-        const selCnt = db.filter(i => i.selectionType === '선정').length;
+        const selCnt = fullDb.filter(i => i.selectionType === '선정').length;
         execSlotCountLabel.textContent = `선정 ${selCnt}건 / 전체 ${total}건`;
       } else {
         const slotPct = total > 0 ? Math.round((mappedSlots / total) * 100) : 0;
@@ -2584,24 +2704,49 @@ async function initSurveyDetailPage() {
       return;
     }
 
+    const { viewDb, matchedCount, hasSearchFilter } = buildFilteredQuotaView(fullDb);
+    if (hasSearchFilter && matchedCount === 0) {
+      if (isHrcEnergy) {
+        renderHrcStep3MainUsePanel({
+          db: fullDb,
+          panelEl: document.getElementById('hrc-step3-mainuse-panel'),
+          selectedHrcMainUses,
+          checkedHrcSeqs,
+          onSyncAll: () => {
+            reRenderFull();
+            updateButtonStates();
+          },
+          onTriggerBatchRun: (mode) => triggerBatchRun(mode)
+        });
+      }
+      quotaTableBody.innerHTML = `
+        <tr>
+          <td colspan="20" class="empty-table-msg">
+            <i class="fa-solid fa-magnifying-glass text-dim"></i> 검색어 "<strong>${escapeHtml(detailQuotaSearchQuery)}</strong>"와 일치하는 쿼터 행이 없습니다.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
     // [2026년 에너지총조사 수송부문 실태조사 - 영업용 개인택시·화물 23건 테이블 + GIFT CAPI 바인딩 툴바]
     if (isEnergyTransportCommercial) {
-      const axes = resolveSurveySegmentAxes('energy_transport_commercial', db);
+      const axes = resolveSurveySegmentAxes('energy_transport_commercial', fullDb);
       if (axes.length > 0 && (!activeSegmentAxisId || !axes.some(a => a.id === activeSegmentAxisId))) {
         activeSegmentAxisId = axes[0].id;
       }
       renderEnergyTransportCommercialQuotaTable({
-        db,
+        db: viewDb,
         quotaTableBody,
         checkedEtcSeqs,
         activeAxisId: activeSegmentAxisId,
         selectedSegments: selectedUniversalSegments,
         onAxisChange: (nextAxis) => {
           activeSegmentAxisId = nextAxis;
-          renderQuotaTable(db);
+          reRenderFull();
           updateButtonStates();
         },
-        onReRender: renderQuotaTable,
+        onReRender: reRenderFull,
         onSelectionChange: () => {
           updateButtonStates();
         },
@@ -2615,22 +2760,22 @@ async function initSurveyDetailPage() {
 
     // [2026년 에너지총조사 수송부문 실태조사 - 자가용·관용차 46건 테이블 + 구분자별 분할 툴바]
     if (isEnergyTransportPrivate) {
-      const axes = resolveSurveySegmentAxes('energy_transport_private', db);
+      const axes = resolveSurveySegmentAxes('energy_transport_private', fullDb);
       if (axes.length > 0 && (!activeSegmentAxisId || !axes.some(a => a.id === activeSegmentAxisId))) {
         activeSegmentAxisId = axes[0].id;
       }
       renderEnergyTransportQuotaTable({
-        db,
+        db: viewDb,
         quotaTableBody,
         checkedEtpSeqs,
         activeAxisId: activeSegmentAxisId,
         selectedSegments: selectedUniversalSegments,
         onAxisChange: (nextAxis) => {
           activeSegmentAxisId = nextAxis;
-          renderQuotaTable(db);
+          reRenderFull();
           updateButtonStates();
         },
-        onReRender: renderQuotaTable,
+        onReRender: reRenderFull,
         onSelectionChange: () => {
           updateButtonStates();
         },
@@ -2644,16 +2789,16 @@ async function initSurveyDetailPage() {
 
     // [한국갤럽 2025년 기준 농업고용인력 실태조사 (경영체 88 + 내국인근로자 39 = 127건) 테이블 + 구분자 선택 툴바]
     if (isGallupAgriwork) {
-      if (!agriworkSelectionInitialized && db.length > 0) {
+      if (!agriworkSelectionInitialized && fullDb.length > 0) {
         agriworkSelectionInitialized = true;
         // Rule 11: 대량 일괄 구동 방지를 위해 초기 0건 선택 상태로 시작 (빠른 구분 버튼 또는 STEP 3 구분자 카드 선택)
       }
       renderGallupAgriworkQuotaTable({
-        db,
+        db: viewDb,
         quotaTableBody,
         checkedAgriworkSeqs,
         completed,
-        onReRender: renderQuotaTable,
+        onReRender: reRenderFull,
         onSelectionChange: () => updateButtonStates(),
         onTriggerBatchRun: (mode) => triggerBatchRun(mode || 'selected'),
         onSyncPortal: () => syncGallupAgriworkPortal()
@@ -2664,22 +2809,22 @@ async function initSurveyDetailPage() {
 
     // [2025년 기준 산림·정원산업조사 선정·예비 표본 테이블 + 구분자별 분할 툴바]
     if (isRelimForestry) {
-      const axes = resolveSurveySegmentAxes('relim_forestry', db);
+      const axes = resolveSurveySegmentAxes('relim_forestry', fullDb);
       if (axes.length > 0 && (!activeSegmentAxisId || !axes.some(a => a.id === activeSegmentAxisId))) {
         activeSegmentAxisId = axes[0].id;
       }
       renderRelimForestryQuotaTable({
-        db,
+        db: viewDb,
         quotaTableBody,
         checkedRelimSeqs,
         activeAxisId: activeSegmentAxisId,
         selectedSegments: selectedUniversalSegments,
         onAxisChange: (nextAxis) => {
           activeSegmentAxisId = nextAxis;
-          renderQuotaTable(db);
+          reRenderFull();
           updateButtonStates();
         },
-        onReRender: renderQuotaTable,
+        onReRender: reRenderFull,
         onSelectionChange: () => {
           updateButtonStates();
         },
@@ -2693,23 +2838,23 @@ async function initSurveyDetailPage() {
 
     // [KMAC 2027년 한국산업의브랜드파워(K-BPI) 150명 표본 테이블 + 구분자별 분할 툴바]
     if (isKmacKbpi) {
-      const axes = resolveSurveySegmentAxes('kmac_kbpi', db);
+      const axes = resolveSurveySegmentAxes('kmac_kbpi', fullDb);
       if (axes.length > 0 && (!activeSegmentAxisId || !axes.some(a => a.id === activeSegmentAxisId))) {
         activeSegmentAxisId = axes[0].id;
       }
       renderKmacKbpiQuotaTable({
-        db,
+        db: viewDb,
         quotaTableBody,
         checkedKbpiSeqs,
         activeAxisId: activeSegmentAxisId,
         selectedSegments: selectedUniversalSegments,
         onAxisChange: (nextAxis) => {
           activeSegmentAxisId = nextAxis;
-          renderQuotaTable(db);
+          reRenderFull();
           updateButtonStates();
           refreshKbpiGuideIfMounted();
         },
-        onReRender: renderQuotaTable,
+        onReRender: reRenderFull,
         onSelectionChange: () => {
           updateButtonStates();
           refreshKbpiGuideIfMounted();
@@ -2731,9 +2876,9 @@ async function initSurveyDetailPage() {
 
     // [서울시 소상공인 사업체 패널조사(5차) 2개 계정(2010·2016) 테이블 + 구글 시트 연동 툴바]
     if (isMetrixSeoul) {
-      if (!seoulSelectionInitialized && db.length > 0) {
+      if (!seoulSelectionInitialized && fullDb.length > 0) {
         seoulSelectionInitialized = true;
-        db.forEach((item, idx) => {
+        fullDb.forEach((item, idx) => {
           const seq = Number(item.index || item.seq || (idx + 1));
           const isDone = (item.quotaStatus === 'completed' || String(item.status || '').includes('완료(100%)') || item.status === '완료');
           const isWait99 = (item.quotaStatus === 'pilot_done' || String(item.status || '').includes('99%') || String(item.quotaStatus || '').includes('99%'));
@@ -2744,12 +2889,12 @@ async function initSurveyDetailPage() {
       }
 
       renderMetrixSeoulQuotaTable({
-        db,
+        db: viewDb,
         quotaTableBody,
         campId,
         googleSheetUrl: currentCampaign?.googleSheetUrl,
         checkedSeoulSeqs,
-        onReRender: renderQuotaTable,
+        onReRender: reRenderFull,
         onTriggerBatchRun: () => triggerBatchRun(),
         onSyncGoogleSheet: async () => {
           const res = await fetch(`/api/campaigns/${encodeURIComponent(campId)}/sync-seoul-panel-sheet`, { method: 'POST' });
@@ -2769,9 +2914,9 @@ async function initSurveyDetailPage() {
 
     // [한국갤럽 2026년 귀농귀촌 실태조사(귀농) 15개 컬럼 테이블 렌더링 + 체크박스 선택 바]
     if (isGallupReturnFarm) {
-      if (!gallupSelectionInitialized && db.length > 0) {
+      if (!gallupSelectionInitialized && fullDb.length > 0) {
         gallupSelectionInitialized = true;
-        db.forEach((item, idx) => {
+        fullDb.forEach((item, idx) => {
           const seq = Number(item.index || item.seq || (idx + 1));
           const isDone = (item.quotaStatus === 'completed' || item.status === '조사완료');
           const isPilotWait = (item.quotaStatus === 'pilot_done' || String(item.status || '').includes('완료직전'));
@@ -2782,11 +2927,11 @@ async function initSurveyDetailPage() {
       }
 
       renderGallupQuotaTable({
-        db,
+        db: viewDb,
         quotaTableBody,
         checkedGallupSeqs,
         completed,
-        onReRender: renderQuotaTable,
+        onReRender: reRenderFull,
         onTriggerBatchRun: () => triggerBatchRun()
       });
       return;
@@ -2799,13 +2944,13 @@ async function initSurveyDetailPage() {
     }
 
     if (isGlobalriLiteracy) {
-      if (!globalriSelectionInitialized && db.length > 0) {
+      if (!globalriSelectionInitialized && fullDb.length > 0) {
         globalriSelectionInitialized = true;
-        const guidedUncompleted = db.filter(item => item.guideApplied && item.quotaStatus !== 'completed' && item.status !== '완료');
+        const guidedUncompleted = fullDb.filter(item => item.guideApplied && item.quotaStatus !== 'completed' && item.status !== '완료');
         if (guidedUncompleted.length > 0) {
           guidedUncompleted.forEach((item, idx) => checkedGlobalriSeqs.add(Number(item.index || item.seq || (idx + 1))));
         } else {
-          db.forEach((item, idx) => {
+          fullDb.forEach((item, idx) => {
             const seq = Number(item.index || item.seq || (idx + 1));
             const isDone = (item.quotaStatus === 'completed' || item.status === '완료');
             if (!isDone && resolveGlobalriAgeGroupKey(item) === 'age20') {
@@ -2816,12 +2961,12 @@ async function initSurveyDetailPage() {
       }
 
       renderGlobalriQuotaTable({
-        db,
+        db: viewDb,
         quotaTableBody,
         checkedGlobalriSeqs,
         globalriAgePolicies: globalriCtrl.getPolicies(),
         blueprintStageGrid,
-        onReRender: renderQuotaTable,
+        onReRender: reRenderFull,
         onRenderGlobalriAgeGroupCards: () => globalriCtrl.renderGlobalriAgeGroupCards(),
         onApplyGlobalriQuickCheck: (mode, list) => globalriCtrl.applyGlobalriQuickCheck(mode, list),
         onRebuildGlobalriAgeGroupStats: (list) => globalriCtrl.rebuildGlobalriAgeGroupStats(list),
@@ -2837,9 +2982,9 @@ async function initSurveyDetailPage() {
 
     // [한국리서치 TAPI 2025년 기준 에너지총조사 건물 부문 테이블 렌더링 + [주 용도] 구분 선택]
     if (isHrcEnergy) {
-      if (!hrcSelectionInitialized && db.length > 0) {
+      if (!hrcSelectionInitialized && fullDb.length > 0) {
         hrcSelectionInitialized = true;
-        db.forEach((item, idx) => {
+        fullDb.forEach((item, idx) => {
           const seq = Number(item.index || item.seq || (idx + 1));
           if (!isHrcItemDone(item) && item.selectionType === '선정') {
             checkedHrcSeqs.add(seq);
@@ -2848,12 +2993,12 @@ async function initSurveyDetailPage() {
       }
 
       renderHrcEnergyQuotaTable({
-        db,
+        db: viewDb,
         quotaTableBody,
         campId,
         checkedHrcSeqs,
         selectedHrcMainUses,
-        onReRender: renderQuotaTable,
+        onReRender: reRenderFull,
         onSelectionChange: () => {
           updateButtonStates();
         },
@@ -2882,12 +3027,12 @@ async function initSurveyDetailPage() {
       });
 
       renderHrcStep3MainUsePanel({
-        db,
+        db: fullDb,
         panelEl: document.getElementById('hrc-step3-mainuse-panel'),
         selectedHrcMainUses,
         checkedHrcSeqs,
         onSyncAll: () => {
-          renderQuotaTable(currentCampaign?.quotaDatabase || db);
+          reRenderFull();
           updateButtonStates();
         },
         onTriggerBatchRun: (mode) => triggerBatchRun(mode)
@@ -2900,7 +3045,7 @@ async function initSurveyDetailPage() {
 
     // [코나체인 화성특례시 청소년 설문 전용 9개 컬럼 테이블 렌더링]
     if (isKona) {
-      renderKonaQuotaTable({ db, quotaTableBody });
+      renderKonaQuotaTable({ db: viewDb, quotaTableBody });
       return;
     }
 
@@ -2911,19 +3056,19 @@ async function initSurveyDetailPage() {
 
     // [메트릭스 경기도 소상공인 패널 5계정 통합 테이블 렌더링]
     if (isMetrix) {
-      if (!metrixSelectionInitialized && db.length > 0) {
+      if (!metrixSelectionInitialized && fullDb.length > 0) {
         metrixSelectionInitialized = true;
         // 최초 진입 시 전체 미완료 항목 자동 체크를 수행하지 않고 0건 선택 상태에서 시작 (선택된 업체만 실행 보장)
       }
 
       renderMetrixQuotaTable({
-        db,
+        db: viewDb,
         quotaTableBody,
         campId,
         googleSheetUrl: currentCampaign?.googleSheetUrl,
         metrixPolicy: metrixPolicyState || currentCampaign?.masterBaseline?.policy || {},
         checkedMetrixSeqs,
-        onReRender: renderQuotaTable,
+        onReRender: reRenderFull,
         onSelectionChange: () => updateButtonStates(),
         onTriggerBatchRun: (mode) => triggerBatchRun(mode || 'selected'),
         onSyncMetrix622: async () => {
@@ -2937,7 +3082,7 @@ async function initSurveyDetailPage() {
           appendLog('success', `✅ [경기도 소상공인 통합 동기화] ${data.message}`);
           await loadCampaign();
           await loadBlueprint();
-          alert(data.message);
+          showToast(data.message, 'success');
         },
         onToggleClosedBiz: async (seqOrPayload, isClosedBizArg, excelPhoneArg) => {
           try {
@@ -2962,7 +3107,7 @@ async function initSurveyDetailPage() {
             appendLog('info', `✓ ${data.message}`);
           } catch (err) {
             appendLog('error', `업데이트 실패: ${err.message}`);
-            alert('업데이트 실패: ' + err.message);
+            showToast('업데이트 실패: ' + err.message, 'error');
           }
         }
       });
@@ -2973,7 +3118,7 @@ async function initSurveyDetailPage() {
     // [상인회 전용 10개 컬럼 테이블 렌더링]
     if (isAssoc) {
       renderAssocQuotaTable({
-        db,
+        db: viewDb,
         quotaTableBody,
         currentCampaign,
         currentSurveyor,
@@ -2986,7 +3131,7 @@ async function initSurveyDetailPage() {
       return;
     }
 
-    quotaTableBody.innerHTML = db.map((item, idx) => {
+    quotaTableBody.innerHTML = viewDb.map((item, idx) => {
       const seq = item.index || item.seq || (idx + 1);
       const st = item.quotaStatus || 'ready';
       let statusHtml = '<span class="badge-status ready">대기</span>';
@@ -3293,176 +3438,19 @@ async function initSurveyDetailPage() {
       return;
     }
 
-    const slotBadge = e.target.closest('.quota-slot-badge');
-    if (slotBadge) {
-      e.stopPropagation();
-      const targetSeq = parseInt(slotBadge.getAttribute('data-slot-seq'), 10) || null;
-      if (typeof window.openSlotModal === 'function') {
-        window.openSlotModal(targetSeq);
-      }
-      return;
-    }
-
-    const cell = e.target.closest('.editable-quota-cell');
-    if (!cell || cell.querySelector('input, select')) return;
-
-    const rowIdx = parseInt(cell.dataset.idx, 10);
-    const field = cell.dataset.field;
-    if (!currentCampaign || !Array.isArray(currentCampaign.quotaDatabase)) return;
-
-    const item = currentCampaign.quotaDatabase.find(b => (b.index || b.seq) === rowIdx);
-    if (!item) return;
-
-    if (field === 'ceoGender') {
-      const currentVal = item.ceoGender || '';
-      cell.innerHTML = `
-        <select class="inline-cell-select">
-          <option value="남" ${currentVal === '남' ? 'selected' : ''}>남</option>
-          <option value="여" ${currentVal === '여' ? 'selected' : ''}>여</option>
-          <option value="" ${!currentVal ? 'selected' : ''}>-</option>
-        </select>
-      `;
-      const select = cell.querySelector('select');
-      select.focus();
-
-      let finished = false;
-      const finishEdit = async () => {
-        if (finished) return;
-        finished = true;
-        const newVal = select.value.trim() || null;
-        if (item.ceoGender !== newVal) {
-          item.ceoGender = newVal;
-          renderQuotaTable(currentCampaign.quotaDatabase);
-          await autoSaveCampaignQuotas();
-        } else {
-          renderQuotaTable(currentCampaign.quotaDatabase);
-        }
-      };
-
-      select.addEventListener('change', finishEdit);
-      select.addEventListener('blur', finishEdit);
-    } else if (field === 'industry') {
-      const currentVal = extractStandardIndustry(item.industry || item.handledItems);
-      const indOptions = ['농산물', '축산물', '수산물', '가공식품', '의류신발', '가정용품', '음식점업', '기타소매', '근린상권'];
-      cell.innerHTML = `
-        <select class="inline-cell-select-md">
-          ${indOptions.map(opt => `<option value="${opt}" ${currentVal === opt ? 'selected' : ''}>${opt}</option>`).join('')}
-        </select>
-      `;
-      const select = cell.querySelector('select');
-      select.focus();
-
-      let finished = false;
-      const finishEdit = async () => {
-        if (finished) return;
-        finished = true;
-        const newVal = select.value.trim() || null;
-        if (item.industry !== newVal) {
-          item.industry = newVal;
-          renderQuotaTable(currentCampaign.quotaDatabase);
-          await autoSaveCampaignQuotas();
-        } else {
-          renderQuotaTable(currentCampaign.quotaDatabase);
-        }
-      };
-
-      select.addEventListener('change', finishEdit);
-      select.addEventListener('blur', finishEdit);
-    } else if (field === 'ceoAge') {
-      const currentVal = item.ceoAge || '';
-      cell.innerHTML = `
-        <input type="number" min="20" max="95" class="inline-cell-input" value="${currentVal}" placeholder="나이" />
-      `;
-      const input = cell.querySelector('input');
-      input.focus();
-      input.select();
-
-      let finished = false;
-      const finishEdit = async () => {
-        if (finished) return;
-        finished = true;
-        const rawVal = input.value.trim();
-        const newVal = rawVal ? parseInt(rawVal, 10) : null;
-        if (item.ceoAge !== newVal) {
-          item.ceoAge = newVal;
-          renderQuotaTable(currentCampaign.quotaDatabase);
-          await autoSaveCampaignQuotas();
-        } else {
-          renderQuotaTable(currentCampaign.quotaDatabase);
-        }
-      };
-
-      input.addEventListener('keydown', (ke) => {
-        if (ke.key === 'Enter') finishEdit();
-        else if (ke.key === 'Escape') { finished = true; renderQuotaTable(currentCampaign.quotaDatabase); }
-      });
-      input.addEventListener('blur', finishEdit);
-    } else {
-      const currentVal = (item[field] && item[field] !== 'null') ? String(item[field]) : '';
-      const placeholders = {
-        ceoName: '대표자이름',
-        mainProducts: '주요품목 입력',
-        handledItems: '취급품목 입력',
-        phone: '연락처 입력',
-        openDate: 'YYYY.MM.DD',
-        address: '주소 입력',
-        companyName: '상호 입력',
-        bizNumber: '사업자번호'
-      };
-      cell.innerHTML = `
-        <input type="text" class="inline-cell-input-md" value="${escapeHtml(currentVal)}" placeholder="${placeholders[field] || '입력'}" />
-      `;
-      const input = cell.querySelector('input');
-      input.focus();
-      input.select();
-
-      let finished = false;
-      const finishEdit = async () => {
-        if (finished) return;
-        finished = true;
-        const newVal = input.value.trim() || null;
-        if (item[field] !== newVal) {
-          item[field] = newVal;
-          renderQuotaTable(currentCampaign.quotaDatabase);
-          await autoSaveCampaignQuotas();
-        } else {
-          renderQuotaTable(currentCampaign.quotaDatabase);
-        }
-      };
-
-      input.addEventListener('keydown', (ke) => {
-        if (ke.key === 'Enter') finishEdit();
-        else if (ke.key === 'Escape') { finished = true; renderQuotaTable(currentCampaign.quotaDatabase); }
-      });
-      input.addEventListener('blur', finishEdit);
-    }
+    handleEditableQuotaCellClick(e, {
+      getCurrentCampaign: () => currentCampaign,
+      extractStandardIndustry,
+      renderQuotaTable,
+      autoSaveCampaignQuotas
+    });
   });
 
-  async function autoSaveCampaignQuotas() {
-    if (!currentCampaign) return;
-    try {
-      if (quotaSyncStatusMsg) {
-        quotaSyncStatusMsg.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 저장 및 엑셀 동기화 중...';
-      }
-      const res = await fetch(`/api/campaigns/${campId}/quota`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ quotaDatabase: currentCampaign.quotaDatabase })
-      });
-      if (res.ok) {
-        if (quotaSyncStatusMsg) {
-          quotaSyncStatusMsg.innerHTML = '<span class="text-success font-bold">✓ 저장 및 Excel 동기화 완료!</span>';
-          setTimeout(() => {
-            if (quotaSyncStatusMsg) quotaSyncStatusMsg.innerHTML = '';
-          }, 3000);
-        }
-      }
-    } catch (err) {
-      if (quotaSyncStatusMsg) {
-        quotaSyncStatusMsg.innerHTML = '<span class="text-error">저장 실패: ' + err.message + '</span>';
-      }
-    }
-  }
+  const autoSaveCampaignQuotas = createAutoSaveCampaignQuotas({
+    campId,
+    getCurrentCampaign: () => currentCampaign,
+    quotaSyncStatusMsg
+  });
 
   if (btnSaveQuotaChanges) {
     btnSaveQuotaChanges.addEventListener('click', autoSaveCampaignQuotas);
@@ -4080,6 +4068,15 @@ async function initSurveyDetailPage() {
         }
         return;
       }
+
+      configureStep2Header({
+        showKstatGroups: true,
+        showPresets: true,
+        showTemplatePicker: true,
+        showLegend: true,
+        stepTitle: '마스터 설문조사 & 조사원 평가 기준점 검토 (17단계 전수)',
+        stepSubtitle: '케이스탯 본 설문 1~16단계 및 조사원 평가 17단계 구조가 전수 복제되었습니다. 각 업종 그룹별로 기준점을 확인·조정하세요.'
+      });
 
       if (data.groupBaselines) {
         groupBaselines = data.groupBaselines;
@@ -4964,7 +4961,13 @@ async function initSurveyDetailPage() {
     }
 
 
-    if (!confirm(confirmMsg)) return;
+    const batchConfirmed = await showConfirmModal({
+      title: safetyGuard ? '설문 배치 자동화 가동 확인' : '⚠️ 최종 제출(안전가드 해제) 배치 확인',
+      message: confirmMsg,
+      confirmText: safetyGuard ? '배치 시작' : '최종 제출 모드로 시작',
+      danger: !safetyGuard
+    });
+    if (!batchConfirmed) return;
 
     try {
       setRunningState(true);
@@ -5014,7 +5017,7 @@ async function initSurveyDetailPage() {
     } catch (err) {
       appendLog('error', `배치 실행 실패: ${err.message}`);
       setRunningState(false);
-      alert(`배치 실행 실패:\n${err.message}`);
+      showToast(`배치 실행 실패: ${err.message}`, 'error');
     }
   };
 
@@ -5037,534 +5040,19 @@ async function initSurveyDetailPage() {
   btnStop.addEventListener('click', handleStopSurvey);
 
   // ------------------------------------------------------------------------
-  // 6-1. 케이스탯 슬롯 1:1 매칭 모달 (행별 직접 입력 & 대량 파싱) 및 점포 수동 추가 제어
+  // 6-1. 케이스탯 슬롯 1:1 매칭 모달 & 점포 수동 추가 모달 (모듈 위임)
   // ------------------------------------------------------------------------
-  const modalSlotMapping = document.getElementById('modal-slot-mapping');
-  const btnOpenSlotModal = document.getElementById('btn-open-slot-modal');
-  const kpiSlotChip = document.getElementById('kpi-slot-chip');
-  const btnCloseSlotModal = document.getElementById('btn-close-slot-modal');
-  const btnCancelSlotModal = document.getElementById('btn-cancel-slot-modal');
-  const textareaBulkSlots = document.getElementById('textarea-bulk-slots');
-  const btnParseSlots = document.getElementById('btn-parse-slots');
-  const btnParseSlotsUnmapped = document.getElementById('btn-parse-slots-unmapped');
-  const btnClearSlots = document.getElementById('btn-clear-slots');
-  const slotParseStatusMsg = document.getElementById('slot-parse-status-msg');
-  const slotMatchSummaryBadge = document.getElementById('slot-match-summary-badge');
-  const slotPreviewTbody = document.getElementById('slot-preview-tbody');
-  const checkResetQuotaStatus = document.getElementById('check-reset-quota-status');
-  const btnSubmitSlotMapping = document.getElementById('btn-submit-slot-mapping');
-
-  let parsedSlotsState = [];
-
-  function normalizeSingleSlotInput(rawVal, idx = 0) {
-    const trimmed = String(rawVal || '').trim();
-    if (!trimmed) {
-      return { slotUrl: '', ranId: null, slotIndex: idx + 1, slotExtra: '' };
-    }
-    const isAssoc = (currentCampaign?.surveyType === 'kstat_assoc');
-    const urlMatch = trimmed.match(/(https?:\/\/[^\s"'<>]+index\.asp\?[^\s"'<>]+)/i);
-    let finalUrl = urlMatch ? urlMatch[1] : trimmed;
-
-    // KID 코드만 단독 입력한 경우 정식 URL로 자동 보완
-    if (!/^https?:\/\//i.test(finalUrl) && /^[A-Za-z0-9_-]{6,20}$/.test(finalUrl)) {
-      finalUrl = isAssoc
-        ? `https://kstat.surveys.kr/2026/P26042401A/index.asp?KID=${finalUrl}&type=tapi&prid=2026070801&mnid=900001364&srt=1`
-        : `https://kstat.surveys.kr/2026/P26042401B/index.asp?KID=${finalUrl}&type=tapi&prid=2026070802&mnid=900001346&srt=1`;
-    }
-
-    const kidMatch = finalUrl.match(/[?&]KID=([A-Za-z0-9_-]+)/i);
-    const extraMatch = trimmed.match(/\(([0-9]+)\)추가/i);
-    return {
-      slotUrl: finalUrl,
-      ranId: kidMatch ? kidMatch[1] : null,
-      slotIndex: idx + 1,
-      slotExtra: extraMatch ? extraMatch[0] : `(${idx})추가`
-    };
-  }
-
-  // 스마트 슬롯 URL 파서 (URL, list.php 소스, KID 단독 줄바꿈 모두 지원)
-  function parseBulkSlotInput(rawText) {
-    if (!rawText || !rawText.trim()) return [];
-
-    const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
-    const slots = [];
-
-    const urlRegex = /(https?:\/\/[^\s"'<>]+index\.asp\?[^\s"'<>]+)/gi;
-    const kidRegex = /[?&]KID=([A-Za-z0-9_-]+)/i;
-    const extraRegex = /\(([0-9]+)\)추가/i;
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      const matches = line.match(urlRegex);
-      if (matches) {
-        matches.forEach(url => {
-          const kidMatch = url.match(kidRegex);
-          const extraMatch = line.match(extraRegex);
-          slots.push({
-            slotUrl: url,
-            ranId: kidMatch ? kidMatch[1] : null,
-            slotExtra: extraMatch ? extraMatch[0] : `(${slots.length})추가`,
-            slotIndex: slots.length + 1
-          });
-        });
-      }
-    }
-
-    // fallback: URL 직접 줄바꿈 또는 KID 코드 단독 줄바꿈 입력
-    if (slots.length === 0) {
-      lines.forEach((line, idx) => {
-        if (line.startsWith('http://') || line.startsWith('https://') || /^[A-Za-z0-9_-]{6,20}$/.test(line)) {
-          const norm = normalizeSingleSlotInput(line, idx);
-          if (norm.slotUrl) {
-            slots.push(norm);
-          }
-        }
-      });
-    }
-
-    return slots;
-  }
-
-  function updateSlotSummaryUI() {
-    const quotaDb = currentCampaign?.quotaDatabase || [];
-    const total = quotaDb.length;
-    const matchedCount = parsedSlotsState.filter(s => s && s.slotUrl && String(s.slotUrl).trim() !== '').length;
-
-    if (slotMatchSummaryBadge) {
-      slotMatchSummaryBadge.textContent = `매칭 완료: ${matchedCount} / ${total} 점포`;
-      if (matchedCount === total && total > 0) {
-        slotMatchSummaryBadge.className = 'slot-summary-badge success';
-        if (slotParseStatusMsg) {
-          slotParseStatusMsg.className = 'slot-parse-msg success';
-          slotParseStatusMsg.innerHTML = `<i class="fa-solid fa-circle-check"></i> 전체 <strong>${total}개 점포</strong>에 슬롯 URL이 1:1로 매칭되었습니다. 하단의 [1:1 슬롯 매핑 적용 및 저장]을 눌러주세요.`;
-        }
-      } else {
-        slotMatchSummaryBadge.className = 'slot-summary-badge warning';
-        if (slotParseStatusMsg) {
-          slotParseStatusMsg.className = 'slot-parse-msg warning';
-          slotParseStatusMsg.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> 전체 <strong>${total}개 점포</strong> 중 <strong>${matchedCount}개</strong> 매칭됨 (미매핑 <strong>${Math.max(0, total - matchedCount)}개</strong> — 표의 입력칸에 직접 붙여넣거나 상단에서 파싱하세요)`;
-        }
-      }
-    }
-  }
-
-  function renderSlotPreviewTable(focusSeq = null) {
-    const quotaDb = currentCampaign?.quotaDatabase || [];
-    const total = quotaDb.length;
-
-    if (total === 0) {
-      if (slotPreviewTbody) slotPreviewTbody.innerHTML = '<tr><td colspan="6" class="empty-table-msg">쿼터 점포가 없습니다.</td></tr>';
-      if (slotMatchSummaryBadge) slotMatchSummaryBadge.textContent = '매칭: 0 / 0 점포';
-      return;
-    }
-
-    if (slotPreviewTbody) {
-      slotPreviewTbody.innerHTML = quotaDb.map((item, idx) => {
-        const seq = item.index || item.seq || (idx + 1);
-        const parsedSlot = parsedSlotsState[idx] || {};
-        const url = parsedSlot.slotUrl !== undefined ? parsedSlot.slotUrl : (item.slotUrl || '');
-        const ranId = parsedSlot.ranId || item.ranId || (url.match(/[?&]KID=([A-Za-z0-9_-]+)/i)?.[1] || '');
-        const slotExtra = parsedSlot.slotExtra || item.slotExtra || (url ? `(${idx})추가` : '-');
-        const isMatched = Boolean(url && String(url).trim());
-        const isFocused = (focusSeq && Number(focusSeq) === Number(seq));
-
-        return `
-          <tr class="slot-preview-row ${isMatched ? 'row-matched' : 'row-unmatched'}${isFocused ? ' row-focused' : ''}" data-row-idx="${idx}" data-seq="${seq}">
-            <td class="text-center font-mono font-bold col-seq">${seq}</td>
-            <td class="col-company"><strong class="company-name-highlight">${escapeHtml(item.companyName || item.marketName || '-')}</strong></td>
-            <td class="text-center col-ind"><span class="quota-ind-badge">${escapeHtml(getIndustryBadgeText(item.industry || item.handledItems || item.marketType))}</span></td>
-            <td class="col-ceo"><span class="ceo-name-highlight">${escapeHtml(item.ceoName || item.leaderName || '-')}</span></td>
-            <td class="text-center font-mono col-slot-label" id="slot-label-cell-${idx}">
-              ${isMatched
-                ? `<span class="badge-slot-matched font-mono font-bold">슬롯 #${idx + 1} ${escapeHtml(ranId ? `(${ranId})` : slotExtra)}</span>`
-                : '<span class="badge-slot-unmapped"><i class="fa-solid fa-triangle-exclamation"></i> 미매핑</span>'}
-            </td>
-            <td class="font-mono col-slot-url">
-              <div class="slot-url-input-wrap">
-                <input
-                  type="text"
-                  class="slot-row-url-input ${isMatched ? '' : 'is-empty'}"
-                  data-row-idx="${idx}"
-                  data-seq="${seq}"
-                  value="${escapeHtml(url)}"
-                  placeholder="https://kstat.surveys.kr/...index.asp?KID=... 또는 KID 코드 직접 입력"
-                />
-                <button type="button" class="btn-clear-row-slot" data-row-idx="${idx}" title="이 점포의 슬롯 URL 지우기">&times;</button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      // 개별 행 입력 이벤트 바인딩
-      slotPreviewTbody.querySelectorAll('.slot-row-url-input').forEach(input => {
-        const handleRowInput = () => {
-          const rIdx = parseInt(input.getAttribute('data-row-idx'), 10);
-          const norm = normalizeSingleSlotInput(input.value, rIdx);
-          if (parsedSlotsState[rIdx]) {
-            parsedSlotsState[rIdx].slotUrl = norm.slotUrl;
-            parsedSlotsState[rIdx].ranId = norm.ranId;
-            parsedSlotsState[rIdx].slotIndex = norm.slotIndex;
-            parsedSlotsState[rIdx].slotExtra = norm.slotExtra;
-          }
-          const isMatched = Boolean(norm.slotUrl);
-          input.classList.toggle('is-empty', !isMatched);
-          const tr = input.closest('.slot-preview-row');
-          if (tr) {
-            tr.classList.toggle('row-matched', isMatched);
-            tr.classList.toggle('row-unmatched', !isMatched);
-          }
-          const labelCell = document.getElementById(`slot-label-cell-${rIdx}`);
-          if (labelCell) {
-            labelCell.innerHTML = isMatched
-              ? `<span class="badge-slot-matched font-mono font-bold">슬롯 #${rIdx + 1} ${escapeHtml(norm.ranId ? `(${norm.ranId})` : norm.slotExtra)}</span>`
-              : '<span class="badge-slot-unmapped"><i class="fa-solid fa-triangle-exclamation"></i> 미매핑</span>';
-          }
-          updateSlotSummaryUI();
-        };
-
-        input.addEventListener('input', handleRowInput);
-        input.addEventListener('change', () => {
-          const rIdx = parseInt(input.getAttribute('data-row-idx'), 10);
-          const norm = normalizeSingleSlotInput(input.value, rIdx);
-          if (norm.slotUrl && input.value.trim() !== norm.slotUrl) {
-            input.value = norm.slotUrl;
-          }
-          handleRowInput();
-        });
-      });
-
-      // 개별 행 비우기 버튼 이벤트 바인딩
-      slotPreviewTbody.querySelectorAll('.btn-clear-row-slot').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const rIdx = parseInt(btn.getAttribute('data-row-idx'), 10);
-          const rowInput = slotPreviewTbody.querySelector(`.slot-row-url-input[data-row-idx="${rIdx}"]`);
-          if (rowInput) {
-            rowInput.value = '';
-            rowInput.dispatchEvent(new Event('input'));
-            rowInput.focus();
-          }
-        });
-      });
-
-      if (focusSeq) {
-        setTimeout(() => {
-          const targetInput = slotPreviewTbody.querySelector(`.slot-row-url-input[data-seq="${focusSeq}"]`);
-          if (targetInput) {
-            try {
-              targetInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            } catch (_) {}
-            targetInput.focus();
-            targetInput.select();
-          }
-        }, 80);
-      }
-    }
-
-    updateSlotSummaryUI();
-  }
-
-  function openSlotModal(focusSeq = null) {
-    if (!currentCampaign) return;
-    const quotaDb = currentCampaign.quotaDatabase || [];
-    if (quotaDb.length === 0) {
-      alert('캠페인에 등록된 쿼터가 없습니다. 먼저 쿼터를 불러와 주세요.');
-      return;
-    }
-
-    const targetSeq = (typeof focusSeq === 'number' || typeof focusSeq === 'string') ? parseInt(focusSeq, 10) : null;
-
-    parsedSlotsState = quotaDb.map((item, idx) => ({
-      index: item.index || item.seq || (idx + 1),
-      seq: item.seq || item.index || (idx + 1),
-      companyName: item.companyName,
-      industry: item.industry || item.handledItems,
-      ceoName: item.ceoName,
-      slotUrl: item.slotUrl || '',
-      slotIndex: item.slotIndex || (idx + 1),
-      slotExtra: item.slotExtra || '',
-      ranId: item.ranId || ''
-    }));
-
-    const existingUrls = parsedSlotsState.filter(s => s.slotUrl).map(s => s.slotUrl);
-    if (existingUrls.length > 0 && textareaBulkSlots) {
-      textareaBulkSlots.value = existingUrls.join('\n');
-    }
-
-    // 기존에 이미 완료/검증완료된 점포가 있으면 실수로 초기화되지 않도록 체크박스 기본 해제 보장
-    if (checkResetQuotaStatus) {
-      checkResetQuotaStatus.checked = false;
-    }
-
-    renderSlotPreviewTable(targetSeq);
-    if (modalSlotMapping) modalSlotMapping.classList.add('is-open');
-  }
-
-  window.openSlotModal = openSlotModal;
-
-  function closeSlotModal() {
-    if (modalSlotMapping) modalSlotMapping.classList.remove('is-open');
-  }
-
-  if (btnOpenSlotModal) btnOpenSlotModal.addEventListener('click', () => openSlotModal());
-  if (kpiSlotChip) kpiSlotChip.addEventListener('click', () => openSlotModal());
-  if (btnCloseSlotModal) btnCloseSlotModal.addEventListener('click', closeSlotModal);
-  if (btnCancelSlotModal) btnCancelSlotModal.addEventListener('click', closeSlotModal);
-
-  if (btnParseSlots) {
-    btnParseSlots.addEventListener('click', () => {
-      const text = textareaBulkSlots ? textareaBulkSlots.value.trim() : '';
-      if (!text) {
-        alert('상단 대량 입력창에 슬롯 URL(또는 KID 코드)을 입력해주세요.');
-        if (textareaBulkSlots) textareaBulkSlots.focus();
-        return;
-      }
-
-      const extracted = parseBulkSlotInput(text);
-      if (extracted.length === 0) {
-        alert('입력된 텍스트에서 케이스탯 설문 URL을 찾을 수 없습니다.\n올바른 index.asp?KID=... 형태의 URL 또는 KID 코드인지 확인해주세요.');
-        return;
-      }
-
-      const quotaDb = currentCampaign?.quotaDatabase || [];
-      parsedSlotsState = quotaDb.map((item, idx) => {
-        const slot = extracted[idx];
-        return {
-          index: item.index || item.seq || (idx + 1),
-          seq: item.seq || item.index || (idx + 1),
-          companyName: item.companyName,
-          industry: item.industry || item.handledItems,
-          ceoName: item.ceoName,
-          slotUrl: slot ? slot.slotUrl : '',
-          slotIndex: slot ? slot.slotIndex : (idx + 1),
-          slotExtra: slot ? slot.slotExtra : `(${idx})추가`,
-          ranId: slot ? slot.ranId : null
-        };
-      });
-
-      renderSlotPreviewTable();
-    });
-  }
-
-  // [미매핑 점포에만 채우기] 버튼: 이미 매핑된 점포의 슬롯은 유지하고, 빈칸(미매핑) 점포에만 신규 슬롯을 순차 배정
-  if (btnParseSlotsUnmapped) {
-    btnParseSlotsUnmapped.addEventListener('click', () => {
-      const text = textareaBulkSlots ? textareaBulkSlots.value.trim() : '';
-      if (!text) {
-        alert('미매핑 점포에 채워 넣을 케이스탯 슬롯 URL을 상단 입력창에 붙여넣어 주세요.');
-        if (textareaBulkSlots) textareaBulkSlots.focus();
-        return;
-      }
-
-      const extracted = parseBulkSlotInput(text);
-      if (extracted.length === 0) {
-        alert('입력된 텍스트에서 케이스탯 설문 URL을 찾을 수 없습니다.');
-        return;
-      }
-
-      const existingUrls = new Set(
-        parsedSlotsState
-          .filter(s => s.slotUrl && s.slotUrl.trim())
-          .map(s => s.slotUrl.trim())
-      );
-      const existingRanIds = new Set(
-        parsedSlotsState
-          .filter(s => s.ranId)
-          .map(s => s.ranId)
-      );
-
-      // 이미 다른 점포에 매핑된 슬롯은 제외하고 신규 슬롯만 필터링
-      const availableNewSlots = extracted.filter(s => {
-        if (existingUrls.has(s.slotUrl)) return false;
-        if (s.ranId && existingRanIds.has(s.ranId)) return false;
-        return true;
-      });
-
-      if (availableNewSlots.length === 0) {
-        alert('입력된 URL 중 아직 매핑되지 않은 신규 슬롯이 없습니다. (모두 이미 매핑되어 있습니다)');
-        return;
-      }
-
-      let fillCursor = 0;
-      let filledCount = 0;
-      parsedSlotsState.forEach((slotItem, idx) => {
-        if ((!slotItem.slotUrl || !slotItem.slotUrl.trim()) && fillCursor < availableNewSlots.length) {
-          const nextSlot = availableNewSlots[fillCursor++];
-          slotItem.slotUrl = nextSlot.slotUrl;
-          slotItem.ranId = nextSlot.ranId;
-          slotItem.slotIndex = idx + 1;
-          slotItem.slotExtra = nextSlot.slotExtra || `(${idx})추가`;
-          filledCount++;
-        }
-      });
-
-      renderSlotPreviewTable();
-      alert(`미매핑 점포 ${filledCount}곳에 신규 슬롯 URL을 순서대로 채웠습니다. 하단 [1:1 슬롯 매핑 적용 및 저장]을 눌러 확정해 주세요.`);
-    });
-  }
-
-  if (btnClearSlots) {
-    btnClearSlots.addEventListener('click', () => {
-      if (textareaBulkSlots) textareaBulkSlots.value = '';
-      const quotaDb = currentCampaign?.quotaDatabase || [];
-      parsedSlotsState = quotaDb.map((item, idx) => ({
-        index: item.index || item.seq || (idx + 1),
-        seq: item.seq || item.index || (idx + 1),
-        companyName: item.companyName,
-        industry: item.industry || item.handledItems,
-        ceoName: item.ceoName,
-        slotUrl: '',
-        slotIndex: idx + 1,
-        slotExtra: '',
-        ranId: null
-      }));
-      renderSlotPreviewTable();
-    });
-  }
-
-  if (btnSubmitSlotMapping) {
-    btnSubmitSlotMapping.addEventListener('click', async () => {
-      const quotaDb = currentCampaign?.quotaDatabase || [];
-      const total = quotaDb.length;
-      const validSlots = parsedSlotsState.filter(s => s.slotUrl && s.slotUrl.trim() !== '');
-
-      if (validSlots.length === 0) {
-        alert('매핑할 슬롯 URL이 없습니다. 아래 표의 각 점포 URL 입력칸에 슬롯 URL을 입력하거나 상단 대량 입력창에서 파싱해 주세요.');
-        return;
-      }
-
-      if (validSlots.length < total) {
-        if (!confirm(`⚠️ 전체 ${total}개 점포 중 ${validSlots.length}개 점포에 슬롯이 지정되었습니다. (미매핑 ${total - validSlots.length}개)\n이대로 슬롯 매핑을 저장하시겠습니까?`)) {
-          return;
-        }
-      }
-
-      const resetStatus = checkResetQuotaStatus ? checkResetQuotaStatus.checked : false;
-
-      try {
-        btnSubmitSlotMapping.disabled = true;
-        btnSubmitSlotMapping.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 저장 중...';
-
-        const res = await fetch(`/api/campaigns/${campId}/bind-slots`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            slots: parsedSlotsState,
-            resetStatus
-          })
-        });
-
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || '슬롯 매핑 저장 실패');
-
-        alert(data.message || '케이스탯 슬롯 1:1 매핑이 성공적으로 저장되었습니다!');
-        closeSlotModal();
-
-        await loadCampaign();
-      } catch (err) {
-        alert('슬롯 매핑 저장 실패: ' + err.message);
-      } finally {
-        btnSubmitSlotMapping.disabled = false;
-        btnSubmitSlotMapping.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> 1:1 슬롯 매핑 적용 및 저장';
-      }
-    });
-  }
-
-  // ------------------------------------------------------------------------
-  // 6-2. 설문 작업실 내 [점포 수동 추가 & 슬롯 즉시 매핑] 모달 제어
-  // ------------------------------------------------------------------------
-  const modalCampaignAddMerchant = document.getElementById('modal-campaign-add-merchant');
-  const btnOpenCampaignAddMerchant = document.getElementById('btn-open-campaign-add-merchant');
-  const btnCloseCampaignAddModal = document.getElementById('btn-close-campaign-add-modal');
-  const btnCancelCampaignAddModal = document.getElementById('btn-cancel-campaign-add-modal');
-  const formCampaignAddMerchant = document.getElementById('form-campaign-add-merchant');
-
-  const openCampaignAddMerchantModal = () => {
-    if (!modalCampaignAddMerchant) return;
-    modalCampaignAddMerchant.classList.add('is-open');
-    const nameInput = document.getElementById('camp-add-company-name');
-    if (nameInput) nameInput.focus();
-  };
-  const closeCampaignAddMerchantModal = () => {
-    if (modalCampaignAddMerchant) modalCampaignAddMerchant.classList.remove('is-open');
-  };
-
-  if (btnOpenCampaignAddMerchant) btnOpenCampaignAddMerchant.addEventListener('click', openCampaignAddMerchantModal);
-  if (btnCloseCampaignAddModal) btnCloseCampaignAddModal.addEventListener('click', closeCampaignAddMerchantModal);
-  if (btnCancelCampaignAddModal) btnCancelCampaignAddModal.addEventListener('click', closeCampaignAddMerchantModal);
-
-  if (formCampaignAddMerchant) {
-    formCampaignAddMerchant.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentCampaign) return;
-      if (!Array.isArray(currentCampaign.quotaDatabase)) {
-        currentCampaign.quotaDatabase = [];
-      }
-
-      const companyName = document.getElementById('camp-add-company-name')?.value.trim() || '';
-      const industry = document.getElementById('camp-add-industry')?.value.trim() || '기타소매';
-      const bizNumber = document.getElementById('camp-add-biz-number')?.value.trim() || '';
-      const ceoName = document.getElementById('camp-add-ceo-name')?.value.trim() || null;
-      const ceoGender = document.getElementById('camp-add-ceo-gender')?.value.trim() || null;
-      const ceoAgeRaw = document.getElementById('camp-add-ceo-age')?.value.trim() || '';
-      const ceoAge = ceoAgeRaw ? parseInt(ceoAgeRaw, 10) : null;
-      const phone = document.getElementById('camp-add-phone')?.value.trim() || null;
-      const openDate = document.getElementById('camp-add-open-date')?.value.trim() || null;
-      const address = document.getElementById('camp-add-address')?.value.trim() || null;
-      const handledItems = document.getElementById('camp-add-handled-items')?.value.trim() || industry;
-      const mainProducts = document.getElementById('camp-add-main-products')?.value.trim() || null;
-      const rawSlotUrl = document.getElementById('camp-add-slot-url')?.value.trim() || '';
-
-      const nextIdx = currentCampaign.quotaDatabase.length + 1;
-      const slotMeta = rawSlotUrl ? normalizeSingleSlotInput(rawSlotUrl, nextIdx - 1) : null;
-      const marketName = currentCampaign.quotaConfig?.marketName || currentCampaign.quotaDatabase[0]?.marketName || '전통시장';
-
-      const newMerchant = {
-        index: nextIdx,
-        seq: nextIdx,
-        source: 'MANUAL_USER_ADDED',
-        marketName,
-        companyName,
-        industry: industry || extractStandardIndustry(handledItems),
-        bizNumber,
-        ceoName,
-        ceoGender,
-        ceoAge,
-        phone,
-        openDate,
-        address,
-        handledItems,
-        mainProducts,
-        status: '정상가맹',
-        paperAccepted: 'Y',
-        digitalAccepted: 'Y',
-        quotaStatus: 'ready',
-        usedAt: null,
-        ...(slotMeta && slotMeta.slotUrl ? {
-          slotUrl: slotMeta.slotUrl,
-          surveyUrl: slotMeta.slotUrl,
-          evalUrl: slotMeta.ranId ? `https://kstat.surveys.kr/2026/P26042401BA/index.asp?KID=${slotMeta.ranId}&type=tapi&prid=2026070802&mnid=900001346&srt=2` : null,
-          ranId: slotMeta.ranId,
-          slotIndex: slotMeta.slotIndex,
-          slotExtra: slotMeta.slotExtra
-        } : {})
-      };
-
-      currentCampaign.quotaDatabase.push(newMerchant);
-      closeCampaignAddMerchantModal();
-      formCampaignAddMerchant.reset();
-
-      renderQuotaTable(currentCampaign.quotaDatabase);
-      updateButtonStates();
-      updateGroupStatsUI();
-      await autoSaveCampaignQuotas();
-
-      const slotMsg = (slotMeta && slotMeta.slotUrl)
-        ? `\n(케이스탯 슬롯 #${nextIdx}${slotMeta.ranId ? ` [KID: ${slotMeta.ranId}]` : ''} 1:1 매핑 완료)`
-        : `\n(슬롯 URL은 표의 [슬롯 미매핑] 배지 또는 상단 [슬롯 수동 매핑] 버튼에서 언제든 입력할 수 있습니다)`;
-      alert(`새 점포 "${companyName}" (#${nextIdx})가 캠페인 및 원본 쿼터(Excel)에 추가되었습니다!${slotMsg}`);
-    });
-  }
+  initKstatSlotAndMerchantModals({
+    campId,
+    getCurrentCampaign: () => currentCampaign,
+    getIndustryBadgeText,
+    extractStandardIndustry,
+    loadCampaign,
+    renderQuotaTable,
+    updateButtonStates,
+    updateGroupStatsUI,
+    autoSaveCampaignQuotas
+  });
 
   // ------------------------------------------------------------------------
   // 6. 실시간 타임라인 칩 제어
@@ -5744,179 +5232,221 @@ async function initSurveyDetailPage() {
   }
 
   // ------------------------------------------------------------------------
-  // 8. SSE 실시간 스트림 구독 & 상태 업데이트
+  // 8. SSE 실시간 스트림 구독 · 순단 복구 · 10초 폴백 상태 감시 & 500줄 링버퍼 콘솔
   // ------------------------------------------------------------------------
-  function initEventSource() {
-    const sse = new EventSource(`/api/events?campaignId=${encodeURIComponent(campId || '')}`);
-    sse.onmessage = async (event) => {
-      try {
-        const raw = JSON.parse(event.data);
-        const data = (typeof raw.type === 'object' && raw.type !== null)
-          ? { ...raw, ...raw.type, type: raw.type.type || raw.type }
-          : (raw.data && typeof raw.data === 'object')
-            ? { ...raw, ...raw.data }
-            : raw;
+  let sseMonitorHandle = null;
 
-        // 일반 로그
-        if (data.type === 'log') {
-          // [캠페인 필터링] 타 캠페인 실행 로그는 현재 캠페인 콘솔에 표시하지 않음
-          if (data.campaignId && data.campaignId !== campId) return;
-          // [채널 필터링] 설문 작업실에서는 타 화면의 쿼터 생성/수집 로그를 제외
-          if (data.channel === 'quota') return;
-          const msg = String(data.message || '');
-          if (
-            msg.includes('[온누리 쿼터') ||
-            msg.includes('[MarketBz]') ||
-            msg.includes('[Hybrid Quota]') ||
-            msg.includes('[Step 1/2]') ||
-            msg.includes('[Step 2/2]')
-          ) {
-            return;
-          }
-          appendLog(data.level, data.message, data.timestamp);
-        }
-
-        // 파일럿 진행 (현재 캠페인 이벤트만 반영)
-        else if (data.type === 'PILOT_PROGRESS') {
-          if (data.campaignId && data.campaignId !== campId) return;
-          setTimelineStep(data.step);
-        }
-
-        // 파일럿 완료 (현재 캠페인 이벤트만 화면 자동 동기화)
-        else if (data.type === 'PILOT_COMPLETED') {
-          if (data.campaignId && data.campaignId !== campId) return;
-          setTimelineStep(getTimelineConfig(currentCampaign?.surveyType).finalStep);
-          setRunningState(false);
-          await loadCampaign();
-          if (currentCampaign?.surveyType === 'energy_transport_commercial') {
-            appendLog('success', `🎉 수송부문(영업용) 표본 "${data.bizName || ''}" svyF001~마지막 문항 저장 및 Out.asp 직전(99% 완료직전 안전 대기) 달성!`);
-          } else if (currentCampaign?.surveyType === 'energy_transport_private') {
-            appendLog('success', `🎉 수송부문(자가용) 표본 "${data.bizName || ''}" RE_1~I04 전 문항 서버 저장 및 AGREE/GIFT01(99% 완료직전 안전 대기) 달성!`);
-          } else if (currentCampaign?.surveyType === 'gallup_agriwork') {
-            appendLog('success', `🎉 농업고용인력 대상 "${data.bizName || ''}" ${checkSafetyGuard?.checked ? 'Page LAST 완료직전 대기' : '최종 [조사완료] 100% 제출'} 완료!`);
-          } else if (currentCampaign?.surveyType === 'relim_forestry') {
-            appendLog('success', `🎉 산림·정원산업조사 사업체 "${data.bizName || ''}" svyI058.asp(DQ 99% 완료직전 대기) 달성 및 구글 시트 자동 기록 완료!`);
-          } else if (currentCampaign?.surveyType === 'kmac_kbpi') {
-            appendLog('success', `🎉 K-BPI 대상자 "${data.bizName || ''}" ${data.status || '완료직전 대기(ZQ6)'} 완료! (구글 시트 상태 동기화됨)`);
-          } else if (currentCampaign?.surveyType === 'metrix_seoul_panel') {
-            appendLog('success', `🎉 사업체 "${data.bizName || ''}" svyA115.asp(99% 개인정보 동의서 화면) 안전 정지 및 구글 스프레드시트(시트2) 기록 완료!`);
-          } else if (currentCampaign?.surveyType === 'metrix_panel') {
-            appendLog('success', `🎉 사업체 "${data.bizName || ''}" 전 문항 응답 및 전자서명 완료! (최종 제출 직전 98~99% 검토 대기 상태로 안전 정지됨)`);
-          } else if (currentCampaign?.surveyType === 'gallup_return_farm') {
-            appendLog('success', `🎉 대상자 "${data.bizName || ''}" Page 118(NAME·PHONE·ADDR) 저장 완료! ([조사완료] 클릭 직전 상태에서 안전 대기 중)`);
-          } else if (currentCampaign?.surveyType === 'globalri_literacy') {
-            appendLog('success', `🎉 대상자 "${data.bizName || ''}" Part A ~ Part C 채점 저장 완료! (D1에서 수기 진행 대기 중 · 엑셀 내역 갱신됨)`);
-          } else {
-            appendLog('success', `🎉 1번 쿼터 "${data.bizName || ''}" 파일럿 검증 완료! Agree.asp 안전 대기 중.`);
-          }
-        }
-
-        // 파일럿 오류 (현재 캠페인 이벤트만 반영)
-        else if (data.type === 'PILOT_ERROR') {
-          if (data.campaignId && data.campaignId !== campId) return;
-          setRunningState(false);
-          await loadCampaign();
-          appendLog('error', `[파일럿 실패] ${data.error || '파일럿 실행 중 오류가 발생했습니다.'}`);
-        }
-
-        // K-BPI 전 문항 HTML·구조 정밀 추출 완료 및 자동 다운로드
-        else if (data.type === 'KBPI_HTML_REPORT_READY') {
-          if (data.campaignId && data.campaignId !== campId) return;
-          setRunningState(false);
-          await loadCampaign();
-          if (data.hasDump && data.downloadUrl) {
-            appendLog(
-              data.success ? 'success' : 'warn',
-              data.success
-                ? `📥 [K-BPI HTML 분석 리포트 준비 완료] "${data.bizName || ''}" 완료 직전까지 캡처 완료! JSON 파일을 자동 다운로드합니다.`
-                : `📥 [K-BPI HTML 분석 리포트 캡처 완료] 중간 정지 화면까지 JSON 파일에 저장되었습니다 (${data.error || ''}). 자동 다운로드합니다.`
-            );
-            showToast('K-BPI HTML 분석 JSON 파일 다운로드를 시작합니다.', 'success');
-            const dlAnchor = document.createElement('a');
-            dlAnchor.href = `${data.downloadUrl}?t=${Date.now()}`;
-            dlAnchor.download = 'kbpi_230_html_analysis.json';
-            document.body.appendChild(dlAnchor);
-            if (typeof dlAnchor.click === 'function') dlAnchor.click();
-            if (typeof dlAnchor.remove === 'function') dlAnchor.remove();
-          } else {
-            appendLog('error', `[K-BPI HTML 분석 실패] ${data.error || '리포트 파일이 생성되지 않았습니다.'}`);
-          }
-        }
-
-        // 배치 진행 (현재 캠페인 이벤트만 반영)
-        else if (data.type === 'BATCH_PROGRESS') {
-          if (data.campaignId && data.campaignId !== campId) return;
-          setTimelineStep(data.step);
-          if (data.bizName && currentActiveStoreLabel) {
-            currentActiveStoreLabel.textContent = `[#${data.quotaIndex}] ${data.bizName}`;
-          }
-          if (data.quotaIndex && currentCampaign) {
-            const total = currentCampaign.quotaDatabase?.length || 24;
-            const completed = currentCampaign.quotaDatabase?.filter(b =>
-              b.quotaStatus === 'completed' ||
-              b.quotaStatus === 'pilot_done' ||
-              b.quotaStatus === 'scanned' ||
-              b.status === '완료' ||
-              /98%|99%/.test(String(b.quotaStatus || '')) ||
-              /98%|99%/.test(String(b.status || ''))
-            ).length || 0;
-            updateBatchProgressBar(completed, total, data.bizName);
-          }
-          if (data.message) {
-            appendLog('info', `[#${data.quotaIndex}] ${data.message}`);
-          }
-        }
-
-        // 배치 일시중단 / 사용자 중지 (막힘 발생 시 허위 완료 알림 원천 차단)
-        else if (data.type === 'BATCH_HALTED') {
-          if (data.campaignId && data.campaignId !== campId) return;
-          setRunningState(false);
-          await loadCampaign();
-          appendLog('warn', data.stoppedByUser
-            ? '⏹️ 배치가 사용자 요청으로 안전하게 중지되었습니다.'
-            : '🛑 문항 검증 막힘이 감지되어 다음 쿼터로 넘어가지 않고 배치가 일시 중단되었습니다.');
-        }
-
-        // 배치 완료 (현재 캠페인 이벤트만 화면 자동 동기화)
-        else if (data.type === 'BATCH_COMPLETED') {
-          if (data.campaignId && data.campaignId !== campId) return;
-          setTimelineStep(getTimelineConfig(currentCampaign?.surveyType).finalStep);
-          setRunningState(false);
-          await loadCampaign();
-          appendLog('success', '🎉 선택한 쿼터의 배치 자동화가 성공적으로 완료되었습니다!');
-        }
-
-        // 쿼터 업데이트 (타 캠페인 배치 실행 중 브로드캐스트된 QUOTA_UPDATED가 현재 캠페인 화면을 덮어쓰는 현상 원천 차단)
-        else if (data.type === 'QUOTA_UPDATED') {
-          if (data.campaignId && data.campaignId !== campId) return;
-          if (!data.campaignId && currentCampaign && Array.isArray(currentCampaign.quotaDatabase) && Array.isArray(data.quotaDatabase)) {
-            const curFirst = currentCampaign.quotaDatabase[0];
-            const incFirst = data.quotaDatabase[0];
-            if (curFirst && incFirst) {
-              const curKey = String(curFirst.memberUid || curFirst.uid || curFirst.id || curFirst.ranId || curFirst.bizNumber || curFirst.companyName || '');
-              const incKey = String(incFirst.memberUid || incFirst.uid || incFirst.id || incFirst.ranId || incFirst.bizNumber || incFirst.companyName || '');
-              if (curKey && incKey && curKey !== incKey) return;
-            }
-          }
-          if (currentCampaign) {
-            currentCampaign.quotaDatabase = data.quotaDatabase;
-            renderQuotaTable(data.quotaDatabase);
-            updateButtonStates();
-            refreshKbpiGuideIfMounted();
-          }
-        }
-      } catch (_) {}
-    };
+  function hasActiveInlineQuotaEditor() {
+    if (!quotaTableBody || typeof quotaTableBody.querySelector !== 'function') return false;
+    const activeEl = quotaTableBody.querySelector('.inline-cell-input, .inline-cell-input-md, .inline-cell-select, .inline-cell-select-md');
+    return Boolean(activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT'));
   }
 
-  // 유틸 함수들
+  function initEventSource() {
+    if (sseMonitorHandle) {
+      sseMonitorHandle.destroy();
+    }
+    sseMonitorHandle = createResilientSseMonitor({
+      campaignId: campId || '',
+      isUiRunning: () => Boolean(statusIndicator && statusIndicator.classList.contains('running')),
+      onReconnectResync: async () => {
+        appendLog('info', '🔄 [실시간 스트림 복구] 네트워크 재연결 감지 — 최신 캠페인·실행 상태를 동기화합니다.');
+        await loadCampaign();
+        await syncServerRunningState();
+      },
+      onServerStoppedUnexpectedly: async () => {
+        setRunningState(false);
+        await loadCampaign();
+        appendLog('info', '📡 [상태 동기화] 원격 배치 작업이 종료되어 화면 잠금을 자동 해제했습니다.');
+      },
+      onEventData: async (raw) => {
+        try {
+          const data = (typeof raw.type === 'object' && raw.type !== null)
+            ? { ...raw, ...raw.type, type: raw.type.type || raw.type }
+            : (raw.data && typeof raw.data === 'object')
+              ? { ...raw, ...raw.data }
+              : raw;
+
+          // 일반 로그
+          if (data.type === 'log') {
+            if (data.campaignId && data.campaignId !== campId) return;
+            if (data.channel === 'quota') return;
+            const msg = String(data.message || '');
+            if (
+              msg.includes('[온누리 쿼터') ||
+              msg.includes('[MarketBz]') ||
+              msg.includes('[Hybrid Quota]') ||
+              msg.includes('[Step 1/2]') ||
+              msg.includes('[Step 2/2]')
+            ) {
+              return;
+            }
+            appendLog(data.level, data.message, data.timestamp);
+          }
+
+          // 파일럿 진행
+          else if (data.type === 'PILOT_PROGRESS') {
+            if (data.campaignId && data.campaignId !== campId) return;
+            setTimelineStep(data.step);
+          }
+
+          // 파일럿 완료
+          else if (data.type === 'PILOT_COMPLETED') {
+            if (data.campaignId && data.campaignId !== campId) return;
+            setTimelineStep(getTimelineConfig(currentCampaign?.surveyType).finalStep);
+            setRunningState(false);
+            await loadCampaign();
+            if (currentCampaign?.surveyType === 'energy_transport_commercial') {
+              appendLog('success', `🎉 수송부문(영업용) 표본 "${data.bizName || ''}" svyF001~마지막 문항 저장 및 Out.asp 직전(99% 완료직전 안전 대기) 달성!`);
+            } else if (currentCampaign?.surveyType === 'energy_transport_private') {
+              appendLog('success', `🎉 수송부문(자가용) 표본 "${data.bizName || ''}" RE_1~I04 전 문항 서버 저장 및 AGREE/GIFT01(99% 완료직전 안전 대기) 달성!`);
+            } else if (currentCampaign?.surveyType === 'gallup_agriwork') {
+              appendLog('success', `🎉 농업고용인력 대상 "${data.bizName || ''}" ${checkSafetyGuard?.checked ? 'Page LAST 완료직전 대기' : '최종 [조사완료] 100% 제출'} 완료!`);
+            } else if (currentCampaign?.surveyType === 'relim_forestry') {
+              appendLog('success', `🎉 산림·정원산업조사 사업체 "${data.bizName || ''}" svyI058.asp(DQ 99% 완료직전 대기) 달성 및 구글 시트 자동 기록 완료!`);
+            } else if (currentCampaign?.surveyType === 'kmac_kbpi') {
+              appendLog('success', `🎉 K-BPI 대상자 "${data.bizName || ''}" ${data.status || '완료직전 대기(ZQ6)'} 완료! (구글 시트 상태 동기화됨)`);
+            } else if (currentCampaign?.surveyType === 'metrix_seoul_panel') {
+              appendLog('success', `🎉 사업체 "${data.bizName || ''}" svyA115.asp(99% 개인정보 동의서 화면) 안전 정지 및 구글 스프레드시트(시트2) 기록 완료!`);
+            } else if (currentCampaign?.surveyType === 'metrix_panel') {
+              appendLog('success', `🎉 사업체 "${data.bizName || ''}" 전 문항 응답 및 전자서명 완료! (최종 제출 직전 98~99% 검토 대기 상태로 안전 정지됨)`);
+            } else if (currentCampaign?.surveyType === 'gallup_return_farm') {
+              appendLog('success', `🎉 대상자 "${data.bizName || ''}" Page 118(NAME·PHONE·ADDR) 저장 완료! ([조사완료] 클릭 직전 상태에서 안전 대기 중)`);
+            } else if (currentCampaign?.surveyType === 'globalri_literacy') {
+              appendLog('success', `🎉 대상자 "${data.bizName || ''}" Part A ~ Part C 채점 저장 완료! (D1에서 수기 진행 대기 중 · 엑셀 내역 갱신됨)`);
+            } else {
+              appendLog('success', `🎉 1번 쿼터 "${data.bizName || ''}" 파일럿 검증 완료! Agree.asp 안전 대기 중.`);
+            }
+          }
+
+          // 파일럿 오류
+          else if (data.type === 'PILOT_ERROR') {
+            if (data.campaignId && data.campaignId !== campId) return;
+            setRunningState(false);
+            await loadCampaign();
+            appendLog('error', `[파일럿 실패] ${data.error || '파일럿 실행 중 오류가 발생했습니다.'}`);
+          }
+
+          // K-BPI 전 문항 HTML·구조 정밀 추출 완료 및 자동 다운로드
+          else if (data.type === 'KBPI_HTML_REPORT_READY') {
+            if (data.campaignId && data.campaignId !== campId) return;
+            setRunningState(false);
+            await loadCampaign();
+            if (data.hasDump && data.downloadUrl) {
+              appendLog(
+                data.success ? 'success' : 'warn',
+                data.success
+                  ? `📥 [K-BPI HTML 분석 리포트 준비 완료] "${data.bizName || ''}" 완료 직전까지 캡처 완료! JSON 파일을 자동 다운로드합니다.`
+                  : `📥 [K-BPI HTML 분석 리포트 캡처 완료] 중간 정지 화면까지 JSON 파일에 저장되었습니다 (${data.error || ''}). 자동 다운로드합니다.`
+              );
+              showToast('K-BPI HTML 분석 JSON 파일 다운로드를 시작합니다.', 'success');
+              const dlAnchor = document.createElement('a');
+              dlAnchor.href = `${data.downloadUrl}?t=${Date.now()}`;
+              dlAnchor.download = 'kbpi_230_html_analysis.json';
+              document.body.appendChild(dlAnchor);
+              if (typeof dlAnchor.click === 'function') dlAnchor.click();
+              if (typeof dlAnchor.remove === 'function') dlAnchor.remove();
+            } else {
+              appendLog('error', `[K-BPI HTML 분석 실패] ${data.error || '리포트 파일이 생성되지 않았습니다.'}`);
+            }
+          }
+
+          // 배치 진행
+          else if (data.type === 'BATCH_PROGRESS') {
+            if (data.campaignId && data.campaignId !== campId) return;
+            setTimelineStep(data.step);
+            if (data.bizName && currentActiveStoreLabel) {
+              currentActiveStoreLabel.textContent = `[#${data.quotaIndex}] ${data.bizName}`;
+            }
+            if (data.quotaIndex && currentCampaign) {
+              const total = currentCampaign.quotaDatabase?.length || 24;
+              const completed = currentCampaign.quotaDatabase?.filter(b =>
+                b.quotaStatus === 'completed' ||
+                b.quotaStatus === 'pilot_done' ||
+                b.quotaStatus === 'scanned' ||
+                b.status === '완료' ||
+                /98%|99%/.test(String(b.quotaStatus || '')) ||
+                /98%|99%/.test(String(b.status || ''))
+              ).length || 0;
+              updateBatchProgressBar(completed, total, data.bizName);
+            }
+            if (data.message) {
+              appendLog('info', `[#${data.quotaIndex}] ${data.message}`);
+            }
+          }
+
+          // 배치 일시중단 / 사용자 중지
+          else if (data.type === 'BATCH_HALTED') {
+            if (data.campaignId && data.campaignId !== campId) return;
+            setRunningState(false);
+            await loadCampaign();
+            appendLog('warn', data.stoppedByUser
+              ? '⏹️ 배치가 사용자 요청으로 안전하게 중지되었습니다.'
+              : '🛑 문항 검증 막힘이 감지되어 다음 쿼터로 넘어가지 않고 배치가 일시 중단되었습니다.');
+          }
+
+          // 배치 완료
+          else if (data.type === 'BATCH_COMPLETED') {
+            if (data.campaignId && data.campaignId !== campId) return;
+            setTimelineStep(getTimelineConfig(currentCampaign?.surveyType).finalStep);
+            setRunningState(false);
+            await loadCampaign();
+            appendLog('success', '🎉 선택한 쿼터의 배치 자동화가 성공적으로 완료되었습니다!');
+          }
+
+          // 단일 쿼터 행 원자적 델타 업데이트 (타 행 인라인 편집 중 덮어쓰기 원천 차단)
+          else if (data.type === 'QUOTA_ITEM_UPDATED') {
+            if (data.campaignId && data.campaignId !== campId) return;
+            if (currentCampaign && Array.isArray(currentCampaign.quotaDatabase) && data.item) {
+              const targetIdxNum = Number(data.quotaIndex ?? data.item.index ?? data.item.seq);
+              const foundPos = currentCampaign.quotaDatabase.findIndex((row, i) => {
+                const seqNum = Number(row?.index ?? row?.seq ?? (i + 1));
+                return seqNum === targetIdxNum;
+              });
+              if (foundPos >= 0) {
+                currentCampaign.quotaDatabase[foundPos] = {
+                  ...currentCampaign.quotaDatabase[foundPos],
+                  ...data.item
+                };
+                if (!hasActiveInlineQuotaEditor()) {
+                  renderQuotaTable(currentCampaign.quotaDatabase);
+                }
+                updateButtonStates();
+                refreshKbpiGuideIfMounted();
+              }
+            }
+          }
+
+          // 전체 쿼터 업데이트 (타 캠페인 필터링 + 인라인 편집 중 입력창 보호)
+          else if (data.type === 'QUOTA_UPDATED') {
+            if (data.campaignId && data.campaignId !== campId) return;
+            if (!data.campaignId && currentCampaign && Array.isArray(currentCampaign.quotaDatabase) && Array.isArray(data.quotaDatabase)) {
+              const curFirst = currentCampaign.quotaDatabase[0];
+              const incFirst = data.quotaDatabase[0];
+              if (curFirst && incFirst) {
+                const curKey = String(curFirst.memberUid || curFirst.uid || curFirst.id || curFirst.ranId || curFirst.bizNumber || curFirst.companyName || '');
+                const incKey = String(incFirst.memberUid || incFirst.uid || incFirst.id || incFirst.ranId || incFirst.bizNumber || incFirst.companyName || '');
+                if (curKey && incKey && curKey !== incKey) return;
+              }
+            }
+            if (currentCampaign && Array.isArray(data.quotaDatabase)) {
+              currentCampaign.quotaDatabase = data.quotaDatabase;
+              if (!hasActiveInlineQuotaEditor()) {
+                renderQuotaTable(data.quotaDatabase);
+              }
+              updateButtonStates();
+              refreshKbpiGuideIfMounted();
+            }
+          }
+        } catch (_) {}
+      }
+    });
+    sseMonitorHandle.connect();
+  }
+
+  // 유틸 함수들 (500줄 링버퍼 적용)
   function appendLog(level, msg, time = null) {
-    const entry = document.createElement('div');
-    entry.className = `log-entry ${level}`;
-    const t = time || getKstTime();
-    entry.innerHTML = `<span class="log-time">[${t}]</span><span class="log-badge ${level}">${level.toUpperCase()}</span><span class="log-msg">${escapeHtml(msg)}</span>`;
-    terminalLogs.appendChild(entry);
-    terminalLogs.scrollTop = terminalLogs.scrollHeight;
+    appendBoundedTerminalLog(terminalLogs, level, msg, time || getKstTime());
   }
 
   const QUICK_BATCH_BUTTON_IDS = [
@@ -6023,7 +5553,7 @@ async function initSurveyDetailPage() {
   });
 
   // ------------------------------------------------------------------------
-  // 서버 실행 상태 동기화 (새로고침/재진입 시 자동 복원 및 비실행 캠페인 잔류 running 상태 정리)
+  // 서버 실행 상태 동기화 (새로고침/재진입 시 자동 복원 및 모니터 드로어 자동 오픈)
   // ------------------------------------------------------------------------
   async function syncServerRunningState() {
     try {
@@ -6035,6 +5565,7 @@ async function initSurveyDetailPage() {
         : Boolean(data.isRunning && data.campaignId === campId);
       if (isThisCampaignRunning) {
         setRunningState(true);
+        openMonitorDrawer();
         const slotInfo = (data.activeCount && data.maxConcurrency)
           ? ` (동시 가동 슬롯: ${data.activeCount}/${data.maxConcurrency})`
           : '';

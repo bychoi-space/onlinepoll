@@ -724,7 +724,7 @@ export async function runHrcEnergySurvey(options = {}) {
     loginId: rawLoginId,
     loginPw: rawLoginPw,
     quotaIndex = 1,
-    safetyGuard = false,
+    safetyGuard = true,
     reportDir = null,
     onProgress = () => {}
   } = options;

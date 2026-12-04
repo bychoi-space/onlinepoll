@@ -205,7 +205,7 @@ export async function runGlobalriLiteracySurvey(options = {}) {
     policy = {},
     quotaIndex = 1,
     pilotMode = false,
-    safetyGuard = false,
+    safetyGuard = true,
     reportDir = null,
     onProgress = () => {}
   } = options;

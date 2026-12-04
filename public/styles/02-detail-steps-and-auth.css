@@ -1,0 +1,1019 @@
+/* ==========================================================================
+   2-Phase 디테일 통합 레이아웃 (Unified Detail Layout & Clean Section System)
+   ========================================================================== */
+
+/* 전체 페이지 통합 래퍼 (와이드 화면에 최적화된 공통 여백) */
+.unified-detail-container {
+  width: 100%;
+  max-width: 1540px;
+  margin: 0 auto;
+  padding: 24px 32px 64px;
+  box-sizing: border-box;
+}
+
+/* STEP 1, STEP 2, STEP 3, 모니터링 공통 카드 스타일 (일관된 여백 & 테두리 규격) */
+.clean-section-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px 28px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  box-sizing: border-box;
+  transition: border-color 0.15s ease;
+}
+
+.clean-section-card:hover {
+  border-color: #cbd5e1;
+}
+
+/* 스텝 번호 공통 배지 */
+.step-num-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  line-height: 1;
+}
+
+.step-num-badge.step2 {
+  background: #2563eb;
+}
+
+.step-num-badge.step3 {
+  background: #059669;
+}
+
+.step-card-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+}
+
+/* ==========================================================================
+   [STEP 1] 상단 전폭 조사 쿼터 DB & 실시간 진행 현황
+   ========================================================================== */
+.quota-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.quota-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* 쿼터 진행 요약 실시간 KPI 바 */
+.quota-kpi-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kpi-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 12px;
+  transition: background 0.15s ease;
+}
+
+.kpi-chip .kpi-label {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.kpi-chip .kpi-val {
+  font-size: 14px;
+  font-weight: 800;
+  font-family: var(--font-sans);
+  color: #0f172a;
+}
+
+.kpi-chip.kpi-ready .kpi-val { color: #475569; }
+.kpi-chip.kpi-pilot .kpi-val { color: #7e22ce; }
+.kpi-chip.kpi-completed .kpi-val { color: #059669; }
+.kpi-chip.kpi-rate .kpi-val { color: #2563eb; }
+
+/* 쿼터 상단 액션 컨트롤 바 */
+.quota-action-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.quota-import-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 340px;
+}
+
+.quota-import-inputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.quota-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 와이드 쿼터 테이블 박스 */
+.quota-clean-box.wide-box {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.table-scroll-container.wide-table-container {
+  max-height: 420px;
+  overflow-y: auto;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f8fafc;
+}
+
+.table-scroll-container.wide-table-container::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.table-scroll-container.wide-table-container::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+.quota-clean-table.wide-table {
+  width: 100%;
+  min-width: 1360px;
+  border-collapse: collapse;
+}
+
+.quota-clean-table.wide-table th {
+  background: #f8fafc;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.quota-clean-table.wide-table td {
+  padding: 12px 14px;
+  font-size: 13px;
+  color: #1e293b;
+  border-bottom: 1px solid #f1f5f9;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.quota-clean-table.wide-table tr:hover td {
+  background: #f8fafc;
+}
+
+/* 컬럼별 너비 배분 (통일된 12개 표준 컬럼) */
+.th-no { width: 50px; text-align: center; }
+.th-company { width: 145px; font-weight: 700; }
+.th-ind { width: 105px; }
+.th-biznum { width: 125px; font-family: var(--font-mono); }
+.th-ceo { width: 100px; }
+.th-gender { width: 65px; text-align: center; }
+.th-age { width: 70px; text-align: center; }
+.th-phone { width: 125px; }
+.th-opendate { width: 100px; }
+.th-address { min-width: 220px; }
+.th-items { width: 150px; }
+.th-main-products { width: 130px; }
+.th-status { width: 100px; text-align: center; }
+.th-actions { width: 75px; text-align: center; }
+
+/* 쿼터 상태 배지 */
+.badge-status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 50px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.badge-status.ready {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.badge-status.pilot {
+  background: #f3e8ff;
+  color: #7e22ce;
+  border: 1px solid #d8b4fe;
+}
+
+.badge-status.success {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+}
+
+.badge-status.running {
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fcd34d;
+}
+
+.badge-status.error {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+}
+
+/* 외부 보강 배지 */
+.badge-enriched {
+  background: #e0f2fe;
+  color: #0284c7;
+  border: 1px solid #bae6fd;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  display: inline-block;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+/* 쿼터 행 액션 버튼 */
+.btn-row-action {
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-row-action:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.btn-row-action.test {
+  border-color: #38bdf8;
+  color: #0284c7;
+  background: rgba(56, 189, 248, 0.08);
+}
+.btn-row-action.test:hover {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+.btn-row-action.view {
+  border-color: #c084fc;
+  color: #7e22ce;
+  background: rgba(192, 132, 252, 0.08);
+}
+.btn-row-action.view:hover {
+  background: #7e22ce;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   하단 2열 워크스페이스 그리드 (STEP 2, STEP 3 / 실시간 모니터링)
+   ========================================================================== */
+.detail-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) 460px;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 1280px) {
+  .detail-split-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.left-workspace-column {
+  min-width: 0;
+}
+
+#campaign-config-form {
+  display: flex;
+  flex-direction: column;
+  gap: 32px; /* STEP 2와 STEP 3 사이의 여유로운 여백 확보 */
+}
+
+/* 실행 중 STEP 2 등 입력 폼 딤드(잠금) 스타일 */
+.section-locked {
+  opacity: 0.42;
+  filter: grayscale(0.25);
+  pointer-events: none;
+  user-select: none;
+  position: relative;
+  transition: opacity 0.3s ease, filter 0.3s ease;
+}
+
+.section-locked::after {
+  content: "자동화 실행 중 (설정 잠김)";
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.right-monitor-column {
+  position: sticky;
+  top: 76px;
+  min-width: 0;
+}
+
+/* STEP 2 헤더 영역 */
+.step-header-area {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.step-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 공란 및 스마트 스킵 정책 카드 */
+.policy-group-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-bottom: 18px;
+}
+
+.policy-options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.figma-select-sm {
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+  height: 34px !important;
+}
+
+/* 객관식 비중 바 및 슬라이더 */
+.ratio-bars-container {
+  display: flex;
+  height: 28px;
+  border-radius: 6px;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 28px;
+  text-align: center;
+}
+
+.ratio-bar-segment.pos { background: #059669; }
+.ratio-bar-segment.neu { background: #f59e0b; }
+.ratio-bar-segment.neg { background: #ef4444; }
+
+.slider-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.slider-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.label-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.dot-pos { background: #059669; }
+.dot-neu { background: #f59e0b; }
+.dot-neg { background: #ef4444; }
+
+/* ==========================================================================
+   [STEP 3] 자동화 실행 제어 카드 (완벽한 Spacing & 무결점 정렬)
+   ========================================================================== */
+.execution-master-card {
+  /* clean-section-card 공통 여백(24px 28px) 유지 */
+}
+
+.execution-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f1f5f9;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.execution-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.safety-guard-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #475569;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.safety-guard-toggle input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #0284c7;
+  cursor: pointer;
+}
+
+.execution-buttons-flex {
+  display: grid;
+  grid-template-columns: 1.4fr 1.4fr 0.8fr;
+  gap: 12px;
+  align-items: stretch;
+}
+
+@media (max-width: 768px) {
+  .execution-buttons-flex {
+    grid-template-columns: 1fr;
+  }
+}
+
+.btn-action-primary {
+  background: #0f172a;
+  color: #ffffff;
+  border: 1px solid #0f172a;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 12px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.btn-action-primary:hover:not(:disabled) {
+  background: #1e293b;
+  border-color: #1e293b;
+}
+
+.btn-action-primary:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+  border-color: #e2e8f0;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-action-success {
+  background: #059669;
+  color: #ffffff;
+  border: 1px solid #059669;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 12px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(5, 150, 105, 0.2);
+}
+
+.btn-action-success:hover:not(:disabled) {
+  background: #047857;
+  border-color: #047857;
+}
+
+.btn-action-success:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+  border-color: #e2e8f0;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-action-secondary {
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 12px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-action-secondary:hover:not(:disabled) {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fca5a5;
+}
+
+.btn-action-secondary:disabled {
+  background: #ffffff;
+  color: #cbd5e1;
+  border-color: #f1f5f9;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   우측 실시간 모니터링 카드 (Monitor Master Card)
+   ========================================================================== */
+.monitor-master-card {
+  /* clean-section-card 공통 여백(24px 28px) 유지 */
+}
+
+.monitor-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.monitor-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* 실시간 모니터링 프로그레스 바 */
+.monitor-progress-section {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.monitor-progress-track {
+  width: 100%;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.monitor-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #0284c7 0%, #38bdf8 100%);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.pulse-dot-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #0284c7;
+  font-weight: 700;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #0284c7;
+  box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.7);
+  animation: pulseDotAnim 1.6s infinite;
+}
+
+@keyframes pulseDotAnim {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(2, 132, 199, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(2, 132, 199, 0); }
+}
+
+/* 15단계 진행 타임라인 칩 */
+.timeline-stepper-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.timeline-chips-strip {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.step-chip {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+  transition: all 0.2s ease;
+}
+
+.step-chip.active {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.35);
+  transform: scale(1.08);
+  font-weight: 800;
+  animation: chipPulse 1.4s infinite;
+}
+
+@keyframes chipPulse {
+  0% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.6); }
+  70% { box-shadow: 0 0 0 6px rgba(2, 132, 199, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0); }
+}
+
+.step-chip.done {
+  background: #f0fdf4;
+  color: #15803d;
+  border-color: #86efac;
+  font-weight: 700;
+}
+
+.step-chip-final {
+  border-left: 2px solid #f59e0b;
+}
+
+/* 모니터링 탭 바 */
+.monitor-tab-bar {
+  display: flex;
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.monitor-tab-btn {
+  flex: 1;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.monitor-tab-btn.active {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.monitor-gallery-panel {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px;
+  min-height: 380px;
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+.gallery-strip-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gallery-item-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.gallery-item-card:hover {
+  border-color: #0ea5e9;
+  background: #f0f9ff;
+}
+
+.gallery-thumb-wrap {
+  width: 90px;
+  height: 60px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  flex-shrink: 0;
+}
+
+.gallery-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gallery-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gallery-step-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.gallery-time {
+  font-size: 11px;
+  color: #64748b;
+}
+
+/* 파일럿 완료 승인 액션 카드 */
+.pilot-action-card {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-top: 14px;
+}
+
+/* 15단계 스크린샷 뷰어 모달 */
+.capture-modal-container {
+  max-width: 1080px !important;
+  width: 90% !important;
+}
+
+.capture-modal-body {
+  padding: 20px;
+}
+
+.capture-viewer-main {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #0f172a;
+  border-radius: 8px;
+  overflow: hidden;
+  min-height: 480px;
+}
+
+.capture-large-img {
+  max-height: 70vh;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+/* ==========================================================================
+   로그인 게이트 페이지 스타일 (Login Gate & Authentication)
+   ========================================================================== */
+.login-gate-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  margin: 0;
+  background-color: var(--colors-canvas, #f8fafc);
+}
+
+.login-gate-wrapper {
+  width: 100%;
+  max-width: 440px;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.login-gate-card {
+  padding: 36px 32px;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+}
+
+.login-header-area {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.login-badge-wrap {
+  margin-bottom: 12px;
+}
+
+.login-security-badge {
+  display: inline-block;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 4px 10px;
+  border-radius: 50px;
+}
+
+.login-brand-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 6px;
+  letter-spacing: -0.5px;
+}
+
+.login-brand-desc {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+}
+
+.login-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.login-input {
+  padding-right: 60px !important;
+  height: 44px;
+  font-size: 15px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.btn-toggle-password {
+  position: absolute;
+  right: 8px;
+  background: transparent;
+  border: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+}
+
+.btn-toggle-password:hover {
+  color: #0f172a;
+  background: #f1f5f9;
+}
+
+.login-error-msg {
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ef4444;
+}
+
+.btn-login-submit {
+  height: 44px;
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 8px;
+}
+
+.login-footer-info {
+  text-align: center;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.login-notice-text {
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* 흔들림(Shake) 애니메이션 */
+.shake-card {
+  animation: shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes shake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(2px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+  40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+/* 상단 네비게이션용 로그아웃 버튼 (절대 찌그러짐 원천 차단) */
+.btn-pill-logout {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 50px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-width: 86px;
+  box-sizing: border-box;
+  line-height: 1;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.btn-pill-logout:hover {
+  border-color: #fca5a5;
+  color: #ef4444;
+  background: #fef2f2;
+  transform: translateY(-1px);
+}
+

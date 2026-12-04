@@ -116,8 +116,9 @@ export function onChromiumLaunched(listener) {
  * @returns {Promise<import('playwright').Browser>}
  */
 export async function launchChromium(overrides = {}) {
+  const { trackInTaskManager = true, ...playwrightOverrides } = overrides || {};
   const { chromium } = await import('playwright');
-  const rawBrowser = await chromium.launch(resolveChromiumLaunchOptions(overrides, chromium));
+  const rawBrowser = await chromium.launch(resolveChromiumLaunchOptions(playwrightOverrides, chromium));
   const browser = enhanceBrowserWithKoreaDeviceProfile(rawBrowser, {
     deviceMode: overrides.deviceMode,
     surveyDeviceSeed: overrides.surveyDeviceSeed,
@@ -127,11 +128,13 @@ export async function launchChromium(overrides = {}) {
     allowMobile: overrides.allowMobile,
     deviceCategoryOverride: overrides.deviceCategoryOverride
   });
-  for (const listener of launchListeners) {
-    try {
-      listener(browser);
-    } catch (err) {
-      console.warn('[ChromiumLauncher] 기동 리스너 실행 경고:', err.message);
+  if (trackInTaskManager !== false) {
+    for (const listener of launchListeners) {
+      try {
+        listener(browser);
+      } catch (err) {
+        console.warn('[ChromiumLauncher] 기동 리스너 실행 경고:', err.message);
+      }
     }
   }
   return browser;

@@ -238,6 +238,8 @@ function main() {
     const absPath = path.resolve(relPath);
     const dir = path.dirname(absPath);
     const baseName = path.basename(relPath);
+    const runtimeDir = path.resolve('data/runtime/quotas');
+    const runtimeAbsPath = path.join(runtimeDir, baseName);
     let remoteRaw = '';
     try {
       remoteRaw = execFileSync('git', ['show', `${ref}:${relPath}`], {
@@ -249,19 +251,26 @@ function main() {
       continue;
     }
 
-    // HRC 에너지총조사처럼 건수 변경으로 파일명이 바뀐 경우(예: 전체52개 ➔ 전체73개) 구버전 형제 파일 탐색
+    // HRC 에너지총조사처럼 건수 변경으로 파일명이 바뀐 경우(예: 전체52개 ➔ 전체73개) 구버전 형제 파일 탐색 (runtime + seed 모두 탐색)
     const hrcAccMatch = baseName.match(/^quota_hrc_energy_(biz_)?2025_(\d+)_/);
     const hrcPrefix = hrcAccMatch ? `quota_hrc_energy_${hrcAccMatch[1] || ''}2025_${hrcAccMatch[2]}_` : '';
-    const staleSiblingFiles = (hrcPrefix && fs.existsSync(dir))
-      ? fs.readdirSync(dir).filter(
+    const collectStaleSiblings = (scanDir) => (hrcPrefix && fs.existsSync(scanDir))
+      ? fs.readdirSync(scanDir).filter(
         f => f.startsWith(hrcPrefix) &&
           f.endsWith('.json') &&
           f !== baseName &&
           !trackedJsonBasenames.has(f)
-      )
+      ).map(f => ({ dir: scanDir, file: f }))
       : [];
+    const staleSiblingFiles = [
+      ...collectStaleSiblings(runtimeDir),
+      ...collectStaleSiblings(dir)
+    ];
 
-    if (!fs.existsSync(absPath) && staleSiblingFiles.length === 0) {
+    const hasRuntimeFile = fs.existsSync(runtimeAbsPath);
+    const hasSeedFile = fs.existsSync(absPath);
+
+    if (!hasRuntimeFile && !hasSeedFile && staleSiblingFiles.length === 0) {
       if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(absPath, remoteRaw, 'utf-8');
       console.log(`[SyncSeedQuotas] 신규 쿼터 시드 생성: ${relPath}`);
@@ -272,8 +281,9 @@ function main() {
     let localObj = null;
     try {
       remoteObj = JSON.parse(remoteRaw);
-      if (fs.existsSync(absPath)) {
-        localObj = JSON.parse(fs.readFileSync(absPath, 'utf-8'));
+      const sourceLocalPath = hasRuntimeFile ? runtimeAbsPath : (hasSeedFile ? absPath : null);
+      if (sourceLocalPath) {
+        localObj = JSON.parse(fs.readFileSync(sourceLocalPath, 'utf-8'));
       }
     } catch (err) {
       console.warn(`[SyncSeedQuotas] JSON 파싱 건너뜀 (${relPath}): ${err.message}`);
@@ -282,9 +292,9 @@ function main() {
 
     // 구버전 형제 파일에 저장된 런타임 상태(완료/수령증 서명 등)도 빠짐없이 흡수
     const siblingRows = [];
-    for (const sibFile of staleSiblingFiles) {
+    for (const sibEntry of staleSiblingFiles) {
       try {
-        const sibObj = JSON.parse(fs.readFileSync(path.join(dir, sibFile), 'utf-8'));
+        const sibObj = JSON.parse(fs.readFileSync(path.join(sibEntry.dir, sibEntry.file), 'utf-8'));
         const arr = Array.isArray(sibObj?.data)
           ? sibObj.data
           : (Array.isArray(sibObj?.rows) ? sibObj.rows : []);
@@ -443,30 +453,34 @@ function main() {
       ...(Array.isArray(remoteObj.rows) || Array.isArray(localObj.rows) ? { rows: mergedRows } : {})
     };
 
-    writeJsonAtomicSync(absPath, mergedDoc);
-    console.log(`[SyncSeedQuotas] 쿼터 시드 안전 병합 완료: ${relPath} (${baseLocalRows.length}건 ➔ ${mergedRows.length}건, 기존 응답 보존)`);
+    if (!hasSeedFile) {
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(absPath, remoteRaw, 'utf-8');
+    }
+    writeJsonAtomicSync(runtimeAbsPath, mergedDoc);
+    console.log(`[SyncSeedQuotas] 쿼터 시드 안전 병합 완료: data/runtime/quotas/${baseName} (${baseLocalRows.length}건 ➔ ${mergedRows.length}건, 기존 응답 보존)`);
 
     // 구버전 형제 파일(.json / .xlsx) 정리
-    for (const sibFile of staleSiblingFiles) {
-      try { fs.unlinkSync(path.join(dir, sibFile)); } catch (_) {}
-      const sibXlsx = sibFile.replace(/\.json$/i, '.xlsx');
-      if (!xlsxSet.has(`data/quotas/${sibXlsx}`) && fs.existsSync(path.join(dir, sibXlsx))) {
-        try { fs.unlinkSync(path.join(dir, sibXlsx)); } catch (_) {}
+    for (const sibEntry of staleSiblingFiles) {
+      try { fs.unlinkSync(path.join(sibEntry.dir, sibEntry.file)); } catch (_) {}
+      const sibXlsx = sibEntry.file.replace(/\.json$/i, '.xlsx');
+      if (!xlsxSet.has(`data/quotas/${sibXlsx}`) && fs.existsSync(path.join(sibEntry.dir, sibXlsx))) {
+        try { fs.unlinkSync(path.join(sibEntry.dir, sibXlsx)); } catch (_) {}
       }
-      console.log(`[SyncSeedQuotas] 구버전 형제 쿼터 파일 마이그레이션 정리 완료: ${sibFile}`);
+      console.log(`[SyncSeedQuotas] 구버전 형제 쿼터 파일 마이그레이션 정리 완료: ${sibEntry.file}`);
     }
 
-    // 대응하는 .xlsx 파일도 원격에 존재하면 최신화
+    // 대응하는 .xlsx 파일도 원격에 존재하고 로컬 시드에 없으면 생성
     const matchingXlsx = relPath.replace(/\.json$/i, '.xlsx');
-    if (xlsxSet.has(matchingXlsx)) {
+    if (xlsxSet.has(matchingXlsx) && !fs.existsSync(path.resolve(matchingXlsx))) {
       try {
         const xlsxBuf = execFileSync('git', ['show', `${ref}:${matchingXlsx}`], {
           maxBuffer: 50 * 1024 * 1024
         });
         fs.writeFileSync(path.resolve(matchingXlsx), xlsxBuf);
-        console.log(`[SyncSeedQuotas] 엑셀 시드 갱신 완료: ${matchingXlsx}`);
+        console.log(`[SyncSeedQuotas] 엑셀 시드 생성 완료: ${matchingXlsx}`);
       } catch (err) {
-        console.warn(`[SyncSeedQuotas] 엑셀 시드 갱신 경고 (${matchingXlsx}): ${err.message}`);
+        console.warn(`[SyncSeedQuotas] 엑셀 시드 생성 경고 (${matchingXlsx}): ${err.message}`);
       }
     }
   }

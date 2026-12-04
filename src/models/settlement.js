@@ -109,6 +109,12 @@ function saveStore(store) {
   }
 }
 
+import {
+  filterEffectiveTargetPool,
+  isQuotaRowCompleted,
+  isQuotaRowSafeWaiting
+} from '../engine/core/survey-registry.js';
+
 /**
  * AutoSurvey 캠페인 객체에서 정산 연동용 표본/완료 건수를 추출합니다.
  */
@@ -127,31 +133,14 @@ export function extractAutoSurveyCampaignStats(campaign) {
 
   const sType = String(campaign.surveyType || '').toLowerCase();
   const list = Array.isArray(campaign.quotaDatabase) ? campaign.quotaDatabase : [];
-  const isHrcEnergy = (sType === 'hrc_energy');
+  const effectivePool = filterEffectiveTargetPool(list, sType);
 
-  const targetQuota = isHrcEnergy
-    ? list.filter(q => q && q.selectionType === '선정').length
-    : (list.length > 0 ? list.length : normalizeNonNegInt(campaign.quotaConfig?.targetCount, 0));
+  const targetQuota = list.length > 0
+    ? effectivePool.length
+    : normalizeNonNegInt(campaign.quotaConfig?.targetCount, 0);
 
-  const completedCount = isHrcEnergy
-    ? list.filter(q => q && q.selectionType === '선정' && (q.quotaStatus === 'completed' || q.status === '완료')).length
-    : list.filter(q =>
-      q && (
-        q.quotaStatus === 'completed' ||
-        q.quotaStatus === 'used' ||
-        q.status === '완료' ||
-        q.surveyCompleted === true ||
-        String(q.serverStatus || '') === '99'
-      )
-    ).length;
-
-  const waitingBeforeSubmitCount = list.filter(q =>
-    q && (
-      q.quotaStatus === 'pilot_done' ||
-      String(q.status || '').includes('99%') ||
-      String(q.status || '').includes('완료직전')
-    )
-  ).length;
+  const completedCount = effectivePool.filter(q => isQuotaRowCompleted(q)).length;
+  const waitingBeforeSubmitCount = effectivePool.filter(q => isQuotaRowSafeWaiting(q)).length;
 
   return {
     campaignId: campaign.id,

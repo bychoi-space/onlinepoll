@@ -5,8 +5,8 @@
 import * as XLSX from 'xlsx';
 import fs from 'fs';
 import path from 'path';
-import { launchChromium } from './chromium-launcher.js';
-import { writeJsonAtomicSync } from './atomic-file.js';
+import { writeGoogleSheetData } from './google-sheet-writer.js';
+import { writeJsonAtomicSync, writeBufferAtomicSync } from './atomic-file.js';
 
 export const SEOUL_PANEL_DEFAULT_GSHEET_URL =
   'https://docs.google.com/spreadsheets/d/1-Zh2ERZGkeetwdg_oNlfPBfuVMOAGBL1-J8nYnjURTs/edit?gid=506086780#gid=506086780';
@@ -298,15 +298,11 @@ export function buildSeoulPanelAnswersExcel({ quotaDatabase = [], filePath = nul
   ws['!cols'] = autoFitColumns(summaryRows, 10, 38);
   XLSX.utils.book_append_sheet(wb, ws, '서울시소상공인패널_응답내역');
 
+  const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
   if (filePath) {
-    const dir = path.dirname(filePath);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    XLSX.writeFile(wb, filePath);
+    writeBufferAtomicSync(filePath, buf);
   }
-
-  return XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+  return buf;
 }
 
 let seoulSheetSyncQueue = Promise.resolve();
@@ -348,87 +344,32 @@ async function _syncSeoulPanelAnswersToGoogleSheetImpl({
     r => r['A1_사업체명'] || r['C1_영업시간'] || r['K1_경기동향(26년실적/27년전망)']
   ).length;
 
-  let browser;
+  const targetUrl = sheetUrl || SEOUL_PANEL_DEFAULT_GSHEET_URL;
+  const idMatch = String(targetUrl).match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  const gidMatch = String(targetUrl).match(/[?&#]gid=(\d+)/);
+  const spreadsheetId = idMatch ? idMatch[1] : '1-Zh2ERZGkeetwdg_oNlfPBfuVMOAGBL1-J8nYnjURTs';
+  const gid = gidMatch ? gidMatch[1] : '506086780';
+
   try {
-    browser = await launchChromium({ headless: true, args: ['--ignore-certificate-errors'] });
-    const context = await browser.newContext({
-      viewport: { width: 1440, height: 900 },
-      permissions: ['clipboard-read', 'clipboard-write'],
-      ignoreHTTPSErrors: true
+    const res = await writeGoogleSheetData({
+      spreadsheetId,
+      gid,
+      sheetEditUrl: targetUrl,
+      anchorCell: 'A1',
+      clearBeforeWrite: true,
+      tsvText: fullTsv,
+      label: 'SeoulPanelSheetSync'
     });
-    const page = await context.newPage();
-    await page.goto(sheetUrl || SEOUL_PANEL_DEFAULT_GSHEET_URL, {
-      waitUntil: 'domcontentloaded',
-      timeout: 35000
-    });
-    await page.waitForTimeout(4500);
-
-    await page.keyboard.press('Escape');
-    await page.waitForTimeout(300);
-
-    const focusCellA1 = async () => {
-      const nameBox = page.locator('#t-name-box, .waffle-name-box');
-      if ((await nameBox.count()) > 0) {
-        await nameBox
-          .first()
-          .click({ timeout: 3000 })
-          .catch(err => console.warn(`이름상자 클릭 경고: ${err.message}`));
-        await page.waitForTimeout(150);
-        await page.keyboard.press('Control+A');
-        await page.keyboard.type('A1');
-        await page.keyboard.press('Enter');
-        await page.waitForTimeout(450);
-      } else {
-        await page.mouse.click(120, 260);
-        await page.waitForTimeout(300);
-        await page.keyboard.press('Control+Home');
-        await page.waitForTimeout(350);
-      }
-    };
-
-    await focusCellA1();
-
-    await page.keyboard.press('Control+A');
-    await page.waitForTimeout(250);
-    await page.keyboard.press('Control+A');
-    await page.waitForTimeout(250);
-    await page.keyboard.press('Delete');
-    await page.waitForTimeout(600);
-
-    await focusCellA1();
-
-    await page.evaluate(
-      async ({ tsvText }) => {
-        try {
-          await navigator.clipboard.writeText(tsvText);
-        } catch (clipErr) {
-          console.warn('클립보드 기록 경고:', clipErr.message);
-        }
-        const dt = new DataTransfer();
-        dt.setData('text/plain', tsvText);
-        const pasteEvent = new ClipboardEvent('paste', {
-          clipboardData: dt,
-          bubbles: true,
-          cancelable: true
-        });
-        const target =
-          document.querySelector('.cell-input') || document.activeElement || document.body;
-        target.dispatchEvent(pasteEvent);
-      },
-      { tsvText: fullTsv }
-    );
-
-    await page.waitForTimeout(5500);
+    if (!res.synced) {
+      return { success: false, error: res.error || '구글 시트 반영 실패' };
+    }
     return {
       success: true,
+      mode: res.mode,
       lineCount: allLines.length,
       populatedRowCount
     };
   } catch (err) {
     return { success: false, error: err.message };
-  } finally {
-    if (browser) {
-      await browser.close().catch(e => console.warn('[Browser close 경고]', e.message));
-    }
   }
 }

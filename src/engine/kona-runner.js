@@ -483,7 +483,7 @@ export async function runKonaSurvey(options = {}) {
     policy = {},
     quotaIndex = 1,
     pilotMode = false,
-    safetyGuard = false,
+    safetyGuard = true,
     minDurationMs = 58000 + Math.floor(Math.random() * 5000), // 1인당 약 1분(58~63초) 소요 보장
     reportDir = '',
     onProgress = () => {}
