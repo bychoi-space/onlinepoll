@@ -961,22 +961,36 @@ export async function scrapeCommercialCapiUrlsFromGift({
     await page.waitForSelector('input', { timeout: 20000 });
     await page.waitForTimeout(1200);
 
-    // 1) [면접원] 사용자유형 탭/라디오/버튼 선택
-    const interviewerTabSelected = await page.evaluate(() => {
-      const candidates = Array.from(document.querySelectorAll('button, [role="tab"], label, li, span, div, a'));
-      for (const el of candidates) {
-        const txt = (el.innerText || el.textContent || '').trim();
-        if (txt === '면접원' && el.offsetParent !== null) {
-          el.click();
-          const radio = el.querySelector('input[type="radio"]');
-          if (radio && !radio.checked) radio.click();
-          return true;
+    // 1) MUI 사용자 유형 Select 드롭다운('직원' ➔ '면접원') 선택 (MUI Select는 mousedown 기반이므로 Playwright locator.click 사용)
+    let interviewerTabSelected = false;
+    const comboLoc = page.locator('[role="combobox"], .MuiSelect-select').first();
+    if (await comboLoc.count() > 0 && await comboLoc.isVisible()) {
+      const curComboTxt = (await comboLoc.innerText().catch(() => '')).trim();
+      if (curComboTxt.includes('면접원')) {
+        interviewerTabSelected = true;
+      } else {
+        await comboLoc.click();
+        await page.waitForTimeout(450);
+        const optLoc = page.locator('[role="option"], ul[role="listbox"] li, .MuiMenuItem-root').filter({ hasText: '면접원' }).first();
+        if (await optLoc.count() > 0 && await optLoc.isVisible()) {
+          await optLoc.click();
+          interviewerTabSelected = true;
+          await page.waitForTimeout(450);
         }
       }
-      return false;
-    });
-    if (interviewerTabSelected) {
-      await page.waitForTimeout(500);
+    }
+    if (!interviewerTabSelected) {
+      interviewerTabSelected = await page.evaluate(() => {
+        const candidates = Array.from(document.querySelectorAll('button, [role="tab"], label, li, span, div, a'));
+        for (const el of candidates) {
+          const txt = (el.innerText || el.textContent || '').trim();
+          if (txt === '면접원' && el.offsetParent !== null) {
+            el.click();
+            return true;
+          }
+        }
+        return false;
+      });
     }
 
     // 2) ID / 비밀번호 입력 및 로그인 클릭
@@ -993,25 +1007,27 @@ export async function scrapeCommercialCapiUrlsFromGift({
     if (await pwInput.isVisible()) {
       await pwInput.fill(effectivePw);
     }
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(350);
 
-    const loginClicked = await page.evaluate(() => {
-      const btns = Array.from(document.querySelectorAll('button, input[type="submit"], a[role="button"]'))
-        .filter(el => el.offsetParent !== null);
-      const target = btns.find(b => /로그인|login|sign\s*in/i.test((b.innerText || b.value || '').trim())) || btns[0];
-      if (target) {
-        target.click();
-        return (target.innerText || target.value || 'clicked').trim();
-      }
-      return '';
-    });
-
-    await page.waitForTimeout(2800);
-    if (page.url().includes('outsourcing-login')) {
-      await page.waitForURL(u => !u.toString().includes('outsourcing-login'), { timeout: 10000 }).catch(err => {
-        logger.warn(`[GIFT 로그인 후 URL 전환 대기 경고] ${err.message}`);
-      });
+    let loginClicked = '';
+    const loginBtnLoc = page.locator('button, input[type="submit"]').filter({ hasText: /로그인|Login/i }).first();
+    if (await loginBtnLoc.count() > 0 && await loginBtnLoc.isVisible()) {
+      loginClicked = (await loginBtnLoc.innerText().catch(() => '로그인')).trim();
+      await loginBtnLoc.click();
     }
+
+    // SSO 체인 완료 대기: outsourcing-login ➔ sign.html ➔ /auth ➔ /project
+    await page.waitForURL(
+      (u) => {
+        const s = u.toString();
+        return s.includes('gift.globalri.it') &&
+          !s.includes('outsourcing-login') &&
+          !s.includes('/auth?') &&
+          !s.includes('sign.html');
+      },
+      { timeout: 20000 }
+    ).catch(err => logger.warn(`[GIFT SSO 리다이렉트 대기 경고] ${err.message}`));
+    await page.waitForTimeout(2000);
 
     // 3) pt-project 이동
     if (!page.url().includes('pt-project')) {
@@ -1020,56 +1036,43 @@ export async function scrapeCommercialCapiUrlsFromGift({
         timeout: 30000
       }).catch(err => logger.warn(`[GIFT pt-project 직접 이동 경고] ${err.message}`));
     }
-    await page.waitForTimeout(3000);
+    await page.waitForTimeout(3500);
 
-    // 4) 프로젝트 목록/드롭다운에서 '에너지총조사' / '수송' / '개인택시' / '육상운송' 선택 시도
-    const selectedProjectLabel = await page.evaluate(() => {
-      const selects = Array.from(document.querySelectorAll('select')).filter(s => s.offsetParent !== null);
-      for (const sel of selects) {
-        const opt = Array.from(sel.options).find(o => /수송|에너지총조사|육상운송|개인택시|S21756/i.test(o.text || ''));
-        if (opt) {
-          sel.value = opt.value;
-          sel.dispatchEvent(new Event('change', { bubbles: true }));
-          return `select:${opt.text}`;
-        }
-      }
-      const rows = Array.from(document.querySelectorAll('tr, [role="row"], .ag-row, li, .project-item, .card'))
-        .filter(el => el.offsetParent !== null);
-      const matchRow = rows.find(el => {
-        const t = (el.innerText || '').trim();
-        return /수송|육상운송|개인택시|S21756/i.test(t) && !/조사\s*새로\s*시작/.test(t);
-      });
-      if (matchRow) {
-        matchRow.click();
-        const innerCell = matchRow.querySelector('td, a, button, span');
-        if (innerCell && !/조사\s*시작|새로\s*시작/.test(innerCell.innerText || '')) {
-          innerCell.click();
-        }
-        return `row:${(matchRow.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 80)}`;
-      }
-      return '';
-    });
-    if (selectedProjectLabel) {
-      await page.waitForTimeout(2500);
-    }
-
-    // 페이지당 표시 개수(50/100) 확대 시도
-    await page.evaluate(() => {
-      const selects = Array.from(document.querySelectorAll('select')).filter(s => s.offsetParent !== null);
-      for (const sel of selects) {
-        const opts = Array.from(sel.options);
-        if (opts.some(o => /^(10|15|20|25)(\s*개|\s*건|\s*rows)?$/i.test((o.text || '').trim()))) {
-          const big = opts.find(o => /100/.test(o.text || o.value)) || opts.find(o => /50/.test(o.text || o.value));
-          if (big) {
-            sel.value = big.value;
-            sel.dispatchEvent(new Event('change', { bubbles: true }));
+    // 4) 상단 프로젝트 그리드/셀렉트에서 '에너지총조사' / '수송' / '육상운송' / '개인택시' 프로젝트 클릭 시도
+    let selectedProjectLabel = '';
+    const projRowLoc = page.locator('[role="row"], .MuiDataGrid-row, .ag-row, tr, .MuiMenuItem-root, li')
+      .filter({ hasText: /수송|육상운송|개인택시|에너지총조사|S21756/i });
+    const projRowCnt = await projRowLoc.count();
+    if (projRowCnt > 0) {
+      for (let pi = 0; pi < projRowCnt; pi++) {
+        const cand = projRowLoc.nth(pi);
+        if (await cand.isVisible()) {
+          const txt = (await cand.innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+          if (!txt.includes('조사시작')) {
+            selectedProjectLabel = txt.slice(0, 90);
+            await cand.click().catch(err => logger.debug?.(`[프로젝트 행 클릭 경고] ${err.message}`));
+            await page.waitForTimeout(2800);
+            break;
           }
         }
       }
-    });
-    await page.waitForTimeout(1200);
+    }
 
-    // 5) 페이지네이션 순회하며 DOM 링크 및 [조사시작] 클릭 URL 수집 ([조사 새로 시작]은 절대 클릭 금지!)
+    // MUI TablePagination / DataGrid 페이지 크기(100 / 50) 확대 시도
+    const pageSizeCombo = page.locator('.MuiTablePagination-select, [aria-label*="rows per page" i], [aria-labelledby*="RowsPerPage" i]').first();
+    if (await pageSizeCombo.count() > 0 && await pageSizeCombo.isVisible()) {
+      await pageSizeCombo.click().catch(err => logger.debug?.(`[페이지크기 클릭 스킵] ${err.message}`));
+      await page.waitForTimeout(400);
+      const bigOpt = page.locator('[role="option"], .MuiMenuItem-root').filter({ hasText: /^(100|50)$/ }).last();
+      if (await bigOpt.count() > 0 && await bigOpt.isVisible()) {
+        await bigOpt.click().catch(err => logger.debug?.(`[페이지크기 옵션 스킵] ${err.message}`));
+        await page.waitForTimeout(1800);
+      } else {
+        await page.keyboard.press('Escape').catch(err => logger.debug?.(err.message));
+      }
+    }
+
+    // 5) 그리드 스크롤·페이지네이션 순회하며 DOM 링크 및 [조사시작] 클릭 URL 수집 ([조사 새로 시작]은 절대 클릭 금지!)
     const orderedResids = [];
     const seenResids = new Set();
     const recordUrlOrResid = (rawStr, isCompletedRow = false) => {
@@ -1090,67 +1093,70 @@ export async function scrapeCommercialCapiUrlsFromGift({
 
     let totalStartButtonsClicked = 0;
     for (let pageNo = 1; pageNo <= 6; pageNo++) {
-      const domHarvest = await page.evaluate(() => {
-        const found = [];
-        const startBtnCount = Array.from(document.querySelectorAll('button, a, span[role="button"], input[type="button"]'))
-          .filter(el => {
-            if (el.offsetParent === null) return false;
-            const t = (el.innerText || el.value || '').replace(/\s+/g, '');
-            return t.includes('조사시작') && !t.includes('새로');
-          }).length;
-
-        const rowEls = Array.from(document.querySelectorAll('tbody tr, [role="row"], .ag-center-cols-container .ag-row'));
-        for (const r of rowEls) {
-          const rText = (r.innerText || '').replace(/\s+/g, ' ').trim();
-          const isDone = /(조사\s*완료|\b완료\b|COMPLETE)/i.test(rText) && !/미완료/.test(rText);
-          const html = r.innerHTML || '';
-          const matches = html.match(/CAPI_[A-Za-z0-9_\-]+/g) || [];
-          for (const c of matches) {
-            found.push({ code: c, isDone, text: rText.slice(0, 120) });
-          }
-        }
-        return { found, startBtnCount };
-      });
-
-      for (const item of domHarvest.found) {
-        recordUrlOrResid(item.code, item.isDone);
-      }
-
-      // [조사시작] 버튼 순차 클릭으로 window.open / svybx.kr 라우트 URL 포획
-      for (let btnIdx = 0; btnIdx < domHarvest.startBtnCount; btnIdx++) {
-        const clickInfo = await page.evaluate(({ index }) => {
-          window.__GIFT_OPEN_URLS__ = [];
-          const btns = Array.from(document.querySelectorAll('button, a, span[role="button"], input[type="button"]'))
+      // 가상 스크롤 그리드(.MuiDataGrid-virtualScroller / .ag-body-viewport) 대응: 스크롤 단계별 스윕
+      for (let scrollStep = 0; scrollStep < 5; scrollStep++) {
+        const domHarvest = await page.evaluate(() => {
+          const found = [];
+          const startBtnCount = Array.from(document.querySelectorAll('button, a, span[role="button"], input[type="button"]'))
             .filter(el => {
               if (el.offsetParent === null) return false;
               const t = (el.innerText || el.value || '').replace(/\s+/g, '');
               return t.includes('조사시작') && !t.includes('새로');
-            });
-          const target = btns[index];
-          if (!target) return { clicked: false };
-          const rowEl = target.closest('tr, [role="row"], .ag-row');
-          const rowTxt = rowEl ? (rowEl.innerText || '').replace(/\s+/g, ' ').trim() : '';
-          const isDone = /(조사\s*완료|\b완료\b|COMPLETE)/i.test(rowTxt) && !/미완료/.test(rowTxt);
-          const href = target.getAttribute('href') || '';
-          if (!isDone) {
-            target.click();
-          }
-          return {
-            clicked: !isDone,
-            isDone,
-            href,
-            opened: Array.from(window.__GIFT_OPEN_URLS__ || []),
-            rowTxt: rowTxt.slice(0, 100)
-          };
-        }, { index: btnIdx });
+            }).length;
 
-        if (clickInfo.href) recordUrlOrResid(clickInfo.href, clickInfo.isDone);
-        for (const u of (clickInfo.opened || [])) {
-          recordUrlOrResid(u, clickInfo.isDone);
+          const rowEls = Array.from(document.querySelectorAll('tbody tr, [role="row"], .MuiDataGrid-row, .ag-row'));
+          for (const r of rowEls) {
+            const rText = (r.innerText || '').replace(/\s+/g, ' ').trim();
+            const isDone = /(조사\s*완료|\b완료\b|COMPLETE)/i.test(rText) && !/미완료/.test(rText);
+            const html = r.innerHTML || '';
+            const matches = html.match(/CAPI_[A-Za-z0-9_\-]+/g) || [];
+            for (const c of matches) {
+              found.push({ code: c, isDone, text: rText.slice(0, 120) });
+            }
+          }
+          return { found, startBtnCount };
+        });
+
+        for (const item of domHarvest.found) {
+          recordUrlOrResid(item.code, item.isDone);
         }
-        if (clickInfo.clicked) {
+
+        // [조사시작] 버튼 순차 클릭으로 window.open / svybx.kr 라우트 URL 포획
+        const startBtns = page.locator('button, a, [role="button"]')
+          .filter({ hasText: /조사\s*시작/ })
+          .filter({ hasNotText: /새로/ });
+        const visibleBtnCnt = await startBtns.count();
+
+        for (let btnIdx = 0; btnIdx < visibleBtnCnt; btnIdx++) {
+          const btn = startBtns.nth(btnIdx);
+          if (!(await btn.isVisible().catch(() => false))) continue;
+
+          const rowCheck = await btn.evaluate((el) => {
+            window.__GIFT_OPEN_URLS__ = [];
+            const rowEl = el.closest('tr, [role="row"], .MuiDataGrid-row, .ag-row');
+            const rowTxt = rowEl ? (rowEl.innerText || '').replace(/\s+/g, ' ').trim() : '';
+            const rowId = rowEl?.getAttribute('data-id') || rowEl?.getAttribute('row-index') || rowTxt.slice(0, 60);
+            const isDone = /(조사\s*완료|\b완료\b|COMPLETE)/i.test(rowTxt) && !/미완료/.test(rowTxt);
+            const href = el.getAttribute('href') || '';
+            return { rowId, rowTxt: rowTxt.slice(0, 100), isDone, href };
+          });
+
+          if (rowCheck.href) recordUrlOrResid(rowCheck.href, rowCheck.isDone);
+          if (rowCheck.isDone) continue;
+
+          // 이미 같은 rowId 클릭했는지 중복 방지
+          const alreadyClickedRow = await page.evaluate(({ rKey }) => {
+            window.__GIFT_CLICKED_ROWS__ = window.__GIFT_CLICKED_ROWS__ || {};
+            if (rKey && window.__GIFT_CLICKED_ROWS__[rKey]) return true;
+            if (rKey) window.__GIFT_CLICKED_ROWS__[rKey] = true;
+            return false;
+          }, { rKey: rowCheck.rowId });
+          if (alreadyClickedRow) continue;
+
+          await btn.click({ timeout: 5000 }).catch(err => logger.debug?.(`[조사시작 클릭 경고] ${err.message}`));
           totalStartButtonsClicked++;
-          await page.waitForTimeout(280);
+          await page.waitForTimeout(320);
+
           const asyncOpened = await page.evaluate(() => {
             const arr = Array.from(window.__GIFT_OPEN_URLS__ || []);
             window.__GIFT_OPEN_URLS__ = [];
@@ -1163,12 +1169,30 @@ export async function scrapeCommercialCapiUrlsFromGift({
             recordUrlOrResid(interceptedSurveyUrls.shift(), false);
           }
         }
+
+        // 가상 스크롤 컨테이너 아래로 스크롤 가능한지 체크
+        const scrolledMore = await page.evaluate(() => {
+          const scroller = document.querySelector('.MuiDataGrid-virtualScroller, .ag-body-viewport');
+          if (!scroller) return false;
+          const prev = scroller.scrollTop;
+          if (prev + scroller.clientHeight >= scroller.scrollHeight - 4) return false;
+          scroller.scrollTop = prev + Math.max(240, Math.floor(scroller.clientHeight * 0.8));
+          return scroller.scrollTop > prev;
+        });
+        if (!scrolledMore) break;
+        await page.waitForTimeout(600);
       }
 
-      // 다음 페이지 버튼 확인
+      // 다음 페이지 버튼 확인 (MUI Pagination / 일반 숫자 페이지네이션)
+      const nextArrow = page.locator('button[aria-label*="next page" i]:not([disabled]), button[title*="다음"]:not([disabled])').first();
+      if (await nextArrow.count() > 0 && await nextArrow.isVisible() && await nextArrow.isEnabled()) {
+        await nextArrow.click();
+        await page.waitForTimeout(1600);
+        continue;
+      }
       const movedNext = await page.evaluate(({ nextPageNum }) => {
         const pageBtns = Array.from(document.querySelectorAll('button, a, li'))
-          .filter(el => el.offsetParent !== null && !el.disabled && !el.classList.contains('disabled'));
+          .filter(el => el.offsetParent !== null && !el.disabled && !el.classList.contains('disabled') && !el.classList.contains('Mui-disabled'));
         const exactNum = pageBtns.find(el => (el.innerText || '').trim() === String(nextPageNum));
         if (exactNum) {
           exactNum.click();
@@ -1178,7 +1202,7 @@ export async function scrapeCommercialCapiUrlsFromGift({
       }, { nextPageNum: pageNo + 1 });
 
       if (!movedNext) break;
-      await page.waitForTimeout(1500);
+      await page.waitForTimeout(1600);
     }
 
     // 네트워크 응답에서 포획된 CAPI 코드 보강
@@ -1194,7 +1218,12 @@ export async function scrapeCommercialCapiUrlsFromGift({
     const pageSnapshot = await page.evaluate(() => ({
       url: window.location.href,
       title: document.title,
-      visibleTextSample: (document.body?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 900)
+      buttons: Array.from(document.querySelectorAll('button, a[role="button"]'))
+        .filter(b => b.offsetParent !== null)
+        .map(b => (b.innerText || '').replace(/\s+/g, ' ').trim())
+        .filter(Boolean)
+        .slice(0, 30),
+      visibleTextSample: (document.body?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 1200)
     }));
 
     const foundUrls = orderedResids.map(
@@ -1216,7 +1245,7 @@ export async function scrapeCommercialCapiUrlsFromGift({
         totalStartButtonsClicked,
         apiDiscoveredCount: apiDiscoveredResids.size,
         pageSnapshot,
-        apiEndpoints: apiEndpoints.slice(0, 15)
+        apiEndpoints: apiEndpoints.slice(0, 20)
       }
     };
   } finally {
