@@ -9,6 +9,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import * as XLSX from 'xlsx';
+import { launchChromium } from '../utils/chromium-launcher.js';
+import { logger } from '../utils/logger.js';
 import { writeJsonAtomicSync } from '../utils/atomic-file.js';
 import {
   isValidRespondentName,
@@ -879,4 +881,347 @@ export function persistEnergyTransportCommercialQuota({
   XLSX.writeFile(wb, xlsxPath);
 
   return { jsonPath, xlsxPath, payload };
+}
+
+/**
+ * GIFT 외주·면접원 포털(https://gift.globalri.it/outsourcing-login ➔ /project/pt-project)에 로그인하여
+ * 사전 생성된 영업용(PID=S21756wrhm32) CAPI_... 설문 URL 목록을 자동 추출
+ * - 주의: [조사 새로 시작] 버튼은 절대 클릭하지 않으며, 이미 생성된 그리드 행의 URL만 수집
+ */
+export async function scrapeCommercialCapiUrlsFromGift({
+  loginId = 'A105',
+  loginPw = ''
+} = {}) {
+  const effectiveId = String(loginId || 'A105').trim();
+  const effectivePw = String(loginPw || effectiveId).trim();
+  const interceptedSurveyUrls = [];
+  const apiDiscoveredResids = new Set();
+  const completedInGiftResids = new Set();
+  const apiEndpoints = [];
+
+  let browser = null;
+  try {
+    browser = await launchChromium({
+      headless: true,
+      args: ['--ignore-certificate-errors', '--disable-gpu']
+    });
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 960 },
+      ignoreHTTPSErrors: true,
+      locale: 'ko-KR',
+      timezoneId: 'Asia/Seoul'
+    });
+
+    await context.addInitScript(() => {
+      window.__GIFT_OPEN_URLS__ = [];
+      window.open = function (url) {
+        if (url) {
+          window.__GIFT_OPEN_URLS__.push(String(url));
+        }
+        return { close() {}, focus() {}, closed: false };
+      };
+    });
+
+    await context.route('**/*svybx.kr/**', async (route) => {
+      const reqUrl = route.request().url();
+      if (reqUrl) interceptedSurveyUrls.push(reqUrl);
+      await route.abort().catch(err => logger.warn(`[GIFT svybx 라우트 차단 경고] ${err.message}`));
+    });
+
+    const page = await context.newPage();
+    page.on('dialog', async (dlg) => {
+      logger.info(`[GIFT 포털 알림] (${effectiveId}) ${dlg.message()}`);
+      await dlg.accept().catch(err => logger.warn(`[GIFT 알림 수락 경고] ${err.message}`));
+    });
+
+    page.on('response', async (res) => {
+      const u = res.url();
+      if (!/globalri\.it/i.test(u) || /\.(js|css|png|jpg|svg|woff2?|ico)(\?|$)/i.test(u)) return;
+      try {
+        const ct = String(res.headers()['content-type'] || '');
+        if (!ct.includes('json') && !ct.includes('text')) return;
+        const txt = await res.text();
+        if (apiEndpoints.length < 40) {
+          apiEndpoints.push({ status: res.status(), url: u.slice(0, 180), sample: txt.slice(0, 260) });
+        }
+        const capiMatches = txt.match(/CAPI_[A-Za-z0-9_\-]+/g) || [];
+        for (const code of capiMatches) {
+          apiDiscoveredResids.add(code);
+        }
+      } catch (err) {
+        logger.debug?.(`[GIFT 응답 파싱 스킵] ${err.message}`);
+      }
+    });
+
+    logger.info(`[GIFT 영업용 URL 수집] ${effectiveId} 계정으로 outsourcing-login 접속 중...`);
+    await page.goto(ENERGY_TRANSPORT_COMMERCIAL_GIFT_LOGIN_URL, {
+      waitUntil: 'domcontentloaded',
+      timeout: 30000
+    });
+    await page.waitForSelector('input', { timeout: 20000 });
+    await page.waitForTimeout(1200);
+
+    // 1) [면접원] 사용자유형 탭/라디오/버튼 선택
+    const interviewerTabSelected = await page.evaluate(() => {
+      const candidates = Array.from(document.querySelectorAll('button, [role="tab"], label, li, span, div, a'));
+      for (const el of candidates) {
+        const txt = (el.innerText || el.textContent || '').trim();
+        if (txt === '면접원' && el.offsetParent !== null) {
+          el.click();
+          const radio = el.querySelector('input[type="radio"]');
+          if (radio && !radio.checked) radio.click();
+          return true;
+        }
+      }
+      return false;
+    });
+    if (interviewerTabSelected) {
+      await page.waitForTimeout(500);
+    }
+
+    // 2) ID / 비밀번호 입력 및 로그인 클릭
+    const visibleTextInputs = page.locator('input:not([type="password"]):not([type="hidden"]):not([type="radio"]):not([type="checkbox"])');
+    const idCount = await visibleTextInputs.count();
+    for (let i = 0; i < idCount; i++) {
+      const inp = visibleTextInputs.nth(i);
+      if (await inp.isVisible()) {
+        await inp.fill(effectiveId);
+        break;
+      }
+    }
+    const pwInput = page.locator('input[type="password"]').first();
+    if (await pwInput.isVisible()) {
+      await pwInput.fill(effectivePw);
+    }
+    await page.waitForTimeout(300);
+
+    const loginClicked = await page.evaluate(() => {
+      const btns = Array.from(document.querySelectorAll('button, input[type="submit"], a[role="button"]'))
+        .filter(el => el.offsetParent !== null);
+      const target = btns.find(b => /로그인|login|sign\s*in/i.test((b.innerText || b.value || '').trim())) || btns[0];
+      if (target) {
+        target.click();
+        return (target.innerText || target.value || 'clicked').trim();
+      }
+      return '';
+    });
+
+    await page.waitForTimeout(2800);
+    if (page.url().includes('outsourcing-login')) {
+      await page.waitForURL(u => !u.toString().includes('outsourcing-login'), { timeout: 10000 }).catch(err => {
+        logger.warn(`[GIFT 로그인 후 URL 전환 대기 경고] ${err.message}`);
+      });
+    }
+
+    // 3) pt-project 이동
+    if (!page.url().includes('pt-project')) {
+      await page.goto(ENERGY_TRANSPORT_COMMERCIAL_GIFT_PROJECT_URL, {
+        waitUntil: 'domcontentloaded',
+        timeout: 30000
+      }).catch(err => logger.warn(`[GIFT pt-project 직접 이동 경고] ${err.message}`));
+    }
+    await page.waitForTimeout(3000);
+
+    // 4) 프로젝트 목록/드롭다운에서 '에너지총조사' / '수송' / '개인택시' / '육상운송' 선택 시도
+    const selectedProjectLabel = await page.evaluate(() => {
+      const selects = Array.from(document.querySelectorAll('select')).filter(s => s.offsetParent !== null);
+      for (const sel of selects) {
+        const opt = Array.from(sel.options).find(o => /수송|에너지총조사|육상운송|개인택시|S21756/i.test(o.text || ''));
+        if (opt) {
+          sel.value = opt.value;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          return `select:${opt.text}`;
+        }
+      }
+      const rows = Array.from(document.querySelectorAll('tr, [role="row"], .ag-row, li, .project-item, .card'))
+        .filter(el => el.offsetParent !== null);
+      const matchRow = rows.find(el => {
+        const t = (el.innerText || '').trim();
+        return /수송|육상운송|개인택시|S21756/i.test(t) && !/조사\s*새로\s*시작/.test(t);
+      });
+      if (matchRow) {
+        matchRow.click();
+        const innerCell = matchRow.querySelector('td, a, button, span');
+        if (innerCell && !/조사\s*시작|새로\s*시작/.test(innerCell.innerText || '')) {
+          innerCell.click();
+        }
+        return `row:${(matchRow.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 80)}`;
+      }
+      return '';
+    });
+    if (selectedProjectLabel) {
+      await page.waitForTimeout(2500);
+    }
+
+    // 페이지당 표시 개수(50/100) 확대 시도
+    await page.evaluate(() => {
+      const selects = Array.from(document.querySelectorAll('select')).filter(s => s.offsetParent !== null);
+      for (const sel of selects) {
+        const opts = Array.from(sel.options);
+        if (opts.some(o => /^(10|15|20|25)(\s*개|\s*건|\s*rows)?$/i.test((o.text || '').trim()))) {
+          const big = opts.find(o => /100/.test(o.text || o.value)) || opts.find(o => /50/.test(o.text || o.value));
+          if (big) {
+            sel.value = big.value;
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        }
+      }
+    });
+    await page.waitForTimeout(1200);
+
+    // 5) 페이지네이션 순회하며 DOM 링크 및 [조사시작] 클릭 URL 수집 ([조사 새로 시작]은 절대 클릭 금지!)
+    const orderedResids = [];
+    const seenResids = new Set();
+    const recordUrlOrResid = (rawStr, isCompletedRow = false) => {
+      const s = String(rawStr || '');
+      const m1 = s.match(/[?&]resid=([A-Za-z0-9_\-]+)/i);
+      const m2 = s.match(/\b(CAPI_[A-Za-z0-9_\-]+)\b/);
+      const code = m1 ? m1[1] : (m2 ? m2[1] : '');
+      if (!code) return;
+      if (isCompletedRow) {
+        completedInGiftResids.add(code);
+        return;
+      }
+      if (!seenResids.has(code)) {
+        seenResids.add(code);
+        orderedResids.push(code);
+      }
+    };
+
+    let totalStartButtonsClicked = 0;
+    for (let pageNo = 1; pageNo <= 6; pageNo++) {
+      const domHarvest = await page.evaluate(() => {
+        const found = [];
+        const startBtnCount = Array.from(document.querySelectorAll('button, a, span[role="button"], input[type="button"]'))
+          .filter(el => {
+            if (el.offsetParent === null) return false;
+            const t = (el.innerText || el.value || '').replace(/\s+/g, '');
+            return t.includes('조사시작') && !t.includes('새로');
+          }).length;
+
+        const rowEls = Array.from(document.querySelectorAll('tbody tr, [role="row"], .ag-center-cols-container .ag-row'));
+        for (const r of rowEls) {
+          const rText = (r.innerText || '').replace(/\s+/g, ' ').trim();
+          const isDone = /(조사\s*완료|\b완료\b|COMPLETE)/i.test(rText) && !/미완료/.test(rText);
+          const html = r.innerHTML || '';
+          const matches = html.match(/CAPI_[A-Za-z0-9_\-]+/g) || [];
+          for (const c of matches) {
+            found.push({ code: c, isDone, text: rText.slice(0, 120) });
+          }
+        }
+        return { found, startBtnCount };
+      });
+
+      for (const item of domHarvest.found) {
+        recordUrlOrResid(item.code, item.isDone);
+      }
+
+      // [조사시작] 버튼 순차 클릭으로 window.open / svybx.kr 라우트 URL 포획
+      for (let btnIdx = 0; btnIdx < domHarvest.startBtnCount; btnIdx++) {
+        const clickInfo = await page.evaluate(({ index }) => {
+          window.__GIFT_OPEN_URLS__ = [];
+          const btns = Array.from(document.querySelectorAll('button, a, span[role="button"], input[type="button"]'))
+            .filter(el => {
+              if (el.offsetParent === null) return false;
+              const t = (el.innerText || el.value || '').replace(/\s+/g, '');
+              return t.includes('조사시작') && !t.includes('새로');
+            });
+          const target = btns[index];
+          if (!target) return { clicked: false };
+          const rowEl = target.closest('tr, [role="row"], .ag-row');
+          const rowTxt = rowEl ? (rowEl.innerText || '').replace(/\s+/g, ' ').trim() : '';
+          const isDone = /(조사\s*완료|\b완료\b|COMPLETE)/i.test(rowTxt) && !/미완료/.test(rowTxt);
+          const href = target.getAttribute('href') || '';
+          if (!isDone) {
+            target.click();
+          }
+          return {
+            clicked: !isDone,
+            isDone,
+            href,
+            opened: Array.from(window.__GIFT_OPEN_URLS__ || []),
+            rowTxt: rowTxt.slice(0, 100)
+          };
+        }, { index: btnIdx });
+
+        if (clickInfo.href) recordUrlOrResid(clickInfo.href, clickInfo.isDone);
+        for (const u of (clickInfo.opened || [])) {
+          recordUrlOrResid(u, clickInfo.isDone);
+        }
+        if (clickInfo.clicked) {
+          totalStartButtonsClicked++;
+          await page.waitForTimeout(280);
+          const asyncOpened = await page.evaluate(() => {
+            const arr = Array.from(window.__GIFT_OPEN_URLS__ || []);
+            window.__GIFT_OPEN_URLS__ = [];
+            return arr;
+          });
+          for (const u of asyncOpened) {
+            recordUrlOrResid(u, false);
+          }
+          while (interceptedSurveyUrls.length > 0) {
+            recordUrlOrResid(interceptedSurveyUrls.shift(), false);
+          }
+        }
+      }
+
+      // 다음 페이지 버튼 확인
+      const movedNext = await page.evaluate(({ nextPageNum }) => {
+        const pageBtns = Array.from(document.querySelectorAll('button, a, li'))
+          .filter(el => el.offsetParent !== null && !el.disabled && !el.classList.contains('disabled'));
+        const exactNum = pageBtns.find(el => (el.innerText || '').trim() === String(nextPageNum));
+        if (exactNum) {
+          exactNum.click();
+          return true;
+        }
+        return false;
+      }, { nextPageNum: pageNo + 1 });
+
+      if (!movedNext) break;
+      await page.waitForTimeout(1500);
+    }
+
+    // 네트워크 응답에서 포획된 CAPI 코드 보강
+    while (interceptedSurveyUrls.length > 0) {
+      recordUrlOrResid(interceptedSurveyUrls.shift(), false);
+    }
+    for (const apiCode of apiDiscoveredResids) {
+      if (!completedInGiftResids.has(apiCode)) {
+        recordUrlOrResid(apiCode, false);
+      }
+    }
+
+    const pageSnapshot = await page.evaluate(() => ({
+      url: window.location.href,
+      title: document.title,
+      visibleTextSample: (document.body?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 900)
+    }));
+
+    const foundUrls = orderedResids.map(
+      resid => `${ENERGY_TRANSPORT_COMMERCIAL_SURVEY_BASE_URL}?pid=${ENERGY_TRANSPORT_COMMERCIAL_PID}&grpid=list&resid=${encodeURIComponent(resid)}&rtype=1`
+    );
+
+    logger.info(`[GIFT 영업용 URL 수집 완료] ${effectiveId}: 유효 CAPI ${foundUrls.length}건 (완료제외 ${completedInGiftResids.size}건, 버튼클릭 ${totalStartButtonsClicked}회)`);
+
+    return {
+      success: foundUrls.length > 0,
+      loginId: effectiveId,
+      foundResids: orderedResids,
+      foundUrls,
+      completedInGiftResids: Array.from(completedInGiftResids),
+      diagnostics: {
+        interviewerTabSelected,
+        loginClicked,
+        selectedProjectLabel,
+        totalStartButtonsClicked,
+        apiDiscoveredCount: apiDiscoveredResids.size,
+        pageSnapshot,
+        apiEndpoints: apiEndpoints.slice(0, 15)
+      }
+    };
+  } finally {
+    if (browser) {
+      await browser.close().catch(err => logger.warn(`[GIFT 수집 브라우저 종료 경고] ${err.message}`));
+    }
+  }
 }

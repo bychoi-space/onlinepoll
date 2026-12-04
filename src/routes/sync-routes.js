@@ -51,7 +51,8 @@ import {
 } from '../engine/energy-transport-scraper.js';
 import {
   bindCommercialCapiUrls,
-  persistEnergyTransportCommercialQuota
+  persistEnergyTransportCommercialQuota,
+  scrapeCommercialCapiUrlsFromGift
 } from '../engine/energy-transport-commercial-scraper.js';
 import { logger } from '../utils/logger.js';
 import { writeJsonAtomicSync } from '../utils/atomic-file.js';
@@ -1356,6 +1357,73 @@ export function registerSyncRoutes({
       });
     } catch (err) {
       logger.error('[에너지총조사 수송(영업용) CAPI 바인딩 오류]', err);
+      return res.status(500).json({ success: false, error: err.message });
+    }
+  });
+
+  // 2026년 에너지총조사 (수송부문 - 영업용 개인택시·개인화물) GIFT 포털 자동 로그인 ➔ CAPI URL 전수 추출 및 일괄 바인딩
+  app.post('/api/campaigns/:id/auto-bind-gift-capi', async (req, res) => {
+    try {
+      const campaign = CampaignStore.getCampaignById(req.params.id);
+      if (!campaign) {
+        return res.status(404).json({ success: false, error: '캠페인을 찾을 수 없습니다.' });
+      }
+      const pol = campaign.energyTransportCommercialPolicy || campaign.surveyBlueprintPolicy || {};
+      const loginId = String(req.body?.loginId || pol.loginId || campaign.loginId || 'A105').trim();
+      const loginPw = String(req.body?.loginPw || pol.loginPw || campaign.loginPw || loginId).trim();
+      const overwriteExisting = Boolean(req.body?.overwriteExisting);
+      const dryRun = Boolean(req.body?.dryRun);
+
+      const scrapeRes = await scrapeCommercialCapiUrlsFromGift({ loginId, loginPw });
+      if (!scrapeRes.foundUrls || scrapeRes.foundUrls.length === 0) {
+        return res.status(400).json({
+          success: false,
+          error: `GIFT 포털(${loginId})에서 생성된 미완료 CAPI URL을 찾지 못했습니다.`,
+          scrapeRes
+        });
+      }
+
+      if (dryRun) {
+        return res.json({
+          success: true,
+          dryRun: true,
+          scrapeRes
+        });
+      }
+
+      const quotaDb = campaign.quotaDatabase || [];
+      const bindRes = bindCommercialCapiUrls({
+        quotaDatabase: quotaDb,
+        rawInput: scrapeRes.foundUrls.join('\n'),
+        overwriteExisting
+      });
+
+      if (bindRes.boundCount > 0) {
+        persistEnergyTransportCommercialQuota({
+          quotaDatabase: quotaDb,
+          quotasDir,
+          surveyorId: campaign.loginId || loginId,
+          surveyorName: campaign.surveyorName || '김정례'
+        });
+        CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb });
+        logger.broadcast({
+          type: 'QUOTA_UPDATED',
+          campaignId: campaign.id,
+          quotaDatabase: quotaDb
+        });
+      }
+
+      logger.success(`[에너지총조사 수송(영업용) GIFT 자동 바인딩] "${campaign.title}" (${loginId}) — 수집 ${scrapeRes.foundUrls.length}건 ➔ 신규 바인딩 ${bindRes.boundCount}건 (총 ${bindRes.totalBoundSlots}/${quotaDb.length}건)`);
+
+      return res.json({
+        success: true,
+        message: `GIFT 포털(${loginId})에서 URL ${scrapeRes.foundUrls.length}건을 수집하여 ${bindRes.boundCount}건을 바인딩했습니다! (총 ${bindRes.totalBoundSlots}/${quotaDb.length}건 바인딩됨)`,
+        scrapeRes,
+        ...bindRes,
+        quotaDatabase: quotaDb
+      });
+    } catch (err) {
+      logger.error('[에너지총조사 수송(영업용) GIFT 자동 바인딩 오류]', err);
       return res.status(500).json({ success: false, error: err.message });
     }
   });

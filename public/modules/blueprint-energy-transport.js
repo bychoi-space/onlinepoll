@@ -345,8 +345,11 @@ export function renderEnergyTransportCommercialBlueprint(data = {}, {
           <a href="https://gift.globalri.it/project/pt-project" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-secondary btn-pill-small font-bold" style="text-decoration:none;" title="[조사 새로 시작] ➔ 하단 그리드 [조사시작] 클릭 후 svybx.kr URL을 복사하세요">
             <i class="fa-solid fa-up-right-from-square text-primary-color"></i> GIFT 조사화면(pt-project) 열기
           </a>
-          <button type="button" id="btn-etc-bp-bind-capi" class="btn-pill btn-pill-primary btn-pill-small font-bold">
-            <i class="fa-solid fa-link"></i> 🔗 GIFT CAPI 설문 URL 바인딩
+          <button type="button" id="btn-etc-bp-auto-bind-capi" class="btn-pill btn-pill-primary btn-pill-small font-bold" title="GIFT 포털(pt-project)에 자동 로그인하여 생성해 둔 CAPI URL을 일괄 수집·바인딩합니다">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> ⚡ GIFT 생성 URL 일괄 자동바인딩
+          </button>
+          <button type="button" id="btn-etc-bp-bind-capi" class="btn-pill btn-pill-secondary btn-pill-small font-bold">
+            <i class="fa-solid fa-link"></i> 🔗 URL 직접 붙여넣기
           </button>
           <a href="/api/campaigns/${escapeHtml(campId)}/export-answers-xlsx" class="btn-pill btn-pill-secondary btn-pill-small font-bold" style="text-decoration:none;">
             <i class="fa-solid fa-file-excel text-success-color"></i> ${totalCnt || 23}건 에너지수지·배정표 Excel 다운로드
@@ -495,6 +498,35 @@ export function renderEnergyTransportCommercialBlueprint(data = {}, {
   const bindBtn = document.getElementById('btn-etc-bp-bind-capi');
   if (bindBtn && typeof onOpenBindCapiModal === 'function') {
     bindBtn.addEventListener('click', () => onOpenBindCapiModal());
+  }
+
+  const autoBindBtn = document.getElementById('btn-etc-bp-auto-bind-capi');
+  if (autoBindBtn && campId) {
+    autoBindBtn.addEventListener('click', async () => {
+      const loginIdVal = (document.getElementById('inp-etc-login-id')?.value || policy.loginId || '').trim();
+      const loginPwVal = (document.getElementById('inp-etc-login-pw')?.value || policy.loginPw || loginIdVal).trim();
+      const origHtml = autoBindBtn.innerHTML;
+      autoBindBtn.disabled = true;
+      autoBindBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> GIFT 포털 URL 수집 중...';
+      try {
+        const resp = await fetch(`/api/campaigns/${encodeURIComponent(campId)}/auto-bind-gift-capi`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ loginId: loginIdVal, loginPw: loginPwVal })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.success) {
+          throw new Error(data.error || 'GIFT URL 자동 바인딩에 실패했습니다.');
+        }
+        alert(data.message || `GIFT URL ${data.boundCount}건 바인딩 완료!`);
+        window.location.reload();
+      } catch (err) {
+        alert(`GIFT 자동 바인딩 실패: ${err.message}`);
+      } finally {
+        autoBindBtn.disabled = false;
+        autoBindBtn.innerHTML = origHtml;
+      }
+    });
   }
 
   return policy;
