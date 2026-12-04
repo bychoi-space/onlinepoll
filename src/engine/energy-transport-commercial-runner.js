@@ -411,8 +411,8 @@ export async function runEnergyTransportCommercialSlot({
     const context = await browser.newContext({
       deviceMode: 'survey',
       surveyType: 'energy_transport_commercial',
-      surveyDeviceSeed: String(effectiveResid || slotData?.uid || slotData?.companyName || 1),
-      regionHint: String(slotData?.region || slotData?.roadAddress || slotData?.address || ''),
+      surveyDeviceSeed: String(effectiveResid || effectiveSlot?.uid || effectiveSlot?.companyName || 1),
+      regionHint: String(effectiveSlot?.region || effectiveSlot?.sigungu || effectiveSlot?.sido || ''),
       viewport: { width: 1360, height: 920 },
       ignoreHTTPSErrors: true
     });
@@ -740,7 +740,7 @@ export async function runEnergyTransportCommercialSlot({
 
         throw new Error(`예상치 못한 설문 페이지 도달: ${pageName} (${curUrl})`);
       } catch (stepErr) {
-        if (crashRecoveries < 3 && /crashed|closed|Target page/i.test(String(stepErr.message || ''))) {
+        if (crashRecoveries < 6 && /crashed|closed|Target page/i.test(String(stepErr.message || ''))) {
           await reopenAndResume(stepErr.message);
           continue;
         }
