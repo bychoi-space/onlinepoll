@@ -736,13 +736,17 @@ export function bindCommercialCapiUrls({
     let resid = '';
     let fullUrl = '';
     const residInUrl = rest.match(/[?&]resid=([A-Za-z0-9_\-]+)/i);
-    const bareCapi = rest.match(/\b(CAPI_[A-Za-z0-9_\-]+)\b/);
+    const bareCapi = rest.match(/\b(CAPI_[A-Za-z0-9_\-]{11,})\b/);
 
     if (residInUrl) {
-      resid = residInUrl[1];
-      fullUrl = rest.startsWith('http')
-        ? rest
-        : `${ENERGY_TRANSPORT_COMMERCIAL_SURVEY_BASE_URL}?pid=${ENERGY_TRANSPORT_COMMERCIAL_PID}&grpid=list&resid=${encodeURIComponent(resid)}&rtype=1`;
+      const candidate = residInUrl[1];
+      // GIFT 8자리 단축 표시용 LID(총 13자, 예: CAPI_e6PpaHmu)는 svybx.kr에서 거부되므로 11자리 이상 정식 UID만 허용
+      if (!candidate.startsWith('CAPI_') || candidate.length >= 16) {
+        resid = candidate;
+        fullUrl = rest.startsWith('http')
+          ? rest
+          : `${ENERGY_TRANSPORT_COMMERCIAL_SURVEY_BASE_URL}?pid=${ENERGY_TRANSPORT_COMMERCIAL_PID}&grpid=list&resid=${encodeURIComponent(resid)}&rtype=1`;
+      }
     } else if (bareCapi) {
       resid = bareCapi[1];
       fullUrl = `${ENERGY_TRANSPORT_COMMERCIAL_SURVEY_BASE_URL}?pid=${ENERGY_TRANSPORT_COMMERCIAL_PID}&grpid=list&resid=${encodeURIComponent(resid)}&rtype=1`;
@@ -754,8 +758,12 @@ export function bindCommercialCapiUrls({
   }
 
   const existingResids = new Set(
-    quotaDatabase.map(r => String(r.capiResid || r.uid || '').trim()).filter(Boolean)
+    quotaDatabase
+      .filter(r => !overwriteExisting || r.quotaStatus === 'completed')
+      .map(r => String(r.capiResid || r.uid || '').trim())
+      .filter(v => v && (!v.startsWith('CAPI_') || v.length >= 16))
   );
+  const assignedRowsInRun = new Set();
   const boundItems = [];
   const skippedDuplicates = [];
 
@@ -764,18 +772,22 @@ export function bindCommercialCapiUrls({
     if (entry.explicitSeq) {
       targetRow = quotaDatabase.find(r => Number(r.seq || r.index) === entry.explicitSeq);
     } else {
-      if (existingResids.has(entry.resid) && !overwriteExisting) {
+      if (existingResids.has(entry.resid)) {
         skippedDuplicates.push(entry.resid);
         continue;
       }
-      targetRow = quotaDatabase.find(r =>
-        r.quotaStatus !== 'completed' &&
-        (overwriteExisting || !String(r.capiResid || '').trim())
-      );
+      targetRow = quotaDatabase.find(r => {
+        if (r.quotaStatus === 'completed') return false;
+        if (assignedRowsInRun.has(r)) return false;
+        const curResid = String(r.capiResid || '').trim();
+        const hasValidFullUid = curResid && (!curResid.startsWith('CAPI_') || curResid.length >= 16);
+        return overwriteExisting || !hasValidFullUid;
+      });
     }
 
     if (!targetRow) continue;
 
+    assignedRowsInRun.add(targetRow);
     targetRow.capiResid = entry.resid;
     targetRow.uid = entry.resid;
     targetRow.slotUrl = entry.fullUrl;
@@ -800,7 +812,10 @@ export function bindCommercialCapiUrls({
     boundCount: boundItems.length,
     skippedDuplicates,
     boundItems,
-    totalBoundSlots: quotaDatabase.filter(r => Boolean(String(r.capiResid || '').trim())).length
+    totalBoundSlots: quotaDatabase.filter(r => {
+      const c = String(r.capiResid || '').trim();
+      return Boolean(c && (!c.startsWith('CAPI_') || c.length >= 16));
+    }).length
   };
 }
 
@@ -897,7 +912,81 @@ export async function scrapeCommercialCapiUrlsFromGift({
   const interceptedSurveyUrls = [];
   const apiDiscoveredResids = new Set();
   const completedInGiftResids = new Set();
+  const giftRecordsMap = new Map();
+  let interviewerStats = null;
   const apiEndpoints = [];
+
+  const isFullCapiUid = (val) => typeof val === 'string' && /^CAPI_[A-Za-z0-9_\-]{11,}$/.test(val.trim());
+
+  const inspectGiftJsonNode = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+      for (const item of node) inspectGiftJsonNode(item);
+      return;
+    }
+    if (node.interviewerID && (node.assignCount !== undefined || node.completeCount !== undefined)) {
+      interviewerStats = {
+        interviewerID: node.interviewerID,
+        assignCount: node.assignCount,
+        completeCount: node.completeCount
+      };
+    }
+
+    // 객체 내부에서 정식 CAPI UID(16자 이상) 탐색
+    let foundFullUid = '';
+    let foundShortLid = '';
+    for (const [k, v] of Object.entries(node)) {
+      if (typeof v === 'string') {
+        const trimmed = v.trim();
+        if (isFullCapiUid(trimmed)) {
+          if (k.toLowerCase() === 'uid' || !foundFullUid) foundFullUid = trimmed;
+        } else if (/^CAPI_[A-Za-z0-9_\-]{6,10}$/.test(trimmed)) {
+          foundShortLid = trimmed;
+        }
+      }
+    }
+
+    if (foundFullUid) {
+      const rc = node.resultCode ?? node.ResultCode ?? node.result_code ?? node.status ?? '';
+      const crc = node.cResultCode ?? node.CResultCode ?? node.c_result_code ?? '';
+      const rl = String(node.resultLabel ?? node.ResultLabel ?? node.statusLabel ?? '');
+      const crl = String(node.cResultLabel ?? node.CResultLabel ?? '');
+      const rcStr = String(rc ?? '').trim();
+      const isUncompletedDefault = rcStr === '' || rcStr === '0';
+      const hasDoneLabel = /(조사\s*완료|\b완료\b|COMPLETE)/i.test(`${rl} ${crl}`) && !/미완료/.test(`${rl} ${crl}`);
+      const isCompletedOrUsed = (!isUncompletedDefault && rcStr !== 'undefined') || hasDoneLabel || node.isComplete === true;
+
+      // 지역·사업형태 등 부가 메타데이터 요약 보존
+      const metaSummary = {};
+      for (const [mk, mv] of Object.entries(node)) {
+        if (mv !== null && mv !== undefined && typeof mv !== 'object' && String(mv).trim() !== '') {
+          if (/지역|사업|업종|result|status|lid|uid|연번|order|complete/i.test(mk)) {
+            metaSummary[mk] = mv;
+          }
+        }
+      }
+      giftRecordsMap.set(foundFullUid, {
+        uid: foundFullUid,
+        lid: foundShortLid || String(node.lid || node.LID || ''),
+        resultCode: rcStr,
+        cResultCode: String(crc ?? ''),
+        resultLabel: rl,
+        isCompletedOrUsed,
+        meta: metaSummary
+      });
+
+      if (isCompletedOrUsed) {
+        completedInGiftResids.add(foundFullUid);
+        apiDiscoveredResids.delete(foundFullUid);
+      } else if (!completedInGiftResids.has(foundFullUid)) {
+        apiDiscoveredResids.add(foundFullUid);
+      }
+    }
+
+    for (const v of Object.values(node)) {
+      if (v && typeof v === 'object') inspectGiftJsonNode(v);
+    }
+  };
 
   let browser = null;
   try {
@@ -941,12 +1030,22 @@ export async function scrapeCommercialCapiUrlsFromGift({
         const ct = String(res.headers()['content-type'] || '');
         if (!ct.includes('json') && !ct.includes('text')) return;
         const txt = await res.text();
-        if (apiEndpoints.length < 40) {
+        if (apiEndpoints.length < 50) {
           apiEndpoints.push({ status: res.status(), url: u.slice(0, 180), sample: txt.slice(0, 260) });
         }
-        const capiMatches = txt.match(/CAPI_[A-Za-z0-9_\-]+/g) || [];
+        if (ct.includes('json') || txt.trim().startsWith('{') || txt.trim().startsWith('[')) {
+          try {
+            const parsed = JSON.parse(txt);
+            inspectGiftJsonNode(parsed);
+          } catch (jsonErr) {
+            logger.debug?.(`[GIFT JSON 파싱 폴백] ${jsonErr.message}`);
+          }
+        }
+        const capiMatches = txt.match(/\bCAPI_[A-Za-z0-9_\-]{11,}\b/g) || [];
         for (const code of capiMatches) {
-          apiDiscoveredResids.add(code);
+          if (!completedInGiftResids.has(code)) {
+            apiDiscoveredResids.add(code);
+          }
         }
       } catch (err) {
         logger.debug?.(`[GIFT 응답 파싱 스킵] ${err.message}`);
@@ -1078,10 +1177,12 @@ export async function scrapeCommercialCapiUrlsFromGift({
     const recordUrlOrResid = (rawStr, isCompletedRow = false) => {
       const s = String(rawStr || '');
       const m1 = s.match(/[?&]resid=([A-Za-z0-9_\-]+)/i);
-      const m2 = s.match(/\b(CAPI_[A-Za-z0-9_\-]+)\b/);
+      const m2 = s.match(/\b(CAPI_[A-Za-z0-9_\-]{11,})\b/);
       const code = m1 ? m1[1] : (m2 ? m2[1] : '');
       if (!code) return;
-      if (isCompletedRow) {
+      // 8자리 단축 LID(총 13자, 예: CAPI_e6PpaHmu) 원천 차단 (정식 13자리 suffix UID 총 18자만 허용)
+      if (code.startsWith('CAPI_') && code.length < 16) return;
+      if (isCompletedRow || completedInGiftResids.has(code)) {
         completedInGiftResids.add(code);
         return;
       }
@@ -1109,7 +1210,7 @@ export async function scrapeCommercialCapiUrlsFromGift({
             const rText = (r.innerText || '').replace(/\s+/g, ' ').trim();
             const isDone = /(조사\s*완료|\b완료\b|COMPLETE)/i.test(rText) && !/미완료/.test(rText);
             const html = r.innerHTML || '';
-            const matches = html.match(/CAPI_[A-Za-z0-9_\-]+/g) || [];
+            const matches = html.match(/\bCAPI_[A-Za-z0-9_\-]{11,}\b/g) || [];
             for (const c of matches) {
               found.push({ code: c, isDone, text: rText.slice(0, 120) });
             }
@@ -1215,6 +1316,8 @@ export async function scrapeCommercialCapiUrlsFromGift({
       }
     }
 
+    const finalValidResids = orderedResids.filter(r => !completedInGiftResids.has(r));
+
     const pageSnapshot = await page.evaluate(() => ({
       url: window.location.href,
       title: document.title,
@@ -1226,18 +1329,20 @@ export async function scrapeCommercialCapiUrlsFromGift({
       visibleTextSample: (document.body?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 1200)
     }));
 
-    const foundUrls = orderedResids.map(
+    const foundUrls = finalValidResids.map(
       resid => `${ENERGY_TRANSPORT_COMMERCIAL_SURVEY_BASE_URL}?pid=${ENERGY_TRANSPORT_COMMERCIAL_PID}&grpid=list&resid=${encodeURIComponent(resid)}&rtype=1`
     );
 
-    logger.info(`[GIFT 영업용 URL 수집 완료] ${effectiveId}: 유효 CAPI ${foundUrls.length}건 (완료제외 ${completedInGiftResids.size}건, 버튼클릭 ${totalStartButtonsClicked}회)`);
+    logger.info(`[GIFT 영업용 URL 수집 완료] ${effectiveId}: 미완료 유효 UID ${foundUrls.length}건 (완료제외 ${completedInGiftResids.size}건, 버튼클릭 ${totalStartButtonsClicked}회)`);
 
     return {
       success: foundUrls.length > 0,
       loginId: effectiveId,
-      foundResids: orderedResids,
+      foundResids: finalValidResids,
       foundUrls,
       completedInGiftResids: Array.from(completedInGiftResids),
+      interviewerStats,
+      giftRecords: Array.from(giftRecordsMap.values()),
       diagnostics: {
         interviewerTabSelected,
         loginClicked,
@@ -1245,7 +1350,7 @@ export async function scrapeCommercialCapiUrlsFromGift({
         totalStartButtonsClicked,
         apiDiscoveredCount: apiDiscoveredResids.size,
         pageSnapshot,
-        apiEndpoints: apiEndpoints.slice(0, 20)
+        apiEndpoints: apiEndpoints.slice(0, 25)
       }
     };
   } finally {
