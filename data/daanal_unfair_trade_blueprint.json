@@ -1,0 +1,51 @@
+{
+  "surveyType": "daanal_unfair_trade",
+  "title": "2026년 소상공인 불공정거래 실태조사 (소상공인시장진흥공단 · Daanal AdvanceOn)",
+  "platformUrl": "https://www.daanal.com/login/login.aspx",
+  "projectNo": "G02sshwwCweQ%2bwIxML%2f5zA%3d%3d",
+  "projectWave": "2",
+  "defaultPolicy": {
+    "stopBeforeComplete": false,
+    "targetDurationSec": 300,
+    "subjectiveMaxChars": 15,
+    "autoExcludeQuotaOverflow": true,
+    "preserveExistingInputs": false
+  },
+  "stages": [
+    {
+      "id": "LOGIN",
+      "title": "1단계: Daanal 포털 로그인 및 list_no 자동 발번",
+      "summary": "강영미(5254) / 김정례(3995) 계정 독립 세션 로그인 ➔ 2026년 소상공인 불공정거래 실태조사[2차] TAPI 진입 ➔ GPS(구리·의정부·남양주) 연동 및 신규 list_no 발급"
+    },
+    {
+      "id": "QUOTA",
+      "title": "2단계: 업종(list1) × 경기(list2=9) 서버 쿼터 스크리닝",
+      "summary": "제조업(1)·도소매업(2)·숙박음식점업(3)·교육서비스업(4)·개인서비스업(5) 및 9.경기 실시간 쿼터 자동 검증 (만석 시 QuarterOver 감지 및 자동 스킵)"
+    },
+    {
+      "id": "A1",
+      "title": "3단계: A-1 일반현황 (사업체명·품목·읍면동·성별·생년·창업연도·3개년 월매출)",
+      "summary": "마켓비즈 실측 상호·법정 읍면동·창업연도(≤2024) 및 2026·2025·2024년 월평균 매출액(백만원 정수) 정합 입력"
+    },
+    {
+      "id": "B_FRAN",
+      "title": "4단계: B. 가맹 설문 (실제 프랜차이즈 상호 1:1 매칭)",
+      "summary": "실제 프랜차이즈 점포만 B1=1(그렇다) 응답 후 가맹기간·경로·브랜드명·점포유형 및 B3~B6 피해/해당없음 분기 처리 (주관식 ≤15자 일상체)"
+    },
+    {
+      "id": "C_SUBCON",
+      "title": "5단계: C. 수위탁·하도급 설문",
+      "summary": "제조업 및 B2B 납품 점포 중심 C1=1 분기 후 C2~C5 계약·대금·수령 불공정 경험 및 15자 이내 일상체 사유 입력"
+    },
+    {
+      "id": "D_LEASE",
+      "title": "6단계: D. 상가 임대차 설문",
+      "summary": "자가(D1=1)/임대(D1=2, 월 임대료 만원) 분기 및 D2 임대료 인상·권리금 방해·수리비 전가·원상회복 피해 응답"
+    },
+    {
+      "id": "E_COMPLETE",
+      "title": "7단계: E. 공통 불공정 · E3 손실사유 · E4 최신 6대 피해 · 5분 페이싱 최종 완료",
+      "summary": "E1~E3(미해당 '해당 없음' 필수 입력) 및 E4_1~E4_6(고객노쇼·악성리뷰·광고·노무·알바노쇼·공공기관사칭) 저장 후 건당 약 5분(286~316초) 자연 페이싱 맞춰 completeInterview(list_state=15) 제출"
+    }
+  ]
+}

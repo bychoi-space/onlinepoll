@@ -82,6 +82,9 @@ const filesToCheck = [
   'src/engine/energy-transport-runner.js',
   'src/engine/energy-transport-commercial-scraper.js',
   'src/engine/energy-transport-commercial-runner.js',
+  'src/engine/daanal-unfair-runner.js',
+  'public/modules/blueprint-daanal-unfair.js',
+  'scripts/build_daanal_unfair_trade_sheet.js',
   'scripts/sync-seed-quotas.js',
   'src/ai/persona.js',
   'src/ai/decision.js'
@@ -1736,6 +1739,61 @@ console.log('✅ [추가 검증] 4대 수송부문 캠페인 전수(A105·A101 �
 
   console.log('✅ [Phase 0~2 통합 검증] CSS 모듈화·Progressive Disclosure·SafetyGuard·14종 설문 레지스트리·원자적 행 패치·시드 격리·시트 원본 보호·링버퍼 100% 통과');
 }
+
+// 2026년 소상공인 불공정거래 실태조사 (Daanal · 강영미 88건 + 김정례 85건 = 173건) 정합성 및 모의 DOM 검증
+{
+  const fsD = await import('fs');
+  const daanalRunner = await import('../src/engine/daanal-unfair-runner.js');
+  const daanalBpMod = await import('../public/modules/blueprint-daanal-unfair.js');
+  const tableMod = await import('../public/modules/quota-table-renderers.js');
+  const kangRaw = JSON.parse(fsD.readFileSync('data/quotas/quota_daanal_unfair_trade_2026_kang_88.json', 'utf8'));
+  const kimRaw = JSON.parse(fsD.readFileSync('data/quotas/quota_daanal_unfair_trade_2026_kim_85.json', 'utf8'));
+  const kangRows = kangRaw.data || [];
+  const kimRows = kimRaw.data || [];
+  if (kangRows.length !== 88 || kimRows.length !== 85) {
+    throw new Error(`Daanal split count mismatch: kang=${kangRows.length}, kim=${kimRows.length}`);
+  }
+  const all173 = [...kangRows, ...kimRows];
+  const allPhones = new Set(all173.map(r => r.phone));
+  if (allPhones.size !== 173) {
+    throw new Error(`Daanal unique phone mismatch: ${allPhones.size}/173`);
+  }
+  const sampleQNames = [
+    'list1', 'list2', 'A1_1', 'A1_2', 'A1_3', 'A1_4', 'A1_5', 'A1_6', 'A1_7', 'A1_8',
+    'B1', 'B2_1', 'B2_2', 'B2_3', 'B2_4', 'B3', 'B3_2_1', 'B3_2_2', 'B4', 'B5', 'B6',
+    'C1', 'C2', 'C3', 'C4', 'C4_3_1', 'C4_3_2', 'C5',
+    'D1', 'D1_1', 'D2', 'D2_1_1', 'D2_1_2',
+    'E1', 'E1_3_1', 'E1_3_2', 'E2', 'E2_1', 'E3',
+    'E4_1', 'E4_1_1', 'E4_2', 'E4_2_1', 'E4_3', 'E4_3_1', 'E4_4', 'E4_4_1', 'E4_5', 'E4_6', 'E4_6_1'
+  ];
+  for (const row of all173) {
+    for (const qn of sampleQNames) {
+      const ans = daanalRunner.resolveDaanalQuestionAnswer({ questionName: qn }, row);
+      if (!ans || !ans.kind) throw new Error(`Daanal answer resolve failed on ${qn}`);
+      if ((qn.endsWith('_2') && qn !== 'A1_2' && qn !== 'B2_2' && qn !== 'E4_2') || qn === 'E3') {
+        if (String(ans.value || '').length > 15) {
+          throw new Error(`Daanal subjective > 15 chars on ${qn}: ${ans.value}`);
+        }
+      }
+    }
+  }
+  const daanalBpJson = JSON.parse(fsD.readFileSync('data/daanal_unfair_trade_blueprint.json', 'utf8'));
+  const bpGridEl = makeEl('daanal-bp-grid');
+  const daanalPol = daanalBpMod.renderDaanalUnfairBlueprint(
+    { surveyType: 'daanal_unfair_trade', blueprint: daanalBpJson, policy: { loginId: '강영미', loginPw: '5254', targetDurationSec: 300, stopBeforeComplete: false } },
+    { campId: 'camp_daanal_unfair_2026_kang', quotaDatabase: kangRows, blueprintStageGrid: bpGridEl, badgeMasterStatus: makeEl(), btnSaveBaseline: makeEl() }
+  );
+  if (daanalPol.targetDurationSec !== 300 || daanalPol.stopBeforeComplete !== false || !bpGridEl.innerHTML.includes('소상공인 불공정거래')) {
+    throw new Error('Daanal blueprint mock DOM render failed');
+  }
+  const dAxes = segMod.resolveSurveySegmentAxes('daanal_unfair_trade', kangRows);
+  if (dAxes.length < 3) throw new Error('Daanal segment axes failed');
+  const dBody = makeEl('daanal-tbody');
+  tableMod.renderDaanalUnfairQuotaTable({ db: kangRows, quotaTableBody: dBody, checkedDaanalSeqs: new Set([1, 2]) });
+  if (!dBody.innerHTML.includes('010-')) throw new Error('Daanal table render failed');
+  console.log('✅ [추가 검증] 2026년 소상공인 불공정거래 실태조사(Daanal · 강영미88+김정례85=173건 · 시트2 010 · ≤15자 일상체 · ~5분 페이싱 · 모의 DOM) 100% 통과');
+}
+
 
 
 

@@ -750,6 +750,43 @@ export function registerCampaignRoutes({
       });
     }
 
+    // 2026년 소상공인 불공정거래 실태조사 (Daanal AdvanceOn) 전용 블루프린트 분기
+    if (campaign.surveyType === 'daanal_unfair_trade') {
+      const dBpPath = path.join(dataDir, 'daanal_unfair_trade_blueprint.json');
+      let dBlueprint = {
+        title: '2026년 소상공인 불공정거래 실태조사 (Daanal AdvanceOn)',
+        defaultPolicy: {
+          stopBeforeComplete: false,
+          targetDurationSec: 300,
+          subjectiveMaxChars: 15,
+          autoExcludeQuotaOverflow: true
+        },
+        stages: []
+      };
+      if (fs.existsSync(dBpPath)) {
+        try {
+          dBlueprint = JSON.parse(fs.readFileSync(dBpPath, 'utf-8'));
+        } catch (err) {
+          logger.warn(`[DaanalBlueprint] 파싱 경고: ${err.message}`);
+        }
+      }
+      const effectivePolicy = {
+        ...(dBlueprint.defaultPolicy || {}),
+        loginId: campaign.loginId || '강영미',
+        loginPw: campaign.loginPw || (campaign.loginId === '김정례' ? '3995' : '5254'),
+        ...(campaign.daanalUnfairPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || {})
+      };
+      return res.json({
+        surveyType: 'daanal_unfair_trade',
+        policy: effectivePolicy,
+        blueprint: dBlueprint,
+        googleSheetUrl: campaign.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1DtTHioh2Rf3EqeF8-6cwn9JlAhvbONOaD4DJYPg8hv8/edit',
+        campaignTitle: campaign.title,
+        slotCount: (campaign.quotaDatabase || []).length,
+        hasCustomBaseline: !!(campaign.daanalUnfairPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline)
+      });
+    }
+
     // KMAC 2027년 한국산업의브랜드파워(K-BPI) 조사 전용 블루프린트 분기
     if (campaign.surveyType === 'kmac_kbpi') {
       const effectiveKbpiPolicy = {
@@ -1001,6 +1038,7 @@ export function registerCampaignRoutes({
     const isRelimForestry = (campaign.surveyType === 'relim_forestry');
     const isEnergyTransportPrivate = (campaign.surveyType === 'energy_transport_private');
     const isEnergyTransportCommercial = (campaign.surveyType === 'energy_transport_commercial');
+    const isDaanalUnfairTrade = (campaign.surveyType === 'daanal_unfair_trade');
 
     CampaignStore.updateCampaign(campaign.id, {
       masterBaseline: baseline,
@@ -1024,6 +1062,10 @@ export function registerCampaignRoutes({
         energyTransportCommercialPolicy: baseline.policy || baseline.energyTransportCommercialPolicy || baseline,
         surveyBlueprintPolicy: baseline.policy || baseline.energyTransportCommercialPolicy || baseline
       } : {}),
+      ...(isDaanalUnfairTrade ? {
+        daanalUnfairPolicy: baseline.policy || baseline.daanalUnfairPolicy || baseline,
+        surveyBlueprintPolicy: baseline.policy || baseline.daanalUnfairPolicy || baseline
+      } : {}),
       ...(isKona ? { konaPolicy: baseline.policy || baseline } : {}),
       ...(isHrcEnergy ? { hrcEnergyPolicy: baseline.policy || baseline } : {}),
       ...(isGlobalriLiteracy ? { globalriLiteracyPolicy: baseline.policy || baseline } : {}),
@@ -1038,10 +1080,12 @@ export function registerCampaignRoutes({
       } : {})
     });
 
-    logger.success(`[마스터 기준점 저장] 캠페인 "${campaign.title}"의 ${isEnergyTransportPrivate ? '2026년 에너지총조사 수송부문(자가용·관용차) 오토서베이 응답 가이드' : (isEnergyTransportCommercial ? '2026년 에너지총조사 수송부문(개인택시·개인화물) 오토서베이 응답 가이드' : (isGallupAgriwork ? '2025 농업고용인력 실태조사 응답 정책' : (isRelimForestry ? '산림·정원산업조사 응답 정합성 가이드' : (isKmacKbpi ? '2027 K-BPI 응답 가이드' : (isGallupReturnFarm ? '귀농귀촌 실태조사(귀농) 응답 가이드' : (isMetrixSeoul ? '서울시 소상공인 패널조사(5차) 응답 가이드' : (isGlobalriLiteracy ? '제5차 성인문해능력조사 나이대별 그룹 가이드' : (isHrcEnergy ? '에너지총조사 건물 부문 응답 규칙' : (isKona ? '코나체인 청소년 설문 기준 가이드' : (isMetrix ? '메트릭스 패널조사 기준 가이드' : (isAssoc ? '상인회 25단계 정책 가이드' : '17단계 마스터 기준점')))))))))))}이 저장되었습니다! 🎯`);
+    logger.success(`[마스터 기준점 저장] 캠페인 "${campaign.title}"의 ${isDaanalUnfairTrade ? '2026년 소상공인 불공정거래 실태조사 자동화 정책' : (isEnergyTransportPrivate ? '2026년 에너지총조사 수송부문(자가용·관용차) 오토서베이 응답 가이드' : (isEnergyTransportCommercial ? '2026년 에너지총조사 수송부문(개인택시·개인화물) 오토서베이 응답 가이드' : (isGallupAgriwork ? '2025 농업고용인력 실태조사 응답 정책' : (isRelimForestry ? '산림·정원산업조사 응답 정합성 가이드' : (isKmacKbpi ? '2027 K-BPI 응답 가이드' : (isGallupReturnFarm ? '귀농귀촌 실태조사(귀농) 응답 가이드' : (isMetrixSeoul ? '서울시 소상공인 패널조사(5차) 응답 가이드' : (isGlobalriLiteracy ? '제5차 성인문해능력조사 나이대별 그룹 가이드' : (isHrcEnergy ? '에너지총조사 건물 부문 응답 규칙' : (isKona ? '코나체인 청소년 설문 기준 가이드' : (isMetrix ? '메트릭스 패널조사 기준 가이드' : (isAssoc ? '상인회 25단계 정책 가이드' : '17단계 마스터 기준점'))))))))))))}이 저장되었습니다! 🎯`);
     res.json({
       success: true,
-      message: isEnergyTransportPrivate
+      message: isDaanalUnfairTrade
+        ? '2026년 소상공인 불공정거래 실태조사 자동화 정책(페이싱·안전가드)이 저장되었습니다.'
+        : isEnergyTransportPrivate
         ? '2026년 에너지총조사 수송부문(자가용·관용차) 오토서베이 응답 가이드가 성공적으로 저장되었습니다.'
         : (isEnergyTransportCommercial
           ? '2026년 에너지총조사 수송부문(개인택시·개인화물) 오토서베이 응답 가이드가 성공적으로 저장되었습니다.'

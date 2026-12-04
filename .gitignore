@@ -29,6 +29,7 @@ data/runtime/
 *.tmp
 !data/quotas/
 !data/quotas/*
+data/quotas/*_checkpoint.json
 
 # Reports & Runtime Screenshots (모든 하위 폴더 포함 차단)
 reports/*.json

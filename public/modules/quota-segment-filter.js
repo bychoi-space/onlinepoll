@@ -13,6 +13,7 @@ export function isQuotaItemExcluded(item = {}) {
     String(item.bizStatus || '').includes('결번') ||
     item.quotaStatus === 'excluded' ||
     String(item.status || '').includes('인원초과') ||
+    String(item.status || '').includes('쿼터마감') ||
     String(item.quotaStatus || '').includes('인원초과') ||
     item.substitutedByUid ||
     item.substitutedByResid
@@ -60,6 +61,34 @@ function compareSegmentKeys(a, b) {
  */
 export function resolveSurveySegmentAxes(surveyType = '', db = []) {
   if (!Array.isArray(db) || db.length === 0) return [];
+
+  if (surveyType === 'daanal_unfair_trade') {
+    return [
+      {
+        id: 'industry_quota',
+        label: '업종별 쿼터 (권장 · 1.제조 / 2.도소매 / 3.숙박음식 / 4.교육 / 5.개인서비스)',
+        shortLabel: '업종쿼터',
+        extractor: (it) => String(it.daanalList1Label || it.quotaIndustryLabel || '2. 도매 및 소매업').trim()
+      },
+      {
+        id: 'city_area',
+        label: '노원구 인접 시·군별 (경기도 구리시 / 의정부시 / 남양주시)',
+        shortLabel: '시·군별',
+        extractor: (it) => String(it.cityName || (it.emdLocation || '').split(' ').slice(0, 2).join(' ') || '경기도 구리시').trim()
+      },
+      {
+        id: 'trade_type',
+        label: '거래·피해 특성별 (불공정피해 / 가맹점 / 수위탁·하도급 / 일반소상공인)',
+        shortLabel: '거래·피해특성',
+        extractor: (it) => {
+          if (String(it.summaryTags || '').includes('★불공정피해')) return '1. ★불공정피해 경험';
+          if (Number(it.b1Code) === 1) return '2. 가맹점(프랜차이즈)';
+          if (Number(it.c1Code) === 1) return '3. 수위탁·하도급';
+          return '4. 일반 소상공인';
+        }
+      }
+    ];
+  }
 
   if (surveyType === 'energy_transport_commercial') {
     return [

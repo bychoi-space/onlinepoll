@@ -52,6 +52,7 @@ export const HRC_B11_OPTIONS = [
 
 export function renderQuotaTableHead({
   quotaTableHead,
+  isDaanalUnfairTrade,
   isEnergyTransportCommercial,
   isEnergyTransportPrivate,
   isGallupAgriwork,
@@ -66,7 +67,25 @@ export function renderQuotaTableHead({
   isAssoc
 }) {
   if (!quotaTableHead) return;
-  if (isEnergyTransportCommercial) {
+  if (isDaanalUnfairTrade) {
+    quotaTableHead.innerHTML = `
+      <tr>
+        <th class="th-no text-center" style="width: 44px;">
+          <input type="checkbox" id="cb-daanal-check-all" class="seg-card-checkbox" title="현재 필터 목록 실행가능 항목 전체 선택/해제" />
+        </th>
+        <th class="th-no">순번(시트)</th>
+        <th>쿼터업종(list1) · 소재지</th>
+        <th>A1_1 사업체명 · 주요품목</th>
+        <th>대표자 (성별 · 생년)</th>
+        <th>전화번호 (시트2 반영)</th>
+        <th>창업연도 · 3개년 월매출</th>
+        <th>거래·피해 특성 / 주관식(15자)</th>
+        <th>Daanal list_no · 소요시간</th>
+        <th class="th-status">진행 상태</th>
+        <th class="text-center" style="min-width: 112px;">개별 실행</th>
+      </tr>
+    `;
+  } else if (isEnergyTransportCommercial) {
     quotaTableHead.innerHTML = `
       <tr>
         <th class="th-no text-center" style="width: 44px;">
@@ -325,6 +344,7 @@ export function renderQuotaTableHead({
 
 export function renderEmptyQuotaTableRow({
   quotaTableBody,
+  isDaanalUnfairTrade,
   isEnergyTransportCommercial,
   isEnergyTransportPrivate,
   isGallupAgriwork,
@@ -339,20 +359,24 @@ export function renderEmptyQuotaTableRow({
   isAssoc
 }) {
   if (!quotaTableBody) return;
-  const colSpan = (isEnergyTransportCommercial || isEnergyTransportPrivate)
-    ? 12
-    : (isGallupAgriwork
-      ? 14
-      : (isRelimForestry
-        ? 13
-        : (isKmacKbpi
-          ? 10
-          : ((isMetrix || isMetrixSeoul || isGallupReturnFarm || isGlobalriLiteracy || isHrcEnergy)
-            ? 15
-            : (isAssoc ? 11 : (isKona ? 9 : 13))))));
+  const colSpan = isDaanalUnfairTrade
+    ? 11
+    : ((isEnergyTransportCommercial || isEnergyTransportPrivate)
+      ? 12
+      : (isGallupAgriwork
+        ? 14
+        : (isRelimForestry
+          ? 13
+          : (isKmacKbpi
+            ? 10
+            : ((isMetrix || isMetrixSeoul || isGallupReturnFarm || isGlobalriLiteracy || isHrcEnergy)
+              ? 15
+              : (isAssoc ? 11 : (isKona ? 9 : 13)))))));
 
   let emptyMsg = '아직 구축된 사업자 DB가 없습니다.<br>상단의 <strong>[기존 쿼터 불러오기]</strong>에서 쿼터를 선택해 장착해 주세요.';
-  if (isEnergyTransportCommercial) {
+  if (isDaanalUnfairTrade) {
+    emptyMsg = '아직 장착된 소상공인 불공정거래 실태조사 쿼터가 없습니다.<br>상단의 <strong>[기존 쿼터 불러오기]</strong>에서 <code>quota_daanal_unfair_trade_2026_kang_88.json</code> 또는 <code>kim_85.json</code>을 선택해 장착해 주세요.';
+  } else if (isEnergyTransportCommercial) {
     emptyMsg = '아직 장착된 에너지총조사(수송·영업용 23건) 쿼터가 없습니다.<br>상단의 <strong>[기존 쿼터 불러오기]</strong>에서 <code>quota_energy_transport_commercial_a105.json</code> 또는 <code>a101.json</code>을 선택해 장착해 주세요.';
   } else if (isEnergyTransportPrivate) {
     emptyMsg = '아직 장착된 에너지총조사(수송·자가용 46건) 쿼터가 없습니다.<br>상단의 <strong>[기존 쿼터 불러오기]</strong>에서 <code>quota_energy_transport_private_a105.json</code> 또는 <code>a101.json</code>을 선택하거나 <strong>[Contact 실시간 현황 동기화]</strong>를 클릭해 주세요.';
@@ -3574,6 +3598,224 @@ export function renderEnergyTransportCommercialQuotaTable({
     }
   }
 }
+
+export function renderDaanalUnfairQuotaTable({
+  db = [],
+  quotaTableBody,
+  checkedDaanalSeqs = new Set(),
+  activeAxisId = 'industry_quota',
+  selectedSegments = new Set(),
+  onAxisChange = null,
+  onReRender = null,
+  onSelectionChange = null,
+  onTriggerBatchRun = null,
+  onRunSingle = null
+} = {}) {
+  if (!quotaTableBody) return;
+
+  const axes = resolveSurveySegmentAxes('daanal_unfair_trade', db);
+  const currentAxis = axes.find(a => a.id === activeAxisId) || axes[0];
+  const segStats = computeSegmentStats({ db, surveyType: 'daanal_unfair_trade', axis: currentAxis });
+
+  const indexed = db.map((item, i) => ({
+    item,
+    seq: Number(item.index || item.seq || (i + 1)),
+    segKey: currentAxis ? currentAxis.extractor(item) : '전체',
+    done: isQuotaItemDone(item, 'daanal_unfair_trade')
+  }));
+
+  const syncCheckedBySegments = () => {
+    checkedDaanalSeqs.clear();
+    if (selectedSegments.size === 0) return;
+    indexed.forEach(r => {
+      if (!r.done && selectedSegments.has(r.segKey)) {
+        checkedDaanalSeqs.add(r.seq);
+      }
+    });
+  };
+
+  const visibleIndexed = selectedSegments.size > 0
+    ? indexed.filter(r => selectedSegments.has(r.segKey))
+    : indexed;
+
+  let barEl = document.getElementById('daanal-segment-filter-bar');
+  const tableWrap = quotaTableBody.closest('.table-responsive') || quotaTableBody.parentElement;
+  if (!barEl && tableWrap && tableWrap.parentElement) {
+    barEl = document.createElement('div');
+    barEl.id = 'daanal-segment-filter-bar';
+    barEl.style.marginBottom = '12px';
+    tableWrap.parentElement.insertBefore(barEl, tableWrap);
+  }
+
+  const actionableCnt = visibleIndexed.filter(r => !r.done && checkedDaanalSeqs.has(r.seq)).length;
+  const allTodoCnt = indexed.filter(r => !r.done).length;
+
+  if (barEl) {
+    barEl.innerHTML = `
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:12.5px; font-weight:700; color:#1e293b;"><i class="fa-solid fa-layer-group" style="color:#2563eb;"></i> 구분자 기준:</span>
+            <select id="sel-daanal-step1-axis" class="form-input" style="width:auto; min-width:260px; padding:4px 8px; font-size:12.5px;">
+              ${axes.map(a => `<option value="${escapeHtml(a.id)}" ${a.id === currentAxis?.id ? 'selected' : ''}>${escapeHtml(a.label)}</option>`).join('')}
+            </select>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btn-daanal-top-batch-selected" class="btn-pill btn-pill-primary" style="font-size:12.5px;" ${actionableCnt === 0 ? 'disabled' : ''}>
+              <i class="fa-solid fa-play"></i> 선택 항목 배치 실행 (${actionableCnt}건)
+            </button>
+            <button type="button" id="btn-daanal-top-batch-all" class="btn-pill btn-pill-outline" style="font-size:12.5px;" ${allTodoCnt === 0 ? 'disabled' : ''}>
+              <i class="fa-solid fa-bolt"></i> 미완료 전체 연속 실행 (${allTodoCnt}건 · ~5분/건)
+            </button>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" data-daanal-seg="__ALL__" class="btn-pill ${selectedSegments.size === 0 ? 'btn-pill-primary' : 'btn-pill-outline'}" style="font-size:12px; padding:4px 10px;">
+            전체 보기 (${db.length}건)
+          </button>
+          ${segStats.map(s => `
+            <button type="button" data-daanal-seg="${escapeHtml(s.key)}" class="btn-pill ${selectedSegments.has(s.key) ? 'btn-pill-primary' : 'btn-pill-outline'}" style="font-size:12px; padding:4px 10px;">
+              ${escapeHtml(s.key)} (${s.completed}/${s.total} · 잔여 ${s.remaining})
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  quotaTableBody.innerHTML = visibleIndexed.map(({ item, seq, done }) => {
+    const isChecked = checkedDaanalSeqs.has(seq);
+    const isRunning = item.quotaStatus === 'running';
+    const isCompleted = item.quotaStatus === 'completed' || String(item.status || '').includes('완료(100%)');
+    const isExcluded = item.quotaStatus === 'excluded' || String(item.status || '').includes('쿼터마감');
+
+    const badgeHtml = isRunning
+      ? '<span class="badge-status running"><i class="fa-solid fa-spinner fa-spin"></i> 진행중(~5분)</span>'
+      : (isCompleted
+        ? '<span class="badge-status completed"><i class="fa-solid fa-check"></i> 완료(100%)</span>'
+        : (isExcluded
+          ? '<span class="badge-status excluded">쿼터마감</span>'
+          : (item.quotaStatus === 'pilot_done'
+            ? '<span class="badge-status pilot">완료직전(99%)</span>'
+            : '<span class="badge-status ready">대기</span>')));
+
+    const durText = item.durationSec
+      ? `${Math.floor(item.durationSec / 60)}분 ${item.durationSec % 60}초`
+      : '-';
+
+    return `
+      <tr class="${isChecked ? 'row-focused' : ''}">
+        <td class="text-center">
+          <input type="checkbox" class="cb-daanal-row seg-card-checkbox" data-seq="${seq}" ${isChecked ? 'checked' : ''} ${done ? 'disabled' : ''} />
+        </td>
+        <td class="text-center">
+          <strong>#${seq}</strong>
+          <div style="font-size:11px; color:#64748b;">시트#${item.globalSeq || seq}</div>
+        </td>
+        <td>
+          <div style="font-weight:600; color:#1e293b;">${escapeHtml(item.daanalList1Label || '')}</div>
+          <div style="font-size:12px; color:#475569;">${escapeHtml(item.emdLocation || '')}</div>
+        </td>
+        <td>
+          <div style="font-weight:700; color:#0f172a;">${escapeHtml(item.companyName || '')}</div>
+          <div style="font-size:12px; color:#475569;">${escapeHtml(item.mainProducts || '')}</div>
+        </td>
+        <td>
+          <div style="font-weight:600;">${escapeHtml(item.ownerName || '')}</div>
+          <div style="font-size:11.5px; color:#64748b;">${escapeHtml(item.ownerGenderLabel || '')} · ${escapeHtml(String(item.birthYear || ''))}년생</div>
+        </td>
+        <td>
+          <code style="font-size:12.5px; font-weight:600; color:#1d4ed8;">${escapeHtml(item.phone || '')}</code>
+          <div style="font-size:11px; color:#64748b;">사업자 ${escapeHtml(item.bizNumber || '')}</div>
+        </td>
+        <td>
+          <div style="font-weight:600;">${escapeHtml(String(item.openYear || ''))}년 창업</div>
+          <div style="font-size:11.5px; color:#475569;">${item.sales2026}/${item.sales2025}/${item.sales2024} 백만원</div>
+        </td>
+        <td style="max-width:220px;">
+          <div style="font-size:11.5px; color:#334155; word-break:keep-all;">${escapeHtml(item.summaryTags || '')}</div>
+          ${item.e3Text && item.e3Text !== '해당 없음' ? `<div style="font-size:11.5px; color:#b91c1c; font-weight:600; margin-top:2px;">E3: ${escapeHtml(item.e3Text)}</div>` : ''}
+        </td>
+        <td class="text-center">
+          <div style="font-weight:600; color:#0f172a;">${item.listNo ? `list #${escapeHtml(String(item.listNo))}` : '-'}</div>
+          <div style="font-size:11.5px; color:#64748b;">${escapeHtml(durText)}</div>
+        </td>
+        <td class="text-center">${badgeHtml}</td>
+        <td class="text-center">
+          <button type="button" class="btn-pill btn-pill-outline btn-daanal-run-single" data-seq="${seq}" style="font-size:12px; padding:4px 10px;" ${isRunning || isCompleted || isExcluded ? 'disabled' : ''}>
+            <i class="fa-solid fa-play"></i> 1건 실행
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  const checkAllEl = document.getElementById('cb-daanal-check-all');
+  if (checkAllEl) {
+    const actionableVisible = visibleIndexed.filter(r => !r.done);
+    checkAllEl.checked = actionableVisible.length > 0 && actionableVisible.every(r => checkedDaanalSeqs.has(r.seq));
+    checkAllEl.onchange = () => {
+      actionableVisible.forEach(r => {
+        if (checkAllEl.checked) checkedDaanalSeqs.add(r.seq);
+        else checkedDaanalSeqs.delete(r.seq);
+      });
+      if (typeof onReRender === 'function') onReRender(db);
+      if (typeof onSelectionChange === 'function') onSelectionChange();
+    };
+  }
+
+  quotaTableBody.querySelectorAll('.cb-daanal-row').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const seq = Number(cb.getAttribute('data-seq'));
+      if (cb.checked) checkedDaanalSeqs.add(seq);
+      else checkedDaanalSeqs.delete(seq);
+      if (typeof onReRender === 'function') onReRender(db);
+      if (typeof onSelectionChange === 'function') onSelectionChange();
+    });
+  });
+
+  quotaTableBody.querySelectorAll('.btn-daanal-run-single').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const seq = Number(btn.getAttribute('data-seq'));
+      if (seq && typeof onRunSingle === 'function') onRunSingle(seq);
+    });
+  });
+
+  if (barEl) {
+    const axisSel = barEl.querySelector('#sel-daanal-step1-axis');
+    if (axisSel) {
+      axisSel.addEventListener('change', () => {
+        selectedSegments.clear();
+        checkedDaanalSeqs.clear();
+        if (typeof onAxisChange === 'function') onAxisChange(axisSel.value);
+      });
+    }
+    barEl.querySelectorAll('[data-daanal-seg]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const seg = chip.getAttribute('data-daanal-seg');
+        if (seg === '__ALL__') {
+          selectedSegments.clear();
+          checkedDaanalSeqs.clear();
+        } else if (seg) {
+          if (selectedSegments.has(seg)) selectedSegments.delete(seg);
+          else selectedSegments.add(seg);
+          syncCheckedBySegments();
+        }
+        if (typeof onReRender === 'function') onReRender(db);
+        if (typeof onSelectionChange === 'function') onSelectionChange();
+      });
+    });
+    const btnSel = barEl.querySelector('#btn-daanal-top-batch-selected');
+    if (btnSel && typeof onTriggerBatchRun === 'function') {
+      btnSel.addEventListener('click', () => onTriggerBatchRun('selected'));
+    }
+    const btnAll = barEl.querySelector('#btn-daanal-top-batch-all');
+    if (btnAll && typeof onTriggerBatchRun === 'function') {
+      btnAll.addEventListener('click', () => onTriggerBatchRun('all'));
+    }
+  }
+}
+
 
 
 

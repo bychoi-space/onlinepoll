@@ -54,6 +54,9 @@ import {
   persistEnergyTransportCommercialQuota,
   scrapeCommercialCapiUrlsFromGift
 } from '../engine/energy-transport-commercial-scraper.js';
+import {
+  fetchDaanalGyeonggiQuotaStatus
+} from '../engine/daanal-unfair-runner.js';
 import { logger } from '../utils/logger.js';
 import { writeJsonAtomicSync } from '../utils/atomic-file.js';
 import {
@@ -755,6 +758,16 @@ export function registerSyncRoutes({
         return res.status(404).json({ error: '캠페인을 찾을 수 없습니다.' });
       }
       const quotaDb = campaign.quotaDatabase || [];
+      if (campaign.surveyType === 'daanal_unfair_trade') {
+        const xlsxPath = path.join(quotasDir, 'quota_daanal_unfair_trade_2026_gyeonggi_173.xlsx');
+        if (fs.existsSync(xlsxPath)) {
+          const buffer = fs.readFileSync(xlsxPath);
+          const downloadName = encodeURIComponent('2026년_소상공인_불공정거래_실태조사_경기173개_쿼터및응답시트.xlsx');
+          res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+          res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${downloadName}`);
+          return res.send(buffer);
+        }
+      }
       if (campaign.surveyType === 'energy_transport_private') {
         const persisted = persistEnergyTransportPrivateQuota({
           quotaDatabase: quotaDb,
@@ -1318,6 +1331,37 @@ export function registerSyncRoutes({
       });
     } catch (err) {
       logger.error('[에너지총조사 수송(자가용) 동기화 오류]', err);
+      return res.status(500).json({ success: false, error: err.message });
+    }
+  });
+
+  // 2026년 소상공인 불공정거래 실태조사 (Daanal AdvanceOn) 경기 업종별 실시간 잔량 및 조사원 현황 조회
+  app.post('/api/campaigns/:id/sync-daanal-status', async (req, res) => {
+    try {
+      const campaign = CampaignStore.getCampaignById(req.params.id);
+      if (!campaign) {
+        return res.status(404).json({ success: false, error: '캠페인을 찾을 수 없습니다.' });
+      }
+      const pol = campaign.daanalUnfairPolicy || campaign.surveyBlueprintPolicy || {};
+      const loginId = req.body?.loginId || pol.loginId || campaign.loginId || '강영미';
+      const loginPw = req.body?.loginPw || pol.loginPw || campaign.loginPw || (loginId === '김정례' ? '3995' : '5254');
+
+      const live = await fetchDaanalGyeonggiQuotaStatus({ loginId, loginPw });
+      const totalGyeonggi = live.gyeonggiByIndustry?.['전체'] || null;
+      const myStat = (live.surveyors || []).find(s => s.user_name === loginId) || null;
+      const myCompleted = myStat ? Number(myStat.f_15 || 0) : 0;
+
+      logger.info(`[Daanal 실시간 현황 - ${loginId}] 경기 전체 완료 ${totalGyeonggi?.completed ?? '-'} / 목표 ${totalGyeonggi?.target ?? 173} (잔량 ${totalGyeonggi?.remaining ?? '-'}) · ${loginId} 완료 ${myCompleted}건`);
+
+      return res.json({
+        success: true,
+        message: `Daanal 실시간 조회 완료! [9.경기] 완료 ${totalGyeonggi?.completed ?? 0}건 / 목표 ${totalGyeonggi?.target ?? 173}건 (잔량 ${totalGyeonggi?.remaining ?? 0}건) · [${loginId}] 완료 ${myCompleted}건`,
+        gyeonggiByIndustry: live.gyeonggiByIndustry,
+        surveyors: live.surveyors,
+        myCompleted
+      });
+    } catch (err) {
+      logger.error('[Daanal 실시간 동기화 오류]', err);
       return res.status(500).json({ success: false, error: err.message });
     }
   });

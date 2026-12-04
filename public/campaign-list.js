@@ -9,7 +9,7 @@ import {
   SURVEY_UI_REGISTRY,
   SURVEY_AGENCY_OPTIONS,
   resolveCampaignAgencyKey
-} from './modules/survey-ui-registry.js?v=20261204_sys_v5';
+} from './modules/survey-ui-registry.js?v=20261204_sys_v6';
 import { showToast, showConfirmModal } from './ui-feedback.js?v=20261204_sys_v5';
 
 const runDashboardWhenReady = (fn) => {

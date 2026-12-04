@@ -142,6 +142,7 @@ export function createCampaign(data = {}) {
   const isRelimForestry = resolvedSurveyType === 'relim_forestry';
   const isEnergyTransportPrivate = resolvedSurveyType === 'energy_transport_private';
   const isEnergyTransportCommercial = resolvedSurveyType === 'energy_transport_commercial';
+  const isDaanalUnfairTrade = resolvedSurveyType === 'daanal_unfair_trade';
 
   const fallbackAssocPolicy = bpDefaultPolicy || {
     preserveExistingInputs: true,
@@ -432,6 +433,36 @@ export function createCampaign(data = {}) {
         e7TireGradePolicy: '3',
         ...(bpDefaultPolicy || {}),
         ...(data.energyTransportCommercialPolicy || data.surveyBlueprintPolicy || {})
+      },
+      hasMasterBlueprint: true
+    } : {}),
+    ...(isDaanalUnfairTrade ? {
+      loginId: data.loginId || '강영미',
+      loginPw: data.loginPw || (data.loginId === '김정례' ? '3995' : '5254'),
+      surveyorName: data.surveyorName || data.loginId || '강영미',
+      quotaSourceFile: data.quotaSourceFile || (data.loginId === '김정례'
+        ? 'quota_daanal_unfair_trade_2026_kim_85.json'
+        : 'quota_daanal_unfair_trade_2026_kang_88.json'),
+      googleSheetUrl: data.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1DtTHioh2Rf3EqeF8-6cwn9JlAhvbONOaD4DJYPg8hv8/edit',
+      daanalUnfairPolicy: {
+        stopBeforeComplete: false,
+        targetDurationSec: 300,
+        subjectiveMaxChars: 15,
+        autoExcludeQuotaOverflow: true,
+        loginId: data.loginId || '강영미',
+        loginPw: data.loginPw || (data.loginId === '김정례' ? '3995' : '5254'),
+        ...(bpDefaultPolicy || {}),
+        ...(data.daanalUnfairPolicy || data.surveyBlueprintPolicy || {})
+      },
+      surveyBlueprintPolicy: {
+        stopBeforeComplete: false,
+        targetDurationSec: 300,
+        subjectiveMaxChars: 15,
+        autoExcludeQuotaOverflow: true,
+        loginId: data.loginId || '강영미',
+        loginPw: data.loginPw || (data.loginId === '김정례' ? '3995' : '5254'),
+        ...(bpDefaultPolicy || {}),
+        ...(data.daanalUnfairPolicy || data.surveyBlueprintPolicy || {})
       },
       hasMasterBlueprint: true
     } : {})

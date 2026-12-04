@@ -31,10 +31,13 @@ import {
   collectEnergyTransportCommercialPolicyFromDom
 } from './modules/blueprint-energy-transport.js?v=20261204_sys_v5';
 import {
+  renderDaanalUnfairBlueprint
+} from './modules/blueprint-daanal-unfair.js?v=20261204_sys_v6';
+import {
   renderUniversalStep3SegmentPanel,
   resolveSurveySegmentAxes,
   isQuotaItemDone
-} from './modules/quota-segment-filter.js?v=20261204_sys_v5';
+} from './modules/quota-segment-filter.js?v=20261204_sys_v6';
 import {
   PRESET_STANDARD,
   PRESET_GROWTH,
@@ -59,8 +62,9 @@ import {
   renderKmacKbpiQuotaTable,
   renderRelimForestryQuotaTable,
   renderEnergyTransportQuotaTable,
-  renderEnergyTransportCommercialQuotaTable
-} from './modules/quota-table-renderers.js?v=20261204_sys_v5';
+  renderEnergyTransportCommercialQuotaTable,
+  renderDaanalUnfairQuotaTable
+} from './modules/quota-table-renderers.js?v=20261204_sys_v6';
 import {
   createResilientSseMonitor,
   appendBoundedTerminalLog
@@ -1331,6 +1335,7 @@ async function initSurveyDetailPage() {
   let checkedRelimSeqs = new Set();
   let checkedEtpSeqs = new Set();
   let checkedEtcSeqs = new Set();
+  let checkedDaanalSeqs = new Set();
   let checkedUniversalSeqs = new Set();
   let selectedUniversalSegments = new Set();
   let activeSegmentAxisId = '';
@@ -1338,8 +1343,10 @@ async function initSurveyDetailPage() {
   let relimPolicyState = {};
   let etpPolicyState = {};
   let etcPolicyState = {};
+  let daanalPolicyState = {};
 
   function getActiveCheckedSeqSet(surveyType = '') {
+    if (surveyType === 'daanal_unfair_trade') return checkedDaanalSeqs;
     if (surveyType === 'energy_transport_commercial') return checkedEtcSeqs;
     if (surveyType === 'energy_transport_private') return checkedEtpSeqs;
     if (surveyType === 'gallup_agriwork') return checkedAgriworkSeqs;
@@ -1442,6 +1449,53 @@ async function initSurveyDetailPage() {
       appendLog('error', `에너지총조사 수송 단건 실행 실패: ${err.message}`);
       setRunningState(false);
       alert(`에너지총조사 수송 단건 실행 실패:\n${err.message}`);
+    }
+  }
+
+  async function syncDaanalStatus() {
+    if (!currentCampaign?.id) return;
+    try {
+      const res = await fetch(`/api/campaigns/${encodeURIComponent(campId)}/sync-daanal-status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || '동기화 실패');
+      appendLog('info', `📊 [Daanal 현황] ${data.message}`);
+      showToast(data.message, 'success');
+    } catch (err) {
+      appendLog('error', `Daanal 실시간 현황 조회 실패: ${err.message}`);
+      showToast('Daanal 조회 오류: ' + err.message, 'error');
+    }
+  }
+
+  async function runSingleDaanalQuota(targetSeq) {
+    if (!targetSeq || !currentCampaign) return;
+    const targetItem = (currentCampaign.quotaDatabase || []).find(b => Number(b.index || b.seq) === Number(targetSeq));
+    if (!targetItem) return;
+    try {
+      setRunningState(true);
+      openMonitorDrawer();
+      resetTimelineChips();
+      const sg = checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : false;
+      appendLog('info', `🎯 [불공정거래 단건 실행] #${targetSeq} "${targetItem.companyName}" (${targetItem.daanalList1Label} · ${targetItem.emdLocation}) 실행 시작...`);
+      await saveBaseline(false);
+      const res = await fetch(`/api/campaigns/${encodeURIComponent(campId)}/pilot-run`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          quotaIndex: targetSeq,
+          safetyGuard: sg
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || '단건 실행 시작 실패');
+      appendLog('success', data.message);
+    } catch (err) {
+      appendLog('error', `불공정거래 단건 실행 실패: ${err.message}`);
+      setRunningState(false);
+      alert(`불공정거래 단건 실행 실패:\n${err.message}`);
     }
   }
 
@@ -1894,6 +1948,7 @@ async function initSurveyDetailPage() {
     const isRelimForestry = (currentCampaign.surveyType === 'relim_forestry');
     const isEnergyTransportPrivate = (currentCampaign.surveyType === 'energy_transport_private');
     const isEnergyTransportCommercial = (currentCampaign.surveyType === 'energy_transport_commercial');
+    const isDaanalUnfairTrade = (currentCampaign.surveyType === 'daanal_unfair_trade');
     const firstQuota = quotaDb.find(b => b.index === 1) || quotaDb[0];
     const firstDone = firstQuota && (firstQuota.quotaStatus === 'pilot_done' || firstQuota.quotaStatus === 'completed');
 
@@ -2050,7 +2105,29 @@ async function initSurveyDetailPage() {
         hrcStep3PanelEl.classList.add('d-none');
       }
 
-      if (isEnergyTransportCommercial) {
+      if (isDaanalUnfairTrade) {
+        const pendingRows = quotaDb.filter(b => !isQuotaItemDone(b, 'daanal_unfair_trade'));
+        const selectedRows = quotaDb.filter((b, idx) => !isQuotaItemDone(b, 'daanal_unfair_trade') && checkedDaanalSeqs.has(Number(b.index || b.seq || (idx + 1))));
+        const segLabel = selectedUniversalSegments.size > 0
+          ? Array.from(selectedUniversalSegments).join(', ')
+          : '전체/구분자 선택 가능';
+        const labelSummary = document.getElementById('label-batch-slot-summary');
+        if (labelSummary) {
+          labelSummary.textContent = `구분 [${segLabel}] · 선택 ${selectedRows.length}건 / 미완료 ${pendingRows.length}건`;
+        }
+        if (pendingRows.length === 0 && quotaDb.length > 0) {
+          btnBatch.disabled = true;
+          btnBatch.innerHTML = `<i class="fa-solid fa-circle-check"></i> 전체 ${quotaDb.length}건 완료!`;
+        } else if (selectedRows.length > 0) {
+          btnBatch.disabled = false;
+          btnBatch.className = 'btn-action-success flex-1 font-bold';
+          btnBatch.innerHTML = `<i class="fa-solid fa-play"></i> 선택한 구분 ${selectedRows.length}건 배치 가동 (~5분/건 · 100% 완료)`;
+        } else {
+          btnBatch.disabled = false;
+          btnBatch.className = 'btn-action-success flex-1 font-bold';
+          btnBatch.innerHTML = `<i class="fa-solid fa-bolt"></i> 미완료 전체 ${pendingRows.length}건 연속 배치 가동 (~5분/건 · 100% 완료)`;
+        }
+      } else if (isEnergyTransportCommercial) {
         const pendingRows = quotaDb.filter(b => !isQuotaItemDone(b, 'energy_transport_commercial'));
         const selectedRows = quotaDb.filter((b, idx) => !isQuotaItemDone(b, 'energy_transport_commercial') && checkedEtcSeqs.has(Number(b.index || b.seq || (idx + 1))));
         const boundSelectedRows = selectedRows.filter(b => Boolean(b.capiResid || b.slotUrl || b.surveyUrl));
@@ -2417,6 +2494,7 @@ async function initSurveyDetailPage() {
     const isRelimForestry = (currentCampaign?.surveyType === 'relim_forestry');
     const isEnergyTransportPrivate = (currentCampaign?.surveyType === 'energy_transport_private');
     const isEnergyTransportCommercial = (currentCampaign?.surveyType === 'energy_transport_commercial');
+    const isDaanalUnfairTrade = (currentCampaign?.surveyType === 'daanal_unfair_trade');
     let ready = 0;
     let pilot = 0;
     let completed = 0;
@@ -2428,7 +2506,7 @@ async function initSurveyDetailPage() {
       else if (st === 'completed' || st === '완료' || st === '조사완료' || String(item.status || '').includes('완료(100%)')) completed++;
       else ready++;
 
-      if (item.capiResid || item.slotUrl || item.surveyUrl || item.householdUrl || isKmacKbpi || isGallupAgriwork || isRelimForestry || isEnergyTransportPrivate) mappedSlots++;
+      if (item.capiResid || item.slotUrl || item.surveyUrl || item.householdUrl || isDaanalUnfairTrade || isKmacKbpi || isGallupAgriwork || isRelimForestry || isEnergyTransportPrivate) mappedSlots++;
     });
 
     if (isRelimForestry) {
@@ -2671,6 +2749,7 @@ async function initSurveyDetailPage() {
     const quotaTableHead = document.getElementById('quota-table-head');
     renderQuotaTableHead({
       quotaTableHead,
+      isDaanalUnfairTrade,
       isEnergyTransportCommercial,
       isEnergyTransportPrivate,
       isGallupAgriwork,
@@ -2688,6 +2767,7 @@ async function initSurveyDetailPage() {
     if (total === 0) {
       renderEmptyQuotaTableRow({
         quotaTableBody,
+        isDaanalUnfairTrade,
         isEnergyTransportCommercial,
         isEnergyTransportPrivate,
         isGallupAgriwork,
@@ -2726,6 +2806,34 @@ async function initSurveyDetailPage() {
           </td>
         </tr>
       `;
+      return;
+    }
+
+    // [2026년 소상공인 불공정거래 실태조사 - Daanal 88건/85건 테이블 + 구분자별 분할 툴바]
+    if (isDaanalUnfairTrade) {
+      const axes = resolveSurveySegmentAxes('daanal_unfair_trade', fullDb);
+      if (axes.length > 0 && (!activeSegmentAxisId || !axes.some(a => a.id === activeSegmentAxisId))) {
+        activeSegmentAxisId = axes[0].id;
+      }
+      renderDaanalUnfairQuotaTable({
+        db: viewDb,
+        quotaTableBody,
+        checkedDaanalSeqs,
+        activeAxisId: activeSegmentAxisId,
+        selectedSegments: selectedUniversalSegments,
+        onAxisChange: (nextAxis) => {
+          activeSegmentAxisId = nextAxis;
+          reRenderFull();
+          updateButtonStates();
+        },
+        onReRender: reRenderFull,
+        onSelectionChange: () => {
+          updateButtonStates();
+        },
+        onTriggerBatchRun: (mode) => triggerBatchRun(mode || 'selected'),
+        onRunSingle: (seq) => runSingleDaanalQuota(seq)
+      });
+      updateButtonStates();
       return;
     }
 
@@ -3855,6 +3963,24 @@ async function initSurveyDetailPage() {
       const hasCampaignContext = Boolean(currentCampaign);
       const quotaCount = currentCampaign?.quotaDatabase?.length || 0;
 
+      // 2026년 소상공인 불공정거래 실태조사(Daanal AdvanceOn) 전용 블루프린트 분기
+      const isDaanalUnfairTradeCampaign = (data.surveyType === 'daanal_unfair_trade' || currentCampaign?.surveyType === 'daanal_unfair_trade');
+      if (isDaanalUnfairTradeCampaign) {
+        daanalPolicyState = renderDaanalUnfairBlueprint(data, {
+          campId,
+          quotaDatabase: currentCampaign?.quotaDatabase || [],
+          blueprintStageGrid,
+          badgeMasterStatus,
+          btnSaveBaseline,
+          onSyncDaanalStatus: () => syncDaanalStatus(),
+          onToggleSafetyGuard: (nextGuard) => {
+            if (checkSafetyGuard) checkSafetyGuard.checked = Boolean(nextGuard);
+            updateButtonStates();
+          }
+        });
+        return;
+      }
+
       // 2026년 에너지총조사 수송부문 실태조사(영업용 개인택시·화물 / S21756wrhm32) 전용 블루프린트 분기
       const isEnergyTransportCommercialCampaign = (data.surveyType === 'energy_transport_commercial' || currentCampaign?.surveyType === 'energy_transport_commercial');
       if (isEnergyTransportCommercialCampaign) {
@@ -4208,9 +4334,20 @@ async function initSurveyDetailPage() {
       const isRelimForestry = (currentCampaign?.surveyType === 'relim_forestry');
       const isEnergyTransportPrivate = (currentCampaign?.surveyType === 'energy_transport_private');
       const isEnergyTransportCommercial = (currentCampaign?.surveyType === 'energy_transport_commercial');
+      const isDaanalUnfairTrade = (currentCampaign?.surveyType === 'daanal_unfair_trade');
 
       let payload;
-      if (isEnergyTransportCommercial) {
+      if (isDaanalUnfairTrade) {
+        if (currentCampaign) {
+          currentCampaign.daanalUnfairPolicy = daanalPolicyState;
+          if (daanalPolicyState.loginId) currentCampaign.loginId = daanalPolicyState.loginId;
+          if (daanalPolicyState.loginPw) currentCampaign.loginPw = daanalPolicyState.loginPw;
+        }
+        payload = {
+          surveyType: 'daanal_unfair_trade',
+          policy: daanalPolicyState
+        };
+      } else if (isEnergyTransportCommercial) {
         etcPolicyState = collectEnergyTransportCommercialPolicyFromDom(etcPolicyState || currentCampaign?.energyTransportCommercialPolicy || {});
         if (currentCampaign) {
           currentCampaign.energyTransportCommercialPolicy = etcPolicyState;
@@ -4687,14 +4824,31 @@ async function initSurveyDetailPage() {
     const isRelimForestry = (currentCampaign?.surveyType === 'relim_forestry');
     const isEnergyTransportPrivate = (currentCampaign?.surveyType === 'energy_transport_private');
     const isEnergyTransportCommercial = (currentCampaign?.surveyType === 'energy_transport_commercial');
+    const isDaanalUnfairTrade = (currentCampaign?.surveyType === 'daanal_unfair_trade');
     const firstQuota = quotaDb.find(b => b.index === 1) || quotaDb[0];
     const firstDone = firstQuota && (firstQuota.quotaStatus === 'pilot_done' || firstQuota.quotaStatus === 'completed' || firstQuota.status === '완료' || /98%|99%/.test(String(firstQuota.quotaStatus || '')) || /98%|99%/.test(String(firstQuota.status || '')));
-    const startIdx = (isEnergyTransportCommercial || isEnergyTransportPrivate || isGallupAgriwork || isRelimForestry || isKmacKbpi || isKona || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm || isMetrixSeoul || isMetrix) ? 1 : (firstDone ? 2 : 1);
+    const startIdx = (isDaanalUnfairTrade || isEnergyTransportCommercial || isEnergyTransportPrivate || isGallupAgriwork || isRelimForestry || isKmacKbpi || isKona || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm || isMetrixSeoul || isMetrix) ? 1 : (firstDone ? 2 : 1);
 
     // 1:1 슬롯 매핑 전수 검증 및 선택 항목 필터링
     let selectedTargetIndices = null;
     let targets = [];
-    if (isEnergyTransportCommercial) {
+    if (isDaanalUnfairTrade) {
+      const indexedActive = quotaDb
+        .map((b, idx) => ({ item: b, seq: Number(b.index || b.seq || (idx + 1)) }))
+        .filter(r => !isQuotaItemDone(r.item, 'daanal_unfair_trade'));
+      if (indexedActive.length === 0) {
+        alert('실행할 미완료 소상공인 불공정거래 실태조사 쿼터가 없습니다.');
+        return;
+      }
+      const checkedRows = indexedActive.filter(r => checkedDaanalSeqs.has(r.seq));
+      if (checkedRows.length > 0 && runMode !== 'all') {
+        targets = checkedRows.map(r => r.item);
+        selectedTargetIndices = checkedRows.map(r => r.seq);
+      } else {
+        targets = indexedActive.map(r => r.item);
+        selectedTargetIndices = indexedActive.map(r => r.seq);
+      }
+    } else if (isEnergyTransportCommercial) {
       const indexedActive = quotaDb
         .map((b, idx) => ({ item: b, seq: Number(b.index || b.seq || (idx + 1)) }))
         .filter(r => !isQuotaItemDone(r.item, 'energy_transport_commercial'));
@@ -4897,7 +5051,7 @@ async function initSurveyDetailPage() {
           : quotaDb.filter(b => (b.index || b.seq) >= startIdx);
       }
     }
-    const unmappedTargets = (isEnergyTransportCommercial || isEnergyTransportPrivate || isRelimForestry || isGallupAgriwork || isKmacKbpi || isKona || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm || isMetrixSeoul) ? [] : targets.filter(b => !b.slotUrl && !b.surveyUrl);
+    const unmappedTargets = (isDaanalUnfairTrade || isEnergyTransportCommercial || isEnergyTransportPrivate || isRelimForestry || isGallupAgriwork || isKmacKbpi || isKona || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm || isMetrixSeoul) ? [] : targets.filter(b => !b.slotUrl && !b.surveyUrl);
     if (unmappedTargets.length > 0) {
       if (isMetrix) {
         alert(`⚠️ 실행 대상 패널 ${targets.length}건 중 ${unmappedTargets.length}건에 설문 참여 URL(surveyUrl)이 누락되었습니다.`);
@@ -4908,12 +5062,18 @@ async function initSurveyDetailPage() {
       return;
     }
 
-    let surveyUrl = targets[0]?.slotUrl || targets[0]?.surveyUrl || targets[0]?.householdUrl || (inputSurveyUrl?.value || '').trim() || (isEnergyTransportCommercial ? 'https://gift.globalri.it/project/pt-project' : (isEnergyTransportPrivate ? 'https://g-smartdata.co.kr/Contact/Login/?SNUM=6470' : (isGallupAgriwork ? 'https://agriwork.gallup.co.kr/survey/login.asp' : (isKmacKbpi ? 'https://isurvey.kmaresearch.co.kr/sy/login' : (isMetrixSeoul ? 'https://metrix.svybx.kr/sp7/S21401by41s3/mlist.asp' : (isGallupReturnFarm ? 'https://rs.gallup.co.kr/webApp/response/ResponseIdStart_20263603.asp?p_vr_no=317729C6AC&p_intrvw_id=076_000009&p_intrvw_nm=%EB%B0%B1%EC%98%81%EC%9E%90&p_rspns_mthd=P&p_mode=W' : (isGlobalriLiteracy ? 'https://gift.globalri.it/login' : (isHrcEnergy ? 'https://tapi.hrcglobal.com/Home/Login' : 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL'))))))));
-    const safetyGuard = (isMetrixSeoul || isEnergyTransportPrivate || isEnergyTransportCommercial) ? true : (checkSafetyGuard ? checkSafetyGuard.checked : true);
+    let surveyUrl = targets[0]?.slotUrl || targets[0]?.surveyUrl || targets[0]?.householdUrl || (inputSurveyUrl?.value || '').trim() || (isDaanalUnfairTrade ? 'https://www.daanal.com/login/login.aspx' : (isEnergyTransportCommercial ? 'https://gift.globalri.it/project/pt-project' : (isEnergyTransportPrivate ? 'https://g-smartdata.co.kr/Contact/Login/?SNUM=6470' : (isGallupAgriwork ? 'https://agriwork.gallup.co.kr/survey/login.asp' : (isKmacKbpi ? 'https://isurvey.kmaresearch.co.kr/sy/login' : (isMetrixSeoul ? 'https://metrix.svybx.kr/sp7/S21401by41s3/mlist.asp' : (isGallupReturnFarm ? 'https://rs.gallup.co.kr/webApp/response/ResponseIdStart_20263603.asp?p_vr_no=317729C6AC&p_intrvw_id=076_000009&p_intrvw_nm=%EB%B0%B1%EC%98%81%EC%9E%90&p_rspns_mthd=P&p_mode=W' : (isGlobalriLiteracy ? 'https://gift.globalri.it/login' : (isHrcEnergy ? 'https://tapi.hrcglobal.com/Home/Login' : 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL')))))))));
+    const safetyGuard = isDaanalUnfairTrade
+      ? (daanalPolicyState?.stopBeforeComplete !== undefined ? Boolean(daanalPolicyState.stopBeforeComplete) : (checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : false))
+      : ((isMetrixSeoul || isEnergyTransportPrivate || isEnergyTransportCommercial) ? true : (checkSafetyGuard ? checkSafetyGuard.checked : true));
     
     let confirmMsg;
     let hrcUseBreakdownText = '';
-    if (isEnergyTransportCommercial) {
+    if (isDaanalUnfairTrade) {
+      const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} ${b.companyName}(${b.daanalList1Label})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}건` : '');
+      const durSec = Number(daanalPolicyState?.targetDurationSec || currentCampaign?.daanalUnfairPolicy?.targetDurationSec || 300);
+      confirmMsg = `[2026년 소상공인 불공정거래 실태조사 - Daanal 자동 배치]\n📌 대상 ${targets.length}건(${targetNameList})에 대해 순차 배치 자동화를 시작합니다.\n\n🛡️ 핵심 적용 규칙:\n1. 계정 [${currentCampaign?.loginId || '강영미'}] 독립 세션 로그인 및 신규 list_no 발번\n2. 경기도 구리·의정부·남양주 GPS 연동 및 시트2 010 연락처·15자 이내 주관식 정합 응답\n3. 건당 약 ${Math.round(durSec / 60)}분(${durSec}초 내외 자연 편차) 페이싱 적용\n4. ${safetyGuard ? 'End 화면 완료 직전 안전 대기' : '✅ 100% 최종 완료 제출(list_state=15) 및 실시간 쿼터 반영'}\n\n계속하시겠습니까?`;
+    } else if (isEnergyTransportCommercial) {
       const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} [${b.region}] ${b.companyName}(${b.capiResid || 'CAPI'})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}건` : '');
       confirmMsg = `[2026년 에너지총조사 수송부문(영업용 개인택시·화물 S21756wrhm32) - 구분자별 99% 안전 배치]\n📌 CAPI 바인딩된 선택 표본 ${targets.length}건(${targetNameList})에 대해 순차 배치 자동화를 시작합니다.\n\n🛡️ 핵심 안전 규칙:\n1. 바인딩된 고유 CAPI_... URL로 개별 진입 및 신규 슬롯 A3 hidden 공백 자동 보정\n2. RepeatDataModuleBeta(D3 택시 / D1 화물) 등록 및 연간소비량 == 연간주행거리 ÷ 평균연비 100% 정합\n3. Out.asp 진입 직전 마지막 문항(택시 svyF017 E7 / 화물 svyF015 E5)까지 입력 후 99% 안전 대기 (최종 제출 안 함)\n\n계속하시겠습니까?`;
     } else if (isEnergyTransportPrivate) {
@@ -5062,6 +5222,15 @@ async function initSurveyDetailPage() {
       ? surveyTypeOrAssoc
       : (isGallupFlag ? 'gallup_return_farm' : (surveyTypeOrAssoc ? 'kstat_assoc' : (currentCampaign?.surveyType || 'kstat_store')));
 
+    if (st === 'daanal_unfair_trade') {
+      return {
+        title: '2026년 소상공인 불공정거래 실태조사 타임라인 (Daanal CAPI · 건당 ~5분 페이싱 완료)',
+        steps: [
+          'LOGIN/발번', 'list1·list2(쿼터)', 'A-1.일반현황', 'B.가맹설문', 'C.수위탁·하도급', 'D.상가임대차', 'E.공통·최신피해', '조사완료'
+        ],
+        finalStep: '조사완료'
+      };
+    }
     if (st === 'gallup_agriwork') {
       return {
         title: '2025년 농업고용인력 실태조사 타임라인 (포털 준비 ~ G-CAPI ~ 조사완료)',
@@ -5651,6 +5820,18 @@ async function initSurveyDetailPage() {
   if (btnSyncKstatStatus) {
     btnSyncKstatStatus.addEventListener('click', async () => {
       if (!currentCampaign?.id) return;
+      if (currentCampaign.surveyType === 'daanal_unfair_trade') {
+        btnSyncKstatStatus.disabled = true;
+        const prevHtml = btnSyncKstatStatus.innerHTML;
+        btnSyncKstatStatus.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Daanal 실시간 잔량 조회 중...';
+        try {
+          await syncDaanalStatus();
+        } finally {
+          btnSyncKstatStatus.disabled = false;
+          btnSyncKstatStatus.innerHTML = prevHtml;
+        }
+        return;
+      }
       if (currentCampaign.surveyType === 'gallup_agriwork') {
         btnSyncKstatStatus.disabled = true;
         const prevHtml = btnSyncKstatStatus.innerHTML;

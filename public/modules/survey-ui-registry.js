@@ -13,6 +13,7 @@ export const SURVEY_AGENCY_OPTIONS = [
   { value: 'globalri', label: '글로벌리서치' },
   { value: 'gallup', label: '한국갤럽' },
   { value: 'kmac', label: '한국능률협회컨설팅 (KMAC)' },
+  { value: 'daanal', label: '크리액티브 (Daanal)' },
   { value: 'relim', label: '리림리서치 · 기타' }
 ];
 
@@ -130,6 +131,15 @@ export const SURVEY_UI_REGISTRY = {
     timelineTitle: '산림·정원산업조사 진행 타임라인',
     timelineSteps: ['접속', 'SQ/KSIC', '매출/비중', '고용현황', '경영애로', 'DQ(99%대기)']
   },
+  daanal_unfair_trade: {
+    surveyType: 'daanal_unfair_trade',
+    agency: 'daanal',
+    agencyLabel: '크리액티브(Daanal)',
+    quotaType: 'b2b',
+    modalLabel: '2026년 소상공인 불공정거래 실태조사 (Daanal)',
+    timelineTitle: '소상공인 불공정거래 실태조사 타임라인 (~5분 페이싱)',
+    timelineSteps: ['LOGIN/발번', 'list1·list2(쿼터)', 'A-1.일반현황', 'B.가맹설문', 'C.수위탁·하도급', 'D.상가임대차', 'E.공통·최신피해', '조사완료']
+  },
   kona_youth: {
     surveyType: 'kona_youth',
     agency: 'relim',
@@ -162,6 +172,7 @@ export function resolveCampaignAgencyKey(campaign = {}) {
     return SURVEY_UI_REGISTRY[sType].agency;
   }
   const title = String(campaign?.title || '').toLowerCase();
+  if (title.includes('불공정거래') || title.includes('daanal')) return 'daanal';
   if (title.includes('메트릭스') || title.includes('metrix')) return 'metrix';
   if (title.includes('한국리서치') || title.includes('hrc')) return 'hrc';
   if (title.includes('글로벌리서치') || title.includes('문해')) return 'globalri';
@@ -170,3 +181,4 @@ export function resolveCampaignAgencyKey(campaign = {}) {
   if (title.includes('산림') || title.includes('코나')) return 'relim';
   return 'kstat';
 }
+

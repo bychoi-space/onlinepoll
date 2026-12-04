@@ -211,6 +211,21 @@ export const SURVEY_ENGINE_CATALOG = Object.freeze({
     haltBatchOnItemError: false,
     defaultSafetyGuard: true
   },
+  daanal_unfair_trade: {
+    surveyType: 'daanal_unfair_trade',
+    label: '크리액티브/Daanal 2026년 소상공인 불공정거래 실태조사',
+    shortLabel: '소상공인 불공정거래 실태조사',
+    agency: 'daanal',
+    agencyLabel: '크리액티브(Daanal)',
+    category: 'smallbiz',
+    quotaType: 'b2b',
+    defaultTitle: '[소상공인 불공정거래 실태조사] 경기 쿼터 캠페인',
+    defaultSurveyUrl: 'https://www.daanal.com/login/login.aspx',
+    policyKey: 'daanalUnfairPolicy',
+    blueprintFile: 'daanal_unfair_trade_blueprint.json',
+    haltBatchOnItemError: false,
+    defaultSafetyGuard: false
+  },
   generic_b2c: {
     surveyType: 'generic_b2c',
     label: '일반 개인(B2C) 온라인 설문조사 (표준 DOM)',
@@ -281,7 +296,7 @@ export function isQuotaRowExcluded(item) {
   if (!item || typeof item !== 'object') return true;
   if (item.isClosedBiz || item.quotaStatus === 'excluded') return true;
   const statusStr = String(item.status || '');
-  if (statusStr.includes('인원초과')) return true;
+  if (statusStr.includes('인원초과') || statusStr.includes('쿼터마감')) return true;
   if (String(item.rawMeta?.COMPLETE || '').toUpperCase() === 'OVER') return true;
   return false;
 }
@@ -345,6 +360,9 @@ export function inferSurveyTypeFromQuotaMeta({ fileName = '', surveyType = '', s
   if (explicit && SURVEY_ENGINE_CATALOG[explicit]) return explicit;
 
   const hay = `${fileName} ${source} ${title}`.toLowerCase();
+  if (hay.includes('daanal') || hay.includes('unfair_trade') || hay.includes('불공정거래')) {
+    return 'daanal_unfair_trade';
+  }
   if (hay.includes('energy_transport_commercial') || hay.includes('수송') && (hay.includes('택시') || hay.includes('영업용'))) {
     return 'energy_transport_commercial';
   }
@@ -383,3 +401,4 @@ export function inferSurveyTypeFromQuotaMeta({ fileName = '', surveyType = '', s
   }
   return 'kstat_store';
 }
+

@@ -53,6 +53,9 @@ export const NATIVE_NARROW_MOBILE_VIEWPORT_SURVEY_TYPES = new Set([
  * 대한민국 주요 시·도 및 시·군·구 중심 좌표 테이블 (실제 행정청 기준)
  */
 const KOREA_REGIONAL_ANCHORS = [
+  { keywords: ['구리'], label: '경기 구리시', lat: 37.5943, lng: 127.1296 },
+  { keywords: ['의정부'], label: '경기 의정부시', lat: 37.7381, lng: 127.0337 },
+  { keywords: ['남양주'], label: '경기 남양주시', lat: 37.6360, lng: 127.2165 },
   { keywords: ['노원'], label: '서울 노원구', lat: 37.6542, lng: 127.0568 },
   { keywords: ['송파'], label: '서울 송파구', lat: 37.5145, lng: 127.1059 },
   { keywords: ['강남'], label: '서울 강남구', lat: 37.5172, lng: 127.0473 },
@@ -437,6 +440,8 @@ export function extractRespondentDeviceMeta(item = {}, fallbackIndex = 1) {
 
   const regionParts = [
     item.roadAddress,
+    item.emdLocation,
+    item.cityName,
     item.address,
     item.jibunAddress,
     item.region,

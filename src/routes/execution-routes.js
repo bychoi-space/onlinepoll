@@ -23,6 +23,11 @@ import { runEnergyTransportCommercialSurvey } from '../engine/energy-transport-c
 import {
   persistEnergyTransportCommercialQuota
 } from '../engine/energy-transport-commercial-scraper.js';
+import {
+  DAANAL_LOGIN_URL,
+  runDaanalUnfairTradeSurvey,
+  persistDaanalAccountQuota
+} from '../engine/daanal-unfair-runner.js';
 import { runKonaSurvey } from '../engine/kona-runner.js';
 import { runHrcEnergySurvey } from '../engine/hrc-energy-runner.js';
 import { runGlobalriLiteracySurvey } from '../engine/globalri-literacy-runner.js';
@@ -71,6 +76,7 @@ import {
   MAX_CONCURRENT_TASKS,
   getActiveTasksList,
   isCampaignTaskRunning,
+  getCampaignAbortSignal,
   wasCampaignTaskStopped,
   clearCampaignStoppedFlag,
   checkCanStartCampaignTask,
@@ -331,6 +337,7 @@ export function registerExecutionRoutes({
     const isRelimForestryCampaign = (campaign.surveyType === 'relim_forestry');
     const isEnergyTransportPrivateCampaign = (campaign.surveyType === 'energy_transport_private');
     const isEnergyTransportCommercialCampaign = (campaign.surveyType === 'energy_transport_commercial');
+    const isDaanalUnfairTradeCampaign = (campaign.surveyType === 'daanal_unfair_trade');
 
     if (isKmacKbpiCampaign) {
       try {
@@ -352,7 +359,7 @@ export function registerExecutionRoutes({
     if (isEnergyTransportCommercialCampaign && (!targetBiz || !targetBiz.slotUrl || isPilotTargetStrictlyDone(targetBiz))) {
       const firstBoundReady = quotaDb.find(b => Boolean(b.slotUrl || b.capiResid) && !isPilotTargetStrictlyDone(b));
       if (firstBoundReady) targetBiz = firstBoundReady;
-    } else if ((isMetrixCampaign || isKonaCampaign || isGlobalriLiteracyCampaign || isGallupReturnFarmCampaign || isGallupAgriworkCampaign || isMetrixSeoulCampaign || isKmacKbpiCampaign || isRelimForestryCampaign || isEnergyTransportPrivateCampaign) && targetBiz && isPilotTargetStrictlyDone(targetBiz)) {
+    } else if ((isMetrixCampaign || isKonaCampaign || isGlobalriLiteracyCampaign || isGallupReturnFarmCampaign || isGallupAgriworkCampaign || isMetrixSeoulCampaign || isKmacKbpiCampaign || isRelimForestryCampaign || isEnergyTransportPrivateCampaign || isDaanalUnfairTradeCampaign) && targetBiz && isPilotTargetStrictlyDone(targetBiz)) {
       const firstReady = quotaDb.find(b => !isPilotTargetStrictlyDone(b) && (!isRelimForestryCampaign || b.selectionType === '선정' || b.isSubstituteActive));
       if (firstReady) targetBiz = firstReady;
     }
@@ -360,7 +367,7 @@ export function registerExecutionRoutes({
       return res.status(400).json({ error: '실행 대상 쿼터를 찾을 수 없습니다.' });
     }
 
-    const targetUrl = targetBiz.surveyUrl || targetBiz.slotUrl || targetBiz.householdUrl || (isEnergyTransportPrivateCampaign ? ENERGY_TRANSPORT_PRIVATE_PORTAL_URL : (isGallupAgriworkCampaign ? AGRIWORK_DEFAULT_PORTAL_URL : (isRelimForestryCampaign ? `https://relim.svybx.kr/?pid=${RELIM_FORESTRY_PID}&grpid=list&resid=${targetBiz.resid}&fwid=${RELIM_FORESTRY_PID}${targetBiz.accountKey || '2009'}` : (isKmacKbpiCampaign ? KBPI_DEFAULT_URL : (isMetrixSeoulCampaign ? `https://metrix.svybx.kr/?pid=S21401by41s3&grpid=list&resid=${targetBiz.resid}&fwid=S21401by41s3${targetBiz.accountKey || targetBiz.akey || '2010'}` : (isGallupReturnFarmCampaign ? GALLUP_20263603_DEFAULT_URL : (isKonaCampaign ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : (isGlobalriLiteracyCampaign ? 'https://gift.globalri.it/login' : ''))))))));
+    const targetUrl = targetBiz.surveyUrl || targetBiz.slotUrl || targetBiz.householdUrl || (isDaanalUnfairTradeCampaign ? DAANAL_LOGIN_URL : (isEnergyTransportPrivateCampaign ? ENERGY_TRANSPORT_PRIVATE_PORTAL_URL : (isGallupAgriworkCampaign ? AGRIWORK_DEFAULT_PORTAL_URL : (isRelimForestryCampaign ? `https://relim.svybx.kr/?pid=${RELIM_FORESTRY_PID}&grpid=list&resid=${targetBiz.resid}&fwid=${RELIM_FORESTRY_PID}${targetBiz.accountKey || '2009'}` : (isKmacKbpiCampaign ? KBPI_DEFAULT_URL : (isMetrixSeoulCampaign ? `https://metrix.svybx.kr/?pid=S21401by41s3&grpid=list&resid=${targetBiz.resid}&fwid=S21401by41s3${targetBiz.accountKey || targetBiz.akey || '2010'}` : (isGallupReturnFarmCampaign ? GALLUP_20263603_DEFAULT_URL : (isKonaCampaign ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : (isGlobalriLiteracyCampaign ? 'https://gift.globalri.it/login' : '')))))))));
     if (!targetUrl) {
       return res.status(400).json({
         error: isEnergyTransportCommercialCampaign
@@ -418,9 +425,36 @@ export function registerExecutionRoutes({
         const isRelimForestry = (campaign.surveyType === 'relim_forestry');
         const isEnergyTransportPrivate = (campaign.surveyType === 'energy_transport_private');
         const isEnergyTransportCommercial = (campaign.surveyType === 'energy_transport_commercial');
+        const isDaanalUnfairTrade = (campaign.surveyType === 'daanal_unfair_trade');
         let result;
 
-        if (isEnergyTransportPrivate) {
+        if (isDaanalUnfairTrade) {
+          const daanalPol = campaign.daanalUnfairPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || policy || {};
+          const daanalPilotSafetyGuard = (req.body.safetyGuard !== undefined)
+            ? Boolean(req.body.safetyGuard)
+            : Boolean(daanalPol.stopBeforeComplete);
+          logger.info(`[불공정거래 실태조사 파일럿] 러너 가동: "${targetBiz.companyName}" (#${targetBiz.index || quotaIndex} · ${targetBiz.daanalList1Label} · ${targetBiz.emdLocation})`);
+          result = await runDaanalUnfairTradeSurvey({
+            campaign,
+            slotData: targetBiz,
+            policy: daanalPol,
+            loginId: daanalPol.loginId || campaign.loginId || targetBiz.surveyorName || '강영미',
+            loginPw: daanalPol.loginPw || campaign.loginPw || (campaign.loginId === '김정례' ? '3995' : '5254'),
+            quotaIndex: targetBiz.index || quotaIndex,
+            safetyGuard: daanalPilotSafetyGuard,
+            abortSignal: getCampaignAbortSignal(campaign.id),
+            reportDir: path.join(reportsDir, campaign.id, `daanal_item_${targetBiz.index || quotaIndex}_${targetBiz.uid || 'new'}`),
+            onProgress: (info) => {
+              logger.info(`[불공정거래 파일럿 - ${info.step}] ${info.message}`);
+              logger.broadcast({
+                type: 'PILOT_PROGRESS',
+                campaignId: campaign.id,
+                quotaIndex: targetBiz.index,
+                ...info
+              });
+            }
+          });
+        } else if (isEnergyTransportPrivate) {
           const etpPol = campaign.energyTransportPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || policy || {};
           logger.info(`[에너지총조사 수송(자가용) 파일럿 실행] 러너 가동: "${targetBiz.respondentName || targetBiz.companyName}" (#${targetBiz.index || quotaIndex} · [${targetBiz.region}] ${targetBiz.cellLabel} · ${targetBiz.vehicleBrand} ${targetBiz.vehicleModel})`);
           result = await runEnergyTransportPrivateSurvey({
@@ -701,7 +735,37 @@ export function registerExecutionRoutes({
         }
 
         if (result.success) {
-          if (isEnergyTransportPrivate) {
+          if (isDaanalUnfairTrade) {
+            if (result.quotaOverflow) {
+              targetBiz.quotaStatus = 'excluded';
+              targetBiz.status = '쿼터마감(제외)';
+              targetBiz.progress = '쿼터마감';
+            } else {
+              const isCompletedNow = (result.status === 'completed');
+              targetBiz.quotaStatus = isCompletedNow ? 'completed' : 'pilot_done';
+              targetBiz.status = isCompletedNow ? '완료(100%)' : '완료직전(99%)';
+              targetBiz.progress = isCompletedNow ? '100%' : '99% (완료직전)';
+              targetBiz.surveyCompleted = isCompletedNow;
+              if (isCompletedNow) targetBiz.completedAt = new Date().toISOString();
+            }
+            if (result.listNo) targetBiz.listNo = result.listNo;
+            if (result.durationSec) targetBiz.durationSec = result.durationSec;
+            targetBiz.pilotAt = new Date().toISOString();
+            targetBiz.capturedSteps = result.capturedSteps;
+            if (Array.isArray(result.stepTrace) && result.stepTrace.length > 0) {
+              targetBiz.submittedAnswers = result.stepTrace;
+            }
+            try {
+              persistDaanalAccountQuota({
+                quotaDatabase: quotaDb,
+                quotasDir,
+                quotaSourceFile: campaign.quotaSourceFile
+              });
+            } catch (exErr) {
+              logger.warn(`[불공정거래 파일럿 로컬 쿼터 저장 경고] ${exErr.message}`);
+            }
+            logger.success(`🎉 [불공정거래 실태조사 파일럿 완료] "${targetBiz.companyName}" (list_no=${targetBiz.listNo || '-'}) ${targetBiz.status} 달성!`);
+          } else if (isEnergyTransportPrivate) {
             const isCompletedNow = (result.status === 'completed');
             targetBiz.quotaStatus = isCompletedNow ? 'completed' : 'pilot_done';
             targetBiz.status = isCompletedNow ? '완료(100%)' : '완료직전(99%)';
@@ -1147,6 +1211,7 @@ export function registerExecutionRoutes({
     const isRelimForestry = (campaign.surveyType === 'relim_forestry');
     const isEnergyTransportPrivate = (campaign.surveyType === 'energy_transport_private');
     const isEnergyTransportCommercial = (campaign.surveyType === 'energy_transport_commercial');
+    const isDaanalUnfairTrade = (campaign.surveyType === 'daanal_unfair_trade');
 
     if (isKmacKbpi) {
       try {
@@ -1163,7 +1228,9 @@ export function registerExecutionRoutes({
       }
     }
 
-    const effectivePolicy = isEnergyTransportPrivate
+    const effectivePolicy = isDaanalUnfairTrade
+      ? (campaign.daanalUnfairPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || policy || {})
+      : isEnergyTransportPrivate
       ? (campaign.energyTransportPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || policy || {})
       : (isEnergyTransportCommercial
         ? (campaign.energyTransportCommercialPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || policy || {})
@@ -1184,6 +1251,12 @@ export function registerExecutionRoutes({
                       : (isKona
                         ? (campaign.konaPolicy || policy || {})
                         : (isMetrix ? (campaign.metrixPolicy || policy || {}) : (isAssoc ? (campaign.assocPolicy || policy || {}) : policy)))))))))));
+
+    const effectiveSafetyGuard = isDaanalUnfairTrade
+      ? ((req.body.safetyGuard !== undefined)
+          ? Boolean(req.body.safetyGuard)
+          : ((effectivePolicy.stopBeforeComplete !== undefined) ? Boolean(effectivePolicy.stopBeforeComplete) : false))
+      : Boolean(safetyGuard);
 
     const skipCompletedSlots = (effectivePolicy.skipCompletedSlots !== false);
     const skipSlotIndices = (effectivePolicy.skipSlotIndices || '')
@@ -1221,7 +1294,7 @@ export function registerExecutionRoutes({
       }
       if (idx < startIndex) return false;
       if (skipSlotIndices.includes(idx)) return false;
-      if ((isEnergyTransportPrivate || isEnergyTransportCommercial || isGallupAgriwork || isRelimForestry || isKmacKbpi || isMetrix || isMetrixSeoul || isKona || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm) && (b.uid || b.resid || b.capiResid || b.memberUid || b.idx || b.id) && skipSlotUids.includes(String(b.memberUid || b.resid || b.capiResid || b.uid || b.idx || b.id))) return false;
+      if ((isDaanalUnfairTrade || isEnergyTransportPrivate || isEnergyTransportCommercial || isGallupAgriwork || isRelimForestry || isKmacKbpi || isMetrix || isMetrixSeoul || isKona || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm) && (b.uid || b.resid || b.capiResid || b.memberUid || b.idx || b.id) && skipSlotUids.includes(String(b.memberUid || b.resid || b.capiResid || b.uid || b.idx || b.id))) return false;
       if (isRelimForestry && effectivePolicy.targetSelectionOnly !== false && b.selectionType !== '선정' && !b.isSubstituteActive) {
         return false;
       }
@@ -1243,11 +1316,11 @@ export function registerExecutionRoutes({
           return false;
         }
         const isWait98Or99 = /98%|99%/.test(String(b.quotaStatus || '')) || /98%|99%/.test(String(b.status || ''));
-        if (safetyGuard && isWait98Or99) {
+        if (effectiveSafetyGuard && isWait98Or99) {
           return false;
         }
       } else {
-        if (safetyGuard && b.quotaStatus === 'pilot_done' && !(isKmacKbpi && /문항4/.test(String(b.status || '')))) return false;
+        if (effectiveSafetyGuard && b.quotaStatus === 'pilot_done' && !(isKmacKbpi && /문항4/.test(String(b.status || '')))) return false;
       }
       return true;
     });
@@ -1259,7 +1332,7 @@ export function registerExecutionRoutes({
       });
     }
 
-    const unmapped = (isEnergyTransportPrivate || isGallupAgriwork || isRelimForestry || isKmacKbpi || isKona || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm || isMetrixSeoul) ? [] : targets.filter(b => !b.slotUrl && !b.surveyUrl);
+    const unmapped = (isDaanalUnfairTrade || isEnergyTransportPrivate || isGallupAgriwork || isRelimForestry || isKmacKbpi || isKona || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm || isMetrixSeoul) ? [] : targets.filter(b => !b.slotUrl && !b.surveyUrl);
     if (unmapped.length > 0) {
       return res.status(400).json({
         error: isEnergyTransportCommercial
@@ -1273,7 +1346,7 @@ export function registerExecutionRoutes({
     const batchTask = startCampaignTask(campaign, 'batch', { current: 0, total: targets.length, percent: 0 });
     CampaignStore.updateCampaign(campaign.id, { status: 'running' });
     logger.runWithCampaignContext(campaign.id, () => {
-      logger.info(`[배치 자동화 가동] 캠페인 "${campaign.title}" 대상 ${targets.length}건 연속 실행 시작 (안전가드: ${safetyGuard ? 'ON' : 'OFF'}, 기입력보존: ${effectivePolicy.preserveExistingInputs !== false ? 'ON' : 'OFF'}, 가동 슬롯: ${getActiveTasksList().length}/${MAX_CONCURRENT_TASKS})`);
+      logger.info(`[배치 자동화 가동] 캠페인 "${campaign.title}" 대상 ${targets.length}건 연속 실행 시작 (안전가드: ${effectiveSafetyGuard ? 'ON' : 'OFF'}, 기입력보존: ${effectivePolicy.preserveExistingInputs !== false ? 'ON' : 'OFF'}, 가동 슬롯: ${getActiveTasksList().length}/${MAX_CONCURRENT_TASKS})`);
     });
 
     res.json({
@@ -1303,7 +1376,7 @@ export function registerExecutionRoutes({
           const prevItemQuotaStatus = (biz.quotaStatus && biz.quotaStatus !== 'running')
             ? biz.quotaStatus
             : 'ready';
-          const bizUrl = biz.slotUrl || biz.surveyUrl || (isEnergyTransportPrivate ? ENERGY_TRANSPORT_PRIVATE_PORTAL_URL : (isGallupAgriwork ? AGRIWORK_DEFAULT_PORTAL_URL : (isRelimForestry ? `https://relim.svybx.kr/?pid=${RELIM_FORESTRY_PID}&grpid=list&resid=${biz.resid}&fwid=${RELIM_FORESTRY_PID}${biz.accountKey || '2009'}` : (isKmacKbpi ? KBPI_DEFAULT_URL : (isMetrixSeoul ? `https://metrix.svybx.kr/?pid=S21401by41s3&grpid=list&resid=${biz.resid}&fwid=S21401by41s3${biz.accountKey || biz.akey || '2010'}` : (isGallupReturnFarm ? GALLUP_20263603_DEFAULT_URL : (isHrcEnergy ? `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${biz.uid}&page=1` : (isKona ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : ''))))))));
+          const bizUrl = biz.slotUrl || biz.surveyUrl || (isDaanalUnfairTrade ? DAANAL_LOGIN_URL : (isEnergyTransportPrivate ? ENERGY_TRANSPORT_PRIVATE_PORTAL_URL : (isGallupAgriwork ? AGRIWORK_DEFAULT_PORTAL_URL : (isRelimForestry ? `https://relim.svybx.kr/?pid=${RELIM_FORESTRY_PID}&grpid=list&resid=${biz.resid}&fwid=${RELIM_FORESTRY_PID}${biz.accountKey || '2009'}` : (isKmacKbpi ? KBPI_DEFAULT_URL : (isMetrixSeoul ? `https://metrix.svybx.kr/?pid=S21401by41s3&grpid=list&resid=${biz.resid}&fwid=S21401by41s3${biz.accountKey || biz.akey || '2010'}` : (isGallupReturnFarm ? GALLUP_20263603_DEFAULT_URL : (isHrcEnergy ? `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${biz.uid}&page=1` : (isKona ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : '')))))))));
           if (!bizUrl) {
             logger.error(`[배치 ${i + 1}/${targets.length}] "${biz.companyName}"에 할당된 설문 URL이 없습니다.`);
             biz.quotaStatus = 'error';
@@ -1319,7 +1392,33 @@ export function registerExecutionRoutes({
 
           let result;
           try {
-            if (isEnergyTransportPrivate) {
+            if (isDaanalUnfairTrade) {
+              const daanalRunPolicy = (req.body.targetDurationSec !== undefined)
+                ? { ...effectivePolicy, targetDurationSec: Number(req.body.targetDurationSec) }
+                : effectivePolicy;
+              result = await runDaanalUnfairTradeSurvey({
+                campaign,
+                slotData: biz,
+                policy: daanalRunPolicy,
+                loginId: daanalRunPolicy.loginId || campaign.loginId || biz.surveyorName || '강영미',
+                loginPw: daanalRunPolicy.loginPw || campaign.loginPw || (campaign.loginId === '김정례' ? '3995' : '5254'),
+                quotaIndex: biz.index || (i + startIndex),
+                safetyGuard: effectiveSafetyGuard,
+                abortSignal: getCampaignAbortSignal(campaign.id),
+                reportDir: path.join(reportsDir, campaign.id, `daanal_item_${biz.index || (i + startIndex)}_${biz.uid || 'new'}`),
+                onProgress: (info) => {
+                  logger.info(`[불공정거래 배치 #${biz.index || (i + startIndex)}] [${info.step}] ${info.message}`);
+                  logger.broadcast({
+                    type: 'BATCH_PROGRESS',
+                    campaignId: campaign.id,
+                    quotaIndex: biz.index || (i + startIndex),
+                    itemNumber: i + 1,
+                    totalItems: targets.length,
+                    ...info
+                  });
+                }
+              });
+            } else if (isEnergyTransportPrivate) {
               const etpBatchSafetyGuard = (req.body.safetyGuard !== undefined)
                 ? Boolean(req.body.safetyGuard)
                 : ((effectivePolicy.stopBeforeComplete !== undefined) ? Boolean(effectivePolicy.stopBeforeComplete) : true);
@@ -1703,7 +1802,37 @@ export function registerExecutionRoutes({
           }
 
           if (result?.success) {
-            if (isEnergyTransportPrivate) {
+            if (isDaanalUnfairTrade) {
+              if (result.quotaOverflow) {
+                biz.quotaStatus = 'excluded';
+                biz.status = '쿼터마감(제외)';
+                biz.progress = '쿼터마감';
+              } else {
+                const isCompletedNow = (result.status === 'completed');
+                biz.quotaStatus = isCompletedNow ? 'completed' : 'pilot_done';
+                biz.status = isCompletedNow ? '완료(100%)' : '완료직전(99%)';
+                biz.progress = isCompletedNow ? '100%' : '99% (완료직전)';
+                biz.surveyCompleted = isCompletedNow;
+                if (isCompletedNow) biz.completedAt = new Date().toISOString();
+              }
+              if (result.listNo) biz.listNo = result.listNo;
+              if (result.durationSec) biz.durationSec = result.durationSec;
+              delete biz.error;
+              biz.capturedSteps = result.capturedSteps;
+              if (Array.isArray(result.stepTrace) && result.stepTrace.length > 0) {
+                biz.submittedAnswers = result.stepTrace;
+              }
+              try {
+                persistDaanalAccountQuota({
+                  quotaDatabase: quotaDb,
+                  quotasDir,
+                  quotaSourceFile: campaign.quotaSourceFile
+                });
+              } catch (exErr) {
+                logger.warn(`[불공정거래 배치 로컬 쿼터 저장 경고] ${exErr.message}`);
+              }
+              logger.success(`🎉 [불공정거래 배치 ${i + 1}/${targets.length} 처리 완료] "${biz.companyName}" (list_no=${biz.listNo || '-'}, 소요=${biz.durationSec || 0}초) ${biz.status}`);
+            } else if (isEnergyTransportPrivate) {
               const isCompletedNow = (result.status === 'completed');
               biz.quotaStatus = isCompletedNow ? 'completed' : 'pilot_done';
               biz.status = isCompletedNow ? '완료(100%)' : '완료직전(99%)';
@@ -2221,6 +2350,7 @@ export function registerExecutionRoutes({
     const isRelimForestry = (campaign.surveyType === 'relim_forestry');
     const isEnergyTransportPrivate = (campaign.surveyType === 'energy_transport_private');
     const isEnergyTransportCommercial = (campaign.surveyType === 'energy_transport_commercial');
+    const isDaanalUnfairTrade = (campaign.surveyType === 'daanal_unfair_trade');
 
     if (isKmacKbpi) {
       try {
@@ -2238,7 +2368,7 @@ export function registerExecutionRoutes({
     }
 
     const refreshedTarget = quotaDb.find(b => Number(b.index || b.seq) === Number(quotaIndex)) || targetBiz;
-    const targetUrl = refreshedTarget.slotUrl || refreshedTarget.surveyUrl || refreshedTarget.householdUrl || (isEnergyTransportPrivate ? ENERGY_TRANSPORT_PRIVATE_PORTAL_URL : (isGallupAgriwork ? AGRIWORK_DEFAULT_PORTAL_URL : (isRelimForestry ? `https://relim.svybx.kr/?pid=${RELIM_FORESTRY_PID}&grpid=list&resid=${refreshedTarget.resid}&fwid=${RELIM_FORESTRY_PID}${refreshedTarget.accountKey || '2009'}` : (isKmacKbpi ? KBPI_DEFAULT_URL : (isMetrixSeoul ? `https://metrix.svybx.kr/?pid=S21401by41s3&grpid=list&resid=${refreshedTarget.resid}&fwid=S21401by41s3${refreshedTarget.accountKey || refreshedTarget.akey || '2010'}` : (isGallupReturnFarm ? GALLUP_20263603_DEFAULT_URL : (isHrcEnergy ? `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${refreshedTarget.uid}&page=1` : (isKona ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : ''))))))));
+    const targetUrl = refreshedTarget.slotUrl || refreshedTarget.surveyUrl || refreshedTarget.householdUrl || (isDaanalUnfairTrade ? DAANAL_LOGIN_URL : (isEnergyTransportPrivate ? ENERGY_TRANSPORT_PRIVATE_PORTAL_URL : (isGallupAgriwork ? AGRIWORK_DEFAULT_PORTAL_URL : (isRelimForestry ? `https://relim.svybx.kr/?pid=${RELIM_FORESTRY_PID}&grpid=list&resid=${refreshedTarget.resid}&fwid=${RELIM_FORESTRY_PID}${refreshedTarget.accountKey || '2009'}` : (isKmacKbpi ? KBPI_DEFAULT_URL : (isMetrixSeoul ? `https://metrix.svybx.kr/?pid=S21401by41s3&grpid=list&resid=${refreshedTarget.resid}&fwid=S21401by41s3${refreshedTarget.accountKey || refreshedTarget.akey || '2010'}` : (isGallupReturnFarm ? GALLUP_20263603_DEFAULT_URL : (isHrcEnergy ? `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${refreshedTarget.uid}&page=1` : (isKona ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : '')))))))));
     if (!targetUrl) {
       return res.status(400).json({
         error: isEnergyTransportCommercial
@@ -2291,8 +2421,35 @@ export function registerExecutionRoutes({
         const etcSingleSafetyGuard = (req.body.safetyGuard !== undefined)
           ? Boolean(req.body.safetyGuard)
           : ((etcPol.stopBeforeComplete !== undefined) ? Boolean(etcPol.stopBeforeComplete) : (safetyGuard !== false));
+        const daanalBasePol = campaign.daanalUnfairPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || {};
+        const daanalPol = (req.body.targetDurationSec !== undefined)
+          ? { ...daanalBasePol, targetDurationSec: Number(req.body.targetDurationSec) }
+          : daanalBasePol;
+        const daanalSingleSafetyGuard = (req.body.safetyGuard !== undefined)
+          ? Boolean(req.body.safetyGuard)
+          : Boolean(daanalPol.stopBeforeComplete);
 
-        const result = isEnergyTransportPrivate
+        const result = isDaanalUnfairTrade
+          ? await runDaanalUnfairTradeSurvey({
+              campaign,
+              slotData: refreshedTarget,
+              policy: daanalPol,
+              loginId: daanalPol.loginId || campaign.loginId || refreshedTarget.surveyorName || '강영미',
+              loginPw: daanalPol.loginPw || campaign.loginPw || (campaign.loginId === '김정례' ? '3995' : '5254'),
+              quotaIndex: refreshedTarget.index || quotaIndex,
+              safetyGuard: daanalSingleSafetyGuard,
+              abortSignal: getCampaignAbortSignal(campaign.id),
+              reportDir: path.join(reportsDir, campaign.id, `daanal_item_${refreshedTarget.index || quotaIndex}_${refreshedTarget.uid || 'new'}`),
+              onProgress: (info) => {
+                logger.broadcast({
+                  type: 'PILOT_PROGRESS',
+                  campaignId: campaign.id,
+                  quotaIndex: refreshedTarget.index,
+                  ...info
+                });
+              }
+            })
+          : isEnergyTransportPrivate
           ? await runEnergyTransportPrivateSurvey({
               slotData: refreshedTarget,
               policy: etpPol,
@@ -2534,7 +2691,34 @@ export function registerExecutionRoutes({
                         }))))))))));
 
         if (result?.success) {
-          if (isEnergyTransportPrivate) {
+          if (isDaanalUnfairTrade) {
+            if (result.quotaOverflow) {
+              refreshedTarget.quotaStatus = 'excluded';
+              refreshedTarget.status = '쿼터마감(제외)';
+              refreshedTarget.progress = '쿼터마감';
+            } else {
+              const isCompletedNow = (result.status === 'completed');
+              refreshedTarget.quotaStatus = isCompletedNow ? 'completed' : 'pilot_done';
+              refreshedTarget.status = isCompletedNow ? '완료(100%)' : '완료직전(99%)';
+              refreshedTarget.progress = isCompletedNow ? '100%' : '99% (완료직전)';
+              refreshedTarget.surveyCompleted = isCompletedNow;
+              if (isCompletedNow) refreshedTarget.completedAt = new Date().toISOString();
+            }
+            if (result.listNo) refreshedTarget.listNo = result.listNo;
+            if (result.durationSec) refreshedTarget.durationSec = result.durationSec;
+            if (Array.isArray(result.stepTrace) && result.stepTrace.length > 0) {
+              refreshedTarget.submittedAnswers = result.stepTrace;
+            }
+            try {
+              persistDaanalAccountQuota({
+                quotaDatabase: quotaDb,
+                quotasDir,
+                quotaSourceFile: campaign.quotaSourceFile
+              });
+            } catch (exErr) {
+              logger.warn(`[불공정거래 단건 로컬 쿼터 저장 경고] ${exErr.message}`);
+            }
+          } else if (isEnergyTransportPrivate) {
             const isCompletedNow = (result.status === 'completed');
             refreshedTarget.quotaStatus = isCompletedNow ? 'completed' : 'pilot_done';
             refreshedTarget.status = isCompletedNow ? '완료(100%)' : '완료직전(99%)';

@@ -34,7 +34,7 @@ export function seedInitialCampaigns({
             needSave = true;
           }
         });
-        if (camp.status === 'completed' && (camp.surveyType === 'globalri_literacy' || camp.surveyType === 'gallup_return_farm' || camp.surveyType === 'gallup_agriwork' || camp.surveyType === 'kmac_kbpi' || camp.surveyType === 'hrc_energy' || camp.surveyType === 'energy_transport_private' || camp.surveyType === 'energy_transport_commercial')) {
+        if (camp.status === 'completed' && (camp.surveyType === 'globalri_literacy' || camp.surveyType === 'gallup_return_farm' || camp.surveyType === 'gallup_agriwork' || camp.surveyType === 'kmac_kbpi' || camp.surveyType === 'hrc_energy' || camp.surveyType === 'energy_transport_private' || camp.surveyType === 'energy_transport_commercial' || camp.surveyType === 'daanal_unfair_trade')) {
           const hasUnrunReady = camp.surveyType === 'hrc_energy'
             ? camp.quotaDatabase.some(q => q.selectionType === '선정' && (!q.quotaStatus || q.quotaStatus === 'ready'))
             : camp.quotaDatabase.some(q => !q.quotaStatus || q.quotaStatus === 'ready');
@@ -1726,6 +1726,117 @@ export function seedInitialCampaigns({
       }
     } catch (etpErr) {
       console.warn('[CampaignSeeder] 에너지총조사 수송 캠페인 시드 경고:', etpErr.message);
+    }
+
+    // -------------------------------------------------------------------------
+    // [2026년 소상공인 불공정거래 실태조사] (Daanal AdvanceOn / 강영미 88건 · 김정례 85건 병렬 캠페인)
+    // -------------------------------------------------------------------------
+    try {
+      const daanalSpecs = [
+        {
+          id: 'camp_daanal_unfair_2026_kang',
+          loginId: '강영미',
+          loginPw: '5254',
+          surveyorName: '강영미',
+          file: 'quota_daanal_unfair_trade_2026_kang_88.json',
+          countLabel: '88건',
+          summary: '제조17 · 도소매39 · 숙박음식18 · 교육5 · 개인서비스9'
+        },
+        {
+          id: 'camp_daanal_unfair_2026_kim',
+          loginId: '김정례',
+          loginPw: '3995',
+          surveyorName: '김정례',
+          file: 'quota_daanal_unfair_trade_2026_kim_85.json',
+          countLabel: '85건',
+          summary: '제조17 · 도소매39 · 숙박음식17 · 교육4 · 개인서비스8'
+        }
+      ];
+
+      for (const dSpec of daanalSpecs) {
+        const dPath = resolveQuotaReadPath(dSpec.file, quotasDir);
+        if (!fs.existsSync(dPath)) continue;
+        const dJson = JSON.parse(fs.readFileSync(dPath, 'utf-8'));
+        const dList = dJson.data || dJson.items || [];
+        if (dList.length === 0) continue;
+
+        const allNow = CampaignStore.getAllCampaigns();
+        const existingDaanal = allNow.find(c => c.id === dSpec.id);
+        const defaultDaanalPolicy = {
+          stopBeforeComplete: false,
+          targetDurationSec: 300,
+          subjectiveMaxChars: 15,
+          autoExcludeQuotaOverflow: true,
+          loginId: dSpec.loginId,
+          loginPw: dSpec.loginPw
+        };
+
+        if (!existingDaanal) {
+          CampaignStore.createCampaign({
+            id: dSpec.id,
+            title: `[소상공인 불공정거래 실태조사] 경기 ${dSpec.countLabel} - ${dSpec.surveyorName} (${dSpec.loginPw})`,
+            description: `Daanal AdvanceOn(project_no=63, 2차) · 소상공인시장진흥공단 법무팀 · 경기도 구리·의정부·남양주 마켓비즈 실측 소상공인 ${dSpec.countLabel}(${dSpec.summary}) · 시트2 010 연락처 동기화 · 주관식 15자 이내 일상체 · 건당 약 5분(300초) 페이싱 최종 완료`,
+            quotaType: 'b2b',
+            surveyType: 'daanal_unfair_trade',
+            loginId: dSpec.loginId,
+            loginPw: dSpec.loginPw,
+            surveyorName: dSpec.surveyorName,
+            quotaSourceFile: dSpec.file,
+            googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1DtTHioh2Rf3EqeF8-6cwn9JlAhvbONOaD4DJYPg8hv8/edit',
+            daanalUnfairPolicy: defaultDaanalPolicy,
+            surveyBlueprintPolicy: defaultDaanalPolicy,
+            masterBaseline: { policy: defaultDaanalPolicy },
+            hasMasterBlueprint: true,
+            guidelineConfig: {
+              surveyUrl: 'https://www.daanal.com/login/login.aspx',
+              topic: '2026년 소상공인 불공정거래 실태조사',
+              engine: 'daanal_unfair_trade',
+              headless: true
+            },
+            quotaDatabase: dList
+          });
+        } else {
+          const mergedPol = {
+            ...defaultDaanalPolicy,
+            ...(existingDaanal.daanalUnfairPolicy || existingDaanal.surveyBlueprintPolicy || {})
+          };
+          const curDb = Array.isArray(existingDaanal.quotaDatabase) ? existingDaanal.quotaDatabase : [];
+          if (curDb.length === 0) {
+            CampaignStore.updateCampaign(dSpec.id, {
+              quotaDatabase: dList,
+              quotaSourceFile: dSpec.file,
+              daanalUnfairPolicy: mergedPol,
+              surveyBlueprintPolicy: mergedPol,
+              masterBaseline: existingDaanal.masterBaseline || { policy: mergedPol },
+              hasMasterBlueprint: true
+            });
+          } else {
+            const freshByUid = new Map(dList.map(r => [String(r.uid || r.globalSeq || r.seq), r]));
+            let syncedRows = 0;
+            const nextDb = curDb.map(row => {
+              const uKey = String(row.uid || row.globalSeq || row.seq || '');
+              const fresh = freshByUid.get(uKey);
+              const isUntouched = (!row.quotaStatus || row.quotaStatus === 'ready') && !row.listNo;
+              if (fresh && isUntouched && (row.phone !== fresh.phone || row.e3Text !== fresh.e3Text)) {
+                syncedRows++;
+                return { ...fresh };
+              }
+              return row;
+            });
+            if (syncedRows > 0 || !existingDaanal.daanalUnfairPolicy) {
+              CampaignStore.updateCampaign(dSpec.id, {
+                quotaDatabase: nextDb,
+                daanalUnfairPolicy: mergedPol,
+                surveyBlueprintPolicy: mergedPol,
+                masterBaseline: existingDaanal.masterBaseline || { policy: mergedPol },
+                hasMasterBlueprint: true
+              });
+            }
+          }
+        }
+      }
+    } catch (daanalErr) {
+      console.warn('[CampaignSeeder] 소상공인 불공정거래 실태조사 캠페인 시드 경고:', daanalErr.message);
     }
   } catch (err) {
     console.warn('[CampaignSeeder] 초기 캠페인 시드 처리 경고:', err.message);
