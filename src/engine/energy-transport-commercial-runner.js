@@ -409,6 +409,10 @@ export async function runEnergyTransportCommercialSlot({
       args: ['--ignore-certificate-errors', '--disable-gpu']
     });
     const context = await browser.newContext({
+      deviceMode: 'survey',
+      surveyType: 'energy_transport_commercial',
+      surveyDeviceSeed: String(effectiveResid || slotData?.uid || slotData?.companyName || 1),
+      regionHint: String(slotData?.region || slotData?.roadAddress || slotData?.address || ''),
       viewport: { width: 1360, height: 920 },
       ignoreHTTPSErrors: true
     });

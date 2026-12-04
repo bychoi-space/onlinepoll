@@ -173,9 +173,12 @@ export async function runMetrixSurvey({
     browser = await launchChromium({ headless: true });
 
     const context = await browser.newContext({
+      deviceMode: 'survey',
+      surveyType: 'metrix_panel',
+      surveyDeviceSeed: String(slotData?.uid || slotData?.bizNumber || slotData?.companyName || surveyUrl || quotaIndex || 1),
+      regionHint: String(slotData?.roadAddress || slotData?.address || slotData?.sigungu || '경기도'),
       viewport: { width: 1400, height: 900 },
-      ignoreHTTPSErrors: true,
-      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
+      ignoreHTTPSErrors: true
     });
 
     page = await context.newPage();

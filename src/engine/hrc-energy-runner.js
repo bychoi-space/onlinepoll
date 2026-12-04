@@ -479,7 +479,14 @@ export async function fetchNaverMapPlaceCount(context, addresses = [], triedSet 
   }
   if (!context || validAddrs.length === 0) return null;
 
-  const mapPage = await context.newPage();
+  const parentBrowser = typeof context.browser === 'function' ? context.browser() : null;
+  const mapContext = parentBrowser
+    ? await parentBrowser.newContext({
+        deviceMode: 'desktop_kr',
+        viewport: { width: 1280, height: 900 }
+      })
+    : context;
+  const mapPage = await mapContext.newPage();
   try {
     for (const addr of validAddrs) {
       let apiData = null;
@@ -527,6 +534,9 @@ export async function fetchNaverMapPlaceCount(context, addresses = [], triedSet 
     logger.warn(`[HRC 네이버지도 조회 실패] ${err.message}`);
   } finally {
     await mapPage.close().catch(err => logger.warn(`mapPage 닫기 경고: ${err.message}`));
+    if (mapContext !== context) {
+      await mapContext.close().catch(err => logger.warn(`mapContext 닫기 경고: ${err.message}`));
+    }
   }
   return null;
 }
@@ -743,6 +753,10 @@ export async function runHrcEnergySurvey(options = {}) {
   try {
     browser = await launchChromium({ headless: true });
     const context = await browser.newContext({
+      deviceMode: 'survey',
+      surveyType: 'hrc_energy',
+      surveyDeviceSeed: String(uid || slotData.buildingName || slotData.companyName || quotaIndex || 1),
+      regionHint: String(slotData.roadAddress || slotData.jibunAddress || slotData.address || ''),
       ignoreHTTPSErrors: true,
       viewport: { width: 1280, height: 920 }
     });

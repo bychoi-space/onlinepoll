@@ -1073,6 +1073,10 @@ export async function runGallupAgriworkSurvey({
   const browser = await launchChromium({ headless: true });
   try {
     const context = await browser.newContext({
+      deviceMode: 'survey',
+      surveyType: 'gallup_agriwork',
+      surveyDeviceSeed: String(slotData?.uid || slotData?.listId || slotData?.respondentName || quotaIndex || 1),
+      regionHint: String(slotData?.address || slotData?.sigungu || slotData?.sido || ''),
       viewport: { width: 1280, height: 960 },
       locale: 'ko-KR',
       permissions: ['geolocation'],

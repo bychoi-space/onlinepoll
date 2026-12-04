@@ -78,6 +78,10 @@ import {
   finishCampaignTask
 } from '../services/task-manager.js';
 import { writeJsonAtomicSync } from '../utils/atomic-file.js';
+import {
+  runWithSurveyDeviceContext,
+  extractRespondentDeviceMeta
+} from '../utils/device-profile.js';
 import { logger } from '../utils/logger.js';
 
 export function registerExecutionRoutes({
@@ -198,7 +202,13 @@ export function registerExecutionRoutes({
             businessData = quotaDb[(i - 1) % quotaDb.length];
           }
 
-          const sessionResult = await runSurveySession({
+          const iterMeta = extractRespondentDeviceMeta(businessData || { url: targetUrl, index: i }, i);
+          const sessionResult = await runWithSurveyDeviceContext({
+            campaignId: campaign.id,
+            surveyType: campaign.surveyType || campaign.quotaType || 'b2c',
+            respondentSeed: iterMeta.respondentSeed,
+            regionHint: iterMeta.regionHint
+          }, () => runSurveySession({
             url: targetUrl,
             topic: topic || campaign.title,
             mode: campaign.quotaType,
@@ -210,7 +220,7 @@ export function registerExecutionRoutes({
             textGuidelines,
             headless,
             iterationIndex: i
-          });
+          }));
 
           const reportFileName = `report_${Date.now()}_iter${i}.json`;
           const reportPath = path.join(reportsDir, reportFileName);
@@ -353,7 +363,13 @@ export function registerExecutionRoutes({
       targetBiz
     });
 
-    logger.runWithCampaignContext(campaign.id, () => (async () => {
+    const pilotDeviceMeta = extractRespondentDeviceMeta(targetBiz, targetBiz.index || quotaIndex);
+    logger.runWithCampaignContext(campaign.id, () => runWithSurveyDeviceContext({
+      campaignId: campaign.id,
+      surveyType: campaign.surveyType || 'kstat_store',
+      respondentSeed: pilotDeviceMeta.respondentSeed,
+      regionHint: pilotDeviceMeta.regionHint
+    }, () => (async () => {
       try {
         const isAssoc = (campaign.surveyType === 'kstat_assoc');
         const isMetrix = (campaign.surveyType === 'metrix_panel');
@@ -1035,7 +1051,7 @@ export function registerExecutionRoutes({
           error: errMsg
         });
       }
-    })());
+    })()));
   });
 
   // [3-2] 2-Phase 실행: 고속 배치 가동
@@ -2160,7 +2176,13 @@ export function registerExecutionRoutes({
       targetBiz: refreshedTarget
     });
 
-    logger.runWithCampaignContext(campaign.id, () => (async () => {
+    const singleDeviceMeta = extractRespondentDeviceMeta(refreshedTarget, refreshedTarget.index || quotaIndex);
+    logger.runWithCampaignContext(campaign.id, () => runWithSurveyDeviceContext({
+      campaignId: campaign.id,
+      surveyType: campaign.surveyType || 'kstat_store',
+      respondentSeed: singleDeviceMeta.respondentSeed,
+      regionHint: singleDeviceMeta.regionHint
+    }, () => (async () => {
       try {
         const assocPol = campaign.assocPolicy || {};
         const kbpiSinglePilotMode = (req.body.pilotMode !== undefined) ? Boolean(req.body.pilotMode) : false;
@@ -2758,7 +2780,7 @@ export function registerExecutionRoutes({
           quotaDatabase: quotaDb
         });
       }
-    })());
+    })()));
   });
 
   // 작업 중지 요청 (특정 campaignId 지정 시 해당 캠페인만 중지, 미지정 시 활성 배치 전체 중지 및 Chromium 인스턴스 즉시 종료)

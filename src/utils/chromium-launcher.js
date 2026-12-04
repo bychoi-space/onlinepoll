@@ -5,11 +5,15 @@
  *   모든 실행 환경에서 동일한 브라우저 탐색 우선순위와 샌드박스 안전 플래그를 보장합니다.
  */
 import fs from 'fs';
+import { enhanceBrowserWithKoreaDeviceProfile } from './device-profile.js';
+import { logger } from './logger.js';
 
 const DEFAULT_CHROMIUM_ARGS = [
   '--no-sandbox',
   '--disable-setuid-sandbox',
-  '--disable-dev-shm-usage'
+  '--disable-dev-shm-usage',
+  '--disable-blink-features=AutomationControlled',
+  '--lang=ko-KR'
 ];
 
 const SYSTEM_CHROMIUM_CANDIDATES = [
@@ -62,6 +66,14 @@ export function resolveChromiumLaunchOptions(overrides = {}, chromiumMod = null)
     headless = true,
     args = [],
     executablePath,
+    proxy,
+    deviceMode: _deviceMode,
+    surveyDeviceSeed: _surveyDeviceSeed,
+    surveyType: _surveyType,
+    campaignId: _campaignId,
+    regionHint: _regionHint,
+    allowMobile: _allowMobile,
+    deviceCategoryOverride: _deviceCategoryOverride,
     ...rest
   } = overrides;
 
@@ -71,11 +83,16 @@ export function resolveChromiumLaunchOptions(overrides = {}, chromiumMod = null)
   ]));
 
   const resolvedExe = executablePath || resolveChromiumExecutablePath(chromiumMod);
+  const envProxy = String(
+    process.env.AUTOSURVEY_PROXY_SERVER || process.env.SURVEY_PROXY_SERVER || ''
+  ).trim();
+  const effectiveProxy = proxy || (envProxy ? { server: envProxy } : null);
 
   return {
     headless: Boolean(headless),
     args: mergedArgs,
     ...(resolvedExe ? { executablePath: resolvedExe } : {}),
+    ...(effectiveProxy ? { proxy: effectiveProxy } : {}),
     ...rest
   };
 }
@@ -100,7 +117,16 @@ export function onChromiumLaunched(listener) {
  */
 export async function launchChromium(overrides = {}) {
   const { chromium } = await import('playwright');
-  const browser = await chromium.launch(resolveChromiumLaunchOptions(overrides, chromium));
+  const rawBrowser = await chromium.launch(resolveChromiumLaunchOptions(overrides, chromium));
+  const browser = enhanceBrowserWithKoreaDeviceProfile(rawBrowser, {
+    deviceMode: overrides.deviceMode,
+    surveyDeviceSeed: overrides.surveyDeviceSeed,
+    surveyType: overrides.surveyType,
+    campaignId: overrides.campaignId || logger.getCurrentCampaignId() || '',
+    regionHint: overrides.regionHint,
+    allowMobile: overrides.allowMobile,
+    deviceCategoryOverride: overrides.deviceCategoryOverride
+  });
   for (const listener of launchListeners) {
     try {
       listener(browser);

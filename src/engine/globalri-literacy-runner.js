@@ -296,6 +296,10 @@ export async function runGlobalriLiteracySurvey(options = {}) {
   try {
     browser = await launchChromium({ headless: true });
     const context = await browser.newContext({
+      deviceMode: 'survey',
+      surveyType: 'globalri_literacy',
+      surveyDeviceSeed: String(memberUid || lid || respondentName || quotaIndex || 1),
+      regionHint: String(slotData?.address || slotData?.roadAddress || '인천광역시'),
       viewport: { width: 1280, height: 920 },
       permissions: ['geolocation'],
       geolocation: { latitude: 37.4602, longitude: 126.7052 }

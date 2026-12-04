@@ -220,6 +220,10 @@ export async function runRelimForestrySurvey({
         args: ['--ignore-certificate-errors', '--disable-gpu']
       });
       const context = await ownBrowser.newContext({
+        deviceMode: 'survey',
+        surveyType: 'relim_forestry',
+        surveyDeviceSeed: String(resid || slotData?.bizNumber || companyName || targetUrl || 1),
+        regionHint: String(slotData?.roadAddress || slotData?.address || slotData?.sido || ''),
         viewport: { width: 1280, height: 900 },
         ignoreHTTPSErrors: true
       });

@@ -492,7 +492,10 @@ export async function runKstatSurvey({
   try {
     browser = await launchChromium({ headless: true });
     const context = await browser.newContext({
-      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+      deviceMode: 'survey',
+      surveyType: 'kstat_store',
+      surveyDeviceSeed: String(bizData?.bizNumber || bizData?.slotUrl || bizData?.companyName || surveyUrl || quotaIndex || 1),
+      regionHint: String(bizData?.roadAddress || bizData?.address || bizData?.marketName || ''),
       viewport: { width: 1280, height: 960 }
     });
 

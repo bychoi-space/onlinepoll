@@ -67,8 +67,11 @@ export async function runKstatAssocSurvey(options = {}) {
   try {
     browser = await launchChromium({ headless: true });
     const context = await browser.newContext({
+      deviceMode: 'survey',
+      surveyType: 'kstat_assoc',
+      surveyDeviceSeed: String(assocData?.slotUrl || assocData?.marketName || assocData?.companyName || surveyUrl || quotaIndex || 1),
+      regionHint: String(assocData?.roadAddress || assocData?.address || assocData?.sido || assocData?.marketName || ''),
       ignoreHTTPSErrors: true,
-      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
       viewport: { width: 1400, height: 1000 }
     });
     page = await context.newPage();

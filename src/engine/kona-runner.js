@@ -509,6 +509,10 @@ export async function runKonaSurvey(options = {}) {
 
     browser = await launchChromium({ headless: true });
     const context = await browser.newContext({
+      deviceMode: 'survey',
+      surveyType: 'kona_youth',
+      surveyDeviceSeed: String(idx || slotData?.companyName || quotaIndex || 1),
+      regionHint: `경기 화성시 ${persona?.dongLabel || '동탄'}`,
       viewport: { width: 1280, height: 1080 },
       locale: 'ko-KR'
     });

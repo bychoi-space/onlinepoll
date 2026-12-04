@@ -87,6 +87,10 @@ export async function runMetrixSeoulSurvey({
     if (!page) {
       ownBrowser = await launchChromium({ headless: true, args: ['--ignore-certificate-errors'] });
       const context = await ownBrowser.newContext({
+        deviceMode: 'survey',
+        surveyType: 'metrix_seoul_panel',
+        surveyDeviceSeed: String(resid || slotData?.companyName || targetUrl || 1),
+        regionHint: String(slotData?.roadAddress || slotData?.address || slotData?.sigungu || '서울특별시'),
         viewport: { width: 1280, height: 900 },
         ignoreHTTPSErrors: true
       });

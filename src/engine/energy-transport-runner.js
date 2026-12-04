@@ -474,6 +474,10 @@ export async function runEnergyTransportPrivateSurvey(options = {}) {
   try {
     browser = await launchChromium({ headless: true });
     const context = await browser.newContext({
+      deviceMode: 'survey',
+      surveyType: 'energy_transport_private',
+      surveyDeviceSeed: String(slotData?.uid || slotData?.respondentName || slotData?.companyName || quotaIndex || 1),
+      regionHint: String(slotData?.region || slotData?.address || ''),
       viewport: { width: 1360, height: 920 },
       ignoreHTTPSErrors: true
     });

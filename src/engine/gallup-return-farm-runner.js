@@ -434,6 +434,10 @@ export async function runGallupReturnFarmSurvey({
     });
 
     const context = await browser.newContext({
+      deviceMode: 'survey',
+      surveyType: 'gallup_return_farm',
+      surveyDeviceSeed: String(slotData?.id || slotData?.uid || slotData?.respondentName || quotaIndex || 1),
+      regionHint: String(slotData?.eupMyeon || slotData?.address || '강원 홍천군'),
       viewport: { width: 1280, height: 920 },
       locale: 'ko-KR',
       permissions: ['geolocation'],

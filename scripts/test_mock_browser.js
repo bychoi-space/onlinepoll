@@ -40,6 +40,7 @@ const filesToCheck = [
   'src/utils/settlement-excel.js',
   'src/utils/atomic-file.js',
   'src/utils/logger.js',
+  'src/utils/device-profile.js',
   'src/utils/chromium-launcher.js',
   'src/engine/metrix-runner.js',
   'src/engine/metrix-slot-scraper.js',

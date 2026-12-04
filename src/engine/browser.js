@@ -12,6 +12,7 @@ import { decideChoices } from '../ai/decision.js';
 import { generateTextAnswer } from '../ai/generator.js';
 import { matchBusinessField, matchBusinessOption } from '../ai/b2b-mapper.js';
 import { fillMissingRespondentProfile } from '../utils/respondent-pool.js';
+import { extractRespondentDeviceMeta } from '../utils/device-profile.js';
 import { sleep, humanThinkDelay } from '../utils/delays.js';
 import { logger } from '../utils/logger.js';
 
@@ -81,18 +82,33 @@ export async function runSurveySession(options = {}) {
   };
 
   try {
+    const deviceMeta = extractRespondentDeviceMeta(
+      businessData || { name: currentPersona?.name, url, index: iterationIndex },
+      iterationIndex
+    );
     browser = await launchChromium({
-      headless: !!headless,
-      args: [
-        '--disable-blink-features=AutomationControlled' // 안티-디텍션 기본 인자
-      ]
+      headless: !!headless
     });
 
     const context = await browser.newContext({
-      viewport: { width: 1280, height: 800 },
-      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-      locale: 'ko-KR'
+      deviceMode: 'survey',
+      surveyType: mode || 'b2c',
+      surveyDeviceSeed: `${url || 'survey'}|${deviceMeta.respondentSeed}|iter_${iterationIndex}`,
+      regionHint: deviceMeta.regionHint
     });
+    if (context.__krDeviceProfile) {
+      const dp = context.__krDeviceProfile;
+      sessionLog.deviceProfile = {
+        category: dp.category,
+        deviceName: dp.deviceName,
+        model: dp.model,
+        viewport: dp.viewport,
+        timezoneId: dp.timezoneId,
+        locale: dp.locale,
+        geolocation: dp.geolocation
+      };
+      logger.info(`[응답 디바이스 배정] [${dp.category.toUpperCase()}] ${dp.deviceName} (${dp.viewport.width}x${dp.viewport.height}) · 한국(${dp.timezoneId})`);
+    }
 
     const page = await context.newPage();
 

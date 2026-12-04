@@ -499,6 +499,10 @@ export async function runHrcEnergyBizSurvey(options = {}) {
   try {
     browser = await launchChromium({ headless: true });
     const context = await browser.newContext({
+      deviceMode: 'survey',
+      surveyType: 'hrc_energy_biz',
+      surveyDeviceSeed: String(slotData.uid || slotData.companyName || quotaIndex || 1),
+      regionHint: String(slotData.roadAddress || slotData.address || slotData.region || ''),
       ignoreHTTPSErrors: true,
       viewport: { width: 1360, height: 920 }
     });

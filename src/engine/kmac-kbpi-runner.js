@@ -1823,6 +1823,10 @@ export async function runKmacKbpiSurvey({
       });
 
       context = await browser.newContext({
+        deviceMode: 'survey',
+        surveyType: 'kmac_kbpi',
+        surveyDeviceSeed: String(slotData?.uid || slotData?.seq || slotData?.name || quotaIndex || 1),
+        regionHint: String(slotData?.region || slotData?.address || '서울특별시'),
         viewport: { width: 1360, height: 920 },
         locale: 'ko-KR',
         timezoneId: 'Asia/Seoul',

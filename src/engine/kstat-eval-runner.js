@@ -146,7 +146,10 @@ export async function runKstatEvaluation({
     if (!page) {
       browser = await launchChromium({ headless: true });
       const context = await browser.newContext({
-        userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+        deviceMode: 'survey',
+        surveyType: 'kstat_eval',
+        surveyDeviceSeed: String(bizData?.bizNumber || bizData?.slotUrl || bizData?.companyName || targetUrl || seedNum),
+        regionHint: String(bizData?.roadAddress || bizData?.address || bizData?.marketName || ''),
         viewport: { width: 1280, height: 900 }
       });
       page = await context.newPage();
