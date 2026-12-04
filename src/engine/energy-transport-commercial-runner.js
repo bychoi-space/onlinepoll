@@ -131,7 +131,9 @@ async function waitForSp7InteractivePage(page, timeoutMs = 30000) {
     try {
       const state = await page.evaluate(() => {
         const href = window.location.href || '';
-        if (/Out\.asp/i.test(href)) return { settled: true, promptError: '' };
+        if (/Out\.asp/i.test(href) || (/redirect\.asp/i.test(href) && /[?&]st=/i.test(href))) {
+          return { settled: true, promptError: '' };
+        }
         const onloadAttr = String(document.body?.getAttribute('onload') || '');
         if (/frm\.submit/i.test(onloadAttr)) return { settled: false, promptError: '' };
         if (document.readyState !== 'complete') return { settled: false, promptError: '' };
@@ -454,24 +456,36 @@ export async function runEnergyTransportCommercialSlot({
     }
     await page.waitForTimeout(400);
 
+    const isAlreadyDoneAlert = () => alerts.some(a => /이미\s*(설문에\s*)?(참여|응답|완료)|완료된\s*설문/.test(a));
+
     if (alerts.some(a => a.includes('정상적인 접근이 아닙니다'))) {
       throw new Error(`유효하지 않은 GIFT CAPI 코드(${effectiveResid})입니다. GIFT 포털에서 실제 발급된 URL인지 확인해 주세요.`);
     }
 
-    await waitForSp7InteractivePage(page, 20000);
-
-    // 인트로(#btnStart) 버튼이 있는 경우 진입 클릭
-    const hasIntroBtn = await page.evaluate(() => Boolean(document.querySelector('#btnStart')));
-    if (hasIntroBtn) {
-      await page.click('#btnStart');
-      await page.waitForTimeout(300);
-      await waitForSp7InteractivePage(page, 25000);
+    let stoppedAtStep = '';
+    if (isAlreadyDoneAlert()) {
+      stoppedAtStep = 'OUT_COMPLETE';
+    } else {
+      await waitForSp7InteractivePage(page, 20000);
+      if (isAlreadyDoneAlert()) {
+        stoppedAtStep = 'OUT_COMPLETE';
+      } else {
+        // 인트로(#btnStart) 버튼이 있는 경우 진입 클릭
+        const hasIntroBtn = await page.evaluate(() => Boolean(document.querySelector('#btnStart')));
+        if (hasIntroBtn) {
+          await page.click('#btnStart');
+          await page.waitForTimeout(300);
+          await waitForSp7InteractivePage(page, 25000);
+        }
+        if (isAlreadyDoneAlert()) {
+          stoppedAtStep = 'OUT_COMPLETE';
+        }
+      }
     }
 
     let stepGuard = 0;
     let interactiveCount = 0;
     let crashRecoveries = 0;
-    let stoppedAtStep = '';
     const surveyStartedAt = Date.now();
     const rawTargetSec = testMode
       ? Math.max(0, Number(policy?.testDurationSec || 0))
@@ -497,7 +511,7 @@ export async function runEnergyTransportCommercialSlot({
 
     const reopenAndResume = async (reason) => {
       crashRecoveries++;
-      logger.warn(`[영업용 수송 탭 재오픈 복구 ${crashRecoveries}/3] ${reason}`);
+      logger.warn(`[영업용 수송 탭 재오픈 복구 ${crashRecoveries}/6] ${reason}`);
       await page.close().catch(e => logger.debug?.(e.message));
       await new Promise(r => setTimeout(r, 450));
       page = await context.newPage();
@@ -513,17 +527,17 @@ export async function runEnergyTransportCommercialSlot({
       }
     };
 
-    while (stepGuard < 30) {
+    while (!stoppedAtStep && stepGuard < 30) {
       stepGuard++;
       try {
         const curUrl = page.url();
-        const pageMatch = curUrl.match(/(svyF\d{3}\.asp|Out\.asp)/i);
+        const pageMatch = curUrl.match(/(svyF\d{3}\.asp|Out\.asp|redirect\.asp)/i);
         const pageName = pageMatch ? pageMatch[1] : path.basename(new URL(curUrl).pathname);
         if (visitedSteps[visitedSteps.length - 1] !== pageName) {
           visitedSteps.push(pageName);
         }
 
-      if (/Out\.asp/i.test(pageName)) {
+      if (/Out\.asp/i.test(pageName) || (/redirect\.asp/i.test(pageName) && /[?&]st=c\b/i.test(curUrl)) || isAlreadyDoneAlert()) {
         stoppedAtStep = 'OUT_COMPLETE';
         break;
       }
@@ -755,15 +769,16 @@ export async function runEnergyTransportCommercialSlot({
       }
       const fileName = `etp_commercial_${effectiveSlot.surveyorId || 'A105'}_seq${effectiveSlot.seq || 1}_${Date.now()}.png`;
       screenshotPath = path.join(screenshotsDir, fileName);
-      await page.screenshot({ path: screenshotPath, fullPage: true });
+      await page.screenshot({ path: screenshotPath, fullPage: true }).catch(err => logger.debug?.(`[최종 스크린샷 스킵] ${err.message}`));
     }
 
-    const finalUrl = page.url();
+    const finalUrl = page.isClosed() ? entryUrl : page.url();
     const isCompleted = stoppedAtStep === 'OUT_COMPLETE';
     const isSafeWait = stoppedAtStep === 'svyF015_SAFE_WAIT' || stoppedAtStep === 'svyF017_SAFE_WAIT';
+    const unexpectedAlerts = alerts.filter(a => !/이미\s*(설문에\s*)?(참여|응답|완료)|완료된\s*설문/.test(a));
 
     return {
-      success: (isSafeWait || isCompleted) && alerts.length === 0,
+      success: (isSafeWait || isCompleted) && unexpectedAlerts.length === 0,
       resid: effectiveResid,
       testMode,
       stoppedAtStep,

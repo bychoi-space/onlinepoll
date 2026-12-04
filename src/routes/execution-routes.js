@@ -1658,6 +1658,7 @@ export function registerExecutionRoutes({
                 biz.uid = result.resid;
               }
               biz.completedAt = new Date().toISOString();
+              delete biz.error;
               try {
                 persistEnergyTransportCommercialQuota({
                   quotaDatabase: quotaDb,
