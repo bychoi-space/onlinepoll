@@ -41,8 +41,13 @@ import {
   rankKbpiBrandsByPublicAwareness,
   selectKbpiAwarenessRecallBrands
 } from '../config/kbpi-brand-popularity.js';
+import {
+  getKbpiCategoryTargetYesRate,
+  isHardNoneForRespondent,
+  decideRealisticPurchaseExpSingle
+} from '../config/kbpi-category-usage-rates.js';
 
-export { rankKbpiBrandsByPublicAwareness, selectKbpiAwarenessRecallBrands };
+export { rankKbpiBrandsByPublicAwareness, selectKbpiAwarenessRecallBrands, getKbpiCategoryTargetYesRate };
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -858,6 +863,9 @@ export function decideCategoryPurchaseExp({
 
   // 3) 10대(미성년) 응답자 및 성별 전용 품목 자동 '없음' 안전 보정
   const isTeen = String(ageGroup || '').includes('10대') || (effAge > 0 && effAge <= 19);
+  if (isHardNoneForRespondent(categoryName, { age: effAge, ageGroup, gender: cleanGender, teenAutoNone: policy.teenAutoNoneUnfitCategories !== false })) {
+    return '없음';
+  }
   if (isTeen && policy.teenAutoNoneUnfitCategories !== false) {
     if (TEEN_UNFIT_CATEGORY_KEYWORDS.some(kw => cleanCat.includes(kw))) {
       return '없음';
@@ -870,36 +878,32 @@ export function decideCategoryPurchaseExp({
     return '없음';
   }
 
-  // 4) 가이드 기본 비율 (구입 90% : 없음 10%)
-  const yesRate = Number(policy.purchaseYesRate ?? 90);
+  // 4) 품목별 일상 생활사용 빈도 기반 '있음(있다)' 목표 비중 적용 (스마트폰 100%, 친환경페인트/은퇴설계/리셀/비즈니스호텔/스마트학습 20%, 학원 10%, 펫보험/구호개발단체/홈플랫폼/프리미엄아파트 5% 등)
+  const fallbackRate = Number(policy.purchaseYesRate ?? 75);
+  const yesRate = getKbpiCategoryTargetYesRate(categoryName, fallbackRate);
+  if (yesRate >= 100) return '있음';
+  if (yesRate <= 0) return '없음';
   return (rng() * 100 < yesRate) ? '있음' : '없음';
 }
 
 /**
  * 스캔된 품목의 초기 권장 구입경험('있음' | '없음') 산출
- * - 연령(10대)·성별 부적합 품목은 자동으로 '없음' 추천, 일반 품목은 '있음' 기본 세팅 (가이드/시트에서 1클릭 전환 가능)
+ * - 품목별 일상 생활사용 빈도 비중 + 응답자 연령·성별 정합성을 반영하여 결정론적 추천값 반환
  */
 export function recommendDefaultPurchaseExp({
   categoryName = '',
   ageGroup = '',
   age = 30,
   gender = '',
+  seq = 1,
+  uid = '',
   teenAutoNone = true
 } = {}) {
-  const cleanCat = String(categoryName || '').replace(/브랜드$/g, '').trim();
-  const effAge = Number(age || 30);
-  const cleanGender = String(gender || '').trim();
-  const isTeen = String(ageGroup || '').includes('10대') || (effAge > 0 && effAge <= 19);
-  if (isTeen && teenAutoNone !== false && TEEN_UNFIT_CATEGORY_KEYWORDS.some(kw => cleanCat.includes(kw))) {
-    return '없음';
-  }
-  if (cleanGender.startsWith('남') && MALE_UNFIT_CATEGORY_KEYWORDS.some(kw => cleanCat.includes(kw))) {
-    return '없음';
-  }
-  if (cleanGender.startsWith('여') && FEMALE_UNFIT_CATEGORY_KEYWORDS.some(kw => cleanCat.includes(kw))) {
-    return '없음';
-  }
-  return '있음';
+  return decideRealisticPurchaseExpSingle({
+    categoryName,
+    respondent: { age, ageGroup, gender, seq, uid },
+    teenAutoNone
+  });
 }
 
 /**

@@ -6,7 +6,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import * as XLSX from 'xlsx';
 import { writeJsonAtomicSync, writeBufferAtomicSync } from '../utils/atomic-file.js';
-import { resolveQuotaReadPath, listMergedQuotaFiles } from '../services/quota-storage.js';
+import { resolveQuotaReadPath, writeQuotaJsonRuntime, listMergedQuotaFiles } from '../services/quota-storage.js';
 
 const __seederDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -1155,16 +1155,22 @@ export function seedInitialCampaigns({
     try {
       const kbpiCampId = 'camp_kmac_kbpi_5911000005645';
       const kbpiFile = 'quota_kmac_kbpi_5911000005645.json';
+      const seedKbpiDirectPath = path.join(quotasDir, kbpiFile);
       const kbpiPath = resolveQuotaReadPath(kbpiFile, quotasDir);
       if (fs.existsSync(kbpiPath)) {
         const kbpiJson = JSON.parse(fs.readFileSync(kbpiPath, 'utf-8'));
+        const seedKbpiJson = fs.existsSync(seedKbpiDirectPath)
+          ? JSON.parse(fs.readFileSync(seedKbpiDirectPath, 'utf-8'))
+          : kbpiJson;
         const kbpiList = kbpiJson.data || kbpiJson.items || [];
+        const seedKbpiList = seedKbpiJson.data || seedKbpiJson.items || kbpiList;
         if (kbpiList.length > 0) {
           const allNow = CampaignStore.getAllCampaigns();
           const existingKbpi = allNow.find(c => c.id === kbpiCampId);
           const defaultKbpiPolicy = {
             pilotStopAtStep: 'FINAL_GATE',
             pilotStopMigratedV31: true,
+            usageRateCalibratedV34: true,
             stopBeforeFinalSubmit: true,
             purchaseYesRate: 90,
             unaided4thBrandRate: 35,
@@ -1214,10 +1220,17 @@ export function seedInitialCampaigns({
               nextKbpiPolicy.pilotStopMigratedV31 = true;
               kbpiNeedUpdate = true;
             }
-            const seedByUid = new Map(kbpiList.map(x => [String(x.uid || '').trim(), x]));
+            const applyUsageCalibration = !nextKbpiPolicy.usageRateCalibratedV34;
+            if (applyUsageCalibration) {
+              nextKbpiPolicy.usageRateCalibratedV34 = true;
+              kbpiNeedUpdate = true;
+            }
+            const seedByUid = new Map(seedKbpiList.map(x => [String(x.uid || '').trim(), x]));
             for (const row of existingKbpi.quotaDatabase) {
               const seedRow = seedByUid.get(String(row.uid || '').trim());
               if (!seedRow) continue;
+              const isRowLocked = row.quotaStatus === 'completed' || row.status === '완료' ||
+                ((row.quotaStatus === 'pilot_done' && !/문항4/.test(String(row.status || ''))) || /완료직전/.test(String(row.status || '')));
               for (const fk of ['education', 'job', 'householdIncome', 'maritalStatus', 'familySize', 'childrenCount', 'surveyDistrict', 'surveyDong']) {
                 if (!row[fk] && seedRow[fk]) {
                   row[fk] = seedRow[fk];
@@ -1225,8 +1238,8 @@ export function seedInitialCampaigns({
                 }
               }
               if (Array.isArray(seedRow.categoryConfigs) && seedRow.categoryConfigs.length > 0) {
-                if (!Array.isArray(row.categoryConfigs)) {
-                  row.categoryConfigs = seedRow.categoryConfigs;
+                if (!Array.isArray(row.categoryConfigs) || (applyUsageCalibration && !isRowLocked)) {
+                  row.categoryConfigs = seedRow.categoryConfigs.map(sCfg => ({ ...sCfg }));
                   kbpiNeedUpdate = true;
                 } else {
                   seedRow.categoryConfigs.forEach((sCfg, sIdx) => {
@@ -1265,6 +1278,18 @@ export function seedInitialCampaigns({
                 kbpiPolicy: nextKbpiPolicy,
                 hasMasterBlueprint: true
               });
+              if (applyUsageCalibration && path.resolve(kbpiPath) !== path.resolve(seedKbpiDirectPath)) {
+                writeQuotaJsonRuntime(
+                  kbpiFile,
+                  {
+                    ...kbpiJson,
+                    updatedAt: new Date().toISOString(),
+                    totalCount: existingKbpi.quotaDatabase.length,
+                    data: existingKbpi.quotaDatabase
+                  },
+                  quotasDir
+                );
+              }
             }
           }
         }

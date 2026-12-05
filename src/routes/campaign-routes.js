@@ -16,6 +16,11 @@ import {
   recommendDefaultPurchaseExp
 } from '../engine/kmac-kbpi-runner.js';
 import {
+  applyRealisticUsageRatesAcrossQuotaDb,
+  isHardNoneForRespondent,
+  scoreRespondentCategoryAffinity
+} from '../config/kbpi-category-usage-rates.js';
+import {
   MAX_CONCURRENT_TASKS,
   getActiveTasksList,
   isCampaignTaskRunning,
@@ -2115,6 +2120,7 @@ export function registerCampaignRoutes({
         mode = 'category',
         categoryName = '',
         purchaseExp = '있음',
+        yesRate = null,
         targetSeqs = null,
         seq = null,
         slots = [],
@@ -2131,71 +2137,124 @@ export function registerCampaignRoutes({
       let updatedRespondents = 0;
       let updatedSlots = 0;
 
-      quotaDb.forEach((q, idx) => {
-        const rowSeq = Number(q.seq || q.index || (idx + 1));
-        if (mode === 'respondent_slots') {
-          if (Number(seq) !== rowSeq) return;
-          const configs = normalizeCategoryConfigs(q.categoryConfigs || [], 20, q);
-          let rowChanged = false;
-          (Array.isArray(slots) ? slots : []).forEach(s => {
-            const sIdx = Math.max(0, Number(s.slot || 1) - 1);
-            if (configs[sIdx]) {
-              const sExp = s.purchaseExp === '없음' ? '없음' : (s.purchaseExp === '' ? '' : '있음');
-              configs[sIdx].purchaseExp = sExp;
-              if (sExp === '없음') configs[sIdx].topBrand = '없음';
-              else if (sExp === '있음' && configs[sIdx].topBrand === '없음') configs[sIdx].topBrand = '';
-              updatedSlots++;
-              rowChanged = true;
+      if (mode === 'auto_recommend') {
+        const resStats = applyRealisticUsageRatesAcrossQuotaDb(quotaDb, {
+          targetSeqSet: seqSet,
+          preserveCompletedAndZq6: true
+        });
+        quotaDb.forEach((q) => {
+          q.categoryConfigs = normalizeCategoryConfigs(q.categoryConfigs || [], 20, q);
+        });
+        updatedRespondents = resStats.updatedRespondents;
+        updatedSlots = resStats.updatedSlots;
+      } else if (mode === 'category_rate' && cleanTargetCat && yesRate !== null && !isNaN(Number(yesRate))) {
+        const pct = Math.max(0, Math.min(100, Number(yesRate)));
+        const occs = [];
+        quotaDb.forEach((q, idx) => {
+          const rowSeq = Number(q.seq || q.index || (idx + 1));
+          const inScope = !seqSet || seqSet.has(rowSeq);
+          const qs = String(q.quotaStatus || '').trim();
+          const st = String(q.status || '').trim();
+          const locked = !inScope || qs === 'completed' || st === '완료' || ((qs === 'pilot_done' && !/문항4/.test(st)) || /완료직전/.test(st));
+          q.categoryConfigs = normalizeCategoryConfigs(q.categoryConfigs || [], 20, q);
+          q.categoryConfigs.forEach((cfg) => {
+            const cName = String(cfg?.categoryName || '').replace(/브랜드$/g, '').trim();
+            if (cName === cleanTargetCat) {
+              occs.push({
+                q,
+                rowSeq,
+                cfg,
+                locked,
+                hardNone: isHardNoneForRespondent(cfg.categoryName, q),
+                affinity: scoreRespondentCategoryAffinity(cfg.categoryName, q)
+              });
             }
           });
-          if (rowChanged) {
-            q.categoryConfigs = normalizeCategoryConfigs(configs, 20, q);
-            updatedRespondents++;
+        });
+        const desiredTotalYes = pct >= 100 ? occs.length : Math.round((occs.length * pct) / 100);
+        const lockedYes = occs.filter(o => o.locked && o.cfg.purchaseExp !== '없음').length;
+        const unlocked = occs.filter(o => !o.locked);
+        const changedRows = new Set();
+        unlocked.filter(o => o.hardNone).forEach(o => {
+          o.cfg.purchaseExp = '없음';
+          o.cfg.topBrand = '없음';
+          o.cfg.channel = '';
+          changedRows.add(o.q);
+          updatedSlots++;
+        });
+        const eligible = unlocked.filter(o => !o.hardNone).sort((a, b) => b.affinity - a.affinity);
+        const remainYes = pct >= 100 ? eligible.length : Math.max(0, Math.min(eligible.length, desiredTotalYes - lockedYes));
+        eligible.forEach((o, i) => {
+          if (i < remainYes) {
+            o.cfg.purchaseExp = '있음';
+            if (o.cfg.topBrand === '없음') o.cfg.topBrand = '';
+          } else {
+            o.cfg.purchaseExp = '없음';
+            o.cfg.topBrand = '없음';
+            o.cfg.channel = '';
           }
-          return;
-        }
+          changedRows.add(o.q);
+          updatedSlots++;
+        });
+        changedRows.forEach(q => {
+          q.categoryConfigs = normalizeCategoryConfigs(q.categoryConfigs, 20, q);
+        });
+        updatedRespondents = changedRows.size;
+      } else {
+        quotaDb.forEach((q, idx) => {
+          const rowSeq = Number(q.seq || q.index || (idx + 1));
+          if (mode === 'respondent_slots') {
+            if (Number(seq) !== rowSeq) return;
+            const configs = normalizeCategoryConfigs(q.categoryConfigs || [], 20, q);
+            let rowChanged = false;
+            (Array.isArray(slots) ? slots : []).forEach(s => {
+              const sIdx = Math.max(0, Number(s.slot || 1) - 1);
+              if (configs[sIdx]) {
+                const sExp = s.purchaseExp === '없음' ? '없음' : (s.purchaseExp === '' ? '' : '있음');
+                configs[sIdx].purchaseExp = sExp;
+                if (sExp === '없음') configs[sIdx].topBrand = '없음';
+                else if (sExp === '있음' && configs[sIdx].topBrand === '없음') configs[sIdx].topBrand = '';
+                updatedSlots++;
+                rowChanged = true;
+              }
+            });
+            if (rowChanged) {
+              q.categoryConfigs = normalizeCategoryConfigs(configs, 20, q);
+              updatedRespondents++;
+            }
+            return;
+          }
 
-        if (seqSet && !seqSet.has(rowSeq)) return;
-        const configs = normalizeCategoryConfigs(q.categoryConfigs || [], 20, q);
-        let rowChanged = false;
+          if (seqSet && !seqSet.has(rowSeq)) return;
+          const configs = normalizeCategoryConfigs(q.categoryConfigs || [], 20, q);
+          let rowChanged = false;
 
-        configs.forEach((cfg) => {
-          const cName = String(cfg?.categoryName || '').replace(/브랜드$/g, '').trim();
-          if (!cName) return;
-          if (mode === 'category') {
-            if (cName === cleanTargetCat) {
+          configs.forEach((cfg) => {
+            const cName = String(cfg?.categoryName || '').replace(/브랜드$/g, '').trim();
+            if (!cName) return;
+            if (mode === 'category') {
+              if (cName === cleanTargetCat) {
+                cfg.purchaseExp = validExp;
+                if (validExp === '없음') cfg.topBrand = '없음';
+                else if (validExp === '있음' && cfg.topBrand === '없음') cfg.topBrand = '';
+                updatedSlots++;
+                rowChanged = true;
+              }
+            } else if (mode === 'all') {
               cfg.purchaseExp = validExp;
               if (validExp === '없음') cfg.topBrand = '없음';
               else if (validExp === '있음' && cfg.topBrand === '없음') cfg.topBrand = '';
               updatedSlots++;
               rowChanged = true;
             }
-          } else if (mode === 'all') {
-            cfg.purchaseExp = validExp;
-            if (validExp === '없음') cfg.topBrand = '없음';
-            else if (validExp === '있음' && cfg.topBrand === '없음') cfg.topBrand = '';
-            updatedSlots++;
-            rowChanged = true;
-          } else if (mode === 'auto_recommend') {
-            const recExp = recommendDefaultPurchaseExp({
-              categoryName: cName,
-              ageGroup: q.ageGroup,
-              age: q.age,
-              gender: q.gender
-            });
-            cfg.purchaseExp = recExp;
-            if (recExp === '없음') cfg.topBrand = '없음';
-            else if (recExp === '있음' && cfg.topBrand === '없음') cfg.topBrand = '';
-            updatedSlots++;
-            rowChanged = true;
+          });
+
+          if (rowChanged) {
+            q.categoryConfigs = normalizeCategoryConfigs(configs, 20, q);
+            updatedRespondents++;
           }
         });
-
-        if (rowChanged) {
-          q.categoryConfigs = normalizeCategoryConfigs(configs, 20, q);
-          updatedRespondents++;
-        }
-      });
+      }
 
       CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb });
       persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir });

@@ -217,8 +217,8 @@ export function refreshKbpiBrandScanGuidePanel({
           <button type="button" id="btn-kbpi-bulk-all-none" class="btn-pill btn-pill-secondary btn-pill-small" title="현재 적용 범위의 모든 스캔 품목을 '없음'으로 설정합니다">
             전체 '없음'
           </button>
-          <button type="button" id="btn-kbpi-bulk-auto-rec" class="btn-pill btn-pill-secondary btn-pill-small" title="10대 미성년 및 성별 전용 부적합 품목만 자동으로 '없음' 처리하고 나머지는 '있음'으로 추천 설정합니다">
-            연령·성별 추천 적용
+          <button type="button" id="btn-kbpi-bulk-auto-rec" class="btn-pill btn-pill-primary btn-pill-small font-bold" title="전 산업군 일상 생활사용 빈도(스마트폰 100%, 친환경페인트/은퇴설계/리셀/비즈니스호텔/스마트학습 20%, 학원 10%, 펫보험/구호개발단체/홈플랫폼/프리미엄아파트 5% 등) 및 연령·성별에 맞춰 자동 배분합니다">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> 생활빈도 맞춤 자동배분
           </button>
         </div>
       </div>
@@ -230,30 +230,43 @@ export function refreshKbpiBrandScanGuidePanel({
           const isAllYes = cat.yesCount > 0 && cat.noneCount === 0;
           const isAllNone = cat.noneCount > 0 && cat.yesCount === 0;
           const isMixed = cat.yesCount > 0 && cat.noneCount > 0;
+          const yesPct = cat.total > 0 ? Math.round((cat.yesCount / cat.total) * 100) : 0;
+          const noPct = cat.total > 0 ? (100 - yesPct) : 0;
           const cardStateCls = isAllNone ? 'state-none' : (isMixed ? 'state-mixed' : 'state-yes');
-          const tooltip = `배정 ${cat.total}명 (있음 ${cat.yesCount} / 없음 ${cat.noneCount}) — 예: ${cat.sampleRespondents.join(', ')}`;
+          const tooltip = `배정 ${cat.total}명 (있음 ${cat.yesCount}명[${yesPct}%] / 없음 ${cat.noneCount}명[${noPct}%]) — 예: ${cat.sampleRespondents.join(', ')}`;
           return `
             <div class="kbpi-cat-card ${cardStateCls}" title="${escapeHtml(tooltip)}">
               <div class="kbpi-cat-card-info">
                 <div class="kbpi-cat-card-name">${escapeHtml(cat.name)}</div>
                 <div class="kbpi-cat-card-meta">
                   <span>출제 ${cat.total}명</span>
-                  ${isMixed ? `<span class="kbpi-mixed-tag">있음 ${cat.yesCount} · 없음 ${cat.noneCount}</span>` : ''}
+                  <span class="kbpi-mixed-tag">있음 ${cat.yesCount}(${yesPct}%) · 없음 ${cat.noneCount}(${noPct}%)</span>
                 </div>
               </div>
               <div class="kbpi-cat-toggle-group">
+                <select class="figma-select kbpi-cat-rate-sel" data-cat-rate-name="${escapeHtml(cat.name)}" title="해당 품목의 '있음(있다)' 비중을 즉시 재설정합니다">
+                  <option value="">비중(${yesPct}%)</option>
+                  <option value="100">100% 있다 (0% 없다)</option>
+                  <option value="90">90% 있다 (10% 없다)</option>
+                  <option value="75">75% 있다 (25% 없다)</option>
+                  <option value="50">50% 있다 (50% 없다)</option>
+                  <option value="20">20% 있다 (80% 없다)</option>
+                  <option value="10">10% 있다 (90% 없다)</option>
+                  <option value="5">5% 있다 (95% 없다)</option>
+                  <option value="0">0% 있다 (100% 없다)</option>
+                </select>
                 <button
                   type="button"
                   class="kbpi-exp-btn ${isAllYes ? 'is-active-yes' : ''}"
                   data-cat-name="${escapeHtml(cat.name)}"
                   data-exp-val="있음"
-                >있음</button>
+                >전원있음</button>
                 <button
                   type="button"
                   class="kbpi-exp-btn ${isAllNone ? 'is-active-none' : ''}"
                   data-cat-name="${escapeHtml(cat.name)}"
                   data-exp-val="없음"
-                >없음</button>
+                >전원없음</button>
               </div>
             </div>
           `;
@@ -387,6 +400,22 @@ export function refreshKbpiBrandScanGuidePanel({
           mode: 'category',
           categoryName: catName,
           purchaseExp: expVal,
+          targetSeqs: getTargetSeqArray(),
+          syncSheet: guideUiState.autoSyncOnToggle
+        });
+      }
+    });
+  });
+
+  container.querySelectorAll('.kbpi-cat-rate-sel').forEach(sel => {
+    sel.addEventListener('change', () => {
+      const catName = sel.getAttribute('data-cat-rate-name') || '';
+      const val = sel.value;
+      if (catName && val !== '' && typeof onBulkCategoryExp === 'function') {
+        onBulkCategoryExp({
+          mode: 'category_rate',
+          categoryName: catName,
+          yesRate: Number(val),
           targetSeqs: getTargetSeqArray(),
           syncSheet: guideUiState.autoSyncOnToggle
         });

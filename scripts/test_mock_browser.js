@@ -1794,6 +1794,37 @@ console.log('✅ [추가 검증] 4대 수송부문 캠페인 전수(A105·A101 �
   console.log('✅ [추가 검증] 2026년 소상공인 불공정거래 실태조사(Daanal · 강영미88+김정례85=173건 · 시트2 010 · ≤15자 일상체 · ~5분 페이싱 · 모의 DOM) 100% 통과');
 }
 
-
-
-
+// 2027년 K-BPI v3.4 일상 생활빈도 기반 있다/없다 비중 설정 및 시트·쿼터 정합성 검증
+{
+  const usageMod = await import('../src/config/kbpi-category-usage-rates.js');
+  const expectedRates = [
+    ['펫보험(반려견/반려묘보험)', 5],
+    ['구호개발단체(NGO)', 5],
+    ['홈플랫폼(주거생활 편의APP)', 5],
+    ['프리미엄아파트', 5],
+    ['친환경페인트', 20],
+    ['은퇴설계금융서비스', 20],
+    ['한정판거래(리셀) 플랫폼', 20],
+    ['비즈니스호텔', 20],
+    ['스마트학습', 20],
+    ['브랜드학원', 10],
+    ['학원', 10],
+    ['스마트폰', 100],
+    ['편의점', 100],
+    ['치약', 100]
+  ];
+  for (const [catName, expected] of expectedRates) {
+    const actual = usageMod.getKbpiCategoryTargetYesRate(catName);
+    if (actual !== expected) {
+      throw new Error(`K-BPI target yesRate mismatch on "${catName}": expected ${expected}%, got ${actual}%`);
+    }
+  }
+  const teenHardNone = usageMod.isHardNoneForRespondent('소주', { ageGroup: '10대', age: 18, gender: '남' });
+  if (!teenHardNone) {
+    throw new Error('K-BPI teen hard-none check failed on alcohol');
+  }
+  if (!scanGuideEl.innerHTML.includes('생활빈도 맞춤 자동배분') || !scanGuideEl.innerHTML.includes('kbpi-cat-rate-sel')) {
+    throw new Error('K-BPI STAGE 0 usage-rate UI controls missing');
+  }
+  console.log('✅ [추가 검증] 2027년 K-BPI v3.4 생활빈도 기반 있다/없다 비중 설정(95%·80%·90% 없다 & 100% 있다) 및 UI 컨트롤 100% 통과');
+}
