@@ -50,17 +50,17 @@ const TRADE_HARDSHIP_SHORT_POOL = [
 const OUTLOOK_SHORT_BY_LABEL = {
   improve: ['신규거래확보', '수요회복기대', '홍보확대추진', '판로확대기대', '경기회복기대'],
   same: ['변동없음', '동일하다', '전년수준유지', '현상유지예상', '시장보합전망', '없음'],
-  worse: ['인건비 상승', '원자재값상승', '사업비젼없음', '건설경기침체', '수요감소지속', '물가상승부담', '발주물량감소']
+  worse: ['인건비 상승', '원자재값상승', '사업비전없음', '건설경기침체', '수요감소지속', '물가상승부담', '발주물량감소']
 };
 
 const Q36_LABEL_TO_SHORT_REASONS = [
-  { match: /자금조달/, pool: ['금리부담가중', '운전자금부족', '대출규제부담', '자금융통난항', '운영자금압박'] },
-  { match: /회수의\s*지연|판매대금/, pool: ['결제대금지연', '미수금 증가', '대금회수지연', '장기어음부담', '수금기일지연'] },
-  { match: /금융|세제/, pool: ['금리및세부담', '이자부담증가', '세금부담가중', '금융비용상승', '대출이자상승'] },
-  { match: /원자재\s*가격/, pool: ['원자재값상승', '환율 상승', '유류값상승', '수입단가상승', '물류비 상승'] },
-  { match: /경기\s*변동/, pool: ['건설경기침체', '내수경기위축', '발주물량감소', '소비심리위축', '수요급감영향'] },
-  { match: /인력\s*확보/, pool: ['인건비 상승', '현장구인난', '숙련인력부족', '청년인력기피', '인력채용난항'] },
-  { match: /원자재\s*조달/, pool: ['원자재수급난', '자재확보난항', '공급망 불안', '원목수급불안', '원석확보난항'] }
+  { code: '1', match: /자금조달/, pool: ['금리부담가중', '운전자금부족', '대출규제부담', '자금융통난항', '운영자금압박'] },
+  { code: '2', match: /회수의\s*지연|판매대금/, pool: ['결제대금지연', '미수금 증가', '대금회수지연', '장기어음부담', '수금기일지연'] },
+  { code: '3', match: /금융|세제/, pool: ['금리및세부담', '이자부담증가', '세금부담가중', '금융비용상승', '대출이자상승'] },
+  { code: '4', match: /원자재\s*가격/, pool: ['원자재값상승', '유류값상승', '물류비 상승', '운송비 상승', '부자재값상승'] },
+  { code: '5', match: /경기\s*변동/, pool: ['내수경기위축', '발주물량감소', '소비심리위축', '수요급감영향', '시장수요부진'] },
+  { code: '6', match: /인력\s*확보/, pool: ['인건비 상승', '현장구인난', '숙련인력부족', '청년인력기피', '인력채용난항'] },
+  { code: '7', match: /원자재\s*조달/, pool: ['원자재수급난', '자재확보난항', '공급망 불안', '원물확보난항', '수급불안지속'] }
 ];
 
 export async function runRelimForestrySurvey({
@@ -90,8 +90,14 @@ export async function runRelimForestrySurvey({
     if (typeof onProgress === 'function') onProgress({ step: stepLabel, message: msg, level });
   };
 
-  if (slotData.isClosedBiz || String(slotData.bizStatus || '').includes('폐업') || String(slotData.bizStatus || '').includes('휴업')) {
-    const reason = `[사전차단] ${companyName}(resid=${resid})는 휴·폐업/결번 제외 대상(${slotData.bizStatus || slotData.eligOverall})입니다.`;
+  if (
+    slotData.isClosedBiz ||
+    slotData.hasNoPhone ||
+    String(slotData.effectiveRole || '').startsWith('제외') ||
+    String(slotData.bizStatus || '').includes('폐업') ||
+    String(slotData.bizStatus || '').includes('휴업')
+  ) {
+    const reason = `[사전차단] ${companyName}(resid=${resid})는 제외 대상(${slotData.effectiveRole || slotData.bizStatus || slotData.eligOverall})입니다.`;
     emitLog(`⛔ ${reason}`, 'warn', '제외');
     return {
       success: false,
@@ -129,7 +135,7 @@ export async function runRelimForestrySurvey({
     q4_1AgeCode: String(slotData.q4_1AgeCode || '5'),
     q4_2SeniorCode: String(slotData.q4_2SeniorCode || '2'),
     address: sanitizeSp7Text(slotData.address || ''),
-    phone: String(slotData.phone || '').replace(/\D/g, '') || '0212345678',
+    phone: String(slotData.phone || '').replace(/\D/g, ''),
     fax: String(slotData.fax || '').replace(/[^0-9-]/g, ''),
     homepageUrl: String(slotData.homepageUrl || '').trim(),
     bizNo: String(slotData.bizNo || '').replace(/\D/g, ''),
@@ -166,7 +172,7 @@ export async function runRelimForestrySurvey({
     q25_6Text: clampShortText10(TRADE_HARDSHIP_SHORT_POOL[seed % TRADE_HARDSHIP_SHORT_POOL.length], '환율 상승'),
     q43Text: clampShortText10(slotData.q43Text || policy.q43DefaultText || '없음', '없음'),
     outlookPools: OUTLOOK_SHORT_BY_LABEL,
-    q36ReasonRules: Q36_LABEL_TO_SHORT_REASONS.map(r => ({ pattern: r.match.source, pool: r.pool }))
+    q36ReasonRules: Q36_LABEL_TO_SHORT_REASONS.map(r => ({ code: r.code, pattern: r.match.source, pool: r.pool }))
   };
 
   profile.otherRatioPct = 100 - profile.forestryRatioPct;
@@ -368,7 +374,7 @@ export async function runRelimForestrySurvey({
           const dept = (orgTypeCode === '2' || orgTypeCode === '3') ? '관리부' : '경영';
           setField('#objDQ1', ceoName);
           setField('#objDQ2', dept);
-          setField('#objDQ3', phone);
+          if (phone) setField('#objDQ3', phone);
           setField('#objDQ4', '대표');
           return {
             DQ1: document.querySelector('#objDQ1')?.value || ceoName,
@@ -378,7 +384,7 @@ export async function runRelimForestrySurvey({
           };
         }, {
           ceoName: profile.ceoName,
-          phone: profile.phone,
+          phone: profile.phone || String(submittedAnswers.Q6 || '').replace(/\D/g, ''),
           orgTypeCode: profile.orgTypeCode
         });
 
@@ -444,7 +450,7 @@ export async function runRelimForestrySurvey({
           clickRadio('Q4_2', p.q4_2SeniorCode);
           const q5Cur = sanitize(document.querySelector('#objQ5')?.value || '') || p.address;
           setVal('#objQ5', q5Cur);
-          if (!String(document.querySelector('#objQ6')?.value || '').trim()) {
+          if (!String(document.querySelector('#objQ6')?.value || '').trim() && p.phone) {
             setVal('#objQ6', p.phone);
           }
           setVal('#objQ10_1', p.bizCategory);
@@ -511,6 +517,7 @@ export async function runRelimForestrySurvey({
             Q3: document.querySelector('input[name="Q3"]:checked')?.value || '',
             Q4_1: document.querySelector('input[name="Q4_1"]:checked')?.value || '',
             Q4_2: document.querySelector('input[name="Q4_2"]:checked')?.value || '',
+            Q6: String(document.querySelector('#objQ6')?.value || '').trim(),
             Q8: document.querySelector('input[name="Q8"]:checked')?.value || '',
             Q8a: document.querySelector('#objQ8a')?.value || '',
             Q10_1: document.querySelector('#objQ10_1')?.value || '',
@@ -521,6 +528,17 @@ export async function runRelimForestrySurvey({
         }, { profile });
 
         Object.assign(submittedAnswers, svy003Post);
+        if (!svy003Post.Q6) {
+          const noPhoneMsg = `[연락처 확인 필요] ${companyName}(resid=${resid})는 공개된 회사 유선번호가 없어 가짜 번호 입력 없이 안전 정지했습니다. 시트에 전화번호를 입력하거나 동일 셀 예비 표본으로 진행하세요.`;
+          emitLog(`⛔ ${noPhoneMsg}`, 'warn', '연락처미등재');
+          return {
+            success: false,
+            missingPhoneStop: true,
+            error: noPhoneMsg,
+            finalStep: stepNum,
+            submittedAnswers
+          };
+        }
         emitLog(`✅ [svyI003] 사업체 기초정보 기입 완료 (${svy003Post.Q1} / 대표: ${svy003Post.Q2})`, 'info', 'svyI003');
       } else {
         // svyI001 ~ svyI057 단계별 전용 주입 실행
@@ -650,12 +668,14 @@ export async function runRelimForestrySurvey({
           }
 
           if (sf === 'svyi007.asp') {
-            // Q15: 2025년 재무현황 (백만원) — 서버가 기억하는 Q14_2 기타비중과 100% 동기화
+            // Q15: 2025년 재무현황 (백만원) — 서버가 기억하는 Q14_2 기타비중과 100% 동기화 (10백만원 단위로 Q17 증감 역전 방지)
             const srvOtherMatch = frmStr.match(/parseInt\(["'](\d+)["'],\s*10\)\s*!=\s*gn\(["']objQ15_3_2["']\)/);
             const targetOtherPct = srvOtherMatch ? parseInt(srvOtherMatch[1], 10) : p.otherRatioPct;
             const targetForPct = 100 - targetOtherPct;
 
-            const totalRev = targetOtherPct > 0 ? Math.max(100, Math.round(p.sales2025M / 100) * 100) : p.sales2025M;
+            const totalRev = targetOtherPct > 0
+              ? (targetOtherPct % 10 === 0 ? Math.max(100, Math.round(p.sales2025M / 10) * 10) : Math.max(100, Math.round(p.sales2025M / 100) * 100))
+              : p.sales2025M;
             const forRev = Math.round(totalRev * targetForPct / 100);
             const othRev = totalRev - forRev;
 
@@ -733,6 +753,9 @@ export async function runRelimForestrySurvey({
 
           if (sf === 'svyi011.asp') {
             // Q18: 전체 종사자 수 vs 산림산업 종사자 수 (남성 우위, 내국인 위주, KSIC 46101·46104는 전체=산림 동일)
+            const fallbackForTotal = (p.forestryRatioPct >= 100 || p.ksic === '46101' || p.ksic === '46104')
+              ? p.totalWorkers
+              : (p.totalWorkers >= 2 ? Math.min(p.totalWorkers - 1, Math.max(1, Math.round(p.totalWorkers * (p.forestryRatioPct / 100)))) : 1);
             const wb = p.workerBreakdown || {
               row1Male: p.ceoGenderCode === '1' ? 1 : 0,
               row1Female: p.ceoGenderCode === '2' ? 1 : 0,
@@ -740,7 +763,7 @@ export async function runRelimForestrySurvey({
               regFemale: 0,
               forRow1Male: p.ceoGenderCode === '1' ? 1 : 0,
               forRow1Female: p.ceoGenderCode === '2' ? 1 : 0,
-              forRegMale: Math.max(0, p.totalWorkers - 1),
+              forRegMale: Math.max(0, fallbackForTotal - 1),
               forRegFemale: 0
             };
             const r1Dom = wb.row1Male + wb.row1Female;
@@ -977,18 +1000,24 @@ export async function runRelimForestrySurvey({
           }
 
           if (sf === 'svyi044.asp') {
-            // Q35_1: 전망 사유 (10자 이내, 페이지 표시 전망 키워드와 100% 일치 보증)
+            // Q35_1: 전망 사유 (10자 이내, 시트/DB 지정 사유 최우선 + 페이지 표시 전망 키워드 정합 보증)
             const qText = (document.querySelector('.QuestionTD')?.innerText || '').trim();
             let reason = p.q35_1Text;
-            if (qText.includes('(악화)')) {
-              const pool = p.outlookPools.worse;
-              reason = pool[(p.seq + p.seed) % pool.length];
-            } else if (qText.includes('(개선)')) {
-              const pool = p.outlookPools.improve;
-              reason = pool[(p.seq + p.seed) % pool.length];
-            } else if (qText.includes('(동일)')) {
-              const pool = p.outlookPools.same;
-              reason = pool[(p.seq + p.seed) % pool.length];
+            const matchesExpected =
+              (qText.includes('(개선)') && p.q35OutlookCode === '1') ||
+              (qText.includes('(동일)') && p.q35OutlookCode === '2') ||
+              (qText.includes('(악화)') && p.q35OutlookCode === '3');
+            if (!matchesExpected) {
+              if (qText.includes('(악화)')) {
+                const pool = p.outlookPools.worse;
+                reason = pool[(p.seq + p.seed) % pool.length];
+              } else if (qText.includes('(개선)')) {
+                const pool = p.outlookPools.improve;
+                reason = pool[(p.seq + p.seed) % pool.length];
+              } else if (qText.includes('(동일)')) {
+                const pool = p.outlookPools.same;
+                reason = pool[(p.seq + p.seed) % pool.length];
+              }
             }
             setVal('#objQ35_1', reason);
             return { ok: true, recorded };
@@ -1001,21 +1030,22 @@ export async function runRelimForestrySurvey({
           }
 
           if (sf === 'svyi046.asp') {
-            // Q36_1a_1, Q36_1a_2: 1순위·2순위 경영 애로사항 구체 설명 (각 10자 이내, 선택 항목과 100% 정합)
+            // Q36_1a_1, Q36_1a_2: 1순위·2순위 경영 애로사항 구체 설명 (시트/DB 업종 맞춤 사유 최우선)
             const allText = document.body.innerText || '';
-            const pickReasonForLabel = (rankNum, defaultVal, offset = 0) => {
+            const pickReasonForLabel = (rankNum, expectedCode, defaultVal, offset = 0) => {
               const m = allText.match(new RegExp(`${rankNum}순위\\s*\\(([^)]+)\\)`));
               const label = m ? m[1] : '';
               for (const rule of p.q36ReasonRules) {
                 if (new RegExp(rule.pattern).test(label)) {
+                  if (rule.code === expectedCode && defaultVal) return defaultVal;
                   return rule.pool[(p.seq + p.seed + offset) % rule.pool.length];
                 }
               }
               return defaultVal;
             };
-            const r1 = pickReasonForLabel(1, p.q36_1a_1Text, 0);
-            let r2 = pickReasonForLabel(2, p.q36_1a_2Text, 2);
-            if (r2 === r1) r2 = '운영비 부담';
+            const r1 = pickReasonForLabel(1, p.q36Rank1, p.q36_1a_1Text, 0);
+            let r2 = pickReasonForLabel(2, p.q36Rank2, p.q36_1a_2Text, 2);
+            if (r2 === r1) r2 = '운영비용부담';
             setVal('#objQ36_1a_1', r1);
             setVal('#objQ36_1a_2', r2);
             return { ok: true, recorded };

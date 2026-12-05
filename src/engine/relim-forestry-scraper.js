@@ -47,18 +47,20 @@ export function formatKoreanPhone(raw = '') {
 }
 
 /**
- * 선정(197건) 중 휴·폐업/결번 제외 건이 발생한 [KSIC × 지역] 셀에 대해
- * 동일 셀의 정상 예비(145건) 업체를 순번대로 자동 대체 매핑
+ * 선정(197건) 중 휴·폐업/결번 또는 전화번호 미등재 제외 건이 발생한 [KSIC × 지역] 셀에 대해
+ * 동일 셀의 전화번호 보유 정상 예비(145건) 업체를 순번대로 자동 대체 매핑
  */
 export function applyRelimReserveSubstitution(items = []) {
   if (!Array.isArray(items) || items.length === 0) return items;
 
   const byCellExcluded = new Map();
   for (const it of items) {
+    it.hasNoPhone = String(it.phone || '').replace(/\D/g, '').length < 8;
+    it.phoneMissingNote = '';
     it.isSubstituteActive = false;
     it.substituteForResid = '';
     it.substitutedByResid = '';
-    if (it.selectionType === '선정' && it.isClosedBiz) {
+    if (it.selectionType === '선정' && (it.isClosedBiz || it.hasNoPhone)) {
       const cellKey = `${it.ksicCode}::${it.region}`;
       if (!byCellExcluded.has(cellKey)) byCellExcluded.set(cellKey, []);
       byCellExcluded.get(cellKey).push(it);
@@ -68,27 +70,37 @@ export function applyRelimReserveSubstitution(items = []) {
   for (const [cellKey, excludedList] of byCellExcluded.entries()) {
     const [ksic, region] = cellKey.split('::');
     const healthyReserves = items
-      .filter(it => it.selectionType === '예비' && it.ksicCode === ksic && it.region === region && !it.isClosedBiz)
+      .filter(it => it.selectionType === '예비' && it.ksicCode === ksic && it.region === region && !it.isClosedBiz && !it.hasNoPhone)
       .sort((a, b) => Number(a.cellSeq || 0) - Number(b.cellSeq || 0));
 
     for (let i = 0; i < Math.min(excludedList.length, healthyReserves.length); i++) {
-      const closedTarget = excludedList[i];
+      const excludedTarget = excludedList[i];
       const subItem = healthyReserves[i];
-      closedTarget.substitutedByResid = String(subItem.resid);
+      excludedTarget.substitutedByResid = String(subItem.resid);
       subItem.isSubstituteActive = true;
-      subItem.substituteForResid = String(closedTarget.resid);
+      subItem.substituteForResid = String(excludedTarget.resid);
     }
   }
 
   for (const it of items) {
+    const isCompleted =
+      it.quotaStatus === 'completed' ||
+      (!/직전|대기/.test(String(it.status || '')) && String(it.status || '').includes('완료'));
     if (it.isClosedBiz) {
       it.effectiveRole = '제외(휴폐업/결번)';
+      if (!isCompleted) it.quotaStatus = 'excluded';
+    } else if (it.hasNoPhone) {
+      it.effectiveRole = '제외(전화미등재)';
+      if (!isCompleted) it.quotaStatus = 'excluded';
     } else if (it.selectionType === '선정') {
       it.effectiveRole = '선정(유효)';
+      if (it.quotaStatus === 'excluded') it.quotaStatus = 'ready';
     } else if (it.isSubstituteActive) {
       it.effectiveRole = '예비(선정대체)';
+      if (it.quotaStatus === 'excluded') it.quotaStatus = 'ready';
     } else {
       it.effectiveRole = '예비(대기)';
+      if (it.quotaStatus === 'excluded') it.quotaStatus = 'ready';
     }
   }
 
@@ -126,7 +138,9 @@ export function persistRelimForestryQuota({ quotaDatabase = [], quotasDir, accou
   const excelRows = normalized.map(it => {
     const memoParts = [];
     if (it.isClosedBiz) {
-      memoParts.push(`${it.bizStatus || '제외'}${it.substitutedByResid ? `→예비(${it.substitutedByResid})대체` : ''}`);
+      memoParts.push(`${it.bizStatus || '휴폐업제외'}${it.substitutedByResid ? `→예비(${it.substitutedByResid})대체` : ''}`);
+    } else if (it.hasNoPhone) {
+      memoParts.push(`전화번호미등재제외${it.substitutedByResid ? `→예비(${it.substitutedByResid})대체` : ''}`);
     } else if (it.isSubstituteActive) {
       memoParts.push(`선정(${it.substituteForResid})대체투입`);
     }
@@ -330,7 +344,9 @@ export async function syncRelimForestryToGoogleSheet({
   for (const it of normalized) {
     const memoParts = [];
     if (it.isClosedBiz) {
-      memoParts.push(`${it.bizStatus || '제외'}${it.substitutedByResid ? `→예비(${it.substitutedByResid})대체` : ''}`);
+      memoParts.push(`${it.bizStatus || '휴폐업제외'}${it.substitutedByResid ? `→예비(${it.substitutedByResid})대체` : ''}`);
+    } else if (it.hasNoPhone) {
+      memoParts.push(`전화번호미등재제외${it.substitutedByResid ? `→예비(${it.substitutedByResid})대체` : ''}`);
     } else if (it.isSubstituteActive) {
       memoParts.push(`선정(${it.substituteForResid})대체투입`);
     }

@@ -2805,7 +2805,7 @@ export function renderRelimForestryQuotaTable({
     seq: Number(item.index || item.seq || (idx + 1)),
     segName: currentAxis ? String(currentAxis.extractor(item, idx) || '기타').trim() : '전체',
     done: isQuotaItemDone(item, 'relim_forestry'),
-    isClosed: Boolean(item.isClosedBiz || item.quotaStatus === 'excluded')
+    isClosed: Boolean(item.isClosedBiz || item.hasNoPhone || item.quotaStatus === 'excluded' || String(item.effectiveRole || '').startsWith('제외'))
   }));
 
   const isAllMode = (selectedSegments.size === 0);
@@ -2874,7 +2874,8 @@ export function renderRelimForestryQuotaTable({
     } else if (isWait99) {
       statusBadge = '<span class="badge-status pilot">완료직전(99%)</span>';
     } else if (isClosed) {
-      statusBadge = `<span class="badge-status error" title="${escapeHtml(item.bizStatus || '제외')}">${escapeHtml(item.bizStatus || '휴폐업제외')}</span>`;
+      const exclLabel = item.isClosedBiz ? (item.bizStatus || '휴폐업제외') : (item.hasNoPhone ? '번호미등재제외' : '제외');
+      statusBadge = `<span class="badge-status error" title="${escapeHtml(exclLabel)}">${escapeHtml(exclLabel)}</span>`;
     } else if (qs === 'error') {
       statusBadge = `<span class="badge-status error" title="${escapeHtml(item.error || '')}">오류</span>`;
     }

@@ -8,6 +8,8 @@ import { escapeHtml } from './blueprint-utils.js';
 export function isQuotaItemExcluded(item = {}) {
   return Boolean(
     item.isClosedBiz ||
+    item.hasNoPhone ||
+    String(item.effectiveRole || '').startsWith('제외') ||
     String(item.bizStatus || '').includes('폐업') ||
     String(item.bizStatus || '').includes('휴업') ||
     String(item.bizStatus || '').includes('결번') ||

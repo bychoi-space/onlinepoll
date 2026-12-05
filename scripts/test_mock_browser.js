@@ -1118,8 +1118,15 @@ if (relimRows.length !== 342) {
   throw new Error(`Expected 342 relim_forestry rows, got ${relimRows.length}`);
 }
 const effTargets = relimRows.filter(r => r.effectiveRole === '선정(유효)' || r.effectiveRole === '예비(선정대체)');
-if (effTargets.length !== 197) {
-  throw new Error(`Expected 197 effective active targets (186 selected + 11 substitutes), got ${effTargets.length}`);
+const effSelCnt = relimRows.filter(r => r.effectiveRole === '선정(유효)').length;
+const effSubCnt = relimRows.filter(r => r.effectiveRole === '예비(선정대체)').length;
+if (effTargets.length !== 197 || effSelCnt !== 176 || effSubCnt !== 21) {
+  throw new Error(`Expected 197 effective active targets (176 selected + 21 substitutes), got ${effTargets.length} (${effSelCnt}+${effSubCnt})`);
+}
+for (const t of effTargets) {
+  if (String(t.phone || '').replace(/\D/g, '').length < 8) {
+    throw new Error(`Effective target resid=${t.resid} is missing a valid phone number!`);
+  }
 }
 for (const r of relimRows) {
   if (r.ksicCode === '46101' || r.ksicCode === '46104') {

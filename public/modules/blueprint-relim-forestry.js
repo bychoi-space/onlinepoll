@@ -50,7 +50,7 @@ export function renderRelimForestryBlueprint(data = {}, {
   const totalCnt = quotaDatabase.length;
   const effSelected = quotaDatabase.filter(q => q.effectiveRole === '선정(유효)').length;
   const effSub = quotaDatabase.filter(q => q.effectiveRole === '예비(선정대체)').length;
-  const closedCnt = quotaDatabase.filter(q => q.isClosedBiz).length;
+  const closedCnt = quotaDatabase.filter(q => q.isClosedBiz || q.hasNoPhone || String(q.effectiveRole || '').startsWith('제외')).length;
   const homepageCnt = quotaDatabase.filter(q => q.hasHomepage === '있음').length;
   const niceCnt = quotaDatabase.filter(q => String(q.financialSource || '').includes('NICE')).length;
   const ksic100Cnt = quotaDatabase.filter(q => q.ksicCode === '46101' || q.ksicCode === '46104').length;
@@ -69,7 +69,7 @@ export function renderRelimForestryBlueprint(data = {}, {
         <div>
           <h4 style="margin:0 0 6px 0; font-size:1.05rem;">🌲 2025년 기준 산림·정원산업조사 실측 기초데이터 요약 &amp; 구글 시트('선정명단') 연동</h4>
           <p class="font-caption text-dim" style="margin:0;">
-            전체 <strong>${totalCnt}개</strong> 표본(유효 선정 <strong>${effSelected}건</strong> + 휴폐업 자동대체 예비 <strong>${effSub}건</strong> = 실행목표 <strong>${effSelected + effSub}건</strong> / 휴폐업·결번 제외 ${closedCnt}건)에 대해
+            전체 <strong>${totalCnt}개</strong> 표본(유효 선정 <strong>${effSelected}건</strong> + 휴폐업·번호미등재 자동대체 예비 <strong>${effSub}건</strong> = 전화보유 실행목표 <strong>${effSelected + effSub}건</strong> / 제외 ${closedCnt}건)에 대해
             실제 기업검색(홈택스 상태, 홈페이지 <strong>${homepageCnt}건</strong>, NICE 재무실측 <strong>${niceCnt}건</strong>, KSIC 46101·46104 100% 대상 <strong>${ksic100Cnt}건</strong>)이 반영되었습니다.
           </p>
         </div>

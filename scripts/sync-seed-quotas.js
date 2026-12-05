@@ -79,7 +79,7 @@ function mergeQuotaItem(prev, remoteItem) {
     String(resolvedStatus).includes('인원초과') ||
     String(remoteItem.rawMeta?.COMPLETE || '').toUpperCase() === 'OVER';
 
-  const resolvedQuotaStatus = (resolvedClosed || isOverQuota)
+  const resolvedQuotaStatus = (resolvedClosed || isOverQuota || Boolean(remoteItem.hasNoPhone))
     ? 'excluded'
     : (isEitherDone
       ? 'completed'

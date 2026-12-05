@@ -1458,7 +1458,7 @@ export function seedInitialCampaigns({
             CampaignStore.createCampaign({
               id: relimCampId,
               title: '2025년 기준 산림·정원산업조사 - 2009 지연옥 (선정 197건 · 예비 145건)',
-              description: 'SurveyBox SP7(S21629axjxr5) · 구글 시트 선정명단(유효 197건: 선정 186 + 대체투입 11) 연동 · 기업검색 기반 기초·재무·종사자 정합 매핑 · KSIC 46101·46104 산림비중 100% 고정 · 미대응 주관식 즉시 중단 및 DQ(99%) 완료 직전 안전 대기',
+              description: 'SurveyBox SP7(S21629axjxr5) · 구글 시트 선정명단(전화보유 유효 197건: 선정 176 + 대체투입 21) 연동 · 기업검색 기반 기초·재무·종사자 정합 매핑 · KSIC 46101·46104 산림비중 100% 고정 · 미대응 주관식 즉시 중단 및 DQ(99%) 완료 직전 안전 대기',
               quotaType: 'b2b',
               surveyType: 'relim_forestry',
               loginId: '2009',
@@ -1490,12 +1490,18 @@ export function seedInitialCampaigns({
             const mbzSyncFields = [
               'financialSource', 'mbzEnrichedAt', 'openYear', 'openMonth',
               'ceoName', 'ceoGender', 'ceoGenderCode', 'corpRegNo', 'orgTypeCode', 'orgTypeLabel',
-              'q11FinStmtCode', 'phone', 'forestryRatioPct', 'otherRatioPct',
+              'bizCategory', 'bizItem', 'otherBizCategory', 'q14_1Code',
+              'q11FinStmtCode', 'phone', 'hasNoPhone', 'phoneMissingNote',
+              'effectiveRole', 'isSubstituteActive', 'substituteForResid', 'substitutedByResid', 'quotaStatus',
+              'hasHomepage', 'q8HomepageCode', 'homepageUrl',
+              'forestryRatioPct', 'otherRatioPct',
               'sales2025M', 'forestrySales2025M', 'otherSales2025M',
               'assets2025M', 'capital2025M', 'debt2025M', 'opCost2025M', 'opProfit2025M', 'netProfit2025M',
               'sales2024M', 'forestrySales2024M', 'otherSales2024M',
               'q17A1Code', 'q17A1Label', 'q17A2Text',
-              'totalWorkers', 'forestryWorkers', 'workerBreakdown', 'avgSalaryManwon'
+              'totalWorkers', 'forestryWorkers', 'workerBreakdown', 'q21CertCount', 'avgSalaryManwon',
+              'q34OutlookCode', 'q35OutlookCode', 'q35_1Text',
+              'q36Rank1', 'q36Rank2', 'q36_1a_1Text', 'q36_1a_2Text', 'q43Text'
             ];
             let relimChanged = false;
             for (const curItem of existingRelim.quotaDatabase) {
@@ -1504,7 +1510,7 @@ export function seedInitialCampaigns({
                 curItem.quotaStatus === 'completed' ||
                 String(curItem.status || '').includes('99%') ||
                 String(curItem.status || '').includes('완료');
-              if (isLocked || curItem.isClosedBiz) continue;
+              if (isLocked) continue;
               const seedItem = seedByResid.get(String(curItem.resid));
               if (!seedItem) continue;
               if (seedItem.mbzEnrichedAt && seedItem.mbzEnrichedAt !== curItem.mbzEnrichedAt) {

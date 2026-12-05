@@ -23,7 +23,7 @@ import {
 import {
   renderRelimForestryBlueprint,
   collectRelimForestryPolicyFromDom
-} from './modules/blueprint-relim-forestry.js?v=20261204_sys_v5';
+} from './modules/blueprint-relim-forestry.js?v=20261205_relim_v2';
 import {
   renderEnergyTransportBlueprint,
   collectEnergyTransportPolicyFromDom,
@@ -37,7 +37,7 @@ import {
   renderUniversalStep3SegmentPanel,
   resolveSurveySegmentAxes,
   isQuotaItemDone
-} from './modules/quota-segment-filter.js?v=20261204_sys_v6';
+} from './modules/quota-segment-filter.js?v=20261205_relim_v2';
 import {
   PRESET_STANDARD,
   PRESET_GROWTH,
@@ -64,7 +64,7 @@ import {
   renderEnergyTransportQuotaTable,
   renderEnergyTransportCommercialQuotaTable,
   renderDaanalUnfairQuotaTable
-} from './modules/quota-table-renderers.js?v=20261204_sys_v6';
+} from './modules/quota-table-renderers.js?v=20261205_relim_v2';
 import {
   createResilientSseMonitor,
   appendBoundedTerminalLog
