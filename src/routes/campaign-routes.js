@@ -2140,7 +2140,8 @@ export function registerCampaignRoutes({
       if (mode === 'auto_recommend') {
         const resStats = applyRealisticUsageRatesAcrossQuotaDb(quotaDb, {
           targetSeqSet: seqSet,
-          preserveCompletedAndZq6: true
+          preserveCompletedAndZq6: true,
+          rateOverrides: campaign.kbpiPolicy?.categoryRateOverrides || null
         });
         quotaDb.forEach((q) => {
           q.categoryConfigs = normalizeCategoryConfigs(q.categoryConfigs || [], 20, q);

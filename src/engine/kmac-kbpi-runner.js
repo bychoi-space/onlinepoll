@@ -878,9 +878,9 @@ export function decideCategoryPurchaseExp({
     return '없음';
   }
 
-  // 4) 품목별 일상 생활사용 빈도 기반 '있음(있다)' 목표 비중 적용 (스마트폰 100%, 친환경페인트/은퇴설계/리셀/비즈니스호텔/스마트학습 20%, 학원 10%, 펫보험/구호개발단체/홈플랫폼/프리미엄아파트 5% 등)
+  // 4) 품목별 일상 생활사용 빈도(및 구글 시트 [비중설정] 탭 오버라이드) 기반 '있음(있다)' 목표 비중 적용
   const fallbackRate = Number(policy.purchaseYesRate ?? 75);
-  const yesRate = getKbpiCategoryTargetYesRate(categoryName, fallbackRate);
+  const yesRate = getKbpiCategoryTargetYesRate(categoryName, fallbackRate, policy.categoryRateOverrides || null);
   if (yesRate >= 100) return '있음';
   if (yesRate <= 0) return '없음';
   return (rng() * 100 < yesRate) ? '있음' : '없음';
@@ -897,12 +897,14 @@ export function recommendDefaultPurchaseExp({
   gender = '',
   seq = 1,
   uid = '',
-  teenAutoNone = true
+  teenAutoNone = true,
+  rateOverrides = null
 } = {}) {
   return decideRealisticPurchaseExpSingle({
     categoryName,
     respondent: { age, ageGroup, gender, seq, uid },
-    teenAutoNone
+    teenAutoNone,
+    rateOverrides
   });
 }
 

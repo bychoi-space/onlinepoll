@@ -1736,7 +1736,7 @@ async function initSurveyDetailPage() {
       checkedKbpiSeqs,
       onScanBrands: (opts) => triggerKbpiBrandScan(opts),
       onBulkCategoryExp: (payload) => applyKbpiBulkCategoryExp(payload),
-      onSyncFromSheet: () => syncKbpiSheet('pull'),
+      onSyncFromSheet: (dir = 'pull') => syncKbpiSheet(dir),
       onPushToSheet: () => syncKbpiSheet('push')
     });
   }
@@ -1744,7 +1744,12 @@ async function initSurveyDetailPage() {
   async function syncKbpiSheet(direction = 'pull') {
     if (!currentCampaign?.id) return;
     try {
-      appendLog('info', `🔄 [K-BPI 구글 시트 연동] ${direction === 'push' ? '진행상태·배경변인·출제브랜드 내보내기' : '최신 배경변인 및 구입경험(있음/없음) 설정 불러오기'} 실행 중...`);
+      const actionLabel = direction === 'push'
+        ? '진행상태·출제브랜드 및 [비중설정] 탭 내보내기'
+        : (direction === 'apply_rate_sheet'
+          ? '시트 [비중설정] 탭의 있다/없다 비중(%) 읽어 150명 시트·대시보드 일괄 반영'
+          : '최신 배경변인 및 구입경험(구입브랜드명/없음) 설정 불러오기');
+      appendLog('info', `🔄 [K-BPI 구글 시트 연동] ${actionLabel} 실행 중...`);
       const res = await fetch(`/api/campaigns/${encodeURIComponent(currentCampaign.id)}/sync-kbpi-sheet`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

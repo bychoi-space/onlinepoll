@@ -8,15 +8,24 @@ import fs from 'fs';
 import path from 'path';
 import { writeGoogleSheetData } from './google-sheet-writer.js';
 import { writeJsonAtomicSync } from './atomic-file.js';
+import { KBPI_230_CODEBOOK } from '../config/kbpi-230-codebook.js';
 import {
+  getCuratedAwarenessList,
   isValidKbpiPurchasedBrandLabel,
   resolveDefaultKbpiPurchasedBrand
 } from '../config/kbpi-brand-popularity.js';
+import {
+  getKbpiCategoryTargetYesRate,
+  describeKbpiUsageRateTier,
+  describeKbpiCategoryDemographicRule,
+  applyRealisticUsageRatesAcrossQuotaDb
+} from '../config/kbpi-category-usage-rates.js';
 
 export const KBPI_DEFAULT_SHEET_ID = '16XEpH7ru9A3eBpEHQqYm3cd3sMUWNBxqD-1tXoCR8Hg';
 export const KBPI_DEFAULT_SHEET_URL =
   `https://docs.google.com/spreadsheets/d/${KBPI_DEFAULT_SHEET_ID}/edit`;
 export const KBPI_DEFAULT_TAB_NAME = '5911000005645';
+export const KBPI_USAGE_RATE_TAB_NAME = '비중설정';
 export const KBPI_DEFAULT_LOGIN_ID = '5911000005645';
 export const KBPI_QUOTA_JSON_FILENAME = 'quota_kmac_kbpi_5911000005645.json';
 export const KBPI_QUOTA_XLSX_FILENAME = 'quota_kmac_kbpi_5911000005645.xlsx';
@@ -295,10 +304,286 @@ export function normalizeCategoryConfigs(rawConfigs = [], maxSlots = 20, respond
   return normalized;
 }
 
+function parseSheetPctNumber(val, formattedStr = '') {
+  if (val === '' || val === null || val === undefined) return null;
+  const fmt = String(formattedStr || '').trim();
+  if (fmt.endsWith('%')) {
+    const numFmt = parseFloat(fmt.replace(/[^0-9.-]/g, ''));
+    if (!isNaN(numFmt)) return Math.max(0, Math.min(100, Math.round(numFmt)));
+  }
+  if (typeof val === 'string') {
+    const s = val.trim();
+    if (!s || s.startsWith('=')) return null;
+    const hasPct = s.includes('%');
+    const num = parseFloat(s.replace(/[^0-9.-]/g, ''));
+    if (isNaN(num)) return null;
+    if (!hasPct && num > 0 && num < 1) return Math.max(0, Math.min(100, Math.round(num * 100)));
+    return Math.max(0, Math.min(100, Math.round(num)));
+  }
+  if (typeof val === 'number' && !isNaN(val)) {
+    if (val > 0 && val < 1) return Math.max(0, Math.min(100, Math.round(val * 100)));
+    return Math.max(0, Math.min(100, Math.round(val)));
+  }
+  return null;
+}
+
+/**
+ * [비중설정] 시트(구글시트 3번 탭 및 로컬 XLSX 2번 탭) 2차원 행렬 생성
+ * - 사용자가 C열(있다 비중 %) 또는 D열(없다 비중 %) 숫자만 변경하면 그대로 150명 시트 및 대시보드에 동기화됨
+ */
+export function buildKbpiUsageRateSheetMatrix({
+  quotaDatabase = [],
+  rateOverrides = null,
+  useFormulas = false
+} = {}) {
+  const catStatsMap = new Map();
+  let totalSlots = 0;
+  let totalYesSlots = 0;
+  let totalNoSlots = 0;
+  let lockedRespondentCount = 0;
+
+  for (const row of (quotaDatabase || [])) {
+    const qs = String(row?.quotaStatus || '').trim();
+    const st = String(row?.status || '').trim();
+    if (qs === 'completed' || st === '완료' || ((qs === 'pilot_done' && !/문항4/.test(st)) || /완료직전/.test(st))) {
+      lockedRespondentCount++;
+    }
+    const cfgs = Array.isArray(row?.categoryConfigs) ? row.categoryConfigs : [];
+    for (const cfg of cfgs) {
+      const cName = String(cfg?.categoryName || '').trim();
+      if (!cName) continue;
+      if (!catStatsMap.has(cName)) {
+        catStatsMap.set(cName, { total: 0, yes: 0, no: 0 });
+      }
+      const stat = catStatsMap.get(cName);
+      stat.total++;
+      totalSlots++;
+      if (cfg?.purchaseExp === '없음') {
+        stat.no++;
+        totalNoSlots++;
+      } else {
+        stat.yes++;
+        totalYesSlots++;
+      }
+    }
+  }
+
+  for (const entry of Object.values(KBPI_230_CODEBOOK)) {
+    const codeName = String(entry?.name || '').trim();
+    if (codeName && !catStatsMap.has(codeName)) {
+      catStatsMap.set(codeName, { total: 0, yes: 0, no: 0 });
+    }
+  }
+
+  const items = Array.from(catStatsMap.entries()).map(([catName, stat]) => {
+    const yesRate = getKbpiCategoryTargetYesRate(catName, 75, rateOverrides);
+    const noRate = 100 - yesRate;
+    let targetYesCount = Math.round((stat.total * yesRate) / 100);
+    if (yesRate > 0 && stat.total >= 8 && targetYesCount === 0) targetYesCount = 1;
+    if (yesRate >= 100) targetYesCount = stat.total;
+    if (yesRate <= 0) targetYesCount = 0;
+    const targetNoCount = Math.max(0, stat.total - targetYesCount);
+    const topBrands = getCuratedAwarenessList(catName).slice(0, 3).join(', ');
+    return {
+      catName,
+      yesRate,
+      noRate,
+      tierLabel: describeKbpiUsageRateTier(yesRate),
+      total: stat.total,
+      targetYesCount,
+      targetNoCount,
+      actualYes: stat.yes,
+      actualNo: stat.no,
+      topBrands: topBrands || '-',
+      demoRule: describeKbpiCategoryDemographicRule(catName)
+    };
+  });
+
+  // 정렬: 출제 품목 우선 -> 없다 비중(%) 높은 순(95% 없다 -> 90% 없다 -> 80% 없다 -> ... -> 0% 없다) -> 출제수 많은 순 -> 가나다순
+  items.sort((a, b) => {
+    const aHas = a.total > 0 ? 1 : 0;
+    const bHas = b.total > 0 ? 1 : 0;
+    if (aHas !== bHas) return bHas - aHas;
+    if (b.noRate !== a.noRate) return b.noRate - a.noRate;
+    if (b.total !== a.total) return b.total - a.total;
+    return a.catName.localeCompare(b.catName, 'ko');
+  });
+
+  const overallYesPct = totalSlots > 0 ? ((totalYesSlots / totalSlots) * 100).toFixed(1) : '0.0';
+  const overallNoPct = totalSlots > 0 ? ((totalNoSlots / totalSlots) * 100).toFixed(1) : '0.0';
+
+  const matrix = [
+    [
+      '★ 2027년 K-BPI 품목별 구입경험 비중 설정표',
+      'C열[있다 비중(%)] 또는 D열[없다 비중(%)] 숫자(0~100)를 수정하신 뒤 반영하시면 5911000005645 시트(150명) 구입경험란(구입브랜드명/없음)과 대시보드에 그대로 동기화됩니다.',
+      '', '', '', '', '', '', '', '', '', ''
+    ],
+    [
+      '전체 요약',
+      `총 ${items.length}개 산업군 (출제 ${items.filter(x => x.total > 0).length}종)`,
+      `현재 있음: ${totalYesSlots}칸 (${overallYesPct}%)`,
+      `현재 없음: ${totalNoSlots}칸 (${overallNoPct}%)`,
+      `완료직전 대기(ZQ6) 보존: ${lockedRespondentCount}명`,
+      `총 ${totalSlots}슬롯`,
+      '', '', '', '', '', ''
+    ],
+    [
+      '순번',
+      '조사산업군',
+      '있다 비중(%)',
+      '없다 비중(%)',
+      '생활빈도 등급',
+      '출제 인원(명)',
+      '목표 있음(명)',
+      '목표 없음(명)',
+      '현재 시트 있음(명)',
+      '현재 시트 없음(명)',
+      '대표 구입브랜드(인지도 1~3위)',
+      '연령·성별 정합 기준'
+    ]
+  ];
+
+  items.forEach((it, idx) => {
+    const sheetRowNum = idx + 4; // 1-indexed row in Google Sheets
+    matrix.push([
+      idx + 1,
+      it.catName,
+      it.yesRate,
+      useFormulas ? `=100-C${sheetRowNum}` : it.noRate,
+      it.tierLabel,
+      it.total,
+      it.targetYesCount,
+      it.targetNoCount,
+      it.actualYes,
+      it.actualNo,
+      it.topBrands,
+      it.demoRule
+    ]);
+  });
+
+  return matrix;
+}
+
+/**
+ * 워크북(XLSX)에서 [비중설정] 탭을 파싱하여 품목별 목표 '있다 비중(%)' 맵 추출
+ * - 사용자가 C열(있다 비중 %)을 수정했든 D열(없다 비중 %)을 수정했든 모두 정확히 감지!
+ */
+export function parseKbpiUsageRateSheet(
+  wb,
+  {
+    tabName = KBPI_USAGE_RATE_TAB_NAME,
+    baseOverrides = null
+  } = {}
+) {
+  const ws = wb?.Sheets?.[tabName];
+  if (!ws) {
+    return {
+      exists: false,
+      rateOverrides: {},
+      customizedCategories: [],
+      rowCount: 0
+    };
+  }
+
+  const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  let headerRowIdx = -1;
+  for (let r = 0; r < Math.min(12, aoa.length); r++) {
+    const joined = (aoa[r] || []).map(c => String(c || '').trim()).join('|');
+    if (joined.includes('조사산업군') && (joined.includes('있다') || joined.includes('없다') || joined.includes('비중'))) {
+      headerRowIdx = r;
+      break;
+    }
+  }
+  if (headerRowIdx < 0) {
+    return {
+      exists: true,
+      rateOverrides: {},
+      customizedCategories: [],
+      rowCount: 0
+    };
+  }
+
+  const hdr = (aoa[headerRowIdx] || []).map(c => String(c || '').trim());
+  const catCol = hdr.findIndex(h => /조사\s*산업군|품목|카테고리|브랜드\s*품목/.test(h));
+  const yesCol = hdr.findIndex(h => /있다|있음/.test(h) && /비중|%|율/.test(h));
+  const noCol = hdr.findIndex(h => /없다|없음/.test(h) && /비중|%|율/.test(h));
+
+  if (catCol < 0 || (yesCol < 0 && noCol < 0)) {
+    return {
+      exists: true,
+      rateOverrides: {},
+      customizedCategories: [],
+      rowCount: 0
+    };
+  }
+
+  const rateOverrides = {};
+  const customizedCategories = [];
+  let rowCount = 0;
+
+  for (let r = headerRowIdx + 1; r < aoa.length; r++) {
+    const row = aoa[r] || [];
+    const catName = String(row[catCol] || '').trim();
+    if (!catName) continue;
+
+    const yesCellObj = yesCol >= 0 ? ws[XLSX.utils.encode_cell({ r, c: yesCol })] : null;
+    const noCellObj = noCol >= 0 ? ws[XLSX.utils.encode_cell({ r, c: noCol })] : null;
+    const yesVal = yesCol >= 0 ? parseSheetPctNumber(row[yesCol], yesCellObj?.w) : null;
+    const noVal = noCol >= 0 ? parseSheetPctNumber(row[noCol], noCellObj?.w) : null;
+    if (yesVal === null && noVal === null) continue;
+
+    const baseYes = getKbpiCategoryTargetYesRate(catName, 75, baseOverrides);
+    const baseNo = 100 - baseYes;
+    const noCellHasFormula = Boolean(noCellObj && typeof noCellObj.f === 'string' && noCellObj.f.trim() !== '');
+
+    let resolvedYes = baseYes;
+    if (yesVal !== null && noVal !== null) {
+      if (yesVal + noVal === 100) {
+        // 만약 D열(없다 비중)에 수식이 아닌 숫자를 직접 덮어써서 합이 100이 된 경우는 그대로 yesVal 동일
+        resolvedYes = yesVal;
+      } else if (!noCellHasFormula && noVal !== baseNo && yesVal === baseYes) {
+        // 사용자가 D열(없다 비중 %) 숫자만 직접 수정한 경우!
+        resolvedYes = 100 - noVal;
+      } else if (yesVal !== baseYes && noVal === baseNo) {
+        // 사용자가 C열(있다 비중 %) 숫자만 직접 수정한 경우!
+        resolvedYes = yesVal;
+      } else {
+        resolvedYes = yesVal;
+      }
+    } else if (yesVal !== null) {
+      resolvedYes = yesVal;
+    } else if (noVal !== null) {
+      resolvedYes = 100 - noVal;
+    }
+
+    resolvedYes = Math.max(0, Math.min(100, Math.round(resolvedYes)));
+    rateOverrides[catName] = resolvedYes;
+    rowCount++;
+
+    const defaultCodeYes = getKbpiCategoryTargetYesRate(catName, 75, null);
+    if (resolvedYes !== defaultCodeYes) {
+      customizedCategories.push({
+        categoryName: catName,
+        yesRate: resolvedYes,
+        noRate: 100 - resolvedYes,
+        defaultYesRate: defaultCodeYes
+      });
+    }
+  }
+
+  return {
+    exists: true,
+    rateOverrides,
+    customizedCategories,
+    rowCount
+  };
+}
+
 export function persistKbpiQuotaDatabase({
   quotaDatabase = [],
   quotasDir = null,
-  jsonPath = null
+  jsonPath = null,
+  rateOverrides = null
 } = {}) {
   const list = Array.isArray(quotaDatabase) ? quotaDatabase : [];
   if (list.length === 0) return null;
@@ -306,6 +591,19 @@ export function persistKbpiQuotaDatabase({
   const resolvedJsonPath = jsonPath || (quotasDir ? path.join(quotasDir, KBPI_QUOTA_JSON_FILENAME) : null);
   if (!resolvedJsonPath) return null;
   const resolvedXlsxPath = resolvedJsonPath.replace(/\.json$/i, '.xlsx');
+
+  let prevCategoryRateOverrides = null;
+  if (!rateOverrides && fs.existsSync(resolvedJsonPath)) {
+    try {
+      const prevJson = JSON.parse(fs.readFileSync(resolvedJsonPath, 'utf-8'));
+      if (prevJson?.categoryRateOverrides && typeof prevJson.categoryRateOverrides === 'object') {
+        prevCategoryRateOverrides = prevJson.categoryRateOverrides;
+      }
+    } catch (_) {
+      // ignore
+    }
+  }
+  const effectiveRateOverrides = rateOverrides || prevCategoryRateOverrides || null;
 
   let maxSlotCount = 20;
   for (const item of list) {
@@ -331,6 +629,8 @@ export function persistKbpiQuotaDatabase({
     loginId: KBPI_DEFAULT_LOGIN_ID,
     googleSheetId: KBPI_DEFAULT_SHEET_ID,
     sheetTabName: KBPI_DEFAULT_TAB_NAME,
+    usageRateTabName: KBPI_USAGE_RATE_TAB_NAME,
+    ...(effectiveRateOverrides ? { categoryRateOverrides: effectiveRateOverrides } : {}),
     totalCount: enrichedList.length,
     updatedAt: new Date().toISOString(),
     data: enrichedList,
@@ -371,9 +671,17 @@ export function persistKbpiQuotaDatabase({
     return row;
   });
 
+  const rateMatrix = buildKbpiUsageRateSheetMatrix({
+    quotaDatabase: enrichedList,
+    rateOverrides: effectiveRateOverrides,
+    useFormulas: false
+  });
+
   const wb = XLSX.utils.book_new();
   const ws = XLSX.utils.json_to_sheet(excelRows);
+  const wsRates = XLSX.utils.aoa_to_sheet(rateMatrix);
   XLSX.utils.book_append_sheet(wb, ws, KBPI_DEFAULT_TAB_NAME);
+  XLSX.utils.book_append_sheet(wb, wsRates, KBPI_USAGE_RATE_TAB_NAME);
   const dir = path.dirname(resolvedXlsxPath);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(resolvedXlsxPath, XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }));
@@ -618,9 +926,12 @@ export async function pullKbpiSheetOverrides({
   quotaDatabase = [],
   sheetId = KBPI_DEFAULT_SHEET_ID,
   tabName = KBPI_DEFAULT_TAB_NAME,
+  rateTabName = KBPI_USAGE_RATE_TAB_NAME,
+  baseOverrides = null,
+  applyRateSheet = false,
   quotasDir = null
 } = {}) {
-  const exportUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/export?format=xlsx`;
+  const exportUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/export?format=xlsx&ts=${Date.now()}`;
   const res = await fetch(exportUrl, { redirect: 'follow' });
   if (!res.ok) {
     throw new Error(`구글 스프레드시트 다운로드 실패 (HTTP ${res.status})`);
@@ -633,14 +944,38 @@ export async function pullKbpiSheetOverrides({
     tabName
   });
 
+  const parsedRates = parseKbpiUsageRateSheet(wb, {
+    tabName: rateTabName,
+    baseOverrides
+  });
+
+  let rateAppliedStats = { updatedRespondents: 0, updatedSlots: 0 };
+  if (applyRateSheet && parsedRates.exists && Object.keys(parsedRates.rateOverrides).length > 0) {
+    rateAppliedStats = applyRealisticUsageRatesAcrossQuotaDb(mergedList, {
+      preserveCompletedAndZq6: true,
+      rateOverrides: parsedRates.rateOverrides
+    });
+    mergedList.forEach(item => {
+      item.categoryConfigs = normalizeCategoryConfigs(item.categoryConfigs || [], 20, item);
+    });
+  }
+
   if (quotasDir && mergedList.length > 0) {
-    persistKbpiQuotaDatabase({ quotaDatabase: mergedList, quotasDir });
+    persistKbpiQuotaDatabase({
+      quotaDatabase: mergedList,
+      quotasDir,
+      rateOverrides: parsedRates.exists ? parsedRates.rateOverrides : baseOverrides
+    });
   }
 
   return {
     success: true,
     totalCount: mergedList.length,
-    updatedCount,
+    updatedCount: updatedCount + rateAppliedStats.updatedSlots,
+    rateSheetExists: parsedRates.exists,
+    rateOverrides: parsedRates.rateOverrides,
+    customizedCategories: parsedRates.customizedCategories,
+    rateAppliedStats,
     quotaDatabase: mergedList
   };
 }
@@ -659,10 +994,199 @@ export function syncKbpiProgressToGoogleSheet(options = {}) {
   return nextPromise;
 }
 
+/**
+ * 구글 스프레드시트 [비중설정] 전용 탭 생성·업데이트
+ * - 원본 보호: '가이드' 탭 및 '5911000005645' 응답자 탭은 protectedTabs로 완전 격리 보호
+ */
+export function syncKbpiUsageRateTabToGoogleSheet(options = {}) {
+  const runTask = async () => _syncKbpiUsageRateTabToGoogleSheetImpl(options);
+  const nextPromise = kbpiSheetWriteQueue.then(runTask, runTask);
+  kbpiSheetWriteQueue = nextPromise.catch(err => {
+    console.warn(`[K-BPI 비중설정 시트 동기화 경고] ${err.message}`);
+  });
+  return nextPromise;
+}
+
+async function _syncKbpiUsageRateTabToGoogleSheetImpl({
+  quotaDatabase = [],
+  rateOverrides = null,
+  sheetUrl = KBPI_DEFAULT_SHEET_URL,
+  rateTabName = KBPI_USAGE_RATE_TAB_NAME
+} = {}) {
+  const matrix = buildKbpiUsageRateSheetMatrix({
+    quotaDatabase,
+    rateOverrides,
+    useFormulas: false
+  });
+  const sanitizeCell = (v) => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim();
+  const fullTsv = matrix.map(row => row.map(sanitizeCell).join('\t')).join('\n');
+
+  const targetUrl = sheetUrl || KBPI_DEFAULT_SHEET_URL;
+  const idMatch = String(targetUrl).match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  const spreadsheetId = idMatch ? idMatch[1] : KBPI_DEFAULT_SHEET_ID;
+  const protectedTabs = ['가이드', KBPI_DEFAULT_TAB_NAME];
+  let resolvedRateGid = null;
+
+  try {
+    const res = await writeGoogleSheetData({
+      spreadsheetId,
+      sheetEditUrl: targetUrl,
+      targetTabName: rateTabName,
+      anchorCell: 'A1',
+      clearBeforeWrite: true,
+      tsvText: fullTsv,
+      protectedTabs,
+      ensureTabCallback: async (page) => {
+        await page.waitForSelector('.docs-sheet-tab', { timeout: 25000 });
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(250);
+
+        const readTabsState = async () => page.evaluate(() => {
+          const tabs = Array.from(document.querySelectorAll('.docs-sheet-tab')).map((el, idx) => {
+            const nameEl = el.querySelector('.docs-sheet-tab-name');
+            const name = (nameEl ? nameEl.textContent : el.textContent || '').trim();
+            const isActive = el.classList.contains('docs-sheet-active-tab');
+            return { idx, name, isActive };
+          });
+          const active = tabs.find(t => t.isActive) || null;
+          return { tabs, activeName: active ? active.name : '' };
+        });
+
+        let tabState = await readTabsState();
+        const existingTarget = tabState.tabs.find(t => t.name === rateTabName);
+
+        if (existingTarget) {
+          if (!existingTarget.isActive) {
+            const exactLoc = page.locator('.docs-sheet-tab-name').filter({ hasText: new RegExp(`^\\s*${rateTabName}\\s*$`) }).first();
+            await exactLoc.click({ timeout: 10000 });
+            await page.waitForTimeout(1800);
+          }
+        } else {
+          const addBtn = page.locator('.docs-sheet-add-button:not([aria-hidden="true"])').first();
+          await addBtn.waitFor({ state: 'visible', timeout: 25000 });
+          await addBtn.click({ timeout: 10000 });
+          await page.waitForTimeout(2500);
+
+          tabState = await readTabsState();
+          if (!tabState.activeName || protectedTabs.includes(tabState.activeName)) {
+            throw new Error(`새 시트 탭 추가 후 활성 탭 검증 실패 (활성 탭: "${tabState.activeName}")`);
+          }
+
+          const activeNameLoc = page.locator('.docs-sheet-active-tab .docs-sheet-tab-name').first();
+          await activeNameLoc.dblclick({ timeout: 6000 }).catch(err => {
+            console.warn(`[K-BPI 비중설정 탭 이름변경 더블클릭 경고]: ${err.message}`);
+          });
+          await page.waitForTimeout(500);
+          await page.keyboard.press('Control+A');
+          await page.keyboard.type(rateTabName, { delay: 40 });
+          await page.keyboard.press('Enter');
+          await page.waitForTimeout(1400);
+
+          const checkAfterDbl = await readTabsState();
+          if (checkAfterDbl.activeName !== rateTabName && !protectedTabs.includes(checkAfterDbl.activeName)) {
+            const menuBtn = page.locator('.docs-sheet-active-tab .docs-sheet-tab-dropdown, .docs-sheet-active-tab').first();
+            await menuBtn.click({ button: 'right', timeout: 5000 });
+            await page.waitForTimeout(500);
+            const renameItem = page.locator('.goog-menuitem-content', { hasText: /이름 바꾸기|Rename/i }).first();
+            if ((await renameItem.count()) > 0) {
+              await renameItem.click({ timeout: 5000 });
+              await page.waitForTimeout(400);
+              await page.keyboard.press('Control+A');
+              await page.keyboard.type(rateTabName, { delay: 40 });
+              await page.keyboard.press('Enter');
+              await page.waitForTimeout(1400);
+            }
+          }
+        }
+
+        const verified = await readTabsState();
+        if (!verified.activeName || protectedTabs.includes(verified.activeName) || verified.activeName !== rateTabName) {
+          throw new Error(`목표 탭("${rateTabName}") 활성화 검증 실패 (현재 활성 탭: "${verified.activeName}")`);
+        }
+
+        const gidMatch = page.url().match(/gid=(\d+)/);
+        if (gidMatch) resolvedRateGid = gidMatch[1];
+      },
+      label: 'KbpiUsageRateTabSync'
+    });
+
+    if (!res.synced) {
+      return { success: false, error: res.error || '비중설정 시트 기입 실패' };
+    }
+    return {
+      success: true,
+      mode: res.mode,
+      tabName: rateTabName,
+      gid: resolvedRateGid,
+      rowCount: matrix.length - 3
+    };
+  } catch (err) {
+    return {
+      success: false,
+      error: err.message
+    };
+  }
+}
+
+/**
+ * 구글시트 [비중설정] 탭의 있다/없다 비중을 읽어 150명 응답자(5911000005645 탭 + 로컬 DB)에 일괄 반영 후 양쪽 시트 동시 갱신
+ */
+export async function applyKbpiUsageRateSheetAndSync({
+  quotaDatabase = [],
+  sheetId = KBPI_DEFAULT_SHEET_ID,
+  sheetUrl = KBPI_DEFAULT_SHEET_URL,
+  tabName = KBPI_DEFAULT_TAB_NAME,
+  rateTabName = KBPI_USAGE_RATE_TAB_NAME,
+  baseOverrides = null,
+  quotasDir = null,
+  syncBackToGoogleSheet = true
+} = {}) {
+  const pulled = await pullKbpiSheetOverrides({
+    quotaDatabase,
+    sheetId,
+    tabName,
+    rateTabName,
+    baseOverrides,
+    applyRateSheet: true,
+    quotasDir
+  });
+
+  let respondentSyncRes = null;
+  let rateTabSyncRes = null;
+
+  if (syncBackToGoogleSheet) {
+    respondentSyncRes = await syncKbpiProgressToGoogleSheet({
+      quotaDatabase: pulled.quotaDatabase,
+      sheetUrl,
+      tabName,
+      rateOverrides: pulled.rateOverrides,
+      quotasDir
+    });
+    rateTabSyncRes = await syncKbpiUsageRateTabToGoogleSheet({
+      quotaDatabase: pulled.quotaDatabase,
+      rateOverrides: pulled.rateOverrides,
+      sheetUrl,
+      rateTabName
+    });
+  }
+
+  return {
+    success: true,
+    rateSheetExists: pulled.rateSheetExists,
+    rateOverrides: pulled.rateOverrides,
+    customizedCategories: pulled.customizedCategories,
+    rateAppliedStats: pulled.rateAppliedStats,
+    quotaDatabase: pulled.quotaDatabase,
+    respondentSyncRes,
+    rateTabSyncRes
+  };
+}
+
 async function _syncKbpiProgressToGoogleSheetImpl({
   quotaDatabase = [],
   sheetUrl = KBPI_DEFAULT_SHEET_URL,
   tabName = KBPI_DEFAULT_TAB_NAME,
+  rateOverrides = null,
   quotasDir = null
 } = {}) {
   if (!Array.isArray(quotaDatabase) || quotaDatabase.length === 0) {
@@ -670,7 +1194,7 @@ async function _syncKbpiProgressToGoogleSheetImpl({
   }
 
   if (quotasDir) {
-    persistKbpiQuotaDatabase({ quotaDatabase, quotasDir });
+    persistKbpiQuotaDatabase({ quotaDatabase, quotasDir, rateOverrides });
   }
 
   const sorted = [...quotaDatabase]
@@ -747,11 +1271,22 @@ async function _syncKbpiProgressToGoogleSheetImpl({
         { anchorCell: 'H5', tsvText: statusTsv },
         { anchorCell: 'K4', tsvText: k4Tsv }
       ],
+      protectedTabs: ['가이드', KBPI_USAGE_RATE_TAB_NAME],
       ensureTabCallback: async (page) => {
-        const tabLocator = page.locator('.docs-sheet-tab-name', { hasText: tabName });
-        if ((await tabLocator.count()) > 0) {
-          await tabLocator.first().click();
-          await page.waitForTimeout(1600);
+        await page.locator('.docs-sheet-add-button:not([aria-hidden="true"])').first().waitFor({ state: 'visible', timeout: 25000 }).catch(err => {
+          console.warn(`[K-BPI 시트 편집모드 대기 경고]: ${err.message}`);
+        });
+        const exactTabLoc = page.locator('.docs-sheet-tab-name').filter({ hasText: new RegExp(`^\\s*${tabName}\\s*$`) }).first();
+        if ((await exactTabLoc.count()) > 0) {
+          await exactTabLoc.click({ timeout: 10000 });
+          await page.waitForTimeout(1800);
+        }
+        const activeTabName = await page.evaluate(() => {
+          const el = document.querySelector('.docs-sheet-active-tab .docs-sheet-tab-name');
+          return el ? (el.textContent || '').trim() : '';
+        });
+        if (activeTabName !== tabName) {
+          throw new Error(`목표 탭("${tabName}") 선택 검증 실패 (현재 활성 탭: "${activeTabName}")`);
         }
         await page.keyboard.press('Escape');
         await page.waitForTimeout(200);

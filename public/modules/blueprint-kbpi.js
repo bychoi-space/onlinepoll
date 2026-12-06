@@ -137,6 +137,9 @@ export function refreshKbpiBrandScanGuidePanel({
             <i class="fa-solid fa-bullseye text-primary-color"></i> 체크 대상(${checkedCount}명)만 스캔
           </button>
         ` : ''}
+        <button type="button" id="btn-kbpi-guide-apply-rate-sheet" class="btn-pill btn-pill-primary btn-pill-small font-bold" title="구글 시트의 [비중설정] 탭에서 수정한 있다/없다 비중(%)을 읽어 150명 시트와 대시보드에 일괄 반영합니다">
+          <i class="fa-solid fa-table-cells-large"></i> 시트 [비중설정] 탭 반영
+        </button>
         <button type="button" id="btn-kbpi-guide-pull-sheet" class="btn-pill btn-pill-secondary btn-pill-small">
           <i class="fa-solid fa-cloud-arrow-down text-primary-color"></i> 시트 설정 불러오기
         </button>
@@ -290,9 +293,13 @@ export function refreshKbpiBrandScanGuidePanel({
   if (btnScanSel && typeof onScanBrands === 'function') {
     btnScanSel.addEventListener('click', () => onScanBrands({ onlySelected: true }));
   }
+  const btnApplyRateSheet = container.querySelector('#btn-kbpi-guide-apply-rate-sheet');
+  if (btnApplyRateSheet && typeof onSyncFromSheet === 'function') {
+    btnApplyRateSheet.addEventListener('click', () => onSyncFromSheet('apply_rate_sheet'));
+  }
   const btnPull = container.querySelector('#btn-kbpi-guide-pull-sheet');
   if (btnPull && typeof onSyncFromSheet === 'function') {
-    btnPull.addEventListener('click', () => onSyncFromSheet());
+    btnPull.addEventListener('click', () => onSyncFromSheet('pull'));
   }
   const btnPush = container.querySelector('#btn-kbpi-guide-push-sheet');
   if (btnPush && typeof onPushToSheet === 'function') {

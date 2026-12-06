@@ -1830,8 +1830,31 @@ console.log('✅ [추가 검증] 4대 수송부문 캠페인 전수(A105·A101 �
   if (!teenHardNone) {
     throw new Error('K-BPI teen hard-none check failed on alcohol');
   }
-  if (!scanGuideEl.innerHTML.includes('생활빈도 맞춤 자동배분') || !scanGuideEl.innerHTML.includes('kbpi-cat-rate-sel')) {
+  if (
+    !scanGuideEl.innerHTML.includes('생활빈도 맞춤 자동배분') ||
+    !scanGuideEl.innerHTML.includes('kbpi-cat-rate-sel') ||
+    !scanGuideEl.innerHTML.includes('시트 [비중설정] 탭 반영')
+  ) {
     throw new Error('K-BPI STAGE 0 usage-rate UI controls missing');
   }
-  console.log('✅ [추가 검증] 2027년 K-BPI v3.4 생활빈도 기반 있다/없다 비중 설정(95%·80%·90% 없다 & 100% 있다) 및 UI 컨트롤 100% 통과');
+  const XLSXMod = await import('xlsx');
+  const kbpiSyncMod = await import('../src/utils/kmac-kbpi-sheet-sync.js');
+  const matrix = kbpiSyncMod.buildKbpiUsageRateSheetMatrix({ quotaDatabase: kbpiRows });
+  if (matrix.length < 250 || matrix[2][1] !== '조사산업군') {
+    throw new Error('K-BPI 비중설정 matrix structure invalid');
+  }
+  // 시뮬레이션: 사용자가 C열(있다 비중 %)만 수정한 품목 & D열(없다 비중 %)만 수정한 품목 동시 감지 검증
+  const cloned = matrix.map(r => [...r]);
+  const petRow = cloned.find(r => r[1] === '펫보험(반려견/반려묘보험)');
+  const hotelRow = cloned.find(r => r[1] === '비즈니스호텔');
+  petRow[3] = 85;   // D열(없다 비중 %)만 95 -> 85로 수정 (C열은 기존 5 그대로) => 있다 비중 15% 인식되어야 함
+  hotelRow[2] = 35; // C열(있다 비중 %)만 20 -> 35로 수정 (D열은 기존 80 그대로) => 있다 비중 35% 인식되어야 함
+  const mockWb = XLSXMod.utils.book_new();
+  XLSXMod.utils.book_append_sheet(mockWb, XLSXMod.utils.aoa_to_sheet(cloned), '비중설정');
+  const parsed = kbpiSyncMod.parseKbpiUsageRateSheet(mockWb);
+  if (parsed.rateOverrides['펫보험(반려견/반려묘보험)'] !== 15 || parsed.rateOverrides['비즈니스호텔'] !== 35) {
+    throw new Error(`parseKbpiUsageRateSheet C/D edit detection failed: pet=${parsed.rateOverrides['펫보험(반려견/반려묘보험)']}, hotel=${parsed.rateOverrides['비즈니스호텔']}`);
+  }
+  console.log('✅ [추가 검증] 2027년 K-BPI v3.4 엑셀/구글시트 [비중설정] 탭 빌더·파서(C열/D열 단방향 수정 자동인식) 및 UI 컨트롤 100% 통과');
 }
+

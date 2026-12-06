@@ -358,10 +358,38 @@ const NORMALIZED_RATE_LOOKUP = new Map(
   Object.entries(KBPI_CATEGORY_YES_RATES).map(([k, v]) => [normalizeCatLookupKey(k), v])
 );
 
+function lookupRateOverride(categoryName = '', rateOverrides = null) {
+  if (!rateOverrides) return null;
+  const raw = String(categoryName || '').trim();
+  if (!raw) return null;
+  const stripped = raw.replace(/브랜드$/g, '').trim();
+  const norm1 = normalizeCatLookupKey(raw);
+  const norm2 = normalizeCatLookupKey(stripped);
+
+  const entries = rateOverrides instanceof Map
+    ? Array.from(rateOverrides.entries())
+    : (typeof rateOverrides === 'object' ? Object.entries(rateOverrides) : []);
+
+  for (const [k, v] of entries) {
+    const num = Number(v);
+    if (isNaN(num)) continue;
+    const clamped = Math.max(0, Math.min(100, Math.round(num)));
+    const keyTrim = String(k || '').trim();
+    if (keyTrim === raw || keyTrim === stripped) return clamped;
+    const keyNorm = normalizeCatLookupKey(keyTrim);
+    if (keyNorm && (keyNorm === norm1 || keyNorm === norm2)) return clamped;
+  }
+  return null;
+}
+
 /**
  * 산업군별 목표 '구입경험 있음(있다)' 비중(0~100%) 조회
+ * - 시트 [비중설정] 탭 오버라이드(rateOverrides)가 있으면 최우선 반영
  */
-export function getKbpiCategoryTargetYesRate(categoryName = '', fallbackYesRate = 75) {
+export function getKbpiCategoryTargetYesRate(categoryName = '', fallbackYesRate = 75, rateOverrides = null) {
+  const ov = lookupRateOverride(categoryName, rateOverrides);
+  if (ov !== null) return ov;
+
   const raw = String(categoryName || '').trim();
   if (!raw) return fallbackYesRate;
   if (KBPI_CATEGORY_YES_RATES[raw] !== undefined) return KBPI_CATEGORY_YES_RATES[raw];
@@ -376,6 +404,46 @@ export function getKbpiCategoryTargetYesRate(categoryName = '', fallbackYesRate 
   if (NORMALIZED_RATE_LOOKUP.has(norm2)) return NORMALIZED_RATE_LOOKUP.get(norm2);
 
   return fallbackYesRate;
+}
+
+export function describeKbpiUsageRateTier(yesRate = 75) {
+  const r = Number(yesRate);
+  if (r >= 98) return '필수 생활재 (100% 있다)';
+  if (r >= 88) return '고빈도 대중재 (88~96% 있다)';
+  if (r >= 70) return '보편 소비재 (70~87% 있다)';
+  if (r >= 50) return '중빈도 일반재 (50~69% 있다)';
+  if (r >= 30) return '선택 내구/서비스 (30~49% 있다)';
+  if (r >= 15) return '저빈도 특수군 (~80% 없다)';
+  if (r >= 9) return '고관여/학원군 (~90% 없다)';
+  if (r >= 1) return '초희소 품목군 (~95% 없다)';
+  return '전원 미이용 (100% 없다)';
+}
+
+export function describeKbpiCategoryDemographicRule(categoryName = '') {
+  const cat = String(categoryName || '').trim();
+  const stripped = cat.replace(/브랜드$/g, '').trim();
+  if (MALE_HARD_NONE_CATEGORIES.has(cat) || MALE_HARD_NONE_CATEGORIES.has(stripped)) {
+    return '여성 전용 (남성 100% 없음)';
+  }
+  if (FEMALE_HARD_NONE_CATEGORIES.has(cat) || FEMALE_HARD_NONE_CATEGORIES.has(stripped)) {
+    return '남성 전용 (여성 100% 없음)';
+  }
+  const rules = [];
+  if (TEEN_HARD_NONE_KEYWORDS.some(kw => cat.includes(kw) || stripped.includes(kw))) {
+    rules.push('10대 100% 없음');
+  }
+  if (/은퇴설계|시니어|프라이빗뱅킹|임플란트|척추의료/.test(cat)) {
+    rules.push('50~60대 우선 배정');
+  } else if (/스마트학습|초등교육|유아교육|어린이|유모차/.test(cat)) {
+    rules.push('유자녀 기혼 우선 배정');
+  } else if (/학원|중고등교재|학생교복|문제\s*풀이/.test(cat) && !/외국어/.test(cat)) {
+    rules.push('10대 학생·학부모 우선 배정');
+  } else if (/리셀|한정판|팬덤|e-Sports|가상자산|카셰어링/.test(cat)) {
+    rules.push('10~30대 우선 배정');
+  } else if (/페인트|창호|벽지|바닥재|욕실|아파트|식기세척기|음식물처리기/.test(cat)) {
+    rules.push('30대+ 기혼 가구 우선 배정');
+  }
+  return rules.length > 0 ? rules.join(' · ') : '전 연령·성별 고른 배분';
 }
 
 /**
@@ -502,12 +570,13 @@ export function decideRealisticPurchaseExpSingle({
   categoryName = '',
   respondent = {},
   teenAutoNone = true,
+  rateOverrides = null,
   rng = null
 } = {}) {
   if (isHardNoneForRespondent(categoryName, { ...respondent, teenAutoNone })) {
     return '없음';
   }
-  const targetYesRate = getKbpiCategoryTargetYesRate(categoryName, 75);
+  const targetYesRate = getKbpiCategoryTargetYesRate(categoryName, 75, rateOverrides);
   if (targetYesRate >= 100) return '있음';
   if (targetYesRate <= 0) return '없음';
 
@@ -519,8 +588,8 @@ export function decideRealisticPurchaseExpSingle({
 
 /**
  * [150명 쿼터 DB 전체 일괄 배분 엔진]
- * - 각 산업군별로 목표 '있다 비중(KBPI_CATEGORY_YES_RATES)'에 정확히 부합하는 인원수(Math.round(총출제수 * targetYesRate / 100))를 산출
- * - 이미 설문 응답이 완료되었거나 완료직전 대기(ZQ6) 중인 응답자(lockedRowPredicate)는 기존 값을 100% 보존하고 목표 인원 계산에 반영
+ * - 각 산업군별로 목표 '있다 비중(시트 [비중설정] 탭 오버라이드 최우선 -> KBPI_CATEGORY_YES_RATES 폴백)'에 정확히 부합하는 인원수 산출
+ * - 이미 설문 응답이 완료되었거나 완료직전 대기(ZQ6) 중인 응답자는 기존 값을 100% 보존하고 목표 인원 계산에 반영
  * - 대기/스캔완료 응답자 중 인구통계 친화도(scoreRespondentCategoryAffinity) 상위 순으로 '있음'을 배정하고 나머지는 '없음'으로 배정!
  */
 export function applyRealisticUsageRatesAcrossQuotaDb(
@@ -528,7 +597,8 @@ export function applyRealisticUsageRatesAcrossQuotaDb(
   {
     targetSeqSet = null,
     preserveCompletedAndZq6 = true,
-    teenAutoNone = true
+    teenAutoNone = true,
+    rateOverrides = null
   } = {}
 ) {
   if (!Array.isArray(quotaDb) || quotaDb.length === 0) {
@@ -575,7 +645,7 @@ export function applyRealisticUsageRatesAcrossQuotaDb(
 
   for (const [catName, occs] of occurrencesByCat.entries()) {
     const totalCount = occs.length;
-    const targetYesRate = getKbpiCategoryTargetYesRate(catName, 75);
+    const targetYesRate = getKbpiCategoryTargetYesRate(catName, 75, rateOverrides);
 
     // 총 목표 '있음' 건수 계산 (예: 25건 × 5% = 1건 있음 / 24건 없음, 18건 × 20% = 4건 있음 / 14건 없음)
     let desiredTotalYes = Math.round((totalCount * targetYesRate) / 100);
@@ -584,6 +654,9 @@ export function applyRealisticUsageRatesAcrossQuotaDb(
     }
     if (targetYesRate >= 100) {
       desiredTotalYes = totalCount;
+    }
+    if (targetYesRate <= 0) {
+      desiredTotalYes = 0;
     }
 
     const lockedYesCount = occs.filter(o => o.locked && o.cfg.purchaseExp !== '없음').length;

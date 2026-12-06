@@ -1170,7 +1170,8 @@ export function seedInitialCampaigns({
           const defaultKbpiPolicy = {
             pilotStopAtStep: 'FINAL_GATE',
             pilotStopMigratedV31: true,
-            usageRateCalibratedV34: true,
+            usageRateCalibratedV35: true,
+            ...(seedKbpiJson.categoryRateOverrides ? { categoryRateOverrides: seedKbpiJson.categoryRateOverrides } : {}),
             stopBeforeFinalSubmit: true,
             purchaseYesRate: 90,
             unaided4thBrandRate: 35,
@@ -1220,9 +1221,12 @@ export function seedInitialCampaigns({
               nextKbpiPolicy.pilotStopMigratedV31 = true;
               kbpiNeedUpdate = true;
             }
-            const applyUsageCalibration = !nextKbpiPolicy.usageRateCalibratedV34;
+            const applyUsageCalibration = !nextKbpiPolicy.usageRateCalibratedV35;
             if (applyUsageCalibration) {
-              nextKbpiPolicy.usageRateCalibratedV34 = true;
+              nextKbpiPolicy.usageRateCalibratedV35 = true;
+              if (seedKbpiJson.categoryRateOverrides) {
+                nextKbpiPolicy.categoryRateOverrides = seedKbpiJson.categoryRateOverrides;
+              }
               kbpiNeedUpdate = true;
             }
             const seedByUid = new Map(seedKbpiList.map(x => [String(x.uid || '').trim(), x]));
