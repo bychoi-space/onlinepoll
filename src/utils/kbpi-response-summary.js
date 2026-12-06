@@ -271,7 +271,8 @@ export function parseKbpiQ3SavedObject({
     if (KNOWN_Q3_REASON_SET.has(s)) return true;
     // 12번(또는 확장 15·16번) 행은 떠오르는 이미지(형용사) 행이므로 '~해서.' 어투라도 사유로 오분류하지 않음
     if (rowNum >= 11) return false;
-    return s.length >= 10 && /\s/.test(s) && /(해서|가서|라서|여서|있어서|없어서|봐서|줘서|많아서|좋아서|편해서|느껴서|때문에)\s*[.!]?$/.test(s);
+    if (rowNum >= 6 && rowNum <= 9 && s.length >= 4) return true;
+    return s.length >= 6 && /\s/.test(s) && /(해서|아서|어서|가서|라서|여서|있어서|없어서|봐서|줘서|많아서|좋아서|편해서|느껴서|기\s*때문|때문에|함|음|임|다|요)\s*[.!]?$/.test(s);
   };
 
   const sortedCols = Array.from(byCol.keys()).sort((a, b) => a - b);

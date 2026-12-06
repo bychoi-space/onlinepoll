@@ -36,6 +36,11 @@ import {
   varyKbpiAdjectiveTone
 } from '../config/kbpi-industry-adjectives.js';
 import {
+  buildCategoryReasonPools,
+  extractKbpiReasonStem,
+  resolveDiagCategoryName
+} from '../config/kbpi-industry-reasons.js';
+import {
   KBPI_DEFUNCT_OR_OBSCURE_BRANDS,
   extractAwarenessBrandRoot,
   rankKbpiBrandsByPublicAwareness,
@@ -1984,6 +1989,7 @@ export async function runKmacKbpiSurvey({
     const respondentUsedAdjectives = new Set();
     const respondentUsedAdjectiveStems = new Set();
     const respondentUsedReasons = new Set();
+    const respondentUsedReasonStems = new Set();
 
     const syncAssignedIndustriesOnce = async (targetFrame) => {
       if (assignedIndustriesSynced) return;
@@ -2139,8 +2145,9 @@ export async function runKmacKbpiSurvey({
             .concat(baseShuffledAdjs)
         ));
         const shuffledChannels = Array.from(new Set(shuffleWithRng(meta.channels, rng)));
-        const shuffledPosReasons = Array.from(new Set(shuffleWithRng(Q3_RECOMMEND_REASON_POOLS.positive, rng)));
-        const shuffledNeuReasons = Array.from(new Set(shuffleWithRng(Q3_RECOMMEND_REASON_POOLS.neutral, rng)));
+        const domainReasonPools = buildCategoryReasonPools(cleanCat);
+        const shuffledPosReasons = Array.from(new Set(shuffleWithRng(domainReasonPools.positive, rng)));
+        const shuffledNeuReasons = Array.from(new Set(shuffleWithRng(domainReasonPools.neutral, rng)));
 
         const aiSearched = (rng() * 100) >= Number(policy.q6NoRate ?? 80);
         const firstRecalledBrand = unaidedTargetBrands[0] || '';
@@ -3100,23 +3107,33 @@ export async function runKmacKbpiSurvey({
           '신뢰가는', '믿음직함.', '친숙해서.', '깔끔함', '실용적이라서.', '안정적인 편', '대중적임.', '만족스러워요'
         ].map(sanitizeAdj).filter(Boolean)));
 
-        const allPosReasons = Array.from(new Set([
-          ...catState.posReasons,
-          ...Q3_RECOMMEND_REASON_POOLS.positive
-        ]));
-        const uniquePosReasons = [
+        const allPosReasons = Array.from(new Set(
+          (catState.posReasons || []).map(sanitizeAdj).filter(Boolean)
+        ));
+        const freshStemPosReasons = allPosReasons.filter((r) => {
+          const st = extractKbpiReasonStem(r);
+          return !respondentUsedReasons.has(r) && (!st || !respondentUsedReasonStems.has(st));
+        });
+        const uniquePosReasons = Array.from(new Set([
+          ...freshStemPosReasons,
           ...allPosReasons.filter(r => !respondentUsedReasons.has(r)),
-          ...allPosReasons.filter(r => respondentUsedReasons.has(r))
-        ];
-
-        const allNeuReasons = Array.from(new Set([
-          ...catState.neuReasons,
-          ...Q3_RECOMMEND_REASON_POOLS.neutral
+          ...allPosReasons,
+          ...Q3_RECOMMEND_REASON_POOLS.positive.map(sanitizeAdj)
         ]));
-        const uniqueNeuReasons = [
+
+        const allNeuReasons = Array.from(new Set(
+          (catState.neuReasons || []).map(sanitizeAdj).filter(Boolean)
+        ));
+        const freshStemNeuReasons = allNeuReasons.filter((r) => {
+          const st = extractKbpiReasonStem(r);
+          return !respondentUsedReasons.has(r) && (!st || !respondentUsedReasonStems.has(st));
+        });
+        const uniqueNeuReasons = Array.from(new Set([
+          ...freshStemNeuReasons,
           ...allNeuReasons.filter(r => !respondentUsedReasons.has(r)),
-          ...allNeuReasons.filter(r => respondentUsedReasons.has(r))
-        ];
+          ...allNeuReasons,
+          ...Q3_RECOMMEND_REASON_POOLS.neutral.map(sanitizeAdj)
+        ]));
 
         const brandAdjectiveLookup = {};
         for (const [bKey, bWords] of Object.entries(catState.brandAdjectives || {})) {
@@ -3545,12 +3562,34 @@ export async function runKmacKbpiSurvey({
           const usedMatrixTones = new Set();
           const assignedAdjByCol = [];
           const usedMatrixReasons = new Set();
+          const usedMatrixReasonStems = new Set();
+          const usedMatrixReasonTones = new Set();
           const assignedReasonByCol = [];
           const chosenAttitudeIdxByCol = [];
           let filledTxt = 0;
           let filledSel = filledHeaderSel;
           let filledRad = 0;
           let processedRows = 0;
+
+          const reasonStemOf = (raw) => {
+            let s = String(raw || '').replace(/[.!?~…,'"()[\]{}·•\s]+/g, '').trim();
+            if (!s) return '';
+            for (const suf of [
+              '하기때문', '기때문에', '기때문', '편이라서', '편임', '편이다',
+              '스러워서', '스러움', '스럽다', '스러워요', '직해서', '직함', '직하다',
+              '좋아서', '좋음', '좋다', '좋아요', '없어서', '없음', '없다', '없어요',
+              '있어서', '있음', '있다', '있어요', '많아서', '많음', '적어서', '적음',
+              '편해서', '편함', '편하다', '편해요', '빨라서', '빠름', '빠르다', '빨라요',
+              '가서', '감', '간다', '돼서', '됨', '된다', '이라서', '이어서', '라서',
+              '해서', '함', '하다', '해요', '아서', '어서', '아요', '어요', '음', '임', '다'
+            ]) {
+              if (s.length >= suf.length + 3 && s.endsWith(suf)) {
+                s = s.slice(0, -suf.length);
+                break;
+              }
+            }
+            return s.slice(0, 9);
+          };
 
           const pickColBrandAdjective = (colIdx, fallbackAdj = '친숙하다') => {
             if (assignedAdjByCol[colIdx]) return assignedAdjByCol[colIdx];
@@ -3618,9 +3657,22 @@ export async function runKmacKbpiSurvey({
             const pool = isPositive
               ? (Array.isArray(posReasonPool) ? posReasonPool : [])
               : (Array.isArray(neuReasonPool) ? neuReasonPool : []);
-            const candidates = Array.from(new Set([fallbackReason, ...pool].map(s => String(s || '').trim()).filter(Boolean)));
-            const chosen = candidates.find(r => !usedMatrixReasons.has(r)) || candidates[0] || fallbackReason;
+            const candidates = Array.from(new Set([...pool, fallbackReason].map(s => String(s || '').trim()).filter(Boolean)));
+            const isFreshRsnStem = (r) => {
+              const st = reasonStemOf(r);
+              return !usedMatrixReasons.has(r) && (!st || !usedMatrixReasonStems.has(st));
+            };
+            const chosen =
+              candidates.find(r => isFreshRsnStem(r) && !usedMatrixReasonTones.has(toneOf(r))) ||
+              candidates.find(r => isFreshRsnStem(r)) ||
+              candidates.find(r => !usedMatrixReasons.has(r)) ||
+              candidates[0] ||
+              fallbackReason;
+
             usedMatrixReasons.add(chosen);
+            const rSt = reasonStemOf(chosen);
+            if (rSt) usedMatrixReasonStems.add(rSt);
+            usedMatrixReasonTones.add(toneOf(chosen));
             assignedReasonByCol[colIdx] = chosen;
             return chosen;
           };
@@ -3956,16 +4008,24 @@ export async function runKmacKbpiSurvey({
           }
         }
         for (const usedRsn of (matrixApplied.pickedReasons || [])) {
-          if (usedRsn) respondentUsedReasons.add(usedRsn);
+          if (usedRsn) {
+            respondentUsedReasons.add(usedRsn);
+            const rSt = extractKbpiReasonStem(usedRsn);
+            if (rSt) respondentUsedReasonStems.add(rSt);
+          }
         }
 
         if (categoryConfigs[catState.slotIndex] && Array.isArray(matrixApplied.pickedAdjectives) && matrixApplied.pickedAdjectives.length > 0) {
           const fallbackBrands = [...(catState.unaidedBrands || []), ...(catState.q2CheckedBrands || [])];
           categoryConfigs[catState.slotIndex].q3Adjectives = matrixApplied.pickedAdjectives;
+          if (Array.isArray(matrixApplied.pickedReasons) && matrixApplied.pickedReasons.length > 0) {
+            categoryConfigs[catState.slotIndex].q3Reasons = matrixApplied.pickedReasons;
+          }
           categoryConfigs[catState.slotIndex].q3Cols = matrixApplied.pickedAdjectives.map((adj, cIdx) => ({
             col: cIdx + 1,
             brand: matrixApplied.colBrandNames?.[cIdx] || fallbackBrands[cIdx] || '',
-            adjective: adj
+            adjective: adj,
+            ...(matrixApplied.pickedReasons?.[cIdx] ? { reason: matrixApplied.pickedReasons[cIdx] } : {})
           }));
         }
 
@@ -4646,7 +4706,16 @@ export async function runKmacKbpiSurvey({
       // [KBPI_DIAG_* 특수 블록] 가정용보일러 · 신용카드 · 자동차배터리 세부진단
       if (info.screenType === 'KBPI_DIAG_SPECIAL') {
         emitLog(`[특수 진단 블록: ${info.qNameAttr}] 조건부 문항 순차 응답...`, 'info', 'DIAG');
-        await activeTarget.evaluate(async ({ isBoilerSkip, sNum }) => {
+        const diagCatName = resolveDiagCategoryName(info.qNameAttr) || info.categoryName || '';
+        const rawDiagReasons = diagCatName
+          ? buildCategoryReasonPools(diagCatName).positive
+          : KBPI_DIAG_OPEN_TEXT_POOL;
+        const diagOpenPool = [
+          ...rawDiagReasons.filter(r => !respondentUsedReasons.has(r) && !respondentUsedReasonStems.has(extractKbpiReasonStem(r))),
+          ...rawDiagReasons.filter(r => !respondentUsedReasons.has(r)),
+          ...rawDiagReasons
+        ];
+        await activeTarget.evaluate(async ({ isBoilerSkip, sNum, openPool }) => {
           const waitMs = (ms) => new Promise(res => setTimeout(res, ms));
           const box = Array.from(document.querySelectorAll('[question-name^="KBPI_DIAG_"]')).find(el => el.offsetParent !== null) || document;
 
@@ -4739,7 +4808,7 @@ export async function runKmacKbpiSurvey({
               const cName = inp.getAttribute('custom-save-name') || inp.name || '';
               if (/_ETC$/i.test(cName) || inp.closest('[data-other]')) return;
               if (!String(inp.value || '').trim()) {
-                const pickedTxt = openPool[(sNum + tIdx) % openPool.length] || '품질이 우수하고 신뢰가 가서';
+                const pickedTxt = openPool[(sNum + tIdx) % openPool.length] || '성능이 안정적이고 만족스러워서';
                 inp.value = pickedTxt;
                 inp.dispatchEvent(new Event('input', { bubbles: true }));
                 inp.dispatchEvent(new Event('change', { bubbles: true }));
@@ -4748,7 +4817,7 @@ export async function runKmacKbpiSurvey({
             });
             await waitMs(150);
           }
-        }, { isBoilerSkip: age <= 24, sNum: Math.floor(rng() * 1000), openPool: KBPI_DIAG_OPEN_TEXT_POOL });
+        }, { isBoilerSkip: age <= 24, sNum: Math.floor(rng() * 1000), openPool: diagOpenPool });
 
         await surveyPage.waitForTimeout(420);
         await clickNextButton(activeTarget);

@@ -293,6 +293,9 @@ export function normalizeCategoryConfigs(rawConfigs = [], maxSlots = 20, respond
     if (Array.isArray(src.q3Adjectives) && src.q3Adjectives.length > 0) {
       entry.q3Adjectives = src.q3Adjectives.map(s => String(s || '').trim()).filter(Boolean);
     }
+    if (Array.isArray(src.q3Reasons) && src.q3Reasons.length > 0) {
+      entry.q3Reasons = src.q3Reasons.map(s => String(s || '').trim()).filter(Boolean);
+    }
     if (Array.isArray(src.q3Cols) && src.q3Cols.length > 0) {
       entry.q3Cols = src.q3Cols;
     }
