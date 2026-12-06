@@ -79,7 +79,7 @@ function mergeQuotaItem(prev, remoteItem) {
     String(resolvedStatus).includes('인원초과') ||
     String(remoteItem.rawMeta?.COMPLETE || '').toUpperCase() === 'OVER';
 
-  const resolvedQuotaStatus = (resolvedClosed || isOverQuota || Boolean(remoteItem.hasNoPhone))
+  const resolvedQuotaStatus = (resolvedClosed || isOverQuota || Boolean(remoteItem.hasNoPhone) || Boolean(remoteItem.isExcludedReserve))
     ? 'excluded'
     : (isEitherDone
       ? 'completed'
@@ -130,6 +130,12 @@ function mergeQuotaItem(prev, remoteItem) {
 
   const isHrcItem = Boolean(remoteItem.surveyorAccount || prev.surveyorAccount || remoteItem.sq12BuildingName || prev.sq12BuildingName);
   const remoteContactUpdated = Boolean(isHrcItem && remoteItem.contactName && remoteItem.contactName !== prev.contactName);
+  const isRelimEnriched = Boolean(
+    !isEitherDone &&
+    !isPrevSafeWait &&
+    remoteItem.mbzEnrichedAt &&
+    remoteItem.mbzEnrichedAt !== prev.mbzEnrichedAt
+  );
   const isAgriItem = Boolean(remoteItem.surveySubType || prev.surveySubType || String(remoteItem.rsid || '') === '3154322641' || String(remoteItem.rsid || '') === '3111898935');
   const remoteBuildingUpdated = Boolean(
     isHrcItem && (
@@ -178,8 +184,12 @@ function mergeQuotaItem(prev, remoteItem) {
     childrenCount: prev.childrenCount || remoteItem.childrenCount || '',
     surveyDistrict: prev.surveyDistrict || remoteItem.surveyDistrict || '',
     surveyDong: prev.surveyDong || remoteItem.surveyDong || '',
-    ceoName: remoteContactUpdated ? remoteItem.contactName : (prev.ceoName || remoteItem.ceoName || ''),
-    ceoGender: prev.ceoGender || remoteItem.ceoGender || '',
+    ceoName: remoteContactUpdated
+      ? remoteItem.contactName
+      : (isRelimEnriched ? (remoteItem.ceoName || prev.ceoName || '') : (prev.ceoName || remoteItem.ceoName || '')),
+    ceoGender: isRelimEnriched
+      ? (remoteItem.ceoGender || prev.ceoGender || '')
+      : (prev.ceoGender || remoteItem.ceoGender || ''),
     storePhone: prev.storePhone || remoteItem.storePhone || '',
     phone: (prev.phoneNeedsSync === false && prev.phone) ? prev.phone : (remoteItem.phone || prev.phone),
     serverPhone: (prev.phoneNeedsSync === false && prev.serverPhone) ? prev.serverPhone : remoteItem.serverPhone,

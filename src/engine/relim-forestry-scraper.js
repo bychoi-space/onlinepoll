@@ -70,7 +70,15 @@ export function applyRelimReserveSubstitution(items = []) {
   for (const [cellKey, excludedList] of byCellExcluded.entries()) {
     const [ksic, region] = cellKey.split('::');
     const healthyReserves = items
-      .filter(it => it.selectionType === '예비' && it.ksicCode === ksic && it.region === region && !it.isClosedBiz && !it.hasNoPhone)
+      .filter(
+        it =>
+          it.selectionType === '예비' &&
+          it.ksicCode === ksic &&
+          it.region === region &&
+          !it.isClosedBiz &&
+          !it.hasNoPhone &&
+          !it.isExcludedReserve
+      )
       .sort((a, b) => Number(a.cellSeq || 0) - Number(b.cellSeq || 0));
 
     for (let i = 0; i < Math.min(excludedList.length, healthyReserves.length); i++) {
@@ -91,6 +99,9 @@ export function applyRelimReserveSubstitution(items = []) {
       if (!isCompleted) it.quotaStatus = 'excluded';
     } else if (it.hasNoPhone) {
       it.effectiveRole = '제외(전화미등재)';
+      if (!isCompleted) it.quotaStatus = 'excluded';
+    } else if (it.isExcludedReserve) {
+      it.effectiveRole = it.excludeRoleLabel || '제외(중복/표기)';
       if (!isCompleted) it.quotaStatus = 'excluded';
     } else if (it.selectionType === '선정') {
       it.effectiveRole = '선정(유효)';
@@ -141,6 +152,8 @@ export function persistRelimForestryQuota({ quotaDatabase = [], quotasDir, accou
       memoParts.push(`${it.bizStatus || '휴폐업제외'}${it.substitutedByResid ? `→예비(${it.substitutedByResid})대체` : ''}`);
     } else if (it.hasNoPhone) {
       memoParts.push(`전화번호미등재제외${it.substitutedByResid ? `→예비(${it.substitutedByResid})대체` : ''}`);
+    } else if (it.isExcludedReserve) {
+      memoParts.push(it.excludeReason || '예비제외(중복/표기)');
     } else if (it.isSubstituteActive) {
       memoParts.push(`선정(${it.substituteForResid})대체투입`);
     }
@@ -347,6 +360,8 @@ export async function syncRelimForestryToGoogleSheet({
       memoParts.push(`${it.bizStatus || '휴폐업제외'}${it.substitutedByResid ? `→예비(${it.substitutedByResid})대체` : ''}`);
     } else if (it.hasNoPhone) {
       memoParts.push(`전화번호미등재제외${it.substitutedByResid ? `→예비(${it.substitutedByResid})대체` : ''}`);
+    } else if (it.isExcludedReserve) {
+      memoParts.push(it.excludeReason || '예비제외(중복/표기)');
     } else if (it.isSubstituteActive) {
       memoParts.push(`선정(${it.substituteForResid})대체투입`);
     }

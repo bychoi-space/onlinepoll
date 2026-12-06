@@ -1493,9 +1493,11 @@ export function seedInitialCampaigns({
             const seedByResid = new Map(relimList.map(it => [String(it.resid), it]));
             const mbzSyncFields = [
               'financialSource', 'mbzEnrichedAt', 'openYear', 'openMonth',
-              'ceoName', 'ceoGender', 'ceoGenderCode', 'corpRegNo', 'orgTypeCode', 'orgTypeLabel',
+              'ceoName', 'ceoGender', 'ceoGenderCode', 'ceoAgeDecade', 'q4_1AgeCode', 'q4_2SeniorCode', 'is65PlusLabel',
+              'corpRegNo', 'orgTypeCode', 'orgTypeLabel',
               'bizCategory', 'bizItem', 'otherBizCategory', 'q14_1Code',
               'q11FinStmtCode', 'phone', 'hasNoPhone', 'phoneMissingNote',
+              'isExcludedReserve', 'excludeReason', 'excludeRoleLabel',
               'effectiveRole', 'isSubstituteActive', 'substituteForResid', 'substitutedByResid', 'quotaStatus',
               'hasHomepage', 'q8HomepageCode', 'homepageUrl',
               'forestryRatioPct', 'otherRatioPct',
