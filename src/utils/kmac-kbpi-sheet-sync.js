@@ -115,11 +115,13 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
   const parsedAge = Number(rawItem.age || rawItem.ceoAge || 0);
   const rawAgeGroup = String(rawItem.ageGroup || '').trim();
   const decadeMatch = rawAgeGroup.match(/(10|20|30|40|50|60|70)/);
+  const seed = Math.abs((parseInt(finalId.replace(/\D/g, ''), 10) || seq) * 41 + seq * 17);
   const effAge = parsedAge > 0
     ? parsedAge
-    : (decadeMatch ? (Number(decadeMatch[1]) === 10 ? 18 : Number(decadeMatch[1]) + 4) : 35);
+    : (decadeMatch
+      ? (Number(decadeMatch[1]) === 10 ? 16 + (seed % 4) : Number(decadeMatch[1]) + (seed % 10))
+      : 35);
   const ageGroup = rawAgeGroup || `${Math.floor(effAge / 10) * 10}대`;
-  const seed = Math.abs((parseInt(finalId.replace(/\D/g, ''), 10) || seq) * 41 + seq * 17);
 
   // 조사구 / 조사동
   const defDist = computeKbpiDistrictDong(region, finalId, seq);
@@ -1401,6 +1403,7 @@ export async function formatAndSyncKbpiAccountTab({
   sheetId = KBPI_DEFAULT_SHEET_ID,
   sheetUrl = KBPI_DEFAULT_SHEET_URL,
   accountId = '6802000011999',
+  scrapedCapiRows = null,
   maxSlots = 20,
   quotasDir = null,
   syncToGoogleSheet = true
@@ -1427,11 +1430,11 @@ export async function formatAndSyncKbpiAccountTab({
       break;
     }
   }
-  if (headerRowIdx < 0) {
+  if (headerRowIdx < 0 && (!Array.isArray(scrapedCapiRows) || scrapedCapiRows.length === 0)) {
     throw new Error(`'${tabName}' 탭에서 헤더 행(순번/전화번호/고유번호)을 찾을 수 없습니다.`);
   }
 
-  const headerCells = (rawRows[headerRowIdx] || []).map(h => String(h || '').trim());
+  const headerCells = headerRowIdx >= 0 ? (rawRows[headerRowIdx] || []).map(h => String(h || '').trim()) : [];
   const colOf = (rx) => headerCells.findIndex(h => rx.test(h));
   const eduCol = colOf(/^학력$/);
   const jobCol = colOf(/^직업$/);
@@ -1458,37 +1461,133 @@ export async function formatAndSyncKbpiAccountTab({
   const spareRows = [];
   const cleanPhone = (raw) => String(raw || '').replace(/\s+/g, '').trim();
 
-  for (let r = headerRowIdx + 1; r < rawRows.length; r++) {
-    const row = rawRows[r] || [];
-    if (!row.some(c => String(c || '').trim() !== '')) continue;
+  if (headerRowIdx >= 0) {
+    for (let r = headerRowIdx + 1; r < rawRows.length; r++) {
+      const row = rawRows[r] || [];
+      if (!row.some(c => String(c || '').trim() !== '')) continue;
 
-    const seqRaw = String(row[0] ?? '').trim();
-    const seqNum = seqRaw !== '' && !isNaN(Number(seqRaw)) ? Number(seqRaw) : 0;
-    const region = String(row[1] || '').trim();
-    const gender = String(row[2] || '').trim();
-    const ageGroup = String(row[3] || '').trim();
-    const name = String(row[4] || '').trim();
-    const ageRaw = String(row[5] ?? '').trim();
-    const ageNum = ageRaw !== '' && !isNaN(Number(ageRaw)) ? Number(ageRaw) : 0;
-    const phone = cleanPhone(row[6]);
-    const rawStatus = String(row[7] || '').trim();
-    const finalIdRaw = String(row[8] ?? '').trim();
-    const finalId = finalIdRaw !== '' && !isNaN(Number(finalIdRaw)) ? String(Math.trunc(Number(finalIdRaw))) : '';
-    const uid = String(row[9] || '').trim();
+      const seqRaw = String(row[0] ?? '').trim();
+      const seqNum = seqRaw !== '' && !isNaN(Number(seqRaw)) ? Number(seqRaw) : 0;
+      const region = String(row[1] || '').trim();
+      const gender = String(row[2] || '').trim();
+      const ageGroup = String(row[3] || '').trim();
+      const name = String(row[4] || '').trim();
+      const ageRaw = String(row[5] ?? '').trim();
+      const ageNum = ageRaw !== '' && !isNaN(Number(ageRaw)) ? Number(ageRaw) : 0;
+      const phone = cleanPhone(row[6]);
+      const rawStatus = String(row[7] || '').trim();
+      const finalIdRaw = String(row[8] ?? '').trim();
+      const finalId = finalIdRaw !== '' && !isNaN(Number(finalIdRaw)) ? String(Math.trunc(Number(finalIdRaw))) : '';
+      const uid = String(row[9] || '').trim();
 
-    const existingDemo = {
-      education: eduCol >= 0 ? String(row[eduCol] || '').trim() : '',
-      job: jobCol >= 0 ? String(row[jobCol] || '').trim() : '',
-      householdIncome: incCol >= 0 ? String(row[incCol] || '').trim() : '',
-      maritalStatus: marCol >= 0 ? String(row[marCol] || '').trim() : '',
-      familySize: famCol >= 0 ? String(row[famCol] || '').trim() : '',
-      childrenCount: chCol >= 0 ? String(row[chCol] || '').trim() : '',
-      surveyDistrict: distCol >= 0 ? String(row[distCol] || '').trim() : '',
-      surveyDong: dongCol >= 0 ? String(row[dongCol] || '').trim() : ''
-    };
+      const existingDemo = {
+        education: eduCol >= 0 ? String(row[eduCol] || '').trim() : '',
+        job: jobCol >= 0 ? String(row[jobCol] || '').trim() : '',
+        householdIncome: incCol >= 0 ? String(row[incCol] || '').trim() : '',
+        maritalStatus: marCol >= 0 ? String(row[marCol] || '').trim() : '',
+        familySize: famCol >= 0 ? String(row[famCol] || '').trim() : '',
+        childrenCount: chCol >= 0 ? String(row[chCol] || '').trim() : '',
+        surveyDistrict: distCol >= 0 ? String(row[distCol] || '').trim() : '',
+        surveyDong: dongCol >= 0 ? String(row[dongCol] || '').trim() : ''
+      };
 
-    if (seqNum > 0 || uid) {
-      const effSeq = seqNum || (assignedItems.length + 1);
+      if (seqNum > 0 || uid) {
+        const effSeq = seqNum || (assignedItems.length + 1);
+        const demo = enrichKbpiRespondentDemographics({
+          seq: effSeq,
+          finalId: finalId || String(effSeq),
+          region,
+          gender,
+          age: ageNum,
+          ageGroup,
+          ...existingDemo
+        });
+        const gps = computeKbpiGps(region, finalId || String(effSeq), effSeq);
+        const rawCfgs = [];
+        for (const sc of slotCols) {
+          rawCfgs[sc.slot - 1] = {
+            slot: sc.slot,
+            categoryName: String(row[sc.brandCol] || '').trim(),
+            purchaseExp: sc.expCol >= 0 ? String(row[sc.expCol] || '').trim() : ''
+          };
+        }
+        const isMissingPerson = !name || !phone || /빈칸/.test(rawStatus);
+        const resolvedStatus = rawStatus || (isMissingPerson ? '빈칸(해당 연령 없음)' : '대기');
+        let resolvedQuotaStatus = 'ready';
+        if (resolvedStatus === '완료') resolvedQuotaStatus = 'completed';
+        else if (/완료직전/.test(resolvedStatus)) resolvedQuotaStatus = 'pilot_done';
+        else if (/신상등록|스캔완료/.test(resolvedStatus)) resolvedQuotaStatus = 'scanned';
+        else if (isMissingPerson) resolvedQuotaStatus = 'excluded';
+
+        const respMeta = { seq: effSeq, uid, region, gender };
+        assignedItems.push({
+          index: effSeq,
+          seq: effSeq,
+          loginId: tabName,
+          region,
+          gender,
+          ageGroup,
+          name,
+          ceoName: name || `미배정_${effSeq}`,
+          companyName: `${name || '미배정'} (${region}·${gender}·${ageGroup})`,
+          age: ageNum > 0 ? ageNum : '',
+          ceoAge: ageNum > 0 ? ageNum : '',
+          ceoGender: gender,
+          phone,
+          phoneType: phone.startsWith('010') ? 'mobile' : 'landline',
+          finalId,
+          uid,
+          gpsLabel: gps.baseLabel,
+          latitude: gps.latitude,
+          longitude: gps.longitude,
+          ...demo,
+          categoryConfigs: normalizeCategoryConfigs(rawCfgs, maxSlots, respMeta),
+          status: resolvedStatus,
+          quotaStatus: resolvedQuotaStatus,
+          progress: resolvedQuotaStatus === 'completed' ? '100%' : '0%'
+        });
+      } else if (name || phone) {
+        const spareSeedSeq = 200 + spareRows.length + 1;
+        const demo = enrichKbpiRespondentDemographics({
+          seq: spareSeedSeq,
+          finalId: String(9000 + spareRows.length + 1),
+          region,
+          gender,
+          age: ageNum,
+          ageGroup,
+          ...existingDemo
+        });
+        spareRows.push({
+          region,
+          gender,
+          ageGroup,
+          name,
+          age: ageNum > 0 ? ageNum : '',
+          phone,
+          status: rawStatus || '미할당',
+          ...demo
+        });
+      }
+    }
+  }
+
+  // CAPI 포털에서 직접 스크랩한 슬롯 목록(예: 180부)이 전달된 경우 시트 기존 행과 병합·생성
+  if (Array.isArray(scrapedCapiRows) && scrapedCapiRows.length > 0) {
+    const existingByUid = new Map(assignedItems.map(it => [String(it.uid || '').trim(), it]));
+    const existingBySeq = new Map(assignedItems.map(it => [Number(it.seq), it]));
+    const rebuilt = [];
+
+    scrapedCapiRows.forEach((s, idx) => {
+      const effSeq = Number(s.seqNo) || (idx + 1);
+      const uid = String(s.uid || '').trim();
+      const prev = (uid && existingByUid.get(uid)) || existingBySeq.get(effSeq) || {};
+      const region = String(s.region || prev.region || '').trim();
+      const gender = String(s.gender || prev.gender || '').trim();
+      const ageGroup = String(s.ageGroup || prev.ageGroup || '').trim();
+      const finalId = String(s.finalId || prev.finalId || '').trim();
+      const name = String(prev.name || s.name || '').trim();
+      const ageNum = Number(prev.age || s.age || 0);
+      const phone = cleanPhone(prev.phone || s.phone || '');
       const demo = enrichKbpiRespondentDemographics({
         seq: effSeq,
         finalId: finalId || String(effSeq),
@@ -1496,19 +1595,19 @@ export async function formatAndSyncKbpiAccountTab({
         gender,
         age: ageNum,
         ageGroup,
-        ...existingDemo
+        education: prev.education || '',
+        job: prev.job || '',
+        householdIncome: prev.householdIncome || '',
+        maritalStatus: prev.maritalStatus || '',
+        familySize: prev.familySize || '',
+        childrenCount: prev.childrenCount || '',
+        surveyDistrict: prev.surveyDistrict || '',
+        surveyDong: prev.surveyDong || ''
       });
       const gps = computeKbpiGps(region, finalId || String(effSeq), effSeq);
-      const rawCfgs = [];
-      for (const sc of slotCols) {
-        rawCfgs[sc.slot - 1] = {
-          slot: sc.slot,
-          categoryName: String(row[sc.brandCol] || '').trim(),
-          purchaseExp: sc.expCol >= 0 ? String(row[sc.expCol] || '').trim() : ''
-        };
-      }
-      const isMissingPerson = !name || !phone || /빈칸/.test(rawStatus);
-      const resolvedStatus = rawStatus || (isMissingPerson ? '빈칸(해당 연령 없음)' : '대기');
+      const isMissingPerson = !name || !phone;
+      const capiDone = String(s.capiStatus || '').trim() === '완료';
+      const resolvedStatus = capiDone ? '완료' : (prev.status || '대기');
       let resolvedQuotaStatus = 'ready';
       if (resolvedStatus === '완료') resolvedQuotaStatus = 'completed';
       else if (/완료직전/.test(resolvedStatus)) resolvedQuotaStatus = 'pilot_done';
@@ -1516,7 +1615,7 @@ export async function formatAndSyncKbpiAccountTab({
       else if (isMissingPerson) resolvedQuotaStatus = 'excluded';
 
       const respMeta = { seq: effSeq, uid, region, gender };
-      assignedItems.push({
+      rebuilt.push({
         index: effSeq,
         seq: effSeq,
         loginId: tabName,
@@ -1537,33 +1636,14 @@ export async function formatAndSyncKbpiAccountTab({
         latitude: gps.latitude,
         longitude: gps.longitude,
         ...demo,
-        categoryConfigs: normalizeCategoryConfigs(rawCfgs, maxSlots, respMeta),
+        categoryConfigs: normalizeCategoryConfigs(prev.categoryConfigs || [], maxSlots, respMeta),
         status: resolvedStatus,
         quotaStatus: resolvedQuotaStatus,
         progress: resolvedQuotaStatus === 'completed' ? '100%' : '0%'
       });
-    } else if (name || phone) {
-      const spareSeedSeq = 200 + spareRows.length + 1;
-      const demo = enrichKbpiRespondentDemographics({
-        seq: spareSeedSeq,
-        finalId: String(9000 + spareRows.length + 1),
-        region,
-        gender,
-        age: ageNum,
-        ageGroup,
-        ...existingDemo
-      });
-      spareRows.push({
-        region,
-        gender,
-        ageGroup,
-        name,
-        age: ageNum > 0 ? ageNum : '',
-        phone,
-        status: rawStatus || '미할당',
-        ...demo
-      });
-    }
+    });
+
+    assignedItems.splice(0, assignedItems.length, ...rebuilt);
   }
 
   const totalCols = 18 + maxSlots * 2;
