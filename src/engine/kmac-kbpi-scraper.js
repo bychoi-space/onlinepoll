@@ -285,7 +285,7 @@ export async function scrapeKmacKbpiSlots({
               age: String(rowObj['나이'] || rowObj['만나이'] || '').trim(),
               phone: String(rowObj['전화번호'] || rowObj['연락처'] || rowObj['휴대폰'] || '').trim(),
               completeCode: String(rowObj.COMPLETE || '').trim(),
-              rawObj,
+              rawObj: rowObj,
               cells: tds,
               actionText: startBtn ? (startBtn.innerText || '').trim() : '',
               actionHref: startBtn && startBtn.getAttribute ? (startBtn.getAttribute('href') || startBtn.getAttribute('onclick') || '') : ''
