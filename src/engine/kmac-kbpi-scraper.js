@@ -215,25 +215,29 @@ export async function scrapeKmacKbpiSlots({
       emitLog
     });
 
-    // 1) ROW_PER_PAGE 셀렉터가 존재하면 최대 표시 개수(500/200/100)로 확장
+    // 1) 페이지당 표시 개수 셀렉터(50개씩 -> 200/100개씩)가 존재하면 최대치로 확장
     const expanded = await listPage.evaluate(() => {
-      const sel = document.querySelector('select.ROW_PER_PAGE, select[name*="per" i], select[name*="row" i]');
-      if (!sel) return null;
-      const opts = Array.from(sel.options || []).map(o => o.value);
-      const best = ['500', '300', '200', '100'].find(v => opts.includes(v)) || opts[opts.length - 1];
-      if (best && sel.value !== best) {
-        sel.value = best;
-        sel.dispatchEvent(new Event('change', { bubbles: true }));
-        if (typeof $ !== 'undefined') $(sel).val(best).trigger('change');
-        return best;
+      const selects = Array.from(document.querySelectorAll('select'));
+      for (const sel of selects) {
+        const opts = Array.from(sel.options || []).map(o => ({ val: o.value, txt: (o.textContent || '').trim() }));
+        const has50 = opts.some(o => /^50(개|건|\b)/.test(o.txt) || o.val === '50');
+        if (!has50 && !sel.matches('.ROW_PER_PAGE, [name*="per" i], [name*="size" i]')) continue;
+        const bestOpt = ['500', '300', '200', '100']
+          .map(target => opts.find(o => o.val === target || new RegExp(`^${target}(개|건|\\b)`).test(o.txt)))
+          .find(Boolean);
+        if (bestOpt && sel.value !== bestOpt.val) {
+          sel.value = bestOpt.val;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          return bestOpt.txt || bestOpt.val;
+        }
       }
       return null;
     }).catch(err => {
-      emitLog(`ROW_PER_PAGE 확장 경고: ${err.message}`, 'warn');
+      emitLog(`페이지 크기 확장 경고: ${err.message}`, 'warn');
       return null;
     });
     if (expanded) {
-      emitLog(`[KMA CAPI] 페이지당 표시 개수 ${expanded}개로 확장 대기...`);
+      emitLog(`[KMA CAPI] 페이지당 표시 개수 "${expanded}" 확장 대기...`);
       await listPage.waitForTimeout(2000);
     }
 
@@ -243,14 +247,34 @@ export async function scrapeKmacKbpiSlots({
     let tableHeaders = [];
 
     for (let pageAttempt = 0; pageAttempt < 20; pageAttempt++) {
-      const pageSnap = await listPage.evaluate(() => {
-        const headers = Array.from(
-          document.querySelectorAll('table.list-data thead th, table thead th')
-        ).map(th => (th.innerText || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+      // 슬롯 테이블이 스크롤 하단에 페이지네이션을 두는 경우를 위해 하단 스크롤
+      await listPage.evaluate(() => window.scrollTo(0, document.body.scrollHeight)).catch(() => {});
+      await listPage.waitForTimeout(300);
 
-        const rawRows = Array.from(
-          document.querySelectorAll('table.list-data tbody tr, table tbody tr')
-        ).filter(tr => !tr.closest('thead'));
+      const pageSnap = await listPage.evaluate(() => {
+        // 슬롯 테이블(고유번호 / 최종id 헤더를 가진 테이블) 우선 특정
+        const tables = Array.from(document.querySelectorAll('table'));
+        const slotTable = tables.find(tb => /고유번호|최종\s*id/i.test(tb.innerText || '')) || tables[tables.length - 1] || null;
+        const headers = slotTable
+          ? Array.from(slotTable.querySelectorAll('thead th')).map(th => (th.innerText || '').replace(/\s+/g, ' ').trim()).filter(Boolean)
+          : Array.from(document.querySelectorAll('table thead th')).map(th => (th.innerText || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+
+        const colIdx = (rx, startFrom = 0) => headers.findIndex((h, idx) => idx >= startFrom && rx.test(h));
+        const noIdx = colIdx(/^No$/i);
+        const genIdx = colIdx(/^성별$/);
+        const ageGrpIdx = colIdx(/^연령$/);
+        const regIdx = colIdx(/^조사지역$/);
+        const fidIdx = colIdx(/^최종\s*id$/i);
+        const nameIdx = colIdx(/^응답자명$/);
+        const tel1Idx = colIdx(/^연락처1$/);
+        const tel2Idx = colIdx(/^연락처2$/);
+        const inputAgeIdx = ageGrpIdx >= 0 ? colIdx(/^연령$/, ageGrpIdx + 1) : -1;
+        const uidIdx = colIdx(/^고유번호$/);
+        const statusIdx = colIdx(/^상태$/);
+
+        const rawRows = slotTable
+          ? Array.from(slotTable.querySelectorAll('tbody tr'))
+          : Array.from(document.querySelectorAll('table tbody tr')).filter(tr => !tr.closest('thead'));
 
         const extracted = [];
         for (const tr of rawRows) {
@@ -267,24 +291,37 @@ export async function scrapeKmacKbpiSlots({
             rowObj._id ||
             rowObj.UID ||
             rowObj['고유번호'] ||
+            (uidIdx >= 0 ? tds[uidIdx] : '') ||
             (uidMatch ? uidMatch[0] : '')
           ).trim();
+          const seqNo = noIdx >= 0 ? tds[noIdx] : (tds[0] || '');
           const finalId = String(
-            rowObj['최종id'] ?? rowObj['최종ID'] ?? rowObj.FINAL_ID ?? ''
+            rowObj['최종id'] ?? rowObj['최종ID'] ?? rowObj.FINAL_ID ?? (fidIdx >= 0 ? tds[fidIdx] : '') ?? ''
           ).trim();
+          const region = String(rowObj['조사지역'] || rowObj['지역'] || (regIdx >= 0 ? tds[regIdx] : '') || '').trim();
+          const gender = String(rowObj['성별'] || (genIdx >= 0 ? tds[genIdx] : '') || '').trim();
+          const ageGroup = String(rowObj['연령'] || rowObj['연령대'] || (ageGrpIdx >= 0 ? tds[ageGrpIdx] : '') || '').trim();
+          const name = String(rowObj['이름'] || rowObj['응답자명'] || (nameIdx >= 0 ? tds[nameIdx] : '') || '').trim();
+          const age = String(rowObj['나이'] || (inputAgeIdx >= 0 ? tds[inputAgeIdx] : '') || '').trim();
+          const phone = String(
+            rowObj['전화번호'] || rowObj['연락처'] ||
+            (tel1Idx >= 0 && tds[tel1Idx] ? tds[tel1Idx] : (tel2Idx >= 0 ? tds[tel2Idx] : '')) || ''
+          ).trim();
+          const capiStatus = String(rowObj.COMPLETE || (statusIdx >= 0 ? tds[statusIdx] : '') || '').trim();
           const startBtn = tr.querySelector('button, a');
 
-          if (uid || finalId || Object.keys(rowObj).length > 0 || tds.length >= 4) {
+          if (uid || finalId || Object.keys(rowObj).length > 0 || tds.length >= 6) {
             extracted.push({
+              seqNo: Number(seqNo) || 0,
               uid,
               finalId,
-              region: String(rowObj['조사지역'] || rowObj['지역'] || '').trim(),
-              gender: String(rowObj['성별'] || '').trim(),
-              ageGroup: String(rowObj['연령'] || rowObj['연령대'] || '').trim(),
-              name: String(rowObj['이름'] || rowObj['성명'] || rowObj['응답자명'] || '').trim(),
-              age: String(rowObj['나이'] || rowObj['만나이'] || '').trim(),
-              phone: String(rowObj['전화번호'] || rowObj['연락처'] || rowObj['휴대폰'] || '').trim(),
-              completeCode: String(rowObj.COMPLETE || '').trim(),
+              region,
+              gender,
+              ageGroup,
+              name: name === '-' ? '' : name,
+              age: age === '-' ? '' : age,
+              phone: phone === '-' ? '' : phone,
+              capiStatus,
               rawObj: rowObj,
               cells: tds,
               actionText: startBtn ? (startBtn.innerText || '').trim() : '',
@@ -300,14 +337,13 @@ export async function scrapeKmacKbpiSlots({
         };
       });
 
-      if (pageSnap.headers.length > tableHeaders.length) {
+      if (pageSnap.headers.length > 0) {
         tableHeaders = pageSnap.headers;
       }
 
       let addedOnPage = 0;
       for (const item of pageSnap.extracted) {
-        // 우측 고정 열 복제 테이블(버튼만 있는 1~2칸 행) 제외
-        if (!item.uid && !item.finalId && item.cells.length < 4) continue;
+        if (!item.uid && !item.finalId && item.cells.length < 6) continue;
         const dedupKey = item.uid || (item.finalId ? `FID_${item.finalId}` : item.cells.join('|'));
         if (!dedupKey || seenKeys.has(dedupKey)) continue;
         seenKeys.add(dedupKey);
@@ -316,10 +352,15 @@ export async function scrapeKmacKbpiSlots({
       }
       emitLog(`[KMA CAPI 스크랩] 페이지 #${pageAttempt + 1}: 신규 ${addedOnPage}건 수집 (누적 ${allRows.length}건)`);
 
-      const nextPageAction = await listPage.evaluate(({ seenPages }) => {
+      const currentPgNum = pageAttempt + 1;
+      const targetNextPgNum = currentPgNum + 1;
+
+      const nextPageAction = await listPage.evaluate(({ seenPages, nextPgTarget }) => {
         document.querySelectorAll('[data-kbpi-scrape-next]').forEach(el => el.removeAttribute('data-kbpi-scrape-next'));
+
+        // 1) data-page 속성 기반 페이지 링크
         const dataPageLinks = Array.from(
-          document.querySelectorAll('.pagination .page-link[data-page], .paging a[data-page], a[data-page], button[data-page]')
+          document.querySelectorAll('[data-page]')
         )
           .map(el => ({ el, pg: Number(el.getAttribute('data-page')) }))
           .filter(x => Number.isFinite(x.pg) && x.pg > 1 && !seenPages.includes(x.pg))
@@ -327,33 +368,56 @@ export async function scrapeKmacKbpiSlots({
 
         if (dataPageLinks[0]) {
           dataPageLinks[0].el.setAttribute('data-kbpi-scrape-next', '1');
-          return { hasNext: true, nextPgNum: dataPageLinks[0].pg };
+          return { hasNext: true, nextPgNum: dataPageLinks[0].pg, method: 'data-page' };
         }
 
-        const nextPg = Array.from(document.querySelectorAll('.pagination a, .paging a, nav a, nav button'))
-          .find(el => {
-            const t = (el.innerText || '').trim();
-            const parentDisabled = el.closest('.disabled') !== null;
-            return el.offsetParent !== null && /^(다음|>|›)$/.test(t) && !el.disabled && !el.classList.contains('disabled') && !parentDisabled;
-          });
-        if (nextPg) {
-          nextPg.setAttribute('data-kbpi-scrape-next', '1');
-          return { hasNext: true, nextPgNum: seenPages.length + 1 };
+        // 2) SPA 페이지네이션 내 정확한 다음 숫자 버튼("2", "3", "4"...) 탐색
+        //    테이블(tbody/thead) 바깥의 클릭 가능한 버튼/링크 중 텍스트가 정확히 nextPgTarget 인 요소 우선 선택!
+        const allClickables = Array.from(
+          document.querySelectorAll('nav button, nav a, ul li button, ul li a, .pagination button, .pagination a, .paging button, .paging a, button, a, li[role="listitem"], span[role="button"]')
+        ).filter(el => {
+          if (el.closest('table')) return false;
+          if (el.offsetParent === null || el.disabled) return false;
+          if (el.classList.contains('disabled') || el.closest('.disabled') || el.getAttribute('aria-disabled') === 'true') return false;
+          return true;
+        });
+
+        const exactNumBtn = allClickables.find(el => (el.innerText || '').trim() === String(nextPgTarget));
+        if (exactNumBtn) {
+          exactNumBtn.setAttribute('data-kbpi-scrape-next', '1');
+          return { hasNext: true, nextPgNum: nextPgTarget, method: `num-${nextPgTarget}` };
         }
+
+        // 3) 일반 다음(>, ›, 다음, Next) 버튼 탐색 (테이블 바깥)
+        const nextArrowBtn = allClickables.find(el => {
+          const t = (el.innerText || el.getAttribute('aria-label') || '').trim();
+          return /^(다음|다음\s*페이지|next|>|›|»)$/i.test(t);
+        });
+        if (nextArrowBtn) {
+          nextArrowBtn.setAttribute('data-kbpi-scrape-next', '1');
+          return { hasNext: true, nextPgNum: nextPgTarget, method: 'arrow-next' };
+        }
+
         return { hasNext: false };
-      }, { seenPages: Array.from(visitedPages) });
+      }, { seenPages: Array.from(visitedPages), nextPgTarget: targetNextPgNum });
 
       if (nextPageAction.hasNext && addedOnPage > 0) {
         visitedPages.add(nextPageAction.nextPgNum);
+        emitLog(`[KMA CAPI 스크랩] 다음 페이지(#${nextPageAction.nextPgNum}, ${nextPageAction.method}) 이동...`);
         await listPage.evaluate(() => {
           const el = document.querySelector('[data-kbpi-scrape-next="1"]');
-          if (el) el.click();
+          if (el) {
+            el.scrollIntoView({ block: 'center', inline: 'center' });
+            el.click();
+          }
         });
-        await listPage.waitForTimeout(1600);
+        await listPage.waitForTimeout(1800);
       } else {
         break;
       }
     }
+
+    allRows.sort((a, b) => (a.seqNo || 0) - (b.seqNo || 0));
 
     return {
       success: true,
