@@ -2082,8 +2082,9 @@ export function registerCampaignRoutes({
     else if (nextExp === '있음' && configs[slotIdx].topBrand === '없음') configs[slotIdx].topBrand = '';
     target.categoryConfigs = normalizeCategoryConfigs(configs, Math.max(20, Number(slot) || 1), target);
 
+    const kbpiAccountId = String(campaign.loginId || '5911000005645').trim();
     CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb });
-    persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir });
+    persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir, loginId: kbpiAccountId, tabName: kbpiAccountId });
     logger.broadcast({
       type: 'QUOTA_UPDATED',
       campaignId: campaign.id,
@@ -2094,6 +2095,7 @@ export function registerCampaignRoutes({
       syncKbpiProgressToGoogleSheet({
         quotaDatabase: quotaDb,
         sheetUrl: campaign.googleSheetUrl || KBPI_DEFAULT_SHEET_URL,
+        tabName: kbpiAccountId,
         quotasDir
       }).catch(err => logger.warn(`[K-BPI 토글 시트 동기화 경고] ${err.message}`));
     }
@@ -2257,8 +2259,9 @@ export function registerCampaignRoutes({
         });
       }
 
+      const kbpiAccountId = String(campaign.loginId || '5911000005645').trim();
       CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb });
-      persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir });
+      persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir, loginId: kbpiAccountId, tabName: kbpiAccountId });
       logger.broadcast({
         type: 'QUOTA_UPDATED',
         campaignId: campaign.id,
@@ -2269,6 +2272,7 @@ export function registerCampaignRoutes({
         syncKbpiProgressToGoogleSheet({
           quotaDatabase: quotaDb,
           sheetUrl: campaign.googleSheetUrl || KBPI_DEFAULT_SHEET_URL,
+          tabName: kbpiAccountId,
           quotasDir
         }).catch(err => logger.warn(`[K-BPI 가이드 일괄 시트 동기화 경고] ${err.message}`));
       }
@@ -2360,8 +2364,9 @@ export function registerCampaignRoutes({
         onProgress: ({ message }) => logger.info(`[K-BPI 읽기전용 응답동기화] ${message}`)
       });
 
+      const kbpiAccountId = String(campaign.loginId || '5911000005645').trim();
       CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb });
-      persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir });
+      persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir, loginId: kbpiAccountId, tabName: kbpiAccountId });
 
       const summary = buildKbpiResponseSummary(campaign);
       res.json({

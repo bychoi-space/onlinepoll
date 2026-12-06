@@ -344,6 +344,7 @@ export function registerExecutionRoutes({
         const synced = await pullKbpiSheetOverrides({
           quotaDatabase: quotaDb,
           sheetId: KBPI_DEFAULT_SHEET_ID,
+          tabName: String(campaign.loginId || '5911000005645').trim(),
           quotasDir
         });
         if (synced?.quotaDatabase?.length > 0) {
@@ -866,12 +867,14 @@ export function registerExecutionRoutes({
             if (result.surveyDong) targetBiz.surveyDong = result.surveyDong;
             targetBiz.pilotAt = new Date().toISOString();
             try {
-              persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir });
+              const kbpiAccountId = String(campaign.loginId || '5911000005645').trim();
+              persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir, loginId: kbpiAccountId, tabName: kbpiAccountId });
               const kbpiPol = campaign.kbpiPolicy || campaign.masterBaseline?.policy || policy || {};
               if (kbpiPol.autoSyncGoogleSheet !== false) {
                 syncKbpiProgressToGoogleSheet({
                   quotaDatabase: quotaDb,
                   sheetUrl: campaign.googleSheetUrl || KBPI_DEFAULT_SHEET_URL,
+                  tabName: kbpiAccountId,
                   quotasDir
                 }).catch(syncErr => logger.warn(`[K-BPI 구글시트 기록 경고] ${syncErr.message}`));
               }
@@ -1218,6 +1221,7 @@ export function registerExecutionRoutes({
         const synced = await pullKbpiSheetOverrides({
           quotaDatabase: quotaDb,
           sheetId: KBPI_DEFAULT_SHEET_ID,
+          tabName: String(campaign.loginId || '5911000005645').trim(),
           quotasDir
         });
         if (synced?.quotaDatabase?.length > 0) {
@@ -1284,6 +1288,9 @@ export function registerExecutionRoutes({
     const targets = quotaDb.filter(b => {
       const idx = Number(b.index || b.seq || b.slotIndex || 1);
       if (b.isClosedBiz || String(b.bizStatus || '').includes('폐업') || String(b.bizStatus || '').includes('휴업') || b.quotaStatus === 'excluded') {
+        return false;
+      }
+      if (isKmacKbpi && (!String(b.name || '').trim() || !String(b.phone || '').trim())) {
         return false;
       }
       if (selectedIndexSet) {
@@ -1931,11 +1938,13 @@ export function registerExecutionRoutes({
               if (result.surveyDong) biz.surveyDong = result.surveyDong;
               biz.completedAt = new Date().toISOString();
               try {
-                persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir });
+                const kbpiAccountId = String(campaign.loginId || '5911000005645').trim();
+                persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir, loginId: kbpiAccountId, tabName: kbpiAccountId });
                 if (effectivePolicy.autoSyncGoogleSheet !== false) {
                   await scheduleBatchGoogleSheetSync(campaign.id, () => syncKbpiProgressToGoogleSheet({
                     quotaDatabase: CampaignStore.getCampaignById(campaign.id)?.quotaDatabase || quotaDb,
                     sheetUrl: campaign.googleSheetUrl || KBPI_DEFAULT_SHEET_URL,
+                    tabName: kbpiAccountId,
                     quotasDir
                   }), { everyN: 5 }).catch(syncErr => logger.warn(`[K-BPI 배치 구글시트 기록 경고] ${syncErr.message}`));
                 }
@@ -2357,6 +2366,7 @@ export function registerExecutionRoutes({
         const synced = await pullKbpiSheetOverrides({
           quotaDatabase: quotaDb,
           sheetId: KBPI_DEFAULT_SHEET_ID,
+          tabName: String(campaign.loginId || '5911000005645').trim(),
           quotasDir
         });
         if (synced?.quotaDatabase?.length > 0) {
@@ -2808,12 +2818,14 @@ export function registerExecutionRoutes({
             }
             refreshedTarget.completedAt = new Date().toISOString();
             try {
-              persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir });
+              const kbpiAccountId = String(campaign.loginId || '5911000005645').trim();
+              persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir, loginId: kbpiAccountId, tabName: kbpiAccountId });
               const kbpiPol = campaign.kbpiPolicy || campaign.masterBaseline?.policy || {};
               if (kbpiPol.autoSyncGoogleSheet !== false) {
                 await syncKbpiProgressToGoogleSheet({
                   quotaDatabase: quotaDb,
                   sheetUrl: campaign.googleSheetUrl || KBPI_DEFAULT_SHEET_URL,
+                  tabName: kbpiAccountId,
                   quotasDir
                 }).catch(syncErr => logger.warn(`[K-BPI 단건 구글시트 기록 경고] ${syncErr.message}`));
               }
@@ -3174,10 +3186,12 @@ export function registerExecutionRoutes({
       return res.status(400).json({ error: '캠페인에 구축된 조사 쿼터가 없습니다.' });
     }
 
+    const kbpiAccountId = String(campaign.loginId || '5911000005645').trim();
     try {
       const synced = await pullKbpiSheetOverrides({
         quotaDatabase: quotaDb,
         sheetId: KBPI_DEFAULT_SHEET_ID,
+        tabName: kbpiAccountId,
         quotasDir
       });
       if (synced?.quotaDatabase?.length > 0) {
@@ -3187,9 +3201,10 @@ export function registerExecutionRoutes({
       logger.warn(`[K-BPI HTML 분석 사전 시트 동기화 경고] ${pullWarn.message}`);
     }
 
+    const isInvalidInspectSlot = (b) => b.quotaStatus === 'completed' || b.quotaStatus === 'excluded' || !String(b.name || '').trim() || !String(b.phone || '').trim() || String(b.status || '') === '완료';
     let targetBiz = quotaDb.find(b => Number(b.index || b.seq) === Number(quotaIndex)) || quotaDb[Math.max(0, Number(quotaIndex) - 1)];
-    if (targetBiz && (targetBiz.quotaStatus === 'completed' || String(targetBiz.status || '') === '완료')) {
-      const firstNonCompleted = quotaDb.find(b => b.quotaStatus !== 'completed' && String(b.status || '') !== '완료');
+    if (targetBiz && isInvalidInspectSlot(targetBiz)) {
+      const firstNonCompleted = quotaDb.find(b => !isInvalidInspectSlot(b));
       if (firstNonCompleted) targetBiz = firstNonCompleted;
     }
     if (!targetBiz) {
@@ -3255,11 +3270,12 @@ export function registerExecutionRoutes({
           if (Array.isArray(result.categoryConfigs)) {
             targetBiz.categoryConfigs = result.categoryConfigs;
           }
-          persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir });
+          persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir, loginId: kbpiAccountId, tabName: kbpiAccountId });
           if (mergedPolicy.autoSyncGoogleSheet !== false) {
             syncKbpiProgressToGoogleSheet({
               quotaDatabase: quotaDb,
               sheetUrl: campaign.googleSheetUrl || KBPI_DEFAULT_SHEET_URL,
+              tabName: kbpiAccountId,
               quotasDir
             }).catch(syncErr => logger.warn(`[K-BPI HTML 분석 시트 동기화 경고] ${syncErr.message}`));
           }
@@ -3336,11 +3352,13 @@ export function registerExecutionRoutes({
       policy = {}
     } = req.body || {};
 
+    const kbpiAccountId = String(campaign.loginId || '5911000005645').trim();
     const quotaDb = campaign.quotaDatabase || [];
     try {
       const synced = await pullKbpiSheetOverrides({
         quotaDatabase: quotaDb,
         sheetId: KBPI_DEFAULT_SHEET_ID,
+        tabName: kbpiAccountId,
         quotasDir
       });
       if (synced?.quotaDatabase?.length > 0) {
@@ -3357,7 +3375,7 @@ export function registerExecutionRoutes({
     const targets = quotaDb.filter((item, idx) => {
       const seq = Number(item.seq || item.index || (idx + 1));
       if (selectedSet && !selectedSet.has(seq)) return false;
-      if (item.quotaStatus === 'completed' || String(item.status || '').trim() === '완료') return false;
+      if (item.quotaStatus === 'completed' || item.quotaStatus === 'excluded' || !String(item.name || '').trim() || !String(item.phone || '').trim() || String(item.status || '').trim() === '완료') return false;
       return true;
     });
 
@@ -3433,7 +3451,7 @@ export function registerExecutionRoutes({
             }
 
             CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb });
-            persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir });
+            persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir, loginId: kbpiAccountId, tabName: kbpiAccountId });
             logger.broadcast({
               type: 'QUOTA_UPDATED',
               campaignId: campaign.id,
@@ -3444,6 +3462,7 @@ export function registerExecutionRoutes({
               await syncKbpiProgressToGoogleSheet({
                 quotaDatabase: quotaDb,
                 sheetUrl: campaign.googleSheetUrl || KBPI_DEFAULT_SHEET_URL,
+                tabName: kbpiAccountId,
                 quotasDir
               }).catch(syncErr => logger.warn(`[K-BPI 중간 시트 동기화 경고] ${syncErr.message}`));
             }
@@ -3453,11 +3472,12 @@ export function registerExecutionRoutes({
         logger.error(`[K-BPI 일괄 스캔 치명 오류] ${err.message}`);
       } finally {
         try {
-          persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir });
+          persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir, loginId: kbpiAccountId, tabName: kbpiAccountId });
           if (autoSyncSheet !== false) {
             const syncRes = await syncKbpiProgressToGoogleSheet({
               quotaDatabase: quotaDb,
               sheetUrl: campaign.googleSheetUrl || KBPI_DEFAULT_SHEET_URL,
+              tabName: kbpiAccountId,
               quotasDir
             });
             logger.info(`☁️ [K-BPI 구글 시트 최종 기록] ${syncRes?.message || '동기화 완료'}`);

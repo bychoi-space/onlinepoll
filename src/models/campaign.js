@@ -333,7 +333,7 @@ export function createCampaign(data = {}) {
       loginPw: data.loginPw || '',
       surveyorName: data.surveyorName || '',
       googleSheetUrl: data.googleSheetUrl || '',
-      quotaSourceFile: data.quotaSourceFile || 'quota_kmac_kbpi_5911000005645.json',
+      quotaSourceFile: data.quotaSourceFile || `quota_kmac_kbpi_${String(data.loginId || '5911000005645').trim()}.json`,
       kbpiPolicy: {
         pilotStopAtStep: 'FINAL_WAIT',
         stopBeforeComplete: true,
