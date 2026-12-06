@@ -1318,6 +1318,8 @@ export function seedInitialCampaigns({
         if (kbpi2List.length > 0) {
           const allNow2 = CampaignStore.getAllCampaigns();
           const existingKbpi2 = allNow2.find(c => c.id === kbpi2CampId);
+          const baseKbpiCamp = allNow2.find(c => c.id === 'camp_kmac_kbpi_5911000005645');
+          const inheritedProxy = baseKbpiCamp?.kbpiPolicy?.proxyServer || process.env.KBPI_PROXY_SERVER || '';
           const defaultKbpi2Policy = {
             pilotStopAtStep: 'FINAL_GATE',
             pilotStopMigratedV31: true,
@@ -1332,7 +1334,7 @@ export function seedInitialCampaigns({
             teenAutoNoneUnfitCategories: true,
             autoSyncGoogleSheet: true,
             customFoodLivingChannels: '편의점, 동네슈퍼, 이마트, 쿠팡, 홈플러스, 롯데마트, GS25, CU, 컬리, 네이버쇼핑',
-            proxyServer: ''
+            proxyServer: inheritedProxy
           };
           if (!existingKbpi2) {
             CampaignStore.createCampaign({

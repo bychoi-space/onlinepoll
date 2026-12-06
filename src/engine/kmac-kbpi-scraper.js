@@ -215,34 +215,153 @@ export async function scrapeKmacKbpiSlots({
       emitLog
     });
 
-    const scraped = await listPage.evaluate(() => {
-      const headers = Array.from(document.querySelectorAll('table thead th')).map(th => (th.innerText || '').trim());
-      const rows = [];
-      document.querySelectorAll('table tbody tr').forEach((tr) => {
-        const tds = Array.from(tr.querySelectorAll('td')).map(td => (td.innerText || '').trim());
-        const rowText = (tr.innerText || '').trim();
-        const uidMatch = rowText.match(/Q\d{10,}/);
-        const startBtn = tr.querySelector('button, a');
-        if (tds.length >= 5) {
-          rows.push({
-            cells: tds,
-            uid: uidMatch ? uidMatch[0] : '',
-            actionText: startBtn ? (startBtn.innerText || '').trim() : '',
-            actionHref: startBtn && startBtn.getAttribute ? (startBtn.getAttribute('href') || startBtn.getAttribute('onclick') || '') : ''
-          });
-        }
-      });
-      return {
-        url: location.href,
-        title: document.title,
-        headers,
-        rows
-      };
+    // 1) ROW_PER_PAGE 셀렉터가 존재하면 최대 표시 개수(500/200/100)로 확장
+    const expanded = await listPage.evaluate(() => {
+      const sel = document.querySelector('select.ROW_PER_PAGE, select[name*="per" i], select[name*="row" i]');
+      if (!sel) return null;
+      const opts = Array.from(sel.options || []).map(o => o.value);
+      const best = ['500', '300', '200', '100'].find(v => opts.includes(v)) || opts[opts.length - 1];
+      if (best && sel.value !== best) {
+        sel.value = best;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        if (typeof $ !== 'undefined') $(sel).val(best).trigger('change');
+        return best;
+      }
+      return null;
+    }).catch(err => {
+      emitLog(`ROW_PER_PAGE 확장 경고: ${err.message}`, 'warn');
+      return null;
     });
+    if (expanded) {
+      emitLog(`[KMA CAPI] 페이지당 표시 개수 ${expanded}개로 확장 대기...`);
+      await listPage.waitForTimeout(2000);
+    }
+
+    const allRows = [];
+    const seenKeys = new Set();
+    const visitedPages = new Set([1]);
+    let tableHeaders = [];
+
+    for (let pageAttempt = 0; pageAttempt < 20; pageAttempt++) {
+      const pageSnap = await listPage.evaluate(() => {
+        const headers = Array.from(
+          document.querySelectorAll('table.list-data thead th, table thead th')
+        ).map(th => (th.innerText || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+
+        const rawRows = Array.from(
+          document.querySelectorAll('table.list-data tbody tr, table tbody tr')
+        ).filter(tr => !tr.closest('thead'));
+
+        const extracted = [];
+        for (const tr of rawRows) {
+          let rowObj = {};
+          const rawAttr = tr.getAttribute('data-object');
+          if (rawAttr) {
+            try { rowObj = JSON.parse(rawAttr); } catch (_) { rowObj = {}; }
+          }
+          const tds = Array.from(tr.querySelectorAll('td')).map(td => (td.innerText || '').replace(/\s+/g, ' ').trim());
+          const rowText = (tr.innerText || '').replace(/\s+/g, ' ').trim();
+          const uidMatch = rowText.match(/Q\d{8,}/);
+          const uid = String(
+            tr.getAttribute('data-uid') ||
+            rowObj._id ||
+            rowObj.UID ||
+            rowObj['고유번호'] ||
+            (uidMatch ? uidMatch[0] : '')
+          ).trim();
+          const finalId = String(
+            rowObj['최종id'] ?? rowObj['최종ID'] ?? rowObj.FINAL_ID ?? ''
+          ).trim();
+          const startBtn = tr.querySelector('button, a');
+
+          if (uid || finalId || Object.keys(rowObj).length > 0 || tds.length >= 4) {
+            extracted.push({
+              uid,
+              finalId,
+              region: String(rowObj['조사지역'] || rowObj['지역'] || '').trim(),
+              gender: String(rowObj['성별'] || '').trim(),
+              ageGroup: String(rowObj['연령'] || rowObj['연령대'] || '').trim(),
+              name: String(rowObj['이름'] || rowObj['성명'] || rowObj['응답자명'] || '').trim(),
+              age: String(rowObj['나이'] || rowObj['만나이'] || '').trim(),
+              phone: String(rowObj['전화번호'] || rowObj['연락처'] || rowObj['휴대폰'] || '').trim(),
+              completeCode: String(rowObj.COMPLETE || '').trim(),
+              rawObj,
+              cells: tds,
+              actionText: startBtn ? (startBtn.innerText || '').trim() : '',
+              actionHref: startBtn && startBtn.getAttribute ? (startBtn.getAttribute('href') || startBtn.getAttribute('onclick') || '') : ''
+            });
+          }
+        }
+        return {
+          url: location.href,
+          title: document.title,
+          headers,
+          extracted
+        };
+      });
+
+      if (pageSnap.headers.length > tableHeaders.length) {
+        tableHeaders = pageSnap.headers;
+      }
+
+      let addedOnPage = 0;
+      for (const item of pageSnap.extracted) {
+        // 우측 고정 열 복제 테이블(버튼만 있는 1~2칸 행) 제외
+        if (!item.uid && !item.finalId && item.cells.length < 4) continue;
+        const dedupKey = item.uid || (item.finalId ? `FID_${item.finalId}` : item.cells.join('|'));
+        if (!dedupKey || seenKeys.has(dedupKey)) continue;
+        seenKeys.add(dedupKey);
+        allRows.push(item);
+        addedOnPage++;
+      }
+      emitLog(`[KMA CAPI 스크랩] 페이지 #${pageAttempt + 1}: 신규 ${addedOnPage}건 수집 (누적 ${allRows.length}건)`);
+
+      const nextPageAction = await listPage.evaluate(({ seenPages }) => {
+        document.querySelectorAll('[data-kbpi-scrape-next]').forEach(el => el.removeAttribute('data-kbpi-scrape-next'));
+        const dataPageLinks = Array.from(
+          document.querySelectorAll('.pagination .page-link[data-page], .paging a[data-page], a[data-page], button[data-page]')
+        )
+          .map(el => ({ el, pg: Number(el.getAttribute('data-page')) }))
+          .filter(x => Number.isFinite(x.pg) && x.pg > 1 && !seenPages.includes(x.pg))
+          .sort((a, b) => a.pg - b.pg);
+
+        if (dataPageLinks[0]) {
+          dataPageLinks[0].el.setAttribute('data-kbpi-scrape-next', '1');
+          return { hasNext: true, nextPgNum: dataPageLinks[0].pg };
+        }
+
+        const nextPg = Array.from(document.querySelectorAll('.pagination a, .paging a, nav a, nav button'))
+          .find(el => {
+            const t = (el.innerText || '').trim();
+            const parentDisabled = el.closest('.disabled') !== null;
+            return el.offsetParent !== null && /^(다음|>|›)$/.test(t) && !el.disabled && !el.classList.contains('disabled') && !parentDisabled;
+          });
+        if (nextPg) {
+          nextPg.setAttribute('data-kbpi-scrape-next', '1');
+          return { hasNext: true, nextPgNum: seenPages.length + 1 };
+        }
+        return { hasNext: false };
+      }, { seenPages: Array.from(visitedPages) });
+
+      if (nextPageAction.hasNext && addedOnPage > 0) {
+        visitedPages.add(nextPageAction.nextPgNum);
+        await listPage.evaluate(() => {
+          const el = document.querySelector('[data-kbpi-scrape-next="1"]');
+          if (el) el.click();
+        });
+        await listPage.waitForTimeout(1600);
+      } else {
+        break;
+      }
+    }
 
     return {
       success: true,
-      ...scraped
+      url: listPage.url(),
+      loginId,
+      totalCount: allRows.length,
+      headers: tableHeaders,
+      rows: allRows
     };
   } finally {
     await browser.close().catch(err => console.warn('[K-BPI Scraper close 경고]', err.message));

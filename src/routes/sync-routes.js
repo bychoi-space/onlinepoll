@@ -40,6 +40,7 @@ import {
   syncKbpiUsageRateTabToGoogleSheet,
   applyKbpiUsageRateSheetAndSync
 } from '../utils/kmac-kbpi-sheet-sync.js';
+import { scrapeKmacKbpiSlots } from '../engine/kmac-kbpi-scraper.js';
 import {
   RELIM_FORESTRY_SHEET_URL,
   RELIM_FORESTRY_QUOTA_XLSX,
@@ -1148,6 +1149,34 @@ export function registerSyncRoutes({
     } catch (err) {
       logger.error('[K-BPI 구글시트 동기화 오류]', err);
       return res.status(500).json({ error: '구글 시트 동기화 실패: ' + err.message });
+    }
+  });
+
+  // [KMAC K-BPI] 신규 조사원 계정 CAPI 슬롯 현황(전 페이지) 실시간 조회·스크랩 API
+  app.post('/api/kbpi/scrape-slots', async (req, res) => {
+    try {
+      const loginId = String(req.body?.loginId || KBPI_DEFAULT_TAB_NAME).trim();
+      const loginPw = String(req.body?.loginPw || loginId).trim();
+      const baseCamp = CampaignStore.getCampaignById('camp_kmac_kbpi_5911000005645');
+      const proxyServer = String(
+        req.body?.proxyServer ||
+        baseCamp?.kbpiPolicy?.proxyServer ||
+        process.env.KBPI_PROXY_SERVER ||
+        ''
+      ).trim();
+
+      logger.info(`[K-BPI 슬롯 스크랩 시작] loginId=${loginId} (proxy=${proxyServer || 'direct'})`);
+      const scraped = await scrapeKmacKbpiSlots({
+        loginId,
+        loginPw,
+        proxyServer,
+        emitLog: (msg) => logger.info(msg)
+      });
+      logger.success(`[K-BPI 슬롯 스크랩 완료] loginId=${loginId}, 수집 슬롯=${scraped.totalCount}건`);
+      return res.json(scraped);
+    } catch (err) {
+      logger.error('[K-BPI 슬롯 스크랩 오류]', err);
+      return res.status(500).json({ success: false, error: err.message });
     }
   });
 
