@@ -218,81 +218,117 @@ export function persistRelimForestryQuota({ quotaDatabase = [], quotasDir, accou
  * 컨택시스템(mlist.asp / reportview.asp) 실시간 Web 상태 및 전국 KSIC 할당 마감 여부 조회
  */
 export async function fetchRelimLiveStatus({ accountKey = '2009' } = {}) {
-  const browser = await launchChromium({ headless: true, args: ['--ignore-certificate-errors', '--disable-gpu'] });
   try {
-    const context = await browser.newContext({ ignoreHTTPSErrors: true });
-    const page = await context.newPage();
-    await page.goto(RELIM_FORESTRY_MLIST_URL, { waitUntil: 'domcontentloaded', timeout: 25000 });
-    if ((await page.locator('#akey').count()) > 0) {
-      await page.fill('#akey', String(accountKey));
-      await Promise.all([
-        page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 25000 }),
-        page.evaluate(() => {
-          if (typeof window.frmFormChk === 'function') window.frmFormChk();
-          else document.frm.submit();
-        })
-      ]);
-    }
-    await page.waitForTimeout(800);
+    const https = await import('https');
+    const agent = new https.Agent({ rejectUnauthorized: false });
+    const jar = {};
+    const updateJar = (setCookies = []) => {
+      for (const c of setCookies) {
+        const [kv] = String(c).split(';');
+        const eq = kv.indexOf('=');
+        if (eq > 0) jar[kv.slice(0, eq).trim()] = kv.slice(eq + 1).trim();
+      }
+    };
+    const cookieHeader = () => Object.entries(jar).map(([k, v]) => `${k}=${v}`).join('; ');
+
+    const httpReq = (targetUrl, { method = 'GET', body = '', referer = '' } = {}) =>
+      new Promise((resolve, reject) => {
+        const u = new URL(targetUrl);
+        const headers = {
+          'User-Agent': 'Mozilla/5.0',
+          ...(cookieHeader() ? { Cookie: cookieHeader() } : {}),
+          ...(referer ? { Referer: referer } : {})
+        };
+        if (method === 'POST') {
+          headers['Content-Type'] = 'application/x-www-form-urlencoded';
+          headers['Content-Length'] = Buffer.byteLength(body);
+        }
+        const req = https.request(
+          {
+            hostname: u.hostname,
+            port: u.port || 443,
+            path: u.pathname + u.search,
+            method,
+            headers,
+            agent,
+            timeout: 15000
+          },
+          (res) => {
+            updateJar(res.headers['set-cookie'] || []);
+            if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {
+              res.resume();
+              const nextUrl = new URL(res.headers.location, targetUrl).href;
+              httpReq(nextUrl, { method: 'GET', referer: targetUrl }).then(resolve, reject);
+              return;
+            }
+            const chunks = [];
+            res.on('data', d => chunks.push(d));
+            res.on('end', () => resolve(Buffer.concat(chunks).toString('utf-8')));
+          }
+        );
+        req.on('timeout', () => req.destroy(new Error('SP7 request timeout')));
+        req.on('error', reject);
+        if (body) req.write(body);
+        req.end();
+      });
+
+    const initHtml = await httpReq(RELIM_FORESTRY_MLIST_URL);
+    const actMatch = initHtml.match(/<form[^>]*name=["']?frm["']?[^>]*action=["']?([^"' >]+)/i);
+    const loginUrl = actMatch ? new URL(actMatch[1], RELIM_FORESTRY_MLIST_URL).href : new URL('mlist_proc.asp', RELIM_FORESTRY_MLIST_URL).href;
+    await httpReq(loginUrl, {
+      method: 'POST',
+      body: `akey=${encodeURIComponent(String(accountKey))}`,
+      referer: RELIM_FORESTRY_MLIST_URL
+    });
 
     // 1) reportview.asp 전국 KSIC 할당 현황 파싱
-    const ksicQuotaMap = await page.evaluate(async ({ reportUrl }) => {
-      const res = await fetch(reportUrl, { credentials: 'include' });
-      const html = await res.text();
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      const out = {};
-      doc.querySelectorAll('tr').forEach(tr => {
-        const cells = [...tr.querySelectorAll('td, th')].map(c => c.textContent.replace(/\s+/g, ' ').trim());
-        if (cells.length === 8 && /^\d{4,5}$/.test(cells[0])) {
-          const ksic = cells[0].padStart(5, '0');
-          const totalQuota = parseInt(cells[5].replace(/,/g, ''), 10) || 0;
-          const completed = parseInt(cells[6].replace(/,/g, ''), 10) || 0;
-          const pct = parseFloat(cells[7].replace(/,/g, '')) || 0;
-          out[ksic] = {
-            ksic,
-            name: cells[1],
-            totalQuota,
-            completed,
-            pct,
-            isFull: totalQuota > 0 && completed >= totalQuota
-          };
-        }
-      });
-      return out;
-    }, { reportUrl: RELIM_FORESTRY_REPORT_URL });
+    const repHtml = await httpReq(RELIM_FORESTRY_REPORT_URL, { referer: RELIM_FORESTRY_MLIST_URL });
+    const ksicQuotaMap = {};
+    for (const trMatch of repHtml.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
+      const cells = [...trMatch[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(m => stripHtml(m[1]));
+      if (cells.length === 8 && /^\d{4,5}$/.test(cells[0])) {
+        const ksic = cells[0].padStart(5, '0');
+        const totalQuota = parseInt(cells[5].replace(/,/g, ''), 10) || 0;
+        const completed = parseInt(cells[6].replace(/,/g, ''), 10) || 0;
+        const pct = parseFloat(cells[7].replace(/,/g, '')) || 0;
+        ksicQuotaMap[ksic] = {
+          ksic,
+          name: cells[1],
+          totalQuota,
+          completed,
+          pct,
+          isFull: totalQuota > 0 && completed >= totalQuota
+        };
+      }
+    }
 
     // 2) mlist.asp에서 완료(ws_c) 및 진행중(ws_ing) 리스트 빠른 조회
-    const webStatusByResid = await page.evaluate(async ({ mlistUrl }) => {
-      const map = {};
-      for (const flt of ['ws_c', 'ws_ing']) {
-        for (let p = 1; p <= 20; p++) {
-          const res = await fetch(`${mlistUrl}?listfilter=${flt}&page=${p}`, { credentials: 'include' });
-          const html = await res.text();
-          const doc = new DOMParser().parseFromString(html, 'text/html');
-          const rows = [...doc.querySelectorAll("tr[id^='tr_']")];
-          if (rows.length === 0) break;
-          for (const tr of rows) {
-            const tds = [...tr.querySelectorAll('td')].map(td => td.textContent.replace(/\s+/g, ' ').trim());
-            const resid = tds[0];
-            if (resid && /^\d+$/.test(resid)) {
-              map[resid] = {
-                contactResult: tds[8] || '-',
-                webStatus: flt === 'ws_c' ? 'Complete' : (tds[10] || 'Drop')
-              };
-            }
+    const webStatusByResid = {};
+    for (const flt of ['ws_c', 'ws_ing']) {
+      for (let p = 1; p <= 20; p++) {
+        const listHtml = await httpReq(`${RELIM_FORESTRY_MLIST_URL}?listfilter=${flt}&page=${p}`, {
+          referer: RELIM_FORESTRY_MLIST_URL
+        });
+        const rowMatches = [...listHtml.matchAll(/<tr[^>]*id=["']?tr_\d+["']?[^>]*>([\s\S]*?)<\/tr>/gi)];
+        if (rowMatches.length === 0) break;
+        for (const rm of rowMatches) {
+          const tds = [...rm[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(m => stripHtml(m[1]));
+          const resid = tds[0];
+          if (resid && /^\d+$/.test(resid)) {
+            webStatusByResid[resid] = {
+              contactResult: tds[8] || '-',
+              webStatus: flt === 'ws_c' ? 'Complete' : (tds[10] || 'Drop')
+            };
           }
-          if (rows.length < 20) break;
         }
+        if (rowMatches.length < 20) break;
       }
-      return map;
-    }, { mlistUrl: RELIM_FORESTRY_MLIST_URL });
+    }
 
     return { success: true, ksicQuotaMap, webStatusByResid };
   } catch (err) {
     logger.warn(`[RelimForestryScraper] 실시간 현황 조회 경고: ${err.message}`);
     return { success: false, error: err.message, ksicQuotaMap: {}, webStatusByResid: {} };
-  } finally {
-    await browser.close().catch(e => logger.warn(`[RelimForestryScraper] 브라우저 종료 경고: ${e.message}`));
   }
 }
 

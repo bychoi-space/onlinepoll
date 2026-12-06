@@ -200,6 +200,7 @@ function mergeQuotaItem(prev, remoteItem) {
     bizStatus: resolvedBizStatus,
     quotaStatus: resetErroredHrcRow ? 'ready' : resolvedQuotaStatus,
     status: resetErroredHrcRow ? ((prev.progress && prev.progress !== '0%') ? '진행중' : '대기') : resolvedStatus,
+    ...(isEitherDone ? { progress: '100%' } : {}),
     completedAt: prev.completedAt || remoteItem.completedAt || '',
     pilotAt: remoteItem.pilotAt || prev.pilotAt || '',
     ...(prev.giftSigned || remoteItem.giftSigned

@@ -1511,14 +1511,21 @@ export function seedInitialCampaigns({
             ];
             let relimChanged = false;
             for (const curItem of existingRelim.quotaDatabase) {
+              const seedItem = seedByResid.get(String(curItem.resid));
+              if (!seedItem) continue;
+              if (seedItem.quotaStatus === 'completed' && curItem.quotaStatus !== 'completed') {
+                curItem.quotaStatus = 'completed';
+                curItem.status = seedItem.status || '완료(100%)';
+                curItem.progress = '100%';
+                if (seedItem.completedAt && !curItem.completedAt) curItem.completedAt = seedItem.completedAt;
+                relimChanged = true;
+              }
               const isLocked =
                 curItem.quotaStatus === 'pilot_done' ||
                 curItem.quotaStatus === 'completed' ||
                 String(curItem.status || '').includes('99%') ||
                 String(curItem.status || '').includes('완료');
               if (isLocked) continue;
-              const seedItem = seedByResid.get(String(curItem.resid));
-              if (!seedItem) continue;
               if (seedItem.mbzEnrichedAt && seedItem.mbzEnrichedAt !== curItem.mbzEnrichedAt) {
                 for (const fk of mbzSyncFields) {
                   if (seedItem[fk] !== undefined) curItem[fk] = seedItem[fk];

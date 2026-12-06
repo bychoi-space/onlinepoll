@@ -1168,9 +1168,9 @@ if (relimAxes.length < 4 || relimAxes[0].id !== 'role_ksic') {
 }
 
 const relimTbody = makeEl('quota-table-body');
-const pilotSample = relimRows.find(r => String(r.resid) === '72616') || relimRows[0];
+const readySample = relimRows.find(r => r.quotaStatus === 'ready' && r.effectiveRole === '선정(유효)') || relimRows[0];
 quotaRenderers.renderRelimForestryQuotaTable({
-  db: [relimRows[0], pilotSample],
+  db: [relimRows[0], readySample],
   quotaTableBody: relimTbody,
   checkedRelimSeqs: new Set([1]),
   activeAxisId: 'role_ksic',
@@ -1179,7 +1179,11 @@ quotaRenderers.renderRelimForestryQuotaTable({
   onSelectionChange: () => {},
   onTriggerBatchRun: () => {}
 });
-if (!relimTbody.innerHTML.includes(relimRows[0].companyName.slice(0, 4)) || !relimTbody.innerHTML.includes('99%')) {
+if (
+  !relimTbody.innerHTML.includes(relimRows[0].companyName.slice(0, 4)) ||
+  !relimTbody.innerHTML.includes('100%') ||
+  !relimTbody.innerHTML.includes('99%')
+) {
   throw new Error('relim_forestry quota table render failed');
 }
 console.log('✅ [추가 검증] 2025년 산림·정원산업조사(342건 기초데이터 · 유효목표 197건 · KSIC 46101/46104 100% 정합 · ≤10자 주관식 · DQ 99% 안전대기 · 모의 DOM) 100% 통과');

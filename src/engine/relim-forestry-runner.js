@@ -222,7 +222,7 @@ export async function runRelimForestrySurvey({
     const msg = dialog.message() || '';
     alertMessages.push(msg);
     emitLog(`[ALERT] 🔔 ${msg}`, 'warn', '알림');
-    if (msg.includes('이미 참여하신 조사') || msg.includes('이미 응답')) {
+    if (msg.includes('이미 참여') || msg.includes('이미 응답')) {
       alreadyCompletedOnServer = true;
     }
     try {
@@ -236,7 +236,7 @@ export async function runRelimForestrySurvey({
     if (!page) {
       ownBrowser = await launchChromium({
         headless: true,
-        args: ['--ignore-certificate-errors', '--disable-gpu']
+        args: ['--ignore-certificate-errors', '--disable-gpu', '--disable-dev-shm-usage']
       });
       const context = await ownBrowser.newContext({
         deviceMode: 'survey',
@@ -252,8 +252,25 @@ export async function runRelimForestrySurvey({
     page.on('dialog', dialogHandler);
 
     emitLog(`🚀 [산림·정원산업조사] 진입 시작: [${akey}] ${companyName} (resid=${resid}, KSIC=${ksic}, 산림비중=${profile.forestryRatioPct}%)`, 'info', '진입');
-    await page.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.waitForTimeout(900);
+    await page.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(navErr => {
+      if (!alreadyCompletedOnServer && !page.isClosed()) throw navErr;
+    });
+    if (!page.isClosed()) {
+      await page.waitForTimeout(900);
+    }
+
+    if (alreadyCompletedOnServer || page.isClosed()) {
+      emitLog(`ℹ️ [${companyName}] 서버에서 이미 완료(100%)된 조사 건입니다.`, 'warn', '완료확인');
+      return {
+        success: true,
+        completed: true,
+        alreadyCompleted: true,
+        stoppedAt99: false,
+        finalStep: 59,
+        progressRate: '100%',
+        submittedAnswers
+      };
+    }
 
     // 인트로 커버 페이지(#btnStart '설문 시작하기') 처리
     if ((await page.locator('#btnStart').count()) > 0) {
@@ -262,10 +279,11 @@ export async function runRelimForestrySurvey({
       await page.waitForTimeout(1000);
     }
 
-    if (alreadyCompletedOnServer) {
+    if (alreadyCompletedOnServer || page.isClosed()) {
       emitLog(`ℹ️ [${companyName}] 서버에서 이미 완료(100%)된 조사 건입니다.`, 'warn', '완료확인');
       return {
         success: true,
+        completed: true,
         alreadyCompleted: true,
         stoppedAt99: false,
         finalStep: 59,
@@ -417,6 +435,7 @@ export async function runRelimForestrySurvey({
 
           return {
             success: true,
+            completed: false,
             alreadyCompleted: false,
             stoppedAt99: true,
             finalStep: stepNum || 58,
@@ -425,6 +444,57 @@ export async function runRelimForestrySurvey({
             submittedAnswers
           };
         }
+
+        emitLog(`✅ [최종 제출 진행] ${stepFile} (DQ 작성자 정보 기입 완료) — 최종 제출(100% 완료)을 수행합니다.`, 'info', '최종제출');
+        await page.evaluate(() => {
+          const btn = document.querySelector('#BtnNextPage');
+          if (btn) btn.click();
+          else if (typeof window.frmFormChk === 'function') window.frmFormChk();
+        });
+
+        let finalUrl = '';
+        let finalBody = '';
+        for (let w = 0; w < 20; w++) {
+          await new Promise(r => setTimeout(r, 450));
+          if (page.isClosed() || alreadyCompletedOnServer) break;
+          try {
+            const st = await page.evaluate(() => ({
+              url: location.href,
+              body: (document.body?.innerText || '').replace(/\s+/g, ' ').trim(),
+              promptMsg: (document.querySelector('.jqimessage, .jBox-content')?.innerText || '').replace(/\s+/g, ' ').trim()
+            }));
+            finalUrl = st.url || '';
+            finalBody = st.body || '';
+            if (st.promptMsg && /svyi058\.asp/i.test(finalUrl)) {
+              throw new Error(`DQ 최종 제출 검증 실패: ${st.promptMsg}`);
+            }
+            if (
+              /out\.asp|end\.asp|mlist\.asp|mexec\.asp|about:blank/i.test(finalUrl) ||
+              /감사합니다|완료되었습니다|종료되었습니다|참여해\s*주셔서/.test(finalBody)
+            ) {
+              break;
+            }
+          } catch (navErr) {
+            if (String(navErr.message || '').startsWith('DQ 최종 제출 검증 실패')) throw navErr;
+            if (page.isClosed()) break;
+          }
+        }
+
+        if (alertMessages.some(m => m.includes('정상적인 설문참여가 아닙니다'))) {
+          throw new Error(`비정상 설문참여 알림 감지: ${alertMessages.join(' / ')}`);
+        }
+
+        emitLog(`🎉 [100% 조사완료] ${companyName} (resid=${resid}) 최종 제출 완료!`, 'success', '완료');
+        return {
+          success: true,
+          completed: true,
+          alreadyCompleted: false,
+          stoppedAt99: false,
+          finalStep: 59,
+          progressRate: '100%',
+          finalUrl,
+          submittedAnswers
+        };
       }
 
       // svyI003.asp의 조건부 활성화(Q8 -> Q8a, Q13 -> Q13a_1/Q13b_2)는 라디오 클릭 후 짧은 대기가 필요함

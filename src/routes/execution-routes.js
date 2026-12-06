@@ -1289,7 +1289,7 @@ export function registerExecutionRoutes({
       if (selectedIndexSet) {
         if (!selectedIndexSet.has(idx)) return false;
         if (isItemStrictlyCompleted(b)) return false;
-        if ((isRelimForestry || isEnergyTransportPrivate || isEnergyTransportCommercial) && (b.quotaStatus === 'pilot_done' || String(b.status || '').includes('99%'))) return false;
+        if (((isRelimForestry && effectiveSafetyGuard) || isEnergyTransportPrivate || isEnergyTransportCommercial) && (b.quotaStatus === 'pilot_done' || String(b.status || '').includes('99%'))) return false;
         return true;
       }
       if (idx < startIndex) return false;
@@ -1302,7 +1302,7 @@ export function registerExecutionRoutes({
         return false;
       }
       if (isItemStrictlyCompleted(b)) return false;
-      if ((isEnergyTransportPrivate || isEnergyTransportCommercial || isGallupReturnFarm || isMetrixSeoul || isRelimForestry) && (b.quotaStatus === 'pilot_done' || String(b.status || '').includes('동의서대기') || String(b.status || '').includes('완료직전'))) return false;
+      if ((isEnergyTransportPrivate || isEnergyTransportCommercial || isGallupReturnFarm || isMetrixSeoul || (isRelimForestry && effectiveSafetyGuard)) && (b.quotaStatus === 'pilot_done' || String(b.status || '').includes('동의서대기') || String(b.status || '').includes('완료직전'))) return false;
       // 영업용 수송(개인택시·개인화물) 전체 배치 시 CAPI URL이 바인딩된 슬롯만 실행 대상으로 추출
       if (isEnergyTransportCommercial && !selectedIndexSet && !b.slotUrl && !b.surveyUrl) {
         return false;
@@ -1498,7 +1498,7 @@ export function registerExecutionRoutes({
             } else if (isRelimForestry) {
               result = await runRelimForestrySurvey({
                 campaign,
-                policy: effectivePolicy,
+                policy: { ...effectivePolicy, stopBeforeFinalSubmit: effectiveSafetyGuard },
                 slotUrl: bizUrl,
                 slotData: biz,
                 mode: 'batch',
@@ -1893,7 +1893,7 @@ export function registerExecutionRoutes({
               persistGallupAgriworkQuotaDatabase({ quotaDatabase: quotaDb });
               logger.success(`🎉 [농업고용인력 배치 ${i + 1}/${targets.length} 완료] "${biz.respondentName || biz.name}" (${biz.uid} · ${biz.surveySubTypeLabel || '경영체'}) ${biz.status} 달성!`);
             } else if (isRelimForestry) {
-              if (result.alreadyCompleted) {
+              if (result.alreadyCompleted || result.completed || result.stoppedAt99 === false) {
                 biz.quotaStatus = 'completed';
                 biz.status = '완료(100%)';
                 biz.progress = '100%';
@@ -2773,7 +2773,7 @@ export function registerExecutionRoutes({
             }
             persistGallupAgriworkQuotaDatabase({ quotaDatabase: quotaDb });
           } else if (isRelimForestry) {
-            if (result.alreadyCompleted) {
+            if (result.alreadyCompleted || result.completed || result.stoppedAt99 === false) {
               refreshedTarget.quotaStatus = 'completed';
               refreshedTarget.status = '완료(100%)';
               refreshedTarget.progress = '100%';
