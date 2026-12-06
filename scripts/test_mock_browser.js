@@ -1840,8 +1840,8 @@ console.log('✅ [추가 검증] 4대 수송부문 캠페인 전수(A105·A101 �
   const XLSXMod = await import('xlsx');
   const kbpiSyncMod = await import('../src/utils/kmac-kbpi-sheet-sync.js');
   const matrix = kbpiSyncMod.buildKbpiUsageRateSheetMatrix({ quotaDatabase: kbpiRows });
-  if (matrix.length < 250 || matrix[2][1] !== '조사산업군') {
-    throw new Error('K-BPI 비중설정 matrix structure invalid');
+  if (matrix.length !== 240 || matrix[2][1] !== '조사산업군' || matrix.slice(3).some(r => Number(r[5]) <= 0)) {
+    throw new Error('K-BPI 비중설정 matrix structure invalid (expected 237 active categories with zero 0-count rows)');
   }
   // 시뮬레이션: 사용자가 C열(있다 비중 %)만 수정한 품목 & D열(없다 비중 %)만 수정한 품목 동시 감지 검증
   const cloned = matrix.map(r => [...r]);

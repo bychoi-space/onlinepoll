@@ -371,10 +371,13 @@ export function buildKbpiUsageRateSheetMatrix({
     }
   }
 
-  for (const entry of Object.values(KBPI_230_CODEBOOK)) {
-    const codeName = String(entry?.name || '').trim();
-    if (codeName && !catStatsMap.has(codeName)) {
-      catStatsMap.set(codeName, { total: 0, yes: 0, no: 0 });
+  // 스캔된 출제 품목이 있으면 출제 인원 0명인 미출제/약칭 중복 품목은 제외하고 실제 출제 품목만 깔끔하게 표시
+  if (catStatsMap.size === 0) {
+    for (const entry of Object.values(KBPI_230_CODEBOOK)) {
+      const codeName = String(entry?.name || '').trim();
+      if (codeName && !catStatsMap.has(codeName)) {
+        catStatsMap.set(codeName, { total: 0, yes: 0, no: 0 });
+      }
     }
   }
 
@@ -423,7 +426,7 @@ export function buildKbpiUsageRateSheetMatrix({
     ],
     [
       '전체 요약',
-      `총 ${items.length}개 산업군 (출제 ${items.filter(x => x.total > 0).length}종)`,
+      `실제 출제 총 ${items.length}개 산업군`,
       `현재 있음: ${totalYesSlots}칸 (${overallYesPct}%)`,
       `현재 없음: ${totalNoSlots}칸 (${overallNoPct}%)`,
       `완료직전 대기(ZQ6) 보존: ${lockedRespondentCount}명`,
