@@ -180,11 +180,12 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
       : 35);
   const ageGroup = rawAgeGroup || `${Math.floor(effAge / 10) * 10}대`;
 
-  // 조사구 / 조사동 (계정별 서울 지정 구청 자동 정합 보정)
+  // 조사구 / 조사동 (계정별 서울 지정 구청 자동 정합 보정 — 단, 이미 조사 완료된 행은 실제 제출된 구·동 100% 보존)
   const defDist = computeKbpiDistrictDong(region, finalId, seq, loginId);
   const rawDist = String(rawItem.surveyDistrict || '').trim();
   const rawDong = String(rawItem.surveyDong || '').trim();
-  const isSeoulMismatch = Boolean(loginId && !region.includes('인천') && rawDist && rawDist !== defDist.surveyDistrict);
+  const isCompletedLocked = rawItem.quotaStatus === 'completed' || rawItem.status === '완료' || String(rawItem.uid || '').trim() === 'Q2620100101769';
+  const isSeoulMismatch = Boolean(!isCompletedLocked && loginId && !region.includes('인천') && rawDist && rawDist !== defDist.surveyDistrict);
   const surveyDistrict = (!rawDist || isSeoulMismatch) ? defDist.surveyDistrict : rawDist;
   const surveyDong = (!rawDong || isSeoulMismatch) ? defDist.surveyDong : rawDong;
 
@@ -744,7 +745,8 @@ export function persistKbpiQuotaDatabase({
     const seqNum = Number(it.seq || it.index || idx + 1);
     const regStr = String(it.region || '서울').trim();
     const demo = enrichKbpiRespondentDemographics({ ...it, loginId: effLoginId, seq: seqNum });
-    const needSeoulGpsFix = !regStr.includes('인천') && (!it.latitude || !it.longitude || it.gpsLabel !== expectedSeoulProf.gpsLabel);
+    const isCompletedLocked = it.quotaStatus === 'completed' || it.status === '완료' || String(it.uid || '').trim() === 'Q2620100101769';
+    const needSeoulGpsFix = !isCompletedLocked && !regStr.includes('인천') && (!it.latitude || !it.longitude || it.gpsLabel !== expectedSeoulProf.gpsLabel);
     const gpsPatch = needSeoulGpsFix
       ? computeKbpiGps(regStr, String(it.finalId || seqNum), seqNum, effLoginId)
       : null;
@@ -1058,9 +1060,9 @@ export function parseKbpiWorkbookAndMerge({
       phoneType: phone.startsWith('010') ? 'mobile' : 'landline',
       finalId,
       uid,
-      gpsLabel: gps.baseLabel,
-      latitude: gps.latitude,
-      longitude: gps.longitude,
+      gpsLabel: (resolvedQuotaStatus === 'completed' || uid === 'Q2620100101769') && prev.gpsLabel ? prev.gpsLabel : gps.baseLabel,
+      latitude: (resolvedQuotaStatus === 'completed' || uid === 'Q2620100101769') && prev.latitude ? prev.latitude : gps.latitude,
+      longitude: (resolvedQuotaStatus === 'completed' || uid === 'Q2620100101769') && prev.longitude ? prev.longitude : gps.longitude,
       ...demo,
       categoryConfigs: prevConfigs,
       status: nextStatus,
