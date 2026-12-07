@@ -1527,7 +1527,7 @@ export function registerExecutionRoutes({
                 }
               });
             } else if (isKmacKbpi) {
-              result = await runKmacKbpiSurvey({
+              const invokeKbpiAttempt = async (attemptNo = 1) => runKmacKbpiSurvey({
                 campaign,
                 slotData: biz,
                 policy: { ...effectivePolicy, stopBeforeFinalSubmit: Boolean(safetyGuard) },
@@ -1535,7 +1535,7 @@ export function registerExecutionRoutes({
                 pilotMode: false,
                 safetyGuard: Boolean(safetyGuard),
                 onProgress: (info) => {
-                  logger.info(`[K-BPI 배치 #${biz.index || (i + startIndex)}] [${info.step}] ${info.message}`);
+                  logger.info(`[K-BPI 배치 #${biz.index || (i + startIndex)}${attemptNo > 1 ? ' (재시도)' : ''}] [${info.step}] ${info.message}`);
                   logger.broadcast({
                     type: 'BATCH_PROGRESS',
                     campaignId: campaign.id,
@@ -1546,6 +1546,18 @@ export function registerExecutionRoutes({
                   });
                 }
               });
+              result = await invokeKbpiAttempt(1);
+              if (
+                !result?.success &&
+                !result?.excluded &&
+                isCampaignTaskRunning(campaign.id) &&
+                !wasCampaignTaskStopped(campaign.id) &&
+                !/신상명세 등록 거부/.test(String(result?.error || ''))
+              ) {
+                logger.warn(`🔄 [K-BPI 자동 복구 재시도] #${biz.index || (i + startIndex)} "${biz.name || biz.companyName}" (${biz.uid}) 일시 오류 감지 — 새 브라우저 세션으로 중단 지점부터 즉시 이어하기 재시도합니다. (1차 사유: ${result?.error || '전환 지연'})`);
+                await new Promise(res => setTimeout(res, 1800));
+                result = await invokeKbpiAttempt(2);
+              }
             } else if (isMetrixSeoul) {
               result = await runMetrixSeoulSurvey({
                 campaign,
@@ -2225,7 +2237,20 @@ export function registerExecutionRoutes({
                 biz.submittedAnswers = result.submittedAnswers;
               }
               logger.error(`[배치 ${i + 1}/${targets.length} 실패] "${biz.name || biz.buildingName || biz.marketName || biz.companyName}": ${result?.error || '설문 실행 오류'}`);
-              if (isMetrix || isKmacKbpi || isRelimForestry || isEnergyTransportPrivate) {
+              if (isKmacKbpi) {
+                try {
+                  const kbpiAccountId = String(campaign.loginId || '5911000005645').trim();
+                  persistKbpiQuotaDatabase({
+                    quotaDatabase: CampaignStore.getCampaignById(campaign.id)?.quotaDatabase || quotaDb,
+                    quotasDir,
+                    loginId: kbpiAccountId,
+                    tabName: kbpiAccountId
+                  });
+                } catch (pErr) {
+                  logger.warn(`[K-BPI 실패 항목 로컬저장 경고] ${pErr.message}`);
+                }
+                logger.warn(`⏭️ [K-BPI 배치 계속 진행] #${biz.index || (i + startIndex)} "${biz.name || biz.companyName}" (${biz.uid || '-'}) 항목을 오류 상태로 기록하고 다음 응답자 설문을 계속 진행합니다.`);
+              } else if (isMetrix || isRelimForestry || isEnergyTransportPrivate) {
                 const haltNotice = `🛑 [배치 즉시 중단] "${biz.name || biz.companyName}" (${biz.resid || biz.uid || '-'}) 진행 중 차단/오류가 발생하여 배치를 안전하게 중단했습니다. 사유: ${result?.error || '설문 진행 차단'}`;
                 haltedByBlock = true;
                 haltedReason = haltNotice;

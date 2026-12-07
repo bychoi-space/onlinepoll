@@ -150,227 +150,237 @@ export const KBPI_DIAG_OPEN_TEXT_POOL = [
   '전반적인 품질과 시스템이 탄탄해서'
 ];
 
+export function sanitizeKbpiChannelText(raw = '') {
+  const cleaned = String(raw || '')
+    .replace(/[·•/]+/g, ' ')
+    .replace(/[()[\]{}<>'"`’‘“”,.:;!?~@#$%^&*+=|\\_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return cleaned || '공식 매장 직접 방문';
+}
+
 export function resolveSmartChannelPool(categoryName = '', policy = {}, baseDict = {}) {
   const cleanCat = String(categoryName || '').replace(/브랜드$/g, '').trim();
   const customFoodChannels = String(policy.customFoodLivingChannels || '')
     .split(',')
-    .map(s => s.trim())
+    .map(s => sanitizeKbpiChannelText(s))
     .filter(Boolean);
+  const cleanList = (arr) => arr.map(sanitizeKbpiChannelText).filter(Boolean);
 
   // 1) 전문/처방 중심 치료제 및 일반의약품 (온라인몰·편의점 절대 배제 -> 약국/병의원 전용)
   if (/비만치료제|탈모치료제/.test(cleanCat)) {
-    return ['병원 진료 후 약국', '동네 약국', '의원 처방 후 약국'];
+    return cleanList(['병원 진료 후 약국', '동네 약국', '의원 처방 후 약국']);
   }
   if (/변비약|소화제|소염진통제|해열진통제|진통제|위장약|감기약|점안액|인공눈물|상처\/흉터|흉터치료제|자양강장제|파스|연고|무좀약|구내염|치질약|알레르기약|멀미약|제산제|지사제/.test(cleanCat)) {
-    return ['동네 약국', '집 근처 약국', '약국 직접 방문'];
+    return cleanList(['동네 약국', '집 근처 약국', '약국 직접 방문']);
   }
 
   // 2) 담배 · 궐련형/액상형 전자담배 (대한민국 법상 온라인 구매 불가 -> 오프라인 소매점 전용)
   if (/담배/.test(cleanCat)) {
-    return ['편의점', 'GS25', 'CU', '세븐일레븐', '동네 마트'];
+    return cleanList(['편의점', 'GS25', 'CU', '세븐일레븐', '동네 마트']);
   }
 
   // 3) 생성형 AI · 모바일/웹 플랫폼 · 인터넷서점 · 통신 (오프라인 '병원'/'뷰티'/'중고차' 키워드보다 최우선 매칭)
   if (/생성형\s*AI|인터넷서점/.test(cleanCat)) {
-    return ['공식 웹사이트', '모바일 공식 앱'];
+    return cleanList(['공식 웹사이트', '모바일 공식 앱']);
   }
   if (/AI.*학습|사이버대학|온라인.*학원|인강|온라인교육|이러닝|화상영어|학습앱/.test(cleanCat)) {
-    return ['공식 홈페이지', '모바일 공식 앱'];
+    return cleanList(['공식 홈페이지', '모바일 공식 앱']);
   }
   if (/통합금융플랫폼|모바일뱅킹|가상자산거래소|간편결제|다이렉트.*보험/.test(cleanCat)) {
-    return ['모바일 공식 앱', '공식 홈페이지'];
+    return cleanList(['모바일 공식 앱', '공식 홈페이지']);
   }
   if (/플랫폼|오픈마켓|소셜커머스|온라인쇼핑|배달앱|숙박앱|부동산앱|모빌리티|카셰어링|OTT|포털|음원|웹툰/.test(cleanCat)) {
-    return ['모바일 공식 앱', '공식 웹사이트'];
+    return cleanList(['모바일 공식 앱', '공식 웹사이트']);
   }
   if (/초고속인터넷|IPTV|이동통신|알뜰폰/.test(cleanCat)) {
-    return ['공식 홈페이지', '공식 대리점', '모바일 공식 앱', '고객센터 전화 신청'];
+    return cleanList(['공식 홈페이지', '공식 대리점', '모바일 공식 앱', '고객센터 전화 신청']);
   }
 
   // 4) 병원 · 의료원 · 의원 · 치과 · 한방병원 · 건강검진 · 임플란트
   if (/병원|의료원|의원|치과|안과|한의원|검진|임플란트/.test(cleanCat)) {
-    return ['병원 직접 방문', '전화 예약 후 방문', '공식 홈페이지 예약'];
+    return cleanList(['병원 직접 방문', '전화 예약 후 방문', '공식 홈페이지 예약']);
   }
 
   // 5) 교육 · 학습지 · 학원 · 교재 · 문구
   if (/스마트학습|초등교육|유아교육|학습지/.test(cleanCat)) {
-    return ['공식 홈페이지 수강·체험 신청', '전화 상담 신청'];
+    return cleanList(['공식 홈페이지 수강 체험 신청', '전화 상담 신청']);
   }
   if (/학원|어학원|교육|대학/.test(cleanCat)) {
-    return ['학원 직접 방문 상담', '공식 홈페이지 수강신청'];
+    return cleanList(['학원 직접 방문 상담', '공식 홈페이지 수강신청']);
   }
   if (/중고등교재|참고서|문제집|교재/.test(cleanCat)) {
-    return ['대형 서점(교보문고·영풍문고)', '예스24', '교보문고 온라인', '알라딘'];
+    return cleanList(['교보문고 매장', '예스24', '교보문고 온라인', '알라딘']);
   }
   if (/종합문구|문구|필기구/.test(cleanCat)) {
-    return ['교보문고 핫트랙스', '동네 문구점', '아트박스', '쿠팡', '네이버쇼핑'];
+    return cleanList(['교보문고 핫트랙스', '동네 문구점', '아트박스', '쿠팡', '네이버쇼핑']);
   }
 
   // 6) 금융 · 은행 · PB · 카드 · 보험 · 증권 · 금거래소
   if (/프라이빗뱅킹|은퇴설계|자산관리/.test(cleanCat)) {
-    return ['영업점 직접 방문 상담', 'PB센터 방문 상담', '모바일 공식 앱'];
+    return cleanList(['영업점 직접 방문 상담', 'PB센터 방문 상담', '모바일 공식 앱']);
   }
   if (/금거래소/.test(cleanCat)) {
-    return ['오프라인 직영 매장', '공식 온라인몰', '종로 매장 직접 방문'];
+    return cleanList(['오프라인 직영 매장', '공식 온라인몰', '종로 매장 직접 방문']);
   }
   if (/은행|뱅킹|카드|보험|증권|페이|결제|금융|저축/.test(cleanCat)) {
-    return ['모바일 공식 앱', '공식 홈페이지', '영업점 직접 방문'];
+    return cleanList(['모바일 공식 앱', '공식 홈페이지', '영업점 직접 방문']);
   }
 
   // 7) 항공 · 여행 · 호텔 · 테마/워터파크 · 고속버스 · 휴게소 · 렌터카
   if (/저비용항공|항공\(FSC\)|항공사|항공권/.test(cleanCat)) {
-    return ['항공사 공식 홈페이지', '공식 모바일 앱', '온라인 여행사 앱'];
+    return cleanList(['항공사 공식 홈페이지', '공식 모바일 앱', '온라인 여행사 앱']);
   }
   if (/여행사/.test(cleanCat)) {
-    return ['공식 홈페이지', '공식 모바일 앱', '전화 상담 예약'];
+    return cleanList(['공식 홈페이지', '공식 모바일 앱', '전화 상담 예약']);
   }
   if (/호텔|리조트|콘도/.test(cleanCat)) {
-    return ['공식 홈페이지 예약', '숙박 예약 앱', '공식 모바일 앱'];
+    return cleanList(['공식 홈페이지 예약', '숙박 예약 앱', '공식 모바일 앱']);
   }
   if (/테마파크|워터파크/.test(cleanCat)) {
-    return ['공식 홈페이지 예매', '모바일 공식 앱 예매', '네이버 예약 후 방문'];
+    return cleanList(['공식 홈페이지 예매', '모바일 공식 앱 예매', '네이버 예약 후 방문']);
   }
   if (/고속버스/.test(cleanCat)) {
-    return ['고속버스 티머니 앱', '코버스 공식 홈페이지', '터미널 현장 발권'];
+    return cleanList(['고속버스 티머니 앱', '코버스 공식 홈페이지', '터미널 현장 발권']);
   }
   if (/휴게소/.test(cleanCat)) {
-    return ['고속도로 주행 중 직접 방문', '현장 매장 직접 방문'];
+    return cleanList(['고속도로 주행 중 직접 방문', '현장 매장 직접 방문']);
   }
   if (/렌터카/.test(cleanCat)) {
-    return ['공식 홈페이지 예약', '공식 모바일 앱', '지점 직접 방문'];
+    return cleanList(['공식 홈페이지 예약', '공식 모바일 앱', '지점 직접 방문']);
   }
 
   // 8) 자동차 · 모터사이클 · 주유 · 충전 · 정비 · 배터리 · 자동차용품
   if (/전기차\s*충전/.test(cleanCat)) {
-    return ['충전소 현장 방문 및 전용 앱', '아파트 단지 내 충전기'];
+    return cleanList(['충전소 현장 방문 및 전용 앱', '아파트 단지 내 충전기']);
   }
   if (/주유소|휘발유|경유|LPG/.test(cleanCat)) {
-    return ['주유소 직접 방문', '셀프주유소 직접 방문'];
+    return cleanList(['주유소 직접 방문', '셀프주유소 직접 방문']);
   }
   if (/타이어|자동차정비|자동차배터리|엔진오일/.test(cleanCat)) {
-    return ['공식 정비소 직접 방문', '타이어·정비 전문 매장 방문', '카센터 직접 방문'];
+    return cleanList(['공식 정비소 직접 방문', '타이어 정비 전문 매장 방문', '카센터 직접 방문']);
   }
   if (/요소수|내비게이션|블랙박스|자동차용품/.test(cleanCat)) {
-    return ['온라인 쇼핑몰(쿠팡·네이버쇼핑)', '대형마트 자동차용품 코너', '장착 전문점 방문'];
+    return cleanList(['온라인 쇼핑몰 쿠팡 네이버쇼핑', '대형마트 자동차용품 코너', '장착 전문점 방문']);
   }
   if (/승용차|SUV|전기자동차|자동차|수입차|모터사이클/.test(cleanCat)) {
-    return ['공식 대리점(전시장) 방문', '직영 지점 방문 상담', '브랜드 공식 홈페이지'];
+    return cleanList(['공식 대리점 전시장 방문', '직영 지점 방문 상담', '브랜드 공식 홈페이지']);
   }
 
   // 9) 주거 · 아파트 · 인테리어 · 건자재 · 설비 · 보안 · 도시가스
   if (/아파트|오피스텔/.test(cleanCat)) {
-    return ['공인중개사 사무소', '모델하우스(견본주택) 방문', '청약홈 분양 신청'];
+    return cleanList(['공인중개사 사무소', '모델하우스 견본주택 방문', '청약홈 분양 신청']);
   }
   if (/엘리베이터|스마트홈네트워크/.test(cleanCat)) {
-    return ['아파트·건물 내 설치 시설 이용', '단지 내 기본 설치 시설 이용'];
+    return cleanList(['아파트 및 건물 내 설치 시설 이용', '단지 내 기본 설치 시설 이용']);
   }
   if (/도시가스/.test(cleanCat)) {
-    return ['거주지 도시가스 고객센터 신청', '공식 홈페이지 및 모바일 앱'];
+    return cleanList(['거주지 도시가스 고객센터 신청', '공식 홈페이지 및 모바일 앱']);
   }
   if (/방범보안/.test(cleanCat)) {
-    return ['공식 홈페이지 상담 신청', '고객센터 전화 상담 신청'];
+    return cleanList(['공식 홈페이지 상담 신청', '고객센터 전화 상담 신청']);
   }
   if (/창호|벽지|리모델링|위생도기|바닥재|페인트|인테리어|부엌가구/.test(cleanCat)) {
-    return ['인테리어 대리점 방문 상담', '브랜드 공식 전시장 방문', '인테리어 시공업체 계약'];
+    return cleanList(['인테리어 대리점 방문 상담', '브랜드 공식 전시장 방문', '인테리어 시공업체 계약']);
   }
   if (/디지털도어락|도어락/.test(cleanCat)) {
-    return ['도어락 전문점 방문 설치', '네이버 브랜드스토어', '쿠팡 로켓설치'];
+    return cleanList(['도어락 전문점 방문 설치', '네이버 브랜드스토어', '쿠팡 로켓설치']);
   }
 
   // 10) 가전 · 디지털 · 보일러 · 사무기기 · 가구 · 유모차 ('의류관리기/의류건조기/뷰티케어가전' 선행 매칭)
   if (/가전렌탈/.test(cleanCat)) {
-    return ['브랜드 공식 홈페이지 신청', '공식 스토어 방문 상담', '고객센터 전화 렌탈 신청'];
+    return cleanList(['브랜드 공식 홈페이지 신청', '공식 스토어 방문 상담', '고객센터 전화 렌탈 신청']);
   }
   if (/보일러|온수기/.test(cleanCat)) {
-    return ['공식 대리점 방문·전화 시공', '브랜드 공식 홈페이지 상담 신청'];
+    return cleanList(['공식 대리점 방문 및 전화 시공', '브랜드 공식 홈페이지 상담 신청']);
   }
   if (/사무용복합기|복합기|프린터/.test(cleanCat)) {
-    return ['공식 대리점 구매·임대', '공식 온라인몰', '오피스 용품 전문몰'];
+    return cleanList(['공식 대리점 구매 및 임대', '공식 온라인몰', '오피스 용품 전문몰']);
   }
   if (/의류관리기|의류건조기|뷰티케어가전|스마트워치|스마트폰|노트북|태블릿|이어폰|빔프로젝터|프로젝터|TV|냉장고|세탁기|에어컨|환기청정기|공기청정기|제습기|청소기|정수기|비데|처리기|식기세척기|전기레인지|인덕션|가스레인지|복합오븐|오븐|커피머신|밥솥|안마의자|척추의료기기|의료기기|가전/.test(cleanCat)) {
-    return ['브랜드 공식 스토어', '백화점 매장', '롯데하이마트', '공식 온라인몰', '네이버 브랜드스토어'];
+    return cleanList(['브랜드 공식 스토어', '백화점 매장', '롯데하이마트', '공식 온라인몰', '네이버 브랜드스토어']);
   }
   if (/침대|매트리스|가구/.test(cleanCat)) {
-    return ['브랜드 공식 대리점·전시장', '백화점 매장', '공식 온라인몰'];
+    return cleanList(['브랜드 공식 대리점 및 전시장', '백화점 매장', '공식 온라인몰']);
   }
   if (/유모차|카시트/.test(cleanCat)) {
-    return ['백화점 유아동 매장', '베이비페어 및 공식 스토어', '공식 온라인몰'];
+    return cleanList(['백화점 유아동 매장', '베이비페어 및 공식 스토어', '공식 온라인몰']);
   }
 
   // 11) NGO · 사회공헌 · 시니어케어 · 세탁/택배 생활서비스
   if (/구호개발단체|NGO|자선|사회공헌/.test(cleanCat)) {
-    return ['공식 홈페이지 참여·후원', '온라인 캠페인 참여'];
+    return cleanList(['공식 홈페이지 참여 및 후원', '온라인 캠페인 참여']);
   }
   if (/시니어케어|시니어리빙/.test(cleanCat)) {
-    return ['공식 홈페이지 상담 신청', '센터 직접 방문 및 전화 상담'];
+    return cleanList(['공식 홈페이지 상담 신청', '센터 직접 방문 및 전화 상담']);
   }
   if (/의류관리서비스/.test(cleanCat)) {
-    return ['동네 가맹점 직접 방문', '모바일 공식 앱 수거 신청'];
+    return cleanList(['동네 가맹점 직접 방문', '모바일 공식 앱 수거 신청']);
   }
   if (/택배|물류|포장이사|퀵서비스/.test(cleanCat)) {
-    return ['편의점 택배 접수', '공식 모바일 앱 예약', '온라인 쇼핑몰 배송'];
+    return cleanList(['편의점 택배 접수', '공식 모바일 앱 예약', '온라인 쇼핑몰 배송']);
   }
 
   // 12) 유통매장 · 홈쇼핑 · 전자전문점
   if (/TV홈쇼핑|홈쇼핑/.test(cleanCat)) {
-    return ['TV 방송 시청 후 모바일 앱 주문', '홈쇼핑 공식 모바일 앱', 'ARS 전화 주문'];
+    return cleanList(['TV 방송 시청 후 모바일 앱 주문', '홈쇼핑 공식 모바일 앱', 'ARS 전화 주문']);
   }
   if (/전자전문점/.test(cleanCat)) {
-    return ['오프라인 매장 직접 방문', '공식 온라인몰'];
+    return cleanList(['오프라인 매장 직접 방문', '공식 온라인몰']);
   }
   if (/백화점|대형할인점|면세점|편의점|슈퍼마켓|아울렛|복합쇼핑몰|창고형할인매장|드럭스토어|헬스앤뷰티/.test(cleanCat)) {
-    return ['오프라인 매장 직접 방문', '브랜드 공식 모바일 앱'];
+    return cleanList(['오프라인 매장 직접 방문', '브랜드 공식 모바일 앱']);
   }
 
   // 13) 영화관 · 외식 · 카페 · 베이커리
   if (/영화관/.test(cleanCat)) {
-    return ['공식 모바일 앱 예매 후 방문', '현장 키오스크 발권'];
+    return cleanList(['공식 모바일 앱 예매 후 방문', '현장 키오스크 발권']);
   }
   if (/베이커리|제과|제빵|커피전문점|카페|치킨|피자|패스트푸드|외식|레스토랑|아이스크림전문점/.test(cleanCat)) {
-    return ['오프라인 매장 직접 방문', '배달의민족', '공식 모바일 앱 주문'];
+    return cleanList(['오프라인 매장 직접 방문', '배달의민족', '공식 모바일 앱 주문']);
   }
 
   // 14) 패션 · 의류 · 교복 · 주얼리 · 침구
   if (/학생교복|교복/.test(cleanCat)) {
-    return ['브랜드 공식 대리점 직접 방문', '학교 주관 공동구매 매장 방문'];
+    return cleanList(['브랜드 공식 대리점 직접 방문', '학교 주관 공동구매 매장 방문']);
   }
   if (/리빙SPA|홈패션|침구/.test(cleanCat)) {
-    return ['백화점 매장', '브랜드 직영 오프라인 매장', '공식 온라인몰'];
+    return cleanList(['백화점 매장', '브랜드 직영 오프라인 매장', '공식 온라인몰']);
   }
   if (/SPA|스포츠웨어|애슬레저|아웃도어|의류|웨어|패션|정장|캐주얼|구두|운동화|언더웨어|란제리|주얼리|가방/.test(cleanCat)) {
-    return ['백화점 매장', '직영 오프라인 매장', '공식 온라인몰', '무신사'];
+    return cleanList(['백화점 매장', '직영 오프라인 매장', '공식 온라인몰', '무신사']);
   }
 
   // 15) 뷰티 · 화장품 · 더마코스메틱 · 아토피케어 · 샴푸
   if (/화장품|코스메틱|아토피케어|뷰티|스킨케어|샴푸|바디|향수|염모제/.test(cleanCat)) {
-    return ['올리브영 매장', '백화점 매장', '공식 온라인몰', '쿠팡'];
+    return cleanList(['올리브영 매장', '백화점 매장', '공식 온라인몰', '쿠팡']);
   }
 
   // 16) 주류 · 숙취해소 · 건강기능식품 · 펫푸드 · 주방용품
   if (/소주|맥주|전통주|막걸리|와인|위스키|주류/.test(cleanCat)) {
-    return ['편의점', '대형마트(이마트·홈플러스·롯데마트)', '동네슈퍼'];
+    return cleanList(['편의점', '이마트', '롯데마트', '홈플러스', '동네슈퍼']);
   }
   if (/숙취해소/.test(cleanCat)) {
-    return ['편의점', '약국', '올리브영', '쿠팡'];
+    return cleanList(['편의점', '약국', '올리브영', '쿠팡']);
   }
   if (/건강기능식품|건강식품|비타민|영양제|유산균|보충제|에너지젤|환자영양식/.test(cleanCat)) {
-    return ['약국', '올리브영', '쿠팡', '네이버 브랜드스토어', '대형마트'];
+    return cleanList(['약국', '올리브영', '쿠팡', '네이버 브랜드스토어', '대형마트']);
   }
   if (/펫푸드|반려견|반려묘/.test(cleanCat)) {
-    return ['쿠팡', '네이버쇼핑', '반려동물용품 전문점(펫샵)', '이마트'];
+    return cleanList(['쿠팡', '네이버쇼핑', '반려동물용품 전문점', '이마트']);
   }
   if (/주방용품|밀폐용기|텀블러/.test(cleanCat)) {
-    return ['이마트', '쿠팡', '백화점·아울렛 매장', '네이버 브랜드스토어', '홈플러스'];
+    return cleanList(['이마트', '쿠팡', '백화점 및 아울렛 매장', '네이버 브랜드스토어', '홈플러스']);
   }
   if (/농산물|축산물|수산물|냉장\/냉동육|참치액|식용유|자연조미료|장류|파스타소스|세탁세제|섬유유연제|화장지/.test(cleanCat)) {
-    return ['이마트', '홈플러스', '롯데마트', '하나로마트', '쿠팡', '컬리'];
+    return cleanList(['이마트', '홈플러스', '롯데마트', '하나로마트', '쿠팡', '컬리']);
   }
 
   // 17) 일반 식음료 · 간편식 · 생활소비재 기본 풀
   if (customFoodChannels.length > 0) {
     return customFoodChannels;
   }
-  return baseDict.channelPools?.food_living || ['이마트', '쿠팡', '홈플러스', '롯데마트', '편의점', '동네슈퍼'];
+  return cleanList(baseDict.channelPools?.food_living || ['이마트', '쿠팡', '홈플러스', '롯데마트', '편의점', '동네슈퍼']);
 }
 
 function hashSeed(str = '') {
@@ -1419,9 +1429,10 @@ async function resolveActiveSurveyFrame(page) {
 async function classifyCurrentScreen(target) {
   return target.evaluate(() => {
     const bodyText = (document.body?.innerText || '').trim();
+    const cleanLoadingProbe = bodyText.replace(/글자\s*크기|[─┼\-+]/g, '').trim();
 
-    // GetData 비동기 전환 초기 Loading.. 상태 감지
-    if (!bodyText || /^Loading\.{0,5}$/i.test(bodyText)) {
+    // GetData 비동기 전환 초기 Loading.. 상태 감지 ("글자크기 ─ ┼ Loading.." 포함)
+    if (!cleanLoadingProbe || /^Loading\.{0,5}$/i.test(cleanLoadingProbe)) {
       return { screenType: 'LOADING', categoryName: '', progressPct: null, buttonTexts: [] };
     }
 
@@ -1537,7 +1548,7 @@ async function classifyCurrentScreen(target) {
     if (visibleQNames.some(q => /^KBPI_Q41_CHANNEL--/i.test(q))) return { screenType: 'Q4_1_CHANNEL', ...baseRet };
     if (visibleQNames.some(q => /^KBPI_Q42--/i.test(q))) return { screenType: 'Q4_2_DETERGENT', ...baseRet };
     if (visibleQNames.some(q => /^KBPI_Q5--/i.test(q))) return { screenType: 'Q5_SAME_AS_Q4', ...baseRet };
-    if (visibleQNames.some(q => /^KBPI_Q6--/i.test(q))) return { screenType: 'Q6_YES_NO', ...baseRet };
+    if (visibleQNames.some(q => /^KBPI_Q6(_?[12])?--/i.test(q))) return { screenType: 'Q6_YES_NO', ...baseRet };
     if (visibleQNames.some(q => /^KBPI_Q7--/i.test(q))) return { screenType: 'Q7_RANK_1_2', ...baseRet };
     if (visibleQNames.some(q => /^KBPI_Q8--/i.test(q))) return { screenType: 'Q8_RANK_1_2', ...baseRet };
     if (visibleQNames.some(q => /^KBPI_NGO/i.test(q))) return { screenType: 'KBPI_NGO_SPECIAL', ...baseRet };
@@ -1736,9 +1747,23 @@ function mergeAssignedIndustriesIntoConfigs({
 }
 
 async function rawClickNextButton(target) {
+  const preState = await target.evaluate(() => {
+    const visQs = Array.from(document.querySelectorAll('[question-name], [question-type]'))
+      .filter(el => el.offsetParent !== null)
+      .map(el => (el.getAttribute('question-name') || el.getAttribute('qname') || '').trim())
+      .filter(Boolean)
+      .join(',');
+    const pct = ((document.body?.innerText || '').match(/(\d{1,3})\s*%/) || [])[1] || '';
+    return `${visQs}|${pct}`;
+  }).catch(err => {
+    console.warn(`[K-BPI rawClickNextButton preState 경고] ${err.message}`);
+    return '';
+  });
+
   const clicked = await target.evaluate(() => {
     const gdNext = document.querySelector('#next');
     if (gdNext && gdNext.offsetParent !== null && !gdNext.disabled) {
+      gdNext.scrollIntoView({ block: 'center', inline: 'nearest' });
       gdNext.click();
       return (gdNext.innerText || gdNext.value || '다음').trim();
     }
@@ -1750,6 +1775,7 @@ async function rawClickNextButton(target) {
       return el.offsetParent !== null && !el.disabled && nextRegex.test(txt);
     });
     if (primaryBtn) {
+      primaryBtn.scrollIntoView({ block: 'center', inline: 'nearest' });
       primaryBtn.click();
       return (primaryBtn.innerText || primaryBtn.value || '').trim();
     }
@@ -1763,6 +1789,55 @@ async function rawClickNextButton(target) {
     }
     return '';
   });
+
+  if (clicked && preState) {
+    // GetData /Join/Next 비동기 전환 대기 (최대 7.5초, 빠른 전환 시 200ms 내 즉시 반환)
+    for (let w = 0; w < 36; w++) {
+      await new Promise(res => setTimeout(res, 210));
+      const post = await target.evaluate(({ prevSig }) => {
+        const bodyTxt = (document.body?.innerText || '').trim();
+        const cleanProbe = bodyTxt.replace(/글자\s*크기|[─┼\-+]/g, '').trim();
+        if (!cleanProbe || /^Loading\.{0,5}$/i.test(cleanProbe)) {
+          return 'LOADING';
+        }
+        const hasModal = Array.from(
+          document.querySelectorAll('.bootbox.modal, .modal.in, .modal.show, .swal2-container, .ui-dialog, .tooltip-inner, .s-alert')
+        ).some(m => m.offsetParent !== null && (m.innerText || '').trim().length > 0);
+        if (hasModal) return 'ALERT';
+        const visQs = Array.from(document.querySelectorAll('[question-name], [question-type]'))
+          .filter(el => el.offsetParent !== null)
+          .map(el => (el.getAttribute('question-name') || el.getAttribute('qname') || '').trim())
+          .filter(Boolean)
+          .join(',');
+        const pct = (bodyTxt.match(/(\d{1,3})\s*%/) || [])[1] || '';
+        const curSig = `${visQs}|${pct}`;
+        return curSig !== prevSig ? 'CHANGED' : 'SAME';
+      }, { prevSig: preState }).catch(err => {
+        console.warn(`[K-BPI rawClickNextButton 전환감지 경고] ${err.message}`);
+        return 'CHANGED';
+      });
+
+      if (post === 'CHANGED' || post === 'ALERT') break;
+      if (post === 'LOADING') {
+        // Loading.. 진입 확인 — 새 화면 렌더링 완료까지 최대 6초 추가 대기
+        for (let lw = 0; lw < 25; lw++) {
+          await new Promise(res => setTimeout(res, 240));
+          const loaded = await target.evaluate(() => {
+            const cleanProbe = (document.body?.innerText || '').replace(/글자\s*크기|[─┼\-+]/g, '').trim();
+            return Boolean(cleanProbe && !/^Loading\.{0,5}$/i.test(cleanProbe));
+          }).catch(err => {
+            console.warn(`[K-BPI rawClickNextButton 로딩해제 경고] ${err.message}`);
+            return true;
+          });
+          if (loaded) break;
+        }
+        break;
+      }
+      // 약 3.8초가 지나도 동일 화면에 머물고 Loading도 아니면 루프에 제어권 반환하여 재입력 허용
+      if (w >= 18) break;
+    }
+  }
+
   return clicked;
 }
 
@@ -2237,7 +2312,7 @@ export async function runKmacKbpiSurvey({
     const targetLoiMin = Number.isFinite(rawTargetLoiMin) ? Math.max(0, Math.min(25, rawTargetLoiMin)) : 7;
     const jitterRand = () => 0.4 * rng() + 0.6 * Math.random();
     // 응답자마다 목표 시간도 ±9% 자연 편차 부여 (단, 이미 완료직전 대기(ZQ6) 도달 후 최종 제출만 수행하는 경우 추가 대기 생략)
-    const respondentTargetMs = (!isResumingFromFinalGate && targetLoiMin > 0)
+    let respondentTargetMs = (!isResumingFromFinalGate && targetLoiMin > 0)
       ? Math.round(targetLoiMin * 60 * 1000 * (0.91 + jitterRand() * 0.18))
       : 0;
 
@@ -2374,9 +2449,14 @@ export async function runKmacKbpiSurvey({
         !NON_PACED_SCREENS.has(info.screenType)
       ) {
         mainSurveyStartMs = Date.now();
+        const initPct = Number(info.progressPct || 0);
+        if (initPct >= 15 && initPct <= 99) {
+          const remRatio = Math.max(0.03, Math.min(0.9, (100 - initPct) / 96));
+          respondentTargetMs = Math.round(respondentTargetMs * remRatio);
+        }
         const tgtSec = Math.round(respondentTargetMs / 1000);
         emitLog(
-          `[자연 페이싱 활성화] 목표 소요시간 약 ${Math.floor(tgtSec / 60)}분 ${String(tgtSec % 60).padStart(2, '0')}초 (문항 난이도 가중 · 랜덤 분산)`,
+          `[자연 페이싱 활성화] 잔여 목표 소요시간 약 ${Math.floor(tgtSec / 60)}분 ${String(tgtSec % 60).padStart(2, '0')}초${initPct >= 15 ? ` (${initPct}% 이어하기 비례 적용)` : ''} (문항 난이도 가중 · 랜덤 분산)`,
           'info',
           'PACING'
         );
@@ -2384,7 +2464,7 @@ export async function runKmacKbpiSurvey({
       const sig = `${info.screenType}|${info.qNameAttr || ''}|${info.categoryName}|${info.progressPct}`;
       if (sig === lastSignature) {
         sameScreenStuckCount++;
-        if (sameScreenStuckCount >= 5) {
+        if (sameScreenStuckCount >= 8) {
           if (htmlInspectionDump) {
             const stuckDom = await activeTarget.evaluate(() => {
               const visQs = Array.from(document.querySelectorAll('[question-type]')).filter(el => el.offsetParent !== null);
@@ -2410,6 +2490,12 @@ export async function runKmacKbpiSurvey({
             `동일 화면 반복 정체 감지 (${sig}) | DOM=[${info.domMeta || '-'}] | URL=${surveyPage.url()} | 버튼=[${(info.buttonTexts || []).join(', ')}] | 요약="${(info.bodySnippet || '').slice(0, 150)}" — 최근 알림: ${alertHistory.slice(-2).join(' / ') || '없음'}`
           );
         }
+        emitLog(
+          `[화면 전환 재시도 ${sameScreenStuckCount}/7] ${info.screenType}${info.categoryName ? ` (${info.categoryName})` : ''}${info.qNameAttr ? ` [${info.qNameAttr}]` : ''} — 응답 재주입 및 전환 대기`,
+          'warn',
+          'RETRY'
+        );
+        await surveyPage.waitForTimeout(900 * Math.min(3, sameScreenStuckCount));
       } else {
         sameScreenStuckCount = 0;
         lastSignature = sig;
@@ -2929,9 +3015,12 @@ export async function runKmacKbpiSurvey({
         const candidatePool = Array.isArray(catState.allDistinctBrands) && catState.allDistinctBrands.length > 0
           ? catState.allDistinctBrands
           : primaryUnaided;
-        const fill4th = (rng() * 100) < Number(policy.unaided4thBrandRate ?? 35) && candidatePool.length >= 4;
+        const fill4th = (
+          sameScreenStuckCount >= 2 ||
+          (rng() * 100) < Number(policy.unaided4thBrandRate ?? 35)
+        ) && candidatePool.length >= 4;
 
-        const q1Applied = await activeTarget.evaluate(async ({ primaryList, pool, use4th }) => {
+        const q1Applied = await activeTarget.evaluate(async ({ primaryList, pool, use4th, isRetry }) => {
           const waitMs = (ms) => new Promise(res => setTimeout(res, ms));
           const normKey = (s) => String(s || '')
             .replace(/브랜드$/g, '')
@@ -2958,23 +3047,56 @@ export async function runKmacKbpiSurvey({
             return true;
           };
 
+          const findNoaLabel = (noaInp) => {
+            if (!noaInp) return null;
+            return (noaInp.id ? document.querySelector(`label[for="${CSS.escape(noaInp.id)}"]`) : null) ||
+              noaInp.closest('label');
+          };
+
           const uncheckNoa = (noaInp) => {
             if (noaInp && !noaInp.disabled && noaInp.checked) {
-              noaInp.click();
+              const lb = findNoaLabel(noaInp);
+              if (lb && lb.offsetParent !== null) lb.click();
+              if (noaInp.checked) noaInp.click();
               if (noaInp.checked) {
                 noaInp.checked = false;
+                noaInp.dispatchEvent(new Event('change', { bubbles: true }));
                 if (typeof window.$ !== 'undefined') window.$(noaInp).prop('checked', false).trigger('change');
               }
             }
           };
 
           const checkNoa = (noaInp) => {
-            if (noaInp && !noaInp.disabled && !noaInp.checked) {
-              noaInp.click();
-              noaInp.checked = true;
-              noaInp.dispatchEvent(new Event('change', { bubbles: true }));
-              if (typeof window.$ !== 'undefined') window.$(noaInp).prop('checked', true).trigger('change');
+            if (!noaInp || noaInp.disabled) return;
+            const lb = findNoaLabel(noaInp);
+            if (!noaInp.checked || isRetry) {
+              if (lb && lb.offsetParent !== null) lb.click();
+              if (!noaInp.checked) noaInp.click();
             }
+            noaInp.checked = true;
+            noaInp.dispatchEvent(new Event('change', { bubbles: true }));
+            if (typeof window.$ !== 'undefined') window.$(noaInp).prop('checked', true).trigger('change');
+          };
+
+          const findVisibleTextInput = (qn) => {
+            const qBox = document.querySelector(`[question-name="${qn}"]`);
+            const cands = [
+              ...(qBox ? Array.from(qBox.querySelectorAll('input[data-column="TEXT_1"], input[type="text"], input:not([type])')) : []),
+              ...Array.from(document.querySelectorAll(`input[qname="${qn}"]`))
+            ];
+            return cands.find(el =>
+              el &&
+              el.offsetParent !== null &&
+              !el.disabled &&
+              !el.readOnly &&
+              !['checkbox', 'radio', 'hidden', 'button', 'submit'].includes(String(el.type || '').toLowerCase())
+            ) || null;
+          };
+
+          const findNoaCheckbox = (qn) => {
+            const qBox = document.querySelector(`[question-name="${qn}"]`);
+            return document.querySelector(`input[name^="NOA_${qn}"], input.NOA[noa-qname="${qn}"]`) ||
+              (qBox ? qBox.querySelector('input[type="checkbox"]:not(:disabled)') : null);
           };
 
           const usedNorms = new Set();
@@ -3009,20 +3131,27 @@ export async function runKmacKbpiSurvey({
           };
 
           const entered = [];
-          const firstBox = document.querySelector('[question-name^="KBPI_Q1_1--"]');
+          const firstBox = Array.from(document.querySelectorAll('[question-name^="KBPI_Q1_1--"]')).find(el => el.offsetParent !== null) ||
+            document.querySelector('[question-name^="KBPI_Q1_1--"]');
           if (firstBox) {
             const indKey = (firstBox.getAttribute('question-name') || '').split('--')[1] || '';
             for (let n = 1; n <= 3; n++) {
               const qn = `KBPI_Q1_${n}--${indKey}`;
-              const noa = document.querySelector(`input[name^="NOA_${qn}"], input.NOA[noa-qname="${qn}"]`);
-              const inp = document.querySelector(`[question-name="${qn}"] input[data-column="TEXT_1"], input[qname="${qn}"]`);
+              const noa = findNoaCheckbox(qn);
+              let inp = findVisibleTextInput(qn);
               const brandVal = pickNextUniqueBrand();
-              if (inp && brandVal) {
+              if (brandVal) {
                 uncheckNoa(noa);
-                triggerVal(inp, brandVal);
-                entered.push(brandVal);
-                await waitMs(90);
-              } else if (noa) {
+                await waitMs(35);
+                if (!inp) inp = findVisibleTextInput(qn);
+                if (inp) {
+                  triggerVal(inp, brandVal);
+                  entered.push(brandVal);
+                  await waitMs(80);
+                  continue;
+                }
+              }
+              if (noa) {
                 if (inp) triggerVal(inp, '');
                 checkNoa(noa);
                 entered.push('없음(NOA)');
@@ -3030,24 +3159,37 @@ export async function runKmacKbpiSurvey({
             }
 
             const qn4 = `KBPI_Q1_4--${indKey}`;
-            const noa4 = document.querySelector(`input[name^="NOA_${qn4}"], input.NOA[noa-qname="${qn4}"]`);
-            const inp4 = document.querySelector(`[question-name="${qn4}"] input[data-column="TEXT_1"], input[qname="${qn4}"]`);
+            const noa4 = findNoaCheckbox(qn4);
+            let inp4 = findVisibleTextInput(qn4);
             const brand4 = use4th ? pickNextUniqueBrand() : '';
-            if (brand4 && inp4) {
+            if (brand4 && (inp4 || noa4)) {
               uncheckNoa(noa4);
-              await waitMs(40);
-              triggerVal(inp4, brand4);
-              entered.push(brand4);
+              await waitMs(45);
+              if (!inp4) inp4 = findVisibleTextInput(qn4);
+              if (inp4) {
+                triggerVal(inp4, brand4);
+                entered.push(brand4);
+              } else if (noa4) {
+                checkNoa(noa4);
+                entered.push('없음(NOA)');
+              }
             } else if (inp4 || noa4) {
               if (inp4 && inp4.value) triggerVal(inp4, '');
               checkNoa(noa4);
               entered.push('없음(NOA)');
             }
 
-            // 단일 KBPI_Q1 컨테이너 내부에 복수 TEXT 컬럼(TEXT_1, TEXT_2 등)이 배치된 변형 레이아웃 보완
+            // 단일 KBPI_Q1 컨테이너 내부에 복수 TEXT 컬럼이 배치된 변형 레이아웃 보완 (NOA 체크된 슬롯은 절대 건드리지 않음)
             const extraQ1Inputs = Array.from(
               document.querySelectorAll('[question-name^="KBPI_Q1_"] input[type="text"], [question-name^="KBPI_Q1_"] input:not([type])')
-            ).filter(el => el.offsetParent !== null && !el.readOnly && !el.disabled && !['checkbox', 'radio', 'hidden', 'button'].includes(el.type));
+            ).filter(el => {
+              if (el.offsetParent === null || el.readOnly || el.disabled) return false;
+              if (['checkbox', 'radio', 'hidden', 'button', 'submit'].includes(String(el.type || '').toLowerCase())) return false;
+              const parentQ = el.closest('[question-name^="KBPI_Q1_"]');
+              const parentQn = parentQ?.getAttribute('question-name') || '';
+              if (!use4th && parentQn.startsWith('KBPI_Q1_4--')) return false;
+              return true;
+            });
             const maxFill = use4th ? 4 : 3;
             let curFilled = entered.filter(v => v && v !== '없음(NOA)').length;
             for (const exInp of extraQ1Inputs) {
@@ -3087,7 +3229,7 @@ export async function runKmacKbpiSurvey({
             entered.push('없음(NOA)');
           }
           return entered;
-        }, { primaryList: primaryUnaided, pool: candidatePool, use4th: fill4th });
+        }, { primaryList: primaryUnaided, pool: candidatePool, use4th: fill4th, isRetry: sameScreenStuckCount > 0 });
 
         const actualUnaided = (q1Applied || []).filter(b => b && b !== '없음(NOA)');
         if (actualUnaided.length > 0) {
@@ -4254,7 +4396,7 @@ export async function runKmacKbpiSurvey({
             : resolveOfficialBrandAkey(catState.industryKey, catState.categoryName, firstTargetBrand)
         );
 
-        const pickedQ4 = await activeTarget.evaluate(({ targetBrand, targetAkey, isNone }) => {
+        const pickedQ4 = await activeTarget.evaluate(({ targetBrand, targetAkey, isNone, forceClick }) => {
           const normKey = (s) => String(s || '')
             .replace(/브랜드$/g, '')
             .replace(/[\s()[\]{}·•,./'"`’‘“”_-]+/g, '')
@@ -4281,7 +4423,7 @@ export async function runKmacKbpiSurvey({
             const rawTxt = spanTxt || (forLabel?.innerText || directLabel?.innerText || unitBox?.innerText || '').replace(/\s+/g, ' ').trim();
             const akey = String(r.getAttribute('akey') || r.value || '').trim();
             const isNoneOpt = akey === '99' || akey === '999' || /^(없음|해당\s*없음|구입.*없음|이용.*없음)$/.test(rawTxt);
-            return { r, directLabel, forLabel, isVis, isDis, label: rawTxt, norm: normKey(rawTxt), akey, isNoneOpt };
+            return { r, directLabel, forLabel, unitBox, isVis, isDis, label: rawTxt, norm: normKey(rawTxt), akey, isNoneOpt };
           };
 
           const allCandidates = Array.from(visQBox.querySelectorAll('input[type="radio"]'))
@@ -4304,9 +4446,10 @@ export async function runKmacKbpiSurvey({
                 (targetAkey && brandCandidates.find(m => m.akey === String(targetAkey))) ||
                 (targetBrand && brandCandidates.find(m => m.label === targetBrand)) ||
                 (targetNorm && brandCandidates.find(m => m.norm && m.norm === targetNorm)) ||
+                (targetBrand && brandCandidates.find(m => m.label && !/^ETC/i.test(m.akey) && (m.label.includes(targetBrand) || targetBrand.includes(m.label)))) ||
+                (targetNorm && brandCandidates.find(m => m.norm && !/^ETC/i.test(m.akey) && (m.norm.includes(targetNorm) || targetNorm.includes(m.norm)))) ||
                 brandCandidates.find(m => /^ETC1$/i.test(m.akey)) ||
-                (targetBrand && brandCandidates.find(m => m.label && (m.label.includes(targetBrand) || targetBrand.includes(m.label)))) ||
-                (targetNorm && brandCandidates.find(m => m.norm && (m.norm.includes(targetNorm) || targetNorm.includes(m.norm)))) ||
+                brandCandidates.find(m => !/^ETC/i.test(m.akey)) ||
                 brandCandidates[0];
             } else {
               chosen = allCandidates[0];
@@ -4314,16 +4457,32 @@ export async function runKmacKbpiSurvey({
           }
 
           if (chosen) {
-            const clickEl = chosen.r.offsetParent !== null
-              ? chosen.r
-              : (chosen.forLabel?.offsetParent !== null ? chosen.forLabel : (chosen.directLabel?.offsetParent !== null ? chosen.directLabel : chosen.r));
-            if (!chosen.r.checked) {
-              clickEl.click();
+            const visLabel = (chosen.forLabel?.offsetParent !== null ? chosen.forLabel : null) ||
+              (chosen.directLabel?.offsetParent !== null ? chosen.directLabel : null);
+            if (!chosen.r.checked || forceClick) {
+              if (visLabel) visLabel.click();
+              if (!chosen.r.checked) chosen.r.click();
             }
             chosen.r.checked = true;
             chosen.r.dispatchEvent(new Event('change', { bubbles: true }));
             if (typeof window.$ !== 'undefined') {
               window.$(chosen.r).prop('checked', true).trigger('change');
+            }
+            const etcInp = chosen.unitBox?.querySelector('input.input-etc') ||
+              chosen.directLabel?.querySelector('input.input-etc') ||
+              chosen.forLabel?.querySelector('input.input-etc') ||
+              (/^ETC/i.test(chosen.akey) ? visQBox.querySelector('input.input-etc:not(:disabled)') : null);
+            if (etcInp && !etcInp.disabled) {
+              const fillBrand = String(targetBrand || chosen.label || '').replace(/^기타.*$/, '').trim() || '주요 브랜드';
+              etcInp.focus();
+              etcInp.value = fillBrand;
+              etcInp.dispatchEvent(new Event('input', { bubbles: true }));
+              etcInp.dispatchEvent(new Event('change', { bubbles: true }));
+              etcInp.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+              if (typeof window.$ !== 'undefined') {
+                window.$(etcInp).val(fillBrand).trigger('input').trigger('change').trigger('keyup');
+              }
+              etcInp.blur();
             }
             return {
               ok: true,
@@ -4336,7 +4495,8 @@ export async function runKmacKbpiSurvey({
         }, {
           targetBrand: firstTargetBrand,
           targetAkey: firstTargetAkey,
-          isNone: catState.purchaseExp === '없음'
+          isNone: catState.purchaseExp === '없음',
+          forceClick: sameScreenStuckCount > 0
         });
 
         if (pickedQ4?.ok) {
@@ -4361,57 +4521,73 @@ export async function runKmacKbpiSurvey({
       if (info.screenType === 'Q4_1_FACTOR') {
         const catState = await getOrInitCategoryState(info.categoryName, info.industryKey, activeTarget);
         const factorSeed = Math.floor(rng() * 1000);
-        const pickedFactor = await activeTarget.evaluate(({ fSeed }) => {
+        const pickedFactor = await activeTarget.evaluate(({ fSeed, forceClick }) => {
           const visQBox = Array.from(document.querySelectorAll('[question-name^="KBPI_Q41--"]')).find(el => el.offsetParent !== null) || document;
           const radios = Array.from(visQBox.querySelectorAll('input[type="radio"]')).filter(r =>
             !r.disabled && (r.offsetParent !== null || r.closest('label, .s-radio, .answer-unit-box, li, tr, div')?.offsetParent !== null)
           );
           const nonEtcRadios = radios.filter(r => {
-            const lb = (r.closest('label, .answer-unit-box, li, tr, div')?.innerText || '').trim();
-            return !/(^|\s)기타(\s|$)/.test(lb) && !r.closest('label, .answer-unit-box, li, tr, div')?.querySelector('input.input-etc');
+            const box = r.closest('label, .answer-unit-box, li, tr');
+            const lb = (box?.innerText || '').trim();
+            return !/(^|\s)기타(\s|$)/.test(lb) && !box?.querySelector('input.input-etc') && !/^ETC/i.test(r.getAttribute('akey') || '');
           });
           const pool = nonEtcRadios.length > 0 ? nonEtcRadios : radios;
           const preferredAkeys = ['2', '3', '1', '9', '8', '4', '6'];
           const targetAk = preferredAkeys[fSeed % preferredAkeys.length];
           const chosen = pool.find(r => r.getAttribute('akey') === targetAk) || pool[fSeed % Math.max(1, pool.length)];
           if (chosen) {
-            const lbEl = chosen.closest('label') || (chosen.id ? document.querySelector(`label[for="${CSS.escape(chosen.id)}"]`) : null);
-            if (!chosen.checked) {
-              if (chosen.offsetParent !== null) chosen.click();
-              else if (lbEl && lbEl.offsetParent !== null) lbEl.click();
-              else chosen.click();
+            const forLb = chosen.id ? document.querySelector(`label[for="${CSS.escape(chosen.id)}"]`) : null;
+            const dirLb = chosen.closest('label');
+            const lbEl = (forLb?.offsetParent !== null ? forLb : null) || (dirLb?.offsetParent !== null ? dirLb : null) || forLb || dirLb;
+            if (!chosen.checked || forceClick) {
+              if (lbEl && lbEl.offsetParent !== null) lbEl.click();
+              if (!chosen.checked) chosen.click();
             }
             chosen.checked = true;
             chosen.dispatchEvent(new Event('change', { bubbles: true }));
             if (typeof window.$ !== 'undefined') window.$(chosen).prop('checked', true).trigger('change');
-            return ((lbEl?.innerText || chosen.closest('li, tr, div')?.innerText || '')).replace(/\s+/g, ' ').trim().slice(0, 36);
+            return ((lbEl?.innerText || chosen.closest('li, tr, .answer-unit-box')?.innerText || '')).replace(/\s+/g, ' ').trim().slice(0, 36);
           }
           return '';
-        }, { fSeed: factorSeed });
+        }, { fSeed: factorSeed, forceClick: sameScreenStuckCount > 0 });
         emitLog(`[${catState.categoryName} - 문항 4-1(요인)] "${pickedFactor}" 선택`, 'info', 'Q4-1F');
         await surveyPage.waitForTimeout(380);
         await clickNextButton(activeTarget);
         continue;
       }
 
-      // [문항 4-1 채널] 구입/이용 채널 경로 주관식 (숨김 META_PARENT 인풋 제외, TEXT_1 정확 타겟팅)
+      // [문항 4-1 채널] 구입/이용 채널 경로 주관식 (숨김 META_PARENT 인풋 제외, 가시 TEXT_1 정확 타겟팅 + 특수문자 정제)
       if (info.screenType === 'Q4_1_CHANNEL') {
         const catState = await getOrInitCategoryState(info.categoryName, info.industryKey, activeTarget);
-        emitLog(`[${catState.categoryName} - 문항 4-1(채널)] 구입/이용 채널 = "${catState.selectedChannel}"`, 'info', 'Q4-1');
+        const safeChannel = sanitizeKbpiChannelText(catState.selectedChannel);
+        catState.selectedChannel = safeChannel;
+        emitLog(`[${catState.categoryName} - 문항 4-1(채널)] 구입/이용 채널 = "${safeChannel}"`, 'info', 'Q4-1');
         await activeTarget.evaluate(({ channelText }) => {
           const visQBox = Array.from(document.querySelectorAll('[question-name^="KBPI_Q41_CHANNEL--"]')).find(el => el.offsetParent !== null) || document;
-          const inp = visQBox.querySelector('input[data-column="TEXT_1"]') ||
-            Array.from(visQBox.querySelectorAll('input[type="text"], textarea, input:not([type])'))
-              .find(el => el.offsetParent !== null && !el.disabled && !el.readOnly && !el.classList.contains('input-etc'));
+          const candidates = [
+            ...Array.from(visQBox.querySelectorAll('input[data-column="TEXT_1"]')),
+            ...Array.from(visQBox.querySelectorAll('input[type="text"], textarea, input:not([type])'))
+          ];
+          const inp = candidates.find(el =>
+            el &&
+            el.offsetParent !== null &&
+            !el.disabled &&
+            !el.readOnly &&
+            !['hidden', 'checkbox', 'radio', 'button', 'submit'].includes(String(el.type || '').toLowerCase()) &&
+            !el.classList.contains('input-etc')
+          );
           if (inp) {
             inp.focus();
             inp.value = channelText;
             inp.dispatchEvent(new Event('input', { bubbles: true }));
             inp.dispatchEvent(new Event('change', { bubbles: true }));
-            if (typeof window.$ !== 'undefined') window.$(inp).val(channelText).trigger('input').trigger('change');
+            inp.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+            if (typeof window.$ !== 'undefined') {
+              window.$(inp).val(channelText).trigger('input').trigger('change').trigger('keyup');
+            }
             inp.blur();
           }
-        }, { channelText: catState.selectedChannel });
+        }, { channelText: safeChannel });
 
         await surveyPage.waitForTimeout(400);
         await clickNextButton(activeTarget);
@@ -4421,21 +4597,24 @@ export async function runKmacKbpiSurvey({
       // [문항 4-2 세제 제형] 세제류 전용 복수선택 (가루형/액체형/캡슐형/시트형)
       if (info.screenType === 'Q4_2_DETERGENT') {
         const catState = await getOrInitCategoryState(info.categoryName, info.industryKey, activeTarget);
-        const detPicked = await activeTarget.evaluate(({ seedN }) => {
+        const detPicked = await activeTarget.evaluate(({ seedN, forceClick }) => {
           const visQBox = Array.from(document.querySelectorAll('[question-name^="KBPI_Q42--"]')).find(el => el.offsetParent !== null) || document;
           const cbs = Array.from(visQBox.querySelectorAll('input[type="checkbox"]')).filter(c =>
             !c.disabled && (c.offsetParent !== null || c.closest('label, .s-check, .answer-unit-box, div, li')?.offsetParent !== null)
           );
           const prefer = cbs.find(c => /액체|캡슐/.test((c.closest('label, div, li')?.innerText || ''))) || cbs[seedN % Math.max(1, cbs.length)];
-          if (prefer && !prefer.checked) {
-            prefer.click();
-            if (!prefer.checked && prefer.closest('label')) prefer.closest('label').click();
+          if (prefer && (!prefer.checked || forceClick)) {
+            const forLb = prefer.id ? document.querySelector(`label[for="${CSS.escape(prefer.id)}"]`) : null;
+            const dirLb = prefer.closest('label');
+            const visLb = (forLb?.offsetParent !== null ? forLb : null) || (dirLb?.offsetParent !== null ? dirLb : null);
+            if (visLb) visLb.click();
+            if (!prefer.checked) prefer.click();
             prefer.checked = true;
             prefer.dispatchEvent(new Event('change', { bubbles: true }));
             if (typeof window.$ !== 'undefined') window.$(prefer).prop('checked', true).trigger('change');
           }
           return prefer ? (prefer.closest('label, div, li')?.innerText || '').trim() : '';
-        }, { seedN: Math.floor(rng() * 100) });
+        }, { seedN: Math.floor(rng() * 100), forceClick: sameScreenStuckCount > 0 });
         emitLog(`[${catState.categoryName} - 문항 4-2(제형)] "${detPicked}" 선택`, 'info', 'Q4-2');
         await surveyPage.waitForTimeout(380);
         await clickNextButton(activeTarget);
@@ -4451,7 +4630,7 @@ export async function runKmacKbpiSurvey({
             ? catState.lookupBrandAkey(firstPreferBrand)
             : resolveOfficialBrandAkey(catState.industryKey, catState.categoryName, firstPreferBrand)
         );
-        const pickedQ5 = await activeTarget.evaluate(({ sameBrand, sameAkey, isNone }) => {
+        const pickedQ5 = await activeTarget.evaluate(({ sameBrand, sameAkey, isNone, forceClick }) => {
           const normKey = (s) => String(s || '')
             .replace(/브랜드$/g, '')
             .replace(/[\s()[\]{}·•,./'"`’‘“”_-]+/g, '')
@@ -4475,7 +4654,7 @@ export async function runKmacKbpiSurvey({
               const label = spanTxt || (forLabel?.innerText || directLabel?.innerText || unitBox?.innerText || '').replace(/\s+/g, ' ').trim();
               const akey = String(r.getAttribute('akey') || r.value || '').trim();
               const isNoneOpt = akey === '99' || akey === '999' || /^(없음|해당\s*없음|구입.*없음|이용.*없음)$/.test(label);
-              return { r, directLabel, forLabel, isVis, isDis, label, norm: normKey(label), akey, isNoneOpt };
+              return { r, directLabel, forLabel, unitBox, isVis, isDis, label, norm: normKey(label), akey, isNoneOpt };
             })
             .filter(m => m.isVis && !m.isDis);
 
@@ -4492,9 +4671,10 @@ export async function runKmacKbpiSurvey({
                 (sameAkey && brandCands.find(m => m.akey === String(sameAkey))) ||
                 (sameBrand && brandCands.find(m => m.label === sameBrand)) ||
                 (sameNorm && brandCands.find(m => m.norm && m.norm === sameNorm)) ||
+                (sameBrand && brandCands.find(m => m.label && !/^ETC/i.test(m.akey) && (m.label.includes(sameBrand) || sameBrand.includes(m.label)))) ||
+                (sameNorm && brandCands.find(m => m.norm && !/^ETC/i.test(m.akey) && (m.norm.includes(sameNorm) || sameNorm.includes(m.norm)))) ||
                 brandCands.find(m => /^ETC1$/i.test(m.akey)) ||
-                (sameBrand && brandCands.find(m => m.label && (m.label.includes(sameBrand) || sameBrand.includes(m.label)))) ||
-                (sameNorm && brandCands.find(m => m.norm && (m.norm.includes(sameNorm) || sameNorm.includes(m.norm)))) ||
+                brandCands.find(m => !/^ETC/i.test(m.akey)) ||
                 brandCands[0];
             } else {
               chosen = allCandidates[0];
@@ -4502,20 +4682,40 @@ export async function runKmacKbpiSurvey({
           }
 
           if (chosen) {
-            const clickEl = chosen.r.offsetParent !== null
-              ? chosen.r
-              : (chosen.forLabel?.offsetParent !== null ? chosen.forLabel : (chosen.directLabel?.offsetParent !== null ? chosen.directLabel : chosen.r));
-            if (!chosen.r.checked) clickEl.click();
+            const visLabel = (chosen.forLabel?.offsetParent !== null ? chosen.forLabel : null) ||
+              (chosen.directLabel?.offsetParent !== null ? chosen.directLabel : null);
+            if (!chosen.r.checked || forceClick) {
+              if (visLabel) visLabel.click();
+              if (!chosen.r.checked) chosen.r.click();
+            }
             chosen.r.checked = true;
             chosen.r.dispatchEvent(new Event('change', { bubbles: true }));
             if (typeof window.$ !== 'undefined') window.$(chosen.r).prop('checked', true).trigger('change');
+
+            const etcInp = chosen.unitBox?.querySelector('input.input-etc') ||
+              chosen.directLabel?.querySelector('input.input-etc') ||
+              chosen.forLabel?.querySelector('input.input-etc') ||
+              (/^ETC/i.test(chosen.akey) ? visQBox.querySelector('input.input-etc:not(:disabled)') : null);
+            if (etcInp && !etcInp.disabled) {
+              const fillBrand = String(sameBrand || chosen.label || '').replace(/^기타.*$/, '').trim() || '주요 브랜드';
+              etcInp.focus();
+              etcInp.value = fillBrand;
+              etcInp.dispatchEvent(new Event('input', { bubbles: true }));
+              etcInp.dispatchEvent(new Event('change', { bubbles: true }));
+              etcInp.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+              if (typeof window.$ !== 'undefined') {
+                window.$(etcInp).val(fillBrand).trigger('input').trigger('change').trigger('keyup');
+              }
+              etcInp.blur();
+            }
             return chosen.label || sameBrand || '';
           }
           return '';
         }, {
           sameBrand: firstPreferBrand,
           sameAkey: firstPreferAkey,
-          isNone: catState.purchaseExp === '없음'
+          isNone: catState.purchaseExp === '없음',
+          forceClick: sameScreenStuckCount > 0
         });
         emitLog(`[${catState.categoryName} - 문항 5] 향후 선호 브랜드(최초상기·문항 4 동일) = "${pickedQ5}"`, 'info', 'Q5');
 
@@ -4524,59 +4724,100 @@ export async function runKmacKbpiSurvey({
         continue;
       }
 
-      // [문항 6 + 조건부 6-1·6-2] 생성형 AI 브랜드 질문 경험 (문항 3 6-3 응답값 catState.aiSearched와 100% 연동!)
+      // [문항 6 + 조건부 6-1·6-2] 생성형 AI 브랜드 질문 경험 (문항 3 6-3 응답값 연동 + 이어하기 정합성 자동 보정)
       if (info.screenType === 'Q6_YES_NO') {
         const catState = await getOrInitCategoryState(info.categoryName, info.industryKey, activeTarget);
-        const chooseNo = !catState.aiSearched;
+        const baseChooseNo = !catState.aiSearched;
+        const chooseNo = sameScreenStuckCount >= 3 ? !baseChooseNo : baseChooseNo;
         const targetLabel = chooseNo ? '아니오' : '예';
         const q6SubScore1 = rng() < 0.65 ? '4' : '5';
         const q6SubScore2 = rng() < 0.7 ? '4' : '3';
 
-        await activeTarget.evaluate(async ({ want, isYes, sc1, sc2 }) => {
+        await activeTarget.evaluate(async ({ want, isYes, sc1, sc2, forceClick }) => {
           const waitMs = (ms) => new Promise(res => setTimeout(res, ms));
           const clickRadioSafe = (r) => {
             if (!r || r.disabled) return;
-            const lb = r.closest('label') || (r.id ? document.querySelector(`label[for="${CSS.escape(r.id)}"]`) : null);
-            if (!r.checked) {
-              if (r.offsetParent !== null) r.click();
-              else if (lb && lb.offsetParent !== null) lb.click();
-              else r.click();
+            const forLb = r.id ? document.querySelector(`label[for="${CSS.escape(r.id)}"]`) : null;
+            const dirLb = r.closest('label');
+            const visLb = (forLb?.offsetParent !== null ? forLb : null) || (dirLb?.offsetParent !== null ? dirLb : null);
+            if (!r.checked || forceClick) {
+              if (visLb) visLb.click();
+              if (!r.checked) r.click();
             }
             r.checked = true;
             r.dispatchEvent(new Event('change', { bubbles: true }));
             if (typeof window.$ !== 'undefined') window.$(r).prop('checked', true).trigger('change');
           };
 
-          const visQBox = Array.from(document.querySelectorAll('[question-name^="KBPI_Q6--"]')).find(el => el.offsetParent !== null) || document;
-          const radios = Array.from(visQBox.querySelectorAll('input[type="radio"]')).filter(r =>
-            !r.disabled && (r.offsetParent !== null || r.closest('label, .s-radio, .answer-unit-box, li, tr, div')?.offsetParent !== null)
-          );
-          const getLb = (r) => {
-            const lb = r.closest('label') || (r.id ? document.querySelector(`label[for="${CSS.escape(r.id)}"]`) : null) || r.closest('.answer-unit-box, li, tr, div');
-            return (lb?.innerText || '').replace(/\s+/g, ' ').trim();
-          };
-          const chosen = radios.find(r => getLb(r) === want)
-            || radios.find(r => getLb(r).includes(want))
-            || (want === '아니오' ? radios[1] : radios[0]);
-          clickRadioSafe(chosen);
+          const visQBox = Array.from(document.querySelectorAll('[question-name^="KBPI_Q6--"]')).find(el => el.offsetParent !== null);
+          if (visQBox) {
+            const radios = Array.from(visQBox.querySelectorAll('input[type="radio"]')).filter(r =>
+              !r.disabled &&
+              (!r.closest('[question-name]') || r.closest('[question-name]') === visQBox) &&
+              (r.offsetParent !== null || r.closest('label, .s-radio, .answer-unit-box, li, tr, div')?.offsetParent !== null)
+            );
+            const getLb = (r) => {
+              const lb = (r.id ? document.querySelector(`label[for="${CSS.escape(r.id)}"]`) : null) || r.closest('label') || r.closest('.answer-unit-box, li, tr');
+              return (lb?.innerText || '').replace(/\s+/g, ' ').trim();
+            };
+            const wantAkey = want === '아니오' ? '2' : '1';
+            const chosen = radios.find(r => getLb(r) === want)
+              || radios.find(r => String(r.getAttribute('akey') || r.value || '') === wantAkey)
+              || radios.find(r => (want === '아니오' ? /^(아니오|아니요|없다|없음)/ : /^(예|있다|있음)/).test(getLb(r)))
+              || radios.find(r => getLb(r).includes(want))
+              || (want === '아니오' ? radios[1] : radios[0]);
+            clickRadioSafe(chosen);
+          }
 
-          if (isYes) {
-            await waitMs(260);
-            const q61Box = Array.from(document.querySelectorAll('[question-name^="KBPI_Q61--"]')).find(el => el.offsetParent !== null);
-            if (q61Box) {
-              const r61 = q61Box.querySelector(`input[type="radio"][akey="${sc1}"]`) || q61Box.querySelector('input[type="radio"][akey="4"]') || q61Box.querySelectorAll('input[type="radio"]')[3];
-              clickRadioSafe(r61);
+          await waitMs(isYes ? 320 : 120);
+
+          const fillScaleBox = (box, score) => {
+            if (!box) return false;
+            const boxRadios = Array.from(box.querySelectorAll('input[type="radio"]:not(:disabled)'));
+            if (boxRadios.length === 0) return false;
+            const pick = box.querySelector(`input[type="radio"][akey="${score}"]:not(:disabled)`) ||
+              box.querySelector('input[type="radio"][akey="4"]:not(:disabled)') ||
+              boxRadios[Math.min(3, boxRadios.length - 1)];
+            clickRadioSafe(pick);
+            return true;
+          };
+
+          const q61Box = Array.from(document.querySelectorAll('[question-name^="KBPI_Q61--"], [question-name^="KBPI_Q6_1--"]'))
+            .find(el => el.offsetParent !== null);
+          if (q61Box) {
+            fillScaleBox(q61Box, sc1);
+            await waitMs(180);
+          }
+          const q62Box = Array.from(document.querySelectorAll('[question-name^="KBPI_Q62--"], [question-name^="KBPI_Q6_2--"]'))
+            .find(el => el.offsetParent !== null);
+          if (q62Box) {
+            fillScaleBox(q62Box, sc2);
+            await waitMs(120);
+          }
+
+          // '예' 선택 후 노출되었으나 다른 question-name을 가진 미응답 가시 라디오 그룹 안전 보완
+          if (isYes || !visQBox) {
+            const visRadios = Array.from(document.querySelectorAll('input[type="radio"]:not(:disabled)')).filter(r =>
+              r.offsetParent !== null || r.closest('label, .s-radio, .answer-unit-box, li, tr')?.offsetParent !== null
+            );
+            const groups = new Map();
+            for (const r of visRadios) {
+              if (visQBox && r.closest('[question-name]') === visQBox) continue;
+              const nm = r.name || r.closest('[question-name]')?.getAttribute('question-name') || '';
+              if (!nm) continue;
+              if (!groups.has(nm)) groups.set(nm, []);
+              groups.get(nm).push(r);
             }
-            await waitMs(160);
-            const q62Box = Array.from(document.querySelectorAll('[question-name^="KBPI_Q62--"]')).find(el => el.offsetParent !== null);
-            if (q62Box) {
-              const r62 = q62Box.querySelector(`input[type="radio"][akey="${sc2}"]`) || q62Box.querySelector('input[type="radio"][akey="4"]') || q62Box.querySelectorAll('input[type="radio"]')[3];
-              clickRadioSafe(r62);
+            for (const grp of groups.values()) {
+              if (!grp.some(r => r.checked)) {
+                const pick = grp.find(r => String(r.getAttribute('akey') || r.value || '') === '4') || grp[Math.min(3, grp.length - 1)];
+                clickRadioSafe(pick);
+              }
             }
           }
-        }, { want: targetLabel, isYes: !chooseNo, sc1: q6SubScore1, sc2: q6SubScore2 });
+        }, { want: targetLabel, isYes: !chooseNo, sc1: q6SubScore1, sc2: q6SubScore2, forceClick: sameScreenStuckCount > 0 });
 
-        emitLog(`[${catState.categoryName} - 문항 6] "${targetLabel}" 선택${!chooseNo ? ` (6-1=${q6SubScore1}점, 6-2=${q6SubScore2}점)` : ''} (6-3 동기화)`, 'info', 'Q6');
+        emitLog(`[${catState.categoryName} - 문항 6] "${targetLabel}" 선택${!chooseNo ? ` (6-1=${q6SubScore1}점, 6-2=${q6SubScore2}점)` : ''}${sameScreenStuckCount >= 3 ? ' [재시도 교차보정]' : ' (6-3 동기화)'}`, 'info', 'Q6');
         await surveyPage.waitForTimeout(420);
         await clickNextButton(activeTarget);
         continue;
@@ -4655,41 +4896,123 @@ export async function runKmacKbpiSurvey({
           rankInfo = { r1: gradeClickPlan.r1, r2: gradeClickPlan.r2, mode: 'GRADE_CLICK' };
         } else {
           rankInfo = await activeTarget.evaluate(async ({ sNum }) => {
-            const isForbiddenLabel = (txt) => /(^|\s)기타(\s|$)|없음|모름|생각나지|잘\s*모르/.test(txt);
+            const isForbiddenLabel = (txt) => /(^|\s)기타(\s|:|$)|없음|모름|생각나지|잘\s*모르/.test(txt);
             const waitMs = (ms) => new Promise(res => setTimeout(res, ms));
             const visQBox = Array.from(document.querySelectorAll('[question-type]')).filter(el => el.offsetParent !== null).pop() || document;
 
-            const hkey1Radios = Array.from(visQBox.querySelectorAll('input[type="radio"][hkey="1"]')).filter(r => !r.disabled);
-            if (hkey1Radios.length >= 2) {
-              const validR1 = hkey1Radios.filter(r => {
-                const tr = r.closest('tr, li, div');
-                if (tr?.querySelector('input.input-etc')) return false;
-                const rowTxt = (tr?.innerText || '').trim();
-                return !isForbiddenLabel(rowTxt);
-              });
-              if (validR1.length >= 2) {
-                const pick1 = validR1[sNum % validR1.length];
-                const vk1 = pick1.getAttribute('vkey') || pick1.value;
-                pick1.click();
-                pick1.checked = true;
-                if (typeof window.$ !== 'undefined') window.$(pick1).prop('checked', true).trigger('change');
-                await waitMs(220);
+            const clickGradeRadio = (r) => {
+              if (!r || r.disabled) return;
+              const forLb = r.id ? document.querySelector(`label[for="${CSS.escape(r.id)}"]`) : null;
+              const dirLb = r.closest('label');
+              const visLb = (forLb?.offsetParent !== null ? forLb : null) || (dirLb?.offsetParent !== null ? dirLb : null);
+              if (visLb) visLb.click();
+              if (!r.checked) r.click();
+              r.checked = true;
+              r.dispatchEvent(new Event('change', { bubbles: true }));
+              if (typeof window.$ !== 'undefined') window.$(r).prop('checked', true).trigger('change');
+            };
 
-                const validR2 = Array.from(visQBox.querySelectorAll('input[type="radio"][hkey="2"]')).filter(r => {
-                  if (r.disabled) return false;
-                  const vk2 = r.getAttribute('vkey') || r.value;
-                  if (vk2 === vk1) return false;
-                  const tr = r.closest('tr, li, div');
-                  if (tr?.querySelector('input.input-etc')) return false;
-                  const rowTxt = (tr?.innerText || '').trim();
-                  return !isForbiddenLabel(rowTxt);
-                });
-                const pick2 = validR2[(sNum + 2) % Math.max(1, validR2.length)];
-                if (pick2) {
-                  pick2.click();
-                  pick2.checked = true;
-                  if (typeof window.$ !== 'undefined') window.$(pick2).prop('checked', true).trigger('change');
-                  return { r1: vk1, r2: pick2.getAttribute('vkey') || pick2.value, mode: 'GRADE_HKEY' };
+            const etcKeys = new Set();
+            Array.from(visQBox.querySelectorAll('input.input-etc, textarea.input-etc')).forEach(inp => {
+              ['vkey', 'akey', 'data-vkey', 'data-akey'].forEach(attr => {
+                const v = inp.getAttribute(attr);
+                if (v) etcKeys.add(String(v).trim());
+              });
+              const nm = String(inp.name || inp.id || '');
+              const m = nm.match(/(?:ETC|_|-)(\d+)$/i);
+              if (m) etcKeys.add(m[1]);
+            });
+
+            const isRadioInEtcRow = (r) => {
+              const vk = String(r.getAttribute('vkey') || '').trim();
+              const ak = String(r.getAttribute('akey') || '').trim();
+              const val = String(r.value || '').trim();
+              if (vk === '99' || vk === '999' || /^ETC/i.test(vk) || /^ETC/i.test(ak)) return true;
+              if (vk && etcKeys.has(vk)) return true;
+              const rowEl = r.closest('tr, li, .answer-unit-box, .grade-row, .matrix-row');
+              if (rowEl) {
+                if (rowEl.querySelector('input.input-etc, textarea.input-etc')) return true;
+                const rowTxt = (rowEl.innerText || '').replace(/\s+/g, ' ').trim();
+                if (isForbiddenLabel(rowTxt)) return true;
+              }
+              const forLb = r.id ? document.querySelector(`label[for="${CSS.escape(r.id)}"]`) : null;
+              const lbTxt = ((forLb || r.closest('label'))?.innerText || '').replace(/\s+/g, ' ').trim();
+              if (isForbiddenLabel(lbTxt)) return true;
+              if (!vk && val && etcKeys.has(val)) return true;
+              return false;
+            };
+
+            const allRadios = Array.from(visQBox.querySelectorAll('input[type="radio"]')).filter(r => !r.disabled);
+            if (allRadios.length >= 4) {
+              let r1Pool = [];
+              let r2Pool = [];
+              let getRowId = (r, idx) => String(r.getAttribute('vkey') || r.getAttribute('akey') || r.value || idx);
+
+              const h1 = allRadios.filter(r => (r.getAttribute('hkey') || r.getAttribute('gkey')) === '1');
+              const h2 = allRadios.filter(r => (r.getAttribute('hkey') || r.getAttribute('gkey')) === '2');
+              if (h1.length >= 2 && h2.length >= 2) {
+                r1Pool = h1;
+                r2Pool = h2;
+                getRowId = (r, idx) => String(r.getAttribute('vkey') || r.getAttribute('akey') || r.value || idx);
+              } else {
+                const a1 = allRadios.filter(r => r.getAttribute('akey') === '1' && r.getAttribute('vkey'));
+                const a2 = allRadios.filter(r => r.getAttribute('akey') === '2' && r.getAttribute('vkey'));
+                if (a1.length >= 2 && a2.length >= 2) {
+                  r1Pool = a1;
+                  r2Pool = a2;
+                  getRowId = (r, idx) => String(r.getAttribute('vkey') || idx);
+                } else {
+                  const byName = new Map();
+                  for (const r of allRadios) {
+                    const nm = r.name || '__noname__';
+                    if (!byName.has(nm)) byName.set(nm, []);
+                    byName.get(nm).push(r);
+                  }
+                  const groups = Array.from(byName.values());
+                  if (groups.length === 2 && groups[0].length >= 3 && groups[1].length === groups[0].length) {
+                    r1Pool = groups[0];
+                    r2Pool = groups[1];
+                    getRowId = (r, idx) => String(r.getAttribute('vkey') || r.getAttribute('akey') || r.value || idx);
+                  } else if (groups.length >= 3 && groups.every(g => g.length >= 2)) {
+                    r1Pool = groups.map(g => g[0]);
+                    r2Pool = groups.map(g => g[1]);
+                    getRowId = (r) => String(r.name || r.getAttribute('vkey') || '');
+                  } else if (allRadios.length % 2 === 0) {
+                    // 각 행마다 [1순위, 2순위] 2개씩 순차 배치된 구조
+                    for (let i = 0; i < allRadios.length; i += 2) {
+                      r1Pool.push(allRadios[i]);
+                      r2Pool.push(allRadios[i + 1]);
+                    }
+                    getRowId = (_r, idx) => String(idx);
+                  }
+                }
+              }
+
+              if (r1Pool.length >= 2 && r2Pool.length >= 2) {
+                const hasEtcInputInBox = Boolean(visQBox.querySelector('input.input-etc, textarea.input-etc'));
+                let idxCandidates = r1Pool.map((r, idx) => ({ r, idx, rowId: getRowId(r, idx) }))
+                  .filter(item => !isRadioInEtcRow(item.r));
+                // input-etc가 존재하는데 행 매칭으로 걸러진 항목이 없다면 마지막 행('기타')을 안전 배제
+                if (hasEtcInputInBox && idxCandidates.length === r1Pool.length && idxCandidates.length > 2) {
+                  idxCandidates = idxCandidates.slice(0, -1);
+                }
+                if (idxCandidates.length >= 2) {
+                  const c1 = idxCandidates[sNum % idxCandidates.length];
+                  clickGradeRadio(c1.r);
+                  await waitMs(240);
+
+                  let r2Candidates = r2Pool.map((r, idx) => ({ r, idx, rowId: getRowId(r, idx) }))
+                    .filter(item => !item.r.disabled && item.rowId !== c1.rowId && item.idx !== c1.idx && !isRadioInEtcRow(item.r));
+                  if (hasEtcInputInBox && r2Candidates.length >= r2Pool.length - 1 && r2Pool.length > 3) {
+                    const lastIdx = r2Pool.length - 1;
+                    const trimmed = r2Candidates.filter(item => item.idx !== lastIdx);
+                    if (trimmed.length > 0) r2Candidates = trimmed;
+                  }
+                  const c2 = r2Candidates[(sNum + 1) % Math.max(1, r2Candidates.length)];
+                  if (c2) {
+                    clickGradeRadio(c2.r);
+                    return { r1: c1.rowId, r2: c2.rowId, mode: 'GRADE_RADIO' };
+                  }
                 }
               }
             }
@@ -4715,32 +5038,42 @@ export async function runKmacKbpiSurvey({
               }
             }
 
-            const allCbs = Array.from(visQBox.querySelectorAll('input[type="checkbox"]')).filter(cb => !cb.disabled && cb.offsetParent !== null);
+            const allCbs = Array.from(visQBox.querySelectorAll('input[type="checkbox"]')).filter(cb =>
+              !cb.disabled && (cb.offsetParent !== null || cb.closest('label, tr, td, li, .answer-unit-box')?.offsetParent !== null)
+            );
             if (allCbs.length >= 2) {
               for (const cb of allCbs) {
                 if (cb.checked) {
-                  cb.click();
+                  const lb = (cb.id ? document.querySelector(`label[for="${CSS.escape(cb.id)}"]`) : null) || cb.closest('label');
+                  if (lb && lb.offsetParent !== null) lb.click();
+                  if (cb.checked) cb.click();
                   if (cb.checked) cb.checked = false;
                 }
               }
               await waitMs(120);
               const validCbs = allCbs.filter(cb => {
-                const t = (cb.closest('label, tr, td, li, div')?.innerText || '').trim();
+                const row = cb.closest('label, tr, td, li, .answer-unit-box');
+                if (row?.querySelector('input.input-etc')) return false;
+                const t = (row?.innerText || '').trim();
                 return t && !isForbiddenLabel(t) && !/^NOA_/i.test(cb.name || '');
               });
               if (validCbs.length >= 2) {
                 const i1 = sNum % validCbs.length;
                 const i2 = (i1 + 1) % validCbs.length;
-                validCbs[i1].click();
-                validCbs[i1].checked = true;
-                if (typeof window.$ !== 'undefined') window.$(validCbs[i1]).prop('checked', true).trigger('change');
+                const clickCb = (c) => {
+                  const lb = (c.id ? document.querySelector(`label[for="${CSS.escape(c.id)}"]`) : null) || c.closest('label');
+                  if (lb && lb.offsetParent !== null) lb.click();
+                  if (!c.checked) c.click();
+                  c.checked = true;
+                  c.dispatchEvent(new Event('change', { bubbles: true }));
+                  if (typeof window.$ !== 'undefined') window.$(c).prop('checked', true).trigger('change');
+                };
+                clickCb(validCbs[i1]);
                 await waitMs(160);
-                validCbs[i2].click();
-                validCbs[i2].checked = true;
-                if (typeof window.$ !== 'undefined') window.$(validCbs[i2]).prop('checked', true).trigger('change');
+                clickCb(validCbs[i2]);
                 return {
-                  r1: (validCbs[i1].closest('label, tr, td, li, div')?.innerText || '').trim().slice(0, 30),
-                  r2: (validCbs[i2].closest('label, tr, td, li, div')?.innerText || '').trim().slice(0, 30),
+                  r1: (validCbs[i1].closest('label, tr, td, li, .answer-unit-box')?.innerText || '').trim().slice(0, 30),
+                  r2: (validCbs[i2].closest('label, tr, td, li, .answer-unit-box')?.innerText || '').trim().slice(0, 30),
                   mode: 'CHECKBOX_2'
                 };
               }
@@ -5185,11 +5518,19 @@ export async function runKmacKbpiSurvey({
               surveyDong
             };
           }
-          await surveyPage.waitForTimeout(500).catch(() => {});
+          await surveyPage.waitForTimeout(500).catch(err => {
+            if (!surveyPage.isClosed()) emitLog(`완료 대기 타이머 경고: ${err.message}`, 'warn');
+          });
           if (surveyPage.isClosed()) continue;
-          const postTarget = await resolveActiveSurveyFrame(surveyPage).catch(() => null);
+          const postTarget = await resolveActiveSurveyFrame(surveyPage).catch(err => {
+            if (!surveyPage.isClosed()) emitLog(`완료 후 프레임 조회 경고: ${err.message}`, 'warn');
+            return null;
+          });
           if (!postTarget) continue;
-          const postInfo = await classifyCurrentScreen(postTarget).catch(() => ({ screenType: 'LOADING' }));
+          const postInfo = await classifyCurrentScreen(postTarget).catch(err => {
+            if (!surveyPage.isClosed()) emitLog(`완료 후 화면 판별 경고: ${err.message}`, 'warn');
+            return { screenType: 'LOADING' };
+          });
           if (postInfo.screenType === 'COMPLETED' || postInfo.screenType === 'CAPI_LIST_PENDING') {
             emitLog(`🎉 [설문 최종 완료] #${seq} ${respondentName} (${uid}) 100% 최종 제출 완료!${durText}`, 'info', 'DONE');
             return {
