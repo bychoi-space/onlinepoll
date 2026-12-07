@@ -1300,6 +1300,7 @@ export function registerExecutionRoutes({
         if (!selectedIndexSet.has(idx)) return false;
         if (isItemStrictlyCompleted(b)) return false;
         if (((isRelimForestry && effectiveSafetyGuard) || isEnergyTransportPrivate || isEnergyTransportCommercial) && (b.quotaStatus === 'pilot_done' || String(b.status || '').includes('99%'))) return false;
+        if (isKmacKbpi && effectiveSafetyGuard && ((b.quotaStatus === 'pilot_done' && !/문항4/.test(String(b.status || ''))) || /완료직전/.test(String(b.status || '')))) return false;
         return true;
       }
       if (idx < startIndex) return false;
@@ -1529,7 +1530,7 @@ export function registerExecutionRoutes({
               result = await runKmacKbpiSurvey({
                 campaign,
                 slotData: biz,
-                policy: effectivePolicy,
+                policy: { ...effectivePolicy, stopBeforeFinalSubmit: Boolean(safetyGuard) },
                 quotaIndex: biz.index || (i + startIndex),
                 pilotMode: false,
                 safetyGuard: Boolean(safetyGuard),
@@ -2536,7 +2537,7 @@ export function registerExecutionRoutes({
             ? await runKmacKbpiSurvey({
                 campaign,
                 slotData: refreshedTarget,
-                policy: campaign.kbpiPolicy || campaign.masterBaseline?.policy || {},
+                policy: { ...(campaign.kbpiPolicy || campaign.masterBaseline?.policy || {}), stopBeforeFinalSubmit: (safetyGuard !== false) },
                 quotaIndex: refreshedTarget.index || quotaIndex,
                 pilotMode: kbpiSinglePilotMode,
                 safetyGuard: (safetyGuard !== false),

@@ -19,7 +19,7 @@ import {
   renderKmacKbpiBlueprint,
   refreshKbpiBrandScanGuidePanel,
   collectKmacKbpiPolicyFromDom
-} from './modules/blueprint-kbpi.js?v=20261207_kbpi_7m';
+} from './modules/blueprint-kbpi.js?v=20261207_kbpi_office';
 import {
   renderRelimForestryBlueprint,
   collectRelimForestryPolicyFromDom
@@ -37,7 +37,7 @@ import {
   renderUniversalStep3SegmentPanel,
   resolveSurveySegmentAxes,
   isQuotaItemDone
-} from './modules/quota-segment-filter.js?v=20261205_relim_v2';
+} from './modules/quota-segment-filter.js?v=20261207_kbpi_office';
 import {
   PRESET_STANDARD,
   PRESET_GROWTH,
@@ -270,11 +270,21 @@ async function initSurveyDetailPage() {
       } else if (isAssoc) {
         quotaBadge.className = 'badge-quota-type assoc';
         quotaBadge.textContent = '상인회 대상 (24단계)';
+      } else if (isKmacKbpi) {
+        const qList = camp.quotaDatabase || [];
+        const doneCnt = qList.filter(q => q.quotaStatus === 'completed' || q.status === '완료').length;
+        const waitCnt = qList.filter(q => (q.quotaStatus === 'pilot_done' && !/문항4/.test(String(q.status || ''))) || /완료직전/.test(String(q.status || ''))).length;
+        quotaBadge.className = 'badge-quota-type b2c';
+        quotaBadge.textContent = `2027 K-BPI (총 ${qList.length}명 · 완료 ${doneCnt} · 완료직전대기 ${waitCnt})`;
       } else {
         quotaBadge.className = `badge-quota-type ${camp.quotaType === 'b2b' ? 'b2b' : 'b2c'}`;
         quotaBadge.textContent = camp.quotaType === 'b2b' ? '사업주 대상 (B2B)' : '개인 대상 (B2C)';
       }
     }
+
+    const kbpiSeoulOfficeLabel = camp.loginId === '6802000011999'
+      ? '구로구청'
+      : (camp.loginId === '6801000002586' ? '송파구청' : '노원구청');
 
     // 조사원 연동 계정 바인딩
     const defaultSurveyor = (isEnergyTransportPrivate || isEnergyTransportCommercial)
@@ -325,7 +335,7 @@ async function initSurveyDetailPage() {
       if (quickJumpStep2Label) quickJumpStep2Label.innerHTML = '<i class="fa-solid fa-sliders"></i> 산림산업조사 정합성 가이드';
     } else if (isKmacKbpi) {
       if (step2TitleEl) step2TitleEl.textContent = '2027년 K-BPI 브랜드파워 조사 전 문항 응답 가이드라인';
-      if (step2DescEl) step2DescEl.textContent = 'GP1 위치 미세분산(서울 노원구청 · 인천광역시청) · 신상정보 · SQ1 모두 없다 · 산업군별 문항 1~8 점수/구입경험 연동 및 구글 시트 자동 기록 설정을 관리합니다.';
+      if (step2DescEl) step2DescEl.textContent = `GP1 위치 미세분산(서울 ${kbpiSeoulOfficeLabel} · 인천광역시청) · 신상정보 · SQ1 모두 없다 · 산업군별 문항 1~8 점수/구입경험 연동 및 구글 시트 자동 기록 설정을 관리합니다.`;
       if (quickJumpStep2Label) quickJumpStep2Label.innerHTML = '<i class="fa-solid fa-sliders"></i> K-BPI 응답 가이드 &amp; 구입경험 정합성 규칙';
     } else if (isMetrixSeoul) {
       if (step2TitleEl) step2TitleEl.textContent = '(신규/유지) 2026년 서울시 소상공인 사업체 패널조사(5차) · svyA115(99%) 안전 대기 & 구글시트 자동 기록 가이드';
@@ -410,7 +420,7 @@ async function initSurveyDetailPage() {
             : (isRelimForestry
               ? '<i class="fa-solid fa-shield-halved"></i> KSIC 46101·46104 100% 정합 · 주관식 누락 즉시중단 · svyI058(DQ 99%) 안전대기'
               : (isKmacKbpi
-                ? '<i class="fa-solid fa-location-crosshairs"></i> 노원구청·인천시청 GPS 미세분산 · 완료직전(ZQ6) 안전 대기 · 중복 브랜드 원천 차단'
+                ? `<i class="fa-solid fa-location-crosshairs"></i> ${kbpiSeoulOfficeLabel}·인천시청 GPS 미세분산 · ~7분 자연페이싱 · 완료직전/최종완료 지원`
                 : (isMetrixSeoul
                   ? '<i class="fa-solid fa-shield-halved"></i> svyA115.asp(99%) 안전 대기 · 4차 기입력 보존 · 구글시트(시트2) 자동 기록'
                   : (isGallupReturnFarm
@@ -1075,7 +1085,9 @@ async function initSurveyDetailPage() {
         const qList = camp.quotaDatabase || [];
         const seoulCnt = qList.filter(q => q.region === '서울').length;
         const incheonCnt = qList.filter(q => q.region === '인천').length;
-        kstatPill.innerHTML = `<i class="fa-solid fa-location-dot text-primary-color"></i> <span>조사원 ID: <strong>${escapeHtml(camp.loginId || '5911000005645')}</strong> · 서울(노원구청) <strong>${seoulCnt}명</strong> · 인천(시청) <strong>${incheonCnt}명</strong></span>`;
+        const doneCnt = qList.filter(q => q.quotaStatus === 'completed' || q.status === '완료').length;
+        const waitCnt = qList.filter(q => (q.quotaStatus === 'pilot_done' && !/문항4/.test(String(q.status || ''))) || /완료직전/.test(String(q.status || ''))).length;
+        kstatPill.innerHTML = `<i class="fa-solid fa-location-dot text-primary-color"></i> <span>조사원 ID: <strong>${escapeHtml(camp.loginId || '5911000005645')}</strong> · 서울(${kbpiSeoulOfficeLabel}) <strong>${seoulCnt}명</strong> · 인천(시청) <strong>${incheonCnt}명</strong> · 완료 <strong>${doneCnt}</strong> · 완료직전 <strong>${waitCnt}</strong></span>`;
       }
 
       const titleBatch = document.getElementById('title-batch-automation');
@@ -1084,11 +1096,11 @@ async function initSurveyDetailPage() {
       }
       const descBatch = document.getElementById('desc-batch-automation');
       if (descBatch) {
-        descBatch.textContent = '150명을 한 번에 구동하지 않고 상단 구분자 카드(성별·연령대별 등)로 나누어 안전하게 실행합니다. 시트에 구입경험="없음"이 지정된 품목은 3-11(1~3번 제한)·3-13(아니오)·문항4·5(없음) 규칙이 자동 적용되며, 진행상태와 출제 브랜드/구입경험이 시트에 실시간 기록됩니다.';
+        descBatch.textContent = `전체 인원을 한 번에 구동하지 않고 상단 구분자 카드(성별·연령대별 등)로 나누어 안전하게 실행합니다. 우측 상단 [최종 완료 직전 안전 대기]를 체크하면 ZQ6(99%)에서 멈추며, 체크를 해제하면 100% 최종 [조사완료]까지 자동 제출됩니다.`;
       }
       const safetyGuardToggle = document.querySelector('.safety-guard-toggle span');
       if (safetyGuardToggle) {
-        safetyGuardToggle.textContent = '최종 완료 직전 안전 대기 (검수 후 제출 · 필수 기본값)';
+        safetyGuardToggle.textContent = '최종 완료 직전(ZQ6) 안전 대기 (체크 해제 시 100% 최종 [조사완료] 자동 제출)';
       }
       if (checkSafetyGuard) {
         checkSafetyGuard.checked = true;
@@ -5091,8 +5103,11 @@ async function initSurveyDetailPage() {
       const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} ${b.name}(${b.surveySubType === 'worker' ? '근로자' : '경영체'}·${b.listId})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}건` : '');
       confirmMsg = `[2025년 기준 농업고용인력 실태조사 - 구분자별 자동 배치]\n📌 선택 대상 ${targets.length}건 (경영체 ${ownerTargetCnt}건 · 내국인근로자 ${workerTargetCnt}건 / 관외 타지역 농장 ${outFarmCnt}건)\n대상: ${targetNameList}\n\n🛡️ 핵심 적용 규칙:\n1. 포털(agriwork.gallup.co.kr) 방문일시·상태 등록 및 포털 기완료건 자동 스킵\n2. 문1(거주지 시도·시군구) ➔ 거주지 vs 농장 주소 비교로 관내(문1-2A=있다·1-2B=없다) / 관외(문1-2A=없다·1-2B=있다 1개 ➔ 타지역 소재지 Section B) 자동 분기\n3. 현장에서 수집된 기존 서명(Z1/P2) 100% 보존 + 미서명 캔버스 8종 한글 필체 업로드\n4. 양주·동두천·서울·과천·광주 읍면동별 GPS 주입 및 연락처 중복 검증(ajax/phoneChk.asp)\n5. ${safetyGuard ? 'Page LAST(연락처 중복검증 완료)에서 최종 제출 직전 안전 대기' : '✅ 최종 [조사완료] 버튼 클릭까지 진행하여 100% 제출 완료 처리'}\n\n계속하시겠습니까?`;
     } else if (isKmacKbpi) {
+      const kbpiSeoulOffice = currentCampaign?.loginId === '6802000011999'
+        ? '구로구청'
+        : (currentCampaign?.loginId === '6801000002586' ? '송파구청' : '노원구청');
       const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} ${b.name || b.companyName}(${b.region}·${b.gender}·${b.ageGroup})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}명` : '');
-      confirmMsg = `[2027년 한국산업의브랜드파워(K-BPI) 조사 - 구분자별 안전 배치]\n📌 선택된 대상자 ${targets.length}명(${targetNameList})에 대해 순차 배치 자동화를 시작합니다.\n\n🛡️ 핵심 적용 규칙:\n1. GP1 위치 주입: 서울=노원구청 / 인천=인천광역시청 (대상자별 50~80m 미세 분산)\n2. 신상정보 등록(010 휴대폰 / 02 일반전화 자동 분기) 및 SQ1 전 항목 '모두 없다'\n3. 구글 시트 구입경험 '없음' 지정 시: 문항 3-11(1~3번 제한 · 4/5번 금지) + 3-13(아니오) + 문항 4·5(없음) 일괄 처리\n4. 문항 4-1 채널: 편의점·동네슈퍼 포함 다양화, 진행상태 및 출제 브랜드/구입경험 구글 시트 자동 기입\n5. ${safetyGuard ? '최종 제출(완료) 직전 화면에서 안전 대기' : '⚠️ 최종 제출(100% 조사 완료) 처리'}\n\n계속하시겠습니까?`;
+      confirmMsg = `[2027년 한국산업의브랜드파워(K-BPI) 조사 - 구분자별 안전 배치]\n📌 선택된 대상자 ${targets.length}명(${targetNameList})에 대해 순차 배치 자동화를 시작합니다.\n\n🛡️ 핵심 적용 규칙:\n1. GP1 위치 주입: 서울=${kbpiSeoulOffice} / 인천=인천광역시청 (대상자별 50~80m 미세 분산)\n2. 신상정보 등록(010 휴대폰 / 02 일반전화 자동 분기) 및 SQ1 전 항목 '모두 없다'\n3. 시트 구입경험('있음' 브랜드 / '없음') 정합 반영 및 품목별 맞춤 추천이유 기재\n4. 1인당 목표 시간(약 ${Number(currentCampaign?.kbpiPolicy?.targetLoiMinutes ?? 7)}분 · 문항 난이도 가중 랜덤 분산) 적용\n5. ${safetyGuard ? '🛡️ 최종 제출 직전(ZQ6) 화면에서 안전 대기' : '✅ 최종 제출 클릭까지 진행하여 100% [조사완료] 처리 (완료직전 대기자 포함)'}\n\n계속하시겠습니까?`;
     } else if (isMetrixSeoul) {
       const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} ${b.companyName}(${b.accountKey || '2010'})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}건` : '');
       confirmMsg = `[2026년 서울시 소상공인 사업체 패널조사(5차) - svyA115.asp(99%) 안전 대기 배치]\n선택된 사업체 ${targets.length}건(${targetNameList})에 대해 순차 배치 자동화를 시작합니다.\n\n🛡️ 핵심 안전 규칙:\n1. 2개 계정(2010 송준희 / 2016 정소영) 사업체별 전용 URL로 독립 진입\n2. 2025년 기입력 수치(C3 매출·영업비용 등) 자동 역산 및 전 문항 정합성 보장\n3. svyA115.asp(99%, 개인정보 동의서 화면) 도달 시 100% 즉시 정지 (절대 완료 처리 안 함)\n4. 매 사업체 응답 완료 즉시 구글 스프레드시트(gid=506086780, 시트2) 및 엑셀(.xlsx) 자동 기록\n\n계속하시겠습니까?`;

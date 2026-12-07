@@ -201,7 +201,11 @@ export function resolveSurveySegmentAxes(surveyType = '', db = []) {
       },
       {
         id: 'region_only',
-        label: '지역별 (서울 노원구청 / 인천시청)',
+        label: (() => {
+          const sItem = db.find(x => String(x.region || '').includes('서울'));
+          const sOffice = sItem?.gpsLabel ? String(sItem.gpsLabel).replace(/^서울\s*/, '') : '노원구청';
+          return `지역별 (서울 ${sOffice} / 인천시청)`;
+        })(),
         shortLabel: '지역',
         extractor: (it) => String(it.region || '기타지역').trim()
       }

@@ -1334,6 +1334,7 @@ export function seedInitialCampaigns({
             pilotStopMigratedV31: true,
             usageRateCalibratedV35: true,
             loi7mMigratedV1: true,
+            seoulOfficeCalibratedV1: true,
             ...(seedKbpi2Json.categoryRateOverrides ? { categoryRateOverrides: seedKbpi2Json.categoryRateOverrides } : {}),
             stopBeforeFinalSubmit: true,
             targetLoiMinutes: 7,
@@ -1347,11 +1348,12 @@ export function seedInitialCampaigns({
             customFoodLivingChannels: '편의점, 동네슈퍼, 이마트, 쿠팡, 홈플러스, 롯데마트, GS25, CU, 컬리, 네이버쇼핑',
             proxyServer: inheritedProxy
           };
+          const kbpi2Desc = 'KMA Research CAPI(ID:230) · 서울 구로구청 / 인천시청 미세분산 GPS · 품목별 구입경험 연동 · 성별·연령대 구분자 분할 배치';
           if (!existingKbpi2) {
             CampaignStore.createCampaign({
               id: kbpi2CampId,
               title: '[KMAC] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 6802000011999 (서울 1 · 인천 40 / 총 41명)',
-              description: 'KMA Research CAPI(ID:230) · 서울 노원구청 / 인천시청 미세분산 GPS · 품목별 구입경험 연동 · 성별·연령대 구분자 분할 배치',
+              description: kbpi2Desc,
               quotaType: 'b2c',
               surveyType: 'kmac_kbpi',
               loginId: '6802000011999',
@@ -1370,17 +1372,23 @@ export function seedInitialCampaigns({
             });
           } else if (!Array.isArray(existingKbpi2.quotaDatabase) || existingKbpi2.quotaDatabase.length === 0) {
             CampaignStore.updateCampaign(kbpi2CampId, {
+              description: kbpi2Desc,
               quotaDatabase: kbpi2List,
               quotaSourceFile: kbpi2File,
               kbpiPolicy: existingKbpi2.kbpiPolicy || defaultKbpi2Policy,
               hasMasterBlueprint: true
             });
           } else {
-            let kbpi2NeedUpdate = false;
+            let kbpi2NeedUpdate = existingKbpi2.description !== kbpi2Desc;
             let nextKbpi2Policy = existingKbpi2.kbpiPolicy ? { ...existingKbpi2.kbpiPolicy } : { ...defaultKbpi2Policy };
             if (!nextKbpi2Policy.loi7mMigratedV1) {
               nextKbpi2Policy.targetLoiMinutes = 7;
               nextKbpi2Policy.loi7mMigratedV1 = true;
+              kbpi2NeedUpdate = true;
+            }
+            const applySeoulOffice2 = !nextKbpi2Policy.seoulOfficeCalibratedV1;
+            if (applySeoulOffice2) {
+              nextKbpi2Policy.seoulOfficeCalibratedV1 = true;
               kbpi2NeedUpdate = true;
             }
             const seed2ByUid = new Map(seedKbpi2List.map(x => [String(x.uid || '').trim(), x]));
@@ -1393,14 +1401,35 @@ export function seedInitialCampaigns({
                   kbpi2NeedUpdate = true;
                 }
               }
+              if (String(row.region || '').includes('서울') && (applySeoulOffice2 || row.surveyDistrict === '노원구' || row.gpsLabel === '서울 노원구청')) {
+                for (const gk of ['surveyDistrict', 'surveyDong', 'gpsLabel', 'latitude', 'longitude']) {
+                  if (seedRow[gk] && row[gk] !== seedRow[gk]) {
+                    row[gk] = seedRow[gk];
+                    kbpi2NeedUpdate = true;
+                  }
+                }
+              }
             }
             if (kbpi2NeedUpdate) {
               CampaignStore.updateCampaign(kbpi2CampId, {
+                description: kbpi2Desc,
                 quotaDatabase: existingKbpi2.quotaDatabase,
                 quotaSourceFile: existingKbpi2.quotaSourceFile || kbpi2File,
                 kbpiPolicy: nextKbpi2Policy,
                 hasMasterBlueprint: true
               });
+              if (applySeoulOffice2 && path.resolve(kbpi2Path) !== path.resolve(seedKbpi2DirectPath)) {
+                writeQuotaJsonRuntime(
+                  kbpi2File,
+                  {
+                    ...kbpi2Json,
+                    updatedAt: new Date().toISOString(),
+                    totalCount: existingKbpi2.quotaDatabase.length,
+                    data: existingKbpi2.quotaDatabase
+                  },
+                  quotasDir
+                );
+              }
             }
           }
         }
@@ -1432,6 +1461,7 @@ export function seedInitialCampaigns({
             pilotStopMigratedV31: true,
             usageRateCalibratedV35: true,
             loi7mMigratedV1: true,
+            seoulOfficeCalibratedV1: true,
             ...(seedKbpi3Json.categoryRateOverrides ? { categoryRateOverrides: seedKbpi3Json.categoryRateOverrides } : {}),
             stopBeforeFinalSubmit: true,
             targetLoiMinutes: 7,
@@ -1445,11 +1475,12 @@ export function seedInitialCampaigns({
             customFoodLivingChannels: '편의점, 동네슈퍼, 이마트, 쿠팡, 홈플러스, 롯데마트, GS25, CU, 컬리, 네이버쇼핑',
             proxyServer: inheritedProxy
           };
+          const kbpi3Desc = 'KMA Research CAPI(ID:230) · 서울 송파구청 / 인천시청 미세분산 GPS · 품목별 구입경험 연동 · 성별·연령대 구분자 분할 배치';
           if (!existingKbpi3) {
             CampaignStore.createCampaign({
               id: kbpi3CampId,
               title: '[KMAC] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 6801000002586 (서울 120 · 인천 60 / 총 180명)',
-              description: 'KMA Research CAPI(ID:230) · 서울 노원구청 / 인천시청 미세분산 GPS · 품목별 구입경험 연동 · 성별·연령대 구분자 분할 배치',
+              description: kbpi3Desc,
               quotaType: 'b2c',
               surveyType: 'kmac_kbpi',
               loginId: '6801000002586',
@@ -1468,17 +1499,23 @@ export function seedInitialCampaigns({
             });
           } else if (!Array.isArray(existingKbpi3.quotaDatabase) || existingKbpi3.quotaDatabase.length === 0) {
             CampaignStore.updateCampaign(kbpi3CampId, {
+              description: kbpi3Desc,
               quotaDatabase: kbpi3List,
               quotaSourceFile: kbpi3File,
               kbpiPolicy: existingKbpi3.kbpiPolicy || defaultKbpi3Policy,
               hasMasterBlueprint: true
             });
           } else {
-            let kbpi3NeedUpdate = false;
+            let kbpi3NeedUpdate = existingKbpi3.description !== kbpi3Desc;
             let nextKbpi3Policy = existingKbpi3.kbpiPolicy ? { ...existingKbpi3.kbpiPolicy } : { ...defaultKbpi3Policy };
             if (!nextKbpi3Policy.loi7mMigratedV1) {
               nextKbpi3Policy.targetLoiMinutes = 7;
               nextKbpi3Policy.loi7mMigratedV1 = true;
+              kbpi3NeedUpdate = true;
+            }
+            const applySeoulOffice3 = !nextKbpi3Policy.seoulOfficeCalibratedV1;
+            if (applySeoulOffice3) {
+              nextKbpi3Policy.seoulOfficeCalibratedV1 = true;
               kbpi3NeedUpdate = true;
             }
             const seed3ByUid = new Map(seedKbpi3List.map(x => [String(x.uid || '').trim(), x]));
@@ -1491,14 +1528,35 @@ export function seedInitialCampaigns({
                   kbpi3NeedUpdate = true;
                 }
               }
+              if (String(row.region || '').includes('서울') && (applySeoulOffice3 || row.surveyDistrict === '노원구' || row.gpsLabel === '서울 노원구청')) {
+                for (const gk of ['surveyDistrict', 'surveyDong', 'gpsLabel', 'latitude', 'longitude']) {
+                  if (seedRow[gk] && row[gk] !== seedRow[gk]) {
+                    row[gk] = seedRow[gk];
+                    kbpi3NeedUpdate = true;
+                  }
+                }
+              }
             }
             if (kbpi3NeedUpdate) {
               CampaignStore.updateCampaign(kbpi3CampId, {
+                description: kbpi3Desc,
                 quotaDatabase: existingKbpi3.quotaDatabase,
                 quotaSourceFile: existingKbpi3.quotaSourceFile || kbpi3File,
                 kbpiPolicy: nextKbpi3Policy,
                 hasMasterBlueprint: true
               });
+              if (applySeoulOffice3 && path.resolve(kbpi3Path) !== path.resolve(seedKbpi3DirectPath)) {
+                writeQuotaJsonRuntime(
+                  kbpi3File,
+                  {
+                    ...kbpi3Json,
+                    updatedAt: new Date().toISOString(),
+                    totalCount: existingKbpi3.quotaDatabase.length,
+                    data: existingKbpi3.quotaDatabase
+                  },
+                  quotasDir
+                );
+              }
             }
           }
         }

@@ -182,8 +182,19 @@ function mergeQuotaItem(prev, remoteItem) {
     maritalStatus: prev.maritalStatus || remoteItem.maritalStatus || '',
     familySize: prev.familySize || remoteItem.familySize || '',
     childrenCount: prev.childrenCount || remoteItem.childrenCount || '',
-    surveyDistrict: prev.surveyDistrict || remoteItem.surveyDistrict || '',
-    surveyDong: prev.surveyDong || remoteItem.surveyDong || '',
+    ...((remoteItem.gpsLabel && remoteItem.gpsLabel !== prev.gpsLabel)
+      ? {
+        gpsLabel: remoteItem.gpsLabel,
+        latitude: remoteItem.latitude,
+        longitude: remoteItem.longitude
+      }
+      : {}),
+    surveyDistrict: (remoteItem.gpsLabel && remoteItem.gpsLabel !== prev.gpsLabel)
+      ? (remoteItem.surveyDistrict || prev.surveyDistrict || '')
+      : (prev.surveyDistrict || remoteItem.surveyDistrict || ''),
+    surveyDong: (remoteItem.gpsLabel && remoteItem.gpsLabel !== prev.gpsLabel)
+      ? (remoteItem.surveyDong || prev.surveyDong || '')
+      : (prev.surveyDong || remoteItem.surveyDong || ''),
     ceoName: remoteContactUpdated
       ? remoteItem.contactName
       : (isRelimEnriched ? (remoteItem.ceoName || prev.ceoName || '') : (prev.ceoName || remoteItem.ceoName || '')),

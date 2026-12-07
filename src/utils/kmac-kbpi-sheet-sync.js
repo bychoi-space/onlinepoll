@@ -33,15 +33,31 @@ export const KBPI_QUOTA_XLSX_FILENAME = 'quota_kmac_kbpi_5911000005645.xlsx';
 
 export const KBPI_GPS_BASES = {
   seoul: { lat: 37.654192, lng: 127.056794, label: '서울 노원구청' },
+  seoulGuro: { lat: 37.495403, lng: 126.887369, label: '서울 구로구청' },
+  seoulSongpa: { lat: 37.514544, lng: 127.105918, label: '서울 송파구청' },
   incheon: { lat: 37.456256, lng: 126.705206, label: '인천광역시청' }
 };
 
-// Survey 230 M_CHECK 공식 행정동 목록 (서울 노원구 19개 동 / 인천 남동구 20개 동)
+// Survey 230 M_CHECK 공식 행정동 목록 (서울 노원구 19개 동 / 구로구 16개 동 / 송파구 27개 동 / 인천 남동구 20개 동)
 export const KBPI_SEOUL_NOWON_DONGS = [
   '월계1동', '월계2동', '월계3동', '공릉1동', '공릉2동',
   '하계1동', '하계2동', '중계본동', '중계1동', '중계4동',
   '중계2·3동', '상계1동', '상계2동', '상계3·4동', '상계5동',
   '상계6·7동', '상계8동', '상계9동', '상계10동'
+];
+
+export const KBPI_SEOUL_GURO_DONGS = [
+  '신도림동', '구로1동', '구로2동', '구로3동', '구로4동', '구로5동',
+  '가리봉동', '고척1동', '고척2동', '개봉1동', '개봉2동', '개봉3동',
+  '오류1동', '오류2동', '수궁동', '항동'
+];
+
+export const KBPI_SEOUL_SONGPA_DONGS = [
+  '풍납1동', '풍납2동', '거여1동', '거여2동', '마천1동', '마천2동',
+  '방이1동', '방이2동', '오륜동', '오금동', '송파1동', '송파2동',
+  '석촌동', '삼전동', '가락본동', '가락1동', '가락2동',
+  '문정1동', '문정2동', '장지동', '위례동',
+  '잠실본동', '잠실2동', '잠실3동', '잠실4동', '잠실6동', '잠실7동'
 ];
 
 export const KBPI_INCHEON_NAMDONG_DONGS = [
@@ -51,11 +67,47 @@ export const KBPI_INCHEON_NAMDONG_DONGS = [
   '장수서창동', '서창2동', '남촌도림동', '논현1동', '논현2동', '논현고잔동'
 ];
 
+export const KBPI_SEOUL_ACCOUNT_PROFILES = {
+  '5911000005645': {
+    district: '노원구',
+    shortOffice: '노원구청',
+    gpsLabel: '서울 노원구청',
+    sheetGpsNote: 'gps 서울 노원구청',
+    lat: 37.654192,
+    lng: 127.056794,
+    dongs: KBPI_SEOUL_NOWON_DONGS
+  },
+  '6802000011999': {
+    district: '구로구',
+    shortOffice: '구로구청',
+    gpsLabel: '서울 구로구청',
+    sheetGpsNote: 'gps 서울 구로구청',
+    lat: 37.495403,
+    lng: 126.887369,
+    dongs: KBPI_SEOUL_GURO_DONGS
+  },
+  '6801000002586': {
+    district: '송파구',
+    shortOffice: '송파구청',
+    gpsLabel: '서울 송파구청',
+    sheetGpsNote: 'gps 서울 송파구청',
+    lat: 37.514544,
+    lng: 127.105918,
+    dongs: KBPI_SEOUL_SONGPA_DONGS
+  }
+};
+
+export function resolveKbpiSeoulProfile(loginId = '') {
+  const key = String(loginId || '').trim();
+  return KBPI_SEOUL_ACCOUNT_PROFILES[key] || KBPI_SEOUL_ACCOUNT_PROFILES['5911000005645'];
+}
+
 /**
- * 지역('서울' | '인천') 및 응답자 고유 시드 기반 조사구·조사동 결정
- * - 서울 = 노원구 (관내 행정동 분산) / 인천 = 남동구 (인천시청 소재 구, 관내 행정동 분산)
+ * 지역('서울' | '인천'), 조사원 계정 및 응답자 고유 시드 기반 조사구·조사동 결정
+ * - 서울 = 계정별 지정 구청(5911=노원구 / 6802=구로구 / 6801=송파구) 관내 행정동 분산
+ * - 인천 = 남동구 (인천광역시청 소재 구, 관내 행정동 분산)
  */
-export function computeKbpiDistrictDong(region = '서울', finalId = '1', seq = 1) {
+export function computeKbpiDistrictDong(region = '서울', finalId = '1', seq = 1, loginId = '') {
   const isIncheon = String(region || '').includes('인천');
   const seed = Math.abs((parseInt(String(finalId).replace(/\D/g, ''), 10) || 1) * 53 + (Number(seq) || 1) * 19);
   if (isIncheon) {
@@ -65,19 +117,23 @@ export function computeKbpiDistrictDong(region = '서울', finalId = '1', seq = 
       surveyDong: KBPI_INCHEON_NAMDONG_DONGS[seed % KBPI_INCHEON_NAMDONG_DONGS.length]
     };
   }
+  const seoulProf = resolveKbpiSeoulProfile(loginId);
   return {
     cityCode: '1',
-    surveyDistrict: '노원구',
-    surveyDong: KBPI_SEOUL_NOWON_DONGS[seed % KBPI_SEOUL_NOWON_DONGS.length]
+    surveyDistrict: seoulProf.district,
+    surveyDong: seoulProf.dongs[seed % seoulProf.dongs.length]
   };
 }
 
 /**
- * 지역('서울' | '인천') 및 응답자 고유 시드 기반 반경 약 50~80m 미세 분산 GPS 산출
+ * 지역('서울' | '인천'), 조사원 계정 및 응답자 고유 시드 기반 반경 약 50~80m 미세 분산 GPS 산출
  */
-export function computeKbpiGps(region = '서울', finalId = '1', seq = 1) {
+export function computeKbpiGps(region = '서울', finalId = '1', seq = 1, loginId = '') {
   const isIncheon = String(region || '').includes('인천');
-  const base = isIncheon ? KBPI_GPS_BASES.incheon : KBPI_GPS_BASES.seoul;
+  const seoulProf = resolveKbpiSeoulProfile(loginId);
+  const base = isIncheon
+    ? KBPI_GPS_BASES.incheon
+    : { lat: seoulProf.lat, lng: seoulProf.lng, label: seoulProf.gpsLabel };
   const seed = (parseInt(String(finalId).replace(/\D/g, ''), 10) || 1) * 97 + (Number(seq) || 1) * 31;
   const dLat = (((seed * 73) % 201) - 100) * 0.0000058;
   const dLng = (((seed * 137) % 201) - 100) * 0.0000068;
@@ -105,12 +161,13 @@ function cleanSheetNumberLabel(val = '', suffix = '명', fivePlusLabel = '5명 �
 /**
  * 시트의 배경변인(학력·직업·가구소득·결혼여부·가족수·자녀수) 및 조사구·조사동을 정합성 있게 보완
  * - 이미 시트에 기입된 값은 절대 덮어쓰지 않고 보존(숫자 표기 3.0 -> 3명 정규화만 수행)
- * - 비어 있는 칸(학력·직업·가구소득·조사구·조사동)만 연령·성별·가족수에 맞춰 Survey 230 표준 보기로 채움
+ * - 단, 서울 응답자의 조사구가 계정 지정 구청(노원구/구로구/송파구)과 다른 구버전 값이면 계정 기준 구·동으로 자동 보정
  */
 export function enrichKbpiRespondentDemographics(rawItem = {}) {
   const seq = Number(rawItem.seq || rawItem.index || 1);
   const finalId = String(rawItem.finalId || seq);
   const region = String(rawItem.region || '서울').trim();
+  const loginId = String(rawItem.loginId || '').trim();
   const gender = String(rawItem.gender || rawItem.ceoGender || '남').trim();
   const parsedAge = Number(rawItem.age || rawItem.ceoAge || 0);
   const rawAgeGroup = String(rawItem.ageGroup || '').trim();
@@ -123,10 +180,13 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
       : 35);
   const ageGroup = rawAgeGroup || `${Math.floor(effAge / 10) * 10}대`;
 
-  // 조사구 / 조사동
-  const defDist = computeKbpiDistrictDong(region, finalId, seq);
-  const surveyDistrict = String(rawItem.surveyDistrict || '').trim() || defDist.surveyDistrict;
-  const surveyDong = String(rawItem.surveyDong || '').trim() || defDist.surveyDong;
+  // 조사구 / 조사동 (계정별 서울 지정 구청 자동 정합 보정)
+  const defDist = computeKbpiDistrictDong(region, finalId, seq, loginId);
+  const rawDist = String(rawItem.surveyDistrict || '').trim();
+  const rawDong = String(rawItem.surveyDong || '').trim();
+  const isSeoulMismatch = Boolean(loginId && !region.includes('인천') && rawDist && rawDist !== defDist.surveyDistrict);
+  const surveyDistrict = (!rawDist || isSeoulMismatch) ? defDist.surveyDistrict : rawDist;
+  const surveyDong = (!rawDong || isSeoulMismatch) ? defDist.surveyDong : rawDong;
 
   // 결혼여부 / 가족수 / 자녀수 정규화 및 연령대별 현실 분포 배정
   let maritalStatus = String(rawItem.maritalStatus || '').trim();
@@ -679,10 +739,22 @@ export function persistKbpiQuotaDatabase({
     }
   }
 
+  const expectedSeoulProf = resolveKbpiSeoulProfile(effLoginId);
   const enrichedList = list.map((it, idx) => {
     const seqNum = Number(it.seq || it.index || idx + 1);
-    const demo = enrichKbpiRespondentDemographics({ ...it, seq: seqNum });
-    const mergedItem = { ...it, ...demo, seq: seqNum };
+    const regStr = String(it.region || '서울').trim();
+    const demo = enrichKbpiRespondentDemographics({ ...it, loginId: effLoginId, seq: seqNum });
+    const needSeoulGpsFix = !regStr.includes('인천') && (!it.latitude || !it.longitude || it.gpsLabel !== expectedSeoulProf.gpsLabel);
+    const gpsPatch = needSeoulGpsFix
+      ? computeKbpiGps(regStr, String(it.finalId || seqNum), seqNum, effLoginId)
+      : null;
+    const mergedItem = {
+      ...it,
+      loginId: effLoginId,
+      ...(gpsPatch ? { gpsLabel: gpsPatch.baseLabel, latitude: gpsPatch.latitude, longitude: gpsPatch.longitude } : {}),
+      ...demo,
+      seq: seqNum
+    };
     return {
       ...mergedItem,
       categoryConfigs: normalizeCategoryConfigs(it.categoryConfigs, maxSlotCount, mergedItem)
@@ -834,9 +906,10 @@ export function parseKbpiWorkbookAndMerge({
     const uid = String(row[9] || '').trim();
 
     const prev = existingByUid.get(uid) || {};
-    const gps = (prev.latitude && prev.longitude)
-      ? { baseLabel: prev.gpsLabel || (region.includes('인천') ? '인천광역시청' : '서울 노원구청'), latitude: Number(prev.latitude), longitude: Number(prev.longitude) }
-      : computeKbpiGps(region, finalId, seq);
+    const expectedLabel = region.includes('인천') ? '인천광역시청' : resolveKbpiSeoulProfile(tabName).gpsLabel;
+    const gps = (prev.latitude && prev.longitude && prev.gpsLabel === expectedLabel)
+      ? { baseLabel: prev.gpsLabel, latitude: Number(prev.latitude), longitude: Number(prev.longitude) }
+      : computeKbpiGps(region, finalId, seq, tabName);
 
     const sheetEdu = eduCol >= 0 ? String(row[eduCol] ?? '').trim() : '';
     const sheetJob = jobCol >= 0 ? String(row[jobCol] ?? '').trim() : '';
@@ -851,6 +924,7 @@ export function parseKbpiWorkbookAndMerge({
       seq,
       finalId,
       region,
+      loginId: tabName,
       gender,
       age: ageNum,
       ageGroup,
@@ -1286,7 +1360,7 @@ async function _syncKbpiProgressToGoogleSheetImpl({
     .sort((a, b) => Number(a.seq || a.index || 0) - Number(b.seq || b.index || 0))
     .map((it, idx) => ({
       ...it,
-      ...enrichKbpiRespondentDemographics({ ...it, seq: it.seq || it.index || idx + 1 })
+      ...enrichKbpiRespondentDemographics({ ...it, loginId: tabName, seq: it.seq || it.index || idx + 1 })
     }));
 
   let maxSlots = 20;
@@ -1347,6 +1421,7 @@ async function _syncKbpiProgressToGoogleSheetImpl({
   const spreadsheetId = idMatch ? idMatch[1] : KBPI_DEFAULT_SHEET_ID;
   const otherProtectedTabs = ['가이드', KBPI_USAGE_RATE_TAB_NAME, ...KBPI_KNOWN_ACCOUNT_TABS]
     .filter(t => t !== tabName);
+  const seoulNote = resolveKbpiSeoulProfile(tabName).sheetGpsNote;
 
   try {
     const res = await writeGoogleSheetData({
@@ -1355,6 +1430,7 @@ async function _syncKbpiProgressToGoogleSheetImpl({
       targetTabName: tabName,
       clearBeforeWrite: false,
       blocks: [
+        { anchorCell: 'G2', tsvText: seoulNote },
         { anchorCell: 'H5', tsvText: statusTsv },
         { anchorCell: 'K4', tsvText: k4Tsv }
       ],
@@ -1501,12 +1577,13 @@ export async function formatAndSyncKbpiAccountTab({
           seq: effSeq,
           finalId: finalId || String(effSeq),
           region,
+          loginId: tabName,
           gender,
           age: ageNum,
           ageGroup,
           ...existingDemo
         });
-        const gps = computeKbpiGps(region, finalId || String(effSeq), effSeq);
+        const gps = computeKbpiGps(region, finalId || String(effSeq), effSeq, tabName);
         const rawCfgs = [];
         for (const sc of slotCols) {
           rawCfgs[sc.slot - 1] = {
@@ -1556,6 +1633,7 @@ export async function formatAndSyncKbpiAccountTab({
           seq: spareSeedSeq,
           finalId: String(9000 + spareRows.length + 1),
           region,
+          loginId: tabName,
           gender,
           age: ageNum,
           ageGroup,
@@ -1596,6 +1674,7 @@ export async function formatAndSyncKbpiAccountTab({
         seq: effSeq,
         finalId: finalId || String(effSeq),
         region,
+        loginId: tabName,
         gender,
         age: ageNum,
         ageGroup,
@@ -1608,7 +1687,7 @@ export async function formatAndSyncKbpiAccountTab({
         surveyDistrict: prev.surveyDistrict || '',
         surveyDong: prev.surveyDong || ''
       });
-      const gps = computeKbpiGps(region, finalId || String(effSeq), effSeq);
+      const gps = computeKbpiGps(region, finalId || String(effSeq), effSeq, tabName);
       const isMissingPerson = !name || !phone;
       const capiDone = String(s.capiStatus || '').trim() === '완료';
       const resolvedStatus = capiDone ? '완료' : (prev.status || '대기');
@@ -1662,9 +1741,10 @@ export async function formatAndSyncKbpiAccountTab({
     pairHeaders.push(`브랜드${s}`, `구입경험${s}`);
   }
 
+  const seoulHeaderNote = resolveKbpiSeoulProfile(tabName).sheetGpsNote;
   const sheetMatrix = [
     padRow(['', '', 'https://isurvey.kmaresearch.co.kr/sy/login']),
-    padRow(['아이디', tabName, '', '', '', '', 'gps 서울 노원구청']),
+    padRow(['아이디', tabName, '', '', '', '', seoulHeaderNote]),
     padRow(['', '', '', '', '', '', 'gps 인천 인천구청']),
     [
       '순번', '지역', '성별', '연령대', '이름', '나이', '전화번호', '진행상태', '최종id', '고유번호',

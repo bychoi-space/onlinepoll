@@ -19,6 +19,7 @@ import { launchChromium } from '../utils/chromium-launcher.js';
 import { writeJsonAtomicSync } from '../utils/atomic-file.js';
 import {
   KBPI_DEFAULT_LOGIN_ID,
+  resolveKbpiSeoulProfile,
   computeKbpiGps,
   computeKbpiDistrictDong,
   enrichKbpiRespondentDemographics,
@@ -1798,6 +1799,7 @@ export async function runKmacKbpiSurvey({
 
   const demoEnriched = enrichKbpiRespondentDemographics({
     ...slotData,
+    loginId,
     seq,
     finalId,
     region,
@@ -1805,14 +1807,15 @@ export async function runKmacKbpiSurvey({
     age,
     ageGroup
   });
-  const distInfo = computeKbpiDistrictDong(region, finalId, seq);
-  const surveyDistrict = String(slotData.surveyDistrict || demoEnriched.surveyDistrict || distInfo.surveyDistrict).trim();
-  const surveyDong = String(slotData.surveyDong || demoEnriched.surveyDong || distInfo.surveyDong).trim();
+  const distInfo = computeKbpiDistrictDong(region, finalId, seq, loginId);
+  const surveyDistrict = String(demoEnriched.surveyDistrict || distInfo.surveyDistrict).trim();
+  const surveyDong = String(demoEnriched.surveyDong || distInfo.surveyDong).trim();
   const cityCode = distInfo.cityCode;
 
-  const gps = (slotData.latitude && slotData.longitude)
-    ? { baseLabel: slotData.gpsLabel || (region.includes('인천') ? '인천광역시청' : '서울 노원구청'), latitude: Number(slotData.latitude), longitude: Number(slotData.longitude) }
-    : computeKbpiGps(region, finalId, seq);
+  const expectedGpsLabel = region.includes('인천') ? '인천광역시청' : resolveKbpiSeoulProfile(loginId).gpsLabel;
+  const gps = (slotData.latitude && slotData.longitude && slotData.gpsLabel === expectedGpsLabel)
+    ? { baseLabel: slotData.gpsLabel, latitude: Number(slotData.latitude), longitude: Number(slotData.longitude) }
+    : computeKbpiGps(region, finalId, seq, loginId);
 
   const categoryConfigs = normalizeCategoryConfigs(slotData.categoryConfigs || [], 20);
   const rng = makeSeededRng(`${uid}_${finalId}_${seq}_${respondentName}`);
@@ -2226,11 +2229,15 @@ export async function runKmacKbpiSurvey({
     let completedWeightUnits = 0;
     let totalPacingInjectedMs = 0;
 
+    const isResumingFromFinalGate = Boolean(
+      (slotData.quotaStatus === 'pilot_done' && !/문항4/.test(String(slotData.status || ''))) ||
+      /완료직전/.test(String(slotData.status || ''))
+    );
     const rawTargetLoiMin = Number(policy.targetLoiMinutes ?? 7);
     const targetLoiMin = Number.isFinite(rawTargetLoiMin) ? Math.max(0, Math.min(25, rawTargetLoiMin)) : 7;
     const jitterRand = () => 0.4 * rng() + 0.6 * Math.random();
-    // 응답자마다 목표 시간도 ±9% 자연 편차 부여 (예: 7분 설정 시 약 6분 22초 ~ 7분 38초)
-    const respondentTargetMs = targetLoiMin > 0
+    // 응답자마다 목표 시간도 ±9% 자연 편차 부여 (단, 이미 완료직전 대기(ZQ6) 도달 후 최종 제출만 수행하는 경우 추가 대기 생략)
+    const respondentTargetMs = (!isResumingFromFinalGate && targetLoiMin > 0)
       ? Math.round(targetLoiMin * 60 * 1000 * (0.91 + jitterRand() * 0.18))
       : 0;
 
@@ -2756,15 +2763,18 @@ export async function runKmacKbpiSurvey({
 
           const dongSel = box.querySelector('select[custom-save-name="ZQ3"]');
           if (dongSel && !dongSel.disabled) {
-            const dongOpt = Array.from(dongSel.options).find(o => o.value === sDong || o.text.trim() === sDong) ||
-              Array.from(dongSel.options).find(o => o.value !== '');
+            const normDong = (v) => String(v || '').replace(/\s+/g, '').replace(/제(\d+)/g, '$1').trim();
+            const wantNorm = normDong(sDong);
+            const validOpts = Array.from(dongSel.options).filter(o => o.value !== '' && !/선택/.test(o.text));
+            const dongOpt = Array.from(dongSel.options).find(o => o.value === sDong || o.text.trim() === sDong || normDong(o.text) === wantNorm || normDong(o.value) === wantNorm) ||
+              validOpts[dSeed % Math.max(1, validOpts.length)];
             if (dongOpt) {
               dongSel.value = dongOpt.value;
               dongSel.dispatchEvent(new Event('change', { bubbles: true }));
               if (typeof window.$ !== 'undefined') window.$(dongSel).val(dongOpt.value).trigger('change');
             }
           }
-        }, { cCode: cityCode, sDist: surveyDistrict, sDong: surveyDong });
+        }, { cCode: cityCode, sDist: surveyDistrict, sDong: surveyDong, dSeed: seq });
 
         // INDUSTRY_ORDER(/Custom/230/KbpiContext) 비동기 할당 완료(ready === true)까지 최대 15초 대기
         const waitIndustryOrderReady = async () => {
@@ -5132,12 +5142,13 @@ export async function runKmacKbpiSurvey({
 
         emitLog('[패널 가입 의향 ZQ6 (3.3)] "없다(2)" 선택 완료!', 'info', 'ZQ6');
 
-        // AGENTS.md 제10원칙: ZQ6='없다'일 때 [다음] 클릭 시 즉시 COMPLETE(최종 제출)로 넘어가므로 안전가드 활성 시 여기서 정지!
-        if (safetyGuard || policy.stopBeforeFinalSubmit !== false) {
-          const totalSec = mainSurveyStartMs ? Math.round((Date.now() - mainSurveyStartMs) / 1000) : 0;
-          const durText = totalSec > 0
-            ? ` [소요시간: ${Math.floor(totalSec / 60)}분 ${String(totalSec % 60).padStart(2, '0')}초]`
-            : '';
+        const effectiveSafeWait = Boolean(safetyGuard) || stopAtStep === 'FINAL_GATE';
+        const totalSec = mainSurveyStartMs ? Math.round((Date.now() - mainSurveyStartMs) / 1000) : 0;
+        const durText = totalSec > 0
+          ? ` [소요시간: ${Math.floor(totalSec / 60)}분 ${String(totalSec % 60).padStart(2, '0')}초]`
+          : '';
+
+        if (effectiveSafeWait) {
           emitLog(
             `🛡️ [완료 직전 안전 대기] #${seq} ${respondentName} — 마지막 문항 ZQ6("없다")까지 모든 응답 입력을 마치고 최종 제출 직전(${info.progressPct || 100}%)에서 안전 정지했습니다!${durText}`,
             'info',
@@ -5157,15 +5168,50 @@ export async function runKmacKbpiSurvey({
           };
         }
 
-        await surveyPage.waitForTimeout(450);
-        await clickNextButton(activeTarget);
+        await surveyPage.waitForTimeout(650);
+        await rawClickNextButton(activeTarget);
+        for (let cWait = 0; cWait < 16; cWait++) {
+          if (surveyPage.isClosed()) {
+            emitLog(`🎉 [설문 최종 완료] #${seq} ${respondentName} (${uid}) 100% 최종 제출 완료(창 자동 닫힘 확인)!${durText}`, 'info', 'DONE');
+            return {
+              success: true,
+              completed: true,
+              statusLabel: '완료',
+              quotaStatus: 'completed',
+              progress: '100%',
+              categoryConfigs,
+              gps,
+              surveyDistrict,
+              surveyDong
+            };
+          }
+          await surveyPage.waitForTimeout(500).catch(() => {});
+          if (surveyPage.isClosed()) continue;
+          const postTarget = await resolveActiveSurveyFrame(surveyPage).catch(() => null);
+          if (!postTarget) continue;
+          const postInfo = await classifyCurrentScreen(postTarget).catch(() => ({ screenType: 'LOADING' }));
+          if (postInfo.screenType === 'COMPLETED' || postInfo.screenType === 'CAPI_LIST_PENDING') {
+            emitLog(`🎉 [설문 최종 완료] #${seq} ${respondentName} (${uid}) 100% 최종 제출 완료!${durText}`, 'info', 'DONE');
+            return {
+              success: true,
+              completed: true,
+              statusLabel: '완료',
+              quotaStatus: 'completed',
+              progress: '100%',
+              categoryConfigs,
+              gps,
+              surveyDistrict,
+              surveyDong
+            };
+          }
+        }
         continue;
       }
 
-      // [종료 안내 화면 / 0컨트롤 완료 관문] Rule 10 즉시 안전 대기
+      // [종료 안내 화면 / 0컨트롤 완료 관문] Rule 10 안전 대기 (safetyGuard 활성 시에만 정지)
       if (
         (info.screenType === 'FINAL_SUBMIT_GATE' || (seenCategoriesOrder.length >= 1 && info.visibleControlCount === 0)) &&
-        (safetyGuard || policy.stopBeforeFinalSubmit !== false)
+        (Boolean(safetyGuard) || stopAtStep === 'FINAL_GATE')
       ) {
         emitLog(
           `🛡️ [완료 직전 안전 대기] #${seq} ${respondentName} — 종료 직전 관문(${info.qNameAttr || info.screenType}, ${info.progressPct || 99}%)에서 안전 정지했습니다.`,

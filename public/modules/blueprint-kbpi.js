@@ -488,6 +488,12 @@ export function renderKmacKbpiBlueprint(data = {}, {
   if (!blueprintStageGrid) return policy;
   blueprintStageGrid.className = 'kbpi-blueprint-wrap';
 
+  const seoulOfficeMeta = accountLabel === '6802000011999'
+    ? { dist: '구로구', office: '구로구청', dongCnt: 16 }
+    : (accountLabel === '6801000002586'
+      ? { dist: '송파구', office: '송파구청', dongCnt: 27 }
+      : { dist: '노원구', office: '노원구청', dongCnt: 19 });
+
   blueprintStageGrid.innerHTML = `
     <div class="kbpi-guide-grid">
       <!-- 카드 0: 출제 브랜드 스캔 & 구입경험(있음/없음) 선택 가이드 -->
@@ -497,13 +503,13 @@ export function renderKmacKbpiBlueprint(data = {}, {
       <div class="kbpi-guide-card">
         <div class="kbpi-card-head">
           <span class="kbpi-step-pill">STAGE 1</span>
-          <h3 class="kbpi-card-title">신상명세 ${totalRespCnt}건 · 조사구(노원/남동구) · 후반부 DQ1 &amp; ZQ1~ZQ6</h3>
+          <h3 class="kbpi-card-title">신상명세 ${totalRespCnt}건 · 조사구(${seoulOfficeMeta.dist}/남동구) · 후반부 DQ1 &amp; ZQ1~ZQ6</h3>
         </div>
         <ul class="kbpi-rule-list">
-          <li><strong>신상명세 ${totalRespCnt}명 &amp; 조사지역(M_CHECK · GP1):</strong> <code>${escapeHtml(accountLabel)}</code> 시트 ${totalRespCnt}명 자동 등록(<code>[응답자 확인]</code> 통과) · <code>서울=노원구</code>(노원구청 GPS · 19개 동 분산) / <code>인천=남동구</code>(인천광역시청 GPS · 20개 동 분산) · <code>SQ1</code> 전원 <strong>"없다"</strong></li>
+          <li><strong>신상명세 ${totalRespCnt}명 &amp; 조사지역(M_CHECK · GP1):</strong> <code>${escapeHtml(accountLabel)}</code> 시트 ${totalRespCnt}명 자동 등록(<code>[응답자 확인]</code> 통과) · <code>서울=${seoulOfficeMeta.dist}</code>(${seoulOfficeMeta.office} GPS · ${seoulOfficeMeta.dongCnt}개 동 분산) / <code>인천=남동구</code>(인천광역시청 GPS · 20개 동 분산) · <code>SQ1</code> 전원 <strong>"없다"</strong></li>
           <li><strong>3.1 정보 습득 경로 (DQ1, 2개 복수선택):</strong> <strong><code>생성형 AI</code> · <code>신문/잡지/카탈로그</code> · <code>기타</code>를 제외</strong>한 나머지 7개 보기 중 <strong>랜덤 2개 자동 선택</strong></li>
           <li><strong>3.2 배경변인 (ZQ1~ZQ5_2):</strong> 구글 스프레드시트의 <strong><code>학력 · 직업 · 가구소득 · 결혼여부 · 가족수 · 자녀수</code></strong> 컬럼 값과 1:1 매칭하여 자동 선택 (1인가구 시 자녀수 <code>해당사항 없음</code> 자동 보정)</li>
-          <li><strong>3.3 패널 가입 의향 (ZQ6) &amp; ~${Number(policy.targetLoiMinutes ?? 7)}분 자연 페이싱:</strong> 문항 난이도별(문항 3 매트릭스·문항 1 주관식 가중) 랜덤 대기 간격으로 <strong>1인당 평균 약 ${Number(policy.targetLoiMinutes ?? 7)}분(±40초)</strong> 소요 후 완료 직전 안전 대기(<code>ZQ6</code>)</li>
+          <li><strong>3.3 패널 가입 의향 (ZQ6) &amp; ~${Number(policy.targetLoiMinutes ?? 7)}분 자연 페이싱:</strong> 문항 난이도별 랜덤 대기 간격으로 <strong>1인당 평균 약 ${Number(policy.targetLoiMinutes ?? 7)}분(±40초)</strong> 소요 (STEP 3 안전대기 체크 시 <code>ZQ6</code> 직전 정지 / 해제 시 <strong>100% 최종 완료 자동 제출</strong>)</li>
         </ul>
       </div>
 
