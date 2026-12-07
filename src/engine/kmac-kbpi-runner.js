@@ -4895,29 +4895,28 @@ export async function runKmacKbpiSurvey({
           }
           rankInfo = { r1: gradeClickPlan.r1, r2: gradeClickPlan.r2, mode: 'GRADE_CLICK' };
         } else {
-          rankInfo = await activeTarget.evaluate(async ({ sNum }) => {
+          // GetData 테이블형 GRADE (초기 상태에서 2순위 hkey="2" 라디오가 전부 disabled + invisible 이며, 1순위 클릭 후 활성화됨!)
+          const radioGradePlan = await activeTarget.evaluate(({ sNum }) => {
             const isForbiddenLabel = (txt) => /(^|\s)기타(\s|:|$)|없음|모름|생각나지|잘\s*모르/.test(txt);
-            const waitMs = (ms) => new Promise(res => setTimeout(res, ms));
+            document.querySelectorAll('[data-kbpi-r1], [data-kbpi-r2], [data-kbpi-r1-inp], [data-kbpi-r2-inp]').forEach(el => {
+              el.removeAttribute('data-kbpi-r1');
+              el.removeAttribute('data-kbpi-r2');
+              el.removeAttribute('data-kbpi-r1-inp');
+              el.removeAttribute('data-kbpi-r2-inp');
+            });
+
             const visQBox = Array.from(document.querySelectorAll('[question-type]')).filter(el => el.offsetParent !== null).pop() || document;
-
-            const clickGradeRadio = (r) => {
-              if (!r || r.disabled) return;
-              const forLb = r.id ? document.querySelector(`label[for="${CSS.escape(r.id)}"]`) : null;
-              const dirLb = r.closest('label');
-              const visLb = (forLb?.offsetParent !== null ? forLb : null) || (dirLb?.offsetParent !== null ? dirLb : null);
-              if (visLb) visLb.click();
-              if (!r.checked) r.click();
-              r.checked = true;
-              r.dispatchEvent(new Event('change', { bubbles: true }));
-              if (typeof window.$ !== 'undefined') window.$(r).prop('checked', true).trigger('change');
-            };
-
             const etcKeys = new Set();
             Array.from(visQBox.querySelectorAll('input.input-etc, textarea.input-etc')).forEach(inp => {
               ['vkey', 'akey', 'data-vkey', 'data-akey'].forEach(attr => {
                 const v = inp.getAttribute(attr);
                 if (v) etcKeys.add(String(v).trim());
               });
+              const tr = inp.closest('tr[vkey]');
+              if (tr?.getAttribute('vkey')) etcKeys.add(String(tr.getAttribute('vkey')).trim());
+              const dc = String(inp.getAttribute('data-column') || '');
+              const dcMatch = dc.match(/^(\d+)_ETC/i);
+              if (dcMatch) etcKeys.add(dcMatch[1]);
               const nm = String(inp.name || inp.id || '');
               const m = nm.match(/(?:ETC|_|-)(\d+)$/i);
               if (m) etcKeys.add(m[1]);
@@ -4929,93 +4928,144 @@ export async function runKmacKbpiSurvey({
               const val = String(r.value || '').trim();
               if (vk === '99' || vk === '999' || /^ETC/i.test(vk) || /^ETC/i.test(ak)) return true;
               if (vk && etcKeys.has(vk)) return true;
-              const rowEl = r.closest('tr, li, .answer-unit-box, .grade-row, .matrix-row');
-              if (rowEl) {
+              // 주의: td 자체가 .answer-unit-box 클래스를 가지므로 반드시 tr/li 행 컨테이너를 먼저 탐색해야 함!
+              const rowEl = r.closest('tr, li, .grade-row, .matrix-row') || r.closest('.answer-unit-box');
+              if (rowEl && rowEl.tagName !== 'TD') {
                 if (rowEl.querySelector('input.input-etc, textarea.input-etc')) return true;
-                const rowTxt = (rowEl.innerText || '').replace(/\s+/g, ' ').trim();
-                if (isForbiddenLabel(rowTxt)) return true;
+                const firstCellTxt = ((rowEl.querySelector('td, th') || rowEl).innerText || '').replace(/\s+/g, ' ').trim();
+                if (isForbiddenLabel(firstCellTxt)) return true;
               }
-              const forLb = r.id ? document.querySelector(`label[for="${CSS.escape(r.id)}"]`) : null;
-              const lbTxt = ((forLb || r.closest('label'))?.innerText || '').replace(/\s+/g, ' ').trim();
-              if (isForbiddenLabel(lbTxt)) return true;
               if (!vk && val && etcKeys.has(val)) return true;
               return false;
             };
 
-            const allRadios = Array.from(visQBox.querySelectorAll('input[type="radio"]')).filter(r => !r.disabled);
-            if (allRadios.length >= 4) {
-              let r1Pool = [];
-              let r2Pool = [];
-              let getRowId = (r, idx) => String(r.getAttribute('vkey') || r.getAttribute('akey') || r.value || idx);
+            // 중요: 초기에는 hkey="2"(2순위)가 전부 disabled="disabled" 상태이므로 disabled 사전 필터링 없이 전체 라디오를 수집!
+            const allRadiosRaw = Array.from(visQBox.querySelectorAll('input[type="radio"]'));
+            if (allRadiosRaw.length < 4) return { isRadioGrade: false };
 
-              const h1 = allRadios.filter(r => (r.getAttribute('hkey') || r.getAttribute('gkey')) === '1');
-              const h2 = allRadios.filter(r => (r.getAttribute('hkey') || r.getAttribute('gkey')) === '2');
-              if (h1.length >= 2 && h2.length >= 2) {
-                r1Pool = h1;
-                r2Pool = h2;
-                getRowId = (r, idx) => String(r.getAttribute('vkey') || r.getAttribute('akey') || r.value || idx);
-              } else {
-                const a1 = allRadios.filter(r => r.getAttribute('akey') === '1' && r.getAttribute('vkey'));
-                const a2 = allRadios.filter(r => r.getAttribute('akey') === '2' && r.getAttribute('vkey'));
-                if (a1.length >= 2 && a2.length >= 2) {
-                  r1Pool = a1;
-                  r2Pool = a2;
-                  getRowId = (r, idx) => String(r.getAttribute('vkey') || idx);
-                } else {
-                  const byName = new Map();
-                  for (const r of allRadios) {
-                    const nm = r.name || '__noname__';
-                    if (!byName.has(nm)) byName.set(nm, []);
-                    byName.get(nm).push(r);
-                  }
-                  const groups = Array.from(byName.values());
-                  if (groups.length === 2 && groups[0].length >= 3 && groups[1].length === groups[0].length) {
-                    r1Pool = groups[0];
-                    r2Pool = groups[1];
-                    getRowId = (r, idx) => String(r.getAttribute('vkey') || r.getAttribute('akey') || r.value || idx);
-                  } else if (groups.length >= 3 && groups.every(g => g.length >= 2)) {
-                    r1Pool = groups.map(g => g[0]);
-                    r2Pool = groups.map(g => g[1]);
-                    getRowId = (r) => String(r.name || r.getAttribute('vkey') || '');
-                  } else if (allRadios.length % 2 === 0) {
-                    // 각 행마다 [1순위, 2순위] 2개씩 순차 배치된 구조
-                    for (let i = 0; i < allRadios.length; i += 2) {
-                      r1Pool.push(allRadios[i]);
-                      r2Pool.push(allRadios[i + 1]);
-                    }
-                    getRowId = (_r, idx) => String(idx);
-                  }
-                }
+            let r1Pool = [];
+            let r2Pool = [];
+            let getRowId = (r, idx) => String(r.getAttribute('vkey') || r.getAttribute('akey') || r.value || idx);
+
+            const h1 = allRadiosRaw.filter(r => (r.getAttribute('hkey') || r.getAttribute('gkey') || r.getAttribute('data-column')) === '1');
+            const h2 = allRadiosRaw.filter(r => (r.getAttribute('hkey') || r.getAttribute('gkey') || r.getAttribute('data-column')) === '2');
+            if (h1.length >= 2 && h2.length >= 2) {
+              r1Pool = h1;
+              r2Pool = h2;
+            } else {
+              const byName = new Map();
+              for (const r of allRadiosRaw) {
+                const nm = r.name || '__noname__';
+                if (!byName.has(nm)) byName.set(nm, []);
+                byName.get(nm).push(r);
               }
-
-              if (r1Pool.length >= 2 && r2Pool.length >= 2) {
-                const hasEtcInputInBox = Boolean(visQBox.querySelector('input.input-etc, textarea.input-etc'));
-                let idxCandidates = r1Pool.map((r, idx) => ({ r, idx, rowId: getRowId(r, idx) }))
-                  .filter(item => !isRadioInEtcRow(item.r));
-                // input-etc가 존재하는데 행 매칭으로 걸러진 항목이 없다면 마지막 행('기타')을 안전 배제
-                if (hasEtcInputInBox && idxCandidates.length === r1Pool.length && idxCandidates.length > 2) {
-                  idxCandidates = idxCandidates.slice(0, -1);
+              const groups = Array.from(byName.values());
+              if (groups.length === 2 && groups[0].length >= 3 && groups[1].length === groups[0].length) {
+                r1Pool = groups[0];
+                r2Pool = groups[1];
+              } else if (groups.length >= 3 && groups.every(g => g.length >= 2)) {
+                r1Pool = groups.map(g => g[0]);
+                r2Pool = groups.map(g => g[1]);
+                getRowId = (r) => String(r.name || r.getAttribute('vkey') || '');
+              } else if (allRadiosRaw.length % 2 === 0) {
+                for (let i = 0; i < allRadiosRaw.length; i += 2) {
+                  r1Pool.push(allRadiosRaw[i]);
+                  r2Pool.push(allRadiosRaw[i + 1]);
                 }
-                if (idxCandidates.length >= 2) {
-                  const c1 = idxCandidates[sNum % idxCandidates.length];
-                  clickGradeRadio(c1.r);
-                  await waitMs(240);
-
-                  let r2Candidates = r2Pool.map((r, idx) => ({ r, idx, rowId: getRowId(r, idx) }))
-                    .filter(item => !item.r.disabled && item.rowId !== c1.rowId && item.idx !== c1.idx && !isRadioInEtcRow(item.r));
-                  if (hasEtcInputInBox && r2Candidates.length >= r2Pool.length - 1 && r2Pool.length > 3) {
-                    const lastIdx = r2Pool.length - 1;
-                    const trimmed = r2Candidates.filter(item => item.idx !== lastIdx);
-                    if (trimmed.length > 0) r2Candidates = trimmed;
-                  }
-                  const c2 = r2Candidates[(sNum + 1) % Math.max(1, r2Candidates.length)];
-                  if (c2) {
-                    clickGradeRadio(c2.r);
-                    return { r1: c1.rowId, r2: c2.rowId, mode: 'GRADE_RADIO' };
-                  }
-                }
+                getRowId = (_r, idx) => String(idx);
               }
             }
+
+            if (r1Pool.length < 2 || r2Pool.length < 2) return { isRadioGrade: false };
+
+            const hasEtcInputInBox = Boolean(visQBox.querySelector('input.input-etc, textarea.input-etc'));
+            let r1Valid = r1Pool.map((r, idx) => ({ r, idx, rowId: getRowId(r, idx) }))
+              .filter(item => !item.r.disabled && !isRadioInEtcRow(item.r));
+            if (hasEtcInputInBox && r1Valid.length === r1Pool.length && r1Valid.length > 2) {
+              r1Valid = r1Valid.slice(0, -1);
+            }
+            if (r1Valid.length < 2) return { isRadioGrade: false };
+
+            const c1 = r1Valid[sNum % r1Valid.length];
+            let r2Valid = r2Pool.map((r, idx) => ({ r, idx, rowId: getRowId(r, idx) }))
+              .filter(item => item.rowId !== c1.rowId && item.idx !== c1.idx && !isRadioInEtcRow(item.r));
+            if (hasEtcInputInBox && r2Valid.length >= r2Pool.length - 1 && r2Pool.length > 3) {
+              const lastIdx = r2Pool.length - 1;
+              const trimmed = r2Valid.filter(item => item.idx !== lastIdx);
+              if (trimmed.length > 0) r2Valid = trimmed;
+            }
+            const c2 = r2Valid[(sNum + 1) % Math.max(1, r2Valid.length)];
+            if (!c2) return { isRadioGrade: false };
+
+            const tagTarget = (r, attrTag, inpTag) => {
+              r.setAttribute(inpTag, '1');
+              const forLb = r.id ? document.querySelector(`label[for="${CSS.escape(r.id)}"]`) : null;
+              const dirLb = r.closest('label');
+              const tdBox = r.closest('td.td-radio, .answer-unit-box');
+              const clickEl = forLb || dirLb || tdBox || r;
+              clickEl.setAttribute(attrTag, '1');
+              const tr = r.closest('tr, li');
+              return ((tr?.querySelector('td, th') || tr || clickEl)?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 32) || String(r.getAttribute('vkey') || r.value || '');
+            };
+
+            const label1 = tagTarget(c1.r, 'data-kbpi-r1', 'data-kbpi-r1-inp');
+            const label2 = tagTarget(c2.r, 'data-kbpi-r2', 'data-kbpi-r2-inp');
+            return { isRadioGrade: true, r1: label1 || c1.rowId, r2: label2 || c2.rowId };
+          }, { sNum: seedNum });
+
+          if (radioGradePlan?.isRadioGrade) {
+            // 1단계: 1순위 클릭 -> GetData가 2순위(hkey="2")의 disabled 및 invisible 클래스를 자동 해제하도록 유도
+            const r1Loc = activeTarget.locator('[data-kbpi-r1="1"]').first();
+            if ((await r1Loc.count()) > 0) {
+              await r1Loc.scrollIntoViewIfNeeded().catch(err => emitLog(`1순위 라디오 스크롤 경고: ${err.message}`, 'warn'));
+              await r1Loc.click({ force: true }).catch(err => emitLog(`1순위 라디오 클릭 경고: ${err.message}`, 'warn'));
+            }
+            await activeTarget.evaluate(() => {
+              const inp1 = document.querySelector('input[data-kbpi-r1-inp="1"]');
+              if (inp1 && !inp1.disabled) {
+                if (!inp1.checked) {
+                  const lb1 = inp1.id ? document.querySelector(`label[for="${CSS.escape(inp1.id)}"]`) : inp1.closest('label');
+                  if (lb1) lb1.click();
+                  if (!inp1.checked) inp1.click();
+                }
+                inp1.checked = true;
+                inp1.dispatchEvent(new Event('click', { bubbles: true }));
+                inp1.dispatchEvent(new Event('change', { bubbles: true }));
+                if (typeof window.$ !== 'undefined') window.$(inp1).prop('checked', true).trigger('click').trigger('change');
+              }
+            });
+            await surveyPage.waitForTimeout(340);
+
+            // 2단계: 활성화된 2순위 라디오 클릭 및 검증
+            const r2Loc = activeTarget.locator('[data-kbpi-r2="1"]').first();
+            if ((await r2Loc.count()) > 0) {
+              await r2Loc.click({ force: true }).catch(err => emitLog(`2순위 라디오 클릭 경고: ${err.message}`, 'warn'));
+            }
+            await activeTarget.evaluate(() => {
+              const inp2 = document.querySelector('input[data-kbpi-r2-inp="1"]');
+              if (inp2) {
+                if (inp2.disabled) {
+                  inp2.disabled = false;
+                  inp2.classList.remove('invisible');
+                }
+                if (!inp2.checked) {
+                  const lb2 = inp2.id ? document.querySelector(`label[for="${CSS.escape(inp2.id)}"]`) : inp2.closest('label');
+                  if (lb2) lb2.click();
+                  if (!inp2.checked) inp2.click();
+                }
+                inp2.checked = true;
+                inp2.dispatchEvent(new Event('click', { bubbles: true }));
+                inp2.dispatchEvent(new Event('change', { bubbles: true }));
+                if (typeof window.$ !== 'undefined') window.$(inp2).prop('checked', true).trigger('click').trigger('change');
+              }
+            });
+            await surveyPage.waitForTimeout(220);
+            rankInfo = { r1: radioGradePlan.r1, r2: radioGradePlan.r2, mode: 'GRADE_TABLE_RADIO' };
+          } else {
+            rankInfo = await activeTarget.evaluate(async ({ sNum }) => {
+              const isForbiddenLabel = (txt) => /(^|\s)기타(\s|:|$)|없음|모름|생각나지|잘\s*모르/.test(txt);
+              const waitMs = (ms) => new Promise(res => setTimeout(res, ms));
+              const visQBox = Array.from(document.querySelectorAll('[question-type]')).filter(el => el.offsetParent !== null).pop() || document;
 
             const selects = Array.from(visQBox.querySelectorAll('select')).filter(s => !s.disabled && s.offsetParent !== null);
             if (selects.length >= 2) {
@@ -5080,7 +5130,8 @@ export async function runKmacKbpiSurvey({
             }
 
             return { r1: '', r2: '', mode: 'NONE' };
-          }, { sNum: seedNum });
+            }, { sNum: seedNum });
+          }
         }
 
         emitLog(`[${catState.categoryName} - 문항 ${qLabelNum} (${rankInfo.mode})] 1순위="${rankInfo.r1}", 2순위="${rankInfo.r2}" (기타 배제 완료)`, 'info', `Q${qLabelNum}`);
