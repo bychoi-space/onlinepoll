@@ -68,10 +68,13 @@ import {
 import {
   KBPI_DEFAULT_SHEET_ID,
   KBPI_DEFAULT_SHEET_URL,
+  normalizeCategoryConfigs,
   pullKbpiSheetOverrides,
   persistKbpiQuotaDatabase,
-  syncKbpiProgressToGoogleSheet
+  syncKbpiProgressToGoogleSheet,
+  syncKbpiUsageRateTabToGoogleSheet
 } from '../utils/kmac-kbpi-sheet-sync.js';
+import { applyRealisticUsageRatesAcrossQuotaDb } from '../config/kbpi-category-usage-rates.js';
 import {
   MAX_CONCURRENT_TASKS,
   getActiveTasksList,
@@ -3354,6 +3357,7 @@ export function registerExecutionRoutes({
 
     const kbpiAccountId = String(campaign.loginId || '5911000005645').trim();
     const quotaDb = campaign.quotaDatabase || [];
+    let latestSheetRateOverrides = null;
     try {
       const synced = await pullKbpiSheetOverrides({
         quotaDatabase: quotaDb,
@@ -3363,6 +3367,9 @@ export function registerExecutionRoutes({
       });
       if (synced?.quotaDatabase?.length > 0) {
         quotaDb.splice(0, quotaDb.length, ...synced.quotaDatabase);
+      }
+      if (synced?.rateSheetExists && synced?.rateOverrides && Object.keys(synced.rateOverrides).length > 0) {
+        latestSheetRateOverrides = synced.rateOverrides;
       }
     } catch (pullWarn) {
       logger.warn(`[K-BPI 스캔 사전 시트 동기화 경고] ${pullWarn.message}`);
@@ -3385,6 +3392,7 @@ export function registerExecutionRoutes({
 
     const mergedPolicy = {
       ...(campaign.kbpiPolicy || campaign.masterBaseline?.policy || {}),
+      ...(latestSheetRateOverrides ? { categoryRateOverrides: latestSheetRateOverrides } : {}),
       ...policy,
       forceRescanAll: Boolean(forceRescanAll)
     };
@@ -3396,6 +3404,7 @@ export function registerExecutionRoutes({
     });
     CampaignStore.updateCampaign(campaign.id, {
       status: 'running',
+      kbpiPolicy: mergedPolicy,
       quotaDatabase: quotaDb
     });
 
@@ -3472,15 +3481,41 @@ export function registerExecutionRoutes({
         logger.error(`[K-BPI 일괄 스캔 치명 오류] ${err.message}`);
       } finally {
         try {
-          persistKbpiQuotaDatabase({ quotaDatabase: quotaDb, quotasDir, loginId: kbpiAccountId, tabName: kbpiAccountId });
+          const baseCampRates = CampaignStore.getCampaignById('camp_kmac_kbpi_5911000005645')?.kbpiPolicy?.categoryRateOverrides || null;
+          const effectiveRates = latestSheetRateOverrides || mergedPolicy.categoryRateOverrides || baseCampRates || null;
+          const rateStats = applyRealisticUsageRatesAcrossQuotaDb(quotaDb, {
+            preserveCompletedAndZq6: true,
+            rateOverrides: effectiveRates
+          });
+          quotaDb.forEach((q) => {
+            q.categoryConfigs = normalizeCategoryConfigs(q.categoryConfigs || [], 20, q);
+          });
+          logger.info(`📊 [K-BPI 비중설정 자동 반영] [${kbpiAccountId}] ${rateStats.updatedRespondents}명 (${rateStats.updatedSlots}슬롯) 품목별 있다/없다 비중 및 구입브랜드명 배정 완료`);
+
+          persistKbpiQuotaDatabase({
+            quotaDatabase: quotaDb,
+            quotasDir,
+            loginId: kbpiAccountId,
+            tabName: kbpiAccountId,
+            rateOverrides: effectiveRates
+          });
           if (autoSyncSheet !== false) {
             const syncRes = await syncKbpiProgressToGoogleSheet({
               quotaDatabase: quotaDb,
               sheetUrl: campaign.googleSheetUrl || KBPI_DEFAULT_SHEET_URL,
               tabName: kbpiAccountId,
+              rateOverrides: effectiveRates,
               quotasDir
             });
-            logger.info(`☁️ [K-BPI 구글 시트 최종 기록] ${syncRes?.message || '동기화 완료'}`);
+            const allKbpiRows = (CampaignStore.getAllCampaigns() || [])
+              .filter(c => c.surveyType === 'kmac_kbpi')
+              .flatMap(c => (c.id === campaign.id ? quotaDb : (c.quotaDatabase || [])));
+            await syncKbpiUsageRateTabToGoogleSheet({
+              quotaDatabase: allKbpiRows,
+              rateOverrides: effectiveRates,
+              sheetUrl: campaign.googleSheetUrl || KBPI_DEFAULT_SHEET_URL
+            }).catch(rateErr => logger.warn(`[K-BPI 비중설정 탭 동기화 경고] ${rateErr.message}`));
+            logger.info(`☁️ [K-BPI 구글 시트 최종 기록] [${kbpiAccountId}] ${syncRes?.syncedRows || quotaDb.length}행 및 [비중설정] 탭 동기화 완료`);
           }
         } catch (finErr) {
           logger.warn(`[K-BPI 최종 시트 동기화 경고] ${finErr.message}`);
@@ -3489,6 +3524,7 @@ export function registerExecutionRoutes({
         finishCampaignTask(campaign.id);
         CampaignStore.updateCampaign(campaign.id, {
           status: 'ready',
+          kbpiPolicy: mergedPolicy,
           quotaDatabase: quotaDb
         });
         logger.broadcast({

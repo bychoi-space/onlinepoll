@@ -471,7 +471,7 @@ export function buildKbpiUsageRateSheetMatrix({
   const matrix = [
     [
       '★ 2027년 K-BPI 품목별 구입경험 비중 설정표',
-      'C열[있다 비중(%)] 또는 D열[없다 비중(%)] 숫자(0~100)를 수정하신 뒤 반영하시면 5911000005645 시트(150명) 구입경험란(구입브랜드명/없음)과 대시보드에 그대로 동기화됩니다.',
+      'C열[있다 비중(%)] 또는 D열[없다 비중(%)] 숫자(0~100)를 수정하신 뒤 반영하시면 K-BPI 계정 시트(5911000005645 · 6802000011999 · 6801000002586) 구입경험란(구입브랜드명/없음)과 대시보드에 그대로 동기화됩니다.',
       '', '', '', '', '', '', '', '', '', ''
     ],
     [
@@ -1214,6 +1214,7 @@ async function _syncKbpiUsageRateTabToGoogleSheetImpl({
  */
 export async function applyKbpiUsageRateSheetAndSync({
   quotaDatabase = [],
+  otherAccountQuotas = [],
   sheetId = KBPI_DEFAULT_SHEET_ID,
   sheetUrl = KBPI_DEFAULT_SHEET_URL,
   tabName = KBPI_DEFAULT_TAB_NAME,
@@ -1243,8 +1244,11 @@ export async function applyKbpiUsageRateSheetAndSync({
       rateOverrides: pulled.rateOverrides,
       quotasDir
     });
+    const combinedForRateTab = Array.isArray(otherAccountQuotas) && otherAccountQuotas.length > 0
+      ? [...otherAccountQuotas, ...pulled.quotaDatabase]
+      : pulled.quotaDatabase;
     rateTabSyncRes = await syncKbpiUsageRateTabToGoogleSheet({
-      quotaDatabase: pulled.quotaDatabase,
+      quotaDatabase: combinedForRateTab,
       rateOverrides: pulled.rateOverrides,
       sheetUrl,
       rateTabName

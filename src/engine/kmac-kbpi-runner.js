@@ -1307,7 +1307,8 @@ async function findAndStartRespondentSlot({
       if (started) return started;
     }
 
-    const nextPageAction = await listPage.evaluate(({ seenPages }) => {
+    const targetNextPg = pageAttempt + 2;
+    const nextPageAction = await listPage.evaluate(({ seenPages, nextPgTarget }) => {
       document.querySelectorAll('[data-kbpi-next-page]').forEach(el => el.removeAttribute('data-kbpi-next-page'));
 
       // 1) GetData 표준 숫자 페이지 링크 (.pagination .page-link[data-page], .paging a[data-page])
@@ -1323,18 +1324,36 @@ async function findAndStartRespondentSlot({
         return { hasNext: true, nextPgNum: dataPageLinks[0].pg };
       }
 
-      // 2) 일반 다음(>, ›, 다음) 페이지 버튼
-      const nextPg = Array.from(document.querySelectorAll('.pagination a, .paging a, nav a, nav button, a, button'))
+      // 2) CAPI SPA 숫자 페이지 버튼("2", "3", "4"...) 탐색 (테이블 바깥)
+      const clickablesOutsideTable = Array.from(
+        document.querySelectorAll('nav button, nav a, ul li button, ul li a, .pagination button, .pagination a, .paging button, .paging a, button, a, li[role="listitem"], span[role="button"]')
+      ).filter(el => {
+        if (el.closest('table')) return false;
+        if (el.offsetParent === null || el.disabled) return false;
+        if (el.classList.contains('disabled') || el.closest('.disabled') || el.getAttribute('aria-disabled') === 'true') return false;
+        return true;
+      });
+
+      if (!seenPages.includes(nextPgTarget)) {
+        const exactNumBtn = clickablesOutsideTable.find(el => (el.innerText || '').trim() === String(nextPgTarget));
+        if (exactNumBtn) {
+          exactNumBtn.setAttribute('data-kbpi-next-page', '1');
+          return { hasNext: true, nextPgNum: nextPgTarget };
+        }
+      }
+
+      // 3) 일반 다음(>, ›, 다음) 페이지 버튼
+      const nextPg = clickablesOutsideTable
         .find(el => {
-          const t = (el.innerText || '').trim();
-          return el.offsetParent !== null && /^(다음|>|›|»)$/.test(t) && !el.disabled && !el.classList.contains('disabled');
+          const t = (el.innerText || el.getAttribute('aria-label') || '').trim();
+          return /^(다음|다음\s*페이지|next|>|›|»)$/i.test(t);
         });
       if (nextPg) {
         nextPg.setAttribute('data-kbpi-next-page', '1');
         return { hasNext: true, nextPgNum: seenPages.length + 1 };
       }
       return { hasNext: false };
-    }, { seenPages: Array.from(visitedPages) });
+    }, { seenPages: Array.from(visitedPages), nextPgTarget: targetNextPg });
 
     if (nextPageAction.hasNext) {
       visitedPages.add(nextPageAction.nextPgNum);
@@ -5183,12 +5202,14 @@ export async function scanKmacKbpiBrandsBatch({
 
     const resetListPageToFirst = async (lp) => {
       await lp.evaluate(() => {
-        const p1 = document.querySelector('.pagination .page-link[data-page="1"], .paging a[data-page="1"], a[data-page="1"], button[data-page="1"]');
+        const p1 = document.querySelector('.pagination .page-link[data-page="1"], .paging a[data-page="1"], a[data-page="1"], button[data-page="1"]') ||
+          Array.from(document.querySelectorAll('nav button, nav a, ul li button, ul li a, .pagination button, .pagination a, button, a'))
+            .find(el => !el.closest('table') && el.offsetParent !== null && (el.innerText || '').trim() === '1');
         if (p1 && !p1.closest('.active')) {
           p1.click();
         }
       }).catch(err => console.warn('[K-BPI 1페이지 복귀 경고]', err.message));
-      await lp.waitForTimeout(550);
+      await lp.waitForTimeout(750);
     };
 
     for (let i = 0; i < targets.length; i++) {

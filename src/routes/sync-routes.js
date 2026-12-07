@@ -1058,9 +1058,14 @@ export function registerSyncRoutes({
       const prevRateOverrides = campaign.kbpiPolicy?.categoryRateOverrides || null;
       const accountTabName = String(campaign.loginId || KBPI_DEFAULT_TAB_NAME).trim();
 
+      const otherKbpiQuotas = (CampaignStore.getAllCampaigns() || [])
+        .filter(c => c.surveyType === 'kmac_kbpi' && c.id !== campaign.id)
+        .flatMap(c => c.quotaDatabase || []);
+
       if (direction === 'apply_rate_sheet') {
         const applied = await applyKbpiUsageRateSheetAndSync({
           quotaDatabase: campaign.quotaDatabase || [],
+          otherAccountQuotas: otherKbpiQuotas,
           sheetId: KBPI_DEFAULT_SHEET_ID,
           sheetUrl: campaign.googleSheetUrl || KBPI_DEFAULT_SHEET_URL,
           tabName: accountTabName,
@@ -1104,13 +1109,11 @@ export function registerSyncRoutes({
         if (!pushRes.success) {
           return res.status(500).json({ error: `구글 시트 내보내기 실패: ${pushRes.error}` });
         }
-        if (accountTabName === KBPI_DEFAULT_TAB_NAME) {
-          await syncKbpiUsageRateTabToGoogleSheet({
-            quotaDatabase: campaign.quotaDatabase || [],
-            rateOverrides: prevRateOverrides,
-            sheetUrl: campaign.googleSheetUrl || KBPI_DEFAULT_SHEET_URL
-          });
-        }
+        await syncKbpiUsageRateTabToGoogleSheet({
+          quotaDatabase: [...otherKbpiQuotas, ...(campaign.quotaDatabase || [])],
+          rateOverrides: prevRateOverrides,
+          sheetUrl: campaign.googleSheetUrl || KBPI_DEFAULT_SHEET_URL
+        });
         logger.success(`[K-BPI 구글시트 내보내기 완료] [${accountTabName}] ${pushRes.syncedRows}명 진행상태·품목별 구입경험이 시트에 기록되었습니다.`);
         return res.json({
           success: true,
