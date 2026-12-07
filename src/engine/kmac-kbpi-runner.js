@@ -1196,7 +1196,7 @@ async function findAndStartRespondentSlot({
           };
         }
 
-        if (compCode === 'COMPLETE' || (/\b완료\b/.test(fullText) && !directSurveyUrl)) {
+        if (compCode === 'COMPLETE' || cells.includes('COMPLETE') || cells.includes('완료') || (/\b완료\b/.test(fullText) && !directSurveyUrl)) {
           return { found: true, hasBtn: false, alreadyDone: true, rowText: fullText.slice(0, 160) };
         }
 
