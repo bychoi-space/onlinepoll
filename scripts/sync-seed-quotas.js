@@ -391,6 +391,22 @@ function main() {
         ];
         if (agriSyncKeys.some(ak => r[ak] !== undefined && r[ak] !== prev[ak])) return true;
       }
+      if (baseName.startsWith('quota_kmac_kbpi_')) {
+        const isLocked = prev.quotaStatus === 'completed' || prev.status === '완료' ||
+          /완료직전/.test(String(prev.status || '')) || prev.quotaStatus === 'pilot_done';
+        if (!isLocked && Array.isArray(r.categoryConfigs)) {
+          const pCfgs = Array.isArray(prev.categoryConfigs) ? prev.categoryConfigs : [];
+          for (let ci = 0; ci < r.categoryConfigs.length; ci++) {
+            const rc = r.categoryConfigs[ci] || {};
+            const pc = pCfgs[ci] || {};
+            if ((rc.categoryName && rc.categoryName !== pc.categoryName) ||
+                (rc.purchaseExp && rc.purchaseExp !== pc.purchaseExp) ||
+                (rc.topBrand && rc.topBrand !== pc.topBrand)) {
+              return true;
+            }
+          }
+        }
+      }
       return [
         'ceoName', 'ceoGender', 'storePhone', 'excelPhone', 'companyName', 'bizNumber',
         'road', 'district', 'detailAddress', 'fullAddress',
@@ -398,6 +414,8 @@ function main() {
         'surveyDistrict', 'surveyDong', 'ceilingHeightM', 'phoneDuplicateWarning'
       ].some(field => r[field] && !prev[field]);
     });
+    const hasKbpiRateOverrideDiff = baseName.startsWith('quota_kmac_kbpi_') &&
+      JSON.stringify(remoteObj.categoryRateOverrides || null) !== JSON.stringify(localObj.categoryRateOverrides || null);
     const remoteAccLen = Array.isArray(remoteObj.accounts) ? remoteObj.accounts.length : 0;
     const localAccLen = Array.isArray(localObj.accounts) ? localObj.accounts.length : 0;
 
@@ -405,6 +423,7 @@ function main() {
       staleSiblingFiles.length === 0 &&
       !hasNewRemoteItems &&
       !hasNewRemoteFields &&
+      !hasKbpiRateOverrideDiff &&
       !hasRemovedAgriWorkers &&
       remoteRows.length <= baseLocalRows.length &&
       remoteAccLen <= localAccLen
@@ -471,7 +490,7 @@ function main() {
       ...(Array.isArray(remoteObj.rows) || Array.isArray(localObj.rows) ? { rows: mergedRows } : {})
     };
 
-    if (!hasSeedFile) {
+    if (!hasSeedFile || baseName.startsWith('quota_kmac_kbpi_')) {
       if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(absPath, remoteRaw, 'utf-8');
     }
