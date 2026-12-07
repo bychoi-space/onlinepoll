@@ -1519,6 +1519,9 @@ async function classifyCurrentScreen(target) {
     if (visibleQNames.includes('M_CHECK') || document.querySelector('[question-name="M_CHECK"] select')) {
       return { screenType: 'M_CHECK_REGION', ...baseRet };
     }
+    if (visibleQNames.some(q => /^(GO_|KBPI_KNOWN)/i.test(q))) {
+      return { screenType: 'ROUTING_INTERMEDIATE', ...baseRet };
+    }
     if (document.querySelector('[question-name="INDUSTRY_ORDER"]') && visibleQNames.length === 0) {
       return { screenType: 'ALLOCATING_INDUSTRIES', ...baseRet };
     }
@@ -2741,6 +2744,17 @@ export async function runKmacKbpiSurvey({
         continue;
       }
 
+      if (info.screenType === 'ROUTING_INTERMEDIATE') {
+        await syncAssignedIndustriesOnce(activeTarget);
+        if (stopAtStep === 'SCAN_BRANDS' && categoryConfigs.filter(c => c && c.categoryName).length > 0) {
+          // 이미 INDUSTRY_ORDER가 배정된 상태(예: KBPI_KNOWN / GO_INDUSTRY_EMPTY)면 바로 아래 SCAN_BRANDS 블록으로 진입
+        } else {
+          await surveyPage.waitForTimeout(550);
+          await clickNextButton(activeTarget).catch(err => emitLog(`중간 분기 화면 다음 클릭 경고: ${err.message}`, 'warn'));
+          continue;
+        }
+      }
+
       // [신상명세 등록 + 배정 브랜드 스캔 전용 정지 지점 (stopAtStep === 'SCAN_BRANDS')]
       // M_CHECK 통과 직후 Q1_UNAIDED(또는 이미 진행 중인 슬롯의 현재 화면)에서 배정된 전 품목(18~20개)을 추출하고 즉시 안전 정지!
       if (stopAtStep === 'SCAN_BRANDS') {
@@ -2749,7 +2763,16 @@ export async function runKmacKbpiSurvey({
         if (scannedItems.length === 0 && info.categoryName) {
           await getOrInitCategoryState(info.categoryName, info.industryKey, activeTarget);
         }
-        const finalScannedCount = categoryConfigs.filter(c => c && c.categoryName).length;
+        let finalScannedCount = categoryConfigs.filter(c => c && c.categoryName).length;
+        if (finalScannedCount === 0 && sameScreenStuckCount < 3) {
+          await surveyPage.waitForTimeout(800);
+          await syncAssignedIndustriesOnce(activeTarget);
+          finalScannedCount = categoryConfigs.filter(c => c && c.categoryName).length;
+          if (finalScannedCount === 0) {
+            await clickNextButton(activeTarget).catch(err => emitLog(`스캔 대기 다음 클릭 경고: ${err.message}`, 'warn'));
+            continue;
+          }
+        }
         const keepPrevPilot = slotData.quotaStatus === 'pilot_done' && /완료직전/.test(String(slotData.status || ''));
         const nextStatusLabel = keepPrevPilot ? slotData.status : '신상등록·스캔완료';
         const nextQuotaStatus = keepPrevPilot ? 'pilot_done' : 'scanned';
