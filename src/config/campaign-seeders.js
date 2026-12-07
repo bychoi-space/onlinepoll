@@ -1171,8 +1171,10 @@ export function seedInitialCampaigns({
             pilotStopAtStep: 'FINAL_GATE',
             pilotStopMigratedV31: true,
             usageRateCalibratedV35: true,
+            loi7mMigratedV1: true,
             ...(seedKbpiJson.categoryRateOverrides ? { categoryRateOverrides: seedKbpiJson.categoryRateOverrides } : {}),
             stopBeforeFinalSubmit: true,
+            targetLoiMinutes: 7,
             purchaseYesRate: 90,
             unaided4thBrandRate: 35,
             aidedExtraMin: 2,
@@ -1219,6 +1221,11 @@ export function seedInitialCampaigns({
                 nextKbpiPolicy.pilotStopAtStep = 'FINAL_GATE';
               }
               nextKbpiPolicy.pilotStopMigratedV31 = true;
+              kbpiNeedUpdate = true;
+            }
+            if (!nextKbpiPolicy.loi7mMigratedV1) {
+              nextKbpiPolicy.targetLoiMinutes = 7;
+              nextKbpiPolicy.loi7mMigratedV1 = true;
               kbpiNeedUpdate = true;
             }
             const applyUsageCalibration = !nextKbpiPolicy.usageRateCalibratedV37;
@@ -1326,8 +1333,10 @@ export function seedInitialCampaigns({
             pilotStopAtStep: 'FINAL_GATE',
             pilotStopMigratedV31: true,
             usageRateCalibratedV35: true,
+            loi7mMigratedV1: true,
             ...(seedKbpi2Json.categoryRateOverrides ? { categoryRateOverrides: seedKbpi2Json.categoryRateOverrides } : {}),
             stopBeforeFinalSubmit: true,
+            targetLoiMinutes: 7,
             purchaseYesRate: 90,
             unaided4thBrandRate: 35,
             aidedExtraMin: 2,
@@ -1368,6 +1377,12 @@ export function seedInitialCampaigns({
             });
           } else {
             let kbpi2NeedUpdate = false;
+            let nextKbpi2Policy = existingKbpi2.kbpiPolicy ? { ...existingKbpi2.kbpiPolicy } : { ...defaultKbpi2Policy };
+            if (!nextKbpi2Policy.loi7mMigratedV1) {
+              nextKbpi2Policy.targetLoiMinutes = 7;
+              nextKbpi2Policy.loi7mMigratedV1 = true;
+              kbpi2NeedUpdate = true;
+            }
             const seed2ByUid = new Map(seedKbpi2List.map(x => [String(x.uid || '').trim(), x]));
             for (const row of existingKbpi2.quotaDatabase) {
               const seedRow = seed2ByUid.get(String(row.uid || '').trim());
@@ -1383,6 +1398,7 @@ export function seedInitialCampaigns({
               CampaignStore.updateCampaign(kbpi2CampId, {
                 quotaDatabase: existingKbpi2.quotaDatabase,
                 quotaSourceFile: existingKbpi2.quotaSourceFile || kbpi2File,
+                kbpiPolicy: nextKbpi2Policy,
                 hasMasterBlueprint: true
               });
             }
@@ -1415,8 +1431,10 @@ export function seedInitialCampaigns({
             pilotStopAtStep: 'FINAL_GATE',
             pilotStopMigratedV31: true,
             usageRateCalibratedV35: true,
+            loi7mMigratedV1: true,
             ...(seedKbpi3Json.categoryRateOverrides ? { categoryRateOverrides: seedKbpi3Json.categoryRateOverrides } : {}),
             stopBeforeFinalSubmit: true,
+            targetLoiMinutes: 7,
             purchaseYesRate: 90,
             unaided4thBrandRate: 35,
             aidedExtraMin: 2,
@@ -1457,6 +1475,12 @@ export function seedInitialCampaigns({
             });
           } else {
             let kbpi3NeedUpdate = false;
+            let nextKbpi3Policy = existingKbpi3.kbpiPolicy ? { ...existingKbpi3.kbpiPolicy } : { ...defaultKbpi3Policy };
+            if (!nextKbpi3Policy.loi7mMigratedV1) {
+              nextKbpi3Policy.targetLoiMinutes = 7;
+              nextKbpi3Policy.loi7mMigratedV1 = true;
+              kbpi3NeedUpdate = true;
+            }
             const seed3ByUid = new Map(seedKbpi3List.map(x => [String(x.uid || '').trim(), x]));
             for (const row of existingKbpi3.quotaDatabase) {
               const seedRow = seed3ByUid.get(String(row.uid || '').trim());
@@ -1472,6 +1496,7 @@ export function seedInitialCampaigns({
               CampaignStore.updateCampaign(kbpi3CampId, {
                 quotaDatabase: existingKbpi3.quotaDatabase,
                 quotaSourceFile: existingKbpi3.quotaSourceFile || kbpi3File,
+                kbpiPolicy: nextKbpi3Policy,
                 hasMasterBlueprint: true
               });
             }

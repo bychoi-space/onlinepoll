@@ -70,6 +70,7 @@ export const DEFAULT_KBPI_POLICY = {
   aidedExtraMin: 2,               // 문항 2 추가 랜덤 선택 최소 개수
   aidedExtraMax: 4,               // 문항 2 추가 랜덤 선택 최대 개수
   q6NoRate: 80,                   // 문항 6 '아니오' 선택 비율 (기본 80%)
+  targetLoiMinutes: 7,            // 1인당 본설문 목표 소요시간(분) — 문항 난이도별 랜덤 분산 페이싱 (기본 7분, 0=제한없음)
   teenAutoNoneUnfitCategories: true, // 10대 미성년자에게 주류/자동차/금융/대형주방가전 출제 시 시트 미지정이면 '없음' 자동 보정
   autoSyncGoogleSheet: true,      // 진행 후 구글 시트 자동 기록 여부
   proxyServer: ''                 // 필요 시 서울 리전 프록시 경유 주소
@@ -1733,7 +1734,7 @@ function mergeAssignedIndustriesIntoConfigs({
   return categoryConfigs;
 }
 
-async function clickNextButton(target) {
+async function rawClickNextButton(target) {
   const clicked = await target.evaluate(() => {
     const gdNext = document.querySelector('#next');
     if (gdNext && gdNext.offsetParent !== null && !gdNext.disabled) {
@@ -2216,9 +2217,106 @@ export async function runKmacKbpiSurvey({
       return categoryRuntimeMap.get(runtimeKey);
     };
 
-    // 3. 단계별 설문 진행 루프 (20개 산업군 완주 대응 450회 상한)
+    // 3. 단계별 설문 진행 루프 (20개 산업군 완주 대응 450회 상한 + 1인당 ~7분 자연 페이싱)
     let sameScreenStuckCount = 0;
     let lastSignature = '';
+    let currentScreenInfo = null;
+    let mainSurveyStartMs = 0;
+    let mainScreenCount = 0;
+    let completedWeightUnits = 0;
+    let totalPacingInjectedMs = 0;
+
+    const rawTargetLoiMin = Number(policy.targetLoiMinutes ?? 7);
+    const targetLoiMin = Number.isFinite(rawTargetLoiMin) ? Math.max(0, Math.min(25, rawTargetLoiMin)) : 7;
+    const jitterRand = () => 0.4 * rng() + 0.6 * Math.random();
+    // 응답자마다 목표 시간도 ±9% 자연 편차 부여 (예: 7분 설정 시 약 6분 22초 ~ 7분 38초)
+    const respondentTargetMs = targetLoiMin > 0
+      ? Math.round(targetLoiMin * 60 * 1000 * (0.91 + jitterRand() * 0.18))
+      : 0;
+
+    const NON_PACED_SCREENS = new Set([
+      'INTRO_DESC',
+      'GP1',
+      'PROFILE',
+      'SQ1',
+      'SQ2_AGE',
+      'SQ3_GENDER',
+      'M_CHECK_REGION',
+      'ALLOCATING_INDUSTRIES',
+      'ROUTING_INTERMEDIATE',
+      'LOADING',
+      'CAPI_LIST_PENDING'
+    ]);
+    const TOTAL_EXPECTED_WEIGHT = 113;
+
+    const resolveScreenPacingSpec = (sType) => {
+      switch (sType) {
+        case 'Q3_MATRIX':
+          // 13개 척도 매트릭스 + 이미지 형용사 + 추천 이유 주관식
+          return { w: 2.4, minMs: 900, maxMs: 9500 };
+        case 'Q1_UNAIDED':
+          // 비보조 최초/2·3차 브랜드 직접 타이핑 주관식
+          return { w: 1.25, minMs: 500, maxMs: 5500 };
+        case 'KBPI_DIAG_SPECIAL':
+        case 'KBPI_NGO_SPECIAL':
+          return { w: 1.1, minMs: 400, maxMs: 5000 };
+        case 'DQ1_INFO_SOURCE':
+        case 'ZQ_DEMOGRAPHICS':
+          return { w: 0.9, minMs: 350, maxMs: 4500 };
+        default:
+          // Q2 보조인지, Q4 구입경험, Q5~Q8 단일·복수 객관식
+          return { w: 0.32, minMs: 120, maxMs: 3500 };
+      }
+    };
+
+    const clickNextButton = async (target) => {
+      const sType = currentScreenInfo?.screenType || '';
+      if (
+        stopAtStep !== 'SCAN_BRANDS' &&
+        respondentTargetMs > 0 &&
+        sType &&
+        !NON_PACED_SCREENS.has(sType) &&
+        sameScreenStuckCount === 0
+      ) {
+        if (!mainSurveyStartMs) {
+          mainSurveyStartMs = Date.now() - 1200;
+        }
+        const { w, minMs, maxMs } = resolveScreenPacingSpec(sType);
+        const elapsedMs = Date.now() - mainSurveyStartMs;
+        const rawProg = Number(currentScreenInfo?.progressPct || 0);
+        const progressFrac = rawProg >= 6 && rawProg <= 99
+          ? Math.min(0.985, Math.max(0.04, (rawProg - 4) / 95))
+          : Math.min(0.985, completedWeightUnits / TOTAL_EXPECTED_WEIGHT);
+
+        const avgOverheadMs = mainScreenCount >= 4
+          ? Math.min(2800, Math.max(1100, (elapsedMs - totalPacingInjectedMs) / mainScreenCount))
+          : 1480;
+        const estTotalScreens = mainScreenCount >= 8 && progressFrac >= 0.12
+          ? Math.min(195, Math.max(135, Math.round(mainScreenCount / progressFrac)))
+          : 164;
+        const estRemScreens = Math.max(1, estTotalScreens - mainScreenCount);
+        const remWeight = Math.max(w, (1 - progressFrac) * TOTAL_EXPECTED_WEIGHT);
+        const estRemOverheadMs = estRemScreens * avgOverheadMs;
+        const neededExtraMs = (respondentTargetMs - elapsedMs) - estRemOverheadMs;
+
+        let delayMs = 0;
+        if (neededExtraMs > 0) {
+          const rawShareMs = neededExtraMs * (w / remWeight) * (0.76 + jitterRand() * 0.48);
+          const dynamicCapMs = Math.min(maxMs, Math.max(minMs, Math.round(neededExtraMs + 1200)));
+          delayMs = Math.round(Math.min(dynamicCapMs, Math.max(minMs, rawShareMs)));
+        } else {
+          delayMs = Math.round(90 + jitterRand() * 220);
+        }
+
+        if (delayMs > 0) {
+          await surveyPage.waitForTimeout(delayMs);
+          totalPacingInjectedMs += delayMs;
+        }
+        completedWeightUnits += w;
+        mainScreenCount++;
+      }
+      return rawClickNextButton(target);
+    };
 
     for (let stepIter = 0; stepIter < 450; stepIter++) {
       await surveyPage.waitForTimeout(650);
@@ -2256,9 +2354,25 @@ export async function runKmacKbpiSurvey({
       }
 
       const info = await classifyCurrentScreen(activeTarget);
+      currentScreenInfo = info;
       if (info.screenType === 'LOADING') {
         await surveyPage.waitForTimeout(550);
         continue;
+      }
+      if (
+        !mainSurveyStartMs &&
+        stopAtStep !== 'SCAN_BRANDS' &&
+        respondentTargetMs > 0 &&
+        info.screenType &&
+        !NON_PACED_SCREENS.has(info.screenType)
+      ) {
+        mainSurveyStartMs = Date.now();
+        const tgtSec = Math.round(respondentTargetMs / 1000);
+        emitLog(
+          `[자연 페이싱 활성화] 목표 소요시간 약 ${Math.floor(tgtSec / 60)}분 ${String(tgtSec % 60).padStart(2, '0')}초 (문항 난이도 가중 · 랜덤 분산)`,
+          'info',
+          'PACING'
+        );
       }
       const sig = `${info.screenType}|${info.qNameAttr || ''}|${info.categoryName}|${info.progressPct}`;
       if (sig === lastSignature) {
@@ -5020,8 +5134,12 @@ export async function runKmacKbpiSurvey({
 
         // AGENTS.md 제10원칙: ZQ6='없다'일 때 [다음] 클릭 시 즉시 COMPLETE(최종 제출)로 넘어가므로 안전가드 활성 시 여기서 정지!
         if (safetyGuard || policy.stopBeforeFinalSubmit !== false) {
+          const totalSec = mainSurveyStartMs ? Math.round((Date.now() - mainSurveyStartMs) / 1000) : 0;
+          const durText = totalSec > 0
+            ? ` [소요시간: ${Math.floor(totalSec / 60)}분 ${String(totalSec % 60).padStart(2, '0')}초]`
+            : '';
           emitLog(
-            `🛡️ [완료 직전 안전 대기] #${seq} ${respondentName} — 마지막 문항 ZQ6("없다")까지 모든 응답 입력을 마치고 최종 제출 직전(${info.progressPct || 100}%)에서 안전 정지했습니다!`,
+            `🛡️ [완료 직전 안전 대기] #${seq} ${respondentName} — 마지막 문항 ZQ6("없다")까지 모든 응답 입력을 마치고 최종 제출 직전(${info.progressPct || 100}%)에서 안전 정지했습니다!${durText}`,
             'info',
             'SAFE_WAIT'
           );

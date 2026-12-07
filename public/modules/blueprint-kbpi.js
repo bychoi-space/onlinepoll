@@ -12,6 +12,7 @@ export const DEFAULT_KBPI_UI_POLICY = {
   aidedExtraMin: 2,
   aidedExtraMax: 4,
   q6NoRate: 80,
+  targetLoiMinutes: 7,
   teenAutoNoneUnfitCategories: true,
   autoSyncGoogleSheet: true,
   customFoodLivingChannels: '편의점, 동네슈퍼, 이마트, 쿠팡, 홈플러스, 롯데마트, GS25, CU, 컬리, 네이버쇼핑',
@@ -478,7 +479,7 @@ export function renderKmacKbpiBlueprint(data = {}, {
   }
   if (badgeMasterStatus) {
     badgeMasterStatus.className = 'badge-status badge-blueprint ready';
-    badgeMasterStatus.innerHTML = `<i class="fa-solid fa-circle-check"></i> K-BPI v3.5 실측 엔진 활성 (${totalRespCnt}명 · [비중설정] ${activeRateCatCnt}종 연동 · 8종 추천사유)`;
+    badgeMasterStatus.innerHTML = `<i class="fa-solid fa-circle-check"></i> K-BPI v3.5 실측 엔진 활성 (${totalRespCnt}명 · [비중설정] ${activeRateCatCnt}종 연동 · 1인당 ~${Number(policy.targetLoiMinutes ?? 7)}분 자연 페이싱)`;
   }
   if (btnSaveBaseline) {
     btnSaveBaseline.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> K-BPI 응답 가이드 저장';
@@ -502,7 +503,7 @@ export function renderKmacKbpiBlueprint(data = {}, {
           <li><strong>신상명세 ${totalRespCnt}명 &amp; 조사지역(M_CHECK · GP1):</strong> <code>${escapeHtml(accountLabel)}</code> 시트 ${totalRespCnt}명 자동 등록(<code>[응답자 확인]</code> 통과) · <code>서울=노원구</code>(노원구청 GPS · 19개 동 분산) / <code>인천=남동구</code>(인천광역시청 GPS · 20개 동 분산) · <code>SQ1</code> 전원 <strong>"없다"</strong></li>
           <li><strong>3.1 정보 습득 경로 (DQ1, 2개 복수선택):</strong> <strong><code>생성형 AI</code> · <code>신문/잡지/카탈로그</code> · <code>기타</code>를 제외</strong>한 나머지 7개 보기 중 <strong>랜덤 2개 자동 선택</strong></li>
           <li><strong>3.2 배경변인 (ZQ1~ZQ5_2):</strong> 구글 스프레드시트의 <strong><code>학력 · 직업 · 가구소득 · 결혼여부 · 가족수 · 자녀수</code></strong> 컬럼 값과 1:1 매칭하여 자동 선택 (1인가구 시 자녀수 <code>해당사항 없음</code> 자동 보정)</li>
-          <li><strong>3.3 패널 가입 의향 (ZQ6) &amp; 안전 대기:</strong> 전원 <strong><code>"없다"</code></strong> 선택 후, 완료 직전 안전 대기(<code>ZQ6</code>) 상태에서 정지하여 응답 검수 보장</li>
+          <li><strong>3.3 패널 가입 의향 (ZQ6) &amp; ~${Number(policy.targetLoiMinutes ?? 7)}분 자연 페이싱:</strong> 문항 난이도별(문항 3 매트릭스·문항 1 주관식 가중) 랜덤 대기 간격으로 <strong>1인당 평균 약 ${Number(policy.targetLoiMinutes ?? 7)}분(±40초)</strong> 소요 후 완료 직전 안전 대기(<code>ZQ6</code>)</li>
         </ul>
       </div>
 
@@ -525,7 +526,7 @@ export function renderKmacKbpiBlueprint(data = {}, {
         <div class="kbpi-card-head kbpi-card-head-between">
           <div class="flex-center-gap-8">
             <span class="kbpi-step-pill step-tunable">STAGE 3</span>
-            <h3 class="kbpi-card-title">세부 확률 · 단건검증 정지 지점 · 구입 채널 · HTML 구조 분석</h3>
+            <h3 class="kbpi-card-title">세부 확률 · 단건검증 정지 지점 · 1인당 소요시간(LOI) · 구입 채널 설정</h3>
           </div>
           <div class="flex-center-gap-8">
             <button type="button" id="btn-kbpi-inspect-html" class="btn-pill btn-pill-secondary btn-pill-small">
@@ -554,6 +555,11 @@ export function renderKmacKbpiBlueprint(data = {}, {
               <option value="Q4" ${policy.pilotStopAtStep === 'Q4' ? 'selected' : ''}>품목 [문항 4] 도달 시 일시 정지</option>
               <option value="SCAN_BRANDS" ${policy.pilotStopAtStep === 'SCAN_BRANDS' ? 'selected' : ''}>신상명세 등록 + 출제 브랜드 스캔 직후 정지</option>
             </select>
+          </div>
+
+          <div class="form-group">
+            <label class="figma-label font-bold" for="num-kbpi-target-loi">1인당 목표 설문 소요시간 (분) — 문항별 랜덤 분산 (기본: 7분)</label>
+            <input type="number" id="num-kbpi-target-loi" class="figma-input" min="0" max="30" step="0.5" value="${Number(policy.targetLoiMinutes ?? 7)}" />
           </div>
 
           <div class="form-group">
@@ -626,6 +632,7 @@ export function renderKmacKbpiBlueprint(data = {}, {
 
 export function collectKmacKbpiPolicyFromDom(fallback = {}) {
   const pilotStopEl = document.getElementById('sel-kbpi-pilot-stop');
+  const targetLoiEl = document.getElementById('num-kbpi-target-loi');
   const purchaseRateEl = document.getElementById('num-kbpi-purchase-rate');
   const q6NoRateEl = document.getElementById('num-kbpi-q6-no-rate');
   const q14RateEl = document.getElementById('num-kbpi-q1-4-rate');
@@ -638,6 +645,7 @@ export function collectKmacKbpiPolicyFromDom(fallback = {}) {
     ...DEFAULT_KBPI_UI_POLICY,
     ...fallback,
     pilotStopAtStep: pilotStopEl ? pilotStopEl.value : (fallback.pilotStopAtStep || 'FINAL_GATE'),
+    targetLoiMinutes: targetLoiEl && targetLoiEl.value !== '' ? Number(targetLoiEl.value) : Number(fallback.targetLoiMinutes ?? 7),
     purchaseYesRate: purchaseRateEl ? Number(purchaseRateEl.value) : Number(fallback.purchaseYesRate ?? 90),
     q6NoRate: q6NoRateEl ? Number(q6NoRateEl.value) : Number(fallback.q6NoRate ?? 80),
     unaided4thBrandRate: q14RateEl ? Number(q14RateEl.value) : Number(fallback.unaided4thBrandRate ?? 35),
