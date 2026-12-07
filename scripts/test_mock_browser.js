@@ -670,7 +670,7 @@ kbpiUiMod.renderKmacKbpiBlueprint(
 const scanGuideEl = elements['kbpi-brand-scan-guide-panel'];
 if (
   !scanGuideEl ||
-  !scanGuideEl.innerHTML.includes('150명 신상명세 등록 &amp; 브랜드 전수 스캔') ||
+  !scanGuideEl.innerHTML.includes(`${mockKbpiDb.length}명 신상명세 등록 &amp; 브랜드 전수 스캔`) ||
   !scanGuideEl.innerHTML.includes('우유') ||
   !scanGuideEl.innerHTML.includes('사이버대학') ||
   scanGuideEl.innerHTML.includes('style=')

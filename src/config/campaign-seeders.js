@@ -1221,9 +1221,10 @@ export function seedInitialCampaigns({
               nextKbpiPolicy.pilotStopMigratedV31 = true;
               kbpiNeedUpdate = true;
             }
-            const applyUsageCalibration = !nextKbpiPolicy.usageRateCalibratedV35;
+            const applyUsageCalibration = !nextKbpiPolicy.usageRateCalibratedV36;
             if (applyUsageCalibration) {
               nextKbpiPolicy.usageRateCalibratedV35 = true;
+              nextKbpiPolicy.usageRateCalibratedV36 = true;
               if (seedKbpiJson.categoryRateOverrides) {
                 nextKbpiPolicy.categoryRateOverrides = seedKbpiJson.categoryRateOverrides;
               }

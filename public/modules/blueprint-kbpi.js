@@ -122,22 +122,25 @@ export function refreshKbpiBrandScanGuidePanel({
   const seoulCount = quotaDatabase.filter(q => String(q.region || '').includes('서울')).length;
   const incheonCount = quotaDatabase.filter(q => String(q.region || '').includes('인천')).length;
 
+  const yesOverallPct = stats.totalAssignedSlots > 0 ? ((stats.yesSlotCount / stats.totalAssignedSlots) * 100).toFixed(1) : '0.0';
+  const noneOverallPct = stats.totalAssignedSlots > 0 ? ((stats.noneSlotCount / stats.totalAssignedSlots) * 100).toFixed(1) : '0.0';
+
   container.innerHTML = `
     <div class="kbpi-card-head kbpi-card-head-between">
       <div class="flex-center-gap-8">
         <span class="kbpi-step-pill step-scan">STAGE 0 · 브랜드 스캔 가이드</span>
-        <h3 class="kbpi-card-title">150명 신상명세 등록 &amp; 출제 브랜드 구입경험(있음 / 없음) 선택 가이드</h3>
+        <h3 class="kbpi-card-title">${allStats.totalRespondents}명 신상명세 등록 &amp; 출제 브랜드 구입경험(있음 / 없음) 선택 가이드</h3>
       </div>
       <div class="kbpi-scan-action-bar">
         <button type="button" id="btn-kbpi-scan-all" class="btn-pill btn-pill-primary btn-pill-small font-bold">
-          <i class="fa-solid fa-barcode"></i> 150명 신상명세 등록 &amp; 브랜드 전수 스캔
+          <i class="fa-solid fa-barcode"></i> ${allStats.totalRespondents}명 신상명세 등록 &amp; 브랜드 전수 스캔
         </button>
         ${checkedCount > 0 ? `
           <button type="button" id="btn-kbpi-scan-selected" class="btn-pill btn-pill-secondary btn-pill-small font-bold">
             <i class="fa-solid fa-bullseye text-primary-color"></i> 체크 대상(${checkedCount}명)만 스캔
           </button>
         ` : ''}
-        <button type="button" id="btn-kbpi-guide-apply-rate-sheet" class="btn-pill btn-pill-primary btn-pill-small font-bold" title="구글 시트의 [비중설정] 탭에서 수정한 있다/없다 비중(%)을 읽어 150명 시트와 대시보드에 일괄 반영합니다">
+        <button type="button" id="btn-kbpi-guide-apply-rate-sheet" class="btn-pill btn-pill-primary btn-pill-small font-bold" title="구글 시트의 [비중설정] 탭에서 수정한 있다/없다 비중(%)을 읽어 현재 계정 시트와 대시보드에 일괄 반영합니다">
           <i class="fa-solid fa-table-cells-large"></i> 시트 [비중설정] 탭 반영
         </button>
         <button type="button" id="btn-kbpi-guide-pull-sheet" class="btn-pill btn-pill-secondary btn-pill-small">
@@ -168,7 +171,7 @@ export function refreshKbpiBrandScanGuidePanel({
       <div class="kbpi-kpi-box">
         <span class="kbpi-kpi-label">구입경험 '있음' vs '없음' 설정 현황</span>
         <strong class="kbpi-kpi-val">
-          <span class="kbpi-stat-yes">있음 ${stats.yesSlotCount}건</span> · <span class="kbpi-stat-none">없음 ${stats.noneSlotCount}건</span>
+          <span class="kbpi-stat-yes">있음 ${stats.yesSlotCount}건(${yesOverallPct}%)</span> · <span class="kbpi-stat-none">없음 ${stats.noneSlotCount}건(${noneOverallPct}%)</span>
         </strong>
       </div>
     </div>
@@ -178,7 +181,7 @@ export function refreshKbpiBrandScanGuidePanel({
         <i class="fa-solid fa-magnifying-glass-chart kbpi-scan-empty-icon"></i>
         <div class="kbpi-scan-empty-title">아직 출제 브랜드가 스캔되지 않았습니다.</div>
         <div class="kbpi-scan-empty-desc">
-          상단의 <strong>[150명 신상명세 등록 &amp; 브랜드 전수 스캔]</strong> 버튼을 클릭하면 KMA CAPI에 응답자 신상명세와 조사구(서울 노원구 / 인천 남동구)를 등록하고, 배정된 약 18~20개 브랜드 목록을 추출하여 이곳과 구글 스프레드시트에 자동 기록합니다.
+          상단의 <strong>[${allStats.totalRespondents}명 신상명세 등록 &amp; 브랜드 전수 스캔]</strong> 버튼을 클릭하면 KMA CAPI에 응답자 신상명세와 조사구(서울 노원구 / 인천 남동구)를 등록하고, 배정된 약 18~20개 브랜드 목록을 추출하여 이곳과 구글 스프레드시트에 자동 기록합니다.
         </div>
       </div>
     ` : `
@@ -450,6 +453,9 @@ export function renderKmacKbpiBlueprint(data = {}, {
   };
   const sheetUrl = data.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/16XEpH7ru9A3eBpEHQqYm3cd3sMUWNBxqD-1tXoCR8Hg/edit';
   const htmlReportUrl = campId ? `/api/campaigns/${encodeURIComponent(campId)}/kbpi-html-report` : '#';
+  const totalRespCnt = Array.isArray(quotaDatabase) ? quotaDatabase.length : 150;
+  const accountLabel = data.loginId || (quotaDatabase[0]?.loginId) || '5911000005645';
+  const activeRateCatCnt = policy.categoryRateOverrides ? Object.keys(policy.categoryRateOverrides).length : 237;
 
   const groupNav = document.querySelector('.blueprint-group-nav-container');
   const presetGroup = document.querySelector('.blueprint-preset-group');
@@ -468,11 +474,11 @@ export function renderKmacKbpiBlueprint(data = {}, {
     step2TitleEl.textContent = '2027년 K-BPI 출제 브랜드 스캔(있음/없음) & 전 문항 응답 가이드라인';
   }
   if (step2SubEl) {
-    step2SubEl.textContent = '150명 신상명세·조사구 등록 · 출제 브랜드 있음/없음 선택 가이드 · DQ1(생성형AI·신문잡지 제외 랜덤 2개) · ZQ1~ZQ5 시트 연동 · ZQ6(없다) 안전 대기를 통합 관리합니다.';
+    step2SubEl.textContent = `${totalRespCnt}명 신상명세·조사구 등록 · 시트 [비중설정] 탭 품목별 구입경험 연동 · DQ1(생성형AI·신문잡지 제외 랜덤 2개) · ZQ1~ZQ5 시트 연동 · ZQ6(없다) 안전 대기를 통합 관리합니다.`;
   }
   if (badgeMasterStatus) {
     badgeMasterStatus.className = 'badge-status badge-blueprint ready';
-    badgeMasterStatus.innerHTML = '<i class="fa-solid fa-circle-check"></i> K-BPI v3.0 실측 엔진 활성 (150명 신상·스캔 · DQ1/ZQ1~ZQ6 완벽 정합)';
+    badgeMasterStatus.innerHTML = `<i class="fa-solid fa-circle-check"></i> K-BPI v3.5 실측 엔진 활성 (${totalRespCnt}명 · [비중설정] ${activeRateCatCnt}종 연동 · 8종 추천사유)`;
   }
   if (btnSaveBaseline) {
     btnSaveBaseline.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> K-BPI 응답 가이드 저장';
@@ -490,10 +496,10 @@ export function renderKmacKbpiBlueprint(data = {}, {
       <div class="kbpi-guide-card">
         <div class="kbpi-card-head">
           <span class="kbpi-step-pill">STAGE 1</span>
-          <h3 class="kbpi-card-title">신상명세 150건 · 조사구(노원/남동구) · 후반부 DQ1 &amp; ZQ1~ZQ6</h3>
+          <h3 class="kbpi-card-title">신상명세 ${totalRespCnt}건 · 조사구(노원/남동구) · 후반부 DQ1 &amp; ZQ1~ZQ6</h3>
         </div>
         <ul class="kbpi-rule-list">
-          <li><strong>신상명세 150명 &amp; 조사지역(M_CHECK · GP1):</strong> <code>5911000005645</code> 시트 150명 자동 등록(<code>[응답자 확인]</code> 통과) · <code>서울=노원구</code>(노원구청 GPS · 19개 동 분산) / <code>인천=남동구</code>(인천광역시청 GPS · 20개 동 분산) · <code>SQ1</code> 전원 <strong>"없다"</strong></li>
+          <li><strong>신상명세 ${totalRespCnt}명 &amp; 조사지역(M_CHECK · GP1):</strong> <code>${escapeHtml(accountLabel)}</code> 시트 ${totalRespCnt}명 자동 등록(<code>[응답자 확인]</code> 통과) · <code>서울=노원구</code>(노원구청 GPS · 19개 동 분산) / <code>인천=남동구</code>(인천광역시청 GPS · 20개 동 분산) · <code>SQ1</code> 전원 <strong>"없다"</strong></li>
           <li><strong>3.1 정보 습득 경로 (DQ1, 2개 복수선택):</strong> <strong><code>생성형 AI</code> · <code>신문/잡지/카탈로그</code> · <code>기타</code>를 제외</strong>한 나머지 7개 보기 중 <strong>랜덤 2개 자동 선택</strong></li>
           <li><strong>3.2 배경변인 (ZQ1~ZQ5_2):</strong> 구글 스프레드시트의 <strong><code>학력 · 직업 · 가구소득 · 결혼여부 · 가족수 · 자녀수</code></strong> 컬럼 값과 1:1 매칭하여 자동 선택 (1인가구 시 자녀수 <code>해당사항 없음</code> 자동 보정)</li>
           <li><strong>3.3 패널 가입 의향 (ZQ6) &amp; 안전 대기:</strong> 전원 <strong><code>"없다"</code></strong> 선택 후, 완료 직전 안전 대기(<code>ZQ6</code>) 상태에서 정지하여 응답 검수 보장</li>
@@ -508,7 +514,7 @@ export function renderKmacKbpiBlueprint(data = {}, {
         </div>
         <ul class="kbpi-rule-list">
           <li><strong>문항 1·2 (250개 전 산업군 대중 인지도 순 상기 &amp; 단종·영세 배제):</strong> 보편적 대중 인지도 순위(예: 베이커리 <code>파리바게뜨 ➔ 뚜레쥬르 ➔ 성심당</code>, 배달앱 <code>배달의민족 ➔ 쿠팡이츠 ➔ 요기요</code>)로 <code>1-1(최초상기)~1-4</code> 및 보조인지도를 자연스럽게 선택</li>
-          <li><strong>문항 3-12 (전 산업군 각 100개+ 맞춤형 형용사 &amp; 다중 어투):</strong> 290개 산업군별 100여 개 고유 연상어를 <code>~하다</code> · <code>~함.</code> · <code>~해서.</code> · <code>~한 편</code> · <code>~해요</code> 등 다양한 어투로 자동 변주하며 동일 응답자 내 유사 어근 중복을 100% 차단</li>
+          <li><strong>문항 3-12 &amp; 6-1 (전 산업군 맞춤형 형용사 &amp; 39개 업종별 추천이유):</strong> 업종별 연상어와 제품 특성에 맞는 추천사유(식품=맛/풍미, 공산품·서비스=성능/내구성/편의성 완전 분리)를 8종 다중 어투로 자동 변주</li>
           <li><strong>문항 4(최근구입) · 문항 5(향후선호) = 무조건 '최초상기 브랜드' 고정:</strong> 구입경험 <code>있음</code> 시 문항 3에서 최초상기 브랜드 열의 이용경험('예')·호감 태도를 보장하고, <strong>문항 4와 문항 5 모두 문항 1-1 최초상기 브랜드를 100% 무조건 선택</strong></li>
           <li><strong>구입경험 '없음' 절대 규칙:</strong> 가이드/시트에서 <code>없음</code> 지정 시 <code>11번 태도</code> <code>1·2·3번</code>만 선택(<code>4·5번</code> 금지) + <code>6-2</code> 직접추천 배제 + <code>13번</code> '아니오' + <code>문항 4·5</code> '없음'</li>
         </ul>
@@ -551,7 +557,7 @@ export function renderKmacKbpiBlueprint(data = {}, {
           </div>
 
           <div class="form-group">
-            <label class="figma-label font-bold" for="num-kbpi-purchase-rate">시트 미지정 품목 기본 구입경험 '있음' 비율 (%)</label>
+            <label class="figma-label font-bold" for="num-kbpi-purchase-rate">[비중설정] 시트 미등록 품목 기본 '있음' 폴백 비율 (%)</label>
             <input type="number" id="num-kbpi-purchase-rate" class="figma-input" min="0" max="100" step="5" value="${Number(policy.purchaseYesRate ?? 90)}" />
           </div>
 
