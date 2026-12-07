@@ -3,7 +3,7 @@
  */
 import { escapeHtml } from './blueprint-utils.js';
 import { DEFAULT_GLOBALRI_AGE_POLICIES, resolveGlobalriAgeGroupKey } from './blueprint-globalri.js';
-import { resolveSurveySegmentAxes, computeSegmentStats, isQuotaItemDone } from './quota-segment-filter.js';
+import { resolveSurveySegmentAxes, computeSegmentStats, isQuotaItemDone, isQuotaItemExcluded } from './quota-segment-filter.js?v=20261207_kbpi_done_ui';
 
 export const GALLUP_SIG_STYLES_LABELS = [
   '중장년 정자체 (각진획)',
@@ -2471,6 +2471,8 @@ export function renderAssocQuotaTable({
   });
 }
 
+let kbpiStatusViewFilter = 'all';
+
 export function renderKmacKbpiQuotaTable({
   db = [],
   quotaTableBody,
@@ -2481,6 +2483,7 @@ export function renderKmacKbpiQuotaTable({
   onReRender = null,
   onSelectionChange = null,
   onTriggerBatchRun = null,
+  onFinalizePilotWait = null,
   onScanBrands = null,
   onSyncFromSheet = null,
   onRunSingle = null,
@@ -2505,17 +2508,46 @@ export function renderKmacKbpiQuotaTable({
     if (!validSegSet.has(s)) selectedSegments.delete(s);
   });
 
-  const indexedDb = db.map((item, idx) => ({
-    item,
-    seq: Number(item.index || item.seq || (idx + 1)),
-    segName: currentAxis ? String(currentAxis.extractor(item, idx) || '기타').trim() : '전체',
-    done: isQuotaItemDone(item, 'kmac_kbpi')
-  }));
+  const classifyRowBucket = (item) => {
+    if (isQuotaItemExcluded(item)) return 'excluded';
+    const qs = String(item.quotaStatus || '');
+    const st = String(item.status || '');
+    if (qs === 'completed' || st === '완료' || st.includes('완료(100%)')) return 'completed';
+    if ((qs === 'pilot_done' && !/문항4/.test(st)) || /완료직전/.test(st)) return 'pilot_wait';
+    return 'remain';
+  };
+
+  const indexedDb = db.map((item, idx) => {
+    const bucket = classifyRowBucket(item);
+    return {
+      item,
+      seq: Number(item.index || item.seq || (idx + 1)),
+      segName: currentAxis ? String(currentAxis.extractor(item, idx) || '기타').trim() : '전체',
+      done: isQuotaItemDone(item, 'kmac_kbpi'),
+      bucket
+    };
+  });
+
+  const validTotalCount = indexedDb.filter(r => r.bucket !== 'excluded').length;
+  const completedCount = indexedDb.filter(r => r.bucket === 'completed').length;
+  const pilotWaitRows = indexedDb.filter(r => r.bucket === 'pilot_wait');
+  const pilotWaitCount = pilotWaitRows.length;
+  const remainCount = indexedDb.filter(r => r.bucket === 'remain').length;
+
+  if (kbpiStatusViewFilter === 'pilot_wait' && pilotWaitCount === 0) {
+    kbpiStatusViewFilter = 'all';
+  }
 
   const isAllMode = (selectedSegments.size === 0);
-  const visibleIndexed = isAllMode
+  const segFiltered = isAllMode
     ? indexedDb
     : indexedDb.filter(r => selectedSegments.has(r.segName));
+  const visibleIndexed = segFiltered.filter(r => {
+    if (kbpiStatusViewFilter === 'remain') return r.bucket === 'remain';
+    if (kbpiStatusViewFilter === 'pilot_wait') return r.bucket === 'pilot_wait';
+    if (kbpiStatusViewFilter === 'completed') return r.bucket === 'completed';
+    return true;
+  });
 
   const actionableCheckedCount = indexedDb.filter(r => !r.done && checkedKbpiSeqs.has(r.seq)).length;
   const scannedTotalCount = db.filter(it => Array.isArray(it.categoryConfigs) && it.categoryConfigs.some(c => c && c.categoryName)).length;
@@ -2524,34 +2556,45 @@ export function renderKmacKbpiQuotaTable({
     kbpiBar.innerHTML = `
       <div class="kbpi-bar-top-row">
         <div class="kbpi-bar-left">
-          <span class="kbpi-bar-label"><i class="fa-solid fa-filter text-primary-color"></i> 구분자 필터:</span>
-          <select id="sel-kbpi-step1-axis" class="figma-select seg-axis-select">
-            ${axes.map(ax => `<option value="${escapeHtml(ax.id)}" ${ax.id === currentAxis.id ? 'selected' : ''}>${escapeHtml(ax.shortLabel)} 기준</option>`).join('')}
-          </select>
-          <button type="button" class="hrc-use-chip ${isAllMode ? 'is-active' : ''}" data-kbpi-seg="__ALL__">
+          <span class="kbpi-bar-label"><i class="fa-solid fa-chart-pie text-success-color"></i> 진행현황 보기:</span>
+          <button type="button" class="hrc-use-chip ${kbpiStatusViewFilter === 'all' ? 'is-active' : ''}" data-kbpi-status-filter="all">
             <span>전체</span>
-            <span class="hrc-use-chip-count">${db.length}명 (스캔 ${scannedTotalCount})</span>
+            <span class="hrc-use-chip-count">유효 ${validTotalCount}명 (스캔 ${scannedTotalCount})</span>
           </button>
-          ${segStats.map(st => {
-            const active = selectedSegments.has(st.segName);
-            const doneCls = st.pending === 0 ? 'is-all-done' : '';
-            return `
-              <button type="button" class="hrc-use-chip ${active ? 'is-active' : ''} ${doneCls}" data-kbpi-seg="${escapeHtml(st.segName)}">
-                <span>${escapeHtml(st.segName)}</span>
-                <span class="hrc-use-chip-count">${st.pending}/${st.total}</span>
-              </button>
-            `;
-          }).join('')}
+          <button type="button" class="hrc-use-chip ${kbpiStatusViewFilter === 'remain' ? 'is-active' : ''}" data-kbpi-status-filter="remain" title="아직 설문을 돌리지 않은 남은 대상자만 모아 봅니다">
+            <span><i class="fa-solid fa-hourglass-half"></i> 남은 대상(미진행)</span>
+            <span class="hrc-use-chip-count">${remainCount}명</span>
+          </button>
+          ${pilotWaitCount > 0 ? `
+            <button type="button" class="hrc-use-chip ${kbpiStatusViewFilter === 'pilot_wait' ? 'is-active' : ''}" data-kbpi-status-filter="pilot_wait" title="마지막 문항(ZQ6) 직전에 대기 중인 대상자만 봅니다">
+              <span><i class="fa-solid fa-pause"></i> 완료직전 대기</span>
+              <span class="hrc-use-chip-count">${pilotWaitCount}명</span>
+            </button>
+          ` : ''}
+          <button type="button" class="hrc-use-chip ${kbpiStatusViewFilter === 'completed' ? 'is-active' : ''} ${completedCount > 0 && remainCount === 0 && pilotWaitCount === 0 ? 'is-all-done' : ''}" data-kbpi-status-filter="completed" title="100% 최종 제출 완료된 대상자만 봅니다">
+            <span><i class="fa-solid fa-circle-check"></i> 완료 (100%)</span>
+            <span class="hrc-use-chip-count">${completedCount}명</span>
+          </button>
         </div>
         <div class="kbpi-bar-right">
+          ${pilotWaitCount > 0 ? `
+            <button
+              type="button"
+              class="btn-pill btn-pill-primary btn-pill-small font-bold"
+              id="btn-kbpi-finalize-pilot-wait"
+              title="완료직전 대기(ZQ6) 상태인 ${pilotWaitCount}명을 즉시 최종 제출하여 [완료 (100%)]로 전환합니다"
+            >
+              <i class="fa-solid fa-check-double"></i> 완료직전(${pilotWaitCount}명) 일괄 완료 전환
+            </button>
+          ` : ''}
           <button
             type="button"
             class="btn-pill btn-pill-secondary btn-pill-small font-bold"
             id="btn-kbpi-step1-scan-brands"
-            title="CAPI에 신상명세·조사구(노원구/남동구)를 등록하고 응답자별 출제 브랜드(약 18~20종)를 스캔하여 시트에 기록합니다"
+            title="CAPI에 신상명세·조사구를 등록하고 응답자별 출제 브랜드(약 18~20종)를 스캔하여 시트에 기록합니다"
           >
             <i class="fa-solid fa-barcode text-primary-color"></i>
-            ${actionableCheckedCount > 0 ? `체크 대상(${actionableCheckedCount}명) 스캔` : '150명 신상등록 & 브랜드 스캔'}
+            ${actionableCheckedCount > 0 ? `체크 대상(${actionableCheckedCount}명) 스캔` : `${db.length}명 신상등록 & 브랜드 스캔`}
           </button>
           <button type="button" class="btn-pill btn-pill-secondary btn-pill-small" id="btn-kbpi-step1-sync-sheet" title="구글 시트의 최신 배경변인 및 구입경험(있음/없음) 설정을 즉시 불러옵니다">
             <i class="fa-solid fa-arrows-rotate text-success-color"></i> 구글 시트 동기화
@@ -2567,21 +2610,50 @@ export function renderKmacKbpiQuotaTable({
           </button>
         </div>
       </div>
+      <div class="kbpi-bar-top-row mt-2">
+        <div class="kbpi-bar-left">
+          <span class="kbpi-bar-label"><i class="fa-solid fa-filter text-primary-color"></i> 구분자 선택:</span>
+          <select id="sel-kbpi-step1-axis" class="figma-select seg-axis-select">
+            ${axes.map(ax => `<option value="${escapeHtml(ax.id)}" ${ax.id === currentAxis.id ? 'selected' : ''}>${escapeHtml(ax.shortLabel)} 기준</option>`).join('')}
+          </select>
+          <button type="button" class="hrc-use-chip ${isAllMode ? 'is-active' : ''}" data-kbpi-seg="__ALL__">
+            <span>전체 구분</span>
+            <span class="hrc-use-chip-count">완료 ${completedCount} · 남음 ${remainCount}</span>
+          </button>
+          ${segStats.map(st => {
+            const active = selectedSegments.has(st.segName);
+            const validSegTotal = Math.max(0, st.total - st.excluded);
+            const pureRemain = Math.max(0, st.pending - (st.pilotWait || 0));
+            const doneCls = (validSegTotal > 0 && st.pending === 0) ? 'is-all-done' : '';
+            const chipCountLabel = (validSegTotal > 0 && st.pending === 0)
+              ? `완료 ${st.done}/${validSegTotal}`
+              : `완료 ${st.done} · 남음 ${pureRemain}${st.pilotWait > 0 ? `(대기${st.pilotWait})` : ''}`;
+            return `
+              <button type="button" class="hrc-use-chip ${active ? 'is-active' : ''} ${doneCls}" data-kbpi-seg="${escapeHtml(st.segName)}">
+                <span>${doneCls ? '<i class="fa-solid fa-check"></i> ' : ''}${escapeHtml(st.segName)}</span>
+                <span class="hrc-use-chip-count">${chipCountLabel}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
     `;
   }
 
-  quotaTableBody.innerHTML = visibleIndexed.map(({ item, seq, done }) => {
+  quotaTableBody.innerHTML = visibleIndexed.map(({ item, seq, done, bucket }) => {
     const isChecked = checkedKbpiSeqs.has(seq);
     const qs = item.quotaStatus || 'ready';
-    let statusBadge = '<span class="badge-status ready">대기</span>';
+    let statusBadge = '<span class="badge-status ready">미진행 (대기)</span>';
     if (qs === 'running') {
       statusBadge = '<span class="badge-status running"><i class="fa-solid fa-spinner fa-spin"></i> 진행중</span>';
-    } else if (qs === 'completed' || item.status === '완료') {
-      statusBadge = '<span class="badge-status completed">완료 (100%)</span>';
+    } else if (bucket === 'completed') {
+      statusBadge = '<span class="badge-status completed"><i class="fa-solid fa-circle-check"></i> 완료 (100%)</span>';
+    } else if (bucket === 'excluded') {
+      statusBadge = `<span class="badge-status ready">${escapeHtml(item.status || '제외/빈칸')}</span>`;
     } else if (qs === 'scanned' || String(item.status || '').includes('스캔완료')) {
-      statusBadge = '<span class="badge-status kbpi-scanned"><i class="fa-solid fa-barcode"></i> 신상등록·스캔완료</span>';
+      statusBadge = '<span class="badge-status kbpi-scanned"><i class="fa-solid fa-hourglass-half"></i> 미진행 (신상등록·스캔완료)</span>';
     } else if (qs === 'pilot_done' || qs === 'q4_wait') {
-      statusBadge = `<span class="badge-status pilot">${escapeHtml(item.status || (qs === 'q4_wait' ? '문항4 대기' : '완료직전 대기'))}</span>`;
+      statusBadge = `<span class="badge-status pilot"><i class="fa-solid fa-pause"></i> ${escapeHtml(item.status || (qs === 'q4_wait' ? '문항4 대기' : '완료직전 대기'))}</span>`;
     } else if (qs === 'error') {
       statusBadge = `<span class="badge-status error" title="${escapeHtml(item.lastScanError || item.error || '')}">오류</span>`;
     }
@@ -2622,12 +2694,17 @@ export function renderKmacKbpiQuotaTable({
             ? c.topBrand
             : exp;
           const label = c.categoryName ? `${c.slot}.${c.categoryName}: ${brandTxt}` : `품목${c.slot}: ${brandTxt}`;
-          return `<button type="button" class="kbpi-cat-exp-chip ${cls}" data-seq="${seq}" data-slot="${c.slot}" title="클릭하여 구입경험 전환 (구입브랜드 ⇄ 없음)">${escapeHtml(label)}</button>`;
+          return `<button type="button" class="kbpi-cat-exp-chip ${cls}" data-seq="${seq}" data-slot="${c.slot}" ${bucket === 'completed' ? 'disabled' : ''} title="클릭하여 구입경험 전환 (구입브랜드 ⇄ 없음)">${escapeHtml(label)}</button>`;
         }).join(' ') + `</div>`
       : '<span class="font-caption text-dim">상단 [신상등록 &amp; 브랜드 스캔] 실행 시 출제 전 품목 표시</span>';
 
+    const rowCls = [
+      isChecked ? 'globalri-row-checked' : '',
+      bucket === 'completed' ? 'row-completed' : ''
+    ].filter(Boolean).join(' ');
+
     return `
-      <tr class="${isChecked ? 'globalri-row-checked' : ''}" data-row-idx="${seq}">
+      <tr class="${rowCls}" data-row-idx="${seq}">
         <td class="text-center">
           <input type="checkbox" class="cb-kbpi-row seg-card-checkbox" data-seq="${seq}" ${isChecked ? 'checked' : ''} ${done ? 'disabled' : ''} />
         </td>
@@ -2655,9 +2732,9 @@ export function renderKmacKbpiQuotaTable({
         <td class="kbpi-td-brands">${catChipsHtml}</td>
         <td class="text-center">${statusBadge}</td>
         <td class="text-center">
-          <button type="button" class="btn-pill btn-pill-secondary btn-pill-small btn-kbpi-run-single" data-seq="${seq}" ${qs === 'running' ? 'disabled' : ''}>
-            <i class="fa-solid fa-flask"></i> 단건검증
-          </button>
+          ${bucket === 'completed'
+            ? '<span class="font-caption text-success-color font-bold"><i class="fa-solid fa-check"></i> 제출됨</span>'
+            : `<button type="button" class="btn-pill btn-pill-secondary btn-pill-small btn-kbpi-run-single" data-seq="${seq}" ${qs === 'running' ? 'disabled' : ''}><i class="fa-solid fa-flask"></i> 단건검증</button>`}
         </td>
       </tr>
     `;
@@ -2695,7 +2772,7 @@ export function renderKmacKbpiQuotaTable({
       if (cbAll) {
         cbAll.checked = visiblePendingSeqs.length > 0 && visiblePendingSeqs.every(s => checkedKbpiSeqs.has(s));
       }
-      const nextCnt = visibleIndexed.filter(r => !r.done && checkedKbpiSeqs.has(r.seq)).length;
+      const nextCnt = indexedDb.filter(r => !r.done && checkedKbpiSeqs.has(r.seq)).length;
       const topBtn = kbpiBar?.querySelector('#btn-kbpi-top-batch-run') || document.getElementById('btn-kbpi-top-batch-run');
       if (topBtn) {
         topBtn.dataset.hasTargets = nextCnt > 0 ? '1' : '0';
@@ -2724,6 +2801,22 @@ export function renderKmacKbpiQuotaTable({
   });
 
   if (kbpiBar) {
+    kbpiBar.querySelectorAll('[data-kbpi-status-filter]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const nextFilter = chip.getAttribute('data-kbpi-status-filter') || 'all';
+        kbpiStatusViewFilter = nextFilter;
+        if (typeof onReRender === 'function') onReRender(db);
+      });
+    });
+
+    const btnFinalizeWait = kbpiBar.querySelector('#btn-kbpi-finalize-pilot-wait');
+    if (btnFinalizeWait && typeof onFinalizePilotWait === 'function') {
+      btnFinalizeWait.addEventListener('click', () => {
+        const seqs = pilotWaitRows.map(r => r.seq);
+        if (seqs.length > 0) onFinalizePilotWait(seqs);
+      });
+    }
+
     const axisSel = kbpiBar.querySelector('#sel-kbpi-step1-axis');
     if (axisSel) {
       axisSel.addEventListener('change', () => {

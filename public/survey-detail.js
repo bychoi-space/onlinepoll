@@ -37,7 +37,7 @@ import {
   renderUniversalStep3SegmentPanel,
   resolveSurveySegmentAxes,
   isQuotaItemDone
-} from './modules/quota-segment-filter.js?v=20261207_kbpi_office';
+} from './modules/quota-segment-filter.js?v=20261207_kbpi_done_ui';
 import {
   PRESET_STANDARD,
   PRESET_GROWTH,
@@ -64,7 +64,7 @@ import {
   renderEnergyTransportQuotaTable,
   renderEnergyTransportCommercialQuotaTable,
   renderDaanalUnfairQuotaTable
-} from './modules/quota-table-renderers.js?v=20261205_relim_v2';
+} from './modules/quota-table-renderers.js?v=20261207_kbpi_done_ui';
 import {
   createResilientSseMonitor,
   appendBoundedTerminalLog
@@ -272,10 +272,12 @@ async function initSurveyDetailPage() {
         quotaBadge.textContent = '상인회 대상 (24단계)';
       } else if (isKmacKbpi) {
         const qList = camp.quotaDatabase || [];
-        const doneCnt = qList.filter(q => q.quotaStatus === 'completed' || q.status === '완료').length;
-        const waitCnt = qList.filter(q => (q.quotaStatus === 'pilot_done' && !/문항4/.test(String(q.status || ''))) || /완료직전/.test(String(q.status || ''))).length;
+        const validList = qList.filter(q => q.quotaStatus !== 'excluded');
+        const doneCnt = validList.filter(q => q.quotaStatus === 'completed' || q.status === '완료').length;
+        const waitCnt = validList.filter(q => (q.quotaStatus === 'pilot_done' && !/문항4/.test(String(q.status || ''))) || /완료직전/.test(String(q.status || ''))).length;
+        const remainCnt = Math.max(0, validList.length - doneCnt - waitCnt);
         quotaBadge.className = 'badge-quota-type b2c';
-        quotaBadge.textContent = `2027 K-BPI (총 ${qList.length}명 · 완료 ${doneCnt} · 완료직전대기 ${waitCnt})`;
+        quotaBadge.textContent = `2027 K-BPI (유효 ${validList.length}명 · 완료 ${doneCnt}명 · 남음 ${remainCnt}명${waitCnt > 0 ? ` · 완료직전 ${waitCnt}명` : ''})`;
       } else {
         quotaBadge.className = `badge-quota-type ${camp.quotaType === 'b2b' ? 'b2b' : 'b2c'}`;
         quotaBadge.textContent = camp.quotaType === 'b2b' ? '사업주 대상 (B2B)' : '개인 대상 (B2C)';
@@ -2985,6 +2987,15 @@ async function initSurveyDetailPage() {
           refreshKbpiGuideIfMounted();
         },
         onTriggerBatchRun: (mode) => triggerBatchRun(mode || 'selected'),
+        onFinalizePilotWait: (pilotSeqs) => {
+          if (!Array.isArray(pilotSeqs) || pilotSeqs.length === 0) return;
+          checkedKbpiSeqs.clear();
+          pilotSeqs.forEach(s => checkedKbpiSeqs.add(Number(s)));
+          if (checkSafetyGuard) checkSafetyGuard.checked = false;
+          reRenderFull();
+          updateButtonStates();
+          triggerBatchRun('selected');
+        },
         onScanBrands: (opts) => triggerKbpiBrandScan(opts),
         onRunSingle: (seq) => runSingleKbpiQuota(seq),
         onToggleCategoryExp: (seq, slot) => toggleKbpiCategoryExp(seq, slot),

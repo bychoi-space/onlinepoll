@@ -597,7 +597,11 @@ runDashboardWhenReady(() => {
 
     let quotaSummaryText = `${dbCount}개 점포 보유 / 목표 ${targetCount}개`;
     if (isKmacKbpi) {
-      quotaSummaryText = `완료 ${doneItemCount}명 / 전체 ${dbCount}명 (시트 실시간 연동)`;
+      const kbpiValidRows = (c.quotaDatabase || []).filter(q => q.quotaStatus !== 'excluded');
+      const kbpiDoneCnt = kbpiValidRows.filter(q => q.quotaStatus === 'completed' || q.status === '완료').length;
+      const kbpiWaitCnt = kbpiValidRows.filter(q => (q.quotaStatus === 'pilot_done' && !/문항4/.test(String(q.status || ''))) || /완료직전/.test(String(q.status || ''))).length;
+      const kbpiRemainCnt = Math.max(0, kbpiValidRows.length - kbpiDoneCnt - kbpiWaitCnt);
+      quotaSummaryText = `완료 ${kbpiDoneCnt}명 · 남음 ${kbpiRemainCnt}명${kbpiWaitCnt > 0 ? ` (완료직전 ${kbpiWaitCnt}명)` : ''} / 유효 ${kbpiValidRows.length}명`;
     } else if (isHrcEnergy) {
       quotaSummaryText = `선정 ${selCount}건 (완료 ${doneSelCount}건) / 전체 ${dbCount}건`;
     } else if (isGlobalriLiteracy) {

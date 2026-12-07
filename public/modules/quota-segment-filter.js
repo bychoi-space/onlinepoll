@@ -496,6 +496,7 @@ export function computeSegmentStats({ db = [], surveyType = '', axis }) {
         segName,
         total: 0,
         done: 0,
+        pilotWait: 0,
         excluded: 0,
         pending: 0,
         pendingSeqs: [],
@@ -512,6 +513,9 @@ export function computeSegmentStats({ db = [], surveyType = '', axis }) {
     } else {
       st.pending++;
       st.pendingSeqs.push(seq);
+      if (item.quotaStatus === 'pilot_done' || /완료직전/.test(String(item.status || ''))) {
+        st.pilotWait++;
+      }
     }
   });
 
@@ -598,7 +602,9 @@ export function renderUniversalStep3SegmentPanel({
       <div class="hrc-step3-use-grid">
         ${stats.map(st => {
           const isSelected = selectedSegments.has(st.segName);
-          const isDoneAll = (st.total > 0 && st.pending === 0);
+          const validTotal = Math.max(0, st.total - st.excluded);
+          const isDoneAll = (validTotal > 0 && st.pending === 0);
+          const pureRemain = Math.max(0, st.pending - (st.pilotWait || 0));
           return `
             <div class="hrc-step3-use-card ${isSelected ? 'is-selected' : ''} ${isDoneAll ? 'is-done' : ''}" data-seg-card="${escapeHtml(st.segName)}">
               <div class="hrc-step3-use-card-top">
@@ -613,12 +619,12 @@ export function renderUniversalStep3SegmentPanel({
                   <span>${escapeHtml(st.segName)}</span>
                 </span>
                 <span class="badge-status ${isDoneAll ? 'completed' : 'ready'}">
-                  ${isDoneAll ? '완료' : `미완료 ${st.pending}건`}
+                  ${isDoneAll ? '<i class="fa-solid fa-circle-check"></i> 완료' : `남음 ${st.pending}건`}
                 </span>
               </div>
               <div class="hrc-step3-use-meta">
-                <span>진행 <strong>${st.done}</strong> / 전체 ${st.total}건</span>
-                <span>대기 <strong>${st.pending}건</strong></span>
+                <span>완료 <strong>${st.done}</strong> / 유효 ${validTotal}건</span>
+                <span>남음 <strong>${pureRemain}건</strong>${st.pilotWait > 0 ? ` (완료직전 ${st.pilotWait})` : ''}</span>
               </div>
               <button
                 type="button"

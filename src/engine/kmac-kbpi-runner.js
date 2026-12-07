@@ -2043,9 +2043,11 @@ export async function runKmacKbpiSurvey({
       emitLog(`[이미 완료된 슬롯] #${seq} ${respondentName} (${uid})는 CAPI 서버상 이미 완료 상태입니다.`, 'info', 'DONE');
       return {
         success: true,
+        completed: true,
         alreadyCompleted: true,
         statusLabel: '완료',
         quotaStatus: 'completed',
+        progress: '100%',
         categoryConfigs,
         gps,
         surveyDistrict,
@@ -5510,19 +5512,25 @@ export async function runKmacKbpiSurvey({
       // [요구사항 3.3] ZQ6 한국능률협회컨설팅 패널 가입 의향: 전원 '없다(akey=2)' 선택 + 완료 직전 안전 대기
       // =========================================================================
       if (info.screenType === 'ZQ6_PANEL_INTENT') {
-        await activeTarget.evaluate(() => {
+        await activeTarget.evaluate(({ forceClick }) => {
           const box = document.querySelector('[question-name="ZQ6"]') || document;
           const noRadio = box.querySelector('input[type="radio"][qname="ZQ6"][akey="2"]') ||
             Array.from(box.querySelectorAll('input[type="radio"]:not(:disabled)'))
-              .find(r => /없다|아니오/.test((r.closest('label, li, div')?.innerText || '').trim())) ||
+              .find(r => /없다|아니오/.test((r.closest('label, li, div')?.innerText || (r.id ? document.querySelector(`label[for="${CSS.escape(r.id)}"]`)?.innerText : '') || '').trim())) ||
             box.querySelectorAll('input[type="radio"]:not(:disabled)')[1];
           if (noRadio) {
-            if (!noRadio.checked) noRadio.click();
+            const forLb = noRadio.id ? document.querySelector(`label[for="${CSS.escape(noRadio.id)}"]`) : null;
+            const dirLb = noRadio.closest('label');
+            const visLb = (forLb?.offsetParent !== null ? forLb : null) || (dirLb?.offsetParent !== null ? dirLb : null);
+            if (!noRadio.checked || forceClick) {
+              if (visLb) visLb.click();
+              if (!noRadio.checked) noRadio.click();
+            }
             noRadio.checked = true;
             noRadio.dispatchEvent(new Event('change', { bubbles: true }));
             if (typeof window.$ !== 'undefined') window.$(noRadio).prop('checked', true).trigger('change');
           }
-        });
+        }, { forceClick: sameScreenStuckCount > 0 });
 
         emitLog('[패널 가입 의향 ZQ6 (3.3)] "없다(2)" 선택 완료!', 'info', 'ZQ6');
 
@@ -5552,9 +5560,9 @@ export async function runKmacKbpiSurvey({
           };
         }
 
-        await surveyPage.waitForTimeout(650);
+        await surveyPage.waitForTimeout(550);
         await rawClickNextButton(activeTarget);
-        for (let cWait = 0; cWait < 16; cWait++) {
+        for (let cWait = 0; cWait < 18; cWait++) {
           if (surveyPage.isClosed()) {
             emitLog(`🎉 [설문 최종 완료] #${seq} ${respondentName} (${uid}) 100% 최종 제출 완료(창 자동 닫힘 확인)!${durText}`, 'info', 'DONE');
             return {
@@ -5569,7 +5577,7 @@ export async function runKmacKbpiSurvey({
               surveyDong
             };
           }
-          await surveyPage.waitForTimeout(500).catch(err => {
+          await surveyPage.waitForTimeout(450).catch(err => {
             if (!surveyPage.isClosed()) emitLog(`완료 대기 타이머 경고: ${err.message}`, 'warn');
           });
           if (surveyPage.isClosed()) continue;
@@ -5600,28 +5608,49 @@ export async function runKmacKbpiSurvey({
         continue;
       }
 
-      // [종료 안내 화면 / 0컨트롤 완료 관문] Rule 10 안전 대기 (safetyGuard 활성 시에만 정지)
-      if (
-        (info.screenType === 'FINAL_SUBMIT_GATE' || (seenCategoriesOrder.length >= 1 && info.visibleControlCount === 0)) &&
-        (Boolean(safetyGuard) || stopAtStep === 'FINAL_GATE')
-      ) {
-        emitLog(
-          `🛡️ [완료 직전 안전 대기] #${seq} ${respondentName} — 종료 직전 관문(${info.qNameAttr || info.screenType}, ${info.progressPct || 99}%)에서 안전 정지했습니다.`,
-          'info',
-          'SAFE_WAIT'
-        );
-        return {
-          success: true,
-          safetyStopped: true,
-          stoppedAt: 'FINAL_GATE',
-          statusLabel: `완료직전 대기(${info.progressPct || 99}%)`,
-          quotaStatus: 'pilot_done',
-          progress: `${info.progressPct || 99}%`,
-          categoryConfigs,
-          gps,
-          surveyDistrict,
-          surveyDong
-        };
+      // [종료 안내 화면 / 0컨트롤 완료 관문] Rule 10 안전 대기 (safetyGuard 활성 시에만 정지, 해제 시 최종 완료 제출)
+      if (info.screenType === 'FINAL_SUBMIT_GATE' || (seenCategoriesOrder.length >= 1 && info.visibleControlCount === 0)) {
+        if (Boolean(safetyGuard) || stopAtStep === 'FINAL_GATE') {
+          emitLog(
+            `🛡️ [완료 직전 안전 대기] #${seq} ${respondentName} — 종료 직전 관문(${info.qNameAttr || info.screenType}, ${info.progressPct || 99}%)에서 안전 정지했습니다.`,
+            'info',
+            'SAFE_WAIT'
+          );
+          return {
+            success: true,
+            safetyStopped: true,
+            stoppedAt: 'FINAL_GATE',
+            statusLabel: `완료직전 대기(${info.progressPct || 99}%)`,
+            quotaStatus: 'pilot_done',
+            progress: `${info.progressPct || 99}%`,
+            categoryConfigs,
+            gps,
+            surveyDistrict,
+            surveyDong
+          };
+        }
+        await activeTarget.evaluate(() => {
+          const finBtn = Array.from(document.querySelectorAll('#next, button, input[type="button"], input[type="submit"], a'))
+            .find(el => el.offsetParent !== null && !el.disabled && /(조사\s*완료|설문\s*완료|최종\s*제출|완료하기|설문\s*종료|다음|확인)/.test((el.innerText || el.value || '').trim()));
+          if (finBtn) finBtn.click();
+        }).catch(err => emitLog(`최종 제출 버튼 클릭 경고: ${err.message}`, 'warn'));
+        await surveyPage.waitForTimeout(800).catch(err => {
+          if (!surveyPage.isClosed()) emitLog(`최종 제출 대기 경고: ${err.message}`, 'warn');
+        });
+        if (surveyPage.isClosed()) {
+          return {
+            success: true,
+            completed: true,
+            statusLabel: '완료',
+            quotaStatus: 'completed',
+            progress: '100%',
+            categoryConfigs,
+            gps,
+            surveyDistrict,
+            surveyDong
+          };
+        }
+        continue;
       }
 
       // [기타 미분류 일반 문항 폴백]

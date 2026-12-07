@@ -1947,6 +1947,7 @@ export function registerExecutionRoutes({
               biz.quotaStatus = result.quotaStatus || (result.completed ? 'completed' : 'pilot_done');
               biz.status = result.statusLabel || (result.completed ? '완료' : '검증대기(완료직전)');
               biz.progress = result.progress || (result.completed ? '100%' : '98%');
+              delete biz.error;
               if (Array.isArray(result.categoryConfigs)) {
                 biz.categoryConfigs = result.categoryConfigs;
               }
