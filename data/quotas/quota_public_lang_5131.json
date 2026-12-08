@@ -7,7 +7,7 @@
   "surveyUrl": "https://svybx.kr/sp7/S21617bz2928/in.asp",
   "accountId": "5131",
   "regionScope": "서울특별시",
-  "updatedAt": "2026-12-07T13:51:17.017Z",
+  "updatedAt": "2026-12-08T07:56:45.089Z",
   "summary": {
     "accountId": "5131",
     "totalCount": 30,
@@ -122,9 +122,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "1",
       "gender": "남",
       "genderLabel": "남성",
@@ -156,7 +156,8 @@
       "dq5Skip": false,
       "understandingProfile": "low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 2,
@@ -166,9 +167,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "2",
       "gender": "여",
       "genderLabel": "여성",
@@ -200,7 +201,8 @@
       "dq5Skip": false,
       "understandingProfile": "mid_low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 3,
@@ -210,9 +212,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "1",
       "gender": "남",
       "genderLabel": "남성",
@@ -244,7 +246,8 @@
       "dq5Skip": false,
       "understandingProfile": "low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 4,
@@ -254,9 +257,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "2",
       "gender": "여",
       "genderLabel": "여성",
@@ -288,7 +291,8 @@
       "dq5Skip": false,
       "understandingProfile": "mid_low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 5,
@@ -298,9 +302,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "1",
       "gender": "남",
       "genderLabel": "남성",
@@ -332,7 +336,8 @@
       "dq5Skip": false,
       "understandingProfile": "low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 6,
@@ -342,9 +347,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "2",
       "gender": "여",
       "genderLabel": "여성",
@@ -376,7 +381,8 @@
       "dq5Skip": false,
       "understandingProfile": "mid_low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 7,
@@ -386,9 +392,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "1",
       "gender": "남",
       "genderLabel": "남성",
@@ -420,7 +426,8 @@
       "dq5Skip": false,
       "understandingProfile": "low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 8,
@@ -430,9 +437,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "2",
       "gender": "여",
       "genderLabel": "여성",
@@ -464,7 +471,8 @@
       "dq5Skip": false,
       "understandingProfile": "low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 9,
@@ -474,9 +482,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "1",
       "gender": "남",
       "genderLabel": "남성",
@@ -508,7 +516,8 @@
       "dq5Skip": false,
       "understandingProfile": "low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 10,
@@ -518,9 +527,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "2",
       "gender": "여",
       "genderLabel": "여성",
@@ -552,7 +561,8 @@
       "dq5Skip": false,
       "understandingProfile": "low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 11,
@@ -562,9 +572,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "1",
       "gender": "남",
       "genderLabel": "남성",
@@ -596,7 +606,8 @@
       "dq5Skip": false,
       "understandingProfile": "low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 12,
@@ -606,9 +617,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "2",
       "gender": "여",
       "genderLabel": "여성",
@@ -640,7 +651,8 @@
       "dq5Skip": false,
       "understandingProfile": "low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 13,
@@ -650,9 +662,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "1",
       "gender": "남",
       "genderLabel": "남성",
@@ -684,7 +696,8 @@
       "dq5Skip": false,
       "understandingProfile": "mid_low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 14,
@@ -694,9 +707,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "2",
       "gender": "여",
       "genderLabel": "여성",
@@ -728,7 +741,8 @@
       "dq5Skip": false,
       "understandingProfile": "low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 15,
@@ -738,9 +752,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "1",
       "gender": "남",
       "genderLabel": "남성",
@@ -772,7 +786,8 @@
       "dq5Skip": false,
       "understandingProfile": "mid_low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 16,
@@ -782,9 +797,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "2",
       "gender": "여",
       "genderLabel": "여성",
@@ -816,7 +831,8 @@
       "dq5Skip": false,
       "understandingProfile": "low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 17,
@@ -826,9 +842,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "1",
       "gender": "남",
       "genderLabel": "남성",
@@ -860,7 +876,8 @@
       "dq5Skip": false,
       "understandingProfile": "low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 18,
@@ -870,9 +887,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "2",
       "gender": "여",
       "genderLabel": "여성",
@@ -904,7 +921,8 @@
       "dq5Skip": false,
       "understandingProfile": "low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 19,
@@ -914,9 +932,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "1",
       "gender": "남",
       "genderLabel": "남성",
@@ -948,7 +966,8 @@
       "dq5Skip": false,
       "understandingProfile": "low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 20,
@@ -958,9 +977,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "2",
       "gender": "여",
       "genderLabel": "여성",
@@ -992,7 +1011,8 @@
       "dq5Skip": false,
       "understandingProfile": "low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 21,
@@ -1002,9 +1022,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "1",
       "gender": "남",
       "genderLabel": "남성",
@@ -1036,7 +1056,8 @@
       "dq5Skip": false,
       "understandingProfile": "low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 22,
@@ -1046,9 +1067,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "고령층",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "2",
       "gender": "여",
       "genderLabel": "여성",
@@ -1080,7 +1101,8 @@
       "dq5Skip": false,
       "understandingProfile": "mid_low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 23,
@@ -1090,9 +1112,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "등록장애인",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "2",
       "gender": "여",
       "genderLabel": "여성",
@@ -1124,7 +1146,8 @@
       "dq5Skip": false,
       "understandingProfile": "mid_low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 24,
@@ -1134,9 +1157,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "등록장애인",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "1",
       "gender": "남",
       "genderLabel": "남성",
@@ -1168,7 +1191,8 @@
       "dq5Skip": false,
       "understandingProfile": "mid_low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 25,
@@ -1178,9 +1202,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "등록장애인",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "2",
       "gender": "여",
       "genderLabel": "여성",
@@ -1212,7 +1236,8 @@
       "dq5Skip": false,
       "understandingProfile": "low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 26,
@@ -1222,9 +1247,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "등록장애인",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "1",
       "gender": "남",
       "genderLabel": "남성",
@@ -1256,7 +1281,8 @@
       "dq5Skip": false,
       "understandingProfile": "low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 27,
@@ -1266,9 +1292,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "등록장애인",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "2",
       "gender": "여",
       "genderLabel": "여성",
@@ -1300,7 +1326,8 @@
       "dq5Skip": false,
       "understandingProfile": "low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 28,
@@ -1310,9 +1337,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "이주민",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "2",
       "gender": "여",
       "genderLabel": "여성",
@@ -1344,7 +1371,8 @@
       "dq5Skip": false,
       "understandingProfile": "mid_low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 29,
@@ -1354,9 +1382,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "이주민",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "2",
       "gender": "여",
       "genderLabel": "여성",
@@ -1388,7 +1416,8 @@
       "dq5Skip": false,
       "understandingProfile": "mid_low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     },
     {
       "seq": 30,
@@ -1398,9 +1427,9 @@
       "grpid": "CAPI",
       "isPriorCompleted": false,
       "segmentGroup": "이주민",
-      "sq1": "1",
-      "sido": "서울특별시",
-      "sigungu": "광진구",
+      "sq1": "2",
+      "sido": "인천광역시",
+      "sigungu": "서구",
       "sq2": "1",
       "gender": "남",
       "genderLabel": "남성",
@@ -1432,7 +1461,8 @@
       "dq5Skip": false,
       "understandingProfile": "low",
       "quotaStatus": "ready",
-      "status": "대기"
+      "status": "대기",
+      "sq1Label": "인천광역시"
     }
   ],
   "googleSheetId": "1Y8e1eg1gRUEPNWOW8LT-riLexS-lpLs21kaZ8jZxp9g",

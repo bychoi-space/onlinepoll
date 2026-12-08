@@ -17,7 +17,7 @@ import fs from 'fs';
 import path from 'path';
 import { chromium } from 'playwright';
 import { resolveChromiumLaunchOptions } from '../utils/chromium-launcher.js';
-import { PUBLIC_LANG_PID, PUBLIC_LANG_IN_URL } from './public-lang-scraper.js';
+import { PUBLIC_LANG_PID, PUBLIC_LANG_IN_URL, loadVerifiedPhonePool } from './public-lang-scraper.js';
 
 function hashSeed(str = '') {
   const s = String(str || '1');
@@ -301,40 +301,35 @@ function buildPacingPlan(slotData, personaSeed, pacingMode = 'human', policy = {
     };
   }
 
-  const minSec = Math.max(60, Number(policy?.targetDurationMinSec || 310));
-  const maxSec = Math.max(minSec + 10, Number(policy?.targetDurationMaxSec || 410));
-  const span = Math.max(10, maxSec - minSec);
+  const minSec = Math.max(60, Number(policy?.targetDurationMinSec || 110));
+  const maxSec = Math.max(minSec + 5, Number(policy?.targetDurationMaxSec || 135));
+  const span = Math.max(5, maxSec - minSec);
   const age = Number(slotData.age || 68);
   // 고령층/이해도 낮은 층은 목표 범위의 중상단, 젊은 층은 중하단에 자연 분포
   const ageRatio = age >= 70 ? 0.32 : (age >= 65 ? 0.16 : 0.0);
-  const randSpan = Math.max(10, Math.round(span * (1 - ageRatio)));
+  const randSpan = Math.max(5, Math.round(span * (1 - ageRatio)));
   const targetTotalSec = Math.min(
     maxSec,
     Math.max(minSec, Math.round(minSec + span * ageRatio) + (hashSeed(`${personaSeed}|dur`) % randSpan))
   );
 
-  // 총 시간 배분 비율:
-  //  - svyG001 안내문: ~4% (13~17초)
-  //  - SQ 문항들 (5~9p): ~20% (페이지당 7~11초)
-  //  - SQ9~Q4 태도·이해도 (7p): ~22% (페이지당 9~13초)
-  //  - Q5 50단어 순차 매트릭스: ~39% (총 125~165초, 단어당 2.4~3.4초)
-  //  - Q6~DQ3 (5p): ~11% (페이지당 7~10초)
-  //  - DQ4/DQ5 (svyG025): ~4% (12~16초)
+  // 목표 시간(예: 120초=2분, 360초=6분)에 맞춰 전 구간 비례 스케일링
+  const scale = Math.max(0.24, Math.min(1.5, targetTotalSec / 360));
   const q5BaseMs = Math.round((targetTotalSec * 0.39 * 1000) / 50);
 
   return {
     enabled: true,
     targetTotalSec,
-    introMs: Math.round((13 + (personaSeed % 5)) * 1000),
-    sqPageMs: (step) => Math.round((7.0 + rand01(personaSeed + step * 31) * 4.0) * 1000),
-    attPageMs: (step) => Math.round((9.0 + rand01(personaSeed + step * 53) * 4.5) * 1000),
+    introMs: Math.round((13 + (personaSeed % 5)) * 1000 * scale),
+    sqPageMs: (step) => Math.round((7.0 + rand01(personaSeed + step * 31) * 4.0) * 1000 * scale),
+    attPageMs: (step) => Math.round((9.0 + rand01(personaSeed + step * 53) * 4.5) * 1000 * scale),
     q5PerWordMs: (idx, difficulty) => {
       const diffFactor = difficulty >= 0.7 ? 1.18 : (difficulty <= 0.25 ? 0.85 : 1.0);
       const jitterFactor = 0.78 + rand01(personaSeed + idx * 97) * 0.44;
       return Math.round(q5BaseMs * diffFactor * jitterFactor);
     },
-    postQ5PageMs: (step) => Math.round((7.5 + rand01(personaSeed + step * 71) * 3.5) * 1000),
-    dq5TypeDelayMs: 95
+    postQ5PageMs: (step) => Math.round((7.5 + rand01(personaSeed + step * 71) * 3.5) * 1000 * scale),
+    dq5TypeDelayMs: Math.max(35, Math.round(95 * scale))
   };
 }
 
@@ -687,64 +682,105 @@ export async function runPublicLangSurvey({
           // Inputmask("010-9999-9999") 앞자리 "010-" 리터럴 고정 대응: 뒤 8자리만 입력 + 정확 일치 검증
           const phoneDigits = cleanPhone.replace(/\D/g, '');
           const suffix8 = phoneDigits.startsWith('010') ? phoneDigits.slice(3) : phoneDigits;
-          await page.click('#objDQ5');
-          await page.keyboard.press('Control+A');
-          await page.keyboard.press('Backspace');
-          await page.type('#objDQ5', suffix8, { delay: pacing.dq5TypeDelayMs });
-          await page.dispatchEvent('#objDQ5', 'keyup');
-          await page.dispatchEvent('#objDQ5', 'change');
-          await page.waitForTimeout(350);
+          const tryPhoneOnPage = async (phoneCandidate) => {
+            const digitsOnly = String(phoneCandidate || '').replace(/[^0-9]/g, '');
+            const suffix = digitsOnly.startsWith('010') ? digitsOnly.slice(3, 11) : digitsOnly.slice(-8);
+            const formatted = `010-${suffix.slice(0, 4)}-${suffix.slice(4, 8)}`;
 
-          let maskCheck = await page.evaluate(() => ({
-            val: document.querySelector('#objDQ5')?.value || '',
-            frmChkPtnDQ5: typeof window.frmChkPtnDQ5 !== 'undefined' ? window.frmChkPtnDQ5 : 'unknown'
-          }));
+            await page.click('#objDQ5');
+            await page.keyboard.press('Control+A');
+            await page.keyboard.press('Backspace');
+            await page.type('#objDQ5', suffix, { delay: pacing.dq5TypeDelayMs });
+            await page.dispatchEvent('#objDQ5', 'keyup');
+            await page.dispatchEvent('#objDQ5', 'change');
+            await page.waitForTimeout(300);
 
-          if (maskCheck.val !== cleanPhone) {
-            await page.evaluate(({ targetPhone }) => {
-              const el = document.querySelector('#objDQ5');
-              if (el && typeof window.$ !== 'undefined') {
-                window.$(el).val(targetPhone).trigger('keyup').trigger('change');
-              } else if (el) {
-                el.value = targetPhone;
-                el.dispatchEvent(new Event('keyup', { bubbles: true }));
-                el.dispatchEvent(new Event('change', { bubbles: true }));
-              }
-            }, { targetPhone: cleanPhone });
-            await page.waitForTimeout(250);
-            maskCheck = await page.evaluate(() => ({
+            let mChk = await page.evaluate(() => ({
               val: document.querySelector('#objDQ5')?.value || '',
               frmChkPtnDQ5: typeof window.frmChkPtnDQ5 !== 'undefined' ? window.frmChkPtnDQ5 : 'unknown'
             }));
+
+            if (mChk.val !== formatted) {
+              await page.evaluate(({ targetPhone }) => {
+                const el = document.querySelector('#objDQ5');
+                if (el && typeof window.$ !== 'undefined') {
+                  window.$(el).val(targetPhone).trigger('keyup').trigger('change');
+                } else if (el) {
+                  el.value = targetPhone;
+                  el.dispatchEvent(new Event('keyup', { bubbles: true }));
+                  el.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+              }, { targetPhone: formatted });
+              await page.waitForTimeout(220);
+              mChk = await page.evaluate(() => ({
+                val: document.querySelector('#objDQ5')?.value || '',
+                frmChkPtnDQ5: typeof window.frmChkPtnDQ5 !== 'undefined' ? window.frmChkPtnDQ5 : 'unknown'
+              }));
+            }
+
+            if (mChk.val !== formatted) {
+              throw new Error(`DQ5 전화번호 입력 불일치: 기대=${formatted}, 실제=${mChk.val}`);
+            }
+
+            // 이전 콜백 텍스트 초기화 후 중복체크 클릭
+            await page.evaluate(() => {
+              const cb = document.querySelector('#chkDupCallBackDQ5');
+              if (cb) cb.innerText = '';
+              const hidden = document.querySelector('#objChkDupDQ5');
+              if (hidden) hidden.value = '';
+              const dupBtn = Array.from(document.querySelectorAll('#bodytd span.button'))
+                .find(el => /중복체크/.test(el.innerText || ''));
+              if (dupBtn) dupBtn.click();
+            });
+
+            await page.waitForFunction(() => {
+              const cb = document.querySelector('#chkDupCallBackDQ5');
+              return cb && cb.innerText && cb.innerText.trim().length > 0;
+            }, { timeout: 6000 }).catch(() => {});
+
+            const dRes = await page.evaluate(() => ({
+              callbackText: (document.querySelector('#chkDupCallBackDQ5')?.innerText || '').trim(),
+              chkDupHidden: document.querySelector('#objChkDupDQ5')?.value || '',
+              dq4Val: document.querySelector('#objDQ4')?.value || '',
+              dq5Val: document.querySelector('#objDQ5')?.value || '',
+              frmChkPtnDQ5: typeof window.frmChkPtnDQ5 !== 'undefined' ? window.frmChkPtnDQ5 : 'unknown'
+            }));
+            return { formatted, dupResult: dRes, passed: dRes.chkDupHidden === 'Y' && dRes.dq5Val === formatted };
+          };
+
+          if (pacing.enabled) await page.waitForTimeout(600);
+          let attempt = await tryPhoneOnPage(cleanPhone);
+
+          // 이전 완료 건의 번호가 서버 DB에 남아 중복 차단되면, 실측 010 풀에서 미사용 번호로 자동 대체 재검증
+          if (!attempt.passed) {
+            emitLog(`⚠️ [DQ5 중복 감지] "${cleanPhone}" ➔ ${attempt.dupResult.callbackText || '중복'} — 미사용 실측 010 번호로 자동 대체 시도...`, 'warn', 'svyG025');
+            const usedSet = new Set(
+              (Array.isArray(campaign?.quotaDatabase) ? campaign.quotaDatabase : [])
+                .map(r => String(r?.phone || '').trim())
+                .filter(Boolean)
+            );
+            usedSet.add(cleanPhone);
+            const pool = loadVerifiedPhonePool();
+            const startOff = hashSeed(`${fwid}|${slotData.seq || 1}|${Date.now()}`) % Math.max(1, pool.length);
+            let tried = 0;
+            for (let k = 0; k < pool.length && tried < 10; k++) {
+              const cand = pool[(startOff + k) % pool.length]?.phone;
+              if (!cand || usedSet.has(cand)) continue;
+              usedSet.add(cand);
+              tried++;
+              const retryRes = await tryPhoneOnPage(cand);
+              if (retryRes.passed) {
+                attempt = retryRes;
+                slotData.phone = retryRes.formatted;
+                emitLog(`✅ [DQ5 자동 대체 성공] 새 번호 "${retryRes.formatted}" 중복체크 통과(Y)`, 'info', 'svyG025');
+                break;
+              }
+            }
           }
 
-          if (maskCheck.val !== cleanPhone) {
-            throw new Error(`DQ5 전화번호 입력 불일치: 기대=${cleanPhone}, 실제=${maskCheck.val}`);
-          }
-
-          if (pacing.enabled) await page.waitForTimeout(1200);
-
-          await page.evaluate(() => {
-            const dupBtn = Array.from(document.querySelectorAll('#bodytd span.button'))
-              .find(el => /중복체크/.test(el.innerText || ''));
-            if (dupBtn) dupBtn.click();
-          });
-
-          await page.waitForFunction(() => {
-            const cb = document.querySelector('#chkDupCallBackDQ5');
-            return cb && cb.innerText && cb.innerText.trim().length > 0;
-          }, { timeout: 6000 }).catch(() => {});
-
-          const dupResult = await page.evaluate(() => ({
-            callbackText: (document.querySelector('#chkDupCallBackDQ5')?.innerText || '').trim(),
-            chkDupHidden: document.querySelector('#objChkDupDQ5')?.value || '',
-            dq4Val: document.querySelector('#objDQ4')?.value || '',
-            dq5Val: document.querySelector('#objDQ5')?.value || '',
-            frmChkPtnDQ5: typeof window.frmChkPtnDQ5 !== 'undefined' ? window.frmChkPtnDQ5 : 'unknown'
-          }));
-
+          const dupResult = attempt.dupResult;
           dq5DupStatus = dupResult.callbackText || '(미응답)';
-          dq5DupPassed = dupResult.chkDupHidden === 'Y' && dupResult.dq5Val === cleanPhone;
+          dq5DupPassed = attempt.passed;
 
           submittedAnswers.DQ4 = { code: dupResult.dq4Val, label: dupResult.dq4Val };
           submittedAnswers.DQ5 = {
@@ -822,7 +858,26 @@ export async function runPublicLangSurvey({
         reachedSafeWait = false;
         completedOnFinalSubmit = true;
         break;
-      } else if (/svyG026\.asp|Out\.asp|end\.asp|svyEnd\.asp|mexec\.asp/i.test(pageName)) {
+      } else if (/svyG026\.asp|Out\.asp|end\.asp|svyEnd\.asp|mexec\.asp|in\.asp/i.test(pageName)) {
+        const earlyBody = await page.evaluate(() => (document.body?.innerText || '').replace(/\s+/g, ' ').trim()).catch(() => '');
+        if (!dq5DupPassed) {
+          const isOverQuota = /초과|마감|정원|모집.*완료|인원.*마감|over\s*quota|quota/i.test(earlyBody) || /[?&]status=q\b/i.test(curUrl);
+          const isScreenout = /대상.*아니|비대상|조건.*맞지|참여.*어렵|screen/i.test(earlyBody) || /[?&]status=s\b/i.test(curUrl);
+          const reasonTag = isOverQuota ? '초과 대상자(q · 서버 쿼터 마감)' : (isScreenout ? '비대상자(s · 스크리닝 탈락)' : `조기 종료(${pageName})`);
+          emitLog(`🛑 [${reasonTag}] ${pageName} 도달 — ${earlyBody.slice(0, 120)}`, 'warn', '종료감지');
+          return {
+            success: false,
+            completed: false,
+            quotaOverflow: isOverQuota,
+            screenout: isScreenout,
+            accountId: fwid,
+            resid: assignedResid,
+            respondentName: slotData.respondentName,
+            error: `${reasonTag}: ${earlyBody.slice(0, 140) || curUrl}`,
+            pageTrail,
+            timestamp: new Date().toISOString()
+          };
+        }
         const totalSec = Math.round((Date.now() - surveyEnteredAt) / 1000);
         emitLog(`✅ [설문 최종 완료] ${pageName} 도달 (소요 ${Math.floor(totalSec / 60)}분 ${totalSec % 60}초)`);
         reachedSafeWait = false;

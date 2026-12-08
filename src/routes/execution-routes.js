@@ -1999,6 +1999,7 @@ export function registerExecutionRoutes({
               biz.progress = isCompletedNow ? '100%' : '100% (완료직전)';
               biz.surveyCompleted = isCompletedNow;
               if (result.resid) biz.resid = result.resid;
+              if (result.phone) biz.phone = result.phone;
               if (result.elapsedSec) biz.durationSec = result.elapsedSec;
               delete biz.error;
               biz.pilotAt = new Date().toISOString();
@@ -2441,6 +2442,22 @@ export function registerExecutionRoutes({
                   logger.warn(`[K-BPI 실패 항목 로컬저장 경고] ${pErr.message}`);
                 }
                 logger.warn(`⏭️ [K-BPI 배치 계속 진행] #${biz.index || (i + startIndex)} "${biz.name || biz.companyName}" (${biz.uid || '-'}) 항목을 오류 상태로 기록하고 다음 응답자 설문을 계속 진행합니다.`);
+              } else if (isPublicLangVulnerable && (result?.quotaOverflow || /초과\s*대상자|쿼터\s*마감/.test(String(result?.error || '')))) {
+                const haltNotice = `🛑 [서버 쿼터 마감(q) 감지 — 배치 즉시 중단] "${biz.respondentName || biz.name}" (${result?.resid || '-'})에서 서버 초과 대상자(q)가 감지되어 추가 낭비를 막기 위해 배치를 즉시 중단했습니다. 사유: ${result?.error || '초과 대상자(q)'}`;
+                biz.quotaStatus = 'ready';
+                biz.status = '대기';
+                delete biz.error;
+                haltedByBlock = true;
+                haltedReason = haltNotice;
+                logger.error(haltNotice);
+                persistRowAndBroadcast(campaign.id, biz);
+                logger.broadcast({
+                  type: 'PILOT_ERROR',
+                  campaignId: campaign.id,
+                  quotaIndex: biz.index || biz.seq,
+                  error: haltNotice
+                });
+                break;
               } else if (isMetrix || isRelimForestry || isEnergyTransportPrivate) {
                 const haltNotice = `🛑 [배치 즉시 중단] "${biz.name || biz.companyName}" (${biz.resid || biz.uid || '-'}) 진행 중 차단/오류가 발생하여 배치를 안전하게 중단했습니다. 사유: ${result?.error || '설문 진행 차단'}`;
                 haltedByBlock = true;
@@ -2473,8 +2490,8 @@ export function registerExecutionRoutes({
 
           persistRowAndBroadcast(campaign.id, biz);
           if ((isPublicLangVulnerable || isMetrixDisability) && i < targets.length - 1 && isCampaignTaskRunning(campaign.id)) {
-            const minDelay = Math.max(0, Number(effectivePolicy.interSurveyDelayMinSec ?? (isMetrixDisability ? 15 : 60)));
-            const maxDelay = Math.max(minDelay, Number(effectivePolicy.interSurveyDelayMaxSec ?? (isMetrixDisability ? 35 : 120)));
+            const minDelay = Math.max(0, Number(effectivePolicy.interSurveyDelayMinSec ?? (isMetrixDisability ? 15 : 0)));
+            const maxDelay = Math.max(minDelay, Number(effectivePolicy.interSurveyDelayMaxSec ?? (isMetrixDisability ? 35 : 0)));
             const waitSec = minDelay + Math.floor(Math.random() * (maxDelay - minDelay + 1));
             if (waitSec > 0) {
               logger.info(`⏳ [다음 설문 대기] 다음 대상자(${i + 2}/${targets.length}) 시작 전 ${waitSec}초(${Math.floor(waitSec / 60)}분 ${waitSec % 60}초) 쿨다운 대기...`);

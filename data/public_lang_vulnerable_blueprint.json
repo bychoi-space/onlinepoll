@@ -12,7 +12,7 @@
   "accounts": [
     {
       "loginId": "6211",
-      "district": "서울특별시 은평구",
+      "district": "인천광역시 서구 (SQ1=2)",
       "totalSlots": 33,
       "priorCompleted": 1,
       "remainingSlots": 32,
@@ -20,7 +20,7 @@
     },
     {
       "loginId": "5131",
-      "district": "서울특별시 광진구",
+      "district": "인천광역시 서구 (SQ1=2)",
       "totalSlots": 30,
       "priorCompleted": 0,
       "remainingSlots": 30,
@@ -28,12 +28,12 @@
     }
   ],
   "defaultPolicy": {
-    "stopBeforeComplete": true,
+    "stopBeforeComplete": false,
     "pacingMode": "human",
-    "targetDurationMinSec": 310,
-    "targetDurationMaxSec": 410,
-    "interSurveyDelayMinSec": 60,
-    "interSurveyDelayMaxSec": 120,
+    "targetDurationMinSec": 110,
+    "targetDurationMaxSec": 135,
+    "interSurveyDelayMinSec": 0,
+    "interSurveyDelayMaxSec": 0,
     "dq5Skip": false
   },
   "stages": [
@@ -43,7 +43,7 @@
       "title": "면접원 로그인 · 신규발급 및 취약계층/이주민/장애인 분기 정합",
       "rules": [
         "면접원 ID(6211 / 5131) 로그인 후 신규입력(newjoin=y)으로 CAPI resid 발급 ➔ 한국어 PID(S21617bz2928) 진입",
-        "SQ1=1(서울특별시) 고정, SQ3=5(등록장애인) 시 SQ3a(지체/뇌병변/지적·자폐성) 실시간 분기, 이주민 계열(SQ3=2,4,6,7) 시 SQ5(국적)·SQ5_1(귀화전국적)·SQ6(거주기간)·SQ7(TOPIK) 자동 대응"
+        "SQ1=2(인천광역시 서구) 적용, SQ3=5(등록장애인) 시 SQ3a(지체/뇌병변/지적·자폐성) 실시간 분기, 이주민 계열(SQ3=2,4,6,7) 시 SQ5(국적)·SQ5_1(귀화전국적)·SQ6(거주기간)·SQ7(TOPIK) 자동 대응"
       ]
     },
     {

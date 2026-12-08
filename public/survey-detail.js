@@ -66,8 +66,8 @@ import {
   renderDaanalUnfairQuotaTable,
   renderPublicLangQuotaTable,
   renderDisabilityQuotaTable
-} from './modules/quota-table-renderers.js?v=20261208_public_lang_v2';
-import { renderPublicLangBlueprint } from './modules/blueprint-public-lang.js?v=20261207_public_lang_v1';
+} from './modules/quota-table-renderers.js?v=20261208_public_lang_v4';
+import { renderPublicLangBlueprint } from './modules/blueprint-public-lang.js?v=20261208_public_lang_v4';
 import { renderDisabilityBlueprint } from './modules/blueprint-disability.js?v=20261207_dis_v2';
 import {
   createResilientSseMonitor,
@@ -1455,23 +1455,26 @@ async function initSurveyDetailPage() {
       }
 
       const pol = camp.publicLangPolicy || camp.masterBaseline?.policy || {};
-      const durMin = Math.max(1, Math.round((Number(pol.targetDurationMinSec) || 310) / 60));
-      const durMax = Math.max(durMin, Math.round((Number(pol.targetDurationMaxSec) || 410) / 60));
-      const gapMin = Math.max(0, Number(pol.interSurveyDelayMinSec ?? 60));
-      const gapMax = Math.max(gapMin, Number(pol.interSurveyDelayMaxSec ?? 120));
-      const isSafeWait = pol.stopBeforeComplete !== false;
+      const durMin = Math.max(1, Math.round((Number(pol.targetDurationMinSec) || 110) / 60));
+      const durMax = Math.max(durMin, Math.round((Number(pol.targetDurationMaxSec) || 135) / 60));
+      const gapMin = Math.max(0, Number(pol.interSurveyDelayMinSec ?? 0));
+      const gapMax = Math.max(gapMin, Number(pol.interSurveyDelayMaxSec ?? 0));
+      const isSafeWait = pol.stopBeforeComplete === true;
 
       const titleBatch = document.getElementById('title-batch-automation');
       if (titleBatch) {
-        titleBatch.textContent = '취약계층 공공언어 이해도 조사 [취약계층 구분자별] 안전 배치 자동화 (svyG025.asp 완료 직전 대기)';
+        titleBatch.textContent = isSafeWait
+          ? '취약계층 공공언어 이해도 조사 [인천 서구 SQ1=2] 안전 배치 자동화 (svyG025.asp 완료 직전 대기)'
+          : '취약계층 공공언어 이해도 조사 [인천 서구 SQ1=2] 즉시 완료 배치 자동화 (2분/건 · 간격 0초 · 바로 완료)';
       }
       const descBatch = document.getElementById('desc-batch-automation');
       if (descBatch) {
-        descBatch.textContent = `상단 구분자(고령층 · 등록장애인 · 이주민) 단위로 선택해 배치 실행합니다. 건당 ${durMin}~${durMax}분 자연 페이싱, 연령×학력×취약계층 이해도 및 Q5 50단어 5티어 어휘 난이도 배분을 적용하며, 다음 설문 시작 전 ${gapMin}~${gapMax}초(1~2분) 랜덤 대기 후 이어서 진행합니다.`;
+        const gapDesc = gapMax > 0 ? `${gapMin}~${gapMax}초 랜덤 대기 후` : '대기 텀 없이 즉시';
+        descBatch.textContent = `상단 구분자(고령층 · 등록장애인 · 이주민) 단위로 선택해 배치 실행합니다. 건당 약 ${durMin === durMax ? `${durMin}` : `${durMin}~${durMax}`}분(${Number(pol.targetDurationMinSec) || 110}~${Number(pol.targetDurationMaxSec) || 135}초) 페이싱, 연령×학력×취약계층 이해도 및 Q5 50단어 5티어 어휘 난이도 배분을 적용하며, 다음 설문은 ${gapDesc} 이어서 진행합니다.`;
       }
       const safetyGuardToggle = document.querySelector('.safety-guard-toggle span');
       if (safetyGuardToggle) {
-        safetyGuardToggle.textContent = 'svyG025.asp (100%) 연락처 중복확인 통과 후 완료 직전 안전 대기 [최종 제출 안 함 · 기본 활성]';
+        safetyGuardToggle.textContent = 'svyG025.asp (100%) 완료 직전 안전 대기 (해제 시 바로 최종 제출 100% 완료)';
       }
       if (checkSafetyGuard) {
         checkSafetyGuard.checked = isSafeWait;
@@ -1481,7 +1484,9 @@ async function initSurveyDetailPage() {
         btnPilot.classList.remove('d-none');
         btnPilot.className = 'btn-action-secondary font-bold';
         btnPilot.style.display = 'inline-flex';
-        btnPilot.innerHTML = '<i class="fa-solid fa-flask"></i> 미완료 1건 svyG025(완료직전)까지 단건 안전 실행';
+        btnPilot.innerHTML = isSafeWait
+          ? '<i class="fa-solid fa-flask"></i> 미완료 1건 svyG025(완료직전)까지 단건 안전 실행'
+          : '<i class="fa-solid fa-bolt"></i> 미완료 1건 단건 실행 (2분 · 바로 100% 완료)';
       }
     } else {
       if (btnOpenBindSlots) {
@@ -2422,9 +2427,13 @@ async function initSurveyDetailPage() {
         const segLabel = selectedUniversalSegments.size > 0
           ? Array.from(selectedUniversalSegments).join(', ')
           : '전체/구분자 선택 가능';
+        const plPol = currentCampaign?.publicLangPolicy || {};
+        const plGapMax = Number(plPol.interSurveyDelayMaxSec ?? 0);
+        const plModeTxt = plPol.stopBeforeComplete === true ? '안전대기' : '바로완료';
+        const plSpeedTxt = `건당 약 2분 · 간격 ${plGapMax > 0 ? `${plPol.interSurveyDelayMinSec ?? 0}~${plGapMax}초` : '0초'} · ${plModeTxt}`;
         const labelSummary = document.getElementById('label-batch-slot-summary');
         if (labelSummary) {
-          labelSummary.textContent = `구분 [${segLabel}] · 선택 ${selectedRows.length}건 / 잔여 ${pendingRows.length}건 (건당 5~7분 · 간격 1~2분)`;
+          labelSummary.textContent = `구분 [${segLabel}] · 선택 ${selectedRows.length}건 / 잔여 ${pendingRows.length}건 (${plSpeedTxt})`;
         }
         if (pendingRows.length === 0 && quotaDb.length > 0) {
           btnBatch.disabled = true;
@@ -2432,11 +2441,11 @@ async function initSurveyDetailPage() {
         } else if (selectedRows.length > 0) {
           btnBatch.disabled = false;
           btnBatch.className = 'btn-action-success flex-1 font-bold';
-          btnBatch.innerHTML = `<i class="fa-solid fa-play"></i> 선택한 구분 ${selectedRows.length}건 배치 가동 (5~7분/건 · 1~2분 대기)`;
+          btnBatch.innerHTML = `<i class="fa-solid fa-play"></i> 선택한 구분 ${selectedRows.length}건 배치 가동 (${plSpeedTxt})`;
         } else {
           btnBatch.disabled = false;
           btnBatch.className = 'btn-action-success flex-1 font-bold';
-          btnBatch.innerHTML = `<i class="fa-solid fa-bolt"></i> 미완료 전체 ${pendingRows.length}건 연속 배치 가동 (5~7분/건 · 1~2분 대기)`;
+          btnBatch.innerHTML = `<i class="fa-solid fa-bolt"></i> 미완료 전체 ${pendingRows.length}건 연속 배치 가동 (${plSpeedTxt})`;
         }
       } else if (isDaanalUnfairTrade) {
         const pendingRows = quotaDb.filter(b => !isQuotaItemDone(b, 'daanal_unfair_trade'));
@@ -5601,11 +5610,12 @@ async function initSurveyDetailPage() {
       confirmMsg = `[2026년 장애인 재난안전 실태조사 (SNUM=666) - Playwright 자동 배치]\n📌 대상 ${targets.length}부(${targetNameList})에 대해 순차 자동화를 시작합니다.\n\n🛡️ 핵심 적용 규칙:\n1. 대상자별 고유 UID 링크 진입 ➔ QQ1(행정동 3단 드롭다운) ~ DQ2(010 실번호) ~ DDQ(면접원 최종확인) 전 237노드 자동 입력\n2. 센터 4부(상이군경·북부장애인복지관·노원IL센터), 대리응답 14부, 활동지원 23부, C3 비해당 혼합, E3/E4 모른다 위주, G19 1줄/없음 정합 반영\n3. 건당 약 ${durMin}~${durMax}초 자연 페이싱 + 다음 설문 시작 전 ${dlyMin}~${dlyMax}초 랜덤 대기\n4. ${safetyGuard ? '🛡️ DDQ(면접원 최종확인) 화면에서 완료 직전 안전 대기 (최종 제출 안 함)' : '✅ DDQ 최종 [완료] 제출까지 100% 완료 처리'}\n\n계속하시겠습니까?`;
     } else if (isPublicLangVulnerable) {
       const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} ${b.respondentName}(${b.segmentGroup})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}건` : '');
-      const durMin = Number(publicLangPolicyState?.targetDurationMinSec || currentCampaign?.publicLangPolicy?.targetDurationMinSec || 310);
-      const durMax = Number(publicLangPolicyState?.targetDurationMaxSec || currentCampaign?.publicLangPolicy?.targetDurationMaxSec || 410);
-      const dlyMin = Number(publicLangPolicyState?.interSurveyDelayMinSec ?? currentCampaign?.publicLangPolicy?.interSurveyDelayMinSec ?? 60);
-      const dlyMax = Number(publicLangPolicyState?.interSurveyDelayMaxSec ?? currentCampaign?.publicLangPolicy?.interSurveyDelayMaxSec ?? 120);
-      confirmMsg = `[2026 취약계층 공공언어 이해도 및 소통 환경 실태조사 - 구분자별 자동 배치]\n📌 대상 ${targets.length}건(${targetNameList})에 대해 순차 배치 자동화를 시작합니다.\n\n🛡️ 핵심 적용 규칙:\n1. 면접원 [${currentCampaign?.loginId || '6211'}] 로그인 ➔ 신규 resid 발급 ➔ 한국어 PID(S21617bz2928)\n2. 연령×학력×취약계층 이해도 지수 & Q5 50단어 5티어 어휘 난이도 배분 (일직선 차단 회피)\n3. 건당 약 ${Math.round(durMin / 60)}~${Math.round(durMax / 60)}분(${durMin}~${durMax}초) 인간형 페이싱 + 다음 설문 시작 전 ${dlyMin}~${dlyMax}초(1~2분) 랜덤 대기\n4. ${safetyGuard ? 'svyG025.asp(100%) DQ5 중복체크 통과 후 완료 직전 안전 대기 (최종 제출 안 함)' : '✅ svyG026.asp 최종 완료 제출'}\n\n계속하시겠습니까?`;
+      const durMin = Number(publicLangPolicyState?.targetDurationMinSec || currentCampaign?.publicLangPolicy?.targetDurationMinSec || 110);
+      const durMax = Number(publicLangPolicyState?.targetDurationMaxSec || currentCampaign?.publicLangPolicy?.targetDurationMaxSec || 135);
+      const dlyMin = Number(publicLangPolicyState?.interSurveyDelayMinSec ?? currentCampaign?.publicLangPolicy?.interSurveyDelayMinSec ?? 0);
+      const dlyMax = Number(publicLangPolicyState?.interSurveyDelayMaxSec ?? currentCampaign?.publicLangPolicy?.interSurveyDelayMaxSec ?? 0);
+      const dlyLabel = dlyMax > 0 ? `${dlyMin}~${dlyMax}초 랜덤 대기` : '텀 없이 즉시 진행(0초)';
+      confirmMsg = `[2026 취약계층 공공언어 이해도 및 소통 환경 실태조사 - 인천 서구 SQ1=2]\n📌 대상 ${targets.length}건(${targetNameList})에 대해 순차 배치 자동화를 시작합니다.\n\n🛡️ 핵심 적용 규칙:\n1. 면접원 [${currentCampaign?.loginId || '6211'}] 로그인 ➔ 신규 resid 발급 ➔ SQ1=2(인천광역시 서구)\n2. 연령×학력×취약계층 이해도 지수 & Q5 50단어 5티어 어휘 난이도 배분 (일직선 차단 회피)\n3. 건당 약 2분(${durMin}~${durMax}초) 페이싱 + 다음 설문 ${dlyLabel}\n4. ${safetyGuard ? 'svyG025.asp(100%) DQ5 중복체크 통과 후 완료 직전 안전 대기' : '✅ DQ5 중복체크 통과 후 바로 최종 완료 제출(100%)'}\n\n계속하시겠습니까?`;
     } else if (isDaanalUnfairTrade) {
       const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} ${b.companyName}(${b.daanalList1Label})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}건` : '');
       const durSec = Number(daanalPolicyState?.targetDurationSec || currentCampaign?.daanalUnfairPolicy?.targetDurationSec || 300);

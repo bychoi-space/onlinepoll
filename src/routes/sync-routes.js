@@ -1694,14 +1694,32 @@ export function registerSyncRoutes({
         }
       }
 
-      // 3단계: 동기화 이후에도 resid 없이 남아있는 이전 버전 잔여 error 행은 재실행 가능하도록 '대기(ready)'로 정리
+      // 3단계: 동기화 이후에도 미완료로 남은 행들은 이전 오류 정리 + 인천광역시 서구(SQ1=2) 보장 (기완료 행은 원 지역 그대로 보존)
       let clearedErrorCount = 0;
+      let incheonPendingCount = 0;
       for (const row of quotaDb) {
         if (row.quotaStatus === 'error' && !row.resid) {
           row.quotaStatus = 'ready';
           row.status = '대기';
           delete row.error;
           clearedErrorCount++;
+        }
+        const stText = String(row.status || '');
+        const isRowDone = Boolean(
+          row.isPriorCompleted ||
+          row.surveyCompleted === true ||
+          row.quotaStatus === 'completed' ||
+          row.quotaStatus === 'pilot_done' ||
+          stText === '완료(c)' ||
+          stText.includes('완료(100%)') ||
+          stText.includes('완료직전')
+        );
+        if (!isRowDone) {
+          row.sq1 = '2';
+          row.sq1Label = '인천광역시';
+          row.sido = '인천광역시';
+          row.sigungu = '서구';
+          incheonPendingCount++;
         }
       }
 

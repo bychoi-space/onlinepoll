@@ -2261,15 +2261,15 @@ export function seedInitialCampaigns({
         {
           id: 'camp_public_lang_6211',
           loginId: '6211',
-          district: '서울 은평구',
+          district: '인천 서구 (전체 SQ1=2)',
           file: 'quota_public_lang_6211.json',
-          countLabel: '33건(기존완료 1 + 대기 32)',
+          countLabel: '33건(12/02 기존 1 + 신규 32)',
           summary: '고령층 23 · 등록장애인 6 · 이주민 3'
         },
         {
           id: 'camp_public_lang_5131',
           loginId: '5131',
-          district: '서울 광진구',
+          district: '인천 서구 (전체 SQ1=2)',
           file: 'quota_public_lang_5131.json',
           countLabel: '30건',
           summary: '고령층 22 · 등록장애인 5 · 이주민 3'
@@ -2286,21 +2286,26 @@ export function seedInitialCampaigns({
         const allNow = CampaignStore.getAllCampaigns();
         const existingPl = allNow.find(c => c.id === plSpec.id);
         const defaultPlPolicy = {
-          stopBeforeComplete: true,
+          stopBeforeComplete: false,
           pacingMode: 'human',
-          targetDurationMinSec: 310,
-          targetDurationMaxSec: 410,
-          interSurveyDelayMinSec: 60,
-          interSurveyDelayMaxSec: 120,
+          targetDurationMinSec: 110,
+          targetDurationMaxSec: 135,
+          interSurveyDelayMinSec: 0,
+          interSurveyDelayMaxSec: 0,
           dq5Skip: false,
-          loginId: plSpec.loginId
+          loginId: plSpec.loginId,
+          incheonSeoguPendingMigratedV1: true,
+          incheonSeoguFullResetV2: true
         };
+
+        const nextTitle = `[공공언어 이해도 실태조사] ${plSpec.district} ${plSpec.countLabel} - 면접원 ${plSpec.loginId}`;
+        const nextDesc = `국어문화원연합회 · ㈜리서치앤리서치(svybx.kr S21617bz2928) · ${plSpec.district}(${plSpec.summary}) · 건당 2분(110~135초) · 다음 설문 간격 0초 · 바로 최종 완료(100%)`;
 
         if (!existingPl) {
           CampaignStore.createCampaign({
             id: plSpec.id,
-            title: `[공공언어 이해도 실태조사] ${plSpec.district} ${plSpec.countLabel} - 면접원 ${plSpec.loginId}`,
-            description: `국어문화원연합회 · ㈜리서치앤리서치(svybx.kr S21617bz2928) · ${plSpec.district}(${plSpec.summary}) · 연령×학력 이해도 & Q5 50단어 5티어 배분 · 건당 5~7분 인간형 페이싱 · 다음 설문 1~2분(60~120초) 대기 · DQ5 중복체크 후 svyG025(100%) 안전 대기`,
+            title: nextTitle,
+            description: nextDesc,
             quotaType: 'b2c',
             surveyType: 'public_lang_vulnerable',
             loginId: plSpec.loginId,
@@ -2321,27 +2326,58 @@ export function seedInitialCampaigns({
             quotaDatabase: plList
           });
         } else {
-          const mergedPol = {
-            ...defaultPlPolicy,
-            ...(existingPl.publicLangPolicy || existingPl.surveyBlueprintPolicy || {})
-          };
           const curDb = Array.isArray(existingPl.quotaDatabase) ? existingPl.quotaDatabase : [];
           if (curDb.length === 0) {
             CampaignStore.updateCampaign(plSpec.id, {
+              title: nextTitle,
+              description: nextDesc,
               quotaDatabase: plList,
               quotaSourceFile: plSpec.file,
-              publicLangPolicy: mergedPol,
-              surveyBlueprintPolicy: mergedPol,
-              masterBaseline: existingPl.masterBaseline || { policy: mergedPol },
+              publicLangPolicy: defaultPlPolicy,
+              surveyBlueprintPolicy: defaultPlPolicy,
+              masterBaseline: { policy: defaultPlPolicy },
               hasMasterBlueprint: true
             });
-          } else if (!existingPl.publicLangPolicy) {
-            CampaignStore.updateCampaign(plSpec.id, {
-              publicLangPolicy: mergedPol,
-              surveyBlueprintPolicy: mergedPol,
-              masterBaseline: existingPl.masterBaseline || { policy: mergedPol },
-              hasMasterBlueprint: true
-            });
+          } else {
+            // 1회성 전면 리셋(사용자 요청): 서울 기입력분 사이트 삭제 후 전체 인천 서구(SQ1=2) 재진행 (건당 2분 · 간격 0초 · 바로 완료)
+            // 단, 6211의 12/02 기존 완료 1건(isPriorCompleted=true, 6211R0001)만 유지
+            const needFullReset = !existingPl.publicLangPolicy?.incheonSeoguFullResetV2;
+            let resetCount = 0;
+            if (needFullReset) {
+              for (const row of curDb) {
+                if (row.isPriorCompleted === true || row.resid === '6211R0001') continue;
+                row.sq1 = '2';
+                row.sq1Label = '인천광역시';
+                row.sido = '인천광역시';
+                row.sigungu = '서구';
+                row.quotaStatus = 'ready';
+                row.status = '대기';
+                row.progress = '';
+                row.resid = '';
+                row.surveyCompleted = false;
+                delete row.error;
+                delete row.durationSec;
+                delete row.pilotAt;
+                delete row.completedAt;
+                delete row.submittedAnswers;
+                resetCount++;
+              }
+              const finalPol = {
+                ...(existingPl.publicLangPolicy || {}),
+                ...defaultPlPolicy
+              };
+              CampaignStore.updateCampaign(plSpec.id, {
+                status: 'ready',
+                title: nextTitle,
+                description: nextDesc,
+                quotaDatabase: curDb,
+                publicLangPolicy: finalPol,
+                surveyBlueprintPolicy: finalPol,
+                masterBaseline: { ...(existingPl.masterBaseline || {}), policy: finalPol },
+                hasMasterBlueprint: true
+              });
+              console.log(`[CampaignSeeder] ${plSpec.id} 전체 ${resetCount}건 인천 서구(SQ1=2) 전면 초기화 완료 (2분/건 · 간격 0초 · 바로 완료)`);
+            }
           }
         }
       }

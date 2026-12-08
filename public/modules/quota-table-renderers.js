@@ -4020,7 +4020,7 @@ export function renderPublicLangQuotaTable({
               <i class="fa-solid fa-play"></i> 선택 구분자 배치 실행 (${actionableCnt}건)
             </button>
             <button type="button" id="btn-public-lang-top-batch-all" class="btn-pill btn-pill-outline" style="font-size:12.5px;" ${allTodoCnt === 0 ? 'disabled' : ''}>
-              <i class="fa-solid fa-bolt"></i> 미완료 전체 실행 (${allTodoCnt}건 · 5~7분/건 · 간격 1~2분)
+              <i class="fa-solid fa-bolt"></i> 미완료 전체 실행 (${allTodoCnt}건 · 2분/건 · 간격 0초 · 바로 완료)
             </button>
           </div>
         </div>
