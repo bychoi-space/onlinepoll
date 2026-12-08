@@ -1666,6 +1666,13 @@ export function registerSyncRoutes({
           row.quotaStatus !== 'pilot_done' &&
           row.quotaStatus !== 'running'
         );
+        // 이전 버전 완료 리다이렉트 오인식으로 'error' 마킹된 행을 최우선 복구 매핑
+        candidateRows.sort((a, b) => {
+          const ae = a.quotaStatus === 'error' ? 0 : 1;
+          const be = b.quotaStatus === 'error' ? 0 : 1;
+          if (ae !== be) return ae - be;
+          return Number(a.seq || a.index || 0) - Number(b.seq || b.index || 0);
+        });
         for (let i = 0; i < Math.min(unmappedPortalDoneOrWait.length, candidateRows.length); i++) {
           const rec = unmappedPortalDoneOrWait[i];
           const row = candidateRows[i];
@@ -1684,6 +1691,17 @@ export function registerSyncRoutes({
           delete row.error;
           rowByResid.set(rec.resid, row);
           assignedFromPortal++;
+        }
+      }
+
+      // 3단계: 동기화 이후에도 resid 없이 남아있는 이전 버전 잔여 error 행은 재실행 가능하도록 '대기(ready)'로 정리
+      let clearedErrorCount = 0;
+      for (const row of quotaDb) {
+        if (row.quotaStatus === 'error' && !row.resid) {
+          row.quotaStatus = 'ready';
+          row.status = '대기';
+          delete row.error;
+          clearedErrorCount++;
         }
       }
 

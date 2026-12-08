@@ -6443,7 +6443,7 @@ async function initSurveyDetailPage() {
           if (!res.ok || !data.success) throw new Error(data.error || '포털 동기화 실패');
           if (Array.isArray(data.quotaDatabase)) {
             currentCampaign.quotaDatabase = data.quotaDatabase;
-            renderCampaign(currentCampaign);
+            renderCampaignDetails(currentCampaign);
           } else {
             await loadCampaign();
           }
