@@ -15,11 +15,11 @@
     "시니어리빙케어": 5,
     "펫보험(반려견/반려묘보험)": 5,
     "모터사이클": 5,
-    "프리미엄 승용차(럭셔리 세단)": 8,
-    "비만치료제": 8,
+    "프리미엄 승용차(럭셔리 세단)": 36,
+    "비만치료제": 26,
     "사이버대학": 8,
     "환자영양식": 8,
-    "에너지젤(파워젤)": 10,
+    "에너지젤(파워젤)": 30,
     "사회공헌": 10,
     "전기차 충전 서비스": 10,
     "프리미엄 유모차": 10,
@@ -32,49 +32,49 @@
     "AI 학습 문제 풀이 플랫폼": 12,
     "학생교복": 15,
     "지방은행": 15,
-    "궐련형전자담배": 15,
-    "탈모치료제": 15,
+    "궐련형전자담배": 47,
+    "탈모치료제": 29,
     "유아교육서비스": 15,
-    "욕실리모델링": 18,
+    "욕실리모델링": 30,
     "한정판거래(리셀) 플랫폼": 20,
-    "미용의료 플랫폼": 20,
-    "창호재": 20,
+    "미용의료 플랫폼": 41,
+    "창호재": 31,
     "스마트학습": 20,
-    "욕실위생도기": 20,
+    "욕실위생도기": 62,
     "은퇴설계금융서비스": 20,
     "AI 외국어 학습 서비스": 20,
-    "담배": 20,
+    "담배": 53,
     "스마트홈네트워크시스템(홈오토/도어폰)": 20,
     "벽지": 20,
-    "뷰티케어가전": 20,
+    "뷰티케어가전": 50,
     "온라인외국어학원": 20,
     "초등교육서비스": 20,
-    "친환경페인트": 20,
+    "친환경페인트": 31,
     "가정용바닥재": 20,
     "비즈니스호텔": 20,
-    "중고등교재": 20,
-    "요소수": 20,
-    "가상자산거래소": 22,
+    "중고등교재": 50,
+    "요소수": 30,
+    "가상자산거래소": 32,
     "임플란트": 22,
     "펫푸드(반려견/반려묘사료)": 25,
-    "중고차플랫폼": 25,
+    "중고차플랫폼": 30,
     "카셰어링": 25,
     "빔프로젝터": 30,
     "알뜰폰(MVNO)": 35,
     "사무용복합기": 35,
-    "지역거점 종합병원": 35,
+    "지역거점 종합병원": 23,
     "방범보안서비스": 35,
-    "안마의자": 35,
+    "안마의자": 40,
     "음식물처리기": 35,
     "여성유산균(질건강유산균)": 38,
     "대형호텔": 40,
-    "금융지주(그룹)": 40,
+    "금융지주(그룹)": 60,
     "다이어트 유산균": 40,
     "한방병원": 40,
     "의류관리기": 42,
     "아토피케어제품": 42,
     "자동차배터리": 45,
-    "스마트워치/밴드": 45,
+    "스마트워치/밴드": 63,
     "전자책/오디오북 플랫폼": 45,
     "렌터카": 45,
     "TV홈쇼핑": 45,
@@ -205,37 +205,37 @@
     "일반청소기": 92,
     "냉동만두": 92,
     "에어컨": 92,
-    "OTT플랫폼": 92,
+    "OTT플랫폼": 100,
     "소화제": 92,
     "밀폐용기": 92,
     "장류": 92,
     "주방용품": 92,
     "패스트푸드점": 94,
-    "저가형커피전문점": 94,
+    "저가형커피전문점": 100,
     "우유": 94,
     "체크카드": 94,
     "감기약": 94,
     "밥솥": 94,
-    "초고속인터넷": 94,
+    "초고속인터넷": 100,
     "대형커피전문점": 94,
     "조미김": 94,
     "참치캔": 94,
     "통합금융플랫폼": 94,
-    "즉석밥": 94,
-    "식용유": 94,
-    "국물라면": 95,
-    "대형할인점": 95,
-    "과자": 95,
-    "브랜드치킨전문점": 95,
-    "아이스크림": 95,
-    "TV": 95,
+    "즉석밥": 100,
+    "식용유": 100,
+    "국물라면": 100,
+    "대형할인점": 100,
+    "과자": 100,
+    "브랜드치킨전문점": 100,
+    "아이스크림": 100,
+    "TV": 100,
     "베이커리(제과/제빵점)": 95,
-    "간편결제(페이,앱카드)서비스": 95,
-    "모바일뱅킹": 95,
-    "해열진통제": 95,
-    "세탁세제": 95,
-    "냉장고": 96,
-    "은행": 96,
+    "간편결제(페이,앱카드)서비스": 100,
+    "모바일뱅킹": 100,
+    "해열진통제": 100,
+    "세탁세제": 100,
+    "냉장고": 100,
+    "은행": 100,
     "치약": 100,
     "이동통신서비스": 100,
     "생수": 100,
@@ -246,7 +246,7 @@
     "편의점": 100
   },
   "totalCount": 150,
-  "updatedAt": "2026-12-08T02:17:03.378Z",
+  "updatedAt": "2026-12-08T02:42:25.572Z",
   "data": [
     {
       "index": 1,
@@ -3029,16 +3029,16 @@
           "slot": 5,
           "industryKey": "60",
           "categoryName": "침대",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "시몬스",
           "channel": ""
         },
         {
           "slot": 6,
           "industryKey": "71",
           "categoryName": "즉석밥",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "CJ제일제당 햇반",
           "channel": ""
         },
         {
@@ -3077,8 +3077,8 @@
           "slot": 11,
           "industryKey": "300",
           "categoryName": "자동차배터리",
-          "purchaseExp": "있음",
-          "topBrand": "델코",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -3093,8 +3093,8 @@
           "slot": 13,
           "industryKey": "535",
           "categoryName": "전기차 충전 서비스",
-          "purchaseExp": "있음",
-          "topBrand": "GS차지비",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -3125,8 +3125,8 @@
           "slot": 17,
           "industryKey": "67",
           "categoryName": "오프라인외국어학원",
-          "purchaseExp": "있음",
-          "topBrand": "YBM어학원",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -3141,8 +3141,8 @@
           "slot": 19,
           "industryKey": "79",
           "categoryName": "상처/흉터치료제",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "마데카솔",
           "channel": ""
         },
         {
@@ -5156,8 +5156,8 @@
           "slot": 4,
           "industryKey": "331",
           "categoryName": "프리미엄아파트",
-          "purchaseExp": "있음",
-          "topBrand": "현대건설 디 에이치(THE H)",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -5180,8 +5180,8 @@
           "slot": 7,
           "industryKey": "531",
           "categoryName": "에너지드링크",
-          "purchaseExp": "있음",
-          "topBrand": "핫식스",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -5343,8 +5343,8 @@
           "slot": 3,
           "industryKey": "322",
           "categoryName": "소염진통제",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "케토톱",
           "channel": ""
         },
         {
@@ -5578,8 +5578,8 @@
           "slot": 8,
           "industryKey": "287",
           "categoryName": "생명보험",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "삼성생명",
           "channel": ""
         },
         {
@@ -5618,8 +5618,8 @@
           "slot": 13,
           "industryKey": "257",
           "categoryName": "욕실위생도기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "아메리칸스탠다드",
           "channel": ""
         },
         {
@@ -5658,8 +5658,8 @@
           "slot": 18,
           "industryKey": "312",
           "categoryName": "욕실리모델링",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "한샘리하우스(한샘바스)",
           "channel": ""
         },
         {
@@ -5741,8 +5741,8 @@
           "slot": 4,
           "industryKey": "236",
           "categoryName": "가상자산거래소",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "업비트",
           "channel": ""
         },
         {
@@ -5765,8 +5765,8 @@
           "slot": 7,
           "industryKey": "344",
           "categoryName": "카셰어링",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "쏘카",
           "channel": ""
         },
         {
@@ -5845,8 +5845,8 @@
           "slot": 17,
           "industryKey": "547",
           "categoryName": "프리미엄 승용차(럭셔리 세단)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "제네시스",
           "channel": ""
         },
         {
@@ -5869,8 +5869,8 @@
           "slot": 20,
           "industryKey": "257",
           "categoryName": "욕실위생도기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "대림바스",
           "channel": ""
         }
       ],
@@ -5960,8 +5960,8 @@
           "slot": 7,
           "industryKey": "236",
           "categoryName": "가상자산거래소",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "업비트",
           "channel": ""
         },
         {
@@ -5976,8 +5976,8 @@
           "slot": 9,
           "industryKey": "40",
           "categoryName": "기능성 마시는 요구르트",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "윌",
           "channel": ""
         },
         {
@@ -6107,8 +6107,8 @@
           "slot": 1,
           "industryKey": "24",
           "categoryName": "TV",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "필립스",
           "channel": ""
         },
         {
@@ -6187,16 +6187,16 @@
           "slot": 11,
           "industryKey": "237",
           "categoryName": "커피머신",
-          "purchaseExp": "있음",
-          "topBrand": "네스프레소",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
           "slot": 12,
           "industryKey": "348",
           "categoryName": "종합숙박예약플랫폼",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "여기어때",
           "channel": ""
         },
         {
@@ -6302,8 +6302,8 @@
           "slot": 1,
           "industryKey": "97",
           "categoryName": "초등교육서비스",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "교원 구몬",
           "channel": ""
         },
         {
@@ -6398,8 +6398,8 @@
           "slot": 13,
           "industryKey": "326",
           "categoryName": "음식물처리기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "스마트 카라",
           "channel": ""
         },
         {
@@ -6430,8 +6430,8 @@
           "slot": 17,
           "industryKey": "263",
           "categoryName": "금융지주(그룹)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "KB금융그룹",
           "channel": ""
         },
         {
@@ -6454,8 +6454,8 @@
           "slot": 20,
           "industryKey": "547",
           "categoryName": "프리미엄 승용차(럭셔리 세단)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "메르세데스-벤츠",
           "channel": ""
         }
       ],
@@ -6593,8 +6593,8 @@
           "slot": 13,
           "industryKey": "230",
           "categoryName": "은퇴설계금융서비스",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "KB골든라이프",
           "channel": ""
         },
         {
@@ -6633,8 +6633,8 @@
           "slot": 18,
           "industryKey": "81",
           "categoryName": "탄산음료",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "코카콜라",
           "channel": ""
         },
         {
@@ -6919,8 +6919,8 @@
           "slot": 5,
           "industryKey": "82",
           "categoryName": "저비용항공(LCC)",
-          "purchaseExp": "있음",
-          "topBrand": "제주항공",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -6975,8 +6975,8 @@
           "slot": 12,
           "industryKey": "88",
           "categoryName": "워터파크",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "비발디 오션월드",
           "channel": ""
         },
         {
@@ -7031,8 +7031,8 @@
           "slot": 19,
           "industryKey": "263",
           "categoryName": "금융지주(그룹)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "KB금융그룹",
           "channel": ""
         },
         {
@@ -7138,8 +7138,8 @@
           "slot": 8,
           "industryKey": "306",
           "categoryName": "식기세척기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "LG Objet(오브제)",
           "channel": ""
         },
         {
@@ -7162,8 +7162,8 @@
           "slot": 11,
           "industryKey": "310",
           "categoryName": "담배",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "에쎄(순, 골든리프, 체인지업, 로열팰리스)",
           "channel": ""
         },
         {
@@ -7202,8 +7202,8 @@
           "slot": 16,
           "industryKey": "261",
           "categoryName": "밥솥",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "쿠쿠",
           "channel": ""
         },
         {
@@ -7234,8 +7234,8 @@
           "slot": 20,
           "industryKey": "251",
           "categoryName": "전자전문점",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "롯데 하이마트",
           "channel": ""
         }
       ],
@@ -8099,8 +8099,8 @@
           "slot": 3,
           "industryKey": "226",
           "categoryName": "창호재",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "LX하우시스 Z:IN(지인) 창호",
           "channel": ""
         },
         {
@@ -8115,8 +8115,8 @@
           "slot": 5,
           "industryKey": "250",
           "categoryName": "주유소",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "SK주유소",
           "channel": ""
         },
         {
@@ -8155,16 +8155,16 @@
           "slot": 10,
           "industryKey": "263",
           "categoryName": "금융지주(그룹)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "신한금융그룹",
           "channel": ""
         },
         {
           "slot": 11,
           "industryKey": "21",
           "categoryName": "아이스크림",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "메로나",
           "channel": ""
         },
         {
@@ -8179,8 +8179,8 @@
           "slot": 13,
           "industryKey": "14",
           "categoryName": "중고등교재",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "개념원리(개념원리)",
           "channel": ""
         },
         {
@@ -8227,8 +8227,8 @@
           "slot": 19,
           "industryKey": "18",
           "categoryName": "생성형 AI",
-          "purchaseExp": "있음",
-          "topBrand": "ChatGPT",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -8342,8 +8342,8 @@
           "slot": 9,
           "industryKey": "248",
           "categoryName": "자동차정비/관리",
-          "purchaseExp": "있음",
-          "topBrand": "현대 블루핸즈",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -8374,8 +8374,8 @@
           "slot": 13,
           "industryKey": "99",
           "categoryName": "인터넷서점",
-          "purchaseExp": "있음",
-          "topBrand": "교보문고",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -8406,8 +8406,8 @@
           "slot": 17,
           "industryKey": "64",
           "categoryName": "테마파크",
-          "purchaseExp": "있음",
-          "topBrand": "에버랜드",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -8422,8 +8422,8 @@
           "slot": 19,
           "industryKey": "254",
           "categoryName": "탈모치료제",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "판시딜(동국제약)",
           "channel": ""
         },
         {
@@ -8593,8 +8593,8 @@
           "slot": 16,
           "industryKey": "310",
           "categoryName": "담배",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "에쎄(순, 골든리프, 체인지업, 로열팰리스)",
           "channel": ""
         },
         {
@@ -8684,8 +8684,8 @@
           "slot": 3,
           "industryKey": "274",
           "categoryName": "환기청정기",
-          "purchaseExp": "있음",
-          "topBrand": "경동나비엔 키친플러스",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -8724,8 +8724,8 @@
           "slot": 8,
           "industryKey": "321",
           "categoryName": "궐련형전자담배",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "아이코스",
           "channel": ""
         },
         {
@@ -8748,8 +8748,8 @@
           "slot": 11,
           "industryKey": "531",
           "categoryName": "에너지드링크",
-          "purchaseExp": "있음",
-          "topBrand": "핫식스",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -8975,16 +8975,16 @@
           "slot": 15,
           "industryKey": "297",
           "categoryName": "채용 플랫폼",
-          "purchaseExp": "있음",
-          "topBrand": "사람인",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
           "slot": 16,
           "industryKey": "23",
           "categoryName": "우유",
-          "purchaseExp": "있음",
-          "topBrand": "서울 우유",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -8999,8 +8999,8 @@
           "slot": 18,
           "industryKey": "294",
           "categoryName": "비즈니스캐주얼",
-          "purchaseExp": "있음",
-          "topBrand": "폴로",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -9146,8 +9146,8 @@
           "slot": 12,
           "industryKey": "38",
           "categoryName": "에너지젤(파워젤)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "하이뮨 아미노포텐",
           "channel": ""
         },
         {
@@ -9381,16 +9381,16 @@
           "slot": 17,
           "industryKey": "525",
           "categoryName": "참치액",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "한라 참치액",
           "channel": ""
         },
         {
           "slot": 18,
           "industryKey": "232",
           "categoryName": "펫보험(반려견/반려묘보험)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "KB금쪽같은펫보험(KB손해보험)",
           "channel": ""
         },
         {
@@ -9560,8 +9560,8 @@
           "slot": 15,
           "industryKey": "257",
           "categoryName": "욕실위생도기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "대림바스",
           "channel": ""
         },
         {
@@ -11081,8 +11081,8 @@
           "slot": 11,
           "industryKey": "68",
           "categoryName": "초고속인터넷",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "KT 기가 인터넷",
           "channel": ""
         },
         {
@@ -11113,8 +11113,8 @@
           "slot": 15,
           "industryKey": "504",
           "categoryName": "아토피케어제품",
-          "purchaseExp": "있음",
-          "topBrand": "피지오겔",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -11268,8 +11268,8 @@
           "slot": 10,
           "industryKey": "22",
           "categoryName": "가정용제습기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "위닉스 뽀송(위닉스 제습기)",
           "channel": ""
         },
         {
@@ -11340,8 +11340,8 @@
           "slot": 19,
           "industryKey": "257",
           "categoryName": "욕실위생도기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "아메리칸스탠다드",
           "channel": ""
         },
         {
@@ -11407,8 +11407,8 @@
           "slot": 3,
           "industryKey": "279",
           "categoryName": "전자책/오디오북 플랫폼",
-          "purchaseExp": "있음",
-          "topBrand": "리디",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -11455,8 +11455,8 @@
           "slot": 9,
           "industryKey": "100",
           "categoryName": "브랜드학원",
-          "purchaseExp": "있음",
-          "topBrand": "메가스터디",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -11471,8 +11471,8 @@
           "slot": 11,
           "industryKey": "310",
           "categoryName": "담배",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "말보로",
           "channel": ""
         },
         {
@@ -11909,16 +11909,16 @@
           "slot": 17,
           "industryKey": "33",
           "categoryName": "프리미엄고함량비타민",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "동아제약 오쏘몰 이뮨",
           "channel": ""
         },
         {
           "slot": 18,
           "industryKey": "446",
           "categoryName": "뷰티케어가전",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "메디큐브 에이지알 부스터 프로",
           "channel": ""
         },
         {
@@ -12024,8 +12024,8 @@
           "slot": 7,
           "industryKey": "73",
           "categoryName": "비빔/볶음라면",
-          "purchaseExp": "있음",
-          "topBrand": "팔도비빔면",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -12072,8 +12072,8 @@
           "slot": 13,
           "industryKey": "242",
           "categoryName": "렌터카",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "롯데렌터카",
           "channel": ""
         },
         {
@@ -12195,8 +12195,8 @@
           "slot": 4,
           "industryKey": "9",
           "categoryName": "감기약",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "판피린",
           "channel": ""
         },
         {
@@ -12494,8 +12494,8 @@
           "slot": 17,
           "industryKey": "532",
           "categoryName": "비만치료제",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "삭센다 (노보 노디스크)",
           "channel": ""
         },
         {
@@ -12617,8 +12617,8 @@
           "slot": 8,
           "industryKey": "220",
           "categoryName": "농산물",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "임금님표이천 쌀",
           "channel": ""
         },
         {
@@ -13402,8 +13402,8 @@
           "slot": 9,
           "industryKey": "504",
           "categoryName": "아토피케어제품",
-          "purchaseExp": "있음",
-          "topBrand": "피지오겔",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -13426,8 +13426,8 @@
           "slot": 12,
           "industryKey": "45",
           "categoryName": "자양강장제",
-          "purchaseExp": "있음",
-          "topBrand": "우루사",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -13466,8 +13466,8 @@
           "slot": 17,
           "industryKey": "282",
           "categoryName": "항공(FSC)",
-          "purchaseExp": "있음",
-          "topBrand": "아시아나 항공",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -13541,8 +13541,8 @@
           "slot": 2,
           "industryKey": "532",
           "categoryName": "비만치료제",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "위고비 (노보 노디스크)",
           "channel": ""
         },
         {
@@ -13565,8 +13565,8 @@
           "slot": 5,
           "industryKey": "287",
           "categoryName": "생명보험",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "한화생명",
           "channel": ""
         },
         {
@@ -13613,8 +13613,8 @@
           "slot": 11,
           "industryKey": "528",
           "categoryName": "더마코스메틱",
-          "purchaseExp": "있음",
-          "topBrand": "닥터지(Dr.G)",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -13736,8 +13736,8 @@
           "slot": 2,
           "industryKey": "343",
           "categoryName": "다이렉트자동차보험",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "삼성화재다이렉트",
           "channel": ""
         },
         {
@@ -13824,8 +13824,8 @@
           "slot": 13,
           "industryKey": "228",
           "categoryName": "김치냉장고",
-          "purchaseExp": "있음",
-          "topBrand": "삼성 BESPOKE(비스포크)",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -14003,8 +14003,8 @@
           "slot": 11,
           "industryKey": "532",
           "categoryName": "비만치료제",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "위고비 (노보 노디스크)",
           "channel": ""
         },
         {
@@ -14337,8 +14337,8 @@
           "slot": 4,
           "industryKey": "98",
           "categoryName": "종합문구",
-          "purchaseExp": "있음",
-          "topBrand": "모닝글로리",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -14465,8 +14465,8 @@
           "slot": 20,
           "industryKey": "527",
           "categoryName": "텀블러",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "스타벅스 텀블러",
           "channel": ""
         }
       ],
@@ -14516,8 +14516,8 @@
           "slot": 2,
           "industryKey": "33",
           "categoryName": "프리미엄고함량비타민",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "종근당건강 아임비타 이뮨샷",
           "channel": ""
         },
         {
@@ -14620,8 +14620,8 @@
           "slot": 15,
           "industryKey": "547",
           "categoryName": "프리미엄 승용차(럭셔리 세단)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "메르세데스-벤츠",
           "channel": ""
         },
         {
@@ -14644,8 +14644,8 @@
           "slot": 18,
           "industryKey": "293",
           "categoryName": "전기레인지(인덕션)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "LG DIOS(디오스)",
           "channel": ""
         },
         {
@@ -14727,8 +14727,8 @@
           "slot": 4,
           "industryKey": "529",
           "categoryName": "다이어트 유산균",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "비에날씬(에이스바이옴)",
           "channel": ""
         },
         {
@@ -14783,8 +14783,8 @@
           "slot": 11,
           "industryKey": "532",
           "categoryName": "비만치료제",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "삭센다 (노보 노디스크)",
           "channel": ""
         },
         {
@@ -14855,8 +14855,8 @@
           "slot": 20,
           "industryKey": "253",
           "categoryName": "건강검진센터",
-          "purchaseExp": "있음",
-          "topBrand": "서울아산병원 건강증진센터",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         }
       ],
@@ -14922,8 +14922,8 @@
           "slot": 4,
           "industryKey": "231",
           "categoryName": "친환경페인트",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "숲으로(KCC)",
           "channel": ""
         },
         {
@@ -14986,8 +14986,8 @@
           "slot": 12,
           "industryKey": "271",
           "categoryName": "장기보험",
-          "purchaseExp": "있음",
-          "topBrand": "삼성화재",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -15141,8 +15141,8 @@
           "slot": 7,
           "industryKey": "257",
           "categoryName": "욕실위생도기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "아메리칸스탠다드",
           "channel": ""
         },
         {
@@ -15189,16 +15189,16 @@
           "slot": 13,
           "industryKey": "280",
           "categoryName": "가정용보일러",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "경동나비엔",
           "channel": ""
         },
         {
           "slot": 14,
           "industryKey": "78",
           "categoryName": "뷰티플랫폼",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "화해",
           "channel": ""
         },
         {
@@ -15221,8 +15221,8 @@
           "slot": 17,
           "industryKey": "324",
           "categoryName": "가정용보일러",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "귀뚜라미보일러",
           "channel": ""
         },
         {
@@ -15392,8 +15392,8 @@
           "slot": 14,
           "industryKey": "281",
           "categoryName": "맥주",
-          "purchaseExp": "있음",
-          "topBrand": "카스",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -15531,8 +15531,8 @@
           "slot": 7,
           "industryKey": "323",
           "categoryName": "엔진오일",
-          "purchaseExp": "있음",
-          "topBrand": "SK ZIC",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -15595,8 +15595,8 @@
           "slot": 15,
           "industryKey": "50",
           "categoryName": "복합쇼핑몰",
-          "purchaseExp": "있음",
-          "topBrand": "스타필드",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -15619,8 +15619,8 @@
           "slot": 18,
           "industryKey": "320",
           "categoryName": "신용카드",
-          "purchaseExp": "있음",
-          "topBrand": "삼성카드",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -15635,8 +15635,8 @@
           "slot": 20,
           "industryKey": "537",
           "categoryName": "시니어케어서비스",
-          "purchaseExp": "있음",
-          "topBrand": "KB골든라이프케어",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         }
       ],
@@ -15686,8 +15686,8 @@
           "slot": 2,
           "industryKey": "283",
           "categoryName": "휘발유",
-          "purchaseExp": "있음",
-          "topBrand": "SK에너지",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -15734,8 +15734,8 @@
           "slot": 8,
           "industryKey": "267",
           "categoryName": "사무용복합기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "신도리코",
           "channel": ""
         },
         {
@@ -15897,8 +15897,8 @@
           "slot": 4,
           "industryKey": "383",
           "categoryName": "장류",
-          "purchaseExp": "있음",
-          "topBrand": "해찬들",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -15937,16 +15937,16 @@
           "slot": 9,
           "industryKey": "539",
           "categoryName": "AI 외국어 학습 서비스",
-          "purchaseExp": "있음",
-          "topBrand": "스픽(Speak)",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
           "slot": 10,
           "industryKey": "262",
           "categoryName": "벽지",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "LX하우시스 지인(Z:IN) 벽지",
           "channel": ""
         },
         {
@@ -16025,8 +16025,8 @@
           "slot": 20,
           "industryKey": "2",
           "categoryName": "스마트워치/밴드",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "삼성 갤럭시워치",
           "channel": ""
         }
       ],
@@ -16188,8 +16188,8 @@
           "slot": 16,
           "industryKey": "272",
           "categoryName": "위장약(짜먹는현탁액)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "개비스콘",
           "channel": ""
         },
         {
@@ -16287,8 +16287,8 @@
           "slot": 4,
           "industryKey": "523",
           "categoryName": "척추의료기기",
-          "purchaseExp": "있음",
-          "topBrand": "세라젬",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -16303,8 +16303,8 @@
           "slot": 6,
           "industryKey": "47",
           "categoryName": "대형슈퍼마켓",
-          "purchaseExp": "있음",
-          "topBrand": "GS 더 프레시(GS THE FRESH)",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -16359,8 +16359,8 @@
           "slot": 13,
           "industryKey": "316",
           "categoryName": "프라이빗뱅킹",
-          "purchaseExp": "있음",
-          "topBrand": "골드앤와이즈(GOLD&WISE)(KB국민은행)",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -16391,8 +16391,8 @@
           "slot": 17,
           "industryKey": "303",
           "categoryName": "임플란트",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "덴티움",
           "channel": ""
         },
         {
@@ -16415,8 +16415,8 @@
           "slot": 20,
           "industryKey": "102",
           "categoryName": "온라인외국어학원",
-          "purchaseExp": "있음",
-          "topBrand": "시원스쿨",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         }
       ],
@@ -16490,8 +16490,8 @@
           "slot": 5,
           "industryKey": "5",
           "categoryName": "떠먹는 요구르트",
-          "purchaseExp": "있음",
-          "topBrand": "비요뜨",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -16717,8 +16717,8 @@
           "slot": 9,
           "industryKey": "541",
           "categoryName": "미용의료 플랫폼",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "강남언니",
           "channel": ""
         },
         {
@@ -16733,16 +16733,16 @@
           "slot": 11,
           "industryKey": "355",
           "categoryName": "IPTV(인터넷TV)",
-          "purchaseExp": "있음",
-          "topBrand": "U+tv",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
           "slot": 12,
           "industryKey": "31",
           "categoryName": "두유",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "삼육두유",
           "channel": ""
         },
         {
@@ -16773,24 +16773,24 @@
           "slot": 16,
           "industryKey": "426",
           "categoryName": "밀폐용기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "락앤락(LOCK&LOCK)",
           "channel": ""
         },
         {
           "slot": 17,
           "industryKey": "337",
           "categoryName": "전통주(막걸리)",
-          "purchaseExp": "있음",
-          "topBrand": "장수",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
           "slot": 18,
           "industryKey": "42",
           "categoryName": "소화제",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "까스활명수-큐(부채표)",
           "channel": ""
         },
         {
@@ -16952,16 +16952,16 @@
           "slot": 14,
           "industryKey": "95",
           "categoryName": "학생교복",
-          "purchaseExp": "있음",
-          "topBrand": "스마트학생복",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
           "slot": 15,
           "industryKey": "332",
           "categoryName": "의류관리기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "LG TROMM styler(트롬 스타일러)",
           "channel": ""
         },
         {
@@ -17059,8 +17059,8 @@
           "slot": 3,
           "industryKey": "260",
           "categoryName": "가전렌탈서비스",
-          "purchaseExp": "있음",
-          "topBrand": "LG전자 (LG하이케어솔루션)",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -17155,8 +17155,8 @@
           "slot": 15,
           "industryKey": "311",
           "categoryName": "로봇청소기",
-          "purchaseExp": "있음",
-          "topBrand": "로보락",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -17318,8 +17318,8 @@
           "slot": 11,
           "industryKey": "343",
           "categoryName": "다이렉트자동차보험",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "DB손해보험다이렉트",
           "channel": ""
         },
         {
@@ -17350,8 +17350,8 @@
           "slot": 15,
           "industryKey": "74",
           "categoryName": "그릭요거트",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "요즘(YOZM) 그릭요거트",
           "channel": ""
         },
         {
@@ -17569,8 +17569,8 @@
           "slot": 18,
           "industryKey": "83",
           "categoryName": "알뜰폰(MVNO)",
-          "purchaseExp": "있음",
-          "topBrand": "U+모바일(LG유플러스 미디어로그)",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -17660,8 +17660,8 @@
           "slot": 5,
           "industryKey": "302",
           "categoryName": "면세점",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "신세계면세점",
           "channel": ""
         },
         {
@@ -17676,8 +17676,8 @@
           "slot": 7,
           "industryKey": "349",
           "categoryName": "전기자동차",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "테슬라",
           "channel": ""
         },
         {
@@ -17692,8 +17692,8 @@
           "slot": 9,
           "industryKey": "305",
           "categoryName": "비데",
-          "purchaseExp": "있음",
-          "topBrand": "코웨이 비데",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -17716,8 +17716,8 @@
           "slot": 12,
           "industryKey": "226",
           "categoryName": "창호재",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "LX하우시스 Z:IN(지인) 창호",
           "channel": ""
         },
         {
@@ -17764,8 +17764,8 @@
           "slot": 18,
           "industryKey": "307",
           "categoryName": "아파트",
-          "purchaseExp": "있음",
-          "topBrand": "삼성 래미안",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -17863,8 +17863,8 @@
           "slot": 6,
           "industryKey": "43",
           "categoryName": "모빌리티(택시)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "카카오T",
           "channel": ""
         },
         {
@@ -17959,8 +17959,8 @@
           "slot": 18,
           "industryKey": "39",
           "categoryName": "변비약",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "둘코락스",
           "channel": ""
         },
         {
@@ -18042,8 +18042,8 @@
           "slot": 4,
           "industryKey": "301",
           "categoryName": "유산균제품",
-          "purchaseExp": "있음",
-          "topBrand": "락토핏(종근당건강)",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -18106,8 +18106,8 @@
           "slot": 12,
           "industryKey": "359",
           "categoryName": "중고차플랫폼",
-          "purchaseExp": "있음",
-          "topBrand": "엔카",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -18162,8 +18162,8 @@
           "slot": 19,
           "industryKey": "357",
           "categoryName": "부동산플랫폼",
-          "purchaseExp": "있음",
-          "topBrand": "네이버페이 부동산",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -18253,8 +18253,8 @@
           "slot": 6,
           "industryKey": "545",
           "categoryName": "일반 승용차(일반 세단, 해치백)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "기아 K5",
           "channel": ""
         },
         {
@@ -18317,8 +18317,8 @@
           "slot": 14,
           "industryKey": "18",
           "categoryName": "생성형 AI",
-          "purchaseExp": "있음",
-          "topBrand": "Claude",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -18357,8 +18357,8 @@
           "slot": 19,
           "industryKey": "289",
           "categoryName": "대형호텔",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "신라호텔 서울",
           "channel": ""
         },
         {
@@ -39398,8 +39398,8 @@
           "slot": 5,
           "industryKey": "275",
           "categoryName": "자동차용품",
-          "purchaseExp": "있음",
-          "topBrand": "불스원",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -39478,8 +39478,8 @@
           "slot": 15,
           "industryKey": "360",
           "categoryName": "빔프로젝터",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "LG 시네빔",
           "channel": ""
         },
         {
@@ -42930,8 +42930,8 @@
           "slot": 14,
           "industryKey": "536",
           "categoryName": "지역거점 종합병원",
-          "purchaseExp": "있음",
-          "topBrand": "경북대학교병원",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -54224,16 +54224,16 @@
           "slot": 5,
           "industryKey": "60",
           "categoryName": "침대",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "시몬스",
           "channel": ""
         },
         {
           "slot": 6,
           "industryKey": "71",
           "categoryName": "즉석밥",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "CJ제일제당 햇반",
           "channel": ""
         },
         {
@@ -54272,8 +54272,8 @@
           "slot": 11,
           "industryKey": "300",
           "categoryName": "자동차배터리",
-          "purchaseExp": "있음",
-          "topBrand": "델코",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -54288,8 +54288,8 @@
           "slot": 13,
           "industryKey": "535",
           "categoryName": "전기차 충전 서비스",
-          "purchaseExp": "있음",
-          "topBrand": "GS차지비",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -54320,8 +54320,8 @@
           "slot": 17,
           "industryKey": "67",
           "categoryName": "오프라인외국어학원",
-          "purchaseExp": "있음",
-          "topBrand": "YBM어학원",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -54336,8 +54336,8 @@
           "slot": 19,
           "industryKey": "79",
           "categoryName": "상처/흉터치료제",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "마데카솔",
           "channel": ""
         },
         {
@@ -56351,8 +56351,8 @@
           "slot": 4,
           "industryKey": "331",
           "categoryName": "프리미엄아파트",
-          "purchaseExp": "있음",
-          "topBrand": "현대건설 디 에이치(THE H)",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -56375,8 +56375,8 @@
           "slot": 7,
           "industryKey": "531",
           "categoryName": "에너지드링크",
-          "purchaseExp": "있음",
-          "topBrand": "핫식스",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -56538,8 +56538,8 @@
           "slot": 3,
           "industryKey": "322",
           "categoryName": "소염진통제",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "케토톱",
           "channel": ""
         },
         {
@@ -56773,8 +56773,8 @@
           "slot": 8,
           "industryKey": "287",
           "categoryName": "생명보험",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "삼성생명",
           "channel": ""
         },
         {
@@ -56813,8 +56813,8 @@
           "slot": 13,
           "industryKey": "257",
           "categoryName": "욕실위생도기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "아메리칸스탠다드",
           "channel": ""
         },
         {
@@ -56853,8 +56853,8 @@
           "slot": 18,
           "industryKey": "312",
           "categoryName": "욕실리모델링",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "한샘리하우스(한샘바스)",
           "channel": ""
         },
         {
@@ -56936,8 +56936,8 @@
           "slot": 4,
           "industryKey": "236",
           "categoryName": "가상자산거래소",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "업비트",
           "channel": ""
         },
         {
@@ -56960,8 +56960,8 @@
           "slot": 7,
           "industryKey": "344",
           "categoryName": "카셰어링",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "쏘카",
           "channel": ""
         },
         {
@@ -57040,8 +57040,8 @@
           "slot": 17,
           "industryKey": "547",
           "categoryName": "프리미엄 승용차(럭셔리 세단)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "제네시스",
           "channel": ""
         },
         {
@@ -57064,8 +57064,8 @@
           "slot": 20,
           "industryKey": "257",
           "categoryName": "욕실위생도기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "대림바스",
           "channel": ""
         }
       ],
@@ -57155,8 +57155,8 @@
           "slot": 7,
           "industryKey": "236",
           "categoryName": "가상자산거래소",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "업비트",
           "channel": ""
         },
         {
@@ -57171,8 +57171,8 @@
           "slot": 9,
           "industryKey": "40",
           "categoryName": "기능성 마시는 요구르트",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "윌",
           "channel": ""
         },
         {
@@ -57302,8 +57302,8 @@
           "slot": 1,
           "industryKey": "24",
           "categoryName": "TV",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "필립스",
           "channel": ""
         },
         {
@@ -57382,16 +57382,16 @@
           "slot": 11,
           "industryKey": "237",
           "categoryName": "커피머신",
-          "purchaseExp": "있음",
-          "topBrand": "네스프레소",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
           "slot": 12,
           "industryKey": "348",
           "categoryName": "종합숙박예약플랫폼",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "여기어때",
           "channel": ""
         },
         {
@@ -57497,8 +57497,8 @@
           "slot": 1,
           "industryKey": "97",
           "categoryName": "초등교육서비스",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "교원 구몬",
           "channel": ""
         },
         {
@@ -57593,8 +57593,8 @@
           "slot": 13,
           "industryKey": "326",
           "categoryName": "음식물처리기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "스마트 카라",
           "channel": ""
         },
         {
@@ -57625,8 +57625,8 @@
           "slot": 17,
           "industryKey": "263",
           "categoryName": "금융지주(그룹)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "KB금융그룹",
           "channel": ""
         },
         {
@@ -57649,8 +57649,8 @@
           "slot": 20,
           "industryKey": "547",
           "categoryName": "프리미엄 승용차(럭셔리 세단)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "메르세데스-벤츠",
           "channel": ""
         }
       ],
@@ -57788,8 +57788,8 @@
           "slot": 13,
           "industryKey": "230",
           "categoryName": "은퇴설계금융서비스",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "KB골든라이프",
           "channel": ""
         },
         {
@@ -57828,8 +57828,8 @@
           "slot": 18,
           "industryKey": "81",
           "categoryName": "탄산음료",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "코카콜라",
           "channel": ""
         },
         {
@@ -58114,8 +58114,8 @@
           "slot": 5,
           "industryKey": "82",
           "categoryName": "저비용항공(LCC)",
-          "purchaseExp": "있음",
-          "topBrand": "제주항공",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -58170,8 +58170,8 @@
           "slot": 12,
           "industryKey": "88",
           "categoryName": "워터파크",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "비발디 오션월드",
           "channel": ""
         },
         {
@@ -58226,8 +58226,8 @@
           "slot": 19,
           "industryKey": "263",
           "categoryName": "금융지주(그룹)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "KB금융그룹",
           "channel": ""
         },
         {
@@ -58333,8 +58333,8 @@
           "slot": 8,
           "industryKey": "306",
           "categoryName": "식기세척기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "LG Objet(오브제)",
           "channel": ""
         },
         {
@@ -58357,8 +58357,8 @@
           "slot": 11,
           "industryKey": "310",
           "categoryName": "담배",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "에쎄(순, 골든리프, 체인지업, 로열팰리스)",
           "channel": ""
         },
         {
@@ -58397,8 +58397,8 @@
           "slot": 16,
           "industryKey": "261",
           "categoryName": "밥솥",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "쿠쿠",
           "channel": ""
         },
         {
@@ -58429,8 +58429,8 @@
           "slot": 20,
           "industryKey": "251",
           "categoryName": "전자전문점",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "롯데 하이마트",
           "channel": ""
         }
       ],
@@ -59294,8 +59294,8 @@
           "slot": 3,
           "industryKey": "226",
           "categoryName": "창호재",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "LX하우시스 Z:IN(지인) 창호",
           "channel": ""
         },
         {
@@ -59310,8 +59310,8 @@
           "slot": 5,
           "industryKey": "250",
           "categoryName": "주유소",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "SK주유소",
           "channel": ""
         },
         {
@@ -59350,16 +59350,16 @@
           "slot": 10,
           "industryKey": "263",
           "categoryName": "금융지주(그룹)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "신한금융그룹",
           "channel": ""
         },
         {
           "slot": 11,
           "industryKey": "21",
           "categoryName": "아이스크림",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "메로나",
           "channel": ""
         },
         {
@@ -59374,8 +59374,8 @@
           "slot": 13,
           "industryKey": "14",
           "categoryName": "중고등교재",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "개념원리(개념원리)",
           "channel": ""
         },
         {
@@ -59422,8 +59422,8 @@
           "slot": 19,
           "industryKey": "18",
           "categoryName": "생성형 AI",
-          "purchaseExp": "있음",
-          "topBrand": "ChatGPT",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -59537,8 +59537,8 @@
           "slot": 9,
           "industryKey": "248",
           "categoryName": "자동차정비/관리",
-          "purchaseExp": "있음",
-          "topBrand": "현대 블루핸즈",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -59569,8 +59569,8 @@
           "slot": 13,
           "industryKey": "99",
           "categoryName": "인터넷서점",
-          "purchaseExp": "있음",
-          "topBrand": "교보문고",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -59601,8 +59601,8 @@
           "slot": 17,
           "industryKey": "64",
           "categoryName": "테마파크",
-          "purchaseExp": "있음",
-          "topBrand": "에버랜드",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -59617,8 +59617,8 @@
           "slot": 19,
           "industryKey": "254",
           "categoryName": "탈모치료제",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "판시딜(동국제약)",
           "channel": ""
         },
         {
@@ -59788,8 +59788,8 @@
           "slot": 16,
           "industryKey": "310",
           "categoryName": "담배",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "에쎄(순, 골든리프, 체인지업, 로열팰리스)",
           "channel": ""
         },
         {
@@ -59879,8 +59879,8 @@
           "slot": 3,
           "industryKey": "274",
           "categoryName": "환기청정기",
-          "purchaseExp": "있음",
-          "topBrand": "경동나비엔 키친플러스",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -59919,8 +59919,8 @@
           "slot": 8,
           "industryKey": "321",
           "categoryName": "궐련형전자담배",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "아이코스",
           "channel": ""
         },
         {
@@ -59943,8 +59943,8 @@
           "slot": 11,
           "industryKey": "531",
           "categoryName": "에너지드링크",
-          "purchaseExp": "있음",
-          "topBrand": "핫식스",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -60170,16 +60170,16 @@
           "slot": 15,
           "industryKey": "297",
           "categoryName": "채용 플랫폼",
-          "purchaseExp": "있음",
-          "topBrand": "사람인",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
           "slot": 16,
           "industryKey": "23",
           "categoryName": "우유",
-          "purchaseExp": "있음",
-          "topBrand": "서울 우유",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -60194,8 +60194,8 @@
           "slot": 18,
           "industryKey": "294",
           "categoryName": "비즈니스캐주얼",
-          "purchaseExp": "있음",
-          "topBrand": "폴로",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -60341,8 +60341,8 @@
           "slot": 12,
           "industryKey": "38",
           "categoryName": "에너지젤(파워젤)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "하이뮨 아미노포텐",
           "channel": ""
         },
         {
@@ -60576,16 +60576,16 @@
           "slot": 17,
           "industryKey": "525",
           "categoryName": "참치액",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "한라 참치액",
           "channel": ""
         },
         {
           "slot": 18,
           "industryKey": "232",
           "categoryName": "펫보험(반려견/반려묘보험)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "KB금쪽같은펫보험(KB손해보험)",
           "channel": ""
         },
         {
@@ -60755,8 +60755,8 @@
           "slot": 15,
           "industryKey": "257",
           "categoryName": "욕실위생도기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "대림바스",
           "channel": ""
         },
         {
@@ -62276,8 +62276,8 @@
           "slot": 11,
           "industryKey": "68",
           "categoryName": "초고속인터넷",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "KT 기가 인터넷",
           "channel": ""
         },
         {
@@ -62308,8 +62308,8 @@
           "slot": 15,
           "industryKey": "504",
           "categoryName": "아토피케어제품",
-          "purchaseExp": "있음",
-          "topBrand": "피지오겔",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -62463,8 +62463,8 @@
           "slot": 10,
           "industryKey": "22",
           "categoryName": "가정용제습기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "위닉스 뽀송(위닉스 제습기)",
           "channel": ""
         },
         {
@@ -62535,8 +62535,8 @@
           "slot": 19,
           "industryKey": "257",
           "categoryName": "욕실위생도기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "아메리칸스탠다드",
           "channel": ""
         },
         {
@@ -62602,8 +62602,8 @@
           "slot": 3,
           "industryKey": "279",
           "categoryName": "전자책/오디오북 플랫폼",
-          "purchaseExp": "있음",
-          "topBrand": "리디",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -62650,8 +62650,8 @@
           "slot": 9,
           "industryKey": "100",
           "categoryName": "브랜드학원",
-          "purchaseExp": "있음",
-          "topBrand": "메가스터디",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -62666,8 +62666,8 @@
           "slot": 11,
           "industryKey": "310",
           "categoryName": "담배",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "말보로",
           "channel": ""
         },
         {
@@ -63104,16 +63104,16 @@
           "slot": 17,
           "industryKey": "33",
           "categoryName": "프리미엄고함량비타민",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "동아제약 오쏘몰 이뮨",
           "channel": ""
         },
         {
           "slot": 18,
           "industryKey": "446",
           "categoryName": "뷰티케어가전",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "메디큐브 에이지알 부스터 프로",
           "channel": ""
         },
         {
@@ -63219,8 +63219,8 @@
           "slot": 7,
           "industryKey": "73",
           "categoryName": "비빔/볶음라면",
-          "purchaseExp": "있음",
-          "topBrand": "팔도비빔면",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -63267,8 +63267,8 @@
           "slot": 13,
           "industryKey": "242",
           "categoryName": "렌터카",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "롯데렌터카",
           "channel": ""
         },
         {
@@ -63390,8 +63390,8 @@
           "slot": 4,
           "industryKey": "9",
           "categoryName": "감기약",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "판피린",
           "channel": ""
         },
         {
@@ -63689,8 +63689,8 @@
           "slot": 17,
           "industryKey": "532",
           "categoryName": "비만치료제",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "삭센다 (노보 노디스크)",
           "channel": ""
         },
         {
@@ -63812,8 +63812,8 @@
           "slot": 8,
           "industryKey": "220",
           "categoryName": "농산물",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "임금님표이천 쌀",
           "channel": ""
         },
         {
@@ -64597,8 +64597,8 @@
           "slot": 9,
           "industryKey": "504",
           "categoryName": "아토피케어제품",
-          "purchaseExp": "있음",
-          "topBrand": "피지오겔",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -64621,8 +64621,8 @@
           "slot": 12,
           "industryKey": "45",
           "categoryName": "자양강장제",
-          "purchaseExp": "있음",
-          "topBrand": "우루사",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -64661,8 +64661,8 @@
           "slot": 17,
           "industryKey": "282",
           "categoryName": "항공(FSC)",
-          "purchaseExp": "있음",
-          "topBrand": "아시아나 항공",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -64736,8 +64736,8 @@
           "slot": 2,
           "industryKey": "532",
           "categoryName": "비만치료제",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "위고비 (노보 노디스크)",
           "channel": ""
         },
         {
@@ -64760,8 +64760,8 @@
           "slot": 5,
           "industryKey": "287",
           "categoryName": "생명보험",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "한화생명",
           "channel": ""
         },
         {
@@ -64808,8 +64808,8 @@
           "slot": 11,
           "industryKey": "528",
           "categoryName": "더마코스메틱",
-          "purchaseExp": "있음",
-          "topBrand": "닥터지(Dr.G)",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -64931,8 +64931,8 @@
           "slot": 2,
           "industryKey": "343",
           "categoryName": "다이렉트자동차보험",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "삼성화재다이렉트",
           "channel": ""
         },
         {
@@ -65019,8 +65019,8 @@
           "slot": 13,
           "industryKey": "228",
           "categoryName": "김치냉장고",
-          "purchaseExp": "있음",
-          "topBrand": "삼성 BESPOKE(비스포크)",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -65198,8 +65198,8 @@
           "slot": 11,
           "industryKey": "532",
           "categoryName": "비만치료제",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "위고비 (노보 노디스크)",
           "channel": ""
         },
         {
@@ -65532,8 +65532,8 @@
           "slot": 4,
           "industryKey": "98",
           "categoryName": "종합문구",
-          "purchaseExp": "있음",
-          "topBrand": "모닝글로리",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -65660,8 +65660,8 @@
           "slot": 20,
           "industryKey": "527",
           "categoryName": "텀블러",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "스타벅스 텀블러",
           "channel": ""
         }
       ],
@@ -65711,8 +65711,8 @@
           "slot": 2,
           "industryKey": "33",
           "categoryName": "프리미엄고함량비타민",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "종근당건강 아임비타 이뮨샷",
           "channel": ""
         },
         {
@@ -65815,8 +65815,8 @@
           "slot": 15,
           "industryKey": "547",
           "categoryName": "프리미엄 승용차(럭셔리 세단)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "메르세데스-벤츠",
           "channel": ""
         },
         {
@@ -65839,8 +65839,8 @@
           "slot": 18,
           "industryKey": "293",
           "categoryName": "전기레인지(인덕션)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "LG DIOS(디오스)",
           "channel": ""
         },
         {
@@ -65922,8 +65922,8 @@
           "slot": 4,
           "industryKey": "529",
           "categoryName": "다이어트 유산균",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "비에날씬(에이스바이옴)",
           "channel": ""
         },
         {
@@ -65978,8 +65978,8 @@
           "slot": 11,
           "industryKey": "532",
           "categoryName": "비만치료제",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "삭센다 (노보 노디스크)",
           "channel": ""
         },
         {
@@ -66050,8 +66050,8 @@
           "slot": 20,
           "industryKey": "253",
           "categoryName": "건강검진센터",
-          "purchaseExp": "있음",
-          "topBrand": "서울아산병원 건강증진센터",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         }
       ],
@@ -66117,8 +66117,8 @@
           "slot": 4,
           "industryKey": "231",
           "categoryName": "친환경페인트",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "숲으로(KCC)",
           "channel": ""
         },
         {
@@ -66181,8 +66181,8 @@
           "slot": 12,
           "industryKey": "271",
           "categoryName": "장기보험",
-          "purchaseExp": "있음",
-          "topBrand": "삼성화재",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -66336,8 +66336,8 @@
           "slot": 7,
           "industryKey": "257",
           "categoryName": "욕실위생도기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "아메리칸스탠다드",
           "channel": ""
         },
         {
@@ -66384,16 +66384,16 @@
           "slot": 13,
           "industryKey": "280",
           "categoryName": "가정용보일러",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "경동나비엔",
           "channel": ""
         },
         {
           "slot": 14,
           "industryKey": "78",
           "categoryName": "뷰티플랫폼",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "화해",
           "channel": ""
         },
         {
@@ -66416,8 +66416,8 @@
           "slot": 17,
           "industryKey": "324",
           "categoryName": "가정용보일러",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "귀뚜라미보일러",
           "channel": ""
         },
         {
@@ -66587,8 +66587,8 @@
           "slot": 14,
           "industryKey": "281",
           "categoryName": "맥주",
-          "purchaseExp": "있음",
-          "topBrand": "카스",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -66726,8 +66726,8 @@
           "slot": 7,
           "industryKey": "323",
           "categoryName": "엔진오일",
-          "purchaseExp": "있음",
-          "topBrand": "SK ZIC",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -66790,8 +66790,8 @@
           "slot": 15,
           "industryKey": "50",
           "categoryName": "복합쇼핑몰",
-          "purchaseExp": "있음",
-          "topBrand": "스타필드",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -66814,8 +66814,8 @@
           "slot": 18,
           "industryKey": "320",
           "categoryName": "신용카드",
-          "purchaseExp": "있음",
-          "topBrand": "삼성카드",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -66830,8 +66830,8 @@
           "slot": 20,
           "industryKey": "537",
           "categoryName": "시니어케어서비스",
-          "purchaseExp": "있음",
-          "topBrand": "KB골든라이프케어",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         }
       ],
@@ -66881,8 +66881,8 @@
           "slot": 2,
           "industryKey": "283",
           "categoryName": "휘발유",
-          "purchaseExp": "있음",
-          "topBrand": "SK에너지",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -66929,8 +66929,8 @@
           "slot": 8,
           "industryKey": "267",
           "categoryName": "사무용복합기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "신도리코",
           "channel": ""
         },
         {
@@ -67092,8 +67092,8 @@
           "slot": 4,
           "industryKey": "383",
           "categoryName": "장류",
-          "purchaseExp": "있음",
-          "topBrand": "해찬들",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -67132,16 +67132,16 @@
           "slot": 9,
           "industryKey": "539",
           "categoryName": "AI 외국어 학습 서비스",
-          "purchaseExp": "있음",
-          "topBrand": "스픽(Speak)",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
           "slot": 10,
           "industryKey": "262",
           "categoryName": "벽지",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "LX하우시스 지인(Z:IN) 벽지",
           "channel": ""
         },
         {
@@ -67220,8 +67220,8 @@
           "slot": 20,
           "industryKey": "2",
           "categoryName": "스마트워치/밴드",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "삼성 갤럭시워치",
           "channel": ""
         }
       ],
@@ -67383,8 +67383,8 @@
           "slot": 16,
           "industryKey": "272",
           "categoryName": "위장약(짜먹는현탁액)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "개비스콘",
           "channel": ""
         },
         {
@@ -67482,8 +67482,8 @@
           "slot": 4,
           "industryKey": "523",
           "categoryName": "척추의료기기",
-          "purchaseExp": "있음",
-          "topBrand": "세라젬",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -67498,8 +67498,8 @@
           "slot": 6,
           "industryKey": "47",
           "categoryName": "대형슈퍼마켓",
-          "purchaseExp": "있음",
-          "topBrand": "GS 더 프레시(GS THE FRESH)",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -67554,8 +67554,8 @@
           "slot": 13,
           "industryKey": "316",
           "categoryName": "프라이빗뱅킹",
-          "purchaseExp": "있음",
-          "topBrand": "골드앤와이즈(GOLD&WISE)(KB국민은행)",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -67586,8 +67586,8 @@
           "slot": 17,
           "industryKey": "303",
           "categoryName": "임플란트",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "덴티움",
           "channel": ""
         },
         {
@@ -67610,8 +67610,8 @@
           "slot": 20,
           "industryKey": "102",
           "categoryName": "온라인외국어학원",
-          "purchaseExp": "있음",
-          "topBrand": "시원스쿨",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         }
       ],
@@ -67685,8 +67685,8 @@
           "slot": 5,
           "industryKey": "5",
           "categoryName": "떠먹는 요구르트",
-          "purchaseExp": "있음",
-          "topBrand": "비요뜨",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -67912,8 +67912,8 @@
           "slot": 9,
           "industryKey": "541",
           "categoryName": "미용의료 플랫폼",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "강남언니",
           "channel": ""
         },
         {
@@ -67928,16 +67928,16 @@
           "slot": 11,
           "industryKey": "355",
           "categoryName": "IPTV(인터넷TV)",
-          "purchaseExp": "있음",
-          "topBrand": "U+tv",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
           "slot": 12,
           "industryKey": "31",
           "categoryName": "두유",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "삼육두유",
           "channel": ""
         },
         {
@@ -67968,24 +67968,24 @@
           "slot": 16,
           "industryKey": "426",
           "categoryName": "밀폐용기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "락앤락(LOCK&LOCK)",
           "channel": ""
         },
         {
           "slot": 17,
           "industryKey": "337",
           "categoryName": "전통주(막걸리)",
-          "purchaseExp": "있음",
-          "topBrand": "장수",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
           "slot": 18,
           "industryKey": "42",
           "categoryName": "소화제",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "까스활명수-큐(부채표)",
           "channel": ""
         },
         {
@@ -68147,16 +68147,16 @@
           "slot": 14,
           "industryKey": "95",
           "categoryName": "학생교복",
-          "purchaseExp": "있음",
-          "topBrand": "스마트학생복",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
           "slot": 15,
           "industryKey": "332",
           "categoryName": "의류관리기",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "LG TROMM styler(트롬 스타일러)",
           "channel": ""
         },
         {
@@ -68254,8 +68254,8 @@
           "slot": 3,
           "industryKey": "260",
           "categoryName": "가전렌탈서비스",
-          "purchaseExp": "있음",
-          "topBrand": "LG전자 (LG하이케어솔루션)",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -68350,8 +68350,8 @@
           "slot": 15,
           "industryKey": "311",
           "categoryName": "로봇청소기",
-          "purchaseExp": "있음",
-          "topBrand": "로보락",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -68513,8 +68513,8 @@
           "slot": 11,
           "industryKey": "343",
           "categoryName": "다이렉트자동차보험",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "DB손해보험다이렉트",
           "channel": ""
         },
         {
@@ -68545,8 +68545,8 @@
           "slot": 15,
           "industryKey": "74",
           "categoryName": "그릭요거트",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "요즘(YOZM) 그릭요거트",
           "channel": ""
         },
         {
@@ -68764,8 +68764,8 @@
           "slot": 18,
           "industryKey": "83",
           "categoryName": "알뜰폰(MVNO)",
-          "purchaseExp": "있음",
-          "topBrand": "U+모바일(LG유플러스 미디어로그)",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -68855,8 +68855,8 @@
           "slot": 5,
           "industryKey": "302",
           "categoryName": "면세점",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "신세계면세점",
           "channel": ""
         },
         {
@@ -68871,8 +68871,8 @@
           "slot": 7,
           "industryKey": "349",
           "categoryName": "전기자동차",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "테슬라",
           "channel": ""
         },
         {
@@ -68887,8 +68887,8 @@
           "slot": 9,
           "industryKey": "305",
           "categoryName": "비데",
-          "purchaseExp": "있음",
-          "topBrand": "코웨이 비데",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -68911,8 +68911,8 @@
           "slot": 12,
           "industryKey": "226",
           "categoryName": "창호재",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "LX하우시스 Z:IN(지인) 창호",
           "channel": ""
         },
         {
@@ -68959,8 +68959,8 @@
           "slot": 18,
           "industryKey": "307",
           "categoryName": "아파트",
-          "purchaseExp": "있음",
-          "topBrand": "삼성 래미안",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -69058,8 +69058,8 @@
           "slot": 6,
           "industryKey": "43",
           "categoryName": "모빌리티(택시)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "카카오T",
           "channel": ""
         },
         {
@@ -69154,8 +69154,8 @@
           "slot": 18,
           "industryKey": "39",
           "categoryName": "변비약",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "둘코락스",
           "channel": ""
         },
         {
@@ -69237,8 +69237,8 @@
           "slot": 4,
           "industryKey": "301",
           "categoryName": "유산균제품",
-          "purchaseExp": "있음",
-          "topBrand": "락토핏(종근당건강)",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -69301,8 +69301,8 @@
           "slot": 12,
           "industryKey": "359",
           "categoryName": "중고차플랫폼",
-          "purchaseExp": "있음",
-          "topBrand": "엔카",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -69357,8 +69357,8 @@
           "slot": 19,
           "industryKey": "357",
           "categoryName": "부동산플랫폼",
-          "purchaseExp": "있음",
-          "topBrand": "네이버페이 부동산",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -69448,8 +69448,8 @@
           "slot": 6,
           "industryKey": "545",
           "categoryName": "일반 승용차(일반 세단, 해치백)",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "기아 K5",
           "channel": ""
         },
         {
@@ -69512,8 +69512,8 @@
           "slot": 14,
           "industryKey": "18",
           "categoryName": "생성형 AI",
-          "purchaseExp": "있음",
-          "topBrand": "Claude",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -69552,8 +69552,8 @@
           "slot": 19,
           "industryKey": "289",
           "categoryName": "대형호텔",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "신라호텔 서울",
           "channel": ""
         },
         {
@@ -90593,8 +90593,8 @@
           "slot": 5,
           "industryKey": "275",
           "categoryName": "자동차용품",
-          "purchaseExp": "있음",
-          "topBrand": "불스원",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
@@ -90673,8 +90673,8 @@
           "slot": 15,
           "industryKey": "360",
           "categoryName": "빔프로젝터",
-          "purchaseExp": "없음",
-          "topBrand": "없음",
+          "purchaseExp": "있음",
+          "topBrand": "LG 시네빔",
           "channel": ""
         },
         {
@@ -94125,8 +94125,8 @@
           "slot": 14,
           "industryKey": "536",
           "categoryName": "지역거점 종합병원",
-          "purchaseExp": "있음",
-          "topBrand": "경북대학교병원",
+          "purchaseExp": "없음",
+          "topBrand": "없음",
           "channel": ""
         },
         {
