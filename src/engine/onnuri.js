@@ -106,7 +106,10 @@ export function getMasterDBStatus() {
 function normalizeMarketSynonym(str = '') {
   return String(str || '')
     .replace(/\s+/g, '')
-    .replace(/지하쇼핑센터|지하도상점가|지하도상가|지하상점가|지하상가|지하센터/g, '지하센터')
+    .replace(/일번가/g, '1번가')
+    .replace(/이번가/g, '2번가')
+    .replace(/삼번가/g, '3번가')
+    .replace(/지하쇼핑몰|지하쇼핑센터|지하도상점가|지하도상가|지하상점가|지하상가|지하시장|지하센터/g, '지하센터')
     .replace(/쇼핑센터/g, '센터');
 }
 
@@ -129,6 +132,7 @@ export function findMarketInMasterDB(marketName = '', regionCode = '', districtC
   const cleanQuery = rawQuery.replace(/\s+/g, '');
   const synQuery = normalizeMarketSynonym(rawQuery);
   const coreQuery = extractMarketCoreKey(rawQuery);
+  const queryIsUnderground = /지하/.test(rawQuery);
 
   // 1차: 완전 일치 (단, 지역 코드가 지정된 경우 동일 지역 우선 확인)
   if (db.markets[rawQuery]) {
@@ -138,7 +142,7 @@ export function findMarketInMasterDB(marketName = '', regionCode = '', districtC
     }
   }
 
-  // 2차: 공백 제거 일치 또는 동의어 정규화 완전 일치 (예: '잠실역지하센터' === '잠실역지하쇼핑센터')
+  // 2차: 공백 제거 일치 또는 동의어 정규화 완전 일치 (예: '안양1번가지하쇼핑몰' === '안양일번가 지하쇼핑몰')
   let fallbackExact = null;
   for (const [mName, mData] of Object.entries(db.markets)) {
     const cleanName = mName.replace(/\s+/g, '');
@@ -158,6 +162,10 @@ export function findMarketInMasterDB(marketName = '', regionCode = '', districtC
     const synName = normalizeMarketSynonym(mName);
     const coreName = extractMarketCoreKey(mName);
     if (cleanName.length < 2 || cleanQuery.length < 2) continue;
+
+    // 지하상가 ↔ 지상상점가 교차 오매칭 원천 차단
+    const candIsUnderground = /지하/.test(mName);
+    if (queryIsUnderground !== candIsUnderground) continue;
 
     // 지역(시/도)이 명시된 경우 타 시/도의 부분 일치 후보가 오매칭되는 것을 원천 차단
     const isSameRegion = !regionCode || !mData.regionCode || mData.regionCode === regionCode;

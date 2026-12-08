@@ -2150,6 +2150,66 @@ export function seedInitialCampaigns({
     } catch (daanalErr) {
       console.warn('[CampaignSeeder] 소상공인 불공정거래 실태조사 캠페인 시드 경고:', daanalErr.message);
     }
+
+    // [케이스탯 전통시장 점포주] 안양1번가지하쇼핑몰 재입력 30건 (송춘희 · 의류신발 23 / 기타소매 7) 자동 시드
+    try {
+      const ugCampId = 'camp_kstat_anyang1_ug_30';
+      const ugFile = 'quota_onnuri_2026_안양1번가지하쇼핑몰_업종별30개_조사쿼터.json';
+      const ugPath = resolveQuotaReadPath(ugFile, quotasDir);
+      if (fs.existsSync(ugPath)) {
+        const ugJson = JSON.parse(fs.readFileSync(ugPath, 'utf-8'));
+        const ugList = ugJson.data || [];
+        if (ugList.length > 0) {
+          const allNow = CampaignStore.getAllCampaigns();
+          const existingUg = allNow.find(c => c.id === ugCampId);
+          if (!existingUg) {
+            const baseSource =
+              allNow.find(c => (!c.surveyType || c.surveyType === 'kstat_store') && c.masterBaseline && c.masterBaseline.groups) ||
+              allNow.find(c => (!c.surveyType || c.surveyType === 'kstat_store') && c.masterBaseline);
+            const inheritedBaseline = baseSource?.masterBaseline
+              ? JSON.parse(JSON.stringify(baseSource.masterBaseline))
+              : null;
+
+            const quotaDb = ugList.map((b, idx) => ({
+              seq: idx + 1,
+              index: idx + 1,
+              slotIndex: b.slotIndex || (idx + 1),
+              ...b,
+              quotaStatus: 'ready',
+              usedAt: null,
+              surveyorAccount: '송춘희'
+            }));
+
+            CampaignStore.createCampaign({
+              id: ugCampId,
+              title: '[전통시장 점포주] 안양1번가지하쇼핑몰 재입력 30건 (송춘희 · 의류신발 23 / 기타소매 7)',
+              description: '케이스탯 점포경영 실태조사(PRID:2026070802) · 조사원 송춘희(mnid=413) · 온누리 안양일번가 지하쇼핑몰 실존 30개 점포(의류및신발 23 + 기타소매업 7) · [14001] 경기 안양시 만안구 안양로 지하 301 + 지하1층 호수 완비',
+              status: 'ready',
+              quotaType: 'b2b',
+              surveyType: 'kstat_store',
+              kstatLoginId: '송춘희',
+              kstatLoginPw: '1234',
+              kstatListUrl: 'https://survey.kstat.co.kr/kstat_survey/survey/2026070802/list.php?pridSel=2026070802&josa=tapi',
+              targetPrid: '2026070802',
+              quotaSourceFile: ugFile,
+              quotaConfig: {
+                quotaSource: 'FILE_IMPORT',
+                quotaFileName: ugFile,
+                quotaTitle: ugJson.title || '2026_안양1번가지하쇼핑몰_업종별30개_조사쿼터',
+                marketName: '안양1번가지하쇼핑몰',
+                targetCount: quotaDb.length,
+                selectedFields: (ugJson.columns || []).map(c => c.key)
+              },
+              ...(inheritedBaseline ? { masterBaseline: inheritedBaseline } : {}),
+              hasMasterBlueprint: true,
+              quotaDatabase: quotaDb
+            });
+          }
+        }
+      }
+    } catch (ugErr) {
+      console.warn('[CampaignSeeder] 안양1번가지하쇼핑몰 30건 캠페인 시드 경고:', ugErr.message);
+    }
   } catch (err) {
     console.warn('[CampaignSeeder] 초기 캠페인 시드 처리 경고:', err.message);
   }

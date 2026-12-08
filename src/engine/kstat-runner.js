@@ -456,11 +456,20 @@ export async function runKstatSurvey({
   const rawBizDigits = String(bizData.bizNumber || '1234567890').replace(/\D/g, '').padEnd(10, '0').slice(0, 10);
   const formattedBizNumber = `${rawBizDigits.slice(0, 3)}-${rawBizDigits.slice(3, 5)}-${rawBizDigits.slice(5, 10)}`;
 
-  const sanitizedAddress = String(bizData.address || '')
+  const rawRoadAddr = String(bizData.roadAddress || '')
     .replace(/주소정보\s*갱신/g, '')
     .replace(/[\r\n]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+  const sanitizedAddress = String(bizData.address || '')
+    .replace(/주소정보\s*갱신/g, '')
+    .replace(/\(\s*지하\d*층[^)]*\)\s*$/g, '')
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const isUndergroundMarket = /지하/.test(`${bizData.marketName || ''} ${bizData.onnuriMarketName || ''} ${rawRoadAddr} ${bizData.address || ''}`);
+  const isAnyangUnderground = isUndergroundMarket && /안양/.test(`${bizData.marketName || ''} ${rawRoadAddr} ${bizData.address || ''}`);
 
   // 1. 사업자 팩트 데이터 정규화 (대표자 이름, 성별, 나이, 업종 등 쿼터 데이터 100% 보존 + 연락처 중복/더미 원천 방지)
   const biz = {
@@ -469,15 +478,15 @@ export async function runKstatSurvey({
     ceoName: String(bizData.ceoName || bizData.representativeName || bizData.ceo || bizData.ownerName || '점포주').trim(),
     phone: ensureUniqueStorePhone(
       bizData.phone,
-      sanitizedAddress,
+      rawRoadAddr || sanitizedAddress,
       `${formattedBizNumber}_${bizData.companyName || ''}_${surveyUrl || quotaIndex}`
     ),
     openDate: bizData.openDate || '2020-05-01',
     openYear: bizData.openDate ? String(Math.min(2025, parseInt(String(bizData.openDate).split(/[-.]/)[0], 10) || 2020)) : '2020',
     openMonth: bizData.openDate ? (String(bizData.openDate).split(/[-.]/)[1] || '05') : '05',
-    zipCode: bizData.zipCode || '05527',
-    address: sanitizedAddress || '서울특별시 송파구 바람드리길',
-    addressDetail: bizData.addressDetail || '1층',
+    zipCode: bizData.zipCode || (isAnyangUnderground ? '14001' : '05527'),
+    address: rawRoadAddr || sanitizedAddress || (isAnyangUnderground ? '경기 안양시 만안구 안양로 지하 301' : '서울특별시 송파구 바람드리길'),
+    addressDetail: bizData.addressDetail || (isUndergroundMarket ? '지하1층' : '1층'),
     handledItems: sanitizeKstatHandledItem(bizData.mainProducts || bizData.handledItems || bizData.industry, '소매업'),
     industry: bizData.industry || bizData.handledItems || '소매업'
   };
