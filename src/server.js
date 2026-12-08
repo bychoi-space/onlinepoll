@@ -25,6 +25,7 @@ import { registerSyncRoutes } from './routes/sync-routes.js';
 import { registerExecutionRoutes } from './routes/execution-routes.js';
 import { registerQuotaRoutes } from './routes/quota-routes.js';
 import { registerSettlementRoutes } from './routes/settlement-routes.js';
+import { registerDisabilitySemiAutoRoutes } from './routes/disability-semi-auto-routes.js';
 
 import { listSurveyEngineDescriptors } from './engine/core/survey-registry.js';
 
@@ -152,6 +153,9 @@ registerQuotaRoutes({
 
 // [5] 조사원 2티어 전용 설문조사 정산 시스템 라우트 (/settlement, /api/settlement/*)
 registerSettlementRoutes({ app });
+
+// [6] 2026 장애인 재난안전 실태조사(SNUM=666) 반자동 대시보드 전용 라우트 (/api/disability-semi-auto/*)
+registerDisabilitySemiAutoRoutes({ app });
 
 app.listen(PORT, () => {
   console.log(`=======================================================`);

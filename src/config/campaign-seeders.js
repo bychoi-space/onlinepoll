@@ -2348,6 +2348,100 @@ export function seedInitialCampaigns({
     } catch (plErr) {
       console.warn('[CampaignSeeder] 취약계층 공공언어 실태조사 캠페인 시드 경고:', plErr.message);
     }
+
+    // 2026년 장애인 재난안전 실태조사 (SNUM=666, 강영미 22 + 김정례 22 = 44부 · 반자동 대시보드) 자동 시드
+    try {
+      const disCfgPath = path.join(__seederDir, 'disability-semi-auto-records.json');
+      if (fs.existsSync(disCfgPath)) {
+        const disCfg = JSON.parse(fs.readFileSync(disCfgPath, 'utf-8'));
+        const disRecords = Array.isArray(disCfg.records) ? disCfg.records : [];
+        if (disRecords.length > 0) {
+          const disCampId = 'camp_metrix_disability_2026_semi_auto';
+          const runtimeStatePath = path.join(path.dirname(quotasDir), 'runtime', 'disability_semi_auto_state.json');
+          let rtDone = {};
+          let rtMeta = {};
+          if (fs.existsSync(runtimeStatePath)) {
+            try {
+              const rtJson = JSON.parse(fs.readFileSync(runtimeStatePath, 'utf-8'));
+              rtDone = (rtJson && typeof rtJson.done === 'object' && rtJson.done) ? rtJson.done : {};
+              rtMeta = (rtJson && typeof rtJson.meta === 'object' && rtJson.meta) ? rtJson.meta : {};
+            } catch (_) {}
+          }
+
+          const buildDisRows = (existingMap = new Map()) => disRecords.map((r, idx) => {
+            const uidStr = String(r.uid);
+            const prev = existingMap.get(uidStr);
+            const isDone = Boolean(rtDone[uidStr] || prev?.surveyCompleted || prev?.quotaStatus === 'completed');
+            const m = rtMeta[uidStr] || null;
+            return {
+              seq: idx + 1,
+              code: r.id,
+              uid: uidStr,
+              interviewerNo: r.ino,
+              surveyorName: r.iname,
+              name: r.name,
+              gender: r.sex,
+              birthYear: r.by,
+              age: r.age,
+              phone: r.phone,
+              sido: r.sido,
+              sigungu: r.sgg,
+              eupmyeondong: r.emd,
+              sourceType: r.ddq === 1 ? '센터 기관리스트' : '자체리스트',
+              orgInfo: r.ddq_org || r.org_info || '',
+              disabilityGroup: r.a1_rl,
+              disabilityType: r.a1_l,
+              severity: r.a3_l,
+              proxyResponse: r.proxy?.qq15 === 1 ? '대리응답' : '본인응답',
+              surveyUrl: r.url,
+              quotaStatus: isDone ? 'completed' : 'ready',
+              status: isDone ? '완료' : '대기',
+              surveyCompleted: isDone,
+              elapsedSec: isDone && m?.elapsedSec != null ? Number(m.elapsedSec) : (prev?.elapsedSec ?? null),
+              completedAt: isDone ? (m?.completedAt ? new Date(m.completedAt).toISOString() : (prev?.completedAt || new Date().toISOString())) : null
+            };
+          });
+
+          const allNowDis = CampaignStore.getAllCampaigns();
+          const existingDis = allNowDis.find(c => c.id === disCampId);
+          if (!existingDis) {
+            const rows = buildDisRows();
+            const doneCnt = rows.filter(x => x.surveyCompleted).length;
+            CampaignStore.createCampaign({
+              id: disCampId,
+              title: '2026년 장애인 재난안전 실태조사 (강영미·김정례 44부 · 반자동)',
+              description: '한국장애인개발원 / 메트릭스 SNUM=666 · 강영미 22부(UID 1181~1202) · 김정례 22부(UID 1211~1232) · 노원 센터 4부 · 예비 16링크 · 템퍼몽키 반자동 + DDQ 안전정지 + 완료 자동체크',
+              quotaType: 'b2c',
+              surveyType: 'metrix_disability_semi_auto',
+              status: doneCnt >= rows.length ? 'completed' : 'ready',
+              quotaSourceFile: 'quota_metrix_disability_disaster_2026_all_44.json',
+              googleSheetUrl: disCfg.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1Yn6o4EDXNiPTGvBDJ9nh5X6t7Qm3U9F36vza-sgaRPI/edit',
+              hasMasterBlueprint: true,
+              guidelineConfig: {
+                surveyUrl: disCfg.baseUrl || 'https://survey.metrix.co.kr/?ACCESS_KEY=9bd8c5d7fb6341259b9f&grpid=&UID=',
+                topic: '2026년 장애인 재난안전 실태조사',
+                engine: 'metrix_disability_semi_auto',
+                semiAutoPage: 'disability-semi-auto.html'
+              },
+              quotaDatabase: rows
+            });
+          } else {
+            const prevMap = new Map((existingDis.quotaDatabase || []).map(x => [String(x.uid || ''), x]));
+            const rows = buildDisRows(prevMap);
+            const doneCnt = rows.filter(x => x.surveyCompleted).length;
+            const nextStatus = doneCnt >= rows.length ? 'completed' : 'ready';
+            if ((existingDis.quotaDatabase || []).length !== rows.length || existingDis.status !== nextStatus) {
+              CampaignStore.updateCampaign(disCampId, {
+                status: nextStatus,
+                quotaDatabase: rows
+              });
+            }
+          }
+        }
+      }
+    } catch (disErr) {
+      console.warn('[CampaignSeeder] 장애인 재난안전 반자동 캠페인 시드 경고:', disErr.message);
+    }
   } catch (err) {
     console.warn('[CampaignSeeder] 초기 캠페인 시드 처리 경고:', err.message);
   }

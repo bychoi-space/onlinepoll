@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 장애인 재난안전 실태조사 반자동 대시보드 - AutoSurvey AI</title>
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261022">
+  <link rel="alternate icon" type="image/png" href="favicon.png?v=20261022">
+  <link rel="apple-touch-icon" href="favicon.png?v=20261022">
+
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <link rel="stylesheet" href="tokens.css?v=20261204_sys_v5">
+  <link rel="stylesheet" href="figma-base.css?v=20261204_sys_v5">
+  <link rel="stylesheet" href="campaign.css?v=20261204_sys_v5">
+  <link rel="stylesheet" href="custom-styles.css?v=20261204_sys_v5">
+  <link rel="stylesheet" href="disability-semi-auto.css?v=20261207_dis_v1">
+</head>
+<body>
+  <nav class="figma-top-nav">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-brand">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>AutoSurvey</span>
+        <span class="brand-badge">AI</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="index.html" class="nav-link-item"><i class="fa-solid fa-list-check"></i> 설문 캠페인</a></li>
+        <li><a href="disability-semi-auto.html" class="nav-link-item active"><i class="fa-solid fa-wheelchair"></i> 장애인 재난안전 반자동</a></li>
+        <li><a href="index.html#quotas" class="nav-link-item"><i class="fa-solid fa-database"></i> 조사 쿼터 보관함</a></li>
+        <li><a href="settlement.html" class="nav-link-item"><i class="fa-solid fa-coins"></i> 조사 정산</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" class="btn-pill-logout" id="btn-global-logout">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> 로그아웃
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="dis-wrap" id="dis2026-dashboard-root">
+    <header class="dis-header">
+      <div class="dis-header-left">
+        <div class="dis-badge-line">
+          <span class="dis-tag dis-tag-sky">메트릭스 SNUM=666</span>
+          <span class="dis-tag dis-tag-green" id="dis-sync-badge">서버 실시간 저장 연동</span>
+          <span class="dis-tag dis-tag-muted" id="dis-version-badge">v1.5.1</span>
+        </div>
+        <h1 class="dis-title">2026 장애인 재난안전 실태조사 · 반자동 대시보드 (44부 + 예비 16링크)</h1>
+        <p class="dis-sub">
+          한국장애인개발원 | 면접원 #4 강영미(22부, UID 1181~1202) · #5 김정례(22부, UID 1211~1232) | DDQ 완료 직전 안전정지 · 제출 완료 시 대시보드 &amp; 서버 자동 완료 반영
+        </p>
+      </div>
+      <div class="dis-btn-row">
+        <button type="button" id="btn-copy-tm" class="dis-btn dis-btn-primary">
+          <i class="fa-regular fa-copy"></i> 템퍼몽키 복사
+        </button>
+        <a id="btn-install-tm" class="dis-btn dis-btn-purple" href="/api/disability-semi-auto/userscript.user.js" target="_blank" rel="opener">
+          <i class="fa-solid fa-bolt"></i> 템퍼몽키 설치/다운로드
+        </a>
+        <a id="btn-open-sheet" class="dis-btn" href="https://docs.google.com/spreadsheets/d/1Yn6o4EDXNiPTGvBDJ9nh5X6t7Qm3U9F36vza-sgaRPI/edit" target="_blank" rel="noopener">
+          <i class="fa-solid fa-table"></i> 구글 시트
+        </a>
+        <button type="button" id="btn-dl-csv" class="dis-btn">
+          <i class="fa-solid fa-file-csv"></i> CSV 내보내기
+        </button>
+      </div>
+    </header>
+
+    <section class="dis-stats" id="stats-bar"></section>
+
+    <section class="dis-toolbar">
+      <button type="button" class="dis-pill active" data-seg="ALL">전체 (44)</button>
+      <button type="button" class="dis-pill" data-seg="KANG">강영미 (22)</button>
+      <button type="button" class="dis-pill" data-seg="KIM">김정례 (22)</button>
+      <button type="button" class="dis-pill" data-seg="CENTER">센터 (4)</button>
+      <button type="button" class="dis-pill" data-seg="TODO">미완료만</button>
+      <button type="button" class="dis-pill" data-seg="G1">신체외부(16)</button>
+      <button type="button" class="dis-pill" data-seg="G2">감각(6)</button>
+      <button type="button" class="dis-pill" data-seg="G3">신체내부(8)</button>
+      <button type="button" class="dis-pill" data-seg="G4">발달(10)</button>
+      <button type="button" class="dis-pill" data-seg="G5">정신(4)</button>
+      <input id="inp-q" class="dis-search" type="text" placeholder="검색: 이름, UID, 전화번호, 동(상계/화정...), 장애유형..." />
+    </section>
+
+    <section class="dis-layout">
+      <div class="dis-card">
+        <div class="dis-scroll">
+          <table class="dis-table">
+            <thead>
+              <tr>
+                <th>완료</th>
+                <th>코드</th>
+                <th>UID</th>
+                <th>면접원</th>
+                <th>출처</th>
+                <th>장애유형</th>
+                <th>정도</th>
+                <th>성명(성/나이)</th>
+                <th>거주지</th>
+                <th>실행</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside class="dis-card">
+        <div class="dis-detail" id="detail">
+          <p class="dis-loading">데이터를 불러오는 중입니다...</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="dis-reserve-box">
+      <div class="dis-reserve-title">예비 링크 16개 (중도 탈락·교체 시 사용 — 링크 오픈 후 우측 하단 HUD에서 대체할 응답자 선택)</div>
+      <div class="dis-reserve-sub">강영미 예비 (UID 1203~1210):</div>
+      <div class="dis-reserve-grid" id="res-kang"></div>
+      <div class="dis-reserve-sub dis-mt-8">김정례 예비 (UID 1233~1240):</div>
+      <div class="dis-reserve-grid" id="res-kim"></div>
+    </section>
+  </main>
+
+  <div class="dis-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="disability-semi-auto.js?v=20261207_dis_v1"></script>
+  <script type="module" src="nav-auth.js?v=20261204_sys_v6"></script>
+</body>
+</html>

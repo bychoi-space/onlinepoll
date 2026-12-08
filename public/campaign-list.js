@@ -295,7 +295,7 @@ runDashboardWhenReady(() => {
     const desc = String(c.description || '').toLowerCase();
 
     // 1순위: surveyType 명시적 판별
-    if (['hrc_energy', 'globalri_literacy', 'gallup_return_farm', 'gallup_agriwork', 'kona_youth', 'kmac_kbpi', 'relim_forestry', 'energy_transport_private', 'energy_transport_commercial', 'public_lang_vulnerable'].includes(type)) {
+    if (['hrc_energy', 'globalri_literacy', 'gallup_return_farm', 'gallup_agriwork', 'kona_youth', 'kmac_kbpi', 'relim_forestry', 'energy_transport_private', 'energy_transport_commercial', 'public_lang_vulnerable', 'metrix_disability_semi_auto'].includes(type)) {
       return 'special';
     }
     if (type === 'metrix_panel' || type === 'metrix_seoul_panel') return 'smallbiz';
@@ -306,6 +306,7 @@ runDashboardWhenReady(() => {
     if (
       title.includes('공공언어') ||
       title.includes('취약계층') ||
+      title.includes('장애인 재난안전') ||
       title.includes('에너지총조사') ||
       title.includes('수송부문') ||
       title.includes('개인택시') ||
@@ -335,6 +336,9 @@ runDashboardWhenReady(() => {
     const sType = String(surveyType || '').toLowerCase();
     if (sType === 'public_lang_vulnerable') {
       return { label: '공공언어 [취약계층]', icon: 'fa-language', class: 'special' };
+    }
+    if (sType === 'metrix_disability_semi_auto') {
+      return { label: '장애인 재난안전 (반자동)', icon: 'fa-wheelchair', class: 'special' };
     }
     if (sType === 'energy_transport_commercial') {
       return { label: '에너지총조사 [수송·영업용]', icon: 'fa-taxi', class: 'special' };
@@ -501,6 +505,7 @@ runDashboardWhenReady(() => {
     const isRelimForestry = (sType === 'relim_forestry');
     const isEnergyTransportPrivate = (sType === 'energy_transport_private');
     const isEnergyTransportCommercial = (sType === 'energy_transport_commercial');
+    const isDisabilitySemiAuto = (sType === 'metrix_disability_semi_auto');
     const isAssoc = (cat === 'assoc');
     const isSmallBiz = (cat === 'smallbiz');
     const isCompleted = (c.status === 'completed');
@@ -520,7 +525,9 @@ runDashboardWhenReady(() => {
 
     const isMetrixSeoul = (sType === 'metrix_seoul_panel');
     let quotaLabel = '점포 경영실태 (15단계)';
-    if (isEnergyTransportCommercial) {
+    if (isDisabilitySemiAuto) {
+      quotaLabel = `강영미 22 · 김정례 22 · 센터 4 (완료 ${doneItemCount}/${dbCount || 44}부 · 반자동)`;
+    } else if (isEnergyTransportCommercial) {
       const wait99Count = (c.quotaDatabase || []).filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('99%')).length;
       const boundCount = (c.quotaDatabase || []).filter(q => Boolean(q.capiResid || q.slotUrl || q.surveyUrl)).length;
       quotaLabel = `서울 8 · 인천 8 · 경기 7 [택시12·화물11] (총 ${dbCount || 23}건 · 바인딩 ${boundCount} · 99%대기 ${wait99Count} · 완료 ${doneItemCount})`;
@@ -669,7 +676,12 @@ runDashboardWhenReady(() => {
     return campaigns.map(c => {
       const info = buildCampaignDisplayInfo(c);
       const isPinned = isCampaignPinned(c.id);
-      const isKbpi = String(c.surveyType || '').toLowerCase() === 'kmac_kbpi';
+      const sTypeLower = String(c.surveyType || '').toLowerCase();
+      const isKbpi = sTypeLower === 'kmac_kbpi';
+      const isDisabilitySemiAuto = sTypeLower === 'metrix_disability_semi_auto';
+      const entryHref = isDisabilitySemiAuto
+        ? 'disability-semi-auto.html'
+        : `survey-detail.html?id=${encodeURIComponent(c.id)}`;
       const cardClass = `campaign-card ${info.isAssoc ? 'assoc-card' : ''} ${info.isRunning ? 'running-card' : ''} ${info.isCompleted ? 'completed-card' : ''} ${info.isTodayDone ? 'completed-today-card' : ''} ${isPinned ? 'pinned-card' : ''}`;
       const progCur = Number(info.liveTask?.progress?.current || 0);
       const progTot = Number(info.liveTask?.progress?.total || 0);
@@ -736,12 +748,12 @@ runDashboardWhenReady(() => {
             <div class="campaign-card-footer">
               ${info.isRunning
                 ? `<div class="running-card-actions">
-                     <a href="survey-detail.html?id=${encodeURIComponent(c.id)}" class="btn-pill btn-pill-running"><i class="fa-solid fa-satellite-dish"></i> 실시간 모니터링 입장 <i class="fa-solid fa-arrow-right"></i></a>
+                     <a href="${entryHref}" class="btn-pill btn-pill-running"><i class="fa-solid fa-satellite-dish"></i> 실시간 모니터링 입장 <i class="fa-solid fa-arrow-right"></i></a>
                      <button type="button" class="btn-stop-inline btn-stop-campaign" data-id="${escapeHtml(c.id)}" data-title="${escapeHtml(c.title || '')}" title="이 캠페인의 자동 배치만 즉시 중지합니다"><i class="fa-solid fa-stop"></i> 중지</button>
                    </div>`
                 : (info.isCompleted
-                  ? `<a href="survey-detail.html?id=${encodeURIComponent(c.id)}" class="btn-pill btn-pill-completed"><i class="fa-solid fa-clipboard-check"></i> 결과 및 작업실 열람 <i class="fa-solid fa-arrow-right"></i></a>`
-                  : `<a href="survey-detail.html?id=${encodeURIComponent(c.id)}" class="btn-pill btn-pill-primary btn-enter-room">설문 작업실 입장 <i class="fa-solid fa-arrow-right"></i></a>`)}
+                  ? `<a href="${entryHref}" class="btn-pill btn-pill-completed"><i class="fa-solid fa-clipboard-check"></i> ${isDisabilitySemiAuto ? '반자동 대시보드 열람' : '결과 및 작업실 열람'} <i class="fa-solid fa-arrow-right"></i></a>`
+                  : `<a href="${entryHref}" class="btn-pill btn-pill-primary btn-enter-room">${isDisabilitySemiAuto ? '반자동 대시보드 입장' : '설문 작업실 입장'} <i class="fa-solid fa-arrow-right"></i></a>`)}
               <div class="flex-center-gap-6">
                 ${isKbpi ? `<a href="kbpi-report.html" class="btn-compact-open" title="K-BPI 제출 응답 요약 리포트 확인"><i class="fa-solid fa-clipboard-check"></i> 응답확인</a>` : ''}
                 <button type="button" class="btn-icon-circle btn-delete" data-id="${escapeHtml(c.id)}" data-title="${escapeHtml(c.title || '')}" data-count="${info.dbCount}" title="캠페인 삭제">
@@ -774,7 +786,12 @@ runDashboardWhenReady(() => {
             ${campaigns.map(c => {
               const info = buildCampaignDisplayInfo(c);
               const isPinned = isCampaignPinned(c.id);
-              const isKbpi = String(c.surveyType || '').toLowerCase() === 'kmac_kbpi';
+              const sTypeLower = String(c.surveyType || '').toLowerCase();
+              const isKbpi = sTypeLower === 'kmac_kbpi';
+              const isDisabilitySemiAuto = sTypeLower === 'metrix_disability_semi_auto';
+              const entryHref = isDisabilitySemiAuto
+                ? 'disability-semi-auto.html'
+                : `survey-detail.html?id=${encodeURIComponent(c.id)}`;
               const progCur = Number(info.liveTask?.progress?.current || 0);
               const progTot = Number(info.liveTask?.progress?.total || 0);
               const progPct = progTot > 0
@@ -792,7 +809,7 @@ runDashboardWhenReady(() => {
                   </td>
                   <td class="col-title">
                     <div class="compact-title-wrap">
-                      <a href="survey-detail.html?id=${encodeURIComponent(c.id)}" class="compact-main-title">
+                      <a href="${entryHref}" class="compact-main-title">
                         ${info.isRunning ? '<i class="fa-solid fa-rotate fa-spin text-running-sm"></i> ' : (info.isCompleted ? '<i class="fa-solid fa-circle-check text-success-sm"></i> ' : '')}
                         ${highlightQuery(escapeHtml(c.title || '무제 캠페인'), currentSearchQuery)}
                       </a>
@@ -814,8 +831,8 @@ runDashboardWhenReady(() => {
                   <td class="col-date font-mono">${info.dateStr}</td>
                   <td class="col-actions">
                     <div class="compact-action-group">
-                      <a href="survey-detail.html?id=${encodeURIComponent(c.id)}" class="btn-compact-open ${info.isRunning ? 'is-running' : (info.isCompleted ? 'is-completed' : '')}">
-                        ${info.isRunning ? '<i class="fa-solid fa-satellite-dish"></i> 모니터링' : (info.isCompleted ? '<i class="fa-solid fa-clipboard-check"></i> 열람' : '<i class="fa-solid fa-arrow-right"></i> 작업실')}
+                      <a href="${entryHref}" class="btn-compact-open ${info.isRunning ? 'is-running' : (info.isCompleted ? 'is-completed' : '')}">
+                        ${info.isRunning ? '<i class="fa-solid fa-satellite-dish"></i> 모니터링' : (info.isCompleted ? '<i class="fa-solid fa-clipboard-check"></i> 열람' : (isDisabilitySemiAuto ? '<i class="fa-solid fa-arrow-right"></i> 반자동' : '<i class="fa-solid fa-arrow-right"></i> 작업실'))}
                       </a>
                       ${isKbpi ? `<a href="kbpi-report.html" class="btn-compact-open" title="K-BPI 제출 응답 요약 리포트"><i class="fa-solid fa-chart-column"></i> 응답확인</a>` : ''}
                       ${info.isRunning ? `
