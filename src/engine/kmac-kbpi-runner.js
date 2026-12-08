@@ -1310,8 +1310,31 @@ async function findAndStartRespondentSlot({
     return null;
   };
 
-  // Pass 1: 현재 페이지 스캔 + GetData 숫자형 페이지네이션(data-page="2"..) 순회
-  const visitedPages = new Set([1]);
+  // 0) 먼저 현재 열려 있는 페이지에서 즉시 탐색 (이미 '전체' 확장 또는 동일 페이지인 경우 0ms 매칭)
+  const immediateMatch = await scanCurrentDomForSlot();
+  if (immediateMatch.found) {
+    const startedNow = await clickMatchedStartButton(immediateMatch);
+    if (startedNow) return startedNow;
+  }
+
+  // 현재 URL이 PAGE=2 이상이면 PAGE=1로 복귀 후 1페이지부터 전수 순회 (역순 슬롯 탐색 누락 원천 차단)
+  const curListUrl = listPage.url() || '';
+  if (/[?&]PAGE=([2-9]|\d{2,})\b/i.test(curListUrl)) {
+    const page1Url = curListUrl.replace(/([?&]PAGE=)\d+/i, '$11');
+    emitLog(`[슬롯 페이지 복귀] 현재 페이지(${curListUrl}) ➔ 1페이지(${page1Url}) 재진입...`);
+    await listPage.goto(page1Url, { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(err => {
+      emitLog(`1페이지 URL 이동 경고: ${err.message}`, 'warn');
+    });
+    await listPage.waitForTimeout(1400);
+    await expandListRowsToMax();
+  }
+
+  // Pass 1: 1페이지부터 순차 스캔 + GetData 숫자형 페이지네이션 / URL PAGE 파라미터 순회
+  const getUrlPageNum = (u = '') => {
+    const m = String(u).match(/[?&]PAGE=(\d+)/i);
+    return m ? Number(m[1]) : 1;
+  };
+  const visitedPages = new Set([getUrlPageNum(listPage.url())]);
   for (let pageAttempt = 0; pageAttempt < 16; pageAttempt++) {
     const matchInfo = await scanCurrentDomForSlot();
     if (matchInfo.found) {
@@ -1319,7 +1342,10 @@ async function findAndStartRespondentSlot({
       if (started) return started;
     }
 
-    const targetNextPg = pageAttempt + 2;
+    const curPgNum = getUrlPageNum(listPage.url());
+    visitedPages.add(curPgNum);
+    const targetNextPg = curPgNum + 1;
+
     const nextPageAction = await listPage.evaluate(({ seenPages, nextPgTarget }) => {
       document.querySelectorAll('[data-kbpi-next-page]').forEach(el => el.removeAttribute('data-kbpi-next-page'));
 
@@ -1328,7 +1354,7 @@ async function findAndStartRespondentSlot({
         document.querySelectorAll('.pagination .page-link[data-page], .paging a[data-page], a[data-page], button[data-page]')
       )
         .map(el => ({ el, pg: Number(el.getAttribute('data-page')) }))
-        .filter(x => Number.isFinite(x.pg) && x.pg > 1 && !seenPages.includes(x.pg))
+        .filter(x => Number.isFinite(x.pg) && x.pg >= 1 && !seenPages.includes(x.pg))
         .sort((a, b) => a.pg - b.pg);
 
       if (dataPageLinks[0]) {
@@ -1336,7 +1362,7 @@ async function findAndStartRespondentSlot({
         return { hasNext: true, nextPgNum: dataPageLinks[0].pg };
       }
 
-      // 2) CAPI SPA 숫자 페이지 버튼("2", "3", "4"...) 탐색 (테이블 바깥)
+      // 2) CAPI SPA 숫자 페이지 버튼("1", "2", "3", "4"...) 탐색 (테이블 바깥)
       const clickablesOutsideTable = Array.from(
         document.querySelectorAll('nav button, nav a, ul li button, ul li a, .pagination button, .pagination a, .paging button, .paging a, button, a, li[role="listitem"], span[role="button"]')
       ).filter(el => {
@@ -1360,20 +1386,28 @@ async function findAndStartRespondentSlot({
           const t = (el.innerText || el.getAttribute('aria-label') || '').trim();
           return /^(다음|다음\s*페이지|next|>|›|»)$/i.test(t);
         });
-      if (nextPg) {
+      if (nextPg && !seenPages.includes(nextPgTarget)) {
         nextPg.setAttribute('data-kbpi-next-page', '1');
-        return { hasNext: true, nextPgNum: seenPages.length + 1 };
+        return { hasNext: true, nextPgNum: nextPgTarget };
       }
       return { hasNext: false };
     }, { seenPages: Array.from(visitedPages), nextPgTarget: targetNextPg });
 
     if (nextPageAction.hasNext) {
       visitedPages.add(nextPageAction.nextPgNum);
+      const prevUrl = listPage.url();
       await listPage.evaluate(() => {
         const el = document.querySelector('[data-kbpi-next-page="1"]');
         if (el) el.click();
       });
       await listPage.waitForTimeout(1400);
+      if (listPage.url() === prevUrl && /[?&]PAGE=\d+/i.test(prevUrl)) {
+        const nextUrl = prevUrl.replace(/([?&]PAGE=)\d+/i, `$1${nextPageAction.nextPgNum}`);
+        await listPage.goto(nextUrl, { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(err => {
+          emitLog(`페이지 #${nextPageAction.nextPgNum} URL 이동 경고: ${err.message}`, 'warn');
+        });
+        await listPage.waitForTimeout(1200);
+      }
     } else {
       break;
     }
@@ -5815,6 +5849,15 @@ export async function scanKmacKbpiBrandsBatch({
     let sharedSession = await createSharedSession();
 
     const resetListPageToFirst = async (lp) => {
+      const curU = lp.url() || '';
+      if (/[?&]PAGE=([2-9]|\d{2,})\b/i.test(curU)) {
+        const p1Url = curU.replace(/([?&]PAGE=)\d+/i, '$11');
+        await lp.goto(p1Url, { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(err => {
+          console.warn('[K-BPI 1페이지 URL 복귀 경고]', err.message);
+        });
+        await lp.waitForTimeout(1200);
+        return;
+      }
       await lp.evaluate(() => {
         const p1 = document.querySelector('.pagination .page-link[data-page="1"], .paging a[data-page="1"], a[data-page="1"], button[data-page="1"]') ||
           Array.from(document.querySelectorAll('nav button, nav a, ul li button, ul li a, .pagination button, .pagination a, button, a'))
