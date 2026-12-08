@@ -181,31 +181,43 @@ async function fillCurrentMetrixDisabilityPage(page, rec) {
     }
 
     function pickRadiosetCell(qname, vKey, hKey) {
-      const id1 = `${qname}_${vKey}_${hKey}`;
-      let el = document.getElementById(id1);
+      let el =
+        document.querySelector(`input[type="radio"][qname="${qname}"][vkey="${vKey}"][hkey="${hKey}"]`) ||
+        document.querySelector(`input[type="radio"][qname="${qname}"][vKey="${vKey}"][hKey="${hKey}"]`) ||
+        document.getElementById(`${qname}_${vKey}_${hKey}`);
       if (!el) {
         const wrapper = document.querySelector(`[question-name="${qname}"]`);
         if (wrapper) {
-          el = wrapper.querySelector(`tr[vKey="${vKey}"] input[type="radio"][value="${hKey}"], tr[vkey="${vKey}"] input[type="radio"][value="${hKey}"], input[type="radio"][vkey="${vKey}"][hkey="${hKey}"], input[type="radio"][vKey="${vKey}"][hKey="${hKey}"]`);
+          el = wrapper.querySelector(`tr[vKey="${vKey}"] input[type="radio"][value="${hKey}"], tr[vkey="${vKey}"] input[type="radio"][value="${hKey}"]`);
         }
       }
+      if (!el || el.disabled) return false;
+      const lbl = el.closest('label');
+      if (lbl && !isVisible(lbl)) return false;
       return clickRadio(el);
     }
 
     function pickComplexCell(qname, colName, vKey, hKey) {
-      const wrapper = document.querySelector(`[question-name="${qname}"]`);
-      if (!wrapper) return false;
-      let tr = wrapper.querySelector(`tr[vKey="${vKey}"], tr[vkey="${vKey}"]`);
-      if (!tr) {
-        const rows = wrapper.querySelectorAll('tr[vKey], tr[vkey]');
-        if (rows[vKey - 1]) tr = rows[vKey - 1];
+      let el =
+        document.querySelector(`input[type="radio"][qname="${qname}"][colname="${colName}"][vkey="${vKey}"][hkey="${hKey}"]`) ||
+        document.querySelector(`input[type="radio"][qname="${qname}"][colName="${colName}"][vKey="${vKey}"][hKey="${hKey}"]`) ||
+        document.getElementById(`${qname}_${colName}_${vKey}_${hKey}`);
+      if (!el) {
+        const wrapper = document.querySelector(`[question-name="${qname}"]`);
+        if (wrapper) {
+          const tr = wrapper.querySelector(`tr[vKey="${vKey}"], tr[vkey="${vKey}"]`);
+          if (tr && !tr.classList.contains('disabled')) {
+            el =
+              tr.querySelector(`input[type="radio"][colname="${colName}"][hkey="${hKey}"]`) ||
+              tr.querySelector(`input[type="radio"][colname="${colName}"][value="${hKey}"]`) ||
+              tr.querySelector(`td[col-name="${colName}"] input[type="radio"][value="${hKey}"]`) ||
+              tr.querySelector(`input[type="radio"][name="${colName}_${vKey}"][value="${hKey}"]`);
+          }
+        }
       }
-      if (!tr || tr.classList.contains('disabled')) return false;
-      const el =
-        tr.querySelector(`td[col-name="${colName}"] input[type="radio"][value="${hKey}"]`) ||
-        tr.querySelector(`td[col-name="${colName}"] input[type="radio"][hkey="${hKey}"]`) ||
-        tr.querySelector(`input[type="radio"][name="${colName}_${vKey}"][value="${hKey}"]`) ||
-        document.getElementById(`${colName}_${vKey}_${hKey}`);
+      if (!el || el.disabled) return false;
+      const lbl = el.closest('label');
+      if (lbl && !isVisible(lbl)) return false;
       return clickRadio(el);
     }
 
@@ -852,32 +864,51 @@ async function fillCurrentMetrixDisabilityPage(page, rec) {
       if (qn === 'E9_2') { pickRadio('E9_2', rec.e9c[0][0]); filled.push('E9_2'); continue; }
       if (qn === 'E9_2_2') { pickRadio('E9_2_2', (rec.e9c[1] || rec.e9c[0])[0]); filled.push('E9_2_2'); continue; }
       if (qn === 'E9_2_3') { pickRadio('E9_2_3', (rec.e9c[2] || rec.e9c[1] || rec.e9c[0])[0]); filled.push('E9_2_3'); continue; }
-      if (qn === 'E9_3' || qn === 'E9_7' || qn === 'E9_11') { pickRadio(qn, qn === 'E9_3' ? 4 : 3); filled.push(qn); continue; }
+      if (qn === 'E9_3' || qn === 'E9_7' || qn === 'E9_11') {
+        const baseConn = qn === 'E9_3' ? (detOffset(rec.uid + qn, 3) === 0 ? 3 : 4) : (2 + detOffset(rec.uid + qn, 3));
+        pickRadio(qn, clampNum(baseConn, 2, 4));
+        filled.push(qn); continue;
+      }
       if (qn === 'E9_4' || qn === 'E9_8' || qn === 'E9_12') {
         const ci = qn === 'E9_4' ? 0 : (qn === 'E9_8' ? 1 : 2);
         const minInp = document.querySelector(`[question-name="${qn}"] input`);
         if (minInp) setInputVal(minInp, (rec.e9c[ci] || [8, 25])[1]);
         filled.push(qn); continue;
       }
-      if (qn === 'E9_5' || qn === 'E9_9' || qn === 'E9_13') { pickRadio(qn, qn === 'E9_5' ? 3 : 2); filled.push(qn); continue; }
-      if (qn === 'E9_6' || qn === 'E9_10' || qn === 'E9_14') { pickRadio(qn, 3); filled.push(qn); continue; }
+      if (qn === 'E9_5' || qn === 'E9_9' || qn === 'E9_13') {
+        // 재난 대비책 논의 경험: 현실 반영(1전혀없다/2거의없다 위주, 일부만 3어느정도있다)
+        const discPick = qn === 'E9_5'
+          ? (detOffset(rec.uid + qn, 4) === 0 ? 3 : (1 + detOffset(rec.uid + qn + 'b', 2)))
+          : (1 + detOffset(rec.uid + qn, 2));
+        pickRadio(qn, clampNum(discPick, 1, 3));
+        filled.push(qn); continue;
+      }
+      if (qn === 'E9_6' || qn === 'E9_10' || qn === 'E9_14') {
+        const coopPick = (detOffset(rec.uid + qn, 5) === 0) ? 2 : (3 + detOffset(rec.uid + qn + 'c', 2));
+        pickRadio(qn, clampNum(coopPick, 2, 4));
+        filled.push(qn); continue;
+      }
       if (qn === 'E10') {
-        pickRadiosetCell('E10', 1, 1);
-        pickRadiosetCell('E10', 2, rec.qq11 === 1 ? 2 : 1);
-        pickRadiosetCell('E10', 3, 1);
+        pickRadiosetCell('E10', 1, (rec.sq.sq === 1 && detOffset(rec.uid + 'e10_1', 3) === 0) ? 2 : 1);
+        pickRadiosetCell('E10', 2, (rec.qq11 === 1 || detOffset(rec.uid + 'e10_2', 3) === 0) ? 2 : 1);
+        pickRadiosetCell('E10', 3, (rec.a1_r === 5 && detOffset(rec.uid + 'e10_3', 2) === 0) ? 2 : 1);
         filled.push('E10'); continue;
       }
       if (qn === 'E11') {
-        pickRadiosetCell('E11', 1, 1);
-        pickRadiosetCell('E11', 2, (rec.a1_r === 5 && rec.sq.sq === 1) ? 2 : 1);
+        pickRadiosetCell('E11', 1, (rec.sq.sq === 1 && detOffset(rec.uid + 'e11_1', 4) === 0) ? 2 : 1);
+        pickRadiosetCell('E11', 2, ((rec.a1_r === 5 || rec.sq.sq === 1) && detOffset(rec.uid + 'e11_2', 2) === 0) ? 2 : 1);
         filled.push('E11'); continue;
       }
       if (qn === 'E12_1' || qn === 'E12_2') {
-        pickRadio(qn, (rec.a1_r === 5 || rec.sq.sq === 1) ? 3 : 2);
+        const baseLone = (rec.a1_r === 5 || rec.sq.sq === 1) ? 3 : 2;
+        const jitter = detOffset(rec.uid + qn, 3) - 1;
+        pickRadio(qn, clampNum(baseLone + jitter, 1, 4));
         filled.push(qn); continue;
       }
       if (qn === 'E12_3' || qn === 'E12_4' || qn === 'E12_5' || qn === 'E12_6') {
-        pickRadio(qn, rec.sq.sq === 1 ? 2 : 3);
+        const baseSup = rec.sq.sq === 1 ? 2 : 3;
+        const jitter = detOffset(rec.uid + qn, 3) - 1;
+        pickRadio(qn, clampNum(baseSup + jitter, 1, 4));
         filled.push(qn); continue;
       }
 
@@ -910,7 +941,13 @@ async function fillCurrentMetrixDisabilityPage(page, rec) {
       if (qn === 'G13') { pickRadio('G13', rec.a1_r === 5 ? 3 : (rec.a1_r === 2 || rec.a1_r === 4 ? 6 : 2)); filled.push('G13'); continue; }
       if (qn === 'G14') { pickRadio('G14', rec.qq12 === 2 ? 1 : 2); filled.push('G14'); continue; }
       if (qn === 'G15' || qn === 'G16') { fillGMatrix(qn); filled.push(qn); continue; }
-      if (qn === 'G17') { pickRadio('G17', 2); filled.push('G17'); continue; }
+      if (qn === 'G17') {
+        // 국가·지자체 대응 장애특성 반영도: 1(매우 그렇지 않다 ~25%), 2(그렇지 않다 ~55%), 3(그렇다 ~20%) 자연 분산
+        const g17Mod = detOffset(rec.uid + 'g17', 10);
+        const g17Val = (g17Mod <= 2) ? 1 : (g17Mod <= 7 ? 2 : 3);
+        pickRadio('G17', g17Val);
+        filled.push('G17'); continue;
+      }
       if (qn === 'G18') { pickRadio('G18', rec.g18); filled.push('G18'); continue; }
       if (qn === 'G19') {
         const ta = document.querySelector('[question-name="G19"] textarea, textarea[qname="G19"]');
@@ -964,7 +1001,7 @@ export async function runMetrixDisabilitySurvey({
   let browser = null;
 
   try {
-    const launchOpts = resolveChromiumLaunchOptions({ headless: true });
+    const launchOpts = resolveChromiumLaunchOptions({ headless: true }, chromium);
     browser = await chromium.launch(launchOpts);
     const context = await browser.newContext({
       viewport: { width: 1280, height: 900 },
@@ -984,16 +1021,143 @@ export async function runMetrixDisabilitySurvey({
       }
     });
 
+    const isNavContextError = (err) => {
+      const m = String(err?.message || '');
+      return m.includes('Execution context was destroyed')
+        || m.includes('Cannot find context with specified id')
+        || m.includes('Target closed')
+        || m.includes('frame was detached');
+    };
+
+    const safeReadPageState = async () => {
+      try {
+        return await page.evaluate(() => {
+          const blocker = document.getElementById('joinProcessBlocker');
+          const blockerText = blocker ? String(blocker.innerText || blocker.textContent || '').trim() : '';
+          const cannotEl = document.querySelector('.cannot-join');
+          const cannotVisible = cannotEl && !cannotEl.classList.contains('display-none');
+          const cannotText = cannotVisible ? String(cannotEl.innerText || '').trim() : '';
+          const nodes = document.querySelectorAll('[question-name]');
+          const visibleQs = [];
+          nodes.forEach((el) => {
+            const st = window.getComputedStyle(el);
+            if (st && st.display !== 'none' && st.visibility !== 'hidden' && (el.offsetParent !== null || st.position === 'fixed')) {
+              const qn = el.getAttribute('question-name');
+              if (qn && !visibleQs.includes(qn)) visibleQs.push(qn);
+            }
+          });
+          const bodyTxt = String(document.body?.innerText || '').trim();
+          const toastTxt = Array.from(document.querySelectorAll('.toast-message, .jq-toast-single, .target-warning'))
+            .map((el) => String(el.innerText || el.textContent || '').trim())
+            .filter(Boolean)
+            .slice(0, 3)
+            .join(' / ');
+          return {
+            url: window.location.href,
+            blockerText,
+            cannotText,
+            visibleQs,
+            isDoneText: bodyTxt.includes('조사에 참여해 주셔서 대단히 감사합니다') || bodyTxt.includes('설문이 완료되었습니다'),
+            toastTxt
+          };
+        });
+      } catch (err) {
+        if (isNavContextError(err)) return { navigating: true };
+        throw err;
+      }
+    };
+
+    const clickMetrixNextButton = async (sigLabel) => {
+      // 메트릭스 Save.js의 blockUI 및 pure-button-disabled 해제 대기
+      for (let w = 0; w < 40; w++) {
+        const ready = await page.evaluate(() => {
+          const hasBlock = Boolean(document.querySelector('.blockUI.blockOverlay'));
+          const btn = document.querySelector('#next, button#next');
+          if (!btn) return { exists: false, ready: false };
+          const st = window.getComputedStyle(btn);
+          const vis = st && st.display !== 'none' && st.visibility !== 'hidden' && (btn.offsetParent !== null || st.position === 'fixed');
+          const disabled = btn.disabled || btn.classList.contains('pure-button-disabled');
+          return { exists: true, visible: vis, ready: vis && !disabled && !hasBlock };
+        }).catch((err) => {
+          if (isNavContextError(err)) return { navigating: true, ready: false };
+          throw err;
+        });
+        if (ready.navigating) return true;
+        if (ready.ready) break;
+        await sleep(150);
+      }
+
+      const nextBtn = page.locator('#next:visible, button#next:visible').first();
+      if (await nextBtn.count()) {
+        try {
+          await nextBtn.scrollIntoViewIfNeeded({ timeout: 4000 });
+          await nextBtn.click({ timeout: 8000 });
+          return true;
+        } catch (clickErr) {
+          emitLog(`[#next Playwright 클릭 폴백(${sigLabel})] ${clickErr.message}`, 'warn');
+        }
+      }
+
+      // DOM 직접 클릭 폴백 (템퍼몽키 스크립트와 동일 방식)
+      const domClicked = await page.evaluate(() => {
+        const btn = document.querySelector('#next, button#next');
+        if (!btn) return false;
+        btn.scrollIntoView({ block: 'center' });
+        btn.click();
+        return true;
+      }).catch((err) => {
+        if (isNavContextError(err)) return true;
+        throw err;
+      });
+      return Boolean(domClicked);
+    };
+
     emitLog(`설문 접속: [${rec.id} · UID=${uidStr}] ${rec.name} (${rec.a1_rl}/${rec.a3_l}, ${rec.ddq === 1 ? '센터:' + rec.ddq_org : '자체'}) 목표=${isFastMode ? '고속' : formatMinSec(targetSec)}`);
     onProgress({ step: '접속', percent: 2, message: `[${rec.id}] ${rec.name} (UID=${uidStr}) 설문 로딩 중...` });
 
     await page.goto(surveyUrl, { waitUntil: 'domcontentloaded', timeout: 45000 });
-    await sleep(1200);
+
+    // 메트릭스 초기 JS 리다이렉트(/?ACCESS_KEY=...&UID=... -> /Join/index.html) 및 첫 문항 AJAX 로드 안전 대기 (최대 25초)
+    let bootReady = false;
+    for (let bootTry = 0; bootTry < 50; bootTry++) {
+      if (abortSignal?.aborted) {
+        emitLog('사용자 중지 요청으로 안전 종료합니다.', 'warn');
+        return { success: false, aborted: true, error: '사용자 중지 요청' };
+      }
+      await sleep(500);
+      const st = await safeReadPageState();
+      if (st.navigating) continue;
+      if (st.blockerText) {
+        emitLog(`🚫 메트릭스 접속 차단 화면: ${st.blockerText}`, 'warn');
+        return { success: false, error: `메트릭스 접속 거부: ${st.blockerText}`, uid: uidStr, alerts };
+      }
+      if (st.cannotText) {
+        emitLog(`🚫 설문 참여 불가 화면: ${st.cannotText}`, 'warn');
+        return { success: false, error: `설문 참여 불가: ${st.cannotText}`, uid: uidStr, alerts };
+      }
+      if (st.visibleQs.length > 0 || st.isDoneText) {
+        bootReady = true;
+        await sleep(300);
+        break;
+      }
+    }
+    if (!bootReady) {
+      const errShot = reportDir ? path.join(reportDir, `uid_${uidStr}_boot_timeout.png`) : '';
+      if (errShot) await page.screenshot({ path: errShot, fullPage: true });
+      return {
+        success: false,
+        error: `초기 설문 문항 로드 시간 초과 (URL: ${page.url()}, Alert: ${alerts[alerts.length - 1] || '없음'})`,
+        uid: uidStr,
+        screenshotPath: errShot,
+        alerts
+      };
+    }
 
     let lastSig = '';
     let repeatCount = 0;
     let stepCount = 0;
-    const MAX_STEPS = 180;
+    let noQCount = 0;
+    const MAX_STEPS = 200;
 
     while (stepCount < MAX_STEPS) {
       if (abortSignal?.aborted) {
@@ -1001,10 +1165,33 @@ export async function runMetrixDisabilitySurvey({
         return { success: false, aborted: true, error: '사용자 중지 요청' };
       }
 
-      stepCount += 1;
-      const res = await fillCurrentMetrixDisabilityPage(page, rec);
+      let res;
+      try {
+        res = await fillCurrentMetrixDisabilityPage(page, rec);
+      } catch (evalErr) {
+        if (isNavContextError(evalErr)) {
+          emitLog(`↻ 페이지 전환 중 컨텍스트 갱신 대기 (${evalErr.message.slice(0, 60)})`);
+          await sleep(800);
+          continue;
+        }
+        throw evalErr;
+      }
+
       const elapsedSec = Math.floor((Date.now() - startMs) / 1000);
       const pct = Math.min(99, Math.max(3, Math.round((res.progress || 0.05) * 100)));
+
+      if (res.status === 'NO_Q') {
+        noQCount += 1;
+        await sleep(500);
+        if (noQCount >= 30) {
+          const stNow = await safeReadPageState();
+          const detail = stNow.blockerText || stNow.cannotText || stNow.toastTxt || alerts[alerts.length - 1] || '없음';
+          return { success: false, error: `설문 문항 DOM이 로드되지 않았습니다. (상세: ${detail})`, uid: uidStr, elapsedSec, alerts };
+        }
+        continue;
+      }
+      noQCount = 0;
+      stepCount += 1;
 
       if (res.status === 'COMPLETED') {
         let shotPath = '';
@@ -1035,14 +1222,6 @@ export async function runMetrixDisabilitySurvey({
       if (res.status === 'ERROR' || res.status === 'UNKNOWN') {
         emitLog(`❌ 진행 불가: ${res.message}`, 'warn');
         return { success: false, error: res.message, uid: uidStr, elapsedSec, alerts };
-      }
-
-      if (res.status === 'NO_Q') {
-        await sleep(600);
-        if (stepCount > 8 && lastSig === '') {
-          return { success: false, error: '설문 문항 DOM이 로드되지 않았습니다.', uid: uidStr, elapsedSec, alerts };
-        }
-        continue;
       }
 
       // DDQ 최종 관문 처리 (원칙 10: stopBeforeComplete=true이면 절대 최종 제출 클릭 금지!)
@@ -1081,7 +1260,7 @@ export async function runMetrixDisabilitySurvey({
 
         // 사용자가 명시적으로 안전가드를 해제한 경우에만 최종 제출 클릭
         emitLog(`🚀 [최종 제출] ${res.message} ➔ #next 클릭`);
-        await page.locator('#next, button#next').first().click({ timeout: 10000 });
+        await clickMetrixNextButton('DDQ');
         await sleep(2200);
         continue;
       }
@@ -1097,9 +1276,11 @@ export async function runMetrixDisabilitySurvey({
       if (repeatCount >= 3) {
         const errShot = reportDir ? path.join(reportDir, `uid_${uidStr}_trap_${sig.slice(0, 20)}.png`) : '';
         if (errShot) await page.screenshot({ path: errShot, fullPage: true });
+        const diagState = await safeReadPageState();
+        const diagMsg = diagState.toastTxt || alerts[alerts.length - 1] || '없음';
         return {
           success: false,
-          error: `동일 문항(${sig}) 3회 반복 트랩 (최근 Alert: ${alerts[alerts.length - 1] || '없음'})`,
+          error: `동일 문항(${sig}) 3회 반복 트랩 (경고/Alert: ${diagMsg})`,
           uid: uidStr,
           elapsedSec,
           screenshotPath: errShot,
@@ -1124,30 +1305,20 @@ export async function runMetrixDisabilitySurvey({
       }
       await sleep(waitMs);
 
-      const nextBtn = page.locator('#next, button#next').first();
-      const nextCount = await nextBtn.count();
-      if (!nextCount) {
+      const clicked = await clickMetrixNextButton(sig);
+      if (!clicked) {
         return { success: false, error: `다음(#next) 버튼을 찾을 수 없습니다 (${sig})`, uid: uidStr, elapsedSec, alerts };
       }
-      await nextBtn.click({ timeout: 10000 });
 
-      // 다음 문항 전환 대기
-      for (let t = 0; t < 45; t++) {
-        await sleep(140);
-        const nowSig = await page.evaluate(() => {
-          const nodes = document.querySelectorAll('[question-name]');
-          const out = [];
-          nodes.forEach((el) => {
-            const st = window.getComputedStyle(el);
-            if (st && st.display !== 'none' && st.visibility !== 'hidden' && (el.offsetParent !== null || st.position === 'fixed')) {
-              const qn = el.getAttribute('question-name');
-              if (qn && !out.includes(qn)) out.push(qn);
-            }
-          });
-          return out.join(',');
-        });
-        if (nowSig !== sig) {
-          await sleep(160);
+      // 다음 문항 전환 대기 (blockUI 해제 및 문항 서명 변화 감지)
+      for (let t = 0; t < 60; t++) {
+        await sleep(150);
+        const stAfter = await safeReadPageState();
+        if (stAfter.navigating) continue;
+        if (stAfter.isDoneText) break;
+        const nowSig = (stAfter.visibleQs || []).join(',');
+        if (nowSig && nowSig !== sig) {
+          await sleep(200);
           break;
         }
       }
