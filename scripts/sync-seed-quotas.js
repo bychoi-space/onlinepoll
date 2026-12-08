@@ -249,7 +249,7 @@ function main() {
   const ref = process.argv[2] || 'origin/main';
   let trackedFiles = [];
   try {
-    const out = execFileSync('git', ['ls-tree', '-r', '--name-only', ref, 'data/quotas'], {
+    const out = execFileSync('git', ['-c', 'core.quotepath=false', 'ls-tree', '-r', '--name-only', ref, 'data/quotas'], {
       encoding: 'utf-8',
       maxBuffer: 20 * 1024 * 1024
     });
