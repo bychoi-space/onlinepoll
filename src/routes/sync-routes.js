@@ -38,7 +38,8 @@ import {
   pullKbpiSheetOverrides,
   syncKbpiProgressToGoogleSheet,
   syncKbpiUsageRateTabToGoogleSheet,
-  applyKbpiUsageRateSheetAndSync
+  applyKbpiUsageRateSheetAndSync,
+  applyKbpiUsageRateSheetAcrossCampaigns
 } from '../utils/kmac-kbpi-sheet-sync.js';
 import { scrapeKmacKbpiSlots } from '../engine/kmac-kbpi-scraper.js';
 import {
@@ -1058,42 +1059,50 @@ export function registerSyncRoutes({
       const prevRateOverrides = campaign.kbpiPolicy?.categoryRateOverrides || null;
       const accountTabName = String(campaign.loginId || KBPI_DEFAULT_TAB_NAME).trim();
 
-      const otherKbpiQuotas = (CampaignStore.getAllCampaigns() || [])
-        .filter(c => c.surveyType === 'kmac_kbpi' && c.id !== campaign.id)
+      const allKbpiCampaigns = (CampaignStore.getAllCampaigns() || [])
+        .filter(c => c.surveyType === 'kmac_kbpi');
+      const otherKbpiQuotas = allKbpiCampaigns
+        .filter(c => c.id !== campaign.id)
         .flatMap(c => c.quotaDatabase || []);
 
       if (direction === 'apply_rate_sheet') {
-        const applied = await applyKbpiUsageRateSheetAndSync({
-          quotaDatabase: campaign.quotaDatabase || [],
-          otherAccountQuotas: otherKbpiQuotas,
+        const applied = await applyKbpiUsageRateSheetAcrossCampaigns({
+          campaigns: allKbpiCampaigns.length > 0 ? allKbpiCampaigns : [campaign],
+          primaryCampaignId: campaign.id,
           sheetId: KBPI_DEFAULT_SHEET_ID,
           sheetUrl: campaign.googleSheetUrl || KBPI_DEFAULT_SHEET_URL,
-          tabName: accountTabName,
           baseOverrides: prevRateOverrides,
           quotasDir,
           syncBackToGoogleSheet: true
         });
-        const nextKbpiPolicy = {
-          ...(campaign.kbpiPolicy || {}),
-          categoryRateOverrides: applied.rateOverrides || {}
-        };
-        CampaignStore.updateCampaign(campaign.id, {
-          quotaDatabase: applied.quotaDatabase,
-          kbpiPolicy: nextKbpiPolicy
-        });
-        logger.broadcast({
-          type: 'QUOTA_UPDATED',
-          campaignId: campaign.id,
-          quotaDatabase: applied.quotaDatabase
-        });
+        for (const upd of (applied.updatedCampaigns || [])) {
+          const targetCamp = CampaignStore.getCampaignById(upd.campaignId);
+          if (!targetCamp) continue;
+          const nextKbpiPolicy = {
+            ...(targetCamp.kbpiPolicy || {}),
+            categoryRateOverrides: applied.rateOverrides || {},
+            ...(applied.targetCountOverrides ? { categoryTargetCountOverrides: applied.targetCountOverrides } : {})
+          };
+          CampaignStore.updateCampaign(upd.campaignId, {
+            quotaDatabase: upd.quotaDatabase,
+            kbpiPolicy: nextKbpiPolicy
+          });
+          logger.broadcast({
+            type: 'QUOTA_UPDATED',
+            campaignId: upd.campaignId,
+            quotaDatabase: upd.quotaDatabase
+          });
+        }
         const customCnt = Array.isArray(applied.customizedCategories) ? applied.customizedCategories.length : 0;
-        const msg = `구글 시트 [비중설정] 탭의 있다/없다 비중을 읽어 [${accountTabName}] 시트 및 대시보드에 반영했습니다. (변경 슬롯 ${applied.rateAppliedStats?.updatedSlots || 0}건 · 커스텀 비중 품목 ${customCnt}종)`;
+        const syncedTabNames = (applied.syncedTabs || []).map(t => t.accountTab).join(' · ') || accountTabName;
+        const msg = `구글 시트 [비중설정] 탭의 비율·목표 인원을 읽어 [${syncedTabNames}] 시트 및 대시보드에 일괄 반영·재정렬했습니다. (변경 응답자 ${applied.rateAppliedStats?.updatedRespondents || 0}명 · 변경 슬롯 ${applied.rateAppliedStats?.updatedSlots || 0}건 · 커스텀 품목 ${customCnt}종)`;
         logger.success(`[K-BPI 비중설정 시트 반영 완료] ${msg}`);
         return res.json({
           success: true,
           message: msg,
           customizedCategories: applied.customizedCategories || [],
           rateAppliedStats: applied.rateAppliedStats,
+          syncedTabs: applied.syncedTabs || [],
           quotaDatabase: applied.quotaDatabase
         });
       }

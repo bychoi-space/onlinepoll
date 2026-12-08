@@ -598,7 +598,8 @@ export function applyRealisticUsageRatesAcrossQuotaDb(
     targetSeqSet = null,
     preserveCompletedAndZq6 = true,
     teenAutoNone = true,
-    rateOverrides = null
+    rateOverrides = null,
+    targetCountOverrides = null
   } = {}
 ) {
   if (!Array.isArray(quotaDb) || quotaDb.length === 0) {
@@ -618,6 +619,7 @@ export function applyRealisticUsageRatesAcrossQuotaDb(
   const occurrencesByCat = new Map();
   quotaDb.forEach((row, rIdx) => {
     const rowSeq = Number(row?.seq || row?.index || (rIdx + 1));
+    const rowKey = `${row?.loginId || ''}_${row?.uid || rowSeq}`;
     const inTargetScope = !targetSeqSet || targetSeqSet.has(rowSeq);
     const locked = isRowLocked(row) || !inTargetScope;
     const cfgs = Array.isArray(row?.categoryConfigs) ? row.categoryConfigs : [];
@@ -631,6 +633,7 @@ export function applyRealisticUsageRatesAcrossQuotaDb(
       occurrencesByCat.get(catName).push({
         row,
         rowSeq,
+        rowKey,
         cfg,
         sIdx,
         locked,
@@ -647,16 +650,28 @@ export function applyRealisticUsageRatesAcrossQuotaDb(
     const totalCount = occs.length;
     const targetYesRate = getKbpiCategoryTargetYesRate(catName, 75, rateOverrides);
 
-    // 총 목표 '있음' 건수 계산 (예: 25건 × 5% = 1건 있음 / 24건 없음, 18건 × 20% = 4건 있음 / 14건 없음)
-    let desiredTotalYes = Math.round((totalCount * targetYesRate) / 100);
-    if (targetYesRate > 0 && totalCount >= 8 && desiredTotalYes === 0) {
-      desiredTotalYes = 1; // 5~10% 희소 품목도 표본이 8건 이상이면 최소 1건은 실제 이용자 존재 보장
-    }
-    if (targetYesRate >= 100) {
-      desiredTotalYes = totalCount;
-    }
-    if (targetYesRate <= 0) {
-      desiredTotalYes = 0;
+    const exactCntSpec = targetCountOverrides ? targetCountOverrides[catName] : null;
+    const hasExactCount = exactCntSpec != null && (
+      typeof exactCntSpec === 'number' ||
+      (typeof exactCntSpec === 'object' && (!exactCntSpec.refTotal || Number(exactCntSpec.refTotal) === totalCount))
+    );
+
+    // 총 목표 '있음' 건수 계산 (시트 G/H열 직접 지정 목표 인원이 있으면 무손실 최우선 적용)
+    let desiredTotalYes;
+    if (hasExactCount) {
+      const rawCnt = typeof exactCntSpec === 'number' ? exactCntSpec : Number(exactCntSpec.targetYes);
+      desiredTotalYes = Math.max(0, Math.min(totalCount, Math.round(rawCnt)));
+    } else {
+      desiredTotalYes = Math.round((totalCount * targetYesRate) / 100);
+      if (targetYesRate > 0 && totalCount >= 8 && desiredTotalYes === 0) {
+        desiredTotalYes = 1; // 5~10% 희소 품목도 표본이 8건 이상이면 최소 1건은 실제 이용자 존재 보장
+      }
+      if (targetYesRate >= 100) {
+        desiredTotalYes = totalCount;
+      }
+      if (targetYesRate <= 0) {
+        desiredTotalYes = 0;
+      }
     }
 
     const lockedYesCount = occs.filter(o => o.locked && o.cfg.purchaseExp !== '없음').length;
@@ -671,13 +686,13 @@ export function applyRealisticUsageRatesAcrossQuotaDb(
         hn.cfg.purchaseExp = '없음';
         hn.cfg.topBrand = '없음';
         hn.cfg.channel = '';
-        changedRowSeqs.add(hn.rowSeq);
+        changedRowSeqs.add(hn.rowKey);
         updatedSlots++;
       }
     }
 
-    // 만약 targetYesRate === 100이면 자격 있는 모든 응답자 전원 '있음'
-    let remainingYesQuota = targetYesRate >= 100
+    // 만약 targetYesRate === 100 (직접 목표인원 미지정 시)이면 자격 있는 모든 응답자 전원 '있음'
+    let remainingYesQuota = (!hasExactCount && targetYesRate >= 100)
       ? eligibleUnlocked.length
       : Math.max(0, Math.min(eligibleUnlocked.length, desiredTotalYes - lockedYesCount));
 
@@ -691,14 +706,14 @@ export function applyRealisticUsageRatesAcrossQuotaDb(
           item.cfg.purchaseExp = '없음';
           item.cfg.topBrand = '없음';
           item.cfg.channel = '';
-          changedRowSeqs.add(item.rowSeq);
+          changedRowSeqs.add(item.rowKey);
           updatedSlots++;
         }
       } else {
         if (item.cfg.purchaseExp !== '있음' || !item.cfg.topBrand || item.cfg.topBrand === '없음') {
           item.cfg.purchaseExp = '있음';
           if (item.cfg.topBrand === '없음') item.cfg.topBrand = '';
-          changedRowSeqs.add(item.rowSeq);
+          changedRowSeqs.add(item.rowKey);
           updatedSlots++;
         }
       }

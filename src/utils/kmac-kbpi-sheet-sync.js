@@ -441,13 +441,38 @@ function parseSheetPctNumber(val, formattedStr = '') {
   return null;
 }
 
+function parseSheetIntNumber(val) {
+  if (val === '' || val === null || val === undefined) return null;
+  if (typeof val === 'number' && Number.isFinite(val)) {
+    return Math.max(0, Math.round(val));
+  }
+  if (typeof val === 'string') {
+    const s = val.trim();
+    if (!s || s.startsWith('=')) return null;
+    const num = parseFloat(s.replace(/[^0-9.-]/g, ''));
+    if (Number.isFinite(num)) return Math.max(0, Math.round(num));
+  }
+  return null;
+}
+
+function computeKbpiTargetYesFromRate(totalCount, yesRate) {
+  const tot = Math.max(0, Math.round(Number(totalCount || 0)));
+  const rate = Math.max(0, Math.min(100, Number(yesRate ?? 75)));
+  let targetYesCount = Math.round((tot * rate) / 100);
+  if (rate > 0 && tot >= 8 && targetYesCount === 0) targetYesCount = 1;
+  if (rate >= 100) targetYesCount = tot;
+  if (rate <= 0) targetYesCount = 0;
+  return targetYesCount;
+}
+
 /**
  * [비중설정] 시트(구글시트 3번 탭 및 로컬 XLSX 2번 탭) 2차원 행렬 생성
- * - 사용자가 C열(있다 비중 %) 또는 D열(없다 비중 %) 숫자만 변경하면 그대로 150명 시트 및 대시보드에 동기화됨
+ * - 사용자가 C열(있다 비중 %)·D열(없다 비중 %) 또는 G열(목표 있음)·H열(목표 없음) 숫자를 변경하면 전 계정 시트 및 대시보드에 그대로 동기화됨
  */
 export function buildKbpiUsageRateSheetMatrix({
   quotaDatabase = [],
   rateOverrides = null,
+  targetCountOverrides = null,
   useFormulas = false
 } = {}) {
   const catStatsMap = new Map();
@@ -493,12 +518,23 @@ export function buildKbpiUsageRateSheetMatrix({
   }
 
   const items = Array.from(catStatsMap.entries()).map(([catName, stat]) => {
-    const yesRate = getKbpiCategoryTargetYesRate(catName, 75, rateOverrides);
+    let yesRate = getKbpiCategoryTargetYesRate(catName, 75, rateOverrides);
+    const exactSpec = targetCountOverrides ? targetCountOverrides[catName] : null;
+    const hasExactTarget = exactSpec != null && (
+      typeof exactSpec === 'number' ||
+      (typeof exactSpec === 'object' && (!exactSpec.refTotal || Number(exactSpec.refTotal) === stat.total))
+    );
+    let targetYesCount;
+    if (hasExactTarget) {
+      const rawCnt = typeof exactSpec === 'number' ? exactSpec : Number(exactSpec.targetYes);
+      targetYesCount = Math.max(0, Math.min(stat.total, Math.round(rawCnt)));
+      if (stat.total > 0) {
+        yesRate = Math.max(0, Math.min(100, Math.round((targetYesCount / stat.total) * 100)));
+      }
+    } else {
+      targetYesCount = computeKbpiTargetYesFromRate(stat.total, yesRate);
+    }
     const noRate = 100 - yesRate;
-    let targetYesCount = Math.round((stat.total * yesRate) / 100);
-    if (yesRate > 0 && stat.total >= 8 && targetYesCount === 0) targetYesCount = 1;
-    if (yesRate >= 100) targetYesCount = stat.total;
-    if (yesRate <= 0) targetYesCount = 0;
     const targetNoCount = Math.max(0, stat.total - targetYesCount);
     const topBrands = getCuratedAwarenessList(catName).slice(0, 3).join(', ');
     return {
@@ -532,7 +568,7 @@ export function buildKbpiUsageRateSheetMatrix({
   const matrix = [
     [
       '★ 2027년 K-BPI 품목별 구입경험 비중 설정표',
-      'C열[있다 비중(%)] 또는 D열[없다 비중(%)] 숫자(0~100)를 수정하신 뒤 반영하시면 K-BPI 계정 시트(5911000005645 · 6802000011999 · 6801000002586) 구입경험란(구입브랜드명/없음)과 대시보드에 그대로 동기화됩니다.',
+      'C열[있다 비중(%)]·D열[없다 비중(%)] 또는 G열[목표 있음(명)]·H열[목표 없음(명)] 숫자를 수정하신 뒤 반영하시면 K-BPI 전 계정 시트(5911000005645 · 6802000011999 · 6801000002586) 구입경험란(구입브랜드명/없음)과 대시보드에 그대로 동기화됩니다.',
       '', '', '', '', '', '', '', '', '', ''
     ],
     [
@@ -540,7 +576,7 @@ export function buildKbpiUsageRateSheetMatrix({
       `실제 출제 총 ${items.length}개 산업군`,
       `현재 있음: ${totalYesSlots}칸 (${overallYesPct}%)`,
       `현재 없음: ${totalNoSlots}칸 (${overallNoPct}%)`,
-      `완료직전 대기(ZQ6) 보존: ${lockedRespondentCount}명`,
+      `완료/완료직전 보존: ${lockedRespondentCount}명`,
       `총 ${totalSlots}슬롯`,
       '', '', '', '', '', ''
     ],
@@ -582,8 +618,8 @@ export function buildKbpiUsageRateSheetMatrix({
 }
 
 /**
- * 워크북(XLSX)에서 [비중설정] 탭을 파싱하여 품목별 목표 '있다 비중(%)' 맵 추출
- * - 사용자가 C열(있다 비중 %)을 수정했든 D열(없다 비중 %)을 수정했든 모두 정확히 감지!
+ * 워크북(XLSX)에서 [비중설정] 탭을 파싱하여 품목별 목표 '있다 비중(%)' 및 직접 지정 목표 인원(G/H열) 추출
+ * - 사용자가 C열(있다 비중 %), D열(없다 비중 %), G열(목표 있음 명수), H열(목표 없음 명수) 중 어느 열을 수정했든 모두 정밀 감지!
  */
 export function parseKbpiUsageRateSheet(
   wb,
@@ -597,6 +633,7 @@ export function parseKbpiUsageRateSheet(
     return {
       exists: false,
       rateOverrides: {},
+      targetCountOverrides: {},
       customizedCategories: [],
       rowCount: 0
     };
@@ -615,6 +652,7 @@ export function parseKbpiUsageRateSheet(
     return {
       exists: true,
       rateOverrides: {},
+      targetCountOverrides: {},
       customizedCategories: [],
       rowCount: 0
     };
@@ -624,17 +662,22 @@ export function parseKbpiUsageRateSheet(
   const catCol = hdr.findIndex(h => /조사\s*산업군|품목|카테고리|브랜드\s*품목/.test(h));
   const yesCol = hdr.findIndex(h => /있다|있음/.test(h) && /비중|%|율/.test(h));
   const noCol = hdr.findIndex(h => /없다|없음/.test(h) && /비중|%|율/.test(h));
+  const totalCol = hdr.findIndex(h => /출제\s*인원|총\s*인원|배정\s*인원/.test(h));
+  const targetYesCol = hdr.findIndex(h => /목표/.test(h) && /있다|있음/.test(h));
+  const targetNoCol = hdr.findIndex(h => /목표/.test(h) && /없다|없음/.test(h));
 
   if (catCol < 0 || (yesCol < 0 && noCol < 0)) {
     return {
       exists: true,
       rateOverrides: {},
+      targetCountOverrides: {},
       customizedCategories: [],
       rowCount: 0
     };
   }
 
   const rateOverrides = {};
+  const targetCountOverrides = {};
   const customizedCategories = [];
   let rowCount = 0;
 
@@ -647,30 +690,73 @@ export function parseKbpiUsageRateSheet(
     const noCellObj = noCol >= 0 ? ws[XLSX.utils.encode_cell({ r, c: noCol })] : null;
     const yesVal = yesCol >= 0 ? parseSheetPctNumber(row[yesCol], yesCellObj?.w) : null;
     const noVal = noCol >= 0 ? parseSheetPctNumber(row[noCol], noCellObj?.w) : null;
-    if (yesVal === null && noVal === null) continue;
+    const totalVal = totalCol >= 0 ? parseSheetIntNumber(row[totalCol]) : null;
+    const targetYesVal = targetYesCol >= 0 ? parseSheetIntNumber(row[targetYesCol]) : null;
+    const targetNoVal = targetNoCol >= 0 ? parseSheetIntNumber(row[targetNoCol]) : null;
+    if (yesVal === null && noVal === null && targetYesVal === null && targetNoVal === null) continue;
 
     const baseYes = getKbpiCategoryTargetYesRate(catName, 75, baseOverrides);
     const baseNo = 100 - baseYes;
     const noCellHasFormula = Boolean(noCellObj && typeof noCellObj.f === 'string' && noCellObj.f.trim() !== '');
 
     let resolvedYes = baseYes;
+    let ratioDirectlyEdited = false;
+
     if (yesVal !== null && noVal !== null) {
-      if (yesVal + noVal === 100) {
-        // 만약 D열(없다 비중)에 수식이 아닌 숫자를 직접 덮어써서 합이 100이 된 경우는 그대로 yesVal 동일
-        resolvedYes = yesVal;
-      } else if (!noCellHasFormula && noVal !== baseNo && yesVal === baseYes) {
-        // 사용자가 D열(없다 비중 %) 숫자만 직접 수정한 경우!
-        resolvedYes = 100 - noVal;
-      } else if (yesVal !== baseYes && noVal === baseNo) {
-        // 사용자가 C열(있다 비중 %) 숫자만 직접 수정한 경우!
-        resolvedYes = yesVal;
+      if (yesVal + noVal !== 100) {
+        // C+D 합이 100이 아닐 때: G열(기존 목표 인원) 또는 baseYes와 비교해 사용자가 수정한 열 판별
+        const gMatchesNo = (totalVal && targetYesVal !== null)
+          ? (computeKbpiTargetYesFromRate(totalVal, 100 - noVal) === targetYesVal)
+          : false;
+        const gMatchesYes = (totalVal && targetYesVal !== null)
+          ? (computeKbpiTargetYesFromRate(totalVal, yesVal) === targetYesVal)
+          : false;
+
+        if (!noCellHasFormula && ((noVal !== baseNo && yesVal === baseYes) || (gMatchesYes && !gMatchesNo))) {
+          resolvedYes = 100 - noVal;
+        } else {
+          resolvedYes = yesVal;
+        }
+        ratioDirectlyEdited = true;
       } else {
         resolvedYes = yesVal;
+        if (yesVal !== baseYes) ratioDirectlyEdited = true;
       }
     } else if (yesVal !== null) {
       resolvedYes = yesVal;
+      if (yesVal !== baseYes) ratioDirectlyEdited = true;
     } else if (noVal !== null) {
       resolvedYes = 100 - noVal;
+      if ((100 - noVal) !== baseYes) ratioDirectlyEdited = true;
+    }
+
+    // C/D 비율 열은 그대로인데 사용자가 G열[목표 있음(명)] 또는 H열[목표 없음(명)] 숫자를 직접 수정한 경우!
+    if (!ratioDirectlyEdited && totalVal && totalVal > 0 && (targetYesVal !== null || targetNoVal !== null)) {
+      const expYesFromSheetRate = computeKbpiTargetYesFromRate(totalVal, resolvedYes);
+      const expNoFromSheetRate = Math.max(0, totalVal - expYesFromSheetRate);
+      let chosenTargetYes = null;
+
+      if (targetYesVal !== null && targetNoVal !== null) {
+        if (targetYesVal !== expYesFromSheetRate && targetNoVal === expNoFromSheetRate) {
+          chosenTargetYes = Math.max(0, Math.min(totalVal, targetYesVal));
+        } else if (targetNoVal !== expNoFromSheetRate && targetYesVal === expYesFromSheetRate) {
+          chosenTargetYes = Math.max(0, Math.min(totalVal, totalVal - targetNoVal));
+        } else if (targetYesVal !== expYesFromSheetRate) {
+          chosenTargetYes = Math.max(0, Math.min(totalVal, targetYesVal));
+        }
+      } else if (targetYesVal !== null && targetYesVal !== expYesFromSheetRate) {
+        chosenTargetYes = Math.max(0, Math.min(totalVal, targetYesVal));
+      } else if (targetNoVal !== null && targetNoVal !== expNoFromSheetRate) {
+        chosenTargetYes = Math.max(0, Math.min(totalVal, totalVal - targetNoVal));
+      }
+
+      if (chosenTargetYes !== null) {
+        resolvedYes = Math.max(0, Math.min(100, Math.round((chosenTargetYes / totalVal) * 100)));
+        targetCountOverrides[catName] = {
+          targetYes: chosenTargetYes,
+          refTotal: totalVal
+        };
+      }
     }
 
     resolvedYes = Math.max(0, Math.min(100, Math.round(resolvedYes)));
@@ -678,12 +764,13 @@ export function parseKbpiUsageRateSheet(
     rowCount++;
 
     const defaultCodeYes = getKbpiCategoryTargetYesRate(catName, 75, null);
-    if (resolvedYes !== defaultCodeYes) {
+    if (resolvedYes !== defaultCodeYes || targetCountOverrides[catName] != null) {
       customizedCategories.push({
         categoryName: catName,
         yesRate: resolvedYes,
         noRate: 100 - resolvedYes,
-        defaultYesRate: defaultCodeYes
+        defaultYesRate: defaultCodeYes,
+        ...(targetCountOverrides[catName] ? { targetYesCount: targetCountOverrides[catName].targetYes, refTotal: totalVal } : {})
       });
     }
   }
@@ -691,6 +778,7 @@ export function parseKbpiUsageRateSheet(
   return {
     exists: true,
     rateOverrides,
+    targetCountOverrides,
     customizedCategories,
     rowCount
   };
@@ -1129,7 +1217,8 @@ export async function pullKbpiSheetOverrides({
   if (applyRateSheet && parsedRates.exists && Object.keys(parsedRates.rateOverrides).length > 0) {
     rateAppliedStats = applyRealisticUsageRatesAcrossQuotaDb(mergedList, {
       preserveCompletedAndZq6: true,
-      rateOverrides: parsedRates.rateOverrides
+      rateOverrides: parsedRates.rateOverrides,
+      targetCountOverrides: parsedRates.targetCountOverrides
     });
     mergedList.forEach(item => {
       item.categoryConfigs = normalizeCategoryConfigs(item.categoryConfigs || [], 20, item);
@@ -1152,6 +1241,7 @@ export async function pullKbpiSheetOverrides({
     updatedCount: updatedCount + rateAppliedStats.updatedSlots,
     rateSheetExists: parsedRates.exists,
     rateOverrides: parsedRates.rateOverrides,
+    targetCountOverrides: parsedRates.targetCountOverrides,
     customizedCategories: parsedRates.customizedCategories,
     rateAppliedStats,
     quotaDatabase: mergedList
@@ -1188,12 +1278,14 @@ export function syncKbpiUsageRateTabToGoogleSheet(options = {}) {
 async function _syncKbpiUsageRateTabToGoogleSheetImpl({
   quotaDatabase = [],
   rateOverrides = null,
+  targetCountOverrides = null,
   sheetUrl = KBPI_DEFAULT_SHEET_URL,
   rateTabName = KBPI_USAGE_RATE_TAB_NAME
 } = {}) {
   const matrix = buildKbpiUsageRateSheetMatrix({
     quotaDatabase,
     rateOverrides,
+    targetCountOverrides,
     useFormulas: false
   });
   const sanitizeCell = (v) => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim();
@@ -1255,7 +1347,7 @@ async function _syncKbpiUsageRateTabToGoogleSheetImpl({
             console.warn(`[K-BPI 비중설정 탭 이름변경 더블클릭 경고]: ${err.message}`);
           });
           await page.waitForTimeout(500);
-          await page.keyboard.press('Control+A');
+          await page.keyboard.press('Control+a');
           await page.keyboard.type(rateTabName, { delay: 40 });
           await page.keyboard.press('Enter');
           await page.waitForTimeout(1400);
@@ -1269,7 +1361,7 @@ async function _syncKbpiUsageRateTabToGoogleSheetImpl({
             if ((await renameItem.count()) > 0) {
               await renameItem.click({ timeout: 5000 });
               await page.waitForTimeout(400);
-              await page.keyboard.press('Control+A');
+              await page.keyboard.press('Control+a');
               await page.keyboard.type(rateTabName, { delay: 40 });
               await page.keyboard.press('Enter');
               await page.waitForTimeout(1400);
@@ -1307,8 +1399,125 @@ async function _syncKbpiUsageRateTabToGoogleSheetImpl({
 }
 
 /**
- * 구글시트 [비중설정] 탭의 있다/없다 비중을 읽어 150명 응답자(5911000005645 탭 + 로컬 DB)에 일괄 반영 후 양쪽 시트 동시 갱신
+ * 구글시트 [비중설정] 탭의 있다/없다 비중 및 목표 인원(G/H열)을 읽어
+ * 단일 계정 또는 다중 K-BPI 계정 통합 풀 전체에 일괄 반영 후 계정 시트 + [비중설정] 시트 동시 갱신
  */
+export async function applyKbpiUsageRateSheetAcrossCampaigns({
+  campaigns = [],
+  primaryCampaignId = null,
+  sheetId = KBPI_DEFAULT_SHEET_ID,
+  sheetUrl = KBPI_DEFAULT_SHEET_URL,
+  rateTabName = KBPI_USAGE_RATE_TAB_NAME,
+  baseOverrides = null,
+  quotasDir = null,
+  syncBackToGoogleSheet = true
+} = {}) {
+  const exportUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/export?format=xlsx&ts=${Date.now()}`;
+  const res = await fetch(exportUrl, { redirect: 'follow' });
+  if (!res.ok) {
+    throw new Error(`구글 스프레드시트 다운로드 실패 (HTTP ${res.status})`);
+  }
+  const buf = Buffer.from(await res.arrayBuffer());
+  const wb = XLSX.read(buf, { type: 'buffer' });
+
+  const parsedRates = parseKbpiUsageRateSheet(wb, {
+    tabName: rateTabName,
+    baseOverrides
+  });
+
+  const mergedByCampId = new Map();
+  const combinedPool = [];
+
+  for (const camp of campaigns) {
+    const accountTab = String(camp?.loginId || KBPI_DEFAULT_TAB_NAME).trim();
+    let campQuota = Array.isArray(camp?.quotaDatabase) ? [...camp.quotaDatabase] : [];
+    if (wb.Sheets[accountTab]) {
+      try {
+        const merged = parseKbpiWorkbookAndMerge({
+          wb,
+          quotaDatabase: campQuota,
+          tabName: accountTab
+        });
+        if (merged?.mergedList?.length > 0) {
+          campQuota = merged.mergedList;
+        }
+      } catch (mergeErr) {
+        console.warn(`[K-BPI 다중계정 시트 병합 경고 - ${accountTab}] ${mergeErr.message}`);
+      }
+    }
+    mergedByCampId.set(camp.id, { camp, accountTab, quotaDatabase: campQuota });
+    combinedPool.push(...campQuota);
+  }
+
+  let rateAppliedStats = { updatedRespondents: 0, updatedSlots: 0 };
+  if (parsedRates.exists && Object.keys(parsedRates.rateOverrides).length > 0 && combinedPool.length > 0) {
+    rateAppliedStats = applyRealisticUsageRatesAcrossQuotaDb(combinedPool, {
+      preserveCompletedAndZq6: true,
+      rateOverrides: parsedRates.rateOverrides,
+      targetCountOverrides: parsedRates.targetCountOverrides
+    });
+  }
+
+  const syncedTabs = [];
+  for (const [, entry] of mergedByCampId.entries()) {
+    entry.quotaDatabase.forEach(item => {
+      item.categoryConfigs = normalizeCategoryConfigs(item.categoryConfigs || [], 20, item);
+    });
+    if (quotasDir && entry.quotaDatabase.length > 0) {
+      persistKbpiQuotaDatabase({
+        quotaDatabase: entry.quotaDatabase,
+        quotasDir,
+        loginId: entry.accountTab,
+        tabName: entry.accountTab,
+        rateOverrides: parsedRates.exists ? parsedRates.rateOverrides : baseOverrides
+      });
+    }
+    const hasAnyScannedCats = entry.quotaDatabase.some(r =>
+      Array.isArray(r.categoryConfigs) && r.categoryConfigs.some(c => c && c.categoryName)
+    );
+    if (syncBackToGoogleSheet && hasAnyScannedCats && wb.Sheets[entry.accountTab]) {
+      const tabSync = await syncKbpiProgressToGoogleSheet({
+        quotaDatabase: entry.quotaDatabase,
+        sheetUrl: entry.camp?.googleSheetUrl || sheetUrl,
+        tabName: entry.accountTab,
+        rateOverrides: parsedRates.rateOverrides,
+        quotasDir
+      });
+      syncedTabs.push({ accountTab: entry.accountTab, ...tabSync });
+    }
+  }
+
+  let rateTabSyncRes = null;
+  if (syncBackToGoogleSheet && combinedPool.length > 0) {
+    rateTabSyncRes = await syncKbpiUsageRateTabToGoogleSheet({
+      quotaDatabase: combinedPool,
+      rateOverrides: parsedRates.rateOverrides,
+      targetCountOverrides: parsedRates.targetCountOverrides,
+      sheetUrl,
+      rateTabName
+    });
+  }
+
+  const primaryEntry = primaryCampaignId ? mergedByCampId.get(primaryCampaignId) : Array.from(mergedByCampId.values())[0];
+
+  return {
+    success: true,
+    rateSheetExists: parsedRates.exists,
+    rateOverrides: parsedRates.rateOverrides,
+    targetCountOverrides: parsedRates.targetCountOverrides,
+    customizedCategories: parsedRates.customizedCategories,
+    rateAppliedStats,
+    quotaDatabase: primaryEntry ? primaryEntry.quotaDatabase : [],
+    updatedCampaigns: Array.from(mergedByCampId.entries()).map(([id, e]) => ({
+      campaignId: id,
+      accountTab: e.accountTab,
+      quotaDatabase: e.quotaDatabase
+    })),
+    syncedTabs,
+    rateTabSyncRes
+  };
+}
+
 export async function applyKbpiUsageRateSheetAndSync({
   quotaDatabase = [],
   otherAccountQuotas = [],
@@ -1347,6 +1556,7 @@ export async function applyKbpiUsageRateSheetAndSync({
     rateTabSyncRes = await syncKbpiUsageRateTabToGoogleSheet({
       quotaDatabase: combinedForRateTab,
       rateOverrides: pulled.rateOverrides,
+      targetCountOverrides: pulled.targetCountOverrides,
       sheetUrl,
       rateTabName
     });
@@ -1356,6 +1566,7 @@ export async function applyKbpiUsageRateSheetAndSync({
     success: true,
     rateSheetExists: pulled.rateSheetExists,
     rateOverrides: pulled.rateOverrides,
+    targetCountOverrides: pulled.targetCountOverrides,
     customizedCategories: pulled.customizedCategories,
     rateAppliedStats: pulled.rateAppliedStats,
     quotaDatabase: pulled.quotaDatabase,
