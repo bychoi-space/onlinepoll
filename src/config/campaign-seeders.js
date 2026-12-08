@@ -2277,10 +2277,14 @@ export function seedInitialCampaigns({
       ];
 
       for (const plSpec of publicLangSpecs) {
+        const seedPlPath = path.join(quotasDir, plSpec.file);
         const plPath = resolveQuotaReadPath(plSpec.file, quotasDir);
-        if (!fs.existsSync(plPath)) continue;
-        const plJson = JSON.parse(fs.readFileSync(plPath, 'utf-8'));
+        const targetLoadPath = fs.existsSync(plPath) ? plPath : seedPlPath;
+        if (!fs.existsSync(targetLoadPath)) continue;
+        const plJson = JSON.parse(fs.readFileSync(targetLoadPath, 'utf-8'));
         const plList = plJson.data || plJson.items || [];
+        const seedPlJson = fs.existsSync(seedPlPath) ? JSON.parse(fs.readFileSync(seedPlPath, 'utf-8')) : plJson;
+        const seedPlList = seedPlJson.data || seedPlJson.items || plList;
         if (plList.length === 0) continue;
 
         const allNow = CampaignStore.getAllCampaigns();
@@ -2295,7 +2299,8 @@ export function seedInitialCampaigns({
           dq5Skip: false,
           loginId: plSpec.loginId,
           incheonSeoguPendingMigratedV1: true,
-          incheonSeoguFullResetV2: true
+          incheonSeoguFullResetV2: true,
+          incheonSeoguSheetPhoneSyncV3: true
         };
 
         const nextTitle = `[공공언어 이해도 실태조사] ${plSpec.district} ${plSpec.countLabel} - 면접원 ${plSpec.loginId}`;
@@ -2323,7 +2328,7 @@ export function seedInitialCampaigns({
               engine: 'public_lang_vulnerable',
               headless: true
             },
-            quotaDatabase: plList
+            quotaDatabase: seedPlList
           });
         } else {
           const curDb = Array.isArray(existingPl.quotaDatabase) ? existingPl.quotaDatabase : [];
@@ -2331,7 +2336,7 @@ export function seedInitialCampaigns({
             CampaignStore.updateCampaign(plSpec.id, {
               title: nextTitle,
               description: nextDesc,
-              quotaDatabase: plList,
+              quotaDatabase: seedPlList,
               quotaSourceFile: plSpec.file,
               publicLangPolicy: defaultPlPolicy,
               surveyBlueprintPolicy: defaultPlPolicy,
@@ -2342,25 +2347,50 @@ export function seedInitialCampaigns({
             // 1회성 전면 리셋(사용자 요청): 서울 기입력분 사이트 삭제 후 전체 인천 서구(SQ1=2) 재진행 (건당 2분 · 간격 0초 · 바로 완료)
             // 단, 6211의 12/02 기존 완료 1건(isPriorCompleted=true, 6211R0001)만 유지
             const needFullReset = !existingPl.publicLangPolicy?.incheonSeoguFullResetV2;
+            const needSheetPhoneSync = !existingPl.publicLangPolicy?.incheonSeoguSheetPhoneSyncV3;
             let resetCount = 0;
-            if (needFullReset) {
+            let phoneSyncedCount = 0;
+
+            if (needFullReset || needSheetPhoneSync) {
+              const seedBySeq = new Map(seedPlList.map(r => [Number(r.seq), r]));
               for (const row of curDb) {
                 if (row.isPriorCompleted === true || row.resid === '6211R0001') continue;
-                row.sq1 = '2';
-                row.sq1Label = '인천광역시';
-                row.sido = '인천광역시';
-                row.sigungu = '서구';
-                row.quotaStatus = 'ready';
-                row.status = '대기';
-                row.progress = '';
-                row.resid = '';
-                row.surveyCompleted = false;
-                delete row.error;
-                delete row.durationSec;
-                delete row.pilotAt;
-                delete row.completedAt;
-                delete row.submittedAnswers;
-                resetCount++;
+                const seedRow = seedBySeq.get(Number(row.seq)) || seedPlList.find(r => r.respondentName === row.respondentName);
+                if (needFullReset) {
+                  row.sq1 = '2';
+                  row.sq1Label = '인천광역시';
+                  row.sido = '인천광역시';
+                  row.sigungu = '서구';
+                  row.quotaStatus = 'ready';
+                  row.status = '대기';
+                  row.progress = '';
+                  row.resid = '';
+                  row.surveyCompleted = false;
+                  delete row.error;
+                  delete row.durationSec;
+                  delete row.pilotAt;
+                  delete row.completedAt;
+                  delete row.submittedAnswers;
+                  resetCount++;
+                }
+                if (needSheetPhoneSync && seedRow && seedRow.phone) {
+                  const isAlreadyDone = row.quotaStatus === 'completed' || row.surveyCompleted === true;
+                  if (!isAlreadyDone) {
+                    if (row.phone !== seedRow.phone) {
+                      row.phone = seedRow.phone;
+                      phoneSyncedCount++;
+                    }
+                    row.sq1 = '2';
+                    row.sq1Label = '인천광역시';
+                    row.sido = '인천광역시';
+                    row.sigungu = '서구';
+                    if (row.quotaStatus === 'error') {
+                      row.quotaStatus = 'ready';
+                      row.status = '대기';
+                      delete row.error;
+                    }
+                  }
+                }
               }
               const finalPol = {
                 ...(existingPl.publicLangPolicy || {}),
@@ -2376,7 +2406,12 @@ export function seedInitialCampaigns({
                 masterBaseline: { ...(existingPl.masterBaseline || {}), policy: finalPol },
                 hasMasterBlueprint: true
               });
-              console.log(`[CampaignSeeder] ${plSpec.id} 전체 ${resetCount}건 인천 서구(SQ1=2) 전면 초기화 완료 (2분/건 · 간격 0초 · 바로 완료)`);
+              try {
+                writeQuotaJsonRuntime(plSpec.file, { ...seedPlJson, updatedAt: new Date().toISOString(), data: curDb }, quotasDir);
+              } catch (rtErr) {
+                console.warn(`[CampaignSeeder] ${plSpec.id} 런타임 쿼터 동기화 저장 경고:`, rtErr.message);
+              }
+              console.log(`[CampaignSeeder] ${plSpec.id} 인천 서구 시트 동기화 완료 (리셋=${resetCount}건, 시트 전화번호 반영=${phoneSyncedCount}건)`);
             }
           }
         }

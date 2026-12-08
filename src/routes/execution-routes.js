@@ -2442,6 +2442,23 @@ export function registerExecutionRoutes({
                   logger.warn(`[K-BPI 실패 항목 로컬저장 경고] ${pErr.message}`);
                 }
                 logger.warn(`⏭️ [K-BPI 배치 계속 진행] #${biz.index || (i + startIndex)} "${biz.name || biz.companyName}" (${biz.uid || '-'}) 항목을 오류 상태로 기록하고 다음 응답자 설문을 계속 진행합니다.`);
+              } else if (isPublicLangVulnerable && result?.duplicatePhone) {
+                biz.quotaStatus = 'error';
+                biz.status = '전화번호중복(중단)';
+                biz.progress = '025(중복중단)';
+                if (result.resid) biz.resid = result.resid;
+                biz.error = result.error || `전화번호 중복(${biz.phone || '-'})`;
+                try {
+                  persistPublicLangAccountQuota({
+                    quotaDatabase: CampaignStore.getCampaignById(campaign.id)?.quotaDatabase || quotaDb,
+                    quotasDir,
+                    accountId: String(campaign.loginId || biz.accountId || '6211'),
+                    quotaSourceFile: campaign.quotaSourceFile
+                  });
+                } catch (pErr) {
+                  logger.warn(`[공공언어 중복중단 로컬저장 경고] ${pErr.message}`);
+                }
+                logger.warn(`⏭️ [전화번호 중복 중단 ➔ 다음 설문 진행] #${biz.seq || biz.index} "${biz.respondentName || biz.name}" (${biz.phone || '-'}) — 중복 확인되어 본 설문을 중단하고 다음 대상자로 넘어갑니다.`);
               } else if (isPublicLangVulnerable && (result?.quotaOverflow || /초과\s*대상자|쿼터\s*마감/.test(String(result?.error || '')))) {
                 const haltNotice = `🛑 [서버 쿼터 마감(q) 감지 — 배치 즉시 중단] "${biz.respondentName || biz.name}" (${result?.resid || '-'})에서 서버 초과 대상자(q)가 감지되어 추가 낭비를 막기 위해 배치를 즉시 중단했습니다. 사유: ${result?.error || '초과 대상자(q)'}`;
                 biz.quotaStatus = 'ready';

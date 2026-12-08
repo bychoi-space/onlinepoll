@@ -17,7 +17,7 @@ import fs from 'fs';
 import path from 'path';
 import { chromium } from 'playwright';
 import { resolveChromiumLaunchOptions } from '../utils/chromium-launcher.js';
-import { PUBLIC_LANG_PID, PUBLIC_LANG_IN_URL, loadVerifiedPhonePool } from './public-lang-scraper.js';
+import { PUBLIC_LANG_PID, PUBLIC_LANG_IN_URL } from './public-lang-scraper.js';
 
 function hashSeed(str = '') {
   const s = String(str || '1');
@@ -749,34 +749,7 @@ export async function runPublicLangSurvey({
           };
 
           if (pacing.enabled) await page.waitForTimeout(600);
-          let attempt = await tryPhoneOnPage(cleanPhone);
-
-          // 이전 완료 건의 번호가 서버 DB에 남아 중복 차단되면, 실측 010 풀에서 미사용 번호로 자동 대체 재검증
-          if (!attempt.passed) {
-            emitLog(`⚠️ [DQ5 중복 감지] "${cleanPhone}" ➔ ${attempt.dupResult.callbackText || '중복'} — 미사용 실측 010 번호로 자동 대체 시도...`, 'warn', 'svyG025');
-            const usedSet = new Set(
-              (Array.isArray(campaign?.quotaDatabase) ? campaign.quotaDatabase : [])
-                .map(r => String(r?.phone || '').trim())
-                .filter(Boolean)
-            );
-            usedSet.add(cleanPhone);
-            const pool = loadVerifiedPhonePool();
-            const startOff = hashSeed(`${fwid}|${slotData.seq || 1}|${Date.now()}`) % Math.max(1, pool.length);
-            let tried = 0;
-            for (let k = 0; k < pool.length && tried < 10; k++) {
-              const cand = pool[(startOff + k) % pool.length]?.phone;
-              if (!cand || usedSet.has(cand)) continue;
-              usedSet.add(cand);
-              tried++;
-              const retryRes = await tryPhoneOnPage(cand);
-              if (retryRes.passed) {
-                attempt = retryRes;
-                slotData.phone = retryRes.formatted;
-                emitLog(`✅ [DQ5 자동 대체 성공] 새 번호 "${retryRes.formatted}" 중복체크 통과(Y)`, 'info', 'svyG025');
-                break;
-              }
-            }
-          }
+          const attempt = await tryPhoneOnPage(cleanPhone);
 
           const dupResult = attempt.dupResult;
           dq5DupStatus = dupResult.callbackText || '(미응답)';
@@ -788,6 +761,31 @@ export async function runPublicLangSurvey({
             label: `${dupResult.dq5Val} [패턴=${dupResult.frmChkPtnDQ5}, 중복체크=${dq5DupStatus}(${dupResult.chkDupHidden})]`
           };
           emitLog(`   ↳ DQ4="${dupResult.dq4Val}" / DQ5="${dupResult.dq5Val}" | 패턴=${dupResult.frmChkPtnDQ5} | 중복체크=${dq5DupStatus} (${dupResult.chkDupHidden})`);
+
+          // 시트 지정 전화번호가 중복(fnChkDup 미통과)이면 번호 풀 대체 없이 본 설문을 즉시 중단하고 다음 대상자로 이동
+          if (!attempt.passed) {
+            const dupErrMsg = `전화번호 중복(${attempt.formatted}): ${dq5DupStatus} — 번호 풀 대체 없이 본 설문 중단 후 다음 대상자 진행`;
+            emitLog(`⚠️ [DQ5 전화번호 중복 — 중단 후 다음 이동] ${dupErrMsg}`, 'warn', 'svyG025');
+            const totalElapsedSecDup = Math.round((Date.now() - surveyEnteredAt) / 1000);
+            return {
+              success: false,
+              completed: false,
+              duplicatePhone: true,
+              accountId: fwid,
+              resid: assignedResid,
+              respondentName: slotData.respondentName,
+              phone: attempt.formatted,
+              segmentGroup: slotData.segmentGroup,
+              elapsedSec: totalElapsedSecDup,
+              elapsedLabel: `${Math.floor(totalElapsedSecDup / 60)}분 ${totalElapsedSecDup % 60}초`,
+              dq5DupPassed: false,
+              dq5DupStatus,
+              error: dupErrMsg,
+              pageTrail,
+              submittedAnswers,
+              timestamp: new Date().toISOString()
+            };
+          }
         }
 
         // 목표 5~7분 최소 하한(300초) 미달 시 최종 대기 보정
