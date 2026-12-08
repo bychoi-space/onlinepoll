@@ -792,6 +792,47 @@ export function registerCampaignRoutes({
       });
     }
 
+    // 2026 취약계층 공공언어 이해도 및 소통 환경 실태조사 전용 블루프린트 분기
+    if (campaign.surveyType === 'public_lang_vulnerable') {
+      const plBpPath = path.join(dataDir, 'public_lang_vulnerable_blueprint.json');
+      let plBlueprint = {
+        title: '취약계층의 공공언어 이해도 및 소통 환경 실태 조사',
+        defaultPolicy: {
+          stopBeforeComplete: true,
+          pacingMode: 'human',
+          targetDurationMinSec: 310,
+          targetDurationMaxSec: 410,
+          interSurveyDelayMinSec: 60,
+          interSurveyDelayMaxSec: 120,
+          dq5Skip: false
+        },
+        stages: []
+      };
+      if (fs.existsSync(plBpPath)) {
+        try {
+          plBlueprint = JSON.parse(fs.readFileSync(plBpPath, 'utf-8'));
+        } catch (err) {
+          logger.warn(`[PublicLangBlueprint] 파싱 경고: ${err.message}`);
+        }
+      }
+      const effectivePolicy = {
+        ...(plBlueprint.defaultPolicy || {}),
+        loginId: String(campaign.loginId || '6211'),
+        ...(campaign.publicLangPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || {})
+      };
+      return res.json({
+        surveyType: 'public_lang_vulnerable',
+        loginId: campaign.loginId || '6211',
+        surveyorName: campaign.surveyorName || '',
+        policy: effectivePolicy,
+        blueprint: plBlueprint,
+        googleSheetUrl: campaign.googleSheetUrl || plBlueprint.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1Y8e1eg1gRUEPNWOW8LT-riLexS-lpLs21kaZ8jZxp9g/edit',
+        campaignTitle: campaign.title,
+        slotCount: (campaign.quotaDatabase || []).length,
+        hasCustomBaseline: !!(campaign.publicLangPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline)
+      });
+    }
+
     // KMAC 2027년 한국산업의브랜드파워(K-BPI) 조사 전용 블루프린트 분기
     if (campaign.surveyType === 'kmac_kbpi') {
       const effectiveKbpiPolicy = {
@@ -1044,6 +1085,7 @@ export function registerCampaignRoutes({
     const isEnergyTransportPrivate = (campaign.surveyType === 'energy_transport_private');
     const isEnergyTransportCommercial = (campaign.surveyType === 'energy_transport_commercial');
     const isDaanalUnfairTrade = (campaign.surveyType === 'daanal_unfair_trade');
+    const isPublicLangVulnerable = (campaign.surveyType === 'public_lang_vulnerable');
 
     CampaignStore.updateCampaign(campaign.id, {
       masterBaseline: baseline,
@@ -1070,6 +1112,10 @@ export function registerCampaignRoutes({
       ...(isDaanalUnfairTrade ? {
         daanalUnfairPolicy: baseline.policy || baseline.daanalUnfairPolicy || baseline,
         surveyBlueprintPolicy: baseline.policy || baseline.daanalUnfairPolicy || baseline
+      } : {}),
+      ...(isPublicLangVulnerable ? {
+        publicLangPolicy: baseline.policy || baseline.publicLangPolicy || baseline,
+        surveyBlueprintPolicy: baseline.policy || baseline.publicLangPolicy || baseline
       } : {}),
       ...(isKona ? { konaPolicy: baseline.policy || baseline } : {}),
       ...(isHrcEnergy ? { hrcEnergyPolicy: baseline.policy || baseline } : {}),
@@ -1414,6 +1460,7 @@ export function registerCampaignRoutes({
       const isRelimForestry = (quotaMeta.type === 'RELIM_FORESTRY_2025' || quotaMeta.surveyType === 'relim_forestry' || quotaMeta.projectCode === 'S21629axjxr5' || lowerName.includes('relim_forestry'));
       const isEnergyTransportPrivate = (quotaMeta.type === 'ENERGY_TRANSPORT_PRIVATE_2026' || quotaMeta.surveyType === 'energy_transport_private' || lowerName.includes('energy_transport_private'));
       const isEnergyTransportCommercial = (quotaMeta.type === 'ENERGY_TRANSPORT_COMMERCIAL_2026' || quotaMeta.surveyType === 'energy_transport_commercial' || lowerName.includes('energy_transport_commercial'));
+      const isPublicLangVulnerable = (quotaMeta.type === 'PUBLIC_LANG_VULNERABLE_2026' || quotaMeta.surveyType === 'public_lang_vulnerable' || lowerName.includes('public_lang'));
 
       if (businesses.length === 0) {
         return res.status(400).json({ error: '쿼터 파일 내에 사업자 데이터가 없습니다.' });
@@ -1432,8 +1479,24 @@ export function registerCampaignRoutes({
       const resolvedQuotaTitle = quotaMeta.title || quotaMeta.name || safeFilename;
       const updated = CampaignStore.updateCampaign(campaign.id, {
         status: 'ready',
-        quotaType: (isGlobalriLiteracy || isGallupReturnFarm || isKona || isKmacKbpi) ? 'b2c' : 'b2b',
+        quotaType: (isPublicLangVulnerable || isGlobalriLiteracy || isGallupReturnFarm || isKona || isKmacKbpi) ? 'b2c' : 'b2b',
         quotaSourceFile: safeFilename,
+        ...(isPublicLangVulnerable ? {
+          surveyType: 'public_lang_vulnerable',
+          loginId: quotaMeta.interviewerId || quotaMeta.surveyorId || campaign.loginId || '6211',
+          surveyorName: quotaMeta.surveyorName || campaign.surveyorName || `면접원 ${quotaMeta.interviewerId || '6211'}`,
+          surveyUrl: quotaMeta.surveyUrl || campaign.surveyUrl || 'https://svybx.kr/sp7/S21617bz2928/in.asp',
+          googleSheetUrl: quotaMeta.googleSheetUrl || campaign.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1Y8e1eg1gRUEPNWOW8LT-riLexS-lpLs21kaZ8jZxp9g/edit',
+          publicLangPolicy: {
+            pacingMode: 'human',
+            targetDurationMinSec: 310,
+            targetDurationMaxSec: 410,
+            interSurveyDelayMinSec: 60,
+            interSurveyDelayMaxSec: 120,
+            stopBeforeComplete: true,
+            ...(campaign.publicLangPolicy || {})
+          }
+        } : {}),
         ...(isEnergyTransportPrivate ? {
           surveyType: 'energy_transport_private',
           loginId: quotaMeta.surveyorId || campaign.loginId || 'A105',
@@ -1574,59 +1637,78 @@ export function registerCampaignRoutes({
       const isRelimForestry = (quotaMeta.type === 'RELIM_FORESTRY_2025' || quotaMeta.surveyType === 'relim_forestry' || quotaMeta.projectCode === 'S21629axjxr5' || lowerName.includes('relim_forestry'));
       const isEnergyTransportPrivate = (quotaMeta.type === 'ENERGY_TRANSPORT_PRIVATE_2026' || quotaMeta.surveyType === 'energy_transport_private' || lowerName.includes('energy_transport_private'));
       const isEnergyTransportCommercial = (quotaMeta.type === 'ENERGY_TRANSPORT_COMMERCIAL_2026' || quotaMeta.surveyType === 'energy_transport_commercial' || lowerName.includes('energy_transport_commercial'));
+      const isPublicLangVulnerable = (quotaMeta.type === 'PUBLIC_LANG_VULNERABLE_2026' || quotaMeta.surveyType === 'public_lang_vulnerable' || lowerName.includes('public_lang'));
 
       const newCamp = CampaignStore.createCampaign({
         title: campTitle,
-        description: isEnergyTransportPrivate
-          ? 'g-smartdata.co.kr Contact(SNUM=6470) 2026년 에너지총조사 수송부문(자가용·관용차) · 서울 12 + 인천 18 + 경기 16 = 46건 · AGREE(99%) 안전 대기'
-          : (isEnergyTransportCommercial
-            ? 'GIFT(gift.globalri.it [면접원]) ➔ svybx.kr(PID=S21756wrhm32) 2026년 에너지총조사 수송부문(개인택시·개인화물) · 서울 8 + 인천 8 + 경기 7 = 23건 · Out.asp 직전 99% 안전 대기'
-            : (isGallupAgriwork
-              ? '한국갤럽 G-CAPI V3 · 2025년 기준 농업고용인력 실태조사 (경영체 20260168 + 내국인 근로자 20260193 · 안재은·김미경·이설이·손순천·한상희)'
-              : (isRelimForestry
-                ? `SurveyBox SP7(S21629axjxr5) 2025년 기준 산림·정원산업조사 · 선정 197 + 예비 145건 · KSIC 46101/46104 산림비중 100% · DQ(svyI058.asp, 99%) 완료직전 안전대기`
-                : (isKmacKbpi
-                  ? `KMA Research CAPI(ID:230) 2027년 한국산업의브랜드파워(K-BPI) 조사 · 서울 노원구청/인천시청 미세분산 GPS · 품목별 구입경험 연동`
-                  : (isGallupReturnFarm
-                    ? `한국갤럽 G-CAII(20263603) 2026년 귀농귀촌 실태조사(귀농) · 강원 홍천군 GPS 자동 주입 · 방문기록 검증 · 8종 필체 전자서명 · 완료 직전(Page 118) 안전 정지`
-                    : (isMetrixSeoul
-                      ? `메트릭스 Surveybox(S21401by41s3) 2026년 서울시 소상공인 사업체 패널조사(5차) · 동의서(svyA115.asp, 99%) 안전 대기`
-                      : (isGlobalriLiteracy
-                        ? `글로벌리서치 통합조사시스템(GIFT) 제5차 성인문해능력조사 (${quotaMeta.surveyorName || ''})`
-                        : (isHrcEnergy
-                          ? `한국리서치 TAPI(2026-89-0342C) 건물 부문 에너지총조사 (조사원: ${quotaMeta.surveyorId || ''} ${quotaMeta.surveyorName || ''} · 기입력 항목 보존)`
-                          : (isKona
-                            ? '화성특례시 만족도 청소년 설문조사 (코나체인 리서치플랫폼)'
-                            : (isMetrix
-                              ? '메트릭스 경기도 소상공인 사업체패널 3차조사'
-                              : (isAssoc
-                                ? `2026년 전통시장 및 상점가 조사 (상인회 전용 · 조사원: ${quotaMeta.surveyorId || businesses[0]?.surveyorAccount || ''})`
-                                : (quotaMeta.marketName
-                                  ? `${quotaMeta.marketName} 온누리상품권 가맹 소상공인 대상 설문조사`
-                                  : `${quotaMeta.keyword || '사업주'} 대상 설문조사`)))))))))))),
-        quotaType: (isKona || isGallupReturnFarm || isGlobalriLiteracy || isKmacKbpi) ? 'b2c' : 'b2b',
-        surveyType: isEnergyTransportPrivate
-          ? 'energy_transport_private'
-          : (isEnergyTransportCommercial
-            ? 'energy_transport_commercial'
-            : (isGallupAgriwork
-              ? 'gallup_agriwork'
-              : (isRelimForestry
-                ? 'relim_forestry'
-                : (isKmacKbpi
-                  ? 'kmac_kbpi'
-                  : (isGallupReturnFarm
-                    ? 'gallup_return_farm'
-                    : (isMetrixSeoul
-                      ? 'metrix_seoul_panel'
-                      : (isGlobalriLiteracy
-                        ? 'globalri_literacy'
-                        : (isHrcEnergy
-                          ? 'hrc_energy'
-                          : (isKona
-                            ? 'kona_youth'
-                            : (isMetrix ? 'metrix_panel' : (isAssoc ? 'kstat_assoc' : 'kstat_store'))))))))))),
+        description: isPublicLangVulnerable
+          ? `SurveyBox SP7(S21617bz2928) 취약계층의 공공언어 이해도 및 소통 환경 실태 조사 · 면접원 ${quotaMeta.interviewerId || '6211'} · 건당 5~7분 · 다음 설문 1~2분 대기 · svyG025.asp 완료직전 안전대기`
+          : (isEnergyTransportPrivate
+            ? 'g-smartdata.co.kr Contact(SNUM=6470) 2026년 에너지총조사 수송부문(자가용·관용차) · 서울 12 + 인천 18 + 경기 16 = 46건 · AGREE(99%) 안전 대기'
+            : (isEnergyTransportCommercial
+              ? 'GIFT(gift.globalri.it [면접원]) ➔ svybx.kr(PID=S21756wrhm32) 2026년 에너지총조사 수송부문(개인택시·개인화물) · 서울 8 + 인천 8 + 경기 7 = 23건 · Out.asp 직전 99% 안전 대기'
+              : (isGallupAgriwork
+                ? '한국갤럽 G-CAPI V3 · 2025년 기준 농업고용인력 실태조사 (경영체 20260168 + 내국인 근로자 20260193 · 안재은·김미경·이설이·손순천·한상희)'
+                : (isRelimForestry
+                  ? `SurveyBox SP7(S21629axjxr5) 2025년 기준 산림·정원산업조사 · 선정 197 + 예비 145건 · KSIC 46101/46104 산림비중 100% · DQ(svyI058.asp, 99%) 완료직전 안전대기`
+                  : (isKmacKbpi
+                    ? `KMA Research CAPI(ID:230) 2027년 한국산업의브랜드파워(K-BPI) 조사 · 서울 노원구청/인천시청 미세분산 GPS · 품목별 구입경험 연동`
+                    : (isGallupReturnFarm
+                      ? `한국갤럽 G-CAII(20263603) 2026년 귀농귀촌 실태조사(귀농) · 강원 홍천군 GPS 자동 주입 · 방문기록 검증 · 8종 필체 전자서명 · 완료 직전(Page 118) 안전 정지`
+                      : (isMetrixSeoul
+                        ? `메트릭스 Surveybox(S21401by41s3) 2026년 서울시 소상공인 사업체 패널조사(5차) · 동의서(svyA115.asp, 99%) 안전 대기`
+                        : (isGlobalriLiteracy
+                          ? `글로벌리서치 통합조사시스템(GIFT) 제5차 성인문해능력조사 (${quotaMeta.surveyorName || ''})`
+                          : (isHrcEnergy
+                            ? `한국리서치 TAPI(2026-89-0342C) 건물 부문 에너지총조사 (조사원: ${quotaMeta.surveyorId || ''} ${quotaMeta.surveyorName || ''} · 기입력 항목 보존)`
+                            : (isKona
+                              ? '화성특례시 만족도 청소년 설문조사 (코나체인 리서치플랫폼)'
+                              : (isMetrix
+                                ? '메트릭스 경기도 소상공인 사업체패널 3차조사'
+                                : (isAssoc
+                                  ? `2026년 전통시장 및 상점가 조사 (상인회 전용 · 조사원: ${quotaMeta.surveyorId || businesses[0]?.surveyorAccount || ''})`
+                                  : (quotaMeta.marketName
+                                    ? `${quotaMeta.marketName} 온누리상품권 가맹 소상공인 대상 설문조사`
+                                    : `${quotaMeta.keyword || '사업주'} 대상 설문조사`))))))))))))),
+        quotaType: (isPublicLangVulnerable || isKona || isGallupReturnFarm || isGlobalriLiteracy || isKmacKbpi) ? 'b2c' : 'b2b',
+        surveyType: isPublicLangVulnerable
+          ? 'public_lang_vulnerable'
+          : (isEnergyTransportPrivate
+            ? 'energy_transport_private'
+            : (isEnergyTransportCommercial
+              ? 'energy_transport_commercial'
+              : (isGallupAgriwork
+                ? 'gallup_agriwork'
+                : (isRelimForestry
+                  ? 'relim_forestry'
+                  : (isKmacKbpi
+                    ? 'kmac_kbpi'
+                    : (isGallupReturnFarm
+                      ? 'gallup_return_farm'
+                      : (isMetrixSeoul
+                        ? 'metrix_seoul_panel'
+                        : (isGlobalriLiteracy
+                          ? 'globalri_literacy'
+                          : (isHrcEnergy
+                            ? 'hrc_energy'
+                            : (isKona
+                              ? 'kona_youth'
+                              : (isMetrix ? 'metrix_panel' : (isAssoc ? 'kstat_assoc' : 'kstat_store')))))))))))),
         quotaSourceFile: safeFilename,
+        ...(isPublicLangVulnerable ? {
+          loginId: quotaMeta.interviewerId || quotaMeta.surveyorId || '6211',
+          surveyorName: quotaMeta.surveyorName || `면접원 ${quotaMeta.interviewerId || '6211'}`,
+          surveyUrl: quotaMeta.surveyUrl || 'https://svybx.kr/sp7/S21617bz2928/in.asp',
+          googleSheetUrl: quotaMeta.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1Y8e1eg1gRUEPNWOW8LT-riLexS-lpLs21kaZ8jZxp9g/edit',
+          publicLangPolicy: {
+            pacingMode: 'human',
+            targetDurationMinSec: 310,
+            targetDurationMaxSec: 410,
+            interSurveyDelayMinSec: 60,
+            interSurveyDelayMaxSec: 120,
+            stopBeforeComplete: true
+          }
+        } : {}),
         ...(isGallupAgriwork ? {
           loginId: '40878,47837,2283,47736,25621',
           surveyorName: '안재은·김미경·이설이·손순천·한상희',
@@ -1688,7 +1770,7 @@ export function registerCampaignRoutes({
       // 기존 캠페인 중 사용자가 커스텀 설정한 masterBaseline이 있으면 신규 캠페인에 자동 복제 장착
       let inheritedBaseline = null;
       const allCamps = CampaignStore.getAllCampaigns();
-      const bestSource = (isGallupAgriwork || isRelimForestry || isMetrixSeoul || isGallupReturnFarm || isMetrix || isHrcEnergy || isKona)
+      const bestSource = (isPublicLangVulnerable || isGallupAgriwork || isRelimForestry || isMetrixSeoul || isGallupReturnFarm || isMetrix || isHrcEnergy || isKona)
         ? allCamps.find(c => c.id !== newCamp.id && c.surveyType === newCamp.surveyType && c.masterBaseline)
         : (isGlobalriLiteracy
           ? allCamps.find(c => c.id !== newCamp.id && c.surveyType === 'globalri_literacy' && c.masterBaseline)

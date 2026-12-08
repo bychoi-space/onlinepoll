@@ -226,6 +226,22 @@ export const SURVEY_ENGINE_CATALOG = Object.freeze({
     haltBatchOnItemError: false,
     defaultSafetyGuard: false
   },
+  public_lang_vulnerable: {
+    surveyType: 'public_lang_vulnerable',
+    label: '리서치앤리서치 취약계층 공공언어 이해도 및 소통 환경 실태조사',
+    shortLabel: '취약계층 공공언어 조사',
+    agency: 'randr',
+    agencyLabel: '리서치앤리서치(국어문화원연합회)',
+    category: 'special',
+    quotaType: 'b2c',
+    defaultTitle: '[공공언어 이해도 실태조사] 취약계층 쿼터 캠페인',
+    defaultSurveyUrl: 'https://svybx.kr/sp7/S21617bz2928/in.asp',
+    policyKey: 'publicLangPolicy',
+    legacyPolicyKeys: ['surveyBlueprintPolicy'],
+    blueprintFile: 'public_lang_vulnerable_blueprint.json',
+    haltBatchOnItemError: false,
+    defaultSafetyGuard: true
+  },
   generic_b2c: {
     surveyType: 'generic_b2c',
     label: '일반 개인(B2C) 온라인 설문조사 (표준 DOM)',
@@ -360,6 +376,9 @@ export function inferSurveyTypeFromQuotaMeta({ fileName = '', surveyType = '', s
   if (explicit && SURVEY_ENGINE_CATALOG[explicit]) return explicit;
 
   const hay = `${fileName} ${source} ${title}`.toLowerCase();
+  if (hay.includes('public_lang') || hay.includes('공공언어') || hay.includes('s21617bz2928')) {
+    return 'public_lang_vulnerable';
+  }
   if (hay.includes('daanal') || hay.includes('unfair_trade') || hay.includes('불공정거래')) {
     return 'daanal_unfair_trade';
   }

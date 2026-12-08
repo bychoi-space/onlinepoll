@@ -143,6 +143,7 @@ export function createCampaign(data = {}) {
   const isEnergyTransportPrivate = resolvedSurveyType === 'energy_transport_private';
   const isEnergyTransportCommercial = resolvedSurveyType === 'energy_transport_commercial';
   const isDaanalUnfairTrade = resolvedSurveyType === 'daanal_unfair_trade';
+  const isPublicLangVulnerable = resolvedSurveyType === 'public_lang_vulnerable';
 
   const fallbackAssocPolicy = bpDefaultPolicy || {
     preserveExistingInputs: true,
@@ -463,6 +464,40 @@ export function createCampaign(data = {}) {
         loginPw: data.loginPw || (data.loginId === '김정례' ? '3995' : '5254'),
         ...(bpDefaultPolicy || {}),
         ...(data.daanalUnfairPolicy || data.surveyBlueprintPolicy || {})
+      },
+      hasMasterBlueprint: true
+    } : {}),
+    ...(isPublicLangVulnerable ? {
+      loginId: String(data.loginId || '6211'),
+      loginPw: String(data.loginPw || data.loginId || '6211'),
+      surveyorName: data.surveyorName || `면접원 ${data.loginId || '6211'}`,
+      quotaSourceFile: data.quotaSourceFile || (String(data.loginId || '') === '5131'
+        ? 'quota_public_lang_5131.json'
+        : 'quota_public_lang_6211.json'),
+      googleSheetUrl: data.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1Y8e1eg1gRUEPNWOW8LT-riLexS-lpLs21kaZ8jZxp9g/edit',
+      publicLangPolicy: {
+        stopBeforeComplete: true,
+        pacingMode: 'human',
+        targetDurationMinSec: 310,
+        targetDurationMaxSec: 410,
+        interSurveyDelayMinSec: 60,
+        interSurveyDelayMaxSec: 120,
+        dq5Skip: false,
+        loginId: String(data.loginId || '6211'),
+        ...(bpDefaultPolicy || {}),
+        ...(data.publicLangPolicy || data.surveyBlueprintPolicy || {})
+      },
+      surveyBlueprintPolicy: {
+        stopBeforeComplete: true,
+        pacingMode: 'human',
+        targetDurationMinSec: 310,
+        targetDurationMaxSec: 410,
+        interSurveyDelayMinSec: 60,
+        interSurveyDelayMaxSec: 120,
+        dq5Skip: false,
+        loginId: String(data.loginId || '6211'),
+        ...(bpDefaultPolicy || {}),
+        ...(data.publicLangPolicy || data.surveyBlueprintPolicy || {})
       },
       hasMasterBlueprint: true
     } : {})

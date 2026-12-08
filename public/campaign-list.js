@@ -295,7 +295,7 @@ runDashboardWhenReady(() => {
     const desc = String(c.description || '').toLowerCase();
 
     // 1순위: surveyType 명시적 판별
-    if (['hrc_energy', 'globalri_literacy', 'gallup_return_farm', 'gallup_agriwork', 'kona_youth', 'kmac_kbpi', 'relim_forestry', 'energy_transport_private', 'energy_transport_commercial'].includes(type)) {
+    if (['hrc_energy', 'globalri_literacy', 'gallup_return_farm', 'gallup_agriwork', 'kona_youth', 'kmac_kbpi', 'relim_forestry', 'energy_transport_private', 'energy_transport_commercial', 'public_lang_vulnerable'].includes(type)) {
       return 'special';
     }
     if (type === 'metrix_panel' || type === 'metrix_seoul_panel') return 'smallbiz';
@@ -304,6 +304,8 @@ runDashboardWhenReady(() => {
 
     // 2순위: surveyType이 비어있는 레거시 캠페인은 제목 중심으로 판별
     if (
+      title.includes('공공언어') ||
+      title.includes('취약계층') ||
       title.includes('에너지총조사') ||
       title.includes('수송부문') ||
       title.includes('개인택시') ||
@@ -331,6 +333,9 @@ runDashboardWhenReady(() => {
 
   function getCategoryMeta(catKey, surveyType = '') {
     const sType = String(surveyType || '').toLowerCase();
+    if (sType === 'public_lang_vulnerable') {
+      return { label: '공공언어 [취약계층]', icon: 'fa-language', class: 'special' };
+    }
     if (sType === 'energy_transport_commercial') {
       return { label: '에너지총조사 [수송·영업용]', icon: 'fa-taxi', class: 'special' };
     }
@@ -1730,8 +1735,9 @@ runDashboardWhenReady(() => {
     const market = String(q.marketName || '').toLowerCase();
 
     if (
-      ['hrc_energy', 'globalri_literacy', 'gallup_return_farm', 'gallup_agriwork', 'kona_youth', 'kmac_kbpi', 'relim_forestry', 'energy_transport_private', 'energy_transport_commercial'].includes(sType) ||
-      ['HRC_ENERGY_BUILDING', 'GLOBALRI_ADULT_LITERACY', 'GALLUP_RETURN_FARM', 'GALLUP_AGRIWORK_2025', 'KONA_YOUTH', 'KMAC_KBPI_2027', 'RELIM_FORESTRY_2025', 'ENERGY_TRANSPORT_PRIVATE_2026', 'ENERGY_TRANSPORT_COMMERCIAL_2026'].includes(qType) ||
+      ['hrc_energy', 'globalri_literacy', 'gallup_return_farm', 'gallup_agriwork', 'kona_youth', 'kmac_kbpi', 'relim_forestry', 'energy_transport_private', 'energy_transport_commercial', 'public_lang_vulnerable'].includes(sType) ||
+      ['HRC_ENERGY_BUILDING', 'GLOBALRI_ADULT_LITERACY', 'GALLUP_RETURN_FARM', 'GALLUP_AGRIWORK_2025', 'KONA_YOUTH', 'KMAC_KBPI_2027', 'RELIM_FORESTRY_2025', 'ENERGY_TRANSPORT_PRIVATE_2026', 'ENERGY_TRANSPORT_COMMERCIAL_2026', 'PUBLIC_LANG_2026'].includes(qType) ||
+      fileName.includes('public_lang') ||
       fileName.includes('hrc_energy') ||
       fileName.includes('globalri') ||
       fileName.includes('agriwork') ||

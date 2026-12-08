@@ -27,10 +27,10 @@ export function isQuotaItemDone(item = {}, surveyType = '') {
   if (surveyType === 'relim_forestry' && item.effectiveRole === '예비(대기)') return true;
   const qs = String(item.quotaStatus || '');
   const st = String(item.status || '');
-  if (qs === 'completed' || st === '완료' || st === '조사완료' || st.includes('완료(100%)')) {
+  if (qs === 'completed' || st === '완료' || st === '조사완료' || st === '완료(c)' || st.includes('완료(100%)')) {
     return true;
   }
-  if (surveyType === 'metrix_seoul_panel' || surveyType === 'gallup_return_farm' || surveyType === 'relim_forestry' || surveyType === 'energy_transport_private' || surveyType === 'energy_transport_commercial') {
+  if (surveyType === 'metrix_seoul_panel' || surveyType === 'gallup_return_farm' || surveyType === 'relim_forestry' || surveyType === 'energy_transport_private' || surveyType === 'energy_transport_commercial' || surveyType === 'public_lang_vulnerable') {
     if (qs === 'pilot_done' || st.includes('99%') || st.includes('완료직전')) return true;
   }
   if (surveyType === 'metrix_panel') {
@@ -63,6 +63,46 @@ function compareSegmentKeys(a, b) {
  */
 export function resolveSurveySegmentAxes(surveyType = '', db = []) {
   if (!Array.isArray(db) || db.length === 0) return [];
+
+  if (surveyType === 'public_lang_vulnerable') {
+    return [
+      {
+        id: 'vulnerable_group',
+        label: '취약계층 구분자별 (권장 · 고령층 / 등록장애인 / 이주민)',
+        shortLabel: '취약계층구분',
+        extractor: (it) => {
+          const seg = String(it.segmentGroup || '').trim();
+          if (seg === '기존완료') return '0. 기존완료(포털)';
+          if (seg === '고령층' || String(it.sq3) === '1') return '1. 고령층 (SQ3=1)';
+          if (seg === '등록장애인' || String(it.sq3) === '5') return '2. 등록장애인 (SQ3=5)';
+          return '3. 이주민 (SQ3=2,4,6,7)';
+        }
+      },
+      {
+        id: 'group_gender',
+        label: '취약계층 × 성별 (고령층 남/여 · 등록장애인 남/여 · 이주민 남/여)',
+        shortLabel: '구분×성별',
+        extractor: (it) => {
+          const seg = String(it.segmentGroup || '고령층').trim();
+          if (seg === '기존완료') return '0. 기존완료';
+          return `${seg} · ${it.genderLabel || it.gender || '-'}`;
+        }
+      },
+      {
+        id: 'age_band',
+        label: '연령대별 (75세+ / 70~74세 / 65~69세 / 64세 이하)',
+        shortLabel: '연령대별',
+        extractor: (it) => {
+          if (it.isPriorCompleted || it.segmentGroup === '기존완료') return '0. 기존완료';
+          const age = Number(it.age || 0);
+          if (age >= 75) return '1. 75세 이상';
+          if (age >= 70) return '2. 70~74세';
+          if (age >= 65) return '3. 65~69세';
+          return '4. 64세 이하 (장애인·이주민)';
+        }
+      }
+    ];
+  }
 
   if (surveyType === 'daanal_unfair_trade') {
     return [

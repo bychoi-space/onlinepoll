@@ -140,6 +140,15 @@ export const SURVEY_UI_REGISTRY = {
     timelineTitle: '소상공인 불공정거래 실태조사 타임라인 (~5분 페이싱)',
     timelineSteps: ['LOGIN/발번', 'list1·list2(쿼터)', 'A-1.일반현황', 'B.가맹설문', 'C.수위탁·하도급', 'D.상가임대차', 'E.공통·최신피해', '조사완료']
   },
+  public_lang_vulnerable: {
+    surveyType: 'public_lang_vulnerable',
+    agency: 'randr',
+    agencyLabel: '리서치앤리서치',
+    quotaType: 'b2c',
+    modalLabel: '취약계층 공공언어 이해도 및 소통 환경 실태조사',
+    timelineTitle: '공공언어 이해도 조사 타임라인 (5~7분 페이싱 · 1~2분 간격)',
+    timelineSteps: ['LOGIN/발급', 'SQ1~SQ4', 'SQ5~7(이주민)', 'SQ8~Q4(이해도)', 'Q5(50단어)', 'Q6~DQ3', 'DQ4/DQ5(대기)']
+  },
   kona_youth: {
     surveyType: 'kona_youth',
     agency: 'relim',

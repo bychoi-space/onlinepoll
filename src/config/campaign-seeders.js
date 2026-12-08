@@ -34,7 +34,7 @@ export function seedInitialCampaigns({
             needSave = true;
           }
         });
-        if (camp.status === 'completed' && (camp.surveyType === 'globalri_literacy' || camp.surveyType === 'gallup_return_farm' || camp.surveyType === 'gallup_agriwork' || camp.surveyType === 'kmac_kbpi' || camp.surveyType === 'hrc_energy' || camp.surveyType === 'energy_transport_private' || camp.surveyType === 'energy_transport_commercial' || camp.surveyType === 'daanal_unfair_trade')) {
+        if (camp.status === 'completed' && (camp.surveyType === 'globalri_literacy' || camp.surveyType === 'gallup_return_farm' || camp.surveyType === 'gallup_agriwork' || camp.surveyType === 'kmac_kbpi' || camp.surveyType === 'hrc_energy' || camp.surveyType === 'energy_transport_private' || camp.surveyType === 'energy_transport_commercial' || camp.surveyType === 'daanal_unfair_trade' || camp.surveyType === 'public_lang_vulnerable')) {
           const hasUnrunReady = camp.surveyType === 'hrc_energy'
             ? camp.quotaDatabase.some(q => q.selectionType === '선정' && (!q.quotaStatus || q.quotaStatus === 'ready'))
             : camp.quotaDatabase.some(q => !q.quotaStatus || q.quotaStatus === 'ready');
@@ -2209,6 +2209,102 @@ export function seedInitialCampaigns({
       }
     } catch (ugErr) {
       console.warn('[CampaignSeeder] 안양1번가지하쇼핑몰 30건 캠페인 시드 경고:', ugErr.message);
+    }
+
+    // -------------------------------------------------------------------------
+    // [2026 취약계층 공공언어 이해도 및 소통 환경 실태조사] (svybx.kr / S21617bz2928 · 6211 & 5131)
+    // -------------------------------------------------------------------------
+    try {
+      const publicLangSpecs = [
+        {
+          id: 'camp_public_lang_6211',
+          loginId: '6211',
+          district: '서울 은평구',
+          file: 'quota_public_lang_6211.json',
+          countLabel: '33건(기존완료 1 + 대기 32)',
+          summary: '고령층 23 · 등록장애인 6 · 이주민 3'
+        },
+        {
+          id: 'camp_public_lang_5131',
+          loginId: '5131',
+          district: '서울 광진구',
+          file: 'quota_public_lang_5131.json',
+          countLabel: '30건',
+          summary: '고령층 22 · 등록장애인 5 · 이주민 3'
+        }
+      ];
+
+      for (const plSpec of publicLangSpecs) {
+        const plPath = resolveQuotaReadPath(plSpec.file, quotasDir);
+        if (!fs.existsSync(plPath)) continue;
+        const plJson = JSON.parse(fs.readFileSync(plPath, 'utf-8'));
+        const plList = plJson.data || plJson.items || [];
+        if (plList.length === 0) continue;
+
+        const allNow = CampaignStore.getAllCampaigns();
+        const existingPl = allNow.find(c => c.id === plSpec.id);
+        const defaultPlPolicy = {
+          stopBeforeComplete: true,
+          pacingMode: 'human',
+          targetDurationMinSec: 310,
+          targetDurationMaxSec: 410,
+          interSurveyDelayMinSec: 60,
+          interSurveyDelayMaxSec: 120,
+          dq5Skip: false,
+          loginId: plSpec.loginId
+        };
+
+        if (!existingPl) {
+          CampaignStore.createCampaign({
+            id: plSpec.id,
+            title: `[공공언어 이해도 실태조사] ${plSpec.district} ${plSpec.countLabel} - 면접원 ${plSpec.loginId}`,
+            description: `국어문화원연합회 · ㈜리서치앤리서치(svybx.kr S21617bz2928) · ${plSpec.district}(${plSpec.summary}) · 연령×학력 이해도 & Q5 50단어 5티어 배분 · 건당 5~7분 인간형 페이싱 · 다음 설문 1~2분(60~120초) 대기 · DQ5 중복체크 후 svyG025(100%) 안전 대기`,
+            quotaType: 'b2c',
+            surveyType: 'public_lang_vulnerable',
+            loginId: plSpec.loginId,
+            loginPw: plSpec.loginId,
+            surveyorName: `면접원 ${plSpec.loginId}`,
+            quotaSourceFile: plSpec.file,
+            googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1Y8e1eg1gRUEPNWOW8LT-riLexS-lpLs21kaZ8jZxp9g/edit',
+            publicLangPolicy: defaultPlPolicy,
+            surveyBlueprintPolicy: defaultPlPolicy,
+            masterBaseline: { policy: defaultPlPolicy },
+            hasMasterBlueprint: true,
+            guidelineConfig: {
+              surveyUrl: 'https://svybx.kr/sp7/S21617bz2928/in.asp',
+              topic: '취약계층의 공공언어 이해도 및 소통 환경 실태 조사',
+              engine: 'public_lang_vulnerable',
+              headless: true
+            },
+            quotaDatabase: plList
+          });
+        } else {
+          const mergedPol = {
+            ...defaultPlPolicy,
+            ...(existingPl.publicLangPolicy || existingPl.surveyBlueprintPolicy || {})
+          };
+          const curDb = Array.isArray(existingPl.quotaDatabase) ? existingPl.quotaDatabase : [];
+          if (curDb.length === 0) {
+            CampaignStore.updateCampaign(plSpec.id, {
+              quotaDatabase: plList,
+              quotaSourceFile: plSpec.file,
+              publicLangPolicy: mergedPol,
+              surveyBlueprintPolicy: mergedPol,
+              masterBaseline: existingPl.masterBaseline || { policy: mergedPol },
+              hasMasterBlueprint: true
+            });
+          } else if (!existingPl.publicLangPolicy) {
+            CampaignStore.updateCampaign(plSpec.id, {
+              publicLangPolicy: mergedPol,
+              surveyBlueprintPolicy: mergedPol,
+              masterBaseline: existingPl.masterBaseline || { policy: mergedPol },
+              hasMasterBlueprint: true
+            });
+          }
+        }
+      }
+    } catch (plErr) {
+      console.warn('[CampaignSeeder] 취약계층 공공언어 실태조사 캠페인 시드 경고:', plErr.message);
     }
   } catch (err) {
     console.warn('[CampaignSeeder] 초기 캠페인 시드 처리 경고:', err.message);

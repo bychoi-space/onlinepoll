@@ -68,6 +68,7 @@ async function initQuotaDetailPage() {
     if (isAssocQuota()) return 'kstat_assoc';
     const metaStr = `${originalQuota?.surveyType || ''} ${originalQuota?.type || ''} ${fileName || ''} ${originalQuota?.title || ''}`.toLowerCase();
     const sample = currentData[0] || {};
+    if (metaStr.includes('public_lang') || metaStr.includes('공공언어') || metaStr.includes('s21617') || sample.segmentGroup !== undefined) return 'public_lang_vulnerable';
     if (metaStr.includes('agriwork') || metaStr.includes('농업고용') || sample.surveySubType !== undefined) return 'gallup_agriwork';
     if (metaStr.includes('relim') || metaStr.includes('산림') || metaStr.includes('s21629') || sample.ksicCode !== undefined) return 'relim_forestry';
     if (metaStr.includes('energy_transport_commercial') || metaStr.includes('s21756') || metaStr.includes('개인택시') || sample.sectorCode !== undefined) return 'energy_transport_commercial';
@@ -239,6 +240,7 @@ async function initQuotaDetailPage() {
 
     if (nonKstat) {
       const schemaLabels = {
+        public_lang_vulnerable: '취약계층 공공언어 이해도 실태조사 표본 (서울 6211·5131)',
         energy_transport_commercial: '에너지총조사 수송부문(영업용 개인택시·화물 23건)',
         energy_transport_private: '에너지총조사 수송부문(자가용·관용차 46건)',
         gallup_agriwork: '한국갤럽 농업고용인력 실태조사 표본',

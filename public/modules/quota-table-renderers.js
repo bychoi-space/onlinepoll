@@ -3,7 +3,7 @@
  */
 import { escapeHtml } from './blueprint-utils.js';
 import { DEFAULT_GLOBALRI_AGE_POLICIES, resolveGlobalriAgeGroupKey } from './blueprint-globalri.js';
-import { resolveSurveySegmentAxes, computeSegmentStats, isQuotaItemDone, isQuotaItemExcluded } from './quota-segment-filter.js?v=20261207_kbpi_done_ui';
+import { resolveSurveySegmentAxes, computeSegmentStats, isQuotaItemDone, isQuotaItemExcluded } from './quota-segment-filter.js?v=20261207_public_lang_v1';
 
 export const GALLUP_SIG_STYLES_LABELS = [
   '중장년 정자체 (각진획)',
@@ -52,6 +52,7 @@ export const HRC_B11_OPTIONS = [
 
 export function renderQuotaTableHead({
   quotaTableHead,
+  isPublicLangVulnerable,
   isDaanalUnfairTrade,
   isEnergyTransportCommercial,
   isEnergyTransportPrivate,
@@ -67,6 +68,24 @@ export function renderQuotaTableHead({
   isAssoc
 }) {
   if (!quotaTableHead) return;
+  if (isPublicLangVulnerable) {
+    quotaTableHead.innerHTML = `
+      <tr>
+        <th style="width:42px; text-align:center;"><input type="checkbox" id="cb-public-lang-check-all" title="전체 선택" /></th>
+        <th style="width:58px; text-align:center;">번호</th>
+        <th style="min-width:110px;">구분자 / 유형</th>
+        <th style="min-width:110px;">응답자(DQ4)</th>
+        <th style="min-width:125px;">휴대전화(DQ5)</th>
+        <th style="min-width:105px;">거주지역</th>
+        <th style="min-width:155px;">학력 · 직업 · 소득</th>
+        <th style="min-width:140px;">이주민·장애 세부</th>
+        <th style="min-width:105px; text-align:center;">RESID / 소요</th>
+        <th style="width:115px; text-align:center;">진행상태</th>
+        <th style="width:92px; text-align:center;">단건실행</th>
+      </tr>
+    `;
+    return;
+  }
   if (isDaanalUnfairTrade) {
     quotaTableHead.innerHTML = `
       <tr>
@@ -344,6 +363,7 @@ export function renderQuotaTableHead({
 
 export function renderEmptyQuotaTableRow({
   quotaTableBody,
+  isPublicLangVulnerable,
   isDaanalUnfairTrade,
   isEnergyTransportCommercial,
   isEnergyTransportPrivate,
@@ -359,7 +379,7 @@ export function renderEmptyQuotaTableRow({
   isAssoc
 }) {
   if (!quotaTableBody) return;
-  const colSpan = isDaanalUnfairTrade
+  const colSpan = (isDaanalUnfairTrade || isPublicLangVulnerable)
     ? 11
     : ((isEnergyTransportCommercial || isEnergyTransportPrivate)
       ? 12
@@ -374,7 +394,9 @@ export function renderEmptyQuotaTableRow({
               : (isAssoc ? 11 : (isKona ? 9 : 13)))))));
 
   let emptyMsg = '아직 구축된 사업자 DB가 없습니다.<br>상단의 <strong>[기존 쿼터 불러오기]</strong>에서 쿼터를 선택해 장착해 주세요.';
-  if (isDaanalUnfairTrade) {
+  if (isPublicLangVulnerable) {
+    emptyMsg = '아직 장착된 취약계층 공공언어 실태조사 쿼터가 없습니다.<br>상단의 <strong>[기존 쿼터 불러오기]</strong>에서 <code>quota_public_lang_6211.json</code> 또는 <code>quota_public_lang_5131.json</code>을 선택해 장착해 주세요.';
+  } else if (isDaanalUnfairTrade) {
     emptyMsg = '아직 장착된 소상공인 불공정거래 실태조사 쿼터가 없습니다.<br>상단의 <strong>[기존 쿼터 불러오기]</strong>에서 <code>quota_daanal_unfair_trade_2026_kang_88.json</code> 또는 <code>kim_85.json</code>을 선택해 장착해 주세요.';
   } else if (isEnergyTransportCommercial) {
     emptyMsg = '아직 장착된 에너지총조사(수송·영업용 23건) 쿼터가 없습니다.<br>상단의 <strong>[기존 쿼터 불러오기]</strong>에서 <code>quota_energy_transport_commercial_a105.json</code> 또는 <code>a101.json</code>을 선택해 장착해 주세요.';
@@ -3909,6 +3931,230 @@ export function renderDaanalUnfairQuotaTable({
     }
   }
 }
+
+export function renderPublicLangQuotaTable({
+  db = [],
+  quotaTableBody,
+  checkedPublicLangSeqs = new Set(),
+  activeAxisId = 'vulnerable_group',
+  selectedSegments = new Set(),
+  onAxisChange = null,
+  onReRender = null,
+  onSelectionChange = null,
+  onTriggerBatchRun = null,
+  onRunSingle = null
+} = {}) {
+  if (!quotaTableBody) return;
+
+  const axes = resolveSurveySegmentAxes('public_lang_vulnerable', db);
+  const currentAxis = axes.find(a => a.id === activeAxisId) || axes[0];
+  const segStats = computeSegmentStats({ db, surveyType: 'public_lang_vulnerable', axis: currentAxis });
+
+  const indexed = db.map((item, i) => ({
+    item,
+    seq: Number(item.index || item.seq || (i + 1)),
+    segKey: currentAxis ? currentAxis.extractor(item) : '전체',
+    done: isQuotaItemDone(item, 'public_lang_vulnerable')
+  }));
+
+  const syncCheckedBySegments = () => {
+    checkedPublicLangSeqs.clear();
+    if (selectedSegments.size === 0) return;
+    indexed.forEach(r => {
+      if (!r.done && selectedSegments.has(r.segKey)) {
+        checkedPublicLangSeqs.add(r.seq);
+      }
+    });
+  };
+
+  const visibleIndexed = selectedSegments.size > 0
+    ? indexed.filter(r => selectedSegments.has(r.segKey))
+    : indexed;
+
+  let barEl = document.getElementById('public-lang-segment-filter-bar');
+  const tableWrap = quotaTableBody.closest('.table-responsive') || quotaTableBody.parentElement;
+  if (!barEl && tableWrap && tableWrap.parentElement) {
+    barEl = document.createElement('div');
+    barEl.id = 'public-lang-segment-filter-bar';
+    barEl.style.marginBottom = '12px';
+    tableWrap.parentElement.insertBefore(barEl, tableWrap);
+  }
+
+  const actionableCnt = visibleIndexed.filter(r => !r.done && checkedPublicLangSeqs.has(r.seq)).length;
+  const allTodoCnt = indexed.filter(r => !r.done).length;
+
+  if (barEl) {
+    barEl.innerHTML = `
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:12.5px; font-weight:700; color:#1e293b;"><i class="fa-solid fa-layer-group" style="color:#2563eb;"></i> 구분자 분할 기준:</span>
+            <select id="sel-public-lang-step1-axis" class="form-input" style="width:auto; min-width:260px; padding:4px 8px; font-size:12.5px;">
+              ${axes.map(a => `<option value="${escapeHtml(a.id)}" ${a.id === currentAxis?.id ? 'selected' : ''}>${escapeHtml(a.label)}</option>`).join('')}
+            </select>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btn-public-lang-top-batch-selected" class="btn-pill btn-pill-primary" style="font-size:12.5px;" ${actionableCnt === 0 ? 'disabled' : ''}>
+              <i class="fa-solid fa-play"></i> 선택 구분자 배치 실행 (${actionableCnt}건)
+            </button>
+            <button type="button" id="btn-public-lang-top-batch-all" class="btn-pill btn-pill-outline" style="font-size:12.5px;" ${allTodoCnt === 0 ? 'disabled' : ''}>
+              <i class="fa-solid fa-bolt"></i> 미완료 전체 실행 (${allTodoCnt}건 · 5~7분/건 · 간격 1~2분)
+            </button>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" data-pl-seg="__ALL__" class="btn-pill ${selectedSegments.size === 0 ? 'btn-pill-primary' : 'btn-pill-outline'}" style="font-size:12px; padding:4px 10px;">
+            전체 보기 (${db.length}건)
+          </button>
+          ${segStats.map(s => `
+            <button type="button" data-pl-seg="${escapeHtml(s.key)}" class="btn-pill ${selectedSegments.has(s.key) ? 'btn-pill-primary' : 'btn-pill-outline'}" style="font-size:12px; padding:4px 10px;">
+              ${escapeHtml(s.key)} (${s.completed}/${s.total} · 잔여 ${s.remaining})
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  quotaTableBody.innerHTML = visibleIndexed.map(({ item, seq, done }) => {
+    const isChecked = checkedPublicLangSeqs.has(seq);
+    const isRunning = item.quotaStatus === 'running';
+    const isPrior = Boolean(item.isPriorCompleted);
+    const isCompleted = isPrior || item.quotaStatus === 'completed' || String(item.status || '').includes('완료(100%)') || String(item.status || '') === '완료(c)';
+    const isSafeWait = item.quotaStatus === 'pilot_done' || String(item.status || '').includes('완료직전');
+
+    const badgeHtml = isRunning
+      ? '<span class="badge-status running"><i class="fa-solid fa-spinner fa-spin"></i> 진행중(5~7분)</span>'
+      : (isCompleted
+        ? '<span class="badge-status completed"><i class="fa-solid fa-check"></i> 완료</span>'
+        : (isSafeWait
+          ? '<span class="badge-status pilot">완료직전대기(025)</span>'
+          : '<span class="badge-status ready">대기</span>'));
+
+    const segBg = item.segmentGroup === '고령층'
+      ? '#dbeafe; color:#1d4ed8;'
+      : (item.segmentGroup === '등록장애인'
+        ? '#fef3c7; color:#b45309;'
+        : (item.segmentGroup === '이주민'
+          ? '#dcfce7; color:#15803d;'
+          : '#e2e8f0; color:#475569;'));
+
+    const detailSub = item.sq3 === '5'
+      ? `장애: ${item.sq3aLabel || '-'}`
+      : (item.sq5
+        ? `${item.sq5Label || ''}${item.sq5_1 ? ` (←${item.sq5_1Label})` : ''} / ${item.sq6Label || ''} / ${item.sq7Label || ''}`
+        : '-');
+
+    const durText = item.durationSec
+      ? `${Math.floor(item.durationSec / 60)}분 ${item.durationSec % 60}초`
+      : '-';
+
+    return `
+      <tr class="${isChecked ? 'row-focused' : ''}">
+        <td class="text-center">
+          <input type="checkbox" class="cb-public-lang-row seg-card-checkbox" data-seq="${seq}" ${isChecked ? 'checked' : ''} ${done ? 'disabled' : ''} />
+        </td>
+        <td class="text-center"><strong>#${seq}</strong></td>
+        <td>
+          <span style="display:inline-block; padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:700; background:${segBg}">${escapeHtml(item.segmentGroup || '-')}</span>
+          <div style="font-size:11.5px; color:#475569; margin-top:2px;">${escapeHtml(item.sq3Label || '')}</div>
+        </td>
+        <td>
+          <div style="font-weight:700; color:#0f172a;">${escapeHtml(item.respondentName || '-')}</div>
+          <div style="font-size:11.5px; color:#64748b;">${escapeHtml(item.genderLabel || '-')} · ${item.birthYear ? `${escapeHtml(String(item.birthYear))}년(${escapeHtml(String(item.age || ''))}세)` : '-'}</div>
+        </td>
+        <td>
+          <code style="font-size:12.5px; font-weight:600; color:#1d4ed8;">${escapeHtml(item.phone || '-')}</code>
+        </td>
+        <td>
+          <div style="font-weight:600;">${escapeHtml(item.sido || '서울특별시')}</div>
+          <div style="font-size:11.5px; color:#64748b;">${escapeHtml(item.sigungu || '-')}</div>
+        </td>
+        <td>
+          <div style="font-size:12px; color:#1e293b;">${escapeHtml(item.sq8Label || '-')}</div>
+          <div style="font-size:11.5px; color:#64748b;">${escapeHtml(item.dq2Label || '-')} · ${escapeHtml(item.dq3Label || '-')}</div>
+        </td>
+        <td style="font-size:11.5px; color:#334155;">${escapeHtml(detailSub)}</td>
+        <td class="text-center">
+          <div style="font-weight:600; color:#0f172a;">${escapeHtml(item.resid || '-')}</div>
+          <div style="font-size:11px; color:#64748b;">${escapeHtml(durText)}</div>
+        </td>
+        <td class="text-center">${badgeHtml}</td>
+        <td class="text-center">
+          <button type="button" class="btn-pill btn-pill-outline btn-public-lang-run-single" data-seq="${seq}" style="font-size:12px; padding:4px 10px;" ${isRunning || isCompleted ? 'disabled' : ''}>
+            <i class="fa-solid fa-play"></i> 1건 실행
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  const checkAllEl = document.getElementById('cb-public-lang-check-all');
+  if (checkAllEl) {
+    const actionableVisible = visibleIndexed.filter(r => !r.done);
+    checkAllEl.checked = actionableVisible.length > 0 && actionableVisible.every(r => checkedPublicLangSeqs.has(r.seq));
+    checkAllEl.onchange = () => {
+      actionableVisible.forEach(r => {
+        if (checkAllEl.checked) checkedPublicLangSeqs.add(r.seq);
+        else checkedPublicLangSeqs.delete(r.seq);
+      });
+      if (typeof onReRender === 'function') onReRender(db);
+      if (typeof onSelectionChange === 'function') onSelectionChange();
+    };
+  }
+
+  quotaTableBody.querySelectorAll('.cb-public-lang-row').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const seq = Number(cb.getAttribute('data-seq'));
+      if (cb.checked) checkedPublicLangSeqs.add(seq);
+      else checkedPublicLangSeqs.delete(seq);
+      if (typeof onReRender === 'function') onReRender(db);
+      if (typeof onSelectionChange === 'function') onSelectionChange();
+    });
+  });
+
+  quotaTableBody.querySelectorAll('.btn-public-lang-run-single').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const seq = Number(btn.getAttribute('data-seq'));
+      if (seq && typeof onRunSingle === 'function') onRunSingle(seq);
+    });
+  });
+
+  if (barEl) {
+    const axisSel = barEl.querySelector('#sel-public-lang-step1-axis');
+    if (axisSel) {
+      axisSel.addEventListener('change', () => {
+        selectedSegments.clear();
+        checkedPublicLangSeqs.clear();
+        if (typeof onAxisChange === 'function') onAxisChange(axisSel.value);
+      });
+    }
+    barEl.querySelectorAll('[data-pl-seg]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const seg = chip.getAttribute('data-pl-seg');
+        if (seg === '__ALL__') {
+          selectedSegments.clear();
+          checkedPublicLangSeqs.clear();
+        } else if (seg) {
+          if (selectedSegments.has(seg)) selectedSegments.delete(seg);
+          else selectedSegments.add(seg);
+          syncCheckedBySegments();
+        }
+        if (typeof onReRender === 'function') onReRender(db);
+        if (typeof onSelectionChange === 'function') onSelectionChange();
+      });
+    });
+    const btnSel = barEl.querySelector('#btn-public-lang-top-batch-selected');
+    if (btnSel && typeof onTriggerBatchRun === 'function') {
+      btnSel.addEventListener('click', () => onTriggerBatchRun('selected'));
+    }
+    const btnAll = barEl.querySelector('#btn-public-lang-top-batch-all');
+    if (btnAll && typeof onTriggerBatchRun === 'function') {
+      btnAll.addEventListener('click', () => onTriggerBatchRun('all'));
+    }
+  }
+}
+
 
 
 

@@ -1,0 +1,77 @@
+{
+  "surveyId": "public_lang_vulnerable_2026",
+  "projectCode": "S21617bz2928",
+  "pid": "S21617bz2928",
+  "title": "취약계층의 공공언어 이해도 및 소통 환경 실태 조사 (국어문화원연합회 · 리서치앤리서치)",
+  "description": "svybx.kr(PID=S21617bz2928) 면접원 6211(은평구 · 기존완료 1 + 대기 32 = 33행) · 5131(광진구 · 30명) 전용 자동화 엔진. 연령(SQ4) × 최종학력(SQ8) × 취약계층(SQ3/SQ3a) × 이주민 TOPIK(SQ6/SQ7) 기반 연속 이해도 모델, Q5 50단어 동적 블록 5티어 어휘 난이도 배분, 1건당 5~7분 인간형 페이싱, 설문 간 1~2분(60~120초) 대기, DQ5 AJAX 중복체크 및 svyG025.asp(100%) 완료 직전 안전 대기를 기본 지원합니다.",
+  "version": "1.0.0",
+  "loginUrl": "https://svybx.kr/sp7/S21617bz2928/in.asp",
+  "surveyBaseUrl": "https://svybx.kr/sp7/S21617bz2928/",
+  "googleSheetId": "1Y8e1eg1gRUEPNWOW8LT-riLexS-lpLs21kaZ8jZxp9g",
+  "googleSheetUrl": "https://docs.google.com/spreadsheets/d/1Y8e1eg1gRUEPNWOW8LT-riLexS-lpLs21kaZ8jZxp9g/edit",
+  "accounts": [
+    {
+      "loginId": "6211",
+      "district": "서울특별시 은평구",
+      "totalSlots": 33,
+      "priorCompleted": 1,
+      "remainingSlots": 32,
+      "quotaFile": "quota_public_lang_6211.json"
+    },
+    {
+      "loginId": "5131",
+      "district": "서울특별시 광진구",
+      "totalSlots": 30,
+      "priorCompleted": 0,
+      "remainingSlots": 30,
+      "quotaFile": "quota_public_lang_5131.json"
+    }
+  ],
+  "defaultPolicy": {
+    "stopBeforeComplete": true,
+    "pacingMode": "human",
+    "targetDurationMinSec": 310,
+    "targetDurationMaxSec": 410,
+    "interSurveyDelayMinSec": 60,
+    "interSurveyDelayMaxSec": 120,
+    "dq5Skip": false
+  },
+  "stages": [
+    {
+      "stage": 1,
+      "pages": "in.asp ➔ svyG001 ~ svyG010 (SQ1 ~ SQ8)",
+      "title": "면접원 로그인 · 신규발급 및 취약계층/이주민/장애인 분기 정합",
+      "rules": [
+        "면접원 ID(6211 / 5131) 로그인 후 신규입력(newjoin=y)으로 CAPI resid 발급 ➔ 한국어 PID(S21617bz2928) 진입",
+        "SQ1=1(서울특별시) 고정, SQ3=5(등록장애인) 시 SQ3a(지체/뇌병변/지적·자폐성) 실시간 분기, 이주민 계열(SQ3=2,4,6,7) 시 SQ5(국적)·SQ5_1(귀화전국적)·SQ6(거주기간)·SQ7(TOPIK) 자동 대응"
+      ]
+    },
+    {
+      "stage": 2,
+      "pages": "svyG011 ~ svyG017 (SQ9 ~ Q4)",
+      "title": "연령 × 최종학력 × 취약계층 연속 이해도 지수 기반 인식·이해도 응답",
+      "rules": [
+        "고령층(65~78세)은 연령이 높고 학력이 낮을수록 외래어(Q1/Q2_1) 이해도 하향·신청 어려움(Q4) 상향, 한자어(Q2_2)는 외래어 대비 상대 우위 반영",
+        "지적·자폐성 장애 및 TOPIK 2급 비한자권 이주민은 공공외래어·한자어 전반 난이도 상향, 조선족(10년+)은 한자어 우위·영어 외래어 난이도 반영"
+      ]
+    },
+    {
+      "stage": 3,
+      "pages": "svyG018(자동배정) ➔ svyG019(Q5 50단어) ➔ svyG020~021(Q6~Q7)",
+      "title": "Q5 동적 50단어 블록 5티어 어휘 난이도 배분 & 일직선 차단 회피",
+      "rules": [
+        "세션별 동적 할당되는 50단어 블록(Q5_801~850, 901~950, 1001~1050 등)을 textContent로 파싱하여 초친숙·중급·고난도 외래어 및 일상·전문 한자어 5티어로 분류",
+        "단어당 2.0~3.8초 인간형 순차 클릭(NextDisplay 트리거) 및 최소 5종 척도 분산으로 ufchksVerticalResponse2 차단 원천 방지, Q6 대체 희망 비율은 Q5 어려움 비율과 인과 일치"
+      ]
+    },
+    {
+      "stage": 4,
+      "pages": "svyG022 ~ svyG025 (DQ1 ~ DQ5) & 배치 쿨다운",
+      "title": "DQ5 010 마스크 보정 · 서버 AJAX 중복체크 & 1~2분 설문 간 대기",
+      "rules": [
+        "1건당 총 소요시간 5분~7분(310~410초) 자연 페이싱 + 연속 배치 실행 시 다음 설문 시작 전 1분~2분(60~120초) 랜덤 대기(중지 요청 시 즉시 취소)",
+        "svyG025.asp(진행률 100%)에서 DQ4(성명)·DQ5(010-XXXX-XXXX 앞자리 리터럴 보정 + 정확 일치 검증) 입력 후 fnChkDup AJAX 중복체크 '사용가능(Y)' 확인 뒤 최종 제출(svyG026.asp) 직전 안전 대기"
+      ]
+    }
+  ]
+}
