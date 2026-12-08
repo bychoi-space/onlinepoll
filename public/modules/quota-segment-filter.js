@@ -30,7 +30,7 @@ export function isQuotaItemDone(item = {}, surveyType = '') {
   if (qs === 'completed' || st === '완료' || st === '조사완료' || st === '완료(c)' || st.includes('완료(100%)')) {
     return true;
   }
-  if (surveyType === 'metrix_seoul_panel' || surveyType === 'gallup_return_farm' || surveyType === 'relim_forestry' || surveyType === 'energy_transport_private' || surveyType === 'energy_transport_commercial' || surveyType === 'public_lang_vulnerable') {
+  if (surveyType === 'metrix_seoul_panel' || surveyType === 'gallup_return_farm' || surveyType === 'relim_forestry' || surveyType === 'energy_transport_private' || surveyType === 'energy_transport_commercial' || surveyType === 'public_lang_vulnerable' || surveyType === 'metrix_disability') {
     if (qs === 'pilot_done' || st.includes('99%') || st.includes('완료직전')) return true;
   }
   if (surveyType === 'metrix_panel') {
@@ -63,6 +63,39 @@ function compareSegmentKeys(a, b) {
  */
 export function resolveSurveySegmentAxes(surveyType = '', db = []) {
   if (!Array.isArray(db) || db.length === 0) return [];
+
+  if (surveyType === 'metrix_disability') {
+    return [
+      {
+        id: 'interviewer',
+        label: '면접원별 (권장 · 4번 강영미 22부 / 5번 김정례 22부)',
+        shortLabel: '면접원별',
+        extractor: (it) => `${it.interviewerNo || ''}번 ${it.surveyorName || '미지정'}`.trim()
+      },
+      {
+        id: 'disability_group',
+        label: '장애유형 5대군별 (신체외부16 · 감각6 · 내부8 · 발달10 · 정신4)',
+        shortLabel: '장애군별',
+        extractor: (it) => String(it.disabilityGroup || '기타')
+      },
+      {
+        id: 'source_type',
+        label: '출처별 (센터 기관리스트 4부 / 자체리스트 40부)',
+        shortLabel: '출처별',
+        extractor: (it) => Number(it.ddq) === 1 || String(it.sourceType || '').includes('센터') ? '1. 센터 기관리스트 (4부)' : '2. 자체리스트 (40부)'
+      },
+      {
+        id: 'severity_proxy',
+        label: '장애정도 × 응답방식 (중증·본인 / 중증·대리 / 경증·본인)',
+        shortLabel: '정도×응답',
+        extractor: (it) => {
+          const sev = String(it.severity || '').includes('심한') || Number(it.severityCode) === 1 ? '중증' : '경증';
+          const prx = String(it.proxyResponse || '').includes('대리') ? '대리응답' : '본인응답';
+          return `${sev} · ${prx}`;
+        }
+      }
+    ];
+  }
 
   if (surveyType === 'public_lang_vulnerable') {
     return [

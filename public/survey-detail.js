@@ -64,9 +64,11 @@ import {
   renderEnergyTransportQuotaTable,
   renderEnergyTransportCommercialQuotaTable,
   renderDaanalUnfairQuotaTable,
-  renderPublicLangQuotaTable
-} from './modules/quota-table-renderers.js?v=20261207_public_lang_v1';
+  renderPublicLangQuotaTable,
+  renderDisabilityQuotaTable
+} from './modules/quota-table-renderers.js?v=20261207_dis_v2';
 import { renderPublicLangBlueprint } from './modules/blueprint-public-lang.js?v=20261207_public_lang_v1';
+import { renderDisabilityBlueprint } from './modules/blueprint-disability.js?v=20261207_dis_v2';
 import {
   createResilientSseMonitor,
   appendBoundedTerminalLog
@@ -205,13 +207,20 @@ async function initSurveyDetailPage() {
     const isEnergyTransportPrivate = (camp.surveyType === 'energy_transport_private');
     const isEnergyTransportCommercial = (camp.surveyType === 'energy_transport_commercial');
     const isPublicLangVulnerable = (camp.surveyType === 'public_lang_vulnerable');
+    const isMetrixDisability = (camp.surveyType === 'metrix_disability');
 
     // 배지 상태
     statusBadge.className = `badge-status ${camp.status || 'ready'}`;
     statusBadge.textContent = camp.status === 'running' ? '실행 중' : (camp.status === 'completed' ? '완료' : '준비 완료');
 
     if (quotaBadge) {
-      if (isPublicLangVulnerable) {
+      if (isMetrixDisability) {
+        const qList = camp.quotaDatabase || [];
+        const waitCnt = qList.filter(q => q.quotaStatus === 'pilot_done' || /완료직전|DDQ/.test(String(q.status || ''))).length;
+        const doneCnt = qList.filter(q => q.quotaStatus === 'completed' || q.surveyCompleted || /완료\(100%\)/.test(String(q.status || ''))).length;
+        quotaBadge.className = 'badge-quota-type b2c';
+        quotaBadge.textContent = `장애인 재난안전 SNUM=666 (강영미 22 · 김정례 22 · 총 ${qList.length}부 · DDQ대기 ${waitCnt} · 완료 ${doneCnt})`;
+      } else if (isPublicLangVulnerable) {
         const qList = camp.quotaDatabase || [];
         const waitCnt = qList.filter(q => q.quotaStatus === 'pilot_done' || /완료직전|025/.test(String(q.status || ''))).length;
         const doneCnt = qList.filter(q => q.quotaStatus === 'completed' || /완료\(c\)|완료\(100%\)/.test(String(q.status || ''))).length;
@@ -298,7 +307,9 @@ async function initSurveyDetailPage() {
       : (camp.loginId === '6801000002586' ? '송파구청' : '노원구청');
 
     // 조사원 연동 계정 바인딩
-    const defaultSurveyor = isPublicLangVulnerable
+    const defaultSurveyor = isMetrixDisability
+      ? `${camp.surveyorName || '강영미·김정례'} (SNUM=666 · 44부)`
+      : (isPublicLangVulnerable
       ? `${camp.loginId || '6211'} (${camp.surveyorName || '면접원'})`
       : ((isEnergyTransportPrivate || isEnergyTransportCommercial)
       ? `${camp.loginId || 'A105'} (${camp.surveyorName || (camp.loginId === 'A101' ? '강영미' : '김정례')})`
@@ -316,7 +327,7 @@ async function initSurveyDetailPage() {
                   ? `${camp.loginId || '01071447791'} (${camp.surveyorName || '노영미7791'})`
                   : (isHrcEnergy
                     ? `${camp.loginId || '700275'} (${camp.surveyorName || ''})`
-                    : (isKona ? '코나체인(익명)' : (isAssoc ? (camp.kstatLoginId || '가온이강윤') : '가온김영옥'))))))))));
+                    : (isKona ? '코나체인(익명)' : (isAssoc ? (camp.kstatLoginId || '가온이강윤') : '가온김영옥')))))))))));
     const inputKstatAccountId = document.getElementById('input-kstat-account-id');
     const inputKstatAccountPw = document.getElementById('input-kstat-account-pw');
     const badgeCurrentKstatAccount = document.getElementById('badge-current-kstat-account');
@@ -330,7 +341,11 @@ async function initSurveyDetailPage() {
     const step2TitleEl = document.querySelector('#section-master-blueprint .step-card-title');
     const step2DescEl = document.querySelector('#section-master-blueprint .font-caption.text-dim');
     const quickJumpStep2Label = document.getElementById('quick-jump-step2-label');
-    if (isPublicLangVulnerable) {
+    if (isMetrixDisability) {
+      if (step2TitleEl) step2TitleEl.textContent = '2026년 장애인 재난안전 실태조사 (SNUM=666) · 2분15초~2분55초 페이싱 · DDQ 완료직전 안전대기 기준점';
+      if (step2DescEl) step2DescEl.textContent = '강영미 22부(1181~1202) · 김정례 22부(1211~1232) · 센터 4부 · 010 실번호 · C3 비해당 혼합 · E3/E4 모른다 위주 · G19 반단답/없음 · 전 237노드 Playwright 자동화 기준점을 설정합니다.';
+      if (quickJumpStep2Label) quickJumpStep2Label.innerHTML = '<i class="fa-solid fa-wheelchair"></i> 장애인 재난안전 실행 기준점';
+    } else if (isPublicLangVulnerable) {
       if (step2TitleEl) step2TitleEl.textContent = '취약계층 공공언어 이해도 조사(S21617bz2928) · 페이싱(5~7분) · 설문 간격(1~2분) · 연령×학력 이해도 가이드';
       if (step2DescEl) step2DescEl.textContent = `면접원 ${camp.loginId || '6211'} (${camp.surveyorName || ''}) · 연령×학력×취약계층 이해도 차등, Q5 50단어 5티어 어휘 난이도 배분, 건당 5~7분 페이싱, 다음 설문 1~2분 랜덤 대기 및 svyG025.asp 완료 직전 안전 대기를 설정합니다.`;
       if (quickJumpStep2Label) quickJumpStep2Label.innerHTML = '<i class="fa-solid fa-language"></i> 공공언어 이해도 &amp; 페이싱 가이드';
@@ -394,13 +409,15 @@ async function initSurveyDetailPage() {
     // STEP 3 캡처 버튼 문구 동적화
     const btnViewPilotCaptures = document.getElementById('btn-view-pilot-captures');
     if (btnViewPilotCaptures) {
-      btnViewPilotCaptures.textContent = (isPublicLangVulnerable || isEnergyTransportCommercial || isEnergyTransportPrivate || isGallupAgriwork || isRelimForestry || isGallupReturnFarm || isMetrixSeoul || isKmacKbpi) ? '단계별 설문 캡처 보기' : (isGlobalriLiteracy ? '단계별 설문 캡처 보기' : (isHrcEnergy ? '설문 완료 캡처 보기' : (isKona ? '제출 직전 캡처 보기' : (isAssoc ? '24단계 캡처 전체보기' : '15단계 캡처 전체보기'))));
+      btnViewPilotCaptures.textContent = (isMetrixDisability || isPublicLangVulnerable || isEnergyTransportCommercial || isEnergyTransportPrivate || isGallupAgriwork || isRelimForestry || isGallupReturnFarm || isMetrixSeoul || isKmacKbpi) ? '단계별 설문 캡처 보기' : (isGlobalriLiteracy ? '단계별 설문 캡처 보기' : (isHrcEnergy ? '설문 완료 캡처 보기' : (isKona ? '제출 직전 캡처 보기' : (isAssoc ? '24단계 캡처 전체보기' : '15단계 캡처 전체보기'))));
     }
 
     // 대상 설문 요약 스트립 동적화
     const labelExecTargetMarket = document.getElementById('label-exec-target-market');
     if (labelExecTargetMarket) {
-      labelExecTargetMarket.textContent = isPublicLangVulnerable
+      labelExecTargetMarket.textContent = isMetrixDisability
+        ? '[SNUM=666] 2026년 장애인 재난안전 실태조사 (강영미 22부 · 김정례 22부 · 노원 센터 4부)'
+        : (isPublicLangVulnerable
         ? `[PID=S21617bz2928] 취약계층의 공공언어 이해도 및 소통 환경 실태 조사 (${camp.loginId || '6211'} ${camp.surveyorName || ''})`
         : (isEnergyTransportCommercial
         ? `[PID=S21756wrhm32] 2026년 에너지총조사 수송부문 실태조사 - 영업용 개인택시·화물 (${camp.loginId || 'A105'} ${camp.surveyorName || '김정례'})`
@@ -424,13 +441,15 @@ async function initSurveyDetailPage() {
                           ? '2026 화성특례시 만족도 청소년 설문조사 (코나체인 Event 2085)'
                           : (isMetrix
                             ? '2026 경기도 소상공인 사업체패널조사 (메트릭스 SNUM 622)'
-                            : (isAssoc ? '2026 전통시장 및 상점가 실태조사 (상인회)' : '2026 전통시장 및 점포경영 실태조사'))))))))))));
+                            : (isAssoc ? '2026 전통시장 및 상점가 실태조사 (상인회)' : '2026 전통시장 및 점포경영 실태조사')))))))))))));
     }
     const badgeBlueprintStatus = document.getElementById('badge-blueprint-status');
     if (badgeBlueprintStatus) {
       const agriPol = camp.gallupAgriworkPolicy || camp.masterBaseline?.policy || {};
       const agriSafeWait = Boolean(agriPol.safetyGuard ?? (agriPol.submitComplete === false));
-      badgeBlueprintStatus.innerHTML = isPublicLangVulnerable
+      badgeBlueprintStatus.innerHTML = isMetrixDisability
+        ? '<i class="fa-solid fa-wheelchair"></i> 237노드 정합 · 44명 010 · 센터4부 · 대리14부 · DDQ 안전대기'
+        : (isPublicLangVulnerable
         ? '<i class="fa-solid fa-language"></i> 연령×학력 이해도 차등 · Q5 50단어 5티어 · 건당 5~7분 · 다음 설문 1~2분 대기 · svyG025 안전대기'
         : (isEnergyTransportCommercial
         ? '<i class="fa-solid fa-taxi"></i> 서울8·인천8·경기7 (택시12·화물11) · 실측DB 무중복 · Out.asp 직전(99%) 안전대기'
@@ -454,11 +473,13 @@ async function initSurveyDetailPage() {
                           ? '<i class="fa-solid fa-check-double"></i> 40문항/53단계 기준점 연동 완료'
                           : (isMetrix
                             ? '<i class="fa-solid fa-check-double"></i> 120단계 기준점 연동 완료'
-                            : (isAssoc ? '<i class="fa-solid fa-check-double"></i> 24단계 기준점 연동 완료' : '<i class="fa-solid fa-check-double"></i> 15단계 기준점 연동 완료'))))))))))));
+                            : (isAssoc ? '<i class="fa-solid fa-check-double"></i> 24단계 기준점 연동 완료' : '<i class="fa-solid fa-check-double"></i> 15단계 기준점 연동 완료')))))))))))));
     }
     const badgeExecEngine = document.getElementById('badge-exec-engine');
     if (badgeExecEngine) {
-      badgeExecEngine.textContent = isPublicLangVulnerable
+      badgeExecEngine.textContent = isMetrixDisability
+        ? '메트릭스 GetData (SNUM=666 · 237노드 · DDQ 안전대기)'
+        : (isPublicLangVulnerable
         ? 'SurveyBox SP7 (S21617bz2928 · 7개 다국어 · svyG025 안전대기)'
         : (isEnergyTransportCommercial
         ? '글로벌리서치 GIFT ➔ svybx SP7 (S21756wrhm32 · 99% 안전대기)'
@@ -478,11 +499,13 @@ async function initSurveyDetailPage() {
                       ? '글로벌리서치 온서베이 (SNUM 5963)'
                       : (isHrcEnergy
                         ? '한국리서치 TAPI 전용'
-                        : (isKona ? '코나체인 리서치 전용' : (isMetrix ? '메트릭스 패널 전용' : (isAssoc ? '케이스탯 상인회 전용' : '케이스탯 TAPI 전용'))))))))))));
+                        : (isKona ? '코나체인 리서치 전용' : (isMetrix ? '메트릭스 패널 전용' : (isAssoc ? '케이스탯 상인회 전용' : '케이스탯 TAPI 전용')))))))))))));
     }
     const execSurveyorLabel = document.getElementById('exec-surveyor-label');
     if (execSurveyorLabel) {
-      execSurveyorLabel.textContent = isPublicLangVulnerable
+      execSurveyorLabel.textContent = isMetrixDisability
+        ? `4번 강영미(22부) · 5번 김정례(22부) · 총 ${(camp.quotaDatabase || []).length}부`
+        : isPublicLangVulnerable
         ? `${camp.loginId || '6211'} (${camp.surveyorName || '면접원'}) · 총 ${(camp.quotaDatabase || []).length}건`
         : (isEnergyTransportCommercial
         ? `${camp.loginId || 'A105'} ${camp.surveyorName || '김정례'} (서울 8 · 인천 8 · 경기 7)`
@@ -1323,6 +1346,74 @@ async function initSurveyDetailPage() {
         btnPilot.style.display = 'inline-flex';
         btnPilot.innerHTML = '<i class="fa-solid fa-flask"></i> 바인딩된 미완료 1건 Out.asp 직전(99%)까지 단건 안전 실행';
       }
+    } else if (isMetrixDisability) {
+      if (btnOpenBindSlots) {
+        btnOpenBindSlots.style.display = 'none';
+        btnOpenBindSlots.classList.add('hidden');
+      }
+      if (btnOpenSlotModalToolbar) btnOpenSlotModalToolbar.style.display = 'none';
+      if (btnOpenCampaignAddMerchant) btnOpenCampaignAddMerchant.style.display = 'none';
+      if (btnEnrichCampaign) btnEnrichCampaign.style.display = 'none';
+
+      const btnSyncKstat = document.getElementById('btn-sync-kstat-status');
+      if (btnSyncKstat) {
+        btnSyncKstat.style.display = 'none';
+        let btnExportAns = document.getElementById('btn-export-globalri-answers-top');
+        const gsheetUrl = camp.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1Yn6o4EDXNiPTGvBDJ9nh5X6t7Qm3U9F36vza-sgaRPI/edit';
+        if (!btnExportAns && btnSyncKstat.parentElement) {
+          btnExportAns = document.createElement('a');
+          btnExportAns.id = 'btn-export-globalri-answers-top';
+          btnExportAns.className = 'btn-pill btn-pill-primary font-bold';
+          btnExportAns.style.textDecoration = 'none';
+          btnSyncKstat.parentElement.insertBefore(btnExportAns, btnSyncKstat.nextSibling);
+        }
+        if (btnExportAns) {
+          btnExportAns.href = gsheetUrl;
+          btnExportAns.target = '_blank';
+          btnExportAns.rel = 'noopener noreferrer';
+          btnExportAns.innerHTML = '<i class="fa-solid fa-table"></i> 장애인 재난안전 44부 구글 시트 열기';
+          btnExportAns.title = '2026년 장애인 재난안전 실태조사(강영미 22부·김정례 22부) 분석 및 쿼터 구글 시트를 엽니다';
+          btnExportAns.style.display = 'inline-flex';
+        }
+      }
+
+      const qList = camp.quotaDatabase || [];
+      const waitCnt = qList.filter(q => q.quotaStatus === 'pilot_done' || /완료직전|DDQ/.test(String(q.status || ''))).length;
+      const doneCnt = qList.filter(q => q.quotaStatus === 'completed' || /완료\(100%\)/.test(String(q.status || ''))).length;
+      const kstatPill = document.getElementById('badge-kstat-account-pill');
+      if (kstatPill) {
+        kstatPill.innerHTML = `<i class="fa-solid fa-wheelchair text-primary-color"></i> <span>면접원: <strong>강영미 22 · 김정례 22 (센터 4)</strong> · 전체 <strong>${qList.length}부</strong> (DDQ대기 ${waitCnt} · 완료 ${doneCnt})</span>`;
+      }
+
+      const pol = camp.disabilityPolicy || camp.masterBaseline?.policy || {};
+      const durMin = Math.max(60, Number(pol.targetDurationMinSec) || 135);
+      const durMax = Math.max(durMin, Number(pol.targetDurationMaxSec) || 175);
+      const gapMin = Math.max(0, Number(pol.interSurveyDelayMinSec ?? 15));
+      const gapMax = Math.max(gapMin, Number(pol.interSurveyDelayMaxSec ?? 35));
+      const isSafeWait = pol.stopBeforeComplete !== false;
+
+      const titleBatch = document.getElementById('title-batch-automation');
+      if (titleBatch) {
+        titleBatch.textContent = '2026년 장애인 재난안전 실태조사(SNUM=666) [구분자별] Playwright 자동 배치';
+      }
+      const descBatch = document.getElementById('desc-batch-automation');
+      if (descBatch) {
+        descBatch.textContent = `상단 구분자(조사원별 · 장애대분류 · 출처유형 · 중증도/대리여부)로 선택해 Playwright 백그라운드 자동화를 실행합니다. 건당 ${durMin}~${durMax}초 자연 페이싱, 다음 설문 전 ${gapMin}~${gapMax}초 랜덤 대기, DDQ 완료 직전 안전 대기(또는 100% 제출)를 지원합니다.`;
+      }
+      const safetyGuardToggle = document.querySelector('.safety-guard-toggle span');
+      if (safetyGuardToggle) {
+        safetyGuardToggle.textContent = 'DDQ(면접원 최종확인) 화면에서 완료 직전 안전 대기 [체크 해제 시 100% 최종 제출 완료]';
+      }
+      if (checkSafetyGuard) {
+        checkSafetyGuard.checked = isSafeWait;
+      }
+
+      if (btnPilot) {
+        btnPilot.classList.remove('d-none');
+        btnPilot.className = 'btn-action-secondary font-bold';
+        btnPilot.style.display = 'inline-flex';
+        btnPilot.innerHTML = `<i class="fa-solid fa-flask"></i> 미완료 1건 ${isSafeWait ? 'DDQ(완료직전)' : '100% 제출'}까지 단건 실행`;
+      }
     } else if (isPublicLangVulnerable) {
       if (btnOpenBindSlots) {
         btnOpenBindSlots.style.display = 'none';
@@ -1420,7 +1511,7 @@ async function initSurveyDetailPage() {
 
     // 버튼 상태 머신 갱신 (1번 검증 완료 및 배치 완료 제어)
     updateButtonStates();
-    if (!isPublicLangVulnerable && !isEnergyTransportCommercial && !isEnergyTransportPrivate && !isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isAssoc && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm && !isMetrixSeoul && !isMetrix) updateGroupStatsUI();
+    if (!isMetrixDisability && !isPublicLangVulnerable && !isEnergyTransportCommercial && !isEnergyTransportPrivate && !isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isAssoc && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm && !isMetrixSeoul && !isMetrix) updateGroupStatsUI();
   }
 
   let checkedAgriworkSeqs = new Set();
@@ -1442,6 +1533,7 @@ async function initSurveyDetailPage() {
   let checkedEtcSeqs = new Set();
   let checkedDaanalSeqs = new Set();
   let checkedPublicLangSeqs = new Set();
+  let checkedDisabilitySeqs = new Set();
   let checkedUniversalSeqs = new Set();
   let selectedUniversalSegments = new Set();
   let activeSegmentAxisId = '';
@@ -1451,8 +1543,10 @@ async function initSurveyDetailPage() {
   let etcPolicyState = {};
   let daanalPolicyState = {};
   let publicLangPolicyState = {};
+  let disabilityPolicyState = {};
 
   function getActiveCheckedSeqSet(surveyType = '') {
+    if (surveyType === 'metrix_disability') return checkedDisabilitySeqs;
     if (surveyType === 'public_lang_vulnerable') return checkedPublicLangSeqs;
     if (surveyType === 'daanal_unfair_trade') return checkedDaanalSeqs;
     if (surveyType === 'energy_transport_commercial') return checkedEtcSeqs;
@@ -1635,6 +1729,37 @@ async function initSurveyDetailPage() {
       appendLog('error', `공공언어 단건 실행 실패: ${err.message}`);
       setRunningState(false);
       alert(`공공언어 단건 실행 실패:\n${err.message}`);
+    }
+  }
+
+  async function runSingleDisabilityQuota(targetSeq) {
+    if (!targetSeq || !currentCampaign) return;
+    const targetItem = (currentCampaign.quotaDatabase || []).find(b => Number(b.index || b.seq) === Number(targetSeq));
+    if (!targetItem) return;
+    try {
+      setRunningState(true);
+      openMonitorDrawer();
+      resetTimelineChips();
+      const sg = disabilityPolicyState?.stopBeforeComplete !== undefined
+        ? Boolean(disabilityPolicyState.stopBeforeComplete)
+        : (checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : true);
+      appendLog('info', `🎯 [장애인 재난안전 단건 실행] [${targetItem.code || `#${targetSeq}`}] "${targetItem.name || targetItem.respondentName}" (UID=${targetItem.uid} · ${targetItem.disabilityGroup}/${targetItem.severity} · ${targetItem.phone}) ${sg ? 'DDQ 완료직전 안전대기' : '100% 완료제출'} 시작...`);
+      await saveBaseline(false);
+      const res = await fetch(`/api/campaigns/${encodeURIComponent(campId)}/pilot-run`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          quotaIndex: targetSeq,
+          safetyGuard: sg
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || '단건 실행 시작 실패');
+      appendLog('success', data.message);
+    } catch (err) {
+      appendLog('error', `장애인 재난안전 단건 실행 실패: ${err.message}`);
+      setRunningState(false);
+      alert(`장애인 재난안전 단건 실행 실패:\n${err.message}`);
     }
   }
 
@@ -2094,6 +2219,7 @@ async function initSurveyDetailPage() {
     const isEnergyTransportCommercial = (currentCampaign.surveyType === 'energy_transport_commercial');
     const isDaanalUnfairTrade = (currentCampaign.surveyType === 'daanal_unfair_trade');
     const isPublicLangVulnerable = (currentCampaign.surveyType === 'public_lang_vulnerable');
+    const isMetrixDisability = (currentCampaign.surveyType === 'metrix_disability');
     const firstQuota = quotaDb.find(b => b.index === 1) || quotaDb[0];
     const firstDone = firstQuota && (firstQuota.quotaStatus === 'pilot_done' || firstQuota.quotaStatus === 'completed');
 
@@ -2195,7 +2321,16 @@ async function initSurveyDetailPage() {
       const isMetrix = (currentCampaign.surveyType === 'metrix_panel');
       const isKona = (currentCampaign.surveyType === 'kona_youth');
       if (btnPilot) {
-        if (isPublicLangVulnerable) {
+        if (isMetrixDisability) {
+          const pendingCnt = quotaDb.filter(b => !isQuotaItemDone(b, 'metrix_disability')).length;
+          const sg = disabilityPolicyState?.stopBeforeComplete !== undefined ? Boolean(disabilityPolicyState.stopBeforeComplete) : (checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : true);
+          btnPilot.disabled = pendingCnt === 0;
+          btnPilot.innerHTML = pendingCnt === 0
+            ? '<i class="fa-solid fa-circle-check"></i> 전체 44부 처리 완료'
+            : (sg
+              ? '<i class="fa-solid fa-flask"></i> 미완료 1건 DDQ(완료직전)까지 단건 안전 실행'
+              : '<i class="fa-solid fa-bolt"></i> 미완료 1건 단건 실행 (100% 최종 제출)');
+        } else if (isPublicLangVulnerable) {
           const pendingCnt = quotaDb.filter(b => !isQuotaItemDone(b, 'public_lang_vulnerable')).length;
           btnPilot.disabled = pendingCnt === 0;
           btnPilot.innerHTML = pendingCnt === 0
@@ -2256,7 +2391,31 @@ async function initSurveyDetailPage() {
         hrcStep3PanelEl.classList.add('d-none');
       }
 
-      if (isPublicLangVulnerable) {
+      if (isMetrixDisability) {
+        const pendingRows = quotaDb.filter(b => !isQuotaItemDone(b, 'metrix_disability'));
+        const selectedRows = quotaDb.filter((b, idx) => !isQuotaItemDone(b, 'metrix_disability') && checkedDisabilitySeqs.has(Number(b.index || b.seq || (idx + 1))));
+        const segLabel = selectedUniversalSegments.size > 0
+          ? Array.from(selectedUniversalSegments).join(', ')
+          : '전체/구분자 선택 가능';
+        const sg = disabilityPolicyState?.stopBeforeComplete !== undefined ? Boolean(disabilityPolicyState.stopBeforeComplete) : (checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : true);
+        const modeTag = sg ? 'DDQ 안전대기' : '100% 최종제출';
+        const labelSummary = document.getElementById('label-batch-slot-summary');
+        if (labelSummary) {
+          labelSummary.textContent = `구분 [${segLabel}] · 선택 ${selectedRows.length}건 / 잔여 ${pendingRows.length}건 (${modeTag})`;
+        }
+        if (pendingRows.length === 0 && quotaDb.length > 0) {
+          btnBatch.disabled = true;
+          btnBatch.innerHTML = `<i class="fa-solid fa-circle-check"></i> 전체 ${quotaDb.length}부 처리 완료!`;
+        } else if (selectedRows.length > 0) {
+          btnBatch.disabled = false;
+          btnBatch.className = 'btn-action-success flex-1 font-bold';
+          btnBatch.innerHTML = `<i class="fa-solid fa-play"></i> 선택한 구분 ${selectedRows.length}건 자동 배치 가동 (${modeTag})`;
+        } else {
+          btnBatch.disabled = false;
+          btnBatch.className = 'btn-action-success flex-1 font-bold';
+          btnBatch.innerHTML = `<i class="fa-solid fa-bolt"></i> 미완료 전체 ${pendingRows.length}건 연속 자동 배치 가동 (${modeTag})`;
+        }
+      } else if (isPublicLangVulnerable) {
         const pendingRows = quotaDb.filter(b => !isQuotaItemDone(b, 'public_lang_vulnerable'));
         const selectedRows = quotaDb.filter((b, idx) => !isQuotaItemDone(b, 'public_lang_vulnerable') && checkedPublicLangSeqs.has(Number(b.index || b.seq || (idx + 1))));
         const segLabel = selectedUniversalSegments.size > 0
@@ -2669,6 +2828,7 @@ async function initSurveyDetailPage() {
     const isEnergyTransportCommercial = (currentCampaign?.surveyType === 'energy_transport_commercial');
     const isDaanalUnfairTrade = (currentCampaign?.surveyType === 'daanal_unfair_trade');
     const isPublicLangVulnerable = (currentCampaign?.surveyType === 'public_lang_vulnerable');
+    const isMetrixDisability = (currentCampaign?.surveyType === 'metrix_disability');
     let ready = 0;
     let pilot = 0;
     let completed = 0;
@@ -2676,11 +2836,11 @@ async function initSurveyDetailPage() {
 
     fullDb.forEach(item => {
       const st = item.quotaStatus || item.status || 'ready';
-      if (st === 'pilot_done' || st === '진행중(98%)' || String(st).includes('98%') || String(st).includes('99%') || String(item.status || '').includes('99%') || String(st).includes('F05_2') || String(st).includes('완료직전')) pilot++;
+      if (st === 'pilot_done' || st === '진행중(98%)' || String(st).includes('98%') || String(st).includes('99%') || String(item.status || '').includes('99%') || String(st).includes('F05_2') || String(st).includes('완료직전') || String(item.status || '').includes('DDQ')) pilot++;
       else if (st === 'completed' || st === '완료' || st === '완료(c)' || st === '조사완료' || String(item.status || '').includes('완료(100%)')) completed++;
       else ready++;
 
-      if (item.capiResid || item.slotUrl || item.surveyUrl || item.householdUrl || isPublicLangVulnerable || isDaanalUnfairTrade || isKmacKbpi || isGallupAgriwork || isRelimForestry || isEnergyTransportPrivate) mappedSlots++;
+      if (item.capiResid || item.slotUrl || item.surveyUrl || item.householdUrl || isMetrixDisability || isPublicLangVulnerable || isDaanalUnfairTrade || isKmacKbpi || isGallupAgriwork || isRelimForestry || isEnergyTransportPrivate) mappedSlots++;
     });
 
     if (isRelimForestry) {
@@ -2923,6 +3083,7 @@ async function initSurveyDetailPage() {
     const quotaTableHead = document.getElementById('quota-table-head');
     renderQuotaTableHead({
       quotaTableHead,
+      isMetrixDisability,
       isPublicLangVulnerable,
       isDaanalUnfairTrade,
       isEnergyTransportCommercial,
@@ -2942,6 +3103,7 @@ async function initSurveyDetailPage() {
     if (total === 0) {
       renderEmptyQuotaTableRow({
         quotaTableBody,
+        isMetrixDisability,
         isPublicLangVulnerable,
         isDaanalUnfairTrade,
         isEnergyTransportCommercial,
@@ -2982,6 +3144,34 @@ async function initSurveyDetailPage() {
           </td>
         </tr>
       `;
+      return;
+    }
+
+    // [2026년 장애인 재난안전 실태조사 - 메트릭스 SNUM=666 44부 테이블 + 구분자별 분할 툴바]
+    if (isMetrixDisability) {
+      const axes = resolveSurveySegmentAxes('metrix_disability', fullDb);
+      if (axes.length > 0 && (!activeSegmentAxisId || !axes.some(a => a.id === activeSegmentAxisId))) {
+        activeSegmentAxisId = axes[0].id;
+      }
+      renderDisabilityQuotaTable({
+        db: viewDb,
+        quotaTableBody,
+        checkedDisabilitySeqs,
+        activeAxisId: activeSegmentAxisId,
+        selectedSegments: selectedUniversalSegments,
+        onAxisChange: (nextAxis) => {
+          activeSegmentAxisId = nextAxis;
+          reRenderFull();
+          updateButtonStates();
+        },
+        onReRender: reRenderFull,
+        onSelectionChange: () => {
+          updateButtonStates();
+        },
+        onTriggerBatchRun: (mode) => triggerBatchRun(mode || 'selected'),
+        onRunSingle: (seq) => runSingleDisabilityQuota(seq)
+      });
+      updateButtonStates();
       return;
     }
 
@@ -4176,6 +4366,25 @@ async function initSurveyDetailPage() {
       const hasCampaignContext = Boolean(currentCampaign);
       const quotaCount = currentCampaign?.quotaDatabase?.length || 0;
 
+      // 2026년 장애인 재난안전 실태조사(메트릭스 SNUM=666) 전용 블루프린트 분기
+      const isMetrixDisabilityCampaign = (data.surveyType === 'metrix_disability' || currentCampaign?.surveyType === 'metrix_disability');
+      if (isMetrixDisabilityCampaign) {
+        disabilityPolicyState = renderDisabilityBlueprint(data, {
+          quotaDatabase: currentCampaign?.quotaDatabase || [],
+          blueprintStageGrid,
+          badgeMasterStatus,
+          btnSaveBaseline,
+          onToggleSafetyGuard: (nextGuard) => {
+            if (checkSafetyGuard) checkSafetyGuard.checked = Boolean(nextGuard);
+            updateButtonStates();
+          }
+        });
+        if (checkSafetyGuard && disabilityPolicyState.stopBeforeComplete !== undefined) {
+          checkSafetyGuard.checked = Boolean(disabilityPolicyState.stopBeforeComplete);
+        }
+        return;
+      }
+
       // 2026 취약계층 공공언어 이해도 및 소통 환경 실태조사 전용 블루프린트 분기
       const isPublicLangVulnerableCampaign = (data.surveyType === 'public_lang_vulnerable' || currentCampaign?.surveyType === 'public_lang_vulnerable');
       if (isPublicLangVulnerableCampaign) {
@@ -4568,9 +4777,20 @@ async function initSurveyDetailPage() {
       const isEnergyTransportCommercial = (currentCampaign?.surveyType === 'energy_transport_commercial');
       const isDaanalUnfairTrade = (currentCampaign?.surveyType === 'daanal_unfair_trade');
       const isPublicLangVulnerable = (currentCampaign?.surveyType === 'public_lang_vulnerable');
+      const isMetrixDisability = (currentCampaign?.surveyType === 'metrix_disability');
 
       let payload;
-      if (isPublicLangVulnerable) {
+      if (isMetrixDisability) {
+        if (currentCampaign) {
+          currentCampaign.disabilityPolicy = disabilityPolicyState;
+          currentCampaign.surveyBlueprintPolicy = disabilityPolicyState;
+        }
+        payload = {
+          surveyType: 'metrix_disability',
+          policy: disabilityPolicyState,
+          disabilityPolicy: disabilityPolicyState
+        };
+      } else if (isPublicLangVulnerable) {
         if (currentCampaign) {
           currentCampaign.publicLangPolicy = publicLangPolicyState;
           currentCampaign.surveyBlueprintPolicy = publicLangPolicyState;
@@ -4916,8 +5136,13 @@ async function initSurveyDetailPage() {
     const isEnergyTransportPrivate = (currentCampaign?.surveyType === 'energy_transport_private');
     const isEnergyTransportCommercial = (currentCampaign?.surveyType === 'energy_transport_commercial');
     const isPublicLangVulnerable = (currentCampaign?.surveyType === 'public_lang_vulnerable');
+    const isMetrixDisability = (currentCampaign?.surveyType === 'metrix_disability');
     const isNotClosed = (b) => !b.isClosedBiz && !String(b.bizStatus || '').includes('폐업') && b.quotaStatus !== 'excluded' && !String(b.status || '').includes('인원초과') && !String(b.quotaStatus || '').includes('인원초과');
-    const firstBiz = isPublicLangVulnerable
+    const firstBiz = isMetrixDisability
+      ? (quotaDb.find((b, idx) => checkedDisabilitySeqs.has(Number(b.index || b.seq || (idx + 1))) && !isQuotaItemDone(b, 'metrix_disability'))
+        || quotaDb.find(b => !isQuotaItemDone(b, 'metrix_disability'))
+        || quotaDb[0])
+      : (isPublicLangVulnerable
       ? (quotaDb.find((b, idx) => checkedPublicLangSeqs.has(Number(b.index || b.seq || (idx + 1))) && !isQuotaItemDone(b, 'public_lang_vulnerable'))
         || quotaDb.find(b => !isQuotaItemDone(b, 'public_lang_vulnerable'))
         || quotaDb[0])
@@ -4968,8 +5193,8 @@ async function initSurveyDetailPage() {
                         || quotaDb[0])
                       : ((isKona || isGlobalriLiteracy)
                         ? (quotaDb.find(b => b.quotaStatus !== 'completed' && b.status !== '완료') || quotaDb[0])
-                        : quotaDb[0]))))))))));
-    const firstSlot = firstBiz?.surveyUrl || firstBiz?.slotUrl || firstBiz?.householdUrl || (isPublicLangVulnerable ? 'https://svybx.kr/sp7/S21617bz2928/in.asp' : (isEnergyTransportCommercial ? (firstBiz?.capiResid ? `https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=${encodeURIComponent(firstBiz.capiResid)}&rtype=1` : '') : (isEnergyTransportPrivate ? 'https://g-smartdata.co.kr/Contact/Login/?SNUM=6470' : (isGallupAgriwork ? 'https://agriwork.gallup.co.kr/survey/login.asp' : (isRelimForestry ? `https://relim.svybx.kr/?pid=S21629axjxr5&grpid=list&resid=${firstBiz?.resid || ''}&fwid=S21629axjxr5${firstBiz?.accountKey || '2009'}` : (isKmacKbpi ? 'https://isurvey.kmaresearch.co.kr/sy/login' : (isMetrix ? 'https://survey.metrix.co.kr/Contact/?SNUM=622' : (isMetrixSeoul ? 'https://metrix.svybx.kr/sp7/S21401by41s3/mlist.asp' : (isGallupReturnFarm ? 'https://rs.gallup.co.kr/webApp/response/ResponseIdStart_20263603.asp?p_vr_no=317729C6AC&p_intrvw_id=076_000009&p_intrvw_nm=%EB%B0%B1%EC%98%81%EC%9E%90&p_rspns_mthd=P&p_mode=W' : (isHrcEnergy ? `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${firstBiz?.uid || ''}&page=1` : (isKona ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : '')))))))))));
+                        : quotaDb[0])))))))))));
+    const firstSlot = firstBiz?.surveyUrl || firstBiz?.slotUrl || firstBiz?.householdUrl || (isMetrixDisability ? `https://survey.metrix.co.kr/?ACCESS_KEY=9bd8c5d7fb6341259b9f&grpid=&UID=${encodeURIComponent(String(firstBiz?.uid || '1181'))}` : (isPublicLangVulnerable ? 'https://svybx.kr/sp7/S21617bz2928/in.asp' : (isEnergyTransportCommercial ? (firstBiz?.capiResid ? `https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=${encodeURIComponent(firstBiz.capiResid)}&rtype=1` : '') : (isEnergyTransportPrivate ? 'https://g-smartdata.co.kr/Contact/Login/?SNUM=6470' : (isGallupAgriwork ? 'https://agriwork.gallup.co.kr/survey/login.asp' : (isRelimForestry ? `https://relim.svybx.kr/?pid=S21629axjxr5&grpid=list&resid=${firstBiz?.resid || ''}&fwid=S21629axjxr5${firstBiz?.accountKey || '2009'}` : (isKmacKbpi ? 'https://isurvey.kmaresearch.co.kr/sy/login' : (isMetrix ? 'https://survey.metrix.co.kr/Contact/?SNUM=622' : (isMetrixSeoul ? 'https://metrix.svybx.kr/sp7/S21401by41s3/mlist.asp' : (isGallupReturnFarm ? 'https://rs.gallup.co.kr/webApp/response/ResponseIdStart_20263603.asp?p_vr_no=317729C6AC&p_intrvw_id=076_000009&p_intrvw_nm=%EB%B0%B1%EC%98%81%EC%9E%90&p_rspns_mthd=P&p_mode=W' : (isHrcEnergy ? `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${firstBiz?.uid || ''}&page=1` : (isKona ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : ''))))))))))));
     const targetPilotIdx = firstBiz?.index || firstBiz?.seq || 1;
 
     // 1번 쿼터 슬롯 매핑 검증
@@ -4994,7 +5219,10 @@ async function initSurveyDetailPage() {
       setRunningState(true);
       openMonitorDrawer();
       resetTimelineChips();
-      if (isPublicLangVulnerable) {
+      if (isMetrixDisability) {
+        const isSafeWait = checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : true;
+        appendLog('info', `🎯 [장애인 재난안전 SNUM=666 단건 실행] #${targetPilotIdx} "${firstBiz.respondentName || '응답자'}" (UID=${firstBiz.uid} · ${firstBiz.code} · ${firstBiz.disabilityType || ''} · ${firstBiz.severity || ''}) 전 237노드 Playwright 자동화를 ${isSafeWait ? 'DDQ 완료 직전 안전 대기' : '100% 최종 제출'} 모드로 진행합니다...`);
+      } else if (isPublicLangVulnerable) {
         appendLog('info', `🎯 [취약계층 공공언어 이해도 조사 단건 실행] #${targetPilotIdx} "${firstBiz.name || firstBiz.respondentName || '대상자'}" (${firstBiz.vulnerableGroup || ''} · ${firstBiz.gender || ''} · ${firstBiz.age || ''}세 · ${firstBiz.education || ''}) 연령×학력 이해도 + Q5 50단어 5티어 + 5~7분 자연 페이싱으로 svyG025.asp 완료 직전까지 진행합니다...`);
       } else if (isEnergyTransportCommercial) {
         appendLog('info', `🎯 [에너지총조사 수송(영업용) 단건 99% 실행] #${targetPilotIdx} "[${firstBiz.region}] ${firstBiz.companyName}" (${firstBiz.vehicleModelDesc} · 응답자 ${firstBiz.respondentName} · ${firstBiz.capiResid || ''}) svyF001~마지막 문항 저장 및 Out.asp 직전(99%) 안전 대기를 시작합니다...`);
@@ -5034,7 +5262,10 @@ async function initSurveyDetailPage() {
         surveyUrl,
         quotaIndex: targetPilotIdx
       };
-      if (isPublicLangVulnerable) {
+      if (isMetrixDisability) {
+        pilotBody.safetyGuard = checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : true;
+        pilotBody.policy = { ...(currentCampaign?.disabilityPolicy || {}), ...(disabilityPolicyState || {}), stopBeforeComplete: pilotBody.safetyGuard };
+      } else if (isPublicLangVulnerable) {
         pilotBody.safetyGuard = checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : true;
         pilotBody.policy = { ...(currentCampaign?.publicLangPolicy || {}), ...(publicLangPolicyState || {}), stopBeforeComplete: pilotBody.safetyGuard };
       } else if (isHrcEnergy || isGallupAgriwork || isEnergyTransportPrivate || isEnergyTransportCommercial) {
@@ -5079,14 +5310,31 @@ async function initSurveyDetailPage() {
     const isEnergyTransportCommercial = (currentCampaign?.surveyType === 'energy_transport_commercial');
     const isDaanalUnfairTrade = (currentCampaign?.surveyType === 'daanal_unfair_trade');
     const isPublicLangVulnerable = (currentCampaign?.surveyType === 'public_lang_vulnerable');
+    const isMetrixDisability = (currentCampaign?.surveyType === 'metrix_disability');
     const firstQuota = quotaDb.find(b => b.index === 1) || quotaDb[0];
     const firstDone = firstQuota && (firstQuota.quotaStatus === 'pilot_done' || firstQuota.quotaStatus === 'completed' || firstQuota.status === '완료' || /98%|99%/.test(String(firstQuota.quotaStatus || '')) || /98%|99%/.test(String(firstQuota.status || '')));
-    const startIdx = (isPublicLangVulnerable || isDaanalUnfairTrade || isEnergyTransportCommercial || isEnergyTransportPrivate || isGallupAgriwork || isRelimForestry || isKmacKbpi || isKona || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm || isMetrixSeoul || isMetrix) ? 1 : (firstDone ? 2 : 1);
+    const startIdx = (isMetrixDisability || isPublicLangVulnerable || isDaanalUnfairTrade || isEnergyTransportCommercial || isEnergyTransportPrivate || isGallupAgriwork || isRelimForestry || isKmacKbpi || isKona || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm || isMetrixSeoul || isMetrix) ? 1 : (firstDone ? 2 : 1);
 
     // 1:1 슬롯 매핑 전수 검증 및 선택 항목 필터링
     let selectedTargetIndices = null;
     let targets = [];
-    if (isPublicLangVulnerable) {
+    if (isMetrixDisability) {
+      const indexedActive = quotaDb
+        .map((b, idx) => ({ item: b, seq: Number(b.index || b.seq || (idx + 1)) }))
+        .filter(r => !isQuotaItemDone(r.item, 'metrix_disability'));
+      if (indexedActive.length === 0) {
+        alert('실행할 미완료 장애인 재난안전 실태조사 쿼터가 없습니다.');
+        return;
+      }
+      const checkedRows = indexedActive.filter(r => checkedDisabilitySeqs.has(r.seq));
+      if (checkedRows.length > 0 && runMode !== 'all') {
+        targets = checkedRows.map(r => r.item);
+        selectedTargetIndices = checkedRows.map(r => r.seq);
+      } else {
+        targets = indexedActive.map(r => r.item);
+        selectedTargetIndices = indexedActive.map(r => r.seq);
+      }
+    } else if (isPublicLangVulnerable) {
       const indexedActive = quotaDb
         .map((b, idx) => ({ item: b, seq: Number(b.index || b.seq || (idx + 1)) }))
         .filter(r => !isQuotaItemDone(r.item, 'public_lang_vulnerable'));
@@ -5321,7 +5569,7 @@ async function initSurveyDetailPage() {
           : quotaDb.filter(b => (b.index || b.seq) >= startIdx);
       }
     }
-    const unmappedTargets = (isPublicLangVulnerable || isDaanalUnfairTrade || isEnergyTransportCommercial || isEnergyTransportPrivate || isRelimForestry || isGallupAgriwork || isKmacKbpi || isKona || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm || isMetrixSeoul) ? [] : targets.filter(b => !b.slotUrl && !b.surveyUrl);
+    const unmappedTargets = (isMetrixDisability || isPublicLangVulnerable || isDaanalUnfairTrade || isEnergyTransportCommercial || isEnergyTransportPrivate || isRelimForestry || isGallupAgriwork || isKmacKbpi || isKona || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm || isMetrixSeoul) ? [] : targets.filter(b => !b.slotUrl && !b.surveyUrl);
     if (unmappedTargets.length > 0) {
       if (isMetrix) {
         alert(`⚠️ 실행 대상 패널 ${targets.length}건 중 ${unmappedTargets.length}건에 설문 참여 URL(surveyUrl)이 누락되었습니다.`);
@@ -5332,8 +5580,10 @@ async function initSurveyDetailPage() {
       return;
     }
 
-    let surveyUrl = targets[0]?.slotUrl || targets[0]?.surveyUrl || targets[0]?.householdUrl || (inputSurveyUrl?.value || '').trim() || (isPublicLangVulnerable ? 'https://svybx.kr/sp7/S21617bz2928/in.asp' : (isDaanalUnfairTrade ? 'https://www.daanal.com/login/login.aspx' : (isEnergyTransportCommercial ? 'https://gift.globalri.it/project/pt-project' : (isEnergyTransportPrivate ? 'https://g-smartdata.co.kr/Contact/Login/?SNUM=6470' : (isGallupAgriwork ? 'https://agriwork.gallup.co.kr/survey/login.asp' : (isKmacKbpi ? 'https://isurvey.kmaresearch.co.kr/sy/login' : (isMetrixSeoul ? 'https://metrix.svybx.kr/sp7/S21401by41s3/mlist.asp' : (isGallupReturnFarm ? 'https://rs.gallup.co.kr/webApp/response/ResponseIdStart_20263603.asp?p_vr_no=317729C6AC&p_intrvw_id=076_000009&p_intrvw_nm=%EB%B0%B1%EC%98%81%EC%9E%90&p_rspns_mthd=P&p_mode=W' : (isGlobalriLiteracy ? 'https://gift.globalri.it/login' : (isHrcEnergy ? 'https://tapi.hrcglobal.com/Home/Login' : 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL'))))))))));
-    const safetyGuard = isPublicLangVulnerable
+    let surveyUrl = targets[0]?.slotUrl || targets[0]?.surveyUrl || targets[0]?.householdUrl || (inputSurveyUrl?.value || '').trim() || (isMetrixDisability ? `https://survey.metrix.co.kr/?ACCESS_KEY=9bd8c5d7fb6341259b9f&grpid=&UID=${encodeURIComponent(String(targets[0]?.uid || '1181'))}` : (isPublicLangVulnerable ? 'https://svybx.kr/sp7/S21617bz2928/in.asp' : (isDaanalUnfairTrade ? 'https://www.daanal.com/login/login.aspx' : (isEnergyTransportCommercial ? 'https://gift.globalri.it/project/pt-project' : (isEnergyTransportPrivate ? 'https://g-smartdata.co.kr/Contact/Login/?SNUM=6470' : (isGallupAgriwork ? 'https://agriwork.gallup.co.kr/survey/login.asp' : (isKmacKbpi ? 'https://isurvey.kmaresearch.co.kr/sy/login' : (isMetrixSeoul ? 'https://metrix.svybx.kr/sp7/S21401by41s3/mlist.asp' : (isGallupReturnFarm ? 'https://rs.gallup.co.kr/webApp/response/ResponseIdStart_20263603.asp?p_vr_no=317729C6AC&p_intrvw_id=076_000009&p_intrvw_nm=%EB%B0%B1%EC%98%81%EC%9E%90&p_rspns_mthd=P&p_mode=W' : (isGlobalriLiteracy ? 'https://gift.globalri.it/login' : (isHrcEnergy ? 'https://tapi.hrcglobal.com/Home/Login' : 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL')))))))))));
+    const safetyGuard = isMetrixDisability
+      ? (disabilityPolicyState?.stopBeforeComplete !== undefined ? Boolean(disabilityPolicyState.stopBeforeComplete) : (checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : true))
+      : isPublicLangVulnerable
       ? (publicLangPolicyState?.stopBeforeComplete !== undefined ? Boolean(publicLangPolicyState.stopBeforeComplete) : (checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : true))
       : isDaanalUnfairTrade
       ? (daanalPolicyState?.stopBeforeComplete !== undefined ? Boolean(daanalPolicyState.stopBeforeComplete) : (checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : false))
@@ -5341,7 +5591,14 @@ async function initSurveyDetailPage() {
     
     let confirmMsg;
     let hrcUseBreakdownText = '';
-    if (isPublicLangVulnerable) {
+    if (isMetrixDisability) {
+      const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} ${b.respondentName || '응답자'}(UID=${b.uid}·${b.disabilityType || ''})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}건` : '');
+      const durMin = Number(disabilityPolicyState?.targetDurationMinSec || currentCampaign?.disabilityPolicy?.targetDurationMinSec || 135);
+      const durMax = Number(disabilityPolicyState?.targetDurationMaxSec || currentCampaign?.disabilityPolicy?.targetDurationMaxSec || 175);
+      const dlyMin = Number(disabilityPolicyState?.interSurveyDelayMinSec ?? currentCampaign?.disabilityPolicy?.interSurveyDelayMinSec ?? 15);
+      const dlyMax = Number(disabilityPolicyState?.interSurveyDelayMaxSec ?? currentCampaign?.disabilityPolicy?.interSurveyDelayMaxSec ?? 35);
+      confirmMsg = `[2026년 장애인 재난안전 실태조사 (SNUM=666) - Playwright 자동 배치]\n📌 대상 ${targets.length}부(${targetNameList})에 대해 순차 자동화를 시작합니다.\n\n🛡️ 핵심 적용 규칙:\n1. 대상자별 고유 UID 링크 진입 ➔ QQ1(행정동 3단 드롭다운) ~ DQ2(010 실번호) ~ DDQ(면접원 최종확인) 전 237노드 자동 입력\n2. 센터 4부(상이군경·북부장애인복지관·노원IL센터), 대리응답 14부, 활동지원 23부, C3 비해당 혼합, E3/E4 모른다 위주, G19 1줄/없음 정합 반영\n3. 건당 약 ${durMin}~${durMax}초 자연 페이싱 + 다음 설문 시작 전 ${dlyMin}~${dlyMax}초 랜덤 대기\n4. ${safetyGuard ? '🛡️ DDQ(면접원 최종확인) 화면에서 완료 직전 안전 대기 (최종 제출 안 함)' : '✅ DDQ 최종 [완료] 제출까지 100% 완료 처리'}\n\n계속하시겠습니까?`;
+    } else if (isPublicLangVulnerable) {
       const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} ${b.respondentName}(${b.segmentGroup})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}건` : '');
       const durMin = Number(publicLangPolicyState?.targetDurationMinSec || currentCampaign?.publicLangPolicy?.targetDurationMinSec || 310);
       const durMax = Number(publicLangPolicyState?.targetDurationMaxSec || currentCampaign?.publicLangPolicy?.targetDurationMaxSec || 410);
@@ -5414,7 +5671,9 @@ async function initSurveyDetailPage() {
     try {
       setRunningState(true);
       openMonitorDrawer();
-      if (isGallupAgriwork) {
+      if (isMetrixDisability) {
+        appendLog('info', `🚀 [장애인 재난안전 SNUM=666 자동 배치 시작] 선택 대상 ${targets.length}부 순차 Playwright 자동화를 시작합니다... (${safetyGuard ? 'DDQ 완료 직전 안전 대기' : '100% 최종 제출 완료'})`);
+      } else if (isGallupAgriwork) {
         appendLog('info', `🚀 [2025년 농업고용인력 구분자별 배치 가동 시작] 선택 대상 ${targets.length}건 순차 자동화를 시작합니다... (${safetyGuard ? 'Page LAST 완료직전 대기' : '최종 [조사완료] 100% 제출'})`);
       } else if (isKmacKbpi) {
         appendLog('info', `🚀 [2027년 K-BPI 구분자별 배치 가동 시작] 선택 대상자 ${targets.length}명 순차 자동화 실행 및 구글 시트 자동 기입을 시작합니다... (${safetyGuard ? '완료직전 안전 대기' : '최종 제출'})`);
@@ -5504,6 +5763,15 @@ async function initSurveyDetailPage() {
       ? surveyTypeOrAssoc
       : (isGallupFlag ? 'gallup_return_farm' : (surveyTypeOrAssoc ? 'kstat_assoc' : (currentCampaign?.surveyType || 'kstat_store')));
 
+    if (st === 'metrix_disability') {
+      return {
+        title: '2026년 장애인 재난안전 실태조사 타임라인 (SNUM=666 · 2분15초~2분55초 페이싱 · DDQ 완료직전 안전대기)',
+        steps: [
+          '접속/QQ', 'SQ/A장애', 'B~D취약·교육', 'E~F대비·복구', 'G욕구/DQ2', 'DDQ(대기)'
+        ],
+        finalStep: 'DDQ(대기)'
+      };
+    }
     if (st === 'public_lang_vulnerable') {
       return {
         title: '2026 취약계층 공공언어 이해도 실태조사 타임라인 (5~7분 페이싱 · 다음 설문 1~2분 대기 · svyG025 안전대기)',
@@ -6052,7 +6320,16 @@ async function initSurveyDetailPage() {
   }
 
   if (checkSafetyGuard) {
-    checkSafetyGuard.addEventListener('change', updateButtonStates);
+    checkSafetyGuard.addEventListener('change', () => {
+      if (currentCampaign?.surveyType === 'metrix_disability') {
+        const nextGuard = Boolean(checkSafetyGuard.checked);
+        if (!disabilityPolicyState) disabilityPolicyState = {};
+        disabilityPolicyState.stopBeforeComplete = nextGuard;
+        const step2Cb = document.getElementById('dis-stop-before-complete');
+        if (step2Cb) step2Cb.checked = nextGuard;
+      }
+      updateButtonStates();
+    });
   }
 
   btnClearLogs.addEventListener('click', () => {

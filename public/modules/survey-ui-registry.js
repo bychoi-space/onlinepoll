@@ -158,6 +158,15 @@ export const SURVEY_UI_REGISTRY = {
     timelineTitle: '청소년 만족도 설문 타임라인',
     timelineSteps: ['SQ(대상)', '만족도1', '만족도2', '정책수요', '배경문항', '제출직전대기']
   },
+  metrix_disability: {
+    surveyType: 'metrix_disability',
+    agency: 'metrix',
+    agencyLabel: '메트릭스 (SNUM=666)',
+    quotaType: 'b2c',
+    modalLabel: '2026년 장애인 재난안전 실태조사 (SNUM=666 · 자동화)',
+    timelineTitle: '장애인 재난안전 실태조사 자동화 타임라인',
+    timelineSteps: ['QQ/SQ', 'A.장애특성', 'B~E.취약·대비', 'F~G.복구·욕구', 'DQ2(답례품)', 'DDQ(안전대기)']
+  },
   metrix_disability_semi_auto: {
     surveyType: 'metrix_disability_semi_auto',
     agency: 'metrix',

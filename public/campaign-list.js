@@ -295,7 +295,7 @@ runDashboardWhenReady(() => {
     const desc = String(c.description || '').toLowerCase();
 
     // 1순위: surveyType 명시적 판별
-    if (['hrc_energy', 'globalri_literacy', 'gallup_return_farm', 'gallup_agriwork', 'kona_youth', 'kmac_kbpi', 'relim_forestry', 'energy_transport_private', 'energy_transport_commercial', 'public_lang_vulnerable', 'metrix_disability_semi_auto'].includes(type)) {
+    if (['hrc_energy', 'globalri_literacy', 'gallup_return_farm', 'gallup_agriwork', 'kona_youth', 'kmac_kbpi', 'relim_forestry', 'energy_transport_private', 'energy_transport_commercial', 'public_lang_vulnerable', 'metrix_disability', 'metrix_disability_semi_auto'].includes(type)) {
       return 'special';
     }
     if (type === 'metrix_panel' || type === 'metrix_seoul_panel') return 'smallbiz';
@@ -336,6 +336,9 @@ runDashboardWhenReady(() => {
     const sType = String(surveyType || '').toLowerCase();
     if (sType === 'public_lang_vulnerable') {
       return { label: '공공언어 [취약계층]', icon: 'fa-language', class: 'special' };
+    }
+    if (sType === 'metrix_disability') {
+      return { label: '장애인 재난안전 (SNUM=666)', icon: 'fa-wheelchair', class: 'special' };
     }
     if (sType === 'metrix_disability_semi_auto') {
       return { label: '장애인 재난안전 (반자동)', icon: 'fa-wheelchair', class: 'special' };
@@ -505,6 +508,7 @@ runDashboardWhenReady(() => {
     const isRelimForestry = (sType === 'relim_forestry');
     const isEnergyTransportPrivate = (sType === 'energy_transport_private');
     const isEnergyTransportCommercial = (sType === 'energy_transport_commercial');
+    const isMetrixDisability = (sType === 'metrix_disability');
     const isDisabilitySemiAuto = (sType === 'metrix_disability_semi_auto');
     const isAssoc = (cat === 'assoc');
     const isSmallBiz = (cat === 'smallbiz');
@@ -525,7 +529,10 @@ runDashboardWhenReady(() => {
 
     const isMetrixSeoul = (sType === 'metrix_seoul_panel');
     let quotaLabel = '점포 경영실태 (15단계)';
-    if (isDisabilitySemiAuto) {
+    if (isMetrixDisability) {
+      const waitDisCount = (c.quotaDatabase || []).filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('완료직전') || String(q.status || '').includes('DDQ')).length;
+      quotaLabel = `강영미 22 · 김정례 22 · 센터 4 (DDQ대기 ${waitDisCount} · 완료 ${doneItemCount}/${dbCount || 44}부)`;
+    } else if (isDisabilitySemiAuto) {
       quotaLabel = `강영미 22 · 김정례 22 · 센터 4 (완료 ${doneItemCount}/${dbCount || 44}부 · 반자동)`;
     } else if (isEnergyTransportCommercial) {
       const wait99Count = (c.quotaDatabase || []).filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('99%')).length;
@@ -563,10 +570,12 @@ runDashboardWhenReady(() => {
       quotaLabel = '개인 대상 (B2C)';
     }
 
-    const quotaBadgeClass = (isEnergyTransportPrivate || isKmacKbpi || isKona || isGlobalriLiteracy || isGallupReturnFarm)
+    const quotaBadgeClass = (isMetrixDisability || isEnergyTransportPrivate || isKmacKbpi || isKona || isGlobalriLiteracy || isGallupReturnFarm)
       ? 'b2c'
       : (isAssoc ? 'assoc' : 'b2b');
-    const quotaIcon = isEnergyTransportPrivate
+    const quotaIcon = isMetrixDisability
+      ? 'fa-wheelchair'
+      : (isEnergyTransportPrivate
       ? 'fa-truck-front'
       : (isGallupAgriwork
         ? 'fa-tractor'
@@ -584,7 +593,7 @@ runDashboardWhenReady(() => {
                     ? 'fa-user-graduate'
                     : (isAssoc
                       ? 'fa-sitemap'
-                      : (isSmallBiz ? 'fa-building-user' : 'fa-store')))))))));
+                      : (isSmallBiz ? 'fa-building-user' : 'fa-store'))))))))));
 
     const liveTask = getLiveTaskForCampaign(c.id) || c.liveTask || null;
     const isRunning = isCampaignLiveRunning(c);
@@ -605,10 +614,14 @@ runDashboardWhenReady(() => {
 
     const targetCount = isHrcEnergy
       ? (selCount || c.quotaConfig?.targetCount || dbCount)
-      : (c.quotaConfig?.targetCount || (isKmacKbpi ? 150 : (isKona ? 103 : (isAssoc ? 8 : (isMetrixSeoul ? 163 : (isSmallBiz ? 54 : Math.max(dbCount, 1)))))));
+      : (c.quotaConfig?.targetCount || (isMetrixDisability ? 44 : (isKmacKbpi ? 150 : (isKona ? 103 : (isAssoc ? 8 : (isMetrixSeoul ? 163 : (isSmallBiz ? 54 : Math.max(dbCount, 1))))))));
 
     let quotaSummaryText = `${dbCount}개 점포 보유 / 목표 ${targetCount}개`;
-    if (isKmacKbpi) {
+    if (isMetrixDisability) {
+      const disWaitCnt = (c.quotaDatabase || []).filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('완료직전') || String(q.status || '').includes('DDQ')).length;
+      const disRemainCnt = Math.max(0, dbCount - doneItemCount - disWaitCnt);
+      quotaSummaryText = `완료 ${doneItemCount}부 · DDQ대기 ${disWaitCnt}부 · 잔여 ${disRemainCnt}부 / 총 ${dbCount || 44}부`;
+    } else if (isKmacKbpi) {
       const kbpiValidRows = (c.quotaDatabase || []).filter(q => q.quotaStatus !== 'excluded');
       const kbpiDoneCnt = kbpiValidRows.filter(q => q.quotaStatus === 'completed' || q.status === '완료').length;
       const kbpiWaitCnt = kbpiValidRows.filter(q => (q.quotaStatus === 'pilot_done' && !/문항4/.test(String(q.status || ''))) || /완료직전/.test(String(q.status || ''))).length;
@@ -634,7 +647,9 @@ runDashboardWhenReady(() => {
     const dateStr = formatShortDate(isCompleted ? (compTs || c.createdAt) : c.createdAt);
     const dateLabel = isCompleted ? '완료/갱신일' : '등록일';
 
-    const defaultDesc = isHrcEnergy
+    const defaultDesc = isMetrixDisability
+      ? '2026년 장애인 재난안전 실태조사 (메트릭스 SNUM=666) · 강영미 22부·김정례 22부(센터 4부) Playwright 자동화'
+      : (isHrcEnergy
       ? '한국리서치 TAPI(2026-89-0342C) 건물 부문 에너지총조사 · 기존 입력 항목 100% 보존'
       : (isGlobalriLiteracy
         ? '글로벌리서치 통합조사시스템(GIFT) 제5차 성인문해능력조사 · 연령대별 맞춤 가이드'
@@ -646,7 +661,7 @@ runDashboardWhenReady(() => {
               ? '전통시장 상인회 24단계 전년도 일치 미러링 및 2026 정책 가이드 설문'
               : (isSmallBiz
                 ? '메트릭스 경기도 소상공인 54개 패널조사 자동화'
-                : '전통시장 및 상점가 점포경영 실태조사 캠페인')))));
+                : '전통시장 및 상점가 점포경영 실태조사 캠페인'))))));
 
     return {
       cat,
@@ -678,6 +693,7 @@ runDashboardWhenReady(() => {
       const isPinned = isCampaignPinned(c.id);
       const sTypeLower = String(c.surveyType || '').toLowerCase();
       const isKbpi = sTypeLower === 'kmac_kbpi';
+      const isMetrixDisability = sTypeLower === 'metrix_disability';
       const isDisabilitySemiAuto = sTypeLower === 'metrix_disability_semi_auto';
       const entryHref = isDisabilitySemiAuto
         ? 'disability-semi-auto.html'
@@ -756,6 +772,7 @@ runDashboardWhenReady(() => {
                   : `<a href="${entryHref}" class="btn-pill btn-pill-primary btn-enter-room">${isDisabilitySemiAuto ? '반자동 대시보드 입장' : '설문 작업실 입장'} <i class="fa-solid fa-arrow-right"></i></a>`)}
               <div class="flex-center-gap-6">
                 ${isKbpi ? `<a href="kbpi-report.html" class="btn-compact-open" title="K-BPI 제출 응답 요약 리포트 확인"><i class="fa-solid fa-clipboard-check"></i> 응답확인</a>` : ''}
+                ${isMetrixDisability ? `<a href="disability-semi-auto.html" class="btn-compact-open" title="브라우저 수동/반자동(Tampermonkey) 보조 화면 열기"><i class="fa-solid fa-hand-pointer"></i> 반자동</a>` : ''}
                 <button type="button" class="btn-icon-circle btn-delete" data-id="${escapeHtml(c.id)}" data-title="${escapeHtml(c.title || '')}" data-count="${info.dbCount}" title="캠페인 삭제">
                   <i class="fa-solid fa-trash-can"></i>
                 </button>
@@ -788,6 +805,7 @@ runDashboardWhenReady(() => {
               const isPinned = isCampaignPinned(c.id);
               const sTypeLower = String(c.surveyType || '').toLowerCase();
               const isKbpi = sTypeLower === 'kmac_kbpi';
+              const isMetrixDisability = sTypeLower === 'metrix_disability';
               const isDisabilitySemiAuto = sTypeLower === 'metrix_disability_semi_auto';
               const entryHref = isDisabilitySemiAuto
                 ? 'disability-semi-auto.html'
@@ -835,6 +853,7 @@ runDashboardWhenReady(() => {
                         ${info.isRunning ? '<i class="fa-solid fa-satellite-dish"></i> 모니터링' : (info.isCompleted ? '<i class="fa-solid fa-clipboard-check"></i> 열람' : (isDisabilitySemiAuto ? '<i class="fa-solid fa-arrow-right"></i> 반자동' : '<i class="fa-solid fa-arrow-right"></i> 작업실'))}
                       </a>
                       ${isKbpi ? `<a href="kbpi-report.html" class="btn-compact-open" title="K-BPI 제출 응답 요약 리포트"><i class="fa-solid fa-chart-column"></i> 응답확인</a>` : ''}
+                      ${isMetrixDisability ? `<a href="disability-semi-auto.html" class="btn-compact-open" title="브라우저 수동/반자동(Tampermonkey) 보조 화면"><i class="fa-solid fa-hand-pointer"></i> 반자동</a>` : ''}
                       ${info.isRunning ? `
                         <button type="button" class="btn-stop-inline btn-stop-campaign" data-id="${escapeHtml(c.id)}" data-title="${escapeHtml(c.title || '')}" title="이 캠페인 배치 중지">
                           <i class="fa-solid fa-stop"></i> 중지
@@ -1752,9 +1771,10 @@ runDashboardWhenReady(() => {
     const market = String(q.marketName || '').toLowerCase();
 
     if (
-      ['hrc_energy', 'globalri_literacy', 'gallup_return_farm', 'gallup_agriwork', 'kona_youth', 'kmac_kbpi', 'relim_forestry', 'energy_transport_private', 'energy_transport_commercial', 'public_lang_vulnerable'].includes(sType) ||
-      ['HRC_ENERGY_BUILDING', 'GLOBALRI_ADULT_LITERACY', 'GALLUP_RETURN_FARM', 'GALLUP_AGRIWORK_2025', 'KONA_YOUTH', 'KMAC_KBPI_2027', 'RELIM_FORESTRY_2025', 'ENERGY_TRANSPORT_PRIVATE_2026', 'ENERGY_TRANSPORT_COMMERCIAL_2026', 'PUBLIC_LANG_2026'].includes(qType) ||
+      ['hrc_energy', 'globalri_literacy', 'gallup_return_farm', 'gallup_agriwork', 'kona_youth', 'kmac_kbpi', 'relim_forestry', 'energy_transport_private', 'energy_transport_commercial', 'public_lang_vulnerable', 'metrix_disability', 'metrix_disability_semi_auto'].includes(sType) ||
+      ['HRC_ENERGY_BUILDING', 'GLOBALRI_ADULT_LITERACY', 'GALLUP_RETURN_FARM', 'GALLUP_AGRIWORK_2025', 'KONA_YOUTH', 'KMAC_KBPI_2027', 'RELIM_FORESTRY_2025', 'ENERGY_TRANSPORT_PRIVATE_2026', 'ENERGY_TRANSPORT_COMMERCIAL_2026', 'PUBLIC_LANG_2026', 'METRIX_DISABILITY_2026'].includes(qType) ||
       fileName.includes('public_lang') ||
+      fileName.includes('disability') ||
       fileName.includes('hrc_energy') ||
       fileName.includes('globalri') ||
       fileName.includes('agriwork') ||

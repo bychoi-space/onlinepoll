@@ -833,6 +833,93 @@ export function registerCampaignRoutes({
       });
     }
 
+    // 2026년 장애인 재난안전 실태조사(메트릭스 SNUM=666) 전용 블루프린트 분기
+    if (campaign.surveyType === 'metrix_disability') {
+      const disDefaultPolicy = {
+        stopBeforeComplete: true,
+        pacingMode: 'human',
+        targetDurationMinSec: 135,
+        targetDurationMaxSec: 175,
+        interSurveyDelayMinSec: 15,
+        interSurveyDelayMaxSec: 35
+      };
+      const effectivePolicy = {
+        ...disDefaultPolicy,
+        ...(campaign.disabilityPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || {})
+      };
+      const disBlueprint = {
+        title: '2026년 장애인 재난안전 실태조사 (SNUM=666)',
+        snum: 666,
+        defaultPolicy: disDefaultPolicy,
+        stages: [
+          {
+            stage: 1,
+            pages: 'QQ1~QQ23 · SQ/SQQ',
+            title: '일반현황 · 활동지원 · 대리응답 · 가구원',
+            rules: [
+              'QQ1 3단계 행정구역(시도→시군구→읍면동) 비동기 선택',
+              '활동지원 이용 23명 월 90~180시간(QQ13) 동적 입력',
+              '발달10+정신4=14명 대리응답(부모11·배우자2·활동지원사1), 신체외부 중증은 본인응답'
+            ]
+          },
+          {
+            stage: 2,
+            pages: 'A1~A11_1 · B1~B9',
+            title: '장애특성 및 재난취약성',
+            rules: [
+              '5대 장애군(신체외부16·감각6·내부8·발달10·정신4) × 중증/경증 100% 정합',
+              'B1 동적 하위 체크박스 및 B3~B9 13종 재난 취약성 척도 분산'
+            ]
+          },
+          {
+            stage: 3,
+            pages: 'C1~C6_1 · D1~D2_1',
+            title: '재난 예방 · 재난안전교육',
+            rules: [
+              'C1 19종 시설(C1_4 DOM제거 행 안전 스킵) + C1_1 완강기',
+              'C3 예방습관 비해당(38%) 현실 혼합 · D1 교육 18.2% · D2 맞춤형 9.1%(센터4명) · 7번 기타 공란'
+            ]
+          },
+          {
+            stage: 4,
+            pages: 'E1~E12_6 · F1~F3',
+            title: '대비·대응 · 정책인지 · 10년 피해',
+            rules: [
+              'E1 13번 기타 공란 · E3/E4 대피장소·경로 모른다(2) 위주(92~96%)',
+              'E6 17종 정책 현실화(평균 1.5개 인지) · E7_1 119안심콜 9.1% · F1 10년 피해 9.1%(4명)'
+            ]
+          },
+          {
+            stage: 5,
+            pages: 'G1~G19 · DQ1~DQ2',
+            title: '우선정책 · 주관식 · 답례품(1만원)',
+            rules: [
+              'G1 순위선택(1·2순위) · G19 주관식 단문 22명(27~33자) / 공란 22명',
+              'DQ1 동의(1) + DQ2 실측 성명 및 44명 고유 010 전화번호 3칸 자동입력'
+            ]
+          },
+          {
+            stage: 6,
+            pages: 'DDQ (완료 직전 관문)',
+            title: '조사원 출처 확인 및 완료 직전 안전정지',
+            rules: [
+              '노원 센터 4부(24 북부복지관 2 · 25 상이군경 1 · 1226 독립생활센터 1) 기관명 자동입력',
+              '자체리스트 40부(2번) 선택 · 안전가드 ON 시 DDQ에서 99% 정지(스크린샷 저장)'
+            ]
+          }
+        ]
+      };
+      return res.json({
+        surveyType: 'metrix_disability',
+        policy: effectivePolicy,
+        blueprint: disBlueprint,
+        googleSheetUrl: campaign.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1Yn6o4EDXNiPTGvBDJ9nh5X6t7Qm3U9F36vza-sgaRPI/edit',
+        campaignTitle: campaign.title,
+        slotCount: (campaign.quotaDatabase || []).length,
+        hasCustomBaseline: !!(campaign.disabilityPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline)
+      });
+    }
+
     // KMAC 2027년 한국산업의브랜드파워(K-BPI) 조사 전용 블루프린트 분기
     if (campaign.surveyType === 'kmac_kbpi') {
       const effectiveKbpiPolicy = {
@@ -1086,6 +1173,7 @@ export function registerCampaignRoutes({
     const isEnergyTransportCommercial = (campaign.surveyType === 'energy_transport_commercial');
     const isDaanalUnfairTrade = (campaign.surveyType === 'daanal_unfair_trade');
     const isPublicLangVulnerable = (campaign.surveyType === 'public_lang_vulnerable');
+    const isMetrixDisability = (campaign.surveyType === 'metrix_disability');
 
     CampaignStore.updateCampaign(campaign.id, {
       masterBaseline: baseline,
@@ -1116,6 +1204,10 @@ export function registerCampaignRoutes({
       ...(isPublicLangVulnerable ? {
         publicLangPolicy: baseline.policy || baseline.publicLangPolicy || baseline,
         surveyBlueprintPolicy: baseline.policy || baseline.publicLangPolicy || baseline
+      } : {}),
+      ...(isMetrixDisability ? {
+        disabilityPolicy: baseline.policy || baseline.disabilityPolicy || baseline,
+        surveyBlueprintPolicy: baseline.policy || baseline.disabilityPolicy || baseline
       } : {}),
       ...(isKona ? { konaPolicy: baseline.policy || baseline } : {}),
       ...(isHrcEnergy ? { hrcEnergyPolicy: baseline.policy || baseline } : {}),

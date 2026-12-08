@@ -242,6 +242,22 @@ export const SURVEY_ENGINE_CATALOG = Object.freeze({
     haltBatchOnItemError: false,
     defaultSafetyGuard: true
   },
+  metrix_disability: {
+    surveyType: 'metrix_disability',
+    label: '메트릭스 2026년 장애인 재난안전 실태조사 (SNUM=666)',
+    shortLabel: '장애인 재난안전 실태조사',
+    agency: 'metrix',
+    agencyLabel: '메트릭스(한국장애인개발원)',
+    category: 'special',
+    quotaType: 'b2c',
+    defaultTitle: '2026년 장애인 재난안전 실태조사 (강영미·김정례 44부)',
+    defaultSurveyUrl: 'https://survey.metrix.co.kr/?ACCESS_KEY=9bd8c5d7fb6341259b9f&grpid=&UID=',
+    policyKey: 'disabilityPolicy',
+    legacyPolicyKeys: ['surveyBlueprintPolicy'],
+    blueprintFile: 'metrix_disability_disaster_2026_blueprint.json',
+    haltBatchOnItemError: false,
+    defaultSafetyGuard: true
+  },
   generic_b2c: {
     surveyType: 'generic_b2c',
     label: '일반 개인(B2C) 온라인 설문조사 (표준 DOM)',
@@ -376,6 +392,9 @@ export function inferSurveyTypeFromQuotaMeta({ fileName = '', surveyType = '', s
   if (explicit && SURVEY_ENGINE_CATALOG[explicit]) return explicit;
 
   const hay = `${fileName} ${source} ${title}`.toLowerCase();
+  if (hay.includes('disability_disaster') || hay.includes('장애인 재난안전') || hay.includes('장애인_재난안전')) {
+    return 'metrix_disability';
+  }
   if (hay.includes('public_lang') || hay.includes('공공언어') || hay.includes('s21617bz2928')) {
     return 'public_lang_vulnerable';
   }

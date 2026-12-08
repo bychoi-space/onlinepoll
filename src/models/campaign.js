@@ -144,6 +144,7 @@ export function createCampaign(data = {}) {
   const isEnergyTransportCommercial = resolvedSurveyType === 'energy_transport_commercial';
   const isDaanalUnfairTrade = resolvedSurveyType === 'daanal_unfair_trade';
   const isPublicLangVulnerable = resolvedSurveyType === 'public_lang_vulnerable';
+  const isMetrixDisability = resolvedSurveyType === 'metrix_disability';
 
   const fallbackAssocPolicy = bpDefaultPolicy || {
     preserveExistingInputs: true,
@@ -498,6 +499,31 @@ export function createCampaign(data = {}) {
         loginId: String(data.loginId || '6211'),
         ...(bpDefaultPolicy || {}),
         ...(data.publicLangPolicy || data.surveyBlueprintPolicy || {})
+      },
+      hasMasterBlueprint: true
+    } : {}),
+    ...(isMetrixDisability ? {
+      quotaSourceFile: data.quotaSourceFile || 'quota_metrix_disability_disaster_2026_all_44.json',
+      googleSheetUrl: data.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1Yn6o4EDXNiPTGvBDJ9nh5X6t7Qm3U9F36vza-sgaRPI/edit',
+      disabilityPolicy: {
+        stopBeforeComplete: true,
+        pacingMode: 'human',
+        targetDurationMinSec: 135,
+        targetDurationMaxSec: 175,
+        interSurveyDelayMinSec: 15,
+        interSurveyDelayMaxSec: 35,
+        ...(bpDefaultPolicy || {}),
+        ...(data.disabilityPolicy || data.surveyBlueprintPolicy || {})
+      },
+      surveyBlueprintPolicy: {
+        stopBeforeComplete: true,
+        pacingMode: 'human',
+        targetDurationMinSec: 135,
+        targetDurationMaxSec: 175,
+        interSurveyDelayMinSec: 15,
+        interSurveyDelayMaxSec: 35,
+        ...(bpDefaultPolicy || {}),
+        ...(data.disabilityPolicy || data.surveyBlueprintPolicy || {})
       },
       hasMasterBlueprint: true
     } : {})

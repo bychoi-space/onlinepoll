@@ -52,6 +52,7 @@ export const HRC_B11_OPTIONS = [
 
 export function renderQuotaTableHead({
   quotaTableHead,
+  isMetrixDisability,
   isPublicLangVulnerable,
   isDaanalUnfairTrade,
   isEnergyTransportCommercial,
@@ -68,6 +69,24 @@ export function renderQuotaTableHead({
   isAssoc
 }) {
   if (!quotaTableHead) return;
+  if (isMetrixDisability) {
+    quotaTableHead.innerHTML = `
+      <tr>
+        <th style="width:42px; text-align:center;"><input type="checkbox" id="cb-disability-check-all" title="전체 선택" /></th>
+        <th style="width:76px; text-align:center;">코드 / UID</th>
+        <th style="width:86px;">면접원</th>
+        <th style="min-width:110px;">출처 / 센터</th>
+        <th style="min-width:130px;">장애유형 / 정도</th>
+        <th style="min-width:120px;">응답자(DQ2)</th>
+        <th style="min-width:120px;">휴대전화(DQ2)</th>
+        <th style="min-width:110px;">거주지 / 응답방식</th>
+        <th style="min-width:110px; text-align:center;">소요시간</th>
+        <th style="width:120px; text-align:center;">진행상태</th>
+        <th style="width:128px; text-align:center;">실행 / 링크</th>
+      </tr>
+    `;
+    return;
+  }
   if (isPublicLangVulnerable) {
     quotaTableHead.innerHTML = `
       <tr>
@@ -363,6 +382,7 @@ export function renderQuotaTableHead({
 
 export function renderEmptyQuotaTableRow({
   quotaTableBody,
+  isMetrixDisability,
   isPublicLangVulnerable,
   isDaanalUnfairTrade,
   isEnergyTransportCommercial,
@@ -379,7 +399,7 @@ export function renderEmptyQuotaTableRow({
   isAssoc
 }) {
   if (!quotaTableBody) return;
-  const colSpan = (isDaanalUnfairTrade || isPublicLangVulnerable)
+  const colSpan = (isMetrixDisability || isDaanalUnfairTrade || isPublicLangVulnerable)
     ? 11
     : ((isEnergyTransportCommercial || isEnergyTransportPrivate)
       ? 12
@@ -394,7 +414,9 @@ export function renderEmptyQuotaTableRow({
               : (isAssoc ? 11 : (isKona ? 9 : 13)))))));
 
   let emptyMsg = '아직 구축된 사업자 DB가 없습니다.<br>상단의 <strong>[기존 쿼터 불러오기]</strong>에서 쿼터를 선택해 장착해 주세요.';
-  if (isPublicLangVulnerable) {
+  if (isMetrixDisability) {
+    emptyMsg = '아직 장착된 2026년 장애인 재난안전 실태조사(SNUM=666) 쿼터가 없습니다.<br>페이지를 새로고침하면 강영미 22부·김정례 22부(총 44부)가 자동 시드됩니다.';
+  } else if (isPublicLangVulnerable) {
     emptyMsg = '아직 장착된 취약계층 공공언어 실태조사 쿼터가 없습니다.<br>상단의 <strong>[기존 쿼터 불러오기]</strong>에서 <code>quota_public_lang_6211.json</code> 또는 <code>quota_public_lang_5131.json</code>을 선택해 장착해 주세요.';
   } else if (isDaanalUnfairTrade) {
     emptyMsg = '아직 장착된 소상공인 불공정거래 실태조사 쿼터가 없습니다.<br>상단의 <strong>[기존 쿼터 불러오기]</strong>에서 <code>quota_daanal_unfair_trade_2026_kang_88.json</code> 또는 <code>kim_85.json</code>을 선택해 장착해 주세요.';
@@ -4149,6 +4171,226 @@ export function renderPublicLangQuotaTable({
       btnSel.addEventListener('click', () => onTriggerBatchRun('selected'));
     }
     const btnAll = barEl.querySelector('#btn-public-lang-top-batch-all');
+    if (btnAll && typeof onTriggerBatchRun === 'function') {
+      btnAll.addEventListener('click', () => onTriggerBatchRun('all'));
+    }
+  }
+}
+
+export function renderDisabilityQuotaTable({
+  db = [],
+  quotaTableBody,
+  checkedDisabilitySeqs = new Set(),
+  activeAxisId = '',
+  selectedSegments = new Set(),
+  onAxisChange = null,
+  onReRender = null,
+  onSelectionChange = null,
+  onTriggerBatchRun = null,
+  onRunSingle = null
+} = {}) {
+  if (!quotaTableBody) return;
+
+  const axes = resolveSurveySegmentAxes('metrix_disability', db);
+  const currentAxis = axes.find(a => a.id === activeAxisId) || axes[0];
+  const segStats = computeSegmentStats({ db, surveyType: 'metrix_disability', axis: currentAxis });
+
+  const indexed = db.map((item, i) => ({
+    item,
+    seq: Number(item.index || item.seq || (i + 1)),
+    segKey: currentAxis ? currentAxis.extractor(item) : '전체',
+    done: isQuotaItemDone(item, 'metrix_disability')
+  }));
+
+  const syncCheckedBySegments = () => {
+    checkedDisabilitySeqs.clear();
+    if (selectedSegments.size === 0) return;
+    indexed.forEach(r => {
+      if (!r.done && selectedSegments.has(r.segKey)) {
+        checkedDisabilitySeqs.add(r.seq);
+      }
+    });
+  };
+
+  const visibleIndexed = selectedSegments.size > 0
+    ? indexed.filter(r => selectedSegments.has(r.segKey))
+    : indexed;
+
+  let barEl = document.getElementById('disability-segment-filter-bar');
+  const tableWrap = quotaTableBody.closest('.table-responsive') || quotaTableBody.parentElement;
+  if (!barEl && tableWrap && tableWrap.parentElement) {
+    barEl = document.createElement('div');
+    barEl.id = 'disability-segment-filter-bar';
+    barEl.style.marginBottom = '12px';
+    tableWrap.parentElement.insertBefore(barEl, tableWrap);
+  }
+
+  const actionableCnt = visibleIndexed.filter(r => !r.done && checkedDisabilitySeqs.has(r.seq)).length;
+  const allTodoCnt = indexed.filter(r => !r.done).length;
+
+  if (barEl) {
+    barEl.innerHTML = `
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:12.5px; font-weight:700; color:#1e293b;"><i class="fa-solid fa-layer-group" style="color:#0284c7;"></i> 구분자 분할 기준:</span>
+            <select id="sel-disability-step1-axis" class="form-input" style="width:auto; min-width:270px; padding:4px 8px; font-size:12.5px;">
+              ${axes.map(a => `<option value="${escapeHtml(a.id)}" ${a.id === currentAxis?.id ? 'selected' : ''}>${escapeHtml(a.label)}</option>`).join('')}
+            </select>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btn-disability-top-batch-selected" class="btn-pill btn-pill-primary" style="font-size:12.5px;" ${actionableCnt === 0 ? 'disabled' : ''}>
+              <i class="fa-solid fa-play"></i> 선택 구분자 자동 실행 (${actionableCnt}건)
+            </button>
+            <button type="button" id="btn-disability-top-batch-all" class="btn-pill btn-pill-outline" style="font-size:12.5px;" ${allTodoCnt === 0 ? 'disabled' : ''}>
+              <i class="fa-solid fa-bolt"></i> 미완료 전체 자동 실행 (${allTodoCnt}건)
+            </button>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" data-dis-seg="__ALL__" class="btn-pill ${selectedSegments.size === 0 ? 'btn-pill-primary' : 'btn-pill-outline'}" style="font-size:12px; padding:4px 10px;">
+            전체 보기 (${db.length}건)
+          </button>
+          ${segStats.map(s => `
+            <button type="button" data-dis-seg="${escapeHtml(s.key)}" class="btn-pill ${selectedSegments.has(s.key) ? 'btn-pill-primary' : 'btn-pill-outline'}" style="font-size:12px; padding:4px 10px;">
+              ${escapeHtml(s.key)} (${s.completed}/${s.total} · 잔여 ${s.remaining})
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  quotaTableBody.innerHTML = visibleIndexed.map(({ item, seq, done }) => {
+    const isChecked = checkedDisabilitySeqs.has(seq);
+    const isRunning = item.quotaStatus === 'running';
+    const isCompleted = Boolean(item.surveyCompleted) || item.quotaStatus === 'completed' || String(item.status || '').includes('완료(100%)');
+    const isSafeWait = !isCompleted && (item.quotaStatus === 'pilot_done' || String(item.status || '').includes('완료직전') || String(item.status || '').includes('DDQ'));
+
+    const badgeHtml = isRunning
+      ? '<span class="badge-status running"><i class="fa-solid fa-spinner fa-spin"></i> 자동진행중</span>'
+      : (isCompleted
+        ? '<span class="badge-status completed"><i class="fa-solid fa-check"></i> 완료(100%)</span>'
+        : (isSafeWait
+          ? '<span class="badge-status pilot">완료직전(DDQ)</span>'
+          : '<span class="badge-status ready">대기</span>'));
+
+    const isCenter = Number(item.ddq) === 1 || String(item.sourceType || '').includes('센터');
+    const isSevere = Number(item.severityCode) === 1 || String(item.severity || '').includes('심한');
+    const isProxy = String(item.proxyResponse || '').includes('대리');
+    const durSec = Number(item.durationSec || item.elapsedSec || 0);
+    const durText = durSec > 0 ? `${Math.floor(durSec / 60)}분 ${durSec % 60}초` : '-';
+
+    return `
+      <tr class="${isChecked ? 'row-focused' : ''}">
+        <td class="text-center">
+          <input type="checkbox" class="cb-disability-row seg-card-checkbox" data-seq="${seq}" ${isChecked ? 'checked' : ''} ${done ? 'disabled' : ''} />
+        </td>
+        <td class="text-center">
+          <strong>${escapeHtml(item.code || `#${seq}`)}</strong>
+          <div style="font-size:11px; color:#64748b;">UID ${escapeHtml(String(item.uid || ''))}</div>
+        </td>
+        <td>
+          <div style="font-weight:700; color:#0f172a;">${escapeHtml(item.surveyorName || '-')}</div>
+          <div style="font-size:11px; color:#64748b;">#${escapeHtml(String(item.interviewerNo || ''))}</div>
+        </td>
+        <td>
+          <span style="display:inline-block; padding:2px 7px; border-radius:6px; font-size:11px; font-weight:700; background:${isCenter ? '#dcfce7; color:#15803d;' : '#f1f5f9; color:#475569;'}">
+            ${isCenter ? '센터 기관리스트' : '자체리스트'}
+          </span>
+          ${isCenter ? `<div style="font-size:11px; color:#15803d; margin-top:2px;">${escapeHtml(item.orgInfo || '')}</div>` : ''}
+        </td>
+        <td>
+          <div style="font-weight:700; color:#0f172a;">${escapeHtml(item.disabilityGroup || '-')} · <span style="color:${isSevere ? '#dc2626' : '#0284c7'};">${isSevere ? '중증' : '경증'}</span></div>
+          <div style="font-size:11.5px; color:#475569;">${escapeHtml(item.disabilityType || '')}</div>
+        </td>
+        <td>
+          <div style="font-weight:700; color:#0f172a;">${escapeHtml(item.name || item.respondentName || '-')}</div>
+          <div style="font-size:11.5px; color:#64748b;">${escapeHtml(item.gender || '-')} · ${escapeHtml(String(item.birthYear || ''))}년(만${escapeHtml(String(item.age || ''))}세)</div>
+        </td>
+        <td>
+          <code style="font-size:12.5px; font-weight:600; color:#1d4ed8;">${escapeHtml(item.phone || '-')}</code>
+        </td>
+        <td>
+          <div style="font-size:12px; color:#1e293b;">${escapeHtml(String(item.sigungu || '').replace('고양시 ', '고양 '))} ${escapeHtml(item.eupmyeondong || '')}</div>
+          <div style="font-size:11px; color:${isProxy ? '#b45309' : '#64748b'}; font-weight:${isProxy ? '700' : '400'};">
+            ${isProxy ? `대리(${escapeHtml(item.proxyRel || '부모')})` : '본인응답'}${item.actSupportHours ? ` · 활동${item.actSupportHours}h` : ''}
+          </div>
+        </td>
+        <td class="text-center" style="font-size:12px; color:#475569;">${escapeHtml(durText)}</td>
+        <td class="text-center">${badgeHtml}</td>
+        <td class="text-center">
+          <div style="display:flex; gap:4px; justify-content:center; flex-wrap:wrap;">
+            <button type="button" class="btn-pill btn-pill-outline btn-disability-run-single" data-seq="${seq}" style="font-size:11.5px; padding:4px 8px;" ${isRunning || isCompleted ? 'disabled' : ''}>
+              <i class="fa-solid fa-play"></i> 실행
+            </button>
+            ${item.surveyUrl ? `<a href="${escapeHtml(item.surveyUrl)}" target="_blank" rel="noopener" class="btn-pill btn-pill-outline" style="font-size:11.5px; padding:4px 7px; text-decoration:none;" title="설문 페이지 직접 열기"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : ''}
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  const checkAllEl = document.getElementById('cb-disability-check-all');
+  if (checkAllEl) {
+    const actionableVisible = visibleIndexed.filter(r => !r.done);
+    checkAllEl.checked = actionableVisible.length > 0 && actionableVisible.every(r => checkedDisabilitySeqs.has(r.seq));
+    checkAllEl.onchange = () => {
+      actionableVisible.forEach(r => {
+        if (checkAllEl.checked) checkedDisabilitySeqs.add(r.seq);
+        else checkedDisabilitySeqs.delete(r.seq);
+      });
+      if (typeof onReRender === 'function') onReRender(db);
+      if (typeof onSelectionChange === 'function') onSelectionChange();
+    };
+  }
+
+  quotaTableBody.querySelectorAll('.cb-disability-row').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const seq = Number(cb.getAttribute('data-seq'));
+      if (cb.checked) checkedDisabilitySeqs.add(seq);
+      else checkedDisabilitySeqs.delete(seq);
+      if (typeof onReRender === 'function') onReRender(db);
+      if (typeof onSelectionChange === 'function') onSelectionChange();
+    });
+  });
+
+  quotaTableBody.querySelectorAll('.btn-disability-run-single').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const seq = Number(btn.getAttribute('data-seq'));
+      if (seq && typeof onRunSingle === 'function') onRunSingle(seq);
+    });
+  });
+
+  if (barEl) {
+    const axisSel = barEl.querySelector('#sel-disability-step1-axis');
+    if (axisSel) {
+      axisSel.addEventListener('change', () => {
+        selectedSegments.clear();
+        checkedDisabilitySeqs.clear();
+        if (typeof onAxisChange === 'function') onAxisChange(axisSel.value);
+      });
+    }
+    barEl.querySelectorAll('[data-dis-seg]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const seg = chip.getAttribute('data-dis-seg');
+        if (seg === '__ALL__') {
+          selectedSegments.clear();
+          checkedDisabilitySeqs.clear();
+        } else if (seg) {
+          if (selectedSegments.has(seg)) selectedSegments.delete(seg);
+          else selectedSegments.add(seg);
+          syncCheckedBySegments();
+        }
+        if (typeof onReRender === 'function') onReRender(db);
+        if (typeof onSelectionChange === 'function') onSelectionChange();
+      });
+    });
+    const btnSel = barEl.querySelector('#btn-disability-top-batch-selected');
+    if (btnSel && typeof onTriggerBatchRun === 'function') {
+      btnSel.addEventListener('click', () => onTriggerBatchRun('selected'));
+    }
+    const btnAll = barEl.querySelector('#btn-disability-top-batch-all');
     if (btnAll && typeof onTriggerBatchRun === 'function') {
       btnAll.addEventListener('click', () => onTriggerBatchRun('all'));
     }
