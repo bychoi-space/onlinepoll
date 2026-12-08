@@ -625,6 +625,20 @@ export function mutateCampaignQuotaItem(id, targetRefOrPredicate, itemPatchOrFn,
         rowIdx = list.findIndex(row => getStableQuotaIdentity(row) === targetKey);
       }
     }
+    if (rowIdx === -1) {
+      const targetSeq = targetRefOrPredicate.index ?? targetRefOrPredicate.seq;
+      if (targetSeq != null) {
+        const targetSeqNum = Number(targetSeq);
+        const targetScope = String(targetRefOrPredicate.surveyorId || targetRefOrPredicate.accountKey || targetRefOrPredicate.loginId || targetRefOrPredicate.accountId || '').trim();
+        rowIdx = list.findIndex(row => {
+          const rowSeq = Number(row?.index ?? row?.seq);
+          if (rowSeq !== targetSeqNum) return false;
+          if (!targetScope) return true;
+          const rowScope = String(row?.surveyorId || row?.accountKey || row?.loginId || row?.accountId || '').trim();
+          return !rowScope || rowScope === targetScope;
+        });
+      }
+    }
   }
 
   let updatedItem = null;

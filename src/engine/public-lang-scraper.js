@@ -17,6 +17,7 @@ import {
   isValidRespondentName,
   resolveAgeGroupLabel
 } from '../utils/respondent-pool.js';
+import { launchChromium } from '../utils/chromium-launcher.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -867,4 +868,102 @@ export function persistPublicLangAccountQuota({
   };
   return writeJsonAtomicSync(targetPath, payload);
 }
+
+/**
+ * SurveyBox(S21617bz2928) 면접원 포털(in.asp) 진행 리스트 실시간 스크랩
+ * - 완료(c), 완료직전대기(025), 비대상(s), 초과(q), 진행중(001~024) 전 페이지 수집
+ */
+export async function fetchPublicLangPortalStatus({ accountId = '6211' } = {}) {
+  const fwid = String(accountId || '6211').trim();
+  const inUrl = `https://svybx.kr/sp7/${PUBLIC_LANG_PID}/in.asp`;
+  const browser = await launchChromium({ headless: true });
+  try {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto(inUrl, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.fill('input[name="fwid"]', fwid);
+    await Promise.all([
+      page.waitForNavigation({ waitUntil: 'networkidle', timeout: 20000 }),
+      page.evaluate(() => frmChkGo())
+    ]);
+
+    const seenResids = new Set();
+    const records = [];
+    let summaryText = '';
+
+    for (let pageNo = 1; pageNo <= 10; pageNo++) {
+      const snap = await page.evaluate(() => {
+        const bodyText = document.body?.innerText || '';
+        const sumMatch = bodyText.match(/진행\s*리스트[^\n]+/);
+        const trs = Array.from(document.querySelectorAll('table tr'));
+        const rows = [];
+        for (const tr of trs) {
+          const tds = Array.from(tr.querySelectorAll('td'));
+          if (tds.length < 4) continue;
+          const grpid = (tds[0]?.innerText || '').trim();
+          const resid = (tds[1]?.innerText || '').trim();
+          if (grpid !== 'CAPI' || !resid) continue;
+          const status = (tds[2]?.innerText || '').trim().toLowerCase();
+          const responseTime = (tds[3]?.innerText || '').trim().replace(/\s+/g, ' ');
+          const actionLink = tds[4]?.querySelector('a');
+          const rejoinHref = actionLink ? (actionLink.getAttribute('href') || actionLink.getAttribute('onclick') || '') : '';
+          rows.push({ grpid, resid, status, responseTime, rejoinHref });
+        }
+        return { summary: sumMatch ? sumMatch[0].trim() : '', rows };
+      });
+
+      if (!summaryText && snap.summary) summaryText = snap.summary;
+      let added = 0;
+      for (const r of snap.rows) {
+        if (!seenResids.has(r.resid)) {
+          seenResids.add(r.resid);
+          records.push(r);
+          added++;
+        }
+      }
+      if (added === 0) break;
+
+      const hasNext = await page.evaluate((nextNo) => {
+        const links = Array.from(document.querySelectorAll('a'));
+        const nextLink = links.find(a => (a.innerText || '').trim() === String(nextNo));
+        if (nextLink) {
+          nextLink.click();
+          return true;
+        }
+        return false;
+      }, pageNo + 1);
+      if (!hasNext) break;
+      await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(400);
+    }
+
+    // resid 번호 오름차순 정렬 (예: 5131R0001 -> 5131R0016)
+    records.sort((a, b) => {
+      const na = parseInt((a.resid.match(/R(\d+)$/i) || [])[1] || '0', 10);
+      const nb = parseInt((b.resid.match(/R(\d+)$/i) || [])[1] || '0', 10);
+      return na - nb;
+    });
+
+    const completedCount = records.filter(r => r.status === 'c').length;
+    const wait025Count = records.filter(r => r.status === '025').length;
+    const screenoutCount = records.filter(r => r.status === 's').length;
+    const overquotaCount = records.filter(r => r.status === 'q').length;
+    const inProgressCount = records.filter(r => r.status !== 'c' && r.status !== 's' && r.status !== 'q' && r.status !== '025').length;
+
+    return {
+      accountId: fwid,
+      summaryText,
+      completedCount,
+      wait025Count,
+      screenoutCount,
+      overquotaCount,
+      inProgressCount,
+      totalRecords: records.length,
+      records
+    };
+  } finally {
+    await browser.close();
+  }
+}
+
 

@@ -4029,8 +4029,8 @@ export function renderPublicLangQuotaTable({
             전체 보기 (${db.length}건)
           </button>
           ${segStats.map(s => `
-            <button type="button" data-pl-seg="${escapeHtml(s.key)}" class="btn-pill ${selectedSegments.has(s.key) ? 'btn-pill-primary' : 'btn-pill-outline'}" style="font-size:12px; padding:4px 10px;">
-              ${escapeHtml(s.key)} (${s.completed}/${s.total} · 잔여 ${s.remaining})
+            <button type="button" data-pl-seg="${escapeHtml(s.segName)}" class="btn-pill ${selectedSegments.has(s.segName) ? 'btn-pill-primary' : 'btn-pill-outline'}" style="font-size:12px; padding:4px 10px;">
+              ${escapeHtml(s.segName)} (${s.done}/${s.total} · 잔여 ${s.pending})
             </button>
           `).join('')}
         </div>
@@ -4044,6 +4044,7 @@ export function renderPublicLangQuotaTable({
     const isPrior = Boolean(item.isPriorCompleted);
     const isCompleted = isPrior || item.quotaStatus === 'completed' || String(item.status || '').includes('완료(100%)') || String(item.status || '') === '완료(c)';
     const isSafeWait = item.quotaStatus === 'pilot_done' || String(item.status || '').includes('완료직전');
+    const isError = item.quotaStatus === 'error';
 
     const badgeHtml = isRunning
       ? '<span class="badge-status running"><i class="fa-solid fa-spinner fa-spin"></i> 진행중(5~7분)</span>'
@@ -4051,7 +4052,9 @@ export function renderPublicLangQuotaTable({
         ? '<span class="badge-status completed"><i class="fa-solid fa-check"></i> 완료</span>'
         : (isSafeWait
           ? '<span class="badge-status pilot">완료직전대기(025)</span>'
-          : '<span class="badge-status ready">대기</span>'));
+          : (isError
+            ? `<span class="badge-status error" title="${escapeHtml(String(item.error || '실행 오류'))}"><i class="fa-solid fa-triangle-exclamation"></i> 오류</span>`
+            : '<span class="badge-status ready">대기</span>')));
 
     const segBg = item.segmentGroup === '고령층'
       ? '#dbeafe; color:#1d4ed8;'

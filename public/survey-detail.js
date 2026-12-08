@@ -66,7 +66,7 @@ import {
   renderDaanalUnfairQuotaTable,
   renderPublicLangQuotaTable,
   renderDisabilityQuotaTable
-} from './modules/quota-table-renderers.js?v=20261207_dis_v2';
+} from './modules/quota-table-renderers.js?v=20261208_public_lang_v2';
 import { renderPublicLangBlueprint } from './modules/blueprint-public-lang.js?v=20261207_public_lang_v1';
 import { renderDisabilityBlueprint } from './modules/blueprint-disability.js?v=20261207_dis_v2';
 import {
@@ -1425,7 +1425,8 @@ async function initSurveyDetailPage() {
 
       const btnSyncKstat = document.getElementById('btn-sync-kstat-status');
       if (btnSyncKstat) {
-        btnSyncKstat.style.display = 'none';
+        btnSyncKstat.style.display = 'inline-flex';
+        btnSyncKstat.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i> 포털(${escapeHtml(camp.loginId || '6211')}) 실시간 현황 동기화`;
         let btnExportAns = document.getElementById('btn-export-globalri-answers-top');
         const gsheetUrl = camp.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1Y8e1eg1gRUEPNWOW8LT-riLexS-lpLs21kaZ8jZxp9g/edit';
         if (!btnExportAns && btnSyncKstat.parentElement) {
@@ -6422,6 +6423,35 @@ async function initSurveyDetailPage() {
         btnSyncKstatStatus.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Contact 포털(SNUM=6470) 동기화 중...';
         try {
           await syncEnergyTransportPortal();
+        } finally {
+          btnSyncKstatStatus.disabled = false;
+          btnSyncKstatStatus.innerHTML = prevHtml;
+        }
+        return;
+      }
+      if (currentCampaign.surveyType === 'public_lang_vulnerable') {
+        btnSyncKstatStatus.disabled = true;
+        const prevHtml = btnSyncKstatStatus.innerHTML;
+        btnSyncKstatStatus.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> 포털(${escapeHtml(currentCampaign.loginId || '6211')}) 실시간 동기화 중...`;
+        try {
+          const res = await fetch(`/api/campaigns/${encodeURIComponent(campId)}/sync-public-lang`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ accountId: currentCampaign.loginId || '6211' })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) throw new Error(data.error || '포털 동기화 실패');
+          if (Array.isArray(data.quotaDatabase)) {
+            currentCampaign.quotaDatabase = data.quotaDatabase;
+            renderCampaign(currentCampaign);
+          } else {
+            await loadCampaign();
+          }
+          appendLog('success', data.message);
+          showToast(data.message, 'success');
+        } catch (err) {
+          appendLog('error', `[공공언어 포털 동기화 실패] ${err.message}`);
+          alert(`포털 실시간 동기화 실패:\n${err.message}`);
         } finally {
           btnSyncKstatStatus.disabled = false;
           btnSyncKstatStatus.innerHTML = prevHtml;

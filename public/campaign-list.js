@@ -510,6 +510,7 @@ runDashboardWhenReady(() => {
     const isEnergyTransportCommercial = (sType === 'energy_transport_commercial');
     const isMetrixDisability = (sType === 'metrix_disability');
     const isDisabilitySemiAuto = (sType === 'metrix_disability_semi_auto');
+    const isPublicLangVulnerable = (sType === 'public_lang_vulnerable');
     const isAssoc = (cat === 'assoc');
     const isSmallBiz = (cat === 'smallbiz');
     const isCompleted = (c.status === 'completed');
@@ -524,7 +525,7 @@ runDashboardWhenReady(() => {
       ? (c.quotaDatabase || []).filter(q => q.selectionType === '선정' && (q.quotaStatus === 'completed' || q.status === '완료')).length
       : 0;
     const doneItemCount = (c.quotaDatabase || []).filter(q =>
-      q.quotaStatus === 'completed' || q.quotaStatus === 'used' || q.status === '완료' || String(q.status || '').includes('완료(100%)') || q.surveyCompleted === true || q.serverStatus === '99'
+      q.isPriorCompleted === true || q.quotaStatus === 'completed' || q.quotaStatus === 'used' || q.status === '완료' || q.status === '완료(c)' || String(q.status || '').includes('완료(100%)') || q.surveyCompleted === true || q.serverStatus === '99'
     ).length;
 
     const isMetrixSeoul = (sType === 'metrix_seoul_panel');
@@ -534,6 +535,9 @@ runDashboardWhenReady(() => {
       quotaLabel = `강영미 22 · 김정례 22 · 센터 4 (DDQ대기 ${waitDisCount} · 완료 ${doneItemCount}/${dbCount || 44}부)`;
     } else if (isDisabilitySemiAuto) {
       quotaLabel = `강영미 22 · 김정례 22 · 센터 4 (완료 ${doneItemCount}/${dbCount || 44}부 · 반자동)`;
+    } else if (isPublicLangVulnerable) {
+      const wait025Count = (c.quotaDatabase || []).filter(q => q.quotaStatus === 'pilot_done' || /완료직전|025/.test(String(q.status || ''))).length;
+      quotaLabel = `취약계층 공공언어 (면접원 ${c.loginId || '-'} · 완료 ${doneItemCount}건 · 직전대기 ${wait025Count}건 / 총 ${dbCount}건)`;
     } else if (isEnergyTransportCommercial) {
       const wait99Count = (c.quotaDatabase || []).filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('99%')).length;
       const boundCount = (c.quotaDatabase || []).filter(q => Boolean(q.capiResid || q.slotUrl || q.surveyUrl)).length;
@@ -570,11 +574,13 @@ runDashboardWhenReady(() => {
       quotaLabel = '개인 대상 (B2C)';
     }
 
-    const quotaBadgeClass = (isMetrixDisability || isEnergyTransportPrivate || isKmacKbpi || isKona || isGlobalriLiteracy || isGallupReturnFarm)
+    const quotaBadgeClass = (isMetrixDisability || isPublicLangVulnerable || isEnergyTransportPrivate || isKmacKbpi || isKona || isGlobalriLiteracy || isGallupReturnFarm)
       ? 'b2c'
       : (isAssoc ? 'assoc' : 'b2b');
     const quotaIcon = isMetrixDisability
       ? 'fa-wheelchair'
+      : (isPublicLangVulnerable
+      ? 'fa-language'
       : (isEnergyTransportPrivate
       ? 'fa-truck-front'
       : (isGallupAgriwork
@@ -593,7 +599,7 @@ runDashboardWhenReady(() => {
                     ? 'fa-user-graduate'
                     : (isAssoc
                       ? 'fa-sitemap'
-                      : (isSmallBiz ? 'fa-building-user' : 'fa-store'))))))))));
+                      : (isSmallBiz ? 'fa-building-user' : 'fa-store')))))))))));
 
     const liveTask = getLiveTaskForCampaign(c.id) || c.liveTask || null;
     const isRunning = isCampaignLiveRunning(c);
@@ -621,6 +627,10 @@ runDashboardWhenReady(() => {
       const disWaitCnt = (c.quotaDatabase || []).filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('완료직전') || String(q.status || '').includes('DDQ')).length;
       const disRemainCnt = Math.max(0, dbCount - doneItemCount - disWaitCnt);
       quotaSummaryText = `완료 ${doneItemCount}부 · DDQ대기 ${disWaitCnt}부 · 잔여 ${disRemainCnt}부 / 총 ${dbCount || 44}부`;
+    } else if (isPublicLangVulnerable) {
+      const plWaitCnt = (c.quotaDatabase || []).filter(q => q.quotaStatus === 'pilot_done' || /완료직전|025/.test(String(q.status || ''))).length;
+      const plRemainCnt = Math.max(0, dbCount - doneItemCount - plWaitCnt);
+      quotaSummaryText = `완료 ${doneItemCount}명 · 남음 ${plRemainCnt}명${plWaitCnt > 0 ? ` (직전대기 ${plWaitCnt}명)` : ''} / 전체 ${dbCount}명`;
     } else if (isKmacKbpi) {
       const kbpiValidRows = (c.quotaDatabase || []).filter(q => q.quotaStatus !== 'excluded');
       const kbpiDoneCnt = kbpiValidRows.filter(q => q.quotaStatus === 'completed' || q.status === '완료').length;

@@ -62,6 +62,10 @@ import {
 import {
   fetchDaanalGyeonggiQuotaStatus
 } from '../engine/daanal-unfair-runner.js';
+import {
+  fetchPublicLangPortalStatus,
+  persistPublicLangAccountQuota
+} from '../engine/public-lang-scraper.js';
 import { logger } from '../utils/logger.js';
 import { writeJsonAtomicSync } from '../utils/atomic-file.js';
 import {
@@ -1606,6 +1610,108 @@ export function registerSyncRoutes({
       });
     } catch (err) {
       logger.error('[에너지총조사 수송(영업용) GIFT 자동 바인딩 오류]', err);
+      return res.status(500).json({ success: false, error: err.message });
+    }
+  });
+
+  // [2026 취약계층 공공언어 이해도 및 소통 환경 실태조사 (svybx / S21617bz2928)] 포털(in.asp) 실시간 현황 동기화
+  app.post('/api/campaigns/:id/sync-public-lang', async (req, res) => {
+    try {
+      const campaign = CampaignStore.getCampaignById(req.params.id);
+      if (!campaign) {
+        return res.status(404).json({ success: false, error: '캠페인을 찾을 수 없습니다.' });
+      }
+      const accountId = String(req.body?.accountId || campaign.loginId || campaign.publicLangPolicy?.loginId || '6211').trim();
+      const live = await fetchPublicLangPortalStatus({ accountId });
+
+      const quotaDb = Array.isArray(campaign.quotaDatabase) ? campaign.quotaDatabase : [];
+      const rowByResid = new Map();
+      quotaDb.forEach(row => {
+        if (row.resid) rowByResid.set(String(row.resid).trim(), row);
+      });
+
+      let updatedByResid = 0;
+      let assignedFromPortal = 0;
+
+      // 1단계: 이미 resid가 매핑된 행들의 상태를 포털 실측값으로 정확히 갱신
+      for (const rec of live.records) {
+        const existing = rowByResid.get(rec.resid);
+        if (!existing) continue;
+        if (rec.status === 'c') {
+          existing.quotaStatus = 'completed';
+          existing.status = '완료(c)';
+          existing.progress = '100%';
+          existing.surveyCompleted = true;
+          delete existing.error;
+          updatedByResid++;
+        } else if (rec.status === '025') {
+          existing.quotaStatus = 'pilot_done';
+          existing.status = '완료직전대기(025)';
+          existing.progress = '100% (완료직전)';
+          existing.surveyCompleted = false;
+          delete existing.error;
+          updatedByResid++;
+        }
+      }
+
+      // 2단계: resid 미매핑 상태인 포털 완료(c) / 완료직전(025) 건을 아직 미완료·미매핑인 쿼터 행에 시간순 보정 매핑
+      const unmappedPortalDoneOrWait = live.records.filter(rec =>
+        (rec.status === 'c' || rec.status === '025') && !rowByResid.has(rec.resid)
+      );
+      if (unmappedPortalDoneOrWait.length > 0) {
+        const candidateRows = quotaDb.filter(row =>
+          !row.isPriorCompleted &&
+          !row.resid &&
+          row.quotaStatus !== 'completed' &&
+          row.quotaStatus !== 'pilot_done' &&
+          row.quotaStatus !== 'running'
+        );
+        for (let i = 0; i < Math.min(unmappedPortalDoneOrWait.length, candidateRows.length); i++) {
+          const rec = unmappedPortalDoneOrWait[i];
+          const row = candidateRows[i];
+          row.resid = rec.resid;
+          if (rec.status === 'c') {
+            row.quotaStatus = 'completed';
+            row.status = '완료(c)';
+            row.progress = '100%';
+            row.surveyCompleted = true;
+          } else {
+            row.quotaStatus = 'pilot_done';
+            row.status = '완료직전대기(025)';
+            row.progress = '100% (완료직전)';
+            row.surveyCompleted = false;
+          }
+          delete row.error;
+          rowByResid.set(rec.resid, row);
+          assignedFromPortal++;
+        }
+      }
+
+      persistPublicLangAccountQuota({
+        quotaDatabase: quotaDb,
+        quotasDir,
+        accountId,
+        quotaSourceFile: campaign.quotaSourceFile
+      });
+      CampaignStore.updateCampaign(campaign.id, { quotaDatabase: quotaDb });
+      logger.broadcast({
+        type: 'QUOTA_UPDATED',
+        campaignId: campaign.id,
+        quotaDatabase: quotaDb
+      });
+
+      const msg = `포털(${accountId}) 실시간 동기화 완료! 완료(c) ${live.completedCount}건 · 완료직전(025) ${live.wait025Count}건 · 진행중 ${live.inProgressCount}건 · 비대상(s) ${live.screenoutCount}건 (대시보드 반영: 기존매칭 ${updatedByResid}건 + 신규매핑 ${assignedFromPortal}건)`;
+      logger.success(`[공공언어 포털 동기화] ${msg}`);
+      return res.json({
+        success: true,
+        message: msg,
+        portal: live,
+        updatedByResid,
+        assignedFromPortal,
+        quotaDatabase: quotaDb
+      });
+    } catch (err) {
+      logger.error('[공공언어 포털 동기화 오류]', err);
       return res.status(500).json({ success: false, error: err.message });
     }
   });

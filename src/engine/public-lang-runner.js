@@ -384,6 +384,7 @@ export async function runPublicLangSurvey({
   let dq5DupStatus = '';
   let dq5DupPassed = false;
   let reachedSafeWait = false;
+  let completedOnFinalSubmit = false;
 
   const launchOpts = resolveChromiumLaunchOptions({ headless: true }, chromium);
   const browser = await chromium.launch(launchOpts);
@@ -770,10 +771,62 @@ export async function runPublicLangSurvey({
           break;
         }
         pageDelayMs = pacing.enabled ? 1500 : 250;
-      } else if (/svyG026\.asp|Out\.asp/i.test(pageName)) {
+        if (pageDelayMs > 0) {
+          await page.waitForTimeout(pageDelayMs);
+        }
+        const submitBtn = await page.$('#BtnNextPage');
+        if (!submitBtn) {
+          throw new Error('[svyG025.asp] #BtnNextPage 버튼을 찾을 수 없습니다.');
+        }
+        await Promise.all([
+          page.waitForNavigation({ waitUntil: 'networkidle', timeout: 20000 }).catch(() => {}),
+          submitBtn.click()
+        ]);
+        await page.waitForTimeout(800);
+        let finalSubmitUrl = page.url();
+        let finalSubmitBody = '';
+        for (let w = 0; w < 12; w++) {
+          if (page.isClosed()) break;
+          try {
+            const st = await page.evaluate(() => ({
+              url: location.href,
+              body: (document.body?.innerText || '').replace(/\s+/g, ' ').trim(),
+              promptMsg: (document.querySelector('.jqimessage, .jBox-content')?.innerText || '').replace(/\s+/g, ' ').trim()
+            }));
+            finalSubmitUrl = st.url || finalSubmitUrl;
+            finalSubmitBody = st.body || '';
+            if (st.promptMsg && /svyG025\.asp/i.test(finalSubmitUrl)) {
+              throw new Error(`[svyG025.asp] 최종 제출 검증 차단: ${st.promptMsg}`);
+            }
+            if (
+              !/svyG025\.asp/i.test(finalSubmitUrl) && (
+                /svyG026\.asp|Out\.asp|end\.asp|svyEnd\.asp|in\.asp|mlist\.asp|mexec\.asp|about:blank/i.test(finalSubmitUrl) ||
+                /감사합니다|완료되었습니다|종료되었습니다|참여해\s*주셔서|진행\s*리스트|신규입력/.test(finalSubmitBody)
+              )
+            ) {
+              break;
+            }
+          } catch (navErr) {
+            if (String(navErr.message || '').includes('최종 제출 검증 차단')) throw navErr;
+            if (page.isClosed()) break;
+          }
+          await page.waitForTimeout(450);
+        }
+        if (/svyG025\.asp/i.test(finalSubmitUrl)) {
+          throw new Error(`[svyG025.asp] 최종 제출 후 페이지 이동 실패: ${JSON.stringify(dialogs)}`);
+        }
+        const finalPageName = (finalSubmitUrl.split('/').pop() || 'completed').split('?')[0];
+        pageTrail.push({ step: pageTrail.length + 1, pageName: finalPageName, url: finalSubmitUrl, completed: true });
+        const totalSecDone = Math.round((Date.now() - surveyEnteredAt) / 1000);
+        emitLog(`✅ [설문 최종 완료] ${finalPageName} 도달 (소요 ${Math.floor(totalSecDone / 60)}분 ${totalSecDone % 60}초)`);
+        reachedSafeWait = false;
+        completedOnFinalSubmit = true;
+        break;
+      } else if (/svyG026\.asp|Out\.asp|end\.asp|svyEnd\.asp|mexec\.asp/i.test(pageName)) {
         const totalSec = Math.round((Date.now() - surveyEnteredAt) / 1000);
         emitLog(`✅ [설문 최종 완료] ${pageName} 도달 (소요 ${Math.floor(totalSec / 60)}분 ${totalSec % 60}초)`);
         reachedSafeWait = false;
+        completedOnFinalSubmit = true;
         break;
       } else {
         throw new Error(`예상하지 못한 페이지 도달: ${pageName} (${curUrl})`);
@@ -804,7 +857,10 @@ export async function runPublicLangSurvey({
     }
 
     const totalElapsedSec = Math.round((Date.now() - surveyEnteredAt) / 1000);
-    const finalCompleted = !stopBeforeComplete && pageTrail.some(p => /svyG026\.asp|Out\.asp/i.test(p.pageName));
+    const finalCompleted = !stopBeforeComplete && (
+      completedOnFinalSubmit ||
+      pageTrail.some(p => p.completed || /svyG026\.asp|Out\.asp|end\.asp|svyEnd\.asp|in\.asp|mlist\.asp|mexec\.asp/i.test(p.pageName))
+    );
     const result = {
       success: (reachedSafeWait || finalCompleted) && dq5DupPassed,
       completed: finalCompleted,
