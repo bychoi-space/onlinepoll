@@ -2300,7 +2300,8 @@ export function seedInitialCampaigns({
           loginId: plSpec.loginId,
           incheonSeoguPendingMigratedV1: true,
           incheonSeoguFullResetV2: true,
-          incheonSeoguSheetPhoneSyncV3: true
+          incheonSeoguSheetPhoneSyncV3: true,
+          incheonSeoguSheetPhoneSyncV4: true
         };
 
         const nextTitle = `[공공언어 이해도 실태조사] ${plSpec.district} ${plSpec.countLabel} - 면접원 ${plSpec.loginId}`;
@@ -2347,7 +2348,7 @@ export function seedInitialCampaigns({
             // 1회성 전면 리셋(사용자 요청): 서울 기입력분 사이트 삭제 후 전체 인천 서구(SQ1=2) 재진행 (건당 2분 · 간격 0초 · 바로 완료)
             // 단, 6211의 12/02 기존 완료 1건(isPriorCompleted=true, 6211R0001)만 유지
             const needFullReset = !existingPl.publicLangPolicy?.incheonSeoguFullResetV2;
-            const needSheetPhoneSync = !existingPl.publicLangPolicy?.incheonSeoguSheetPhoneSyncV3;
+            const needSheetPhoneSync = !existingPl.publicLangPolicy?.incheonSeoguSheetPhoneSyncV4;
             let resetCount = 0;
             let phoneSyncedCount = 0;
 

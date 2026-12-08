@@ -15,10 +15,13 @@ import { execFileSync } from 'child_process';
 
 function getItemKey(item) {
   if (!item || typeof item !== 'object') return '';
-  const scope = String(item.surveyorId || item.accountKey || item.loginId || item.surveyorAccount || '').trim();
+  const scope = String(item.surveyorId || item.accountKey || item.loginId || item.surveyorAccount || item.accountId || '').trim();
   if (item.cellCode || item.sectorCode || item.sheetSyncedRev) {
     const seqNum = item.seq ?? item.index;
     if (seqNum != null) return `${scope}::etp_seq_${seqNum}`;
+  }
+  if (item.accountId && item.seq != null && item.respondentName) {
+    return `${scope}::pl_seq_${item.seq}`;
   }
   const id = String(item.uid ?? item.finalId ?? item.id ?? item.listId ?? item.resid ?? item.capiResid ?? item.bizNumber ?? '').trim();
   if (!id) return '';
@@ -426,6 +429,12 @@ function main() {
           }
         }
       }
+      if (baseName.startsWith('quota_public_lang_')) {
+        if (r.phone && r.phone !== prev.phone) return true;
+        if (r.sq1 && r.sq1 !== prev.sq1) return true;
+        if (r.sido && r.sido !== prev.sido) return true;
+        if (r.sigungu && r.sigungu !== prev.sigungu) return true;
+      }
       return [
         'ceoName', 'ceoGender', 'storePhone', 'excelPhone', 'companyName', 'bizNumber',
         'road', 'district', 'detailAddress', 'fullAddress',
@@ -435,6 +444,9 @@ function main() {
     });
     const hasKbpiRateOverrideDiff = baseName.startsWith('quota_kmac_kbpi_') &&
       JSON.stringify(remoteObj.categoryRateOverrides || null) !== JSON.stringify(localObj.categoryRateOverrides || null);
+    const hasPublicLangSeedDiff = baseName.startsWith('quota_public_lang_') && (
+      !hasSeedFile || fs.readFileSync(absPath, 'utf-8') !== remoteRaw
+    );
     const remoteAccLen = Array.isArray(remoteObj.accounts) ? remoteObj.accounts.length : 0;
     const localAccLen = Array.isArray(localObj.accounts) ? localObj.accounts.length : 0;
 
@@ -443,6 +455,7 @@ function main() {
       !hasNewRemoteItems &&
       !hasNewRemoteFields &&
       !hasKbpiRateOverrideDiff &&
+      !hasPublicLangSeedDiff &&
       !hasRemovedAgriWorkers &&
       remoteRows.length <= baseLocalRows.length &&
       remoteAccLen <= localAccLen
@@ -510,7 +523,8 @@ function main() {
     };
 
     const isOnnuriSeedRefresh = baseName.startsWith('quota_onnuri_');
-    if (!hasSeedFile || baseName.startsWith('quota_kmac_kbpi_') || isOnnuriSeedRefresh) {
+    const isPublicLangSeedRefresh = baseName.startsWith('quota_public_lang_');
+    if (!hasSeedFile || baseName.startsWith('quota_kmac_kbpi_') || isOnnuriSeedRefresh || isPublicLangSeedRefresh) {
       if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(absPath, remoteRaw, 'utf-8');
     }
