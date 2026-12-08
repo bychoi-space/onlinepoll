@@ -344,17 +344,44 @@ async function waitForGoogleSheetSaveComplete(page, maxWaitMs = 9000) {
  * `#t-name-box`를 통해 안전하게 셀 선택 (실패 시 false 반환 -> 절대 블라인드 Ctrl+A/Delete 수행 금지!)
  */
 async function focusAnchorCellSafely(page, cellRef = 'A1') {
+  const targetRef = String(cellRef || 'A1').trim().toUpperCase();
   const nameBox = page.locator('#t-name-box');
   if (await nameBox.count() === 0) {
     return false;
   }
-  await nameBox.click({ timeout: 5000 });
-  await page.waitForTimeout(150);
-  await page.keyboard.press('Control+A');
-  await page.keyboard.type(String(cellRef || 'A1'), { delay: 20 });
-  await page.keyboard.press('Enter');
-  await page.waitForTimeout(350);
-  return true;
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await page.keyboard.press('Escape').catch(e => logger.warn(`[GoogleSheetWriter] Escape 경고: ${e.message}`));
+    await page.waitForTimeout(120);
+    await nameBox.click({ timeout: 5000 });
+    await page.waitForTimeout(150);
+    await page.evaluate(() => {
+      const el = document.querySelector('#t-name-box');
+      if (el && typeof el.select === 'function') {
+        el.focus();
+        el.select();
+      }
+    }).catch(e => logger.warn(`[GoogleSheetWriter] #t-name-box select 경고: ${e.message}`));
+    await page.keyboard.press('Control+a');
+    await page.keyboard.press('Backspace');
+    await page.keyboard.type(targetRef, { delay: 25 });
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(420);
+
+    const currentVal = await page.evaluate(() => {
+      const el = document.querySelector('#t-name-box');
+      return el ? String(el.value || el.textContent || '').trim().toUpperCase() : '';
+    }).catch(e => {
+      logger.warn(`[GoogleSheetWriter] #t-name-box 값 확인 경고: ${e.message}`);
+      return '';
+    });
+
+    if (!currentVal || currentVal === targetRef || currentVal.startsWith(`${targetRef}:`)) {
+      return true;
+    }
+    logger.warn(`[GoogleSheetWriter] #t-name-box 이동 재시도 (${attempt + 1}/3): 목표=${targetRef}, 현재=${currentVal}`);
+  }
+  return false;
 }
 
 /**

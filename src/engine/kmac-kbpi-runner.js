@@ -2660,7 +2660,7 @@ export async function runKmacKbpiSurvey({
 
       // [WOKERD_DUP] 응답자 신상명세 등록 및 외부 DB [응답자 확인] AJAX 통과
       if (info.screenType === 'PROFILE') {
-        emitLog(`[신상명세 등록] 이름=${respondentName}, 성별=${gender}, 만=${age}세, 연락처=${phone} (${phone.startsWith('010') ? '휴대폰' : '일반전화'})`, 'info', 'PROFILE');
+        emitLog(`[신상명세 등록] 이름=${respondentName}, 성별=${gender}, 만=${age}세, 연락처=${phone} (${/^01[016789]/.test(phone) ? '휴대폰' : '일반전화'})`, 'info', 'PROFILE');
         const profileResult = await activeTarget.evaluate(({ rName, rGender, rAge, rPhone }) => {
           const root = document.querySelector('[question-name="WOKERD_DUP"]') || document.querySelector('.worker-info-card')?.parentElement || document;
           if (typeof window.$ !== 'undefined') {
@@ -2673,6 +2673,12 @@ export async function runKmacKbpiSurvey({
           const setField = (sel, val) => {
             const el = root.querySelector(sel);
             if (!el || el.disabled || el.readOnly) return false;
+            if (el.tagName === 'SELECT' && val !== '' && !Array.from(el.options || []).some(o => o.value === String(val))) {
+              const opt = document.createElement('option');
+              opt.value = String(val);
+              opt.textContent = String(val);
+              el.appendChild(opt);
+            }
             el.focus();
             el.value = String(val);
             el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -2698,8 +2704,8 @@ export async function runKmacKbpiSurvey({
 
           const parts = String(rPhone || '').split('-').map(s => s.trim()).filter(Boolean);
           if (parts.length === 3) {
-            if (parts[0] === '010') {
-              setField('[custom-save-name="MOBILE_1"]', '010');
+            if (/^01[016789]$/.test(parts[0])) {
+              setField('[custom-save-name="MOBILE_1"]', parts[0]);
               setField('[custom-save-name="MOBILE_2"]', parts[1]);
               setField('[custom-save-name="MOBILE_3"]', parts[2]);
               setField('[custom-save-name="TEL_1"]', '');

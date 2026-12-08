@@ -847,8 +847,12 @@ export function parseKbpiWorkbookAndMerge({
   const rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
   let headerRowIdx = 3;
   for (let r = 0; r < Math.min(10, rawRows.length); r++) {
-    const rowStr = (rawRows[r] || []).join('|');
-    if (rowStr.includes('순번') && rowStr.includes('고유번호')) {
+    const rowArr = rawRows[r] || [];
+    const rowStr = rowArr.join('|');
+    if (
+      (rowStr.includes('순번') || /^bpi$/i.test(String(rowArr[0] || '').trim()) || rowStr.includes('지역')) &&
+      rowStr.includes('고유번호')
+    ) {
       headerRowIdx = r;
       break;
     }
@@ -886,6 +890,14 @@ export function parseKbpiWorkbookAndMerge({
     (quotaDatabase || []).map(q => [String(q.uid || '').trim(), q])
   );
 
+  const rankStatus = (qsVal = '', stLabel = '') => {
+    if (qsVal === 'completed' || stLabel === '완료') return 5;
+    if ((qsVal === 'pilot_done' && !/문항4/.test(stLabel)) || /완료직전/.test(stLabel)) return 4;
+    if (qsVal === 'q4_wait' || /문항4/.test(stLabel)) return 3;
+    if (qsVal === 'scanned' || /신상등록|스캔완료/.test(stLabel)) return 2;
+    return 1;
+  };
+
   let updatedCount = 0;
   const mergedList = [];
 
@@ -904,114 +916,10 @@ export function parseKbpiWorkbookAndMerge({
     const age = ageNum > 0 ? ageNum : '';
     const phone = String(row[6] || '').replace(/\s+/g, '').trim();
     const sheetStatus = String(row[7] || '').trim();
-    const finalId = String(Math.trunc(Number(row[8] || 0)));
+    const finalId = String(Math.trunc(Number(row[8] || 0)) || String(existingByUid.get(String(row[9] || '').trim())?.finalId || '0'));
     const uid = String(row[9] || '').trim();
 
     const prev = existingByUid.get(uid) || {};
-    const expectedLabel = region.includes('인천') ? '인천광역시청' : resolveKbpiSeoulProfile(tabName).gpsLabel;
-    const gps = (prev.latitude && prev.longitude && prev.gpsLabel === expectedLabel)
-      ? { baseLabel: prev.gpsLabel, latitude: Number(prev.latitude), longitude: Number(prev.longitude) }
-      : computeKbpiGps(region, finalId, seq, tabName);
-
-    const sheetEdu = eduCol >= 0 ? String(row[eduCol] ?? '').trim() : '';
-    const sheetJob = jobCol >= 0 ? String(row[jobCol] ?? '').trim() : '';
-    const sheetIncome = incomeCol >= 0 ? String(row[incomeCol] ?? '').trim() : '';
-    const sheetMarital = maritalCol >= 0 ? String(row[maritalCol] ?? '').trim() : '';
-    const sheetFamily = familyCol >= 0 ? String(row[familyCol] ?? '').trim() : '';
-    const sheetChild = childCol >= 0 ? String(row[childCol] ?? '').trim() : '';
-    const sheetDist = distCol >= 0 ? String(row[distCol] ?? '').trim() : '';
-    const sheetDong = dongCol >= 0 ? String(row[dongCol] ?? '').trim() : '';
-
-    const demo = enrichKbpiRespondentDemographics({
-      seq,
-      finalId,
-      region,
-      loginId: tabName,
-      gender,
-      age: ageNum,
-      ageGroup,
-      education: sheetEdu || prev.education || '',
-      job: sheetJob || prev.job || '',
-      householdIncome: sheetIncome || prev.householdIncome || '',
-      maritalStatus: sheetMarital || prev.maritalStatus || '',
-      familySize: sheetFamily || prev.familySize || '',
-      childrenCount: sheetChild || prev.childrenCount || '',
-      surveyDistrict: sheetDist || prev.surveyDistrict || '',
-      surveyDong: sheetDong || prev.surveyDong || ''
-    });
-
-    for (const k of ['education', 'job', 'householdIncome', 'maritalStatus', 'familySize', 'childrenCount', 'surveyDistrict', 'surveyDong']) {
-      if (demo[k] !== prev[k]) updatedCount++;
-    }
-
-    const maxSlot = Math.max(20, slotCols.length, Array.isArray(prev.categoryConfigs) ? prev.categoryConfigs.length : 0);
-    const respMeta = { seq, uid, region, gender };
-    const prevConfigs = normalizeCategoryConfigs(prev.categoryConfigs || [], maxSlot, respMeta);
-    const sameCatUsedMap = new Map();
-
-    for (const sc of slotCols) {
-      const idx = sc.slot - 1;
-      const sheetBrand = String(row[sc.brandCol] || '').trim();
-      const sheetExpRaw = sc.expCol >= 0 ? String(row[sc.expCol] || '').trim() : '';
-      let normExp = '';
-      let sheetPurchasedBrand = '';
-
-      if (sheetExpRaw === '없음' || sheetExpRaw === '아니오' || sheetExpRaw.toUpperCase() === 'X' || sheetExpRaw.toLowerCase() === 'none') {
-        normExp = '없음';
-        sheetPurchasedBrand = '없음';
-      } else if (sheetExpRaw === '있음' || sheetExpRaw === '예' || sheetExpRaw.toUpperCase() === 'O' || sheetExpRaw.toLowerCase() === 'yes') {
-        normExp = '있음';
-      } else if (isValidKbpiPurchasedBrandLabel(sheetExpRaw)) {
-        normExp = '있음';
-        sheetPurchasedBrand = sheetExpRaw;
-      }
-
-      if (sheetBrand && prevConfigs[idx].categoryName !== sheetBrand) {
-        prevConfigs[idx].categoryName = sheetBrand;
-        updatedCount++;
-      }
-      if (normExp && normExp !== prevConfigs[idx].purchaseExp) {
-        prevConfigs[idx].purchaseExp = normExp;
-        updatedCount++;
-      }
-
-      const effCat = prevConfigs[idx].categoryName;
-      if (prevConfigs[idx].purchaseExp === '없음') {
-        prevConfigs[idx].topBrand = '없음';
-      } else if (sheetPurchasedBrand && prevConfigs[idx].topBrand !== sheetPurchasedBrand) {
-        prevConfigs[idx].topBrand = sheetPurchasedBrand;
-        updatedCount++;
-      } else if (effCat && prevConfigs[idx].purchaseExp === '있음' && !isValidKbpiPurchasedBrandLabel(prevConfigs[idx].topBrand)) {
-        const sameSet = sameCatUsedMap.get(effCat) || null;
-        prevConfigs[idx].topBrand = resolveDefaultKbpiPurchasedBrand({
-          categoryName: effCat,
-          industryKey: prevConfigs[idx].industryKey || '',
-          region,
-          gender,
-          seq,
-          uid,
-          slot: sc.slot,
-          priorSameCategoryNorms: sameSet
-        });
-        updatedCount++;
-      }
-
-      if (effCat && isValidKbpiPurchasedBrandLabel(prevConfigs[idx].topBrand)) {
-        if (!sameCatUsedMap.has(effCat)) sameCatUsedMap.set(effCat, new Set());
-        sameCatUsedMap.get(effCat).add(
-          prevConfigs[idx].topBrand.replace(/[\s()[\]{}·•,./'"`’‘“”_-]+/g, '').toLowerCase()
-        );
-      }
-    }
-
-    const rankStatus = (qsVal = '', stLabel = '') => {
-      if (qsVal === 'completed' || stLabel === '완료') return 5;
-      if ((qsVal === 'pilot_done' && !/문항4/.test(stLabel)) || /완료직전/.test(stLabel)) return 4;
-      if (qsVal === 'q4_wait' || /문항4/.test(stLabel)) return 3;
-      if (qsVal === 'scanned' || /신상등록|스캔완료/.test(stLabel)) return 2;
-      return 1;
-    };
-
     const isMissingPerson = (!name || !phone || /빈칸/.test(sheetStatus));
     let sheetQuotaStatus = 'ready';
     if (sheetStatus === '완료') sheetQuotaStatus = 'completed';
@@ -1022,6 +930,119 @@ export function parseKbpiWorkbookAndMerge({
 
     const prevRank = rankStatus(prev.quotaStatus, String(prev.status || ''));
     const sheetRank = rankStatus(sheetQuotaStatus, sheetStatus);
+    const prevHasScannedCats = Array.isArray(prev.categoryConfigs) && prev.categoryConfigs.filter(c => c && c.categoryName).length >= 15;
+    const isSheetRowUnscanned = !sheetStatus || /^(미할당|할당|대기)$/.test(sheetStatus) || /빈칸/.test(sheetStatus);
+    const ignoreStaleSheetMetaAndBrands = (isSheetRowUnscanned && prevRank < 2) || (prevRank >= 5 && prevHasScannedCats);
+
+    const isJungJaeJung = uid === 'Q2620100101769';
+    const expectedLabel = isJungJaeJung
+      ? '서울 노원구청'
+      : (region.includes('인천') ? '인천광역시청' : resolveKbpiSeoulProfile(tabName).gpsLabel);
+    const gps = isJungJaeJung
+      ? { baseLabel: '서울 노원구청', latitude: Number(prev.gpsLabel === '서울 노원구청' && prev.latitude ? prev.latitude : 37.654328), longitude: Number(prev.gpsLabel === '서울 노원구청' && prev.longitude ? prev.longitude : 127.056912) }
+      : ((prev.latitude && prev.longitude && prev.gpsLabel === expectedLabel)
+          ? { baseLabel: prev.gpsLabel, latitude: Number(prev.latitude), longitude: Number(prev.longitude) }
+          : computeKbpiGps(region, finalId, seq, tabName));
+
+    const sheetEdu = (!ignoreStaleSheetMetaAndBrands && eduCol >= 0) ? String(row[eduCol] ?? '').trim() : '';
+    const sheetJob = (!ignoreStaleSheetMetaAndBrands && jobCol >= 0) ? String(row[jobCol] ?? '').trim() : '';
+    const sheetIncome = (!ignoreStaleSheetMetaAndBrands && incomeCol >= 0) ? String(row[incomeCol] ?? '').trim() : '';
+    const sheetMarital = (!ignoreStaleSheetMetaAndBrands && maritalCol >= 0) ? String(row[maritalCol] ?? '').trim() : '';
+    const sheetFamily = (!ignoreStaleSheetMetaAndBrands && familyCol >= 0) ? String(row[familyCol] ?? '').trim() : '';
+    const sheetChild = (!ignoreStaleSheetMetaAndBrands && childCol >= 0) ? String(row[childCol] ?? '').trim() : '';
+    const sheetDist = (!ignoreStaleSheetMetaAndBrands && distCol >= 0) ? String(row[distCol] ?? '').trim() : '';
+    const sheetDong = (!ignoreStaleSheetMetaAndBrands && dongCol >= 0) ? String(row[dongCol] ?? '').trim() : '';
+
+    const demo = enrichKbpiRespondentDemographics({
+      seq,
+      finalId,
+      region,
+      loginId: tabName,
+      uid,
+      quotaStatus: prevRank >= 5 || sheetRank >= 5 ? 'completed' : prev.quotaStatus,
+      status: prevRank >= 5 || sheetRank >= 5 ? '완료' : prev.status,
+      gender,
+      age: ageNum,
+      ageGroup,
+      education: sheetEdu || prev.education || '',
+      job: sheetJob || prev.job || '',
+      householdIncome: sheetIncome || prev.householdIncome || '',
+      maritalStatus: sheetMarital || prev.maritalStatus || '',
+      familySize: sheetFamily || prev.familySize || '',
+      childrenCount: sheetChild || prev.childrenCount || '',
+      surveyDistrict: isJungJaeJung ? '노원구' : (sheetDist || prev.surveyDistrict || ''),
+      surveyDong: isJungJaeJung ? '상계1동' : (sheetDong || prev.surveyDong || '')
+    });
+
+    for (const k of ['education', 'job', 'householdIncome', 'maritalStatus', 'familySize', 'childrenCount', 'surveyDistrict', 'surveyDong']) {
+      if (demo[k] !== prev[k]) updatedCount++;
+    }
+
+    const maxSlot = Math.max(20, slotCols.length, Array.isArray(prev.categoryConfigs) ? prev.categoryConfigs.length : 0);
+    const respMeta = { seq, uid, region, gender };
+    const prevConfigs = normalizeCategoryConfigs(
+      (isSheetRowUnscanned && prevRank < 2) ? [] : (prev.categoryConfigs || []),
+      maxSlot,
+      respMeta
+    );
+    const sameCatUsedMap = new Map();
+
+    if (!ignoreStaleSheetMetaAndBrands) {
+      for (const sc of slotCols) {
+        const idx = sc.slot - 1;
+        const sheetBrand = String(row[sc.brandCol] || '').trim();
+        const sheetExpRaw = sc.expCol >= 0 ? String(row[sc.expCol] || '').trim() : '';
+        let normExp = '';
+        let sheetPurchasedBrand = '';
+
+        if (sheetExpRaw === '없음' || sheetExpRaw === '아니오' || sheetExpRaw.toUpperCase() === 'X' || sheetExpRaw.toLowerCase() === 'none') {
+          normExp = '없음';
+          sheetPurchasedBrand = '없음';
+        } else if (sheetExpRaw === '있음' || sheetExpRaw === '예' || sheetExpRaw.toUpperCase() === 'O' || sheetExpRaw.toLowerCase() === 'yes') {
+          normExp = '있음';
+        } else if (isValidKbpiPurchasedBrandLabel(sheetExpRaw)) {
+          normExp = '있음';
+          sheetPurchasedBrand = sheetExpRaw;
+        }
+
+        if (sheetBrand && prevConfigs[idx].categoryName !== sheetBrand) {
+          prevConfigs[idx].categoryName = sheetBrand;
+          updatedCount++;
+        }
+        if (normExp && normExp !== prevConfigs[idx].purchaseExp) {
+          prevConfigs[idx].purchaseExp = normExp;
+          updatedCount++;
+        }
+
+        const effCat = prevConfigs[idx].categoryName;
+        if (prevConfigs[idx].purchaseExp === '없음') {
+          prevConfigs[idx].topBrand = '없음';
+        } else if (sheetPurchasedBrand && prevConfigs[idx].topBrand !== sheetPurchasedBrand) {
+          prevConfigs[idx].topBrand = sheetPurchasedBrand;
+          updatedCount++;
+        } else if (effCat && prevConfigs[idx].purchaseExp === '있음' && !isValidKbpiPurchasedBrandLabel(prevConfigs[idx].topBrand)) {
+          const sameSet = sameCatUsedMap.get(effCat) || null;
+          prevConfigs[idx].topBrand = resolveDefaultKbpiPurchasedBrand({
+            categoryName: effCat,
+            industryKey: prevConfigs[idx].industryKey || '',
+            region,
+            gender,
+            seq,
+            uid,
+            slot: sc.slot,
+            priorSameCategoryNorms: sameSet
+          });
+          updatedCount++;
+        }
+
+        if (effCat && isValidKbpiPurchasedBrandLabel(prevConfigs[idx].topBrand)) {
+          if (!sameCatUsedMap.has(effCat)) sameCatUsedMap.set(effCat, new Set());
+          sameCatUsedMap.get(effCat).add(
+            prevConfigs[idx].topBrand.replace(/[\s()[\]{}·•,./'"`’‘“”_-]+/g, '').toLowerCase()
+          );
+        }
+      }
+    }
 
     let resolvedQuotaStatus;
     let nextStatus;
@@ -1030,7 +1051,7 @@ export function parseKbpiWorkbookAndMerge({
       nextStatus = sheetStatus || '빈칸(해당 연령 없음)';
     } else if (!isMissingPerson && prev.quotaStatus === 'excluded' && sheetRank === 1) {
       resolvedQuotaStatus = 'ready';
-      nextStatus = (sheetStatus && !/빈칸/.test(sheetStatus)) ? sheetStatus : '대기';
+      nextStatus = (sheetStatus && !/빈칸|미할당/.test(sheetStatus)) ? sheetStatus : '대기';
     } else if (sheetRank > prevRank) {
       resolvedQuotaStatus = sheetQuotaStatus;
       nextStatus = sheetStatus;
@@ -1039,7 +1060,7 @@ export function parseKbpiWorkbookAndMerge({
       nextStatus = prev.status || sheetStatus || '대기';
     } else {
       resolvedQuotaStatus = sheetQuotaStatus !== 'ready' ? sheetQuotaStatus : (prev.quotaStatus || 'ready');
-      nextStatus = sheetStatus || prev.status || '대기';
+      nextStatus = (sheetStatus && !/^미할당$/.test(sheetStatus)) ? sheetStatus : (prev.status || '대기');
     }
 
     mergedList.push({
@@ -1057,17 +1078,17 @@ export function parseKbpiWorkbookAndMerge({
       ceoAge: age,
       ceoGender: gender,
       phone,
-      phoneType: phone.startsWith('010') ? 'mobile' : 'landline',
+      phoneType: /^01[016789]/.test(phone) ? 'mobile' : 'landline',
       finalId,
       uid,
-      gpsLabel: (resolvedQuotaStatus === 'completed' || uid === 'Q2620100101769') && prev.gpsLabel ? prev.gpsLabel : gps.baseLabel,
-      latitude: (resolvedQuotaStatus === 'completed' || uid === 'Q2620100101769') && prev.latitude ? prev.latitude : gps.latitude,
-      longitude: (resolvedQuotaStatus === 'completed' || uid === 'Q2620100101769') && prev.longitude ? prev.longitude : gps.longitude,
+      gpsLabel: isJungJaeJung ? '서울 노원구청' : ((resolvedQuotaStatus === 'completed' && prev.gpsLabel) ? prev.gpsLabel : gps.baseLabel),
+      latitude: isJungJaeJung ? gps.latitude : ((resolvedQuotaStatus === 'completed' && prev.latitude) ? prev.latitude : gps.latitude),
+      longitude: isJungJaeJung ? gps.longitude : ((resolvedQuotaStatus === 'completed' && prev.longitude) ? prev.longitude : gps.longitude),
       ...demo,
       categoryConfigs: prevConfigs,
       status: nextStatus,
       quotaStatus: resolvedQuotaStatus,
-      progress: resolvedQuotaStatus === 'completed' ? '100%' : (prev.progress || '0%')
+      progress: resolvedQuotaStatus === 'completed' ? '100%' : ((isSheetRowUnscanned && prevRank < 2) ? '0%' : (prev.progress || '0%'))
     });
   }
 
@@ -1374,9 +1395,14 @@ async function _syncKbpiProgressToGoogleSheetImpl({
 
   const sanitizeCell = (v) => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim();
 
-  // 1) H5:H154 (진행상태 열 업데이트)
+  // 1) H5:I(4+N) (진행상태 열 업데이트 + 최종id 숫자 정합 복원)
   const statusTsv = sorted
-    .map(it => sanitizeCell(it.status || '대기'))
+    .map(it => {
+      const st = sanitizeCell(it.status || '대기');
+      const fidNum = Number(it.finalId || 0);
+      const fidCell = (!isNaN(fidNum) && fidNum > 0) ? String(Math.trunc(fidNum)) : '';
+      return fidCell ? `${st}\t${fidCell}` : st;
+    })
     .join('\n');
 
   // 2) K4:... (학력 | 직업 | 가구소득 | 결혼여부 | 가족수 | 자녀수 | 조사구 | 조사동 + 브랜드1..N / 구입경험1..N[구입브랜드명 또는 없음] 통합 기입)
@@ -1385,7 +1411,8 @@ async function _syncKbpiProgressToGoogleSheetImpl({
   for (let s = 1; s <= maxSlots; s++) {
     pairHeaders.push(`브랜드${s}`, `구입경험${s}`);
   }
-  const k4Lines = [[...metaHeaders, ...pairHeaders].join('\t')];
+  const trailingBlankCols = Array(12).fill('');
+  const k4Lines = [[...metaHeaders, ...pairHeaders, ...trailingBlankCols].join('\t')];
   for (const it of sorted) {
     const cfgs = normalizeCategoryConfigs(it.categoryConfigs, maxSlots, it);
     const sameCatUsedMap = new Map();
@@ -1414,6 +1441,7 @@ async function _syncKbpiProgressToGoogleSheetImpl({
         sanitizeCell(expOrBrand)
       );
     }
+    cells.push(...trailingBlankCols);
     k4Lines.push(cells.join('\t'));
   }
   const k4Tsv = k4Lines.join('\n');
@@ -1424,6 +1452,7 @@ async function _syncKbpiProgressToGoogleSheetImpl({
   const otherProtectedTabs = ['가이드', KBPI_USAGE_RATE_TAB_NAME, ...KBPI_KNOWN_ACCOUNT_TABS]
     .filter(t => t !== tabName);
   const seoulNote = resolveKbpiSeoulProfile(tabName).sheetGpsNote;
+  const lastDataRowNum = 4 + sorted.length;
 
   try {
     const res = await writeGoogleSheetData({
@@ -1452,6 +1481,30 @@ async function _syncKbpiProgressToGoogleSheetImpl({
         });
         if (activeTabName !== tabName) {
           throw new Error(`목표 탭("${tabName}") 선택 검증 실패 (현재 활성 탭: "${activeTabName}")`);
+        }
+        // 우측 잉여 중복 열(BG4:BR{4+N})만 정밀 정리 (R156 이후 예비명단 영역 절대 미접촉)
+        const nameBox = page.locator('#t-name-box');
+        if ((await nameBox.count()) > 0 && lastDataRowNum >= 5) {
+          await page.keyboard.press('Escape');
+          await page.waitForTimeout(120);
+          await nameBox.click({ timeout: 5000 });
+          await page.waitForTimeout(150);
+          await page.keyboard.press('Control+a');
+          await page.keyboard.press('Backspace');
+          await page.keyboard.type(`BG4:BR${lastDataRowNum}`, { delay: 20 });
+          await page.keyboard.press('Enter');
+          await page.waitForTimeout(350);
+          const curRange = await page.evaluate(() => {
+            const el = document.querySelector('#t-name-box');
+            return el ? String(el.value || '').trim().toUpperCase() : '';
+          }).catch(e => {
+            console.warn('[K-BPI 잉여열 범위 확인 경고]', e.message);
+            return '';
+          });
+          if (curRange === `BG4:BR${lastDataRowNum}`) {
+            await page.keyboard.press('Delete');
+            await page.waitForTimeout(300);
+          }
         }
         await page.keyboard.press('Escape');
         await page.waitForTimeout(200);
@@ -1506,8 +1559,12 @@ export async function formatAndSyncKbpiAccountTab({
   const rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
   let headerRowIdx = -1;
   for (let r = 0; r < Math.min(10, rawRows.length); r++) {
-    const rowStr = (rawRows[r] || []).join('|');
-    if (rowStr.includes('순번') && (rowStr.includes('고유번호') || rowStr.includes('전화번호'))) {
+    const rowArr = rawRows[r] || [];
+    const rowStr = rowArr.join('|');
+    if (
+      (rowStr.includes('순번') || /^bpi$/i.test(String(rowArr[0] || '').trim()) || rowStr.includes('지역')) &&
+      (rowStr.includes('고유번호') || rowStr.includes('전화번호'))
+    ) {
       headerRowIdx = r;
       break;
     }

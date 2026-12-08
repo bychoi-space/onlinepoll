@@ -1348,11 +1348,12 @@ export function seedInitialCampaigns({
             customFoodLivingChannels: '편의점, 동네슈퍼, 이마트, 쿠팡, 홈플러스, 롯데마트, GS25, CU, 컬리, 네이버쇼핑',
             proxyServer: inheritedProxy
           };
+          const kbpi2Title = '[KMAC] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 6802000011999 (서울 100 · 인천 50 / 총 150명)';
           const kbpi2Desc = 'KMA Research CAPI(ID:230) · 서울 구로구청 / 인천시청 미세분산 GPS · 품목별 구입경험 연동 · 성별·연령대 구분자 분할 배치';
           if (!existingKbpi2) {
             CampaignStore.createCampaign({
               id: kbpi2CampId,
-              title: '[KMAC] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 6802000011999 (서울 1 · 인천 40 / 총 41명)',
+              title: kbpi2Title,
               description: kbpi2Desc,
               quotaType: 'b2c',
               surveyType: 'kmac_kbpi',
@@ -1372,6 +1373,7 @@ export function seedInitialCampaigns({
             });
           } else if (!Array.isArray(existingKbpi2.quotaDatabase) || existingKbpi2.quotaDatabase.length === 0) {
             CampaignStore.updateCampaign(kbpi2CampId, {
+              title: kbpi2Title,
               description: kbpi2Desc,
               quotaDatabase: kbpi2List,
               quotaSourceFile: kbpi2File,
@@ -1379,7 +1381,7 @@ export function seedInitialCampaigns({
               hasMasterBlueprint: true
             });
           } else {
-            let kbpi2NeedUpdate = existingKbpi2.description !== kbpi2Desc;
+            let kbpi2NeedUpdate = existingKbpi2.description !== kbpi2Desc || (existingKbpi2.quotaDatabase.length >= 150 && existingKbpi2.title !== kbpi2Title);
             let nextKbpi2Policy = existingKbpi2.kbpiPolicy ? { ...existingKbpi2.kbpiPolicy } : { ...defaultKbpi2Policy };
             if (!nextKbpi2Policy.loi7mMigratedV1) {
               nextKbpi2Policy.targetLoiMinutes = 7;
@@ -1393,7 +1395,8 @@ export function seedInitialCampaigns({
             }
             const seed2ByUid = new Map(seedKbpi2List.map(x => [String(x.uid || '').trim(), x]));
             for (const row of existingKbpi2.quotaDatabase) {
-              const seedRow = seed2ByUid.get(String(row.uid || '').trim());
+              const rowUid = String(row.uid || '').trim();
+              const seedRow = seed2ByUid.get(rowUid);
               if (!seedRow) continue;
               for (const fk of ['education', 'job', 'householdIncome', 'maritalStatus', 'familySize', 'childrenCount', 'surveyDistrict', 'surveyDong']) {
                 if (!row[fk] && seedRow[fk]) {
@@ -1401,7 +1404,8 @@ export function seedInitialCampaigns({
                   kbpi2NeedUpdate = true;
                 }
               }
-              if (String(row.region || '').includes('서울') && (applySeoulOffice2 || row.surveyDistrict === '노원구' || row.gpsLabel === '서울 노원구청')) {
+              const isLockedDone = row.quotaStatus === 'completed' || row.status === '완료' || rowUid === 'Q2620100101769';
+              if (!isLockedDone && String(row.region || '').includes('서울') && (applySeoulOffice2 || row.surveyDistrict === '노원구' || row.gpsLabel === '서울 노원구청')) {
                 for (const gk of ['surveyDistrict', 'surveyDong', 'gpsLabel', 'latitude', 'longitude']) {
                   if (seedRow[gk] && row[gk] !== seedRow[gk]) {
                     row[gk] = seedRow[gk];
@@ -1412,6 +1416,7 @@ export function seedInitialCampaigns({
             }
             if (kbpi2NeedUpdate) {
               CampaignStore.updateCampaign(kbpi2CampId, {
+                ...(existingKbpi2.quotaDatabase.length >= 150 ? { title: kbpi2Title } : {}),
                 description: kbpi2Desc,
                 quotaDatabase: existingKbpi2.quotaDatabase,
                 quotaSourceFile: existingKbpi2.quotaSourceFile || kbpi2File,
