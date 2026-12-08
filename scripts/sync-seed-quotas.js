@@ -15,19 +15,19 @@ import { execFileSync } from 'child_process';
 
 function getItemKey(item) {
   if (!item || typeof item !== 'object') return '';
-  const scope = String(item.surveyorId || item.accountKey || item.loginId || '').trim();
+  const scope = String(item.surveyorId || item.accountKey || item.loginId || item.surveyorAccount || '').trim();
   if (item.cellCode || item.sectorCode || item.sheetSyncedRev) {
     const seqNum = item.seq ?? item.index;
     if (seqNum != null) return `${scope}::etp_seq_${seqNum}`;
   }
-  const id = String(item.uid ?? item.finalId ?? item.id ?? item.listId ?? item.resid ?? item.capiResid ?? '').trim();
+  const id = String(item.uid ?? item.finalId ?? item.id ?? item.listId ?? item.resid ?? item.capiResid ?? item.bizNumber ?? '').trim();
   if (!id) return '';
   return `${scope}::${id}`;
 }
 
 function getFallbackIdKey(item) {
   if (!item || typeof item !== 'object') return '';
-  const id = String(item.uid ?? item.finalId ?? item.id ?? item.listId ?? item.resid ?? '').trim();
+  const id = String(item.uid ?? item.finalId ?? item.id ?? item.listId ?? item.resid ?? item.bizNumber ?? '').trim();
   return id ? `::${id}` : '';
 }
 
@@ -380,6 +380,14 @@ function main() {
       if (r.quotaStatus && r.quotaStatus !== 'ready' && r.quotaStatus !== prev.quotaStatus && (!prev.quotaStatus || prev.quotaStatus === 'ready')) return true;
       if (r.phoneNeedsSync === false && prev.phoneNeedsSync !== false) return true;
       if (r.taxType && r.taxType !== prev.taxType && !prev.manualClosedOverride) return true;
+      const isPrevLocked = prev.quotaStatus === 'completed' || prev.status === '완료' || /완료직전|98%|99%/.test(String(prev.status || '')) || prev.quotaStatus === 'pilot_done';
+      if (!isPrevLocked && (
+        (r.ranId && r.ranId !== prev.ranId) ||
+        (r.slotUrl && r.slotUrl !== prev.slotUrl) ||
+        (r.kstatIdSel && r.kstatIdSel !== prev.kstatIdSel)
+      )) {
+        return true;
+      }
       if (hrcAccMatch) {
         if (r.contactName && r.contactName !== prev.contactName) return true;
         if (r.phone && r.phone !== prev.phone) return true;
@@ -501,7 +509,8 @@ function main() {
       ...(Array.isArray(remoteObj.rows) || Array.isArray(localObj.rows) ? { rows: mergedRows } : {})
     };
 
-    if (!hasSeedFile || baseName.startsWith('quota_kmac_kbpi_')) {
+    const isOnnuriSeedRefresh = baseName.startsWith('quota_onnuri_');
+    if (!hasSeedFile || baseName.startsWith('quota_kmac_kbpi_') || isOnnuriSeedRefresh) {
       if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(absPath, remoteRaw, 'utf-8');
     }
@@ -518,15 +527,15 @@ function main() {
       console.log(`[SyncSeedQuotas] 구버전 형제 쿼터 파일 마이그레이션 정리 완료: ${sibEntry.file}`);
     }
 
-    // 대응하는 .xlsx 파일도 원격에 존재하고 로컬 시드에 없으면 생성
+    // 대응하는 .xlsx 파일도 원격에 존재하고 로컬 시드에 없거나 온누리 시드 갱신 시 반영
     const matchingXlsx = relPath.replace(/\.json$/i, '.xlsx');
-    if (xlsxSet.has(matchingXlsx) && !fs.existsSync(path.resolve(matchingXlsx))) {
+    if (xlsxSet.has(matchingXlsx) && (!fs.existsSync(path.resolve(matchingXlsx)) || isOnnuriSeedRefresh)) {
       try {
         const xlsxBuf = execFileSync('git', ['show', `${ref}:${matchingXlsx}`], {
           maxBuffer: 50 * 1024 * 1024
         });
         fs.writeFileSync(path.resolve(matchingXlsx), xlsxBuf);
-        console.log(`[SyncSeedQuotas] 엑셀 시드 생성 완료: ${matchingXlsx}`);
+        console.log(`[SyncSeedQuotas] 엑셀 시드 반영 완료: ${matchingXlsx}`);
       } catch (err) {
         console.warn(`[SyncSeedQuotas] 엑셀 시드 생성 경고 (${matchingXlsx}): ${err.message}`);
       }

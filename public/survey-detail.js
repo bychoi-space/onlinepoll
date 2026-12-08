@@ -6246,11 +6246,13 @@ async function initSurveyDetailPage() {
     const isAssoc = (currentCampaign?.surveyType === 'kstat_assoc');
     modalBindSlots.classList.remove('hidden');
 
-    const defaultSurveyor = isAssoc ? (currentCampaign?.kstatLoginId || '가온이강윤') : '가온김영옥';
+    const defaultSurveyor = currentCampaign?.kstatLoginId || (isAssoc ? '가온이강윤' : '가온김영옥');
     const defaultListUrl = isAssoc 
       ? 'https://survey.kstat.co.kr/kstat_survey/survey/2026070801/list.php?pridSel=2026070801&josa=tapi'
       : 'https://survey.kstat.co.kr/kstat_survey/survey/2026070802/list.php?pridSel=2026070802&josa=tapi';
-    const defaultMarket = isAssoc ? '' : '풍납시장';
+    const defaultMarket = isAssoc
+      ? ''
+      : (currentCampaign?.quotaConfig?.marketName || currentCampaign?.quotaDatabase?.[0]?.marketName || '');
 
     // 모달 타이틀 및 설명문 동적 최적화
     const modalTitleEl = modalBindSlots.querySelector('.bind-slots-title');
@@ -6263,21 +6265,21 @@ async function initSurveyDetailPage() {
     if (modalDescEl) {
       modalDescEl.innerHTML = isAssoc
         ? '케이스탯 상인회 관리자(<code>2026070801</code>)에 접속하여 배정된 상인회 슬롯 목록을 1초 만에 전수 스크랩하여 <strong>조사 쿼터 DB로 자동 구축 및 1:1 바인딩</strong>합니다.'
-        : '케이스탯 관리자 리스트(<code>list.php</code>) URL을 입력하시면, 생성된 슬롯 목록을 1초 만에 전수 스크랩하여 <strong>[본 설문 URL]</strong>과 <strong>[조사원 평가 URL]</strong>을 현재 쿼터 DB에 1:1로 자동 장착합니다.';
+        : '케이스탯 관리자 리스트(<code>list.php</code>)에서 기존 완료 슬롯은 자동 제외하고 <strong>빈 슬롯(미시작)</strong>만 전수 스크랩하여 <strong>[본 설문 URL]</strong>과 <strong>[조사원 평가 URL]</strong>을 1:1로 자동 장착합니다.';
     }
 
     if (inputKstatLoginId) {
-      inputKstatLoginId.value = inputKstatAccountId?.value || currentCampaign?.kstatLoginId || defaultSurveyor;
+      inputKstatLoginId.value = currentCampaign?.kstatLoginId || inputKstatAccountId?.value || defaultSurveyor;
     }
     if (inputKstatLoginPw) {
-      inputKstatLoginPw.value = inputKstatAccountPw?.value || currentCampaign?.kstatLoginPw || '1234';
+      inputKstatLoginPw.value = currentCampaign?.kstatLoginPw || inputKstatAccountPw?.value || '1234';
     }
     if (inputKstatListUrl) {
       inputKstatListUrl.value = currentCampaign?.kstatListUrl || defaultListUrl;
     }
     if (inputKstatMarketFilter) {
-      inputKstatMarketFilter.value = isAssoc ? '' : (inputKstatMarketFilter.value || defaultMarket);
-      inputKstatMarketFilter.placeholder = isAssoc ? '비워둘 경우 전체 시장 슬롯 스크랩' : '예: 풍납시장 (비워둘 경우 전체 스크랩)';
+      inputKstatMarketFilter.value = isAssoc ? '' : defaultMarket;
+      inputKstatMarketFilter.placeholder = isAssoc ? '비워둘 경우 전체 시장 슬롯 스크랩' : '예: 안양1번가지하쇼핑몰 (비워둘 경우 전체 스크랩)';
     }
   };
 
@@ -6311,7 +6313,7 @@ async function initSurveyDetailPage() {
     if (btnSubmitBindSlots) {
       btnSubmitBindSlots.addEventListener('click', async () => {
         const isAssoc = (currentCampaign?.surveyType === 'kstat_assoc');
-        const defaultSurveyor = isAssoc ? (currentCampaign?.kstatLoginId || '가온이강윤') : '가온김영옥';
+        const defaultSurveyor = currentCampaign?.kstatLoginId || (isAssoc ? '가온이강윤' : '가온김영옥');
         const loginId = (inputKstatLoginId?.value || '').trim() || defaultSurveyor;
         const loginPw = (inputKstatLoginPw?.value || '').trim() || '1234';
         const listUrl = (inputKstatListUrl?.value || '').trim();

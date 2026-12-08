@@ -2183,7 +2183,7 @@ export function seedInitialCampaigns({
             CampaignStore.createCampaign({
               id: ugCampId,
               title: '[전통시장 점포주] 안양1번가지하쇼핑몰 재입력 30건 (송춘희 · 의류신발 23 / 기타소매 7)',
-              description: '케이스탯 점포경영 실태조사(PRID:2026070802) · 조사원 송춘희(mnid=413) · 온누리 안양일번가 지하쇼핑몰 실존 30개 점포(의류및신발 23 + 기타소매업 7) · [14001] 경기 안양시 만안구 안양로 지하 301 + 지하1층 호수 완비',
+              description: '케이스탯 점포경영 실태조사(PRID:2026070802) · 조사원 송춘희(mnid=413) · 온누리 안양일번가 지하쇼핑몰 실존 30개 점포(의류및신발 23 + 기타소매업 7) · 빈 슬롯 (30)추가~(59)추가 1:1 매칭',
               status: 'ready',
               quotaType: 'b2b',
               surveyType: 'kstat_store',
@@ -2192,6 +2192,9 @@ export function seedInitialCampaigns({
               kstatListUrl: 'https://survey.kstat.co.kr/kstat_survey/survey/2026070802/list.php?pridSel=2026070802&josa=tapi',
               targetPrid: '2026070802',
               quotaSourceFile: ugFile,
+              guidelineConfig: {
+                ...(quotaDb[0]?.slotUrl ? { surveyUrl: quotaDb[0].slotUrl } : {})
+              },
               quotaConfig: {
                 quotaSource: 'FILE_IMPORT',
                 quotaFileName: ugFile,
@@ -2204,6 +2207,45 @@ export function seedInitialCampaigns({
               hasMasterBlueprint: true,
               quotaDatabase: quotaDb
             });
+          } else {
+            // 기존에 완료 슬롯(idSel <= 81006, (0)추가~(29)추가)에 매핑되어 있던 미실행 행들을 신규 빈 슬롯((30)추가~(59)추가)으로 자동 교정
+            const currDb = Array.isArray(existingUg.quotaDatabase) ? existingUg.quotaDatabase : [];
+            const hasOldCompletedSlotBinding = currDb.some(r => {
+              const idNum = Number(r.kstatIdSel || r.idSel || 0);
+              return idNum > 0 && idNum <= 81006 && r.quotaStatus !== 'completed';
+            });
+            if (hasOldCompletedSlotBinding && currDb.length === ugList.length) {
+              const nextDb = currDb.map((r, idx) => {
+                if (r.quotaStatus === 'completed') return r;
+                const seedRow = ugList[idx] || {};
+                return {
+                  ...r,
+                  slotIndex: seedRow.slotIndex || (idx + 1),
+                  slotExtra: seedRow.slotExtra,
+                  ranId: seedRow.ranId,
+                  slotUrl: seedRow.slotUrl,
+                  surveyUrl: seedRow.surveyUrl,
+                  evalUrl: seedRow.evalUrl,
+                  surveyCompleted: false,
+                  evalCompleted: false,
+                  idSel: seedRow.idSel || seedRow.kstatIdSel,
+                  kid: seedRow.kid || seedRow.kstatKid,
+                  gid: seedRow.gid || seedRow.kstatGid || '0',
+                  kstatIdSel: seedRow.kstatIdSel,
+                  kstatKid: seedRow.kstatKid,
+                  kstatGid: seedRow.kstatGid || '0',
+                  kstatMeta: seedRow.kstatMeta
+                };
+              });
+              CampaignStore.updateCampaign(ugCampId, {
+                description: '케이스탯 점포경영 실태조사(PRID:2026070802) · 조사원 송춘희(mnid=413) · 온누리 안양일번가 지하쇼핑몰 실존 30개 점포(의류및신발 23 + 기타소매업 7) · 빈 슬롯 (30)추가~(59)추가 1:1 매칭',
+                quotaDatabase: nextDb,
+                guidelineConfig: {
+                  ...(existingUg.guidelineConfig || {}),
+                  ...(nextDb[0]?.slotUrl ? { surveyUrl: nextDb[0].slotUrl } : {})
+                }
+              });
+            }
           }
         }
       }

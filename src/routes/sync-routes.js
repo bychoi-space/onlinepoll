@@ -93,7 +93,7 @@ export function registerSyncRoutes({
 
   // 케이스탯 슬롯 파싱 및 쿼터 바인딩 API
   app.post('/api/kstat/fetch-slots', async (req, res) => {
-    const { listUrl, marketName = '', maxPages = 5, loginId, loginPw } = req.body;
+    const { listUrl, marketName = '', maxPages = 15, loginId, loginPw } = req.body;
     if (!listUrl) {
       return res.status(400).json({ error: '케이스탯 list.php URL이 필요합니다.' });
     }
@@ -117,7 +117,7 @@ export function registerSyncRoutes({
       return res.status(404).json({ error: '캠페인을 찾을 수 없습니다.' });
     }
 
-    const { listUrl, marketName = '', slots: inputSlots, loginId, loginPw } = req.body;
+    const { listUrl, marketName = '', slots: inputSlots, loginId, loginPw, maxPages = 15 } = req.body;
     let slots = inputSlots;
 
     const effectiveLoginId = (loginId || campaign.kstatLoginId || process.env.KSTAT_LOGIN_ID || '가온김영옥').trim();
@@ -126,7 +126,7 @@ export function registerSyncRoutes({
     if (!slots && listUrl) {
       const scrapeResult = await scrapeKstatSlots(listUrl, {
         marketName,
-        maxPages: 5,
+        maxPages,
         loginId: effectiveLoginId,
         loginPw: effectiveLoginPw
       });
@@ -145,7 +145,7 @@ export function registerSyncRoutes({
       return res.status(400).json({ error: '캠페인에 등록된 조사 쿼터가 없습니다. 먼저 쿼터를 로드해 주세요.' });
     }
 
-    // 0단계: 기존 잔류 슬롯 필드 완전 초기화 (재바인딩 시 잔류 데이터로 인한 중복 방지)
+    // 0단계: 기존 잔류 슬롯 필드 완전 초기화 (재바인딩 시 완료 슬롯 잔류 데이터로 인한 중복·오매핑 방지)
     quotaDb.forEach((q) => {
       delete q.slotIndex;
       delete q.slotExtra;
@@ -153,13 +153,39 @@ export function registerSyncRoutes({
       delete q.slotUrl;
       delete q.surveyUrl;
       delete q.evalUrl;
+      delete q.surveyCompleted;
+      delete q.evalCompleted;
+      delete q.idSel;
+      delete q.kid;
+      delete q.gid;
+      delete q.kstatIdSel;
+      delete q.kstatKid;
+      delete q.kstatGid;
       delete q.kstatMeta;
     });
+
+    const assignSlotFields = (q, s) => {
+      q.slotIndex = s.slotIndex;
+      q.slotExtra = s.extraLabel;
+      q.ranId = s.ran_id;
+      q.slotUrl = s.surveyUrl;
+      q.surveyUrl = s.surveyUrl;
+      q.evalUrl = s.evalUrl;
+      q.surveyCompleted = Boolean(s.surveyCompleted);
+      q.evalCompleted = Boolean(s.evalCompleted);
+      q.idSel = s.idSel;
+      q.kid = s.kid;
+      q.gid = s.gid || '0';
+      q.kstatIdSel = s.idSel;
+      q.kstatKid = s.kid;
+      q.kstatGid = s.gid || '0';
+      q.kstatMeta = { idSel: s.idSel, kid: s.kid, gid: s.gid || '0', mkCode: s.mkCode, regNum: s.regNum };
+    };
 
     let boundCount = 0;
     const usedSlots = new Set();
 
-    // 1차 패스: 상호명(점포명) 기준 매칭 (Kstat 슬롯에 실제 점포명이 입력된 경우)
+    // 1차 패스: 상호명(점포명) 기준 매칭 (Kstat 슬롯에 동일 점포명이 이미 입력된 경우에만 매칭)
     quotaDb.forEach((q) => {
       const qName = String(q.companyName || '').replace(/[\s\(\)·]/g, '').toLowerCase();
       const matchedSlot = slots.find(s => {
@@ -170,41 +196,30 @@ export function registerSyncRoutes({
 
       if (matchedSlot) {
         usedSlots.add(matchedSlot.ran_id);
-        q.slotIndex = matchedSlot.slotIndex;
-        q.slotExtra = matchedSlot.extraLabel;
-        q.ranId = matchedSlot.ran_id;
-        q.slotUrl = matchedSlot.surveyUrl;
-        q.surveyUrl = matchedSlot.surveyUrl;
-        q.evalUrl = matchedSlot.evalUrl;
-        q.surveyCompleted = matchedSlot.surveyCompleted;
-        q.evalCompleted = matchedSlot.evalCompleted;
-        q.idSel = matchedSlot.idSel;
-        q.kid = matchedSlot.kid;
-        q.gid = matchedSlot.gid || '0';
-        q.kstatMeta = { idSel: matchedSlot.idSel, kid: matchedSlot.kid, gid: matchedSlot.gid, mkCode: matchedSlot.mkCode, regNum: matchedSlot.regNum };
+        assignSlotFields(q, matchedSlot);
         boundCount++;
       }
     });
 
-    // 2차 패스: 미할당 쿼터에 잔여 슬롯 순차(1:1) 할당
-    const remainingSlots = slots.filter(s => !usedSlots.has(s.ran_id));
+    // 2차 패스: 미할당 쿼터는 반드시 '빈 슬롯(미완료 & 점포명 공란)'에만 (N)추가 번호 순으로 1:1 할당 (기존 완료 슬롯 보호)
+    const parseExtraOrder = (label = '') => {
+      const m = String(label).match(/\((\d+)\)/);
+      return m ? parseInt(m[1], 10) : Number.MAX_SAFE_INTEGER;
+    };
+    const isSlotOccupiedOrDone = (s) =>
+      Boolean(s.surveyCompleted || s.evalCompleted || String(s.storeName || '').trim().length > 0);
+
+    const skippedOccupiedCount = slots.filter(s => !usedSlots.has(s.ran_id) && isSlotOccupiedOrDone(s)).length;
+    const emptyRemainingSlots = slots
+      .filter(s => !usedSlots.has(s.ran_id) && !isSlotOccupiedOrDone(s))
+      .sort((a, b) => parseExtraOrder(a.extraLabel) - parseExtraOrder(b.extraLabel));
+
     let remIdx = 0;
     quotaDb.forEach((q) => {
-      if (!q.ranId && remIdx < remainingSlots.length) {
-        const s = remainingSlots[remIdx++];
+      if (!q.ranId && remIdx < emptyRemainingSlots.length) {
+        const s = emptyRemainingSlots[remIdx++];
         usedSlots.add(s.ran_id);
-        q.slotIndex = s.slotIndex;
-        q.slotExtra = s.extraLabel;
-        q.ranId = s.ran_id;
-        q.slotUrl = s.surveyUrl;
-        q.surveyUrl = s.surveyUrl;
-        q.evalUrl = s.evalUrl;
-        q.surveyCompleted = s.surveyCompleted;
-        q.evalCompleted = s.evalCompleted;
-        q.idSel = s.idSel;
-        q.kid = s.kid;
-        q.gid = s.gid || '0';
-        q.kstatMeta = { idSel: s.idSel, kid: s.kid, gid: s.gid, mkCode: s.mkCode, regNum: s.regNum };
+        assignSlotFields(q, s);
         boundCount++;
       }
     });
@@ -221,14 +236,19 @@ export function registerSyncRoutes({
       }
     }
 
+    const firstSlotUrl = quotaDb.find(q => q.slotUrl)?.slotUrl;
     CampaignStore.updateCampaign(campaign.id, {
       quotaDatabase: quotaDb,
       kstatListUrl: listUrl || campaign.kstatListUrl,
       kstatLoginId: effectiveLoginId,
-      kstatLoginPw: effectiveLoginPw
+      kstatLoginPw: effectiveLoginPw,
+      ...(firstSlotUrl ? { guidelineConfig: { ...(campaign.guidelineConfig || {}), surveyUrl: firstSlotUrl } } : {})
     });
 
-    logger.success(`[Kstat 슬롯 바인딩 완료] 캠페인 "${campaign.title}" (조사원: ${effectiveLoginId}) ➔ 총 ${boundCount}개 쿼터에 슬롯 바인딩 완료!`);
+    const skippedNotice = skippedOccupiedCount > 0
+      ? ` (기존 완료/기입력 슬롯 ${skippedOccupiedCount}개 제외, 빈 슬롯 우선 매칭)`
+      : '';
+    logger.success(`[Kstat 슬롯 바인딩 완료] 캠페인 "${campaign.title}" (조사원: ${effectiveLoginId}) ➔ 총 ${boundCount}/${quotaDb.length}개 쿼터에 슬롯 바인딩 완료!${skippedNotice}`);
     logger.broadcast({
       type: 'QUOTA_UPDATED',
       campaignId: campaign.id,
@@ -237,8 +257,10 @@ export function registerSyncRoutes({
 
     res.json({
       success: true,
-      message: `총 ${boundCount}개 쿼터에 케이스탯 슬롯 (조사원: ${effectiveLoginId})이 성공적으로 바인딩되었습니다.`,
+      message: `총 ${boundCount}/${quotaDb.length}개 쿼터에 케이스탯 빈 슬롯 (조사원: ${effectiveLoginId})이 바인딩되었습니다.${skippedNotice}`,
       boundCount,
+      skippedOccupiedCount,
+      emptySlotCount: emptyRemainingSlots.length,
       loginId: effectiveLoginId,
       totalQuotas: quotaDb.length,
       quotaDatabase: quotaDb
