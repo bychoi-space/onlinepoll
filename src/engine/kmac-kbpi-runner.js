@@ -1058,20 +1058,43 @@ async function findAndStartRespondentSlot({
 
   emitLog(`[슬롯 탐색] #${slotData.seq || slotData.index} ${slotData.name} (${region}/${gender}/${ageGroup}, 최종id=${finalId}, 고유번호=${uid}) 탐색... (URL: ${listPage.url()})`);
 
-  // GetData(/Cati/Capi/) 페이지당 표시 개수(ROW_PER_PAGE)가 있으면 100개 보기로 확장
-  const expandedRows = await listPage.evaluate(() => {
-    const sel = document.querySelector('select.ROW_PER_PAGE');
-    if (sel && sel.value !== '100') {
-      sel.value = '100';
-      sel.dispatchEvent(new Event('change', { bubbles: true }));
-      if (typeof $ !== 'undefined') $(sel).val('100').trigger('change');
-      return true;
+  // GetData(/Cati/Capi/) 페이지당 표시 개수(10개씩..100개씩/전체) 셀렉터가 있으면 '전체'(또는 최대치)로 확장
+  const expandListRowsToMax = async () => {
+    const changedTo = await listPage.evaluate(() => {
+      const selects = Array.from(document.querySelectorAll('select'));
+      for (const sel of selects) {
+        const opts = Array.from(sel.options || []).map(o => ({
+          val: String(o.value ?? ''),
+          txt: (o.textContent || '').trim()
+        }));
+        const isPageSizeSel =
+          sel.matches('select.ROW_PER_PAGE, [name*="per" i], [name*="size" i]') ||
+          opts.some(o => /^(20|30|50|100)(개씩|개|건)$/.test(o.txt));
+        if (!isPageSizeSel) continue;
+
+        const bestOpt =
+          opts.find(o => /^전체$/.test(o.txt) || /^(all|-1|9999|1000|500)$/i.test(o.val)) ||
+          ['500', '300', '200', '100']
+            .map(t => opts.find(o => o.val === t || new RegExp(`^${t}(개씩|개|건|\\b)`).test(o.txt)))
+            .find(Boolean);
+
+        if (bestOpt && String(sel.value) !== bestOpt.val) {
+          sel.value = bestOpt.val;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          if (typeof window.$ !== 'undefined') window.$(sel).val(bestOpt.val).trigger('change');
+          return bestOpt.txt || bestOpt.val;
+        }
+      }
+      return '';
+    }).catch(err => {
+      console.warn('[K-BPI 페이지 크기 확장 경고]', err.message);
+      return '';
+    });
+    if (changedTo) {
+      await listPage.waitForTimeout(1800);
     }
-    return false;
-  }).catch(() => false);
-  if (expandedRows) {
-    await listPage.waitForTimeout(1800);
-  }
+  };
+  await expandListRowsToMax();
 
   const scanCurrentDomForSlot = async () => {
     return listPage.evaluate(({ targetUid, targetFinalId, targetReg, targetGen, targetAg }) => {
