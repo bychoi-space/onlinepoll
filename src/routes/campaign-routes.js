@@ -37,6 +37,11 @@ import {
   RELIM_FORESTRY_MLIST_URL,
   RELIM_FORESTRY_SHEET_URL
 } from '../engine/relim-forestry-scraper.js';
+import {
+  DIGITAL_LITERACY_6699_ADMIN_URL,
+  DIGITAL_LITERACY_6699_GOOGLE_SHEET_URL,
+  syncDigitalLiteracy6699Portal
+} from '../engine/digital-literacy-6699-runner.js';
 
 export function registerCampaignRoutes({
   app,
@@ -920,6 +925,48 @@ export function registerCampaignRoutes({
       });
     }
 
+    // 2026년 제2차 성인디지털문해능력 예비조사(SNUM=6699) 전용 블루프린트 분기
+    if (campaign.surveyType === 'digital_literacy_6699') {
+      const litDefaultPolicy = {
+        stopBeforeComplete: true,
+        pacingMode: 'human',
+        targetDurationMinSec: 90,
+        targetDurationMaxSec: 150,
+        interSurveyDelayMinSec: 12,
+        interSurveyDelayMaxSec: 25,
+        qqChoice: 2,
+        allowScenarioSkip: true
+      };
+      const effectivePolicy = {
+        ...litDefaultPolicy,
+        ...(campaign.digitalLiteracyPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || {})
+      };
+      let bpJson = null;
+      try {
+        const bpPath = path.join(dataDir, 'digital_literacy_6699_blueprint.json');
+        if (fs.existsSync(bpPath)) {
+          bpJson = JSON.parse(fs.readFileSync(bpPath, 'utf-8'));
+        }
+      } catch (err) {
+        logger.warn(`[디지털문해6699 블루프린트 로드 경고] ${err.message}`);
+      }
+      return res.json({
+        surveyType: 'digital_literacy_6699',
+        policy: effectivePolicy,
+        blueprint: bpJson || {
+          title: '제2차 성인디지털문해능력 예비조사 (SNUM=6699)',
+          snum: 6699,
+          defaultPolicy: litDefaultPolicy,
+          portalUrl: DIGITAL_LITERACY_6699_ADMIN_URL
+        },
+        googleSheetUrl: campaign.googleSheetUrl || DIGITAL_LITERACY_6699_GOOGLE_SHEET_URL,
+        portalUrl: DIGITAL_LITERACY_6699_ADMIN_URL,
+        campaignTitle: campaign.title,
+        slotCount: (campaign.quotaDatabase || []).length,
+        hasCustomBaseline: !!(campaign.digitalLiteracyPolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline)
+      });
+    }
+
     // KMAC 2027년 한국산업의브랜드파워(K-BPI) 조사 전용 블루프린트 분기
     if (campaign.surveyType === 'kmac_kbpi') {
       const effectiveKbpiPolicy = {
@@ -1174,6 +1221,7 @@ export function registerCampaignRoutes({
     const isDaanalUnfairTrade = (campaign.surveyType === 'daanal_unfair_trade');
     const isPublicLangVulnerable = (campaign.surveyType === 'public_lang_vulnerable');
     const isMetrixDisability = (campaign.surveyType === 'metrix_disability');
+    const isDigitalLiteracy6699 = (campaign.surveyType === 'digital_literacy_6699');
 
     CampaignStore.updateCampaign(campaign.id, {
       masterBaseline: baseline,
@@ -1208,6 +1256,10 @@ export function registerCampaignRoutes({
       ...(isMetrixDisability ? {
         disabilityPolicy: baseline.policy || baseline.disabilityPolicy || baseline,
         surveyBlueprintPolicy: baseline.policy || baseline.disabilityPolicy || baseline
+      } : {}),
+      ...(isDigitalLiteracy6699 ? {
+        digitalLiteracyPolicy: baseline.policy || baseline.digitalLiteracyPolicy || baseline,
+        surveyBlueprintPolicy: baseline.policy || baseline.digitalLiteracyPolicy || baseline
       } : {}),
       ...(isKona ? { konaPolicy: baseline.policy || baseline } : {}),
       ...(isHrcEnergy ? { hrcEnergyPolicy: baseline.policy || baseline } : {}),
@@ -2549,6 +2601,71 @@ export function registerCampaignRoutes({
       });
     } catch (err) {
       logger.error('[K-BPI CAPI 읽기전용 응답 동기화 오류]', err);
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  /**
+   * 제2차 성인디지털문해능력 예비조사 (SNUM=6699) 포털(0201·0501) 실시간 진행상태 동기화
+   */
+  app.post('/api/campaigns/:id/sync-digital-literacy-6699', async (req, res) => {
+    try {
+      const campaign = CampaignStore.getCampaignById(req.params.id);
+      if (!campaign || campaign.surveyType !== 'digital_literacy_6699') {
+        return res.status(404).json({ error: '성인디지털문해능력(SNUM=6699) 캠페인을 찾을 수 없습니다.' });
+      }
+      const syncCheck = checkCanSyncCampaign(campaign.id);
+      if (!syncCheck.allowed) {
+        return res.status(409).json({ error: syncCheck.reason || '실행 중에는 동기화할 수 없습니다.' });
+      }
+
+      const syncRes = await syncDigitalLiteracy6699Portal(['0201', '0501']);
+      const quotaDb = Array.isArray(campaign.quotaDatabase) ? campaign.quotaDatabase : [];
+      let updatedCount = 0;
+      let completedCount = 0;
+      let inProgressCount = 0;
+
+      for (const item of quotaDb) {
+        const key = String(item.uid || `${item.hhid}_${item.memberNo}`);
+        const live = syncRes.byKey.get(key);
+        if (!live) continue;
+        item.portalState = live.state;
+        if (live.state === 'COMPLETE') {
+          completedCount++;
+          if (!item.surveyCompleted || item.quotaStatus !== 'completed') {
+            item.surveyCompleted = true;
+            item.quotaStatus = 'completed';
+            item.status = '완료(포털)';
+            item.progress = '100%';
+            item.completedAt = item.completedAt || new Date().toISOString();
+            updatedCount++;
+          }
+        } else if (live.state === 'IN_PROGRESS') {
+          inProgressCount++;
+          if (item.quotaStatus !== 'pilot_done' && !item.surveyCompleted) {
+            item.status = '진행중(포털)';
+            updatedCount++;
+          }
+        }
+      }
+
+      CampaignStore.updateCampaign(campaign.id, {
+        quotaDatabase: quotaDb,
+        status: completedCount >= quotaDb.length ? 'completed' : 'ready'
+      });
+
+      logger.success(`[디지털문해6699 포털 동기화] 완료=${completedCount}명, 진행중=${inProgressCount}명, 갱신=${updatedCount}건`);
+      res.json({
+        success: true,
+        syncedAt: syncRes.syncedAt,
+        summaries: syncRes.summaries,
+        completedCount,
+        inProgressCount,
+        updatedCount,
+        totalCount: quotaDb.length
+      });
+    } catch (err) {
+      logger.error('[디지털문해6699 포털 동기화 오류]', err);
       res.status(500).json({ error: err.message });
     }
   });

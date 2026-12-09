@@ -167,6 +167,15 @@ export const SURVEY_UI_REGISTRY = {
     timelineTitle: '장애인 재난안전 실태조사 자동화 타임라인',
     timelineSteps: ['QQ/SQ', 'A.장애특성', 'B~E.취약·대비', 'F~G.복구·욕구', 'DQ2(답례품)', 'DDQ(안전대기)']
   },
+  digital_literacy_6699: {
+    surveyType: 'digital_literacy_6699',
+    agency: 'g-smartdata',
+    agencyLabel: '글로벌알앤씨 (SNUM=6699)',
+    quotaType: 'b2c',
+    modalLabel: '2026년 제2차 성인디지털문해능력 예비조사 (SNUM=6699)',
+    timelineTitle: '제2차 성인디지털문해능력 예비조사 타임라인',
+    timelineSteps: ['SQ/A.스크리닝', 'B1~B35.객관식', 'B36~B40.실습', 'C.활용·교육', 'DQ.인구통계', 'QQ(99%대기)']
+  },
   metrix_disability_semi_auto: {
     surveyType: 'metrix_disability_semi_auto',
     agency: 'metrix',

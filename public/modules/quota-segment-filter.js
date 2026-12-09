@@ -30,7 +30,7 @@ export function isQuotaItemDone(item = {}, surveyType = '') {
   if (qs === 'completed' || st === '완료' || st === '조사완료' || st === '완료(c)' || st.includes('완료(100%)')) {
     return true;
   }
-  if (surveyType === 'metrix_seoul_panel' || surveyType === 'gallup_return_farm' || surveyType === 'relim_forestry' || surveyType === 'energy_transport_private' || surveyType === 'energy_transport_commercial' || surveyType === 'public_lang_vulnerable' || surveyType === 'metrix_disability') {
+  if (surveyType === 'metrix_seoul_panel' || surveyType === 'gallup_return_farm' || surveyType === 'relim_forestry' || surveyType === 'energy_transport_private' || surveyType === 'energy_transport_commercial' || surveyType === 'public_lang_vulnerable' || surveyType === 'metrix_disability' || surveyType === 'digital_literacy_6699') {
     if (qs === 'pilot_done' || st.includes('99%') || st.includes('완료직전')) return true;
   }
   if (surveyType === 'metrix_panel') {
@@ -39,7 +39,7 @@ export function isQuotaItemDone(item = {}, surveyType = '') {
   return false;
 }
 
-const AGE_SORT_ORDER = ['10대', '20대', '30대', '40대', '50대', '60대', '70대', '70대+'];
+const AGE_SORT_ORDER = ['10대', '20대', '30대', '40대', '50대', '60대', '70대', '70대+', '80대'];
 const GENDER_SORT_ORDER = ['남', '남성', '여', '여성'];
 
 function compareSegmentKeys(a, b) {
@@ -63,6 +63,38 @@ function compareSegmentKeys(a, b) {
  */
 export function resolveSurveySegmentAxes(surveyType = '', db = []) {
   if (!Array.isArray(db) || db.length === 0) return [];
+
+  if (surveyType === 'digital_literacy_6699') {
+    return [
+      {
+        id: 'zone',
+        label: '집계구·계정별 (권장 · 작전1동 0201 20명 / 구월1동 0501 20명)',
+        shortLabel: '집계구별',
+        extractor: (it) => `${it.loginCode || ''} · ${it.zone || '미지정'}`.trim()
+      },
+      {
+        id: 'age_group',
+        label: '연령대별 (20대~80대 · 오답률/실습 난이도 그룹)',
+        shortLabel: '연령대별',
+        extractor: (it) => String(it.ageGroup || '기타')
+      },
+      {
+        id: 'scenario_load',
+        label: '실습과제 수행 수별 (0개 스킵 ~ 5개 전체)',
+        shortLabel: '실습수행별',
+        extractor: (it) => {
+          const cnt = Number(it.scenarioRunCount ?? 0);
+          return cnt === 0 ? '0개 (전체 스킵)' : `${cnt}개 수행`;
+        }
+      },
+      {
+        id: 'household',
+        label: '가구번호별 (02-01-01 ~ 05-01-10)',
+        shortLabel: '가구별',
+        extractor: (it) => String(it.hhid || '미지정')
+      }
+    ];
+  }
 
   if (surveyType === 'metrix_disability') {
     return [

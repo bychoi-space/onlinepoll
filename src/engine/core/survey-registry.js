@@ -258,6 +258,22 @@ export const SURVEY_ENGINE_CATALOG = Object.freeze({
     haltBatchOnItemError: false,
     defaultSafetyGuard: true
   },
+  digital_literacy_6699: {
+    surveyType: 'digital_literacy_6699',
+    label: '글로벌알앤씨 제2차 성인디지털문해능력 예비조사 (SNUM=6699)',
+    shortLabel: '성인디지털문해능력 조사',
+    agency: 'g-smartdata',
+    agencyLabel: '글로벌알앤씨(국가평생교육진흥원)',
+    category: 'special',
+    quotaType: 'b2c',
+    defaultTitle: '2026년 제2차 성인디지털문해능력 예비조사 (작전1동·구월1동 40명)',
+    defaultSurveyUrl: 'https://g-smartdata.co.kr/Custom/6699/household/admin.html',
+    policyKey: 'digitalLiteracyPolicy',
+    legacyPolicyKeys: ['surveyBlueprintPolicy'],
+    blueprintFile: 'digital_literacy_6699_blueprint.json',
+    haltBatchOnItemError: false,
+    defaultSafetyGuard: true
+  },
   generic_b2c: {
     surveyType: 'generic_b2c',
     label: '일반 개인(B2C) 온라인 설문조사 (표준 DOM)',
@@ -392,6 +408,9 @@ export function inferSurveyTypeFromQuotaMeta({ fileName = '', surveyType = '', s
   if (explicit && SURVEY_ENGINE_CATALOG[explicit]) return explicit;
 
   const hay = `${fileName} ${source} ${title}`.toLowerCase();
+  if (hay.includes('digital_literacy_6699') || hay.includes('성인디지털문해') || hay.includes('디지털문해능력') || hay.includes('6699')) {
+    return 'digital_literacy_6699';
+  }
   if (hay.includes('disability_disaster') || hay.includes('장애인 재난안전') || hay.includes('장애인_재난안전')) {
     return 'metrix_disability';
   }

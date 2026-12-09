@@ -2552,6 +2552,103 @@ export function seedInitialCampaigns({
     } catch (disErr) {
       console.warn('[CampaignSeeder] 장애인 재난안전 캠페인 시드 경고:', disErr.message);
     }
+
+    // 2026년 제2차 성인디지털문해능력 예비조사 (SNUM=6699 · 작전1동 0201 20명 + 구월1동 0501 20명 = 40명) 자동 시드
+    try {
+      const litQuotaPath = path.join(quotasDir, 'quota_digital_literacy_6699_all_40.json');
+      if (fs.existsSync(litQuotaPath)) {
+        const litDoc = JSON.parse(fs.readFileSync(litQuotaPath, 'utf-8'));
+        const litItems = Array.isArray(litDoc.items) ? litDoc.items : (Array.isArray(litDoc.data) ? litDoc.data : []);
+        if (litItems.length > 0) {
+          const litCampId = 'camp_digital_literacy_6699_40';
+          const defaultLitPolicy = {
+            stopBeforeComplete: true,
+            pacingMode: 'human',
+            targetDurationMinSec: 90,
+            targetDurationMaxSec: 150,
+            interSurveyDelayMinSec: 12,
+            interSurveyDelayMaxSec: 25,
+            qqChoice: 2,
+            allowScenarioSkip: true
+          };
+
+          const buildLitRows = (existingMap = new Map()) => litItems.map((r, idx) => {
+            const uidStr = String(r.uid || `${r.hhid}_${r.memberNo}`);
+            const prev = existingMap.get(uidStr);
+            const isCompleted = Boolean(prev?.surveyCompleted || prev?.quotaStatus === 'completed' || r.surveyCompleted);
+            const isPilotDone = !isCompleted && Boolean(prev?.quotaStatus === 'pilot_done');
+            return {
+              ...r,
+              index: idx + 1,
+              seq: idx + 1,
+              uid: uidStr,
+              slotUrl: prev?.slotUrl || r.slotUrl || '',
+              surveyUrl: prev?.surveyUrl || r.surveyUrl || '',
+              quotaStatus: isCompleted ? 'completed' : (isPilotDone ? 'pilot_done' : 'ready'),
+              status: isCompleted ? (prev?.status || '완료(포털)') : (isPilotDone ? (prev?.status || '완료직전대기(QQ)') : '대기중'),
+              progress: isCompleted ? '100%' : (isPilotDone ? (prev?.progress || '99% (QQ 대기)') : '0%'),
+              surveyCompleted: isCompleted,
+              portalState: isCompleted ? 'COMPLETE' : (prev?.portalState || r.portalState || 'NOT_STARTED'),
+              durationSec: prev?.durationSec ?? null,
+              submittedAnswers: prev?.submittedAnswers || r.submittedAnswers || undefined,
+              capturedSteps: prev?.capturedSteps || r.capturedSteps || undefined,
+              completedAt: isCompleted ? (prev?.completedAt || new Date().toISOString()) : null,
+              pilotAt: prev?.pilotAt || null
+            };
+          });
+
+          const allNowLit = CampaignStore.getAllCampaigns();
+          const existingLit = allNowLit.find(c => c.id === litCampId);
+          if (!existingLit) {
+            const rows = buildLitRows();
+            const doneCnt = rows.filter(x => x.surveyCompleted).length;
+            CampaignStore.createCampaign({
+              id: litCampId,
+              title: '2026년 제2차 성인디지털문해능력 예비조사 (작전1동·구월1동 40명)',
+              description: '국가평생교육진흥원 / 글로벌알앤씨 SNUM=6699 · 작전1동(0201) 10가구 20명 + 구월1동(0501) 10가구 20명 · 연령대별 오답률(B1~B35) + 실습과제(B36~B40) 선택 수행 · QQ(99%) 안전 대기',
+              quotaType: 'b2c',
+              surveyType: 'digital_literacy_6699',
+              status: doneCnt >= rows.length ? 'completed' : 'ready',
+              quotaSourceFile: 'quota_digital_literacy_6699_all_40.json',
+              googleSheetUrl: litDoc.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1ksmxxuIlNGmBh90i5_agX5N1xOWOzFR40dEidWiuthM/edit',
+              digitalLiteracyPolicy: defaultLitPolicy,
+              surveyBlueprintPolicy: defaultLitPolicy,
+              masterBaseline: { policy: defaultLitPolicy },
+              hasMasterBlueprint: true,
+              guidelineConfig: {
+                surveyUrl: litDoc.portalUrl || 'https://g-smartdata.co.kr/Custom/6699/household/admin.html',
+                topic: '제2차 성인디지털문해능력 예비조사 (SNUM=6699)',
+                engine: 'digital_literacy_6699',
+                headless: true
+              },
+              quotaDatabase: rows
+            });
+          } else {
+            const prevMap = new Map((existingLit.quotaDatabase || []).map(x => [String(x.uid || `${x.hhid}_${x.memberNo}`), x]));
+            const rows = buildLitRows(prevMap);
+            const doneCnt = rows.filter(x => x.surveyCompleted).length;
+            const nextStatus = doneCnt >= rows.length ? 'completed' : 'ready';
+            const mergedPol = {
+              ...defaultLitPolicy,
+              ...(existingLit.digitalLiteracyPolicy || existingLit.surveyBlueprintPolicy || {})
+            };
+            if (existingLit.surveyType !== 'digital_literacy_6699' || (existingLit.quotaDatabase || []).length !== rows.length || !existingLit.digitalLiteracyPolicy) {
+              CampaignStore.updateCampaign(litCampId, {
+                surveyType: 'digital_literacy_6699',
+                status: nextStatus,
+                digitalLiteracyPolicy: mergedPol,
+                surveyBlueprintPolicy: mergedPol,
+                masterBaseline: existingLit.masterBaseline || { policy: mergedPol },
+                hasMasterBlueprint: true,
+                quotaDatabase: rows
+              });
+            }
+          }
+        }
+      }
+    } catch (litErr) {
+      console.warn('[CampaignSeeder] 성인디지털문해능력(SNUM=6699) 캠페인 시드 경고:', litErr.message);
+    }
   } catch (err) {
     console.warn('[CampaignSeeder] 초기 캠페인 시드 처리 경고:', err.message);
   }

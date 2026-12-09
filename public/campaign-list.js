@@ -295,7 +295,7 @@ runDashboardWhenReady(() => {
     const desc = String(c.description || '').toLowerCase();
 
     // 1순위: surveyType 명시적 판별
-    if (['hrc_energy', 'globalri_literacy', 'gallup_return_farm', 'gallup_agriwork', 'kona_youth', 'kmac_kbpi', 'relim_forestry', 'energy_transport_private', 'energy_transport_commercial', 'public_lang_vulnerable', 'metrix_disability', 'metrix_disability_semi_auto'].includes(type)) {
+    if (['hrc_energy', 'globalri_literacy', 'gallup_return_farm', 'gallup_agriwork', 'kona_youth', 'kmac_kbpi', 'relim_forestry', 'energy_transport_private', 'energy_transport_commercial', 'public_lang_vulnerable', 'metrix_disability', 'metrix_disability_semi_auto', 'digital_literacy_6699'].includes(type)) {
       return 'special';
     }
     if (type === 'metrix_panel' || type === 'metrix_seoul_panel') return 'smallbiz';
@@ -334,6 +334,9 @@ runDashboardWhenReady(() => {
 
   function getCategoryMeta(catKey, surveyType = '') {
     const sType = String(surveyType || '').toLowerCase();
+    if (sType === 'digital_literacy_6699') {
+      return { label: '성인디지털문해 (SNUM=6699)', icon: 'fa-tablet-screen-button', class: 'special' };
+    }
     if (sType === 'public_lang_vulnerable') {
       return { label: '공공언어 [취약계층]', icon: 'fa-language', class: 'special' };
     }
@@ -510,6 +513,7 @@ runDashboardWhenReady(() => {
     const isEnergyTransportCommercial = (sType === 'energy_transport_commercial');
     const isMetrixDisability = (sType === 'metrix_disability');
     const isDisabilitySemiAuto = (sType === 'metrix_disability_semi_auto');
+    const isDigitalLiteracy6699 = (sType === 'digital_literacy_6699');
     const isPublicLangVulnerable = (sType === 'public_lang_vulnerable');
     const isAssoc = (cat === 'assoc');
     const isSmallBiz = (cat === 'smallbiz');
@@ -525,12 +529,15 @@ runDashboardWhenReady(() => {
       ? (c.quotaDatabase || []).filter(q => q.selectionType === '선정' && (q.quotaStatus === 'completed' || q.status === '완료')).length
       : 0;
     const doneItemCount = (c.quotaDatabase || []).filter(q =>
-      q.isPriorCompleted === true || q.quotaStatus === 'completed' || q.quotaStatus === 'used' || q.status === '완료' || q.status === '완료(c)' || String(q.status || '').includes('완료(100%)') || q.surveyCompleted === true || q.serverStatus === '99'
+      q.isPriorCompleted === true || q.quotaStatus === 'completed' || q.quotaStatus === 'used' || q.status === '완료' || q.status === '완료(c)' || String(q.status || '').includes('완료(100%)') || String(q.status || '').includes('완료(포털)') || q.surveyCompleted === true || q.serverStatus === '99'
     ).length;
 
     const isMetrixSeoul = (sType === 'metrix_seoul_panel');
     let quotaLabel = '점포 경영실태 (15단계)';
-    if (isMetrixDisability) {
+    if (isDigitalLiteracy6699) {
+      const waitQqCount = (c.quotaDatabase || []).filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('완료직전') || String(q.status || '').includes('QQ')).length;
+      quotaLabel = `작전1동 20 · 구월1동 20 (QQ대기 ${waitQqCount} · 완료 ${doneItemCount}/${dbCount || 40}명)`;
+    } else if (isMetrixDisability) {
       const waitDisCount = (c.quotaDatabase || []).filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('완료직전') || String(q.status || '').includes('DDQ')).length;
       quotaLabel = `강영미 22 · 김정례 22 · 센터 4 (DDQ대기 ${waitDisCount} · 완료 ${doneItemCount}/${dbCount || 44}부)`;
     } else if (isDisabilitySemiAuto) {
@@ -1781,8 +1788,9 @@ runDashboardWhenReady(() => {
     const market = String(q.marketName || '').toLowerCase();
 
     if (
-      ['hrc_energy', 'globalri_literacy', 'gallup_return_farm', 'gallup_agriwork', 'kona_youth', 'kmac_kbpi', 'relim_forestry', 'energy_transport_private', 'energy_transport_commercial', 'public_lang_vulnerable', 'metrix_disability', 'metrix_disability_semi_auto'].includes(sType) ||
-      ['HRC_ENERGY_BUILDING', 'GLOBALRI_ADULT_LITERACY', 'GALLUP_RETURN_FARM', 'GALLUP_AGRIWORK_2025', 'KONA_YOUTH', 'KMAC_KBPI_2027', 'RELIM_FORESTRY_2025', 'ENERGY_TRANSPORT_PRIVATE_2026', 'ENERGY_TRANSPORT_COMMERCIAL_2026', 'PUBLIC_LANG_2026', 'METRIX_DISABILITY_2026'].includes(qType) ||
+      ['hrc_energy', 'globalri_literacy', 'gallup_return_farm', 'gallup_agriwork', 'kona_youth', 'kmac_kbpi', 'relim_forestry', 'energy_transport_private', 'energy_transport_commercial', 'public_lang_vulnerable', 'metrix_disability', 'metrix_disability_semi_auto', 'digital_literacy_6699'].includes(sType) ||
+      ['HRC_ENERGY_BUILDING', 'GLOBALRI_ADULT_LITERACY', 'GALLUP_RETURN_FARM', 'GALLUP_AGRIWORK_2025', 'KONA_YOUTH', 'KMAC_KBPI_2027', 'RELIM_FORESTRY_2025', 'ENERGY_TRANSPORT_PRIVATE_2026', 'ENERGY_TRANSPORT_COMMERCIAL_2026', 'PUBLIC_LANG_2026', 'METRIX_DISABILITY_2026', 'DIGITAL_LITERACY_6699'].includes(qType) ||
+      fileName.includes('digital_literacy_6699') ||
       fileName.includes('public_lang') ||
       fileName.includes('disability') ||
       fileName.includes('hrc_energy') ||

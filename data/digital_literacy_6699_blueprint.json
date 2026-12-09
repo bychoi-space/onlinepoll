@@ -1,0 +1,463 @@
+{
+  "surveyType": "digital_literacy_6699",
+  "snum": 6699,
+  "title": "제2차 성인디지털문해능력 예비조사 (SNUM=6699)",
+  "agency": "글로벌알앤씨 / 국가평생교육진흥원",
+  "portalUrl": "https://g-smartdata.co.kr/Custom/6699/household/admin.html",
+  "googleSheetUrl": "https://docs.google.com/spreadsheets/d/1ksmxxuIlNGmBh90i5_agX5N1xOWOzFR40dEidWiuthM/edit",
+  "sourceSheetUrl": "https://docs.google.com/spreadsheets/d/1opQLW6BNbJ0RLUnUKl4v_aa_YVsiV5m6dD5G1j34FHA/edit?gid=87457305#gid=87457305",
+  "zones": [
+    {
+      "loginCode": "0201",
+      "pnid": "02-01",
+      "label": "작전1동(아파트)",
+      "areaCode": "23070560010003",
+      "address": "인천 계양구 작전1동",
+      "targetCount": 20,
+      "households": 10
+    },
+    {
+      "loginCode": "0501",
+      "pnid": "05-01",
+      "label": "구월1동(일반)",
+      "areaCode": "23050510010007",
+      "address": "인천 남동구 구월1동",
+      "targetCount": 20,
+      "households": 10
+    }
+  ],
+  "defaultPolicy": {
+    "stopBeforeComplete": true,
+    "pacingMode": "human",
+    "targetDurationMinSec": 90,
+    "targetDurationMaxSec": 150,
+    "interSurveyDelayMinSec": 12,
+    "interSurveyDelayMaxSec": 25,
+    "qqChoice": 2,
+    "allowScenarioSkip": true
+  },
+  "ageGroupRules": [
+    {
+      "ageGroup": "20대",
+      "wrongRange": "1~3문항 (2.9~8.6%)",
+      "scenarios": "4~5과제 수행 (B36~B40)"
+    },
+    {
+      "ageGroup": "30대",
+      "wrongRange": "2~4문항 (5.7~11.4%)",
+      "scenarios": "4~5과제 수행 (B36·B37·B38·B40 + B39 선택)"
+    },
+    {
+      "ageGroup": "40대",
+      "wrongRange": "4~6문항 (11.4~17.1%)",
+      "scenarios": "3~4과제 수행 (B36·B38·B40 중심)"
+    },
+    {
+      "ageGroup": "50대",
+      "wrongRange": "6~9문항 (17.1~25.7%)",
+      "scenarios": "2~3과제 수행 (B38·B40·B36 중 선택)"
+    },
+    {
+      "ageGroup": "60대",
+      "wrongRange": "10~14문항 (28.6~40.0%)",
+      "scenarios": "1~2과제 수행 (B38 중심 + 부분수행)"
+    },
+    {
+      "ageGroup": "70대",
+      "wrongRange": "15~19문항 (42.9~54.3%)",
+      "scenarios": "0~1과제 수행 (B38 부분 또는 스킵)"
+    },
+    {
+      "ageGroup": "80대",
+      "wrongRange": "20~23문항 (57.1~65.7%)",
+      "scenarios": "0과제 (전체 스킵)"
+    }
+  ],
+  "bKey": [
+    {
+      "name": "B1",
+      "answer": 1,
+      "difficulty": 1,
+      "distractors": [
+        2,
+        3,
+        4
+      ],
+      "summary": "무선 이어폰 연결 기능 (블루투스)"
+    },
+    {
+      "name": "B2",
+      "answer": 2,
+      "difficulty": 1,
+      "distractors": [
+        1,
+        3,
+        4
+      ],
+      "summary": "스마트폰 홈 화면 배지 해석 (미확인 문자)"
+    },
+    {
+      "name": "B3",
+      "answer": 3,
+      "difficulty": 1,
+      "distractors": [
+        1,
+        2,
+        4
+      ],
+      "summary": "주말 제주도 비 여부 검색어"
+    },
+    {
+      "name": "B4",
+      "answer": 1,
+      "difficulty": 2,
+      "distractors": [
+        2,
+        3,
+        4
+      ],
+      "summary": "동영상 소리 O / 벨소리만 작을 때 해결"
+    },
+    {
+      "name": "B5",
+      "answer": 4,
+      "difficulty": 1,
+      "distractors": [
+        1,
+        2,
+        3
+      ],
+      "summary": "온라인 대화 주의사항 적절하지 않은 것"
+    },
+    {
+      "name": "B6",
+      "answer": 3,
+      "difficulty": 2,
+      "distractors": [
+        4,
+        2,
+        1
+      ],
+      "summary": "문서+이메일 작성 시 미사용 자판 (윈도우키)"
+    },
+    {
+      "name": "B7",
+      "answer": 4,
+      "difficulty": 2,
+      "distractors": [
+        2,
+        1,
+        3
+      ],
+      "summary": "해외여행 블로그 글 확인 후 바람직한 행동"
+    },
+    {
+      "name": "B8",
+      "answer": 2,
+      "difficulty": 3,
+      "distractors": [
+        1,
+        4,
+        3
+      ],
+      "summary": "ZOOM 화상회의 화면 해석 (음소거 아님)"
+    },
+    {
+      "name": "B9",
+      "answer": 2,
+      "difficulty": 2,
+      "distractors": [
+        3,
+        1,
+        4
+      ],
+      "summary": "인터넷 사진 폴더 저장 메뉴"
+    },
+    {
+      "name": "B10",
+      "answer": 3,
+      "difficulty": 3,
+      "distractors": [
+        1,
+        2,
+        4
+      ],
+      "summary": "사진 보정 기능 조합 (밝기·기울기·자르기)"
+    },
+    {
+      "name": "B11",
+      "answer": 3,
+      "difficulty": 1,
+      "distractors": [
+        2,
+        1,
+        4
+      ],
+      "summary": "마트 양말 실시간 가족 확인 (영상통화)"
+    },
+    {
+      "name": "B12",
+      "answer": 1,
+      "difficulty": 1,
+      "distractors": [
+        2,
+        4,
+        3
+      ],
+      "summary": "올린 영상 공유 방법"
+    },
+    {
+      "name": "B13",
+      "answer": 4,
+      "difficulty": 2,
+      "distractors": [
+        2,
+        1,
+        3
+      ],
+      "summary": "온라인 정보 정확성 판단"
+    },
+    {
+      "name": "B14",
+      "answer": 2,
+      "difficulty": 1,
+      "distractors": [
+        3,
+        4,
+        1
+      ],
+      "summary": "타 지역 계정 접속 알림 대응"
+    },
+    {
+      "name": "B15",
+      "answer": 3,
+      "difficulty": 2,
+      "distractors": [
+        1,
+        4,
+        2
+      ],
+      "summary": "카페 가장 안전한 와이파이 (자물쇠 보안)"
+    },
+    {
+      "name": "B16",
+      "answer": 1,
+      "difficulty": 3,
+      "distractors": [
+        4,
+        2,
+        3
+      ],
+      "summary": "로그인 오류 원인 (작업표시줄 한글 입력)"
+    },
+    {
+      "name": "B17",
+      "answer": 1,
+      "difficulty": 2,
+      "distractors": [
+        2,
+        3,
+        4
+      ],
+      "summary": "카톡 지인 사칭 송금 요구 대응"
+    },
+    {
+      "name": "B18",
+      "answer": 2,
+      "difficulty": 2,
+      "distractors": [
+        3,
+        4,
+        1
+      ],
+      "summary": "저작권 침해 행동 (드라마 파일 재전달)"
+    },
+    {
+      "name": "B19",
+      "answer": 4,
+      "difficulty": 1,
+      "distractors": [
+        2,
+        3,
+        1
+      ],
+      "summary": "건강보조식품 구매 전 확인"
+    },
+    {
+      "name": "B20",
+      "answer": 3,
+      "difficulty": 2,
+      "distractors": [
+        1,
+        4,
+        2
+      ],
+      "summary": "검색·생성형 AI 정보 특성"
+    },
+    {
+      "name": "B21",
+      "answer": 3,
+      "difficulty": 2,
+      "distractors": [
+        4,
+        2,
+        1
+      ],
+      "summary": "동호회 단톡방 주제 이탈 대응"
+    },
+    {
+      "name": "B22",
+      "answer": 2,
+      "difficulty": 2,
+      "distractors": [
+        1,
+        3,
+        4
+      ],
+      "summary": "즐겨찾기(북마크) 설명"
+    },
+    {
+      "name": "B23",
+      "answer": 4,
+      "difficulty": 1,
+      "distractors": [
+        3,
+        1,
+        2
+      ],
+      "summary": "인터넷 검색 불가 아이콘 (메일 앱)"
+    },
+    {
+      "name": "B24",
+      "answer": 3,
+      "difficulty": 3,
+      "distractors": [
+        1,
+        2,
+        4
+      ],
+      "summary": "동창회 30명 다항목 취합 (온라인 설문)"
+    },
+    {
+      "name": "B25",
+      "answer": 1,
+      "difficulty": 3,
+      "distractors": [
+        4,
+        2,
+        3
+      ],
+      "summary": "검색 엔진 기능 적절하지 않은 것 (광고 제외)"
+    },
+    {
+      "name": "B26",
+      "answer": 4,
+      "difficulty": 1,
+      "distractors": [
+        2,
+        1,
+        3
+      ],
+      "summary": "문자 글자 작을 때 해결 (설정 글자크기)"
+    },
+    {
+      "name": "B27",
+      "answer": 1,
+      "difficulty": 1,
+      "distractors": [
+        4,
+        2,
+        3
+      ],
+      "summary": "스마트폰 저장공간 부족 해결"
+    },
+    {
+      "name": "B28",
+      "answer": 4,
+      "difficulty": 2,
+      "distractors": [
+        3,
+        2,
+        1
+      ],
+      "summary": "AI 요금제 추천 질문 프롬프트"
+    },
+    {
+      "name": "B29",
+      "answer": 2,
+      "difficulty": 2,
+      "distractors": [
+        3,
+        1,
+        4
+      ],
+      "summary": "AI 2024년 기준 응답 재질문"
+    },
+    {
+      "name": "B30",
+      "answer": 4,
+      "difficulty": 2,
+      "distractors": [
+        3,
+        2,
+        1
+      ],
+      "summary": "루머+AI 긍정 답변 시 사실 확인 (시·군청 공지)"
+    },
+    {
+      "name": "B31",
+      "answer": 2,
+      "difficulty": 2,
+      "distractors": [
+        3,
+        1,
+        4
+      ],
+      "summary": "유튜브 유사 영상 추천 이유 (시청 이력)"
+    },
+    {
+      "name": "B32",
+      "answer": 4,
+      "difficulty": 2,
+      "distractors": [
+        3,
+        2,
+        1
+      ],
+      "summary": "카페 반대 댓글 건강한 소통 대응"
+    },
+    {
+      "name": "B33",
+      "answer": 2,
+      "difficulty": 3,
+      "distractors": [
+        4,
+        3,
+        1
+      ],
+      "summary": "처방전 AI 질문 시 개인정보 보호"
+    },
+    {
+      "name": "B34",
+      "answer": 1,
+      "difficulty": 3,
+      "distractors": [
+        2,
+        3,
+        4
+      ],
+      "summary": "가족사진 배경 타인 제거 (AI 지우기)"
+    },
+    {
+      "name": "B35",
+      "answer": 1,
+      "difficulty": 3,
+      "distractors": [
+        2,
+        3,
+        4
+      ],
+      "summary": "집들이 안내문 AI 작성 프롬프트"
+    }
+  ]
+}
