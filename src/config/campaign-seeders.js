@@ -1823,6 +1823,7 @@ export function seedInitialCampaigns({
           loginId: 'A105',
           surveyorName: '김정례',
           file: 'quota_energy_transport_private_a105.json',
+          regionDesc: '서울 12건 + 인천 18건 + 경기 16건',
           summary: '승합 19건 + 화물 27건'
         },
         {
@@ -1830,7 +1831,16 @@ export function seedInitialCampaigns({
           loginId: 'A101',
           surveyorName: '강영미',
           file: 'quota_energy_transport_private_a101.json',
+          regionDesc: '서울 12건 + 인천 18건 + 경기 16건',
           summary: '승합 20건 + 화물 26건'
+        },
+        {
+          id: 'camp_energy_transport_private_a119',
+          loginId: 'A119',
+          surveyorName: '지연옥',
+          file: 'quota_energy_transport_private_a119.json',
+          regionDesc: '서울 12건 + 경기 17건',
+          summary: '승합 12건 + 화물 17건'
         }
       ];
 
@@ -1857,8 +1867,8 @@ export function seedInitialCampaigns({
         if (!existingEtp) {
           CampaignStore.createCampaign({
             id: pSpec.id,
-            title: `[글로벌리서치] 2026년 에너지총조사 (수송부문 - 자가용·관용차) - ${pSpec.loginId} ${pSpec.surveyorName} (46건)`,
-            description: `g-smartdata.co.kr Contact(SNUM=6470) ➔ seolmoon.com(GR20260827-1-001-03) · 서울 12건 + 인천 18건 + 경기 16건 = 총 46건(${pSpec.summary}) · KEEI 5중 물리·에너지 수지 균형 공식 · 차종별 개인/관용 현실배분 · 1,138인 통합 페르소나 DB · AGREE/GIFT01(99%) 완료직전 안전 대기`,
+            title: `[글로벌리서치] 2026년 에너지총조사 (수송부문 - 자가용·관용차) - ${pSpec.loginId} ${pSpec.surveyorName} (${etpList.length}건)`,
+            description: `g-smartdata.co.kr Contact(SNUM=6470) ➔ seolmoon.com(GR20260827-1-001-03) · ${pSpec.regionDesc} = 총 ${etpList.length}건(${pSpec.summary}) · KEEI 5중 물리·에너지 수지 균형 공식 · 차종별 개인/관용 현실배분 · 1,138인 통합 페르소나 DB · AGREE/GIFT01(99%) 완료직전 안전 대기`,
             quotaType: 'b2b',
             surveyType: 'energy_transport_private',
             loginId: pSpec.loginId,
@@ -1928,13 +1938,22 @@ export function seedInitialCampaigns({
           id: 'camp_energy_transport_commercial_a105',
           loginId: 'A105',
           surveyorName: '김정례',
-          file: 'quota_energy_transport_commercial_a105.json'
+          file: 'quota_energy_transport_commercial_a105.json',
+          regionDesc: '서울 8건(택시5·화물3) + 인천 8건(택시4·화물4) + 경기 7건(택시3·화물4)'
         },
         {
           id: 'camp_energy_transport_commercial_a101',
           loginId: 'A101',
           surveyorName: '강영미',
-          file: 'quota_energy_transport_commercial_a101.json'
+          file: 'quota_energy_transport_commercial_a101.json',
+          regionDesc: '서울 8건(택시5·화물3) + 인천 8건(택시4·화물4) + 경기 7건(택시3·화물4)'
+        },
+        {
+          id: 'camp_energy_transport_commercial_a119',
+          loginId: 'A119',
+          surveyorName: '지연옥',
+          file: 'quota_energy_transport_commercial_a119.json',
+          regionDesc: '서울 8건(택시5·화물3) + 경기 7건(택시3·화물4)'
         }
       ];
 
@@ -1966,8 +1985,8 @@ export function seedInitialCampaigns({
         if (!existingEtc) {
           CampaignStore.createCampaign({
             id: cSpec.id,
-            title: `[글로벌리서치] 2026년 에너지총조사 (수송부문 - 개인택시·개인화물) - ${cSpec.loginId} ${cSpec.surveyorName} (23건)`,
-            description: `GIFT(gift.globalri.it [면접원]) ➔ svybx.kr(PID=S21756wrhm32) · 서울 8건(택시5·화물3) + 인천 8건(택시4·화물4) + 경기 7건(택시3·화물4) = 총 23건 · 실측 DB 010 연락처 무중복 배정 · KEEI 에너지수지(소비량=주행÷연비) 100% 일치 · Out.asp 직전 99% 안전 대기`,
+            title: `[글로벌리서치] 2026년 에너지총조사 (수송부문 - 개인택시·개인화물) - ${cSpec.loginId} ${cSpec.surveyorName} (${etcList.length}건)`,
+            description: `GIFT(gift.globalri.it [면접원]) ➔ svybx.kr(PID=S21756wrhm32) · ${cSpec.regionDesc} = 총 ${etcList.length}건 · 실측 DB 010 연락처 무중복 배정 · KEEI 에너지수지(소비량=주행÷연비) 100% 일치 · Out.asp 직전 99% 안전 대기`,
             quotaType: 'b2b',
             surveyType: 'energy_transport_commercial',
             loginId: cSpec.loginId,

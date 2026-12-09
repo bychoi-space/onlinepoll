@@ -808,7 +808,7 @@ export function registerSyncRoutes({
         });
         const xlsxPath = persisted?.xlsxPath || path.join(quotasDir, ENERGY_TRANSPORT_PRIVATE_QUOTA_XLSX);
         const buffer = fs.readFileSync(xlsxPath);
-        const downloadName = encodeURIComponent(`2026년_에너지총조사_수송부문_자가용관용차_46건_${campaign.loginId || 'A105'}_${campaign.surveyorName || '김정례'}.xlsx`);
+        const downloadName = encodeURIComponent(`2026년_에너지총조사_수송부문_자가용관용차_${quotaDb.length}건_${campaign.loginId || 'A105'}_${campaign.surveyorName || '김정례'}.xlsx`);
         res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${downloadName}`);
         return res.send(buffer);
@@ -822,7 +822,7 @@ export function registerSyncRoutes({
         });
         const xlsxPath = persisted?.xlsxPath;
         const buffer = fs.readFileSync(xlsxPath);
-        const downloadName = encodeURIComponent(`2026년_에너지총조사_수송부문_개인택시개인화물_23건_${campaign.loginId || 'A105'}_${campaign.surveyorName || '김정례'}.xlsx`);
+        const downloadName = encodeURIComponent(`2026년_에너지총조사_수송부문_개인택시개인화물_${quotaDb.length}건_${campaign.loginId || 'A105'}_${campaign.surveyorName || '김정례'}.xlsx`);
         res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${downloadName}`);
         return res.send(buffer);

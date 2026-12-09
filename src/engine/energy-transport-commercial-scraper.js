@@ -48,6 +48,13 @@ export const ENERGY_TRANSPORT_COMMERCIAL_SURVEYOR_PROFILES = {
     seedBase: 720100,
     quotaJson: 'quota_energy_transport_commercial_a101.json',
     quotaXlsx: 'quota_energy_transport_commercial_a101.xlsx'
+  },
+  A119: {
+    surveyorId: 'A119',
+    surveyorName: '지연옥',
+    seedBase: 731900,
+    quotaJson: 'quota_energy_transport_commercial_a119.json',
+    quotaXlsx: 'quota_energy_transport_commercial_a119.xlsx'
   }
 };
 
@@ -80,6 +87,24 @@ export const COMMERCIAL_ASSIGNMENT_MATRIX = [
   { region: '경기', sido: '경기도', sectorCode: 'TAXI', sectorLabel: '개인택시운송업', count: 3 },
   { region: '경기', sido: '경기도', sectorCode: 'FREIGHT', sectorLabel: '개인화물운송업', count: 4 }
 ];
+
+/**
+ * 지연옥 조사원(A119) 첨부 배정표 기준 영업용(개인) 15건 매트릭스 (서울 8 + 경기 7 = 총 15건)
+ * - 서울 8건: 택시운송업 5 + 개인화물운송업 3
+ * - 경기 7건: 택시운송업 3 + 개인화물운송업 4
+ */
+export const COMMERCIAL_ASSIGNMENT_MATRIX_A119 = [
+  { region: '서울', sido: '서울특별시', sectorCode: 'TAXI', sectorLabel: '개인택시운송업', count: 5 },
+  { region: '서울', sido: '서울특별시', sectorCode: 'FREIGHT', sectorLabel: '개인화물운송업', count: 3 },
+  { region: '경기', sido: '경기도', sectorCode: 'TAXI', sectorLabel: '개인택시운송업', count: 3 },
+  { region: '경기', sido: '경기도', sectorCode: 'FREIGHT', sectorLabel: '개인화물운송업', count: 4 }
+];
+
+export function getCommercialAssignmentMatrix(surveyorId = 'A105') {
+  const key = String(surveyorId || 'A105').trim().toUpperCase();
+  if (key === 'A119') return COMMERCIAL_ASSIGNMENT_MATRIX_A119;
+  return COMMERCIAL_ASSIGNMENT_MATRIX;
+}
 
 export const COMMERCIAL_REGION_DISTRICTS = {
   서울: ['노원구', '송파구', '강서구', '중랑구', '성북구', '은평구', '영등포구', '동대문구'],
@@ -432,32 +457,60 @@ export function buildDefaultEnergyTransportCommercialQuota({
 } = {}) {
   const profile = getCommercialSurveyorProfile(surveyorId, surveyorName);
   const resolvedName = surveyorName || profile.surveyorName;
-  const accountOffset = profile.surveyorId === 'A101' ? 7 : 0;
+  const accountOffset = profile.surveyorId === 'A119' ? 13 : (profile.surveyorId === 'A101' ? 7 : 0);
 
-  // 자가용 캠페인(A105 46건 + A101 46건) 및 타 영업용 캠페인 성명/연락처와 100% 중복 차단
+  // 자가용 캠페인(A105 46건 + A101 46건 + A119 29건) 및 타 영업용 캠페인 성명/연락처와 100% 중복 차단
   const privateA105 = buildDefaultEnergyTransportPrivateQuota({ surveyorId: 'A105', surveyorName: '김정례' });
   const privateA101 = buildDefaultEnergyTransportPrivateQuota({
     surveyorId: 'A101',
     surveyorName: '강영미',
     excludeItems: privateA105
   });
-  const otherCommercial = profile.surveyorId !== 'A105' && (!Array.isArray(excludeItems) || excludeItems.length === 0)
-    ? buildDefaultEnergyTransportCommercialQuota({
-      surveyorId: 'A105',
-      surveyorName: '김정례',
-      excludeItems: [...privateA105, ...privateA101],
-      quotasDir
+  const privateA119 = profile.surveyorId === 'A119'
+    ? buildDefaultEnergyTransportPrivateQuota({
+      surveyorId: 'A119',
+      surveyorName: '지연옥',
+      excludeItems: [...privateA105, ...privateA101]
     })
     : [];
 
-  const allPrior = [...privateA105, ...privateA101, ...otherCommercial, ...(Array.isArray(excludeItems) ? excludeItems : [])];
+  let otherCommercial = [];
+  if (!Array.isArray(excludeItems) || excludeItems.length === 0) {
+    if (profile.surveyorId === 'A101') {
+      otherCommercial = buildDefaultEnergyTransportCommercialQuota({
+        surveyorId: 'A105',
+        surveyorName: '김정례',
+        excludeItems: [...privateA105, ...privateA101],
+        quotasDir
+      });
+    } else if (profile.surveyorId !== 'A105') {
+      const c105 = buildDefaultEnergyTransportCommercialQuota({
+        surveyorId: 'A105',
+        surveyorName: '김정례',
+        excludeItems: [...privateA105, ...privateA101],
+        quotasDir
+      });
+      const c101 = buildDefaultEnergyTransportCommercialQuota({
+        surveyorId: 'A101',
+        surveyorName: '강영미',
+        excludeItems: [...privateA105, ...privateA101, ...c105],
+        quotasDir
+      });
+      otherCommercial = [...c105, ...c101];
+    }
+  }
+
+  const sheetOverridesAll = loadEnergyTransportSheetOverrides();
+  const sparePhones = (sheetOverridesAll.commercial?.A101_sparePhones || []).map(p => normalizeMobile010(p)).filter(Boolean);
+
+  const allPrior = [...privateA105, ...privateA101, ...privateA119, ...otherCommercial, ...(Array.isArray(excludeItems) ? excludeItems : [])];
   const usedState = createRespondentUsedState(allPrior);
-  const usedPhones = new Set(
-    allPrior.map(r => normalizeMobile010(r.phone || r.ceoMobile || '')).filter(Boolean)
-  );
+  const usedPhones = new Set([
+    ...allPrior.map(r => normalizeMobile010(r.phone || r.ceoMobile || '')).filter(Boolean),
+    ...sparePhones
+  ]);
 
   const regionalPool = loadVerifiedRegionalContactPool(quotasDir);
-  const sheetOverridesAll = loadEnergyTransportSheetOverrides();
   const sheetMap = new Map(
     ((sheetOverridesAll.commercial && sheetOverridesAll.commercial[profile.surveyorId]) || [])
       .map(ov => [Number(ov.seq), ov])
@@ -466,8 +519,9 @@ export function buildDefaultEnergyTransportCommercialQuota({
   let seq = 1;
   let taxiCounter = 0;
   let freightCounter = 0;
+  const assignmentMatrix = getCommercialAssignmentMatrix(profile.surveyorId);
 
-  for (const cell of COMMERCIAL_ASSIGNMENT_MATRIX) {
+  for (const cell of assignmentMatrix) {
     for (let idx = 0; idx < cell.count; idx++) {
       const seed = (seq + accountOffset * 19) * 157 + idx * 43;
       const ov = sheetMap.get(seq);

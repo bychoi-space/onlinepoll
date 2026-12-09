@@ -76,7 +76,7 @@ export function renderEnergyTransportBlueprint(data = {}, {
   const doneCnt = quotaDatabase.filter(q => q.quotaStatus === 'completed' || String(q.status || '').includes('완료(100%)')).length;
 
   const surveyorIdUpper = String(policy.loginId || 'A105').trim().toUpperCase();
-  const surveyorName = surveyorIdUpper === 'A101' ? '강영미' : '김정례';
+  const surveyorName = surveyorIdUpper === 'A101' ? '강영미' : (surveyorIdUpper === 'A119' ? '지연옥' : '김정례');
   const re2Code = surveyorIdUpper.replace(/^A/i, '') || '105';
 
   if (badgeMasterStatus) {
@@ -309,7 +309,7 @@ export function renderEnergyTransportCommercialBlueprint(data = {}, {
   };
 
   const surveyorIdUpper = String(policy.loginId || 'A105').trim().toUpperCase();
-  const surveyorName = surveyorIdUpper === 'A101' ? '강영미' : '김정례';
+  const surveyorName = surveyorIdUpper === 'A101' ? '강영미' : (surveyorIdUpper === 'A119' ? '지연옥' : '김정례');
   const stages = Array.isArray(data.blueprint?.stages) ? data.blueprint.stages : [];
 
   const totalCnt = quotaDatabase.length;

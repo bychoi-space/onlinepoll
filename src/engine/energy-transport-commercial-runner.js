@@ -586,6 +586,22 @@ export async function runEnergyTransportCommercialSlot({
       }
 
       if (/svyF003\.asp/i.test(pageName)) {
+        if (!visitedSteps.some(s => /svyF002\.asp/i.test(s))) {
+          const backedToF002 = await page.evaluate(() => {
+            if (window.__ETP_BACKED_TO_002__) return false;
+            window.__ETP_BACKED_TO_002__ = true;
+            if (typeof window.goPrevPage === 'function') {
+              window.goPrevPage('002');
+              return true;
+            }
+            return false;
+          });
+          if (backedToF002) {
+            await page.waitForTimeout(300);
+            await waitForSp7InteractivePage(page, 25000);
+            continue;
+          }
+        }
         report('svyF003', '38%', `A1~A3 사업체 현황 입력 (${effectiveSlot.companyName} · A3=${effectiveSlot.a3Code})`);
         const compName = sanitizeSp7Text(effectiveSlot.companyName, `${effectiveSlot.respondentName}운수`);
         const ceoName = sanitizeSp7Text(effectiveSlot.respondentName, '');
@@ -640,6 +656,15 @@ export async function runEnergyTransportCommercialSlot({
           } else {
             const hiddenA3 = document.querySelector('input[name="A3"]');
             if (hiddenA3) hiddenA3.value = targetA3;
+            const subName = `A3_${targetA3}`;
+            let subHidden = document.querySelector(`input[name="${subName}"]`);
+            if (!subHidden && document.frm) {
+              subHidden = document.createElement('input');
+              subHidden.type = 'hidden';
+              subHidden.name = subName;
+              document.frm.appendChild(subHidden);
+            }
+            if (subHidden) subHidden.value = targetA3;
             window.frmChkExecA3 = 'N';
           }
         }, {

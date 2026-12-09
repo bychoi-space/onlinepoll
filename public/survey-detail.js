@@ -29,7 +29,7 @@ import {
   collectEnergyTransportPolicyFromDom,
   renderEnergyTransportCommercialBlueprint,
   collectEnergyTransportCommercialPolicyFromDom
-} from './modules/blueprint-energy-transport.js?v=20261204_sys_v5';
+} from './modules/blueprint-energy-transport.js?v=20261209_etp_v5';
 import {
   renderDaanalUnfairBlueprint
 } from './modules/blueprint-daanal-unfair.js?v=20261204_sys_v6';
