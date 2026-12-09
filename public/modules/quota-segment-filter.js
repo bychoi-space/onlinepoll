@@ -455,6 +455,12 @@ export function resolveSurveySegmentAxes(surveyType = '', db = []) {
         label: '주 용도별 (건물 주용도 구분)',
         shortLabel: '주 용도',
         extractor: (it) => String(it.mainUse || it.mainUsage || '기타용도').trim()
+      },
+      {
+        id: 'phone_ready',
+        label: '연락처 확보 여부별 (연락처 확보 / 미기입)',
+        shortLabel: '연락처 확보',
+        extractor: (it) => (String(it?.phone || '').replace(/\D/g, '').length >= 8 ? '연락처 확보' : '연락처 미기입')
       }
     ];
   }

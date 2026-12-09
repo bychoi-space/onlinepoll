@@ -10,6 +10,12 @@ import { launchChromium } from './chromium-launcher.js';
 import { writeJsonAtomicSync, writeBufferAtomicSync } from './atomic-file.js';
 import { parsePhoneParts } from '../engine/hrc-energy-runner.js';
 import { importHrcEnergyQuotas, ACCOUNT_SHEETS } from '../../scripts/import_hrc_energy_quotas.js';
+import {
+  HRC_SHEET2_ID,
+  SHEET2_CAMPAIGN_SPECS,
+  downloadHrcSheet2Xlsx,
+  importHrcSheet2Quotas
+} from '../../scripts/build_hrc_sheet2_quotas.js';
 import { logger } from './logger.js';
 
 export const HRC_ENERGY_MASTER_SHEET_ID = '1YW66qD-j8OHC7NyNWItVhmFDWBmt5jsOwSTOEr7wtm0';
@@ -516,40 +522,33 @@ export async function syncHrcEnergyCampaignFromGoogleSheet({
 
   let tmpXlsxPath = null;
   try {
-    onProgress(`[구글시트 동기화] 마스터 시트 최신 데이터 다운로드 중... (조사원: ${loginId})`);
-    tmpXlsxPath = await downloadHrcMasterGoogleSheetXlsx();
+    const isSheet2Campaign = Boolean(
+      campaign.googleSheetId === HRC_SHEET2_ID ||
+      String(campaign.googleSheetUrl || '').includes(HRC_SHEET2_ID) ||
+      SHEET2_CAMPAIGN_SPECS.some(s => s.campaignId === campaign.id)
+    );
 
     let nextQuotaDb = [];
     let nextQuotaSourceFile = campaign.quotaSourceFile || '';
 
-    if (isCommercial) {
-      const wb = XLSX.read(fs.readFileSync(tmpXlsxPath), { type: 'buffer' });
-      const bizMerged = mergeCommercialSheetRows({
-        wb,
-        loginId,
-        existingQuotaDb: campaign.quotaDatabase || [],
-        quotasDir
-      });
-      nextQuotaDb = bizMerged.merged;
-      if (bizMerged.savedJsonFile) nextQuotaSourceFile = bizMerged.savedJsonFile;
-    } else {
-      const metaExists = ACCOUNT_SHEETS.some(m => m.accountId === loginId);
-      if (!metaExists) {
-        throw new Error(`구글 시트 매핑 테이블에 조사원 계정(${loginId})이 등록되어 있지 않습니다.`);
-      }
-      const summaryList = await importHrcEnergyQuotas(tmpXlsxPath, {
-        targetAccountIds: loginId,
-        syncTapiStatus: true
+    if (isSheet2Campaign) {
+      onProgress(`[구글시트2 동기화] 시트2(${HRC_SHEET2_ID}) 최신 데이터 다운로드 중... (캠페인: ${campaign.id})`);
+      tmpXlsxPath = path.join(os.tmpdir(), `hrc_energy_sheet2_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.xlsx`);
+      await downloadHrcSheet2Xlsx(tmpXlsxPath);
+
+      const summaryList = await importHrcSheet2Quotas(tmpXlsxPath, {
+        quotasDir,
+        targetCampaignId: campaign.id,
+        syncTapiStatus: true,
+        refreshAnswerInfo: false
       });
       const summary = summaryList[0];
       if (!summary || !summary.jsonFile) {
-        throw new Error(`조사원 ${loginId} 시트 데이터를 파싱하지 못했습니다.`);
+        throw new Error(`시트2에서 캠페인(${campaign.id}) 데이터를 파싱하지 못했습니다.`);
       }
       nextQuotaSourceFile = summary.jsonFile;
       const importedJson = JSON.parse(fs.readFileSync(path.join(quotasDir, summary.jsonFile), 'utf-8'));
       const importedItems = importedJson.data || importedJson.items || [];
-
-      // 캠페인 메모리에 있던 런타임 완료/스크린샷/서명 상세 필드 보존 병합 및 전화번호 하이픈 정규화
       const runtimeMap = new Map((campaign.quotaDatabase || []).map(q => [String(q.uid || '').trim(), q]));
       nextQuotaDb = importedItems.map((it, idx) => {
         const rt = runtimeMap.get(String(it.uid || '').trim()) || {};
@@ -574,6 +573,63 @@ export async function syncHrcEnergyCampaignFromGoogleSheet({
           giftStyleLabel: it.giftStyleLabel || rt.giftStyleLabel || ''
         };
       });
+    } else {
+      onProgress(`[구글시트 동기화] 마스터 시트 최신 데이터 다운로드 중... (조사원: ${loginId})`);
+      tmpXlsxPath = await downloadHrcMasterGoogleSheetXlsx();
+
+      if (isCommercial) {
+        const wb = XLSX.read(fs.readFileSync(tmpXlsxPath), { type: 'buffer' });
+        const bizMerged = mergeCommercialSheetRows({
+          wb,
+          loginId,
+          existingQuotaDb: campaign.quotaDatabase || [],
+          quotasDir
+        });
+        nextQuotaDb = bizMerged.merged;
+        if (bizMerged.savedJsonFile) nextQuotaSourceFile = bizMerged.savedJsonFile;
+      } else {
+        const metaExists = ACCOUNT_SHEETS.some(m => m.accountId === loginId);
+        if (!metaExists) {
+          throw new Error(`구글 시트 매핑 테이블에 조사원 계정(${loginId})이 등록되어 있지 않습니다.`);
+        }
+        const summaryList = await importHrcEnergyQuotas(tmpXlsxPath, {
+          targetAccountIds: loginId,
+          syncTapiStatus: true
+        });
+        const summary = summaryList[0];
+        if (!summary || !summary.jsonFile) {
+          throw new Error(`조사원 ${loginId} 시트 데이터를 파싱하지 못했습니다.`);
+        }
+        nextQuotaSourceFile = summary.jsonFile;
+        const importedJson = JSON.parse(fs.readFileSync(path.join(quotasDir, summary.jsonFile), 'utf-8'));
+        const importedItems = importedJson.data || importedJson.items || [];
+
+        // 캠페인 메모리에 있던 런타임 완료/스크린샷/서명 상세 필드 보존 병합 및 전화번호 하이픈 정규화
+        const runtimeMap = new Map((campaign.quotaDatabase || []).map(q => [String(q.uid || '').trim(), q]));
+        nextQuotaDb = importedItems.map((it, idx) => {
+          const rt = runtimeMap.get(String(it.uid || '').trim()) || {};
+          const isDone =
+            it.quotaStatus === 'completed' ||
+            rt.quotaStatus === 'completed' ||
+            it.status === '완료' ||
+            rt.status === '완료';
+          const formattedPhone = it.phone ? formatNormalizedPhone(it.phone) : (rt.phone || '');
+          return {
+            ...rt,
+            ...it,
+            index: idx + 1,
+            seq: it.seq || idx + 1,
+            phone: formattedPhone,
+            status: isDone ? '완료' : (it.status || rt.status || '대기'),
+            quotaStatus: isDone ? 'completed' : (it.quotaStatus || rt.quotaStatus || 'ready'),
+            progress: isDone ? '100%' : (it.progress || rt.progress || '0%'),
+            capturedSteps: Array.isArray(rt.capturedSteps) && rt.capturedSteps.length > 0 ? rt.capturedSteps : (it.capturedSteps || []),
+            giftSigned: Boolean(it.giftSigned || rt.giftSigned),
+            giftSignerPhone: (it.giftSigned || rt.giftSigned) && formattedPhone ? formattedPhone : (it.giftSignerPhone || rt.giftSignerPhone || ''),
+            giftStyleLabel: it.giftStyleLabel || rt.giftStyleLabel || ''
+          };
+        });
+      }
     }
 
     // 변경 감지 (이름/전화번호 변경 건 및 신규 추가 건)

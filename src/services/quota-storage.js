@@ -142,7 +142,7 @@ export function listMergedQuotaFiles(seedQuotasDir = defaultSeedQuotasDir, extFi
       try {
         const stat = fs.statSync(fullPath);
         if (!stat.isFile()) continue;
-        fileMap.set(name, { fileName: name, fullPath, source, stat });
+        fileMap.set(name, { fileName: name, fullPath, filePath: fullPath, source, stat, mtimeMs: stat.mtimeMs });
       } catch (_) {
         // ignore transient stat error
       }

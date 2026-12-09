@@ -127,6 +127,51 @@ export function seedInitialCampaigns({
         requirePhone: true,
         title: '2025년 기준 에너지총조사 [건물] - 701497 (정소영 / 전화번호 확보 선정 73건)',
         description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 서울 강남·서초·영등포·송파 외 서초/성북 열 (전화번호 확보 선정 73건 · 구글시트 가이드 연동)'
+      },
+      // 시트2 (1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w) 추가 건물 조사 4개 캠페인
+      {
+        id: 'camp_hrc_energy_700550_s2',
+        loginId: '700550',
+        surveyorName: '최미자',
+        filePrefix: 'quota_hrc_energy_s2_2025_700550_최미자',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1518131174#gid=1518131174',
+        requirePhone: true,
+        title: '2025년 기준 에너지총조사 [건물 · 시트2] - 700550 (최미자 / 2차 추가 선정 6건)',
+        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 시트2 서울 종로·용산·성동·마포·영등포 등 (2차 추가 선정 6건 · 구글시트2 가이드 연동)'
+      },
+      {
+        id: 'camp_hrc_energy_701492_s2',
+        loginId: '701492',
+        surveyorName: '문선영',
+        filePrefix: 'quota_hrc_energy_s2_2025_701492_문선영',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1495763811#gid=1495763811',
+        requirePhone: true,
+        title: '2025년 기준 에너지총조사 [건물 · 시트2] - 701492 (우순경·문선영 / 2차 추가 선정 32건)',
+        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 시트2 경기 성남·안양·평택·고양·화성 외 (2차 추가 선정 32건 · 구글시트2 가이드 연동)'
+      },
+      {
+        id: 'camp_hrc_energy_700193_s2',
+        loginId: '700193',
+        surveyorName: '강영미',
+        filePrefix: 'quota_hrc_energy_s2_2025_700193_강영미',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1754695031#gid=1754695031',
+        requirePhone: true,
+        title: '2025년 기준 에너지총조사 [건물 · 시트2] - 700193 (강영미 / 2차 추가 선정 31건)',
+        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 시트2 서울 노원구 (2차 추가 선정 31건 · 구글시트2 가이드 연동)'
+      },
+      {
+        id: 'camp_hrc_energy_700832',
+        loginId: '700832',
+        surveyorName: '노영미',
+        filePrefix: 'quota_hrc_energy_2025_700832_노영미',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1582205936#gid=1582205936',
+        requirePhone: false,
+        title: '2025년 기준 에너지총조사 [건물 · 시트2] - 700832 (노영미 / 선정 60건)',
+        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 시트2 인천 남동·미추홀·연수·서구 외 (선정 60건 · 연락처 확보분 우선 자동체크 및 시트2 실시간 동기화 지원)'
       }
     ];
 
@@ -153,7 +198,7 @@ export function seedInitialCampaigns({
     const currentCamps = CampaignStore.getAllCampaigns();
     for (const spec of hrcSeedSpecs) {
       const existingCamp = currentCamps.find(c => c.id === spec.id);
-      const qPath = findHrcQuotaJsonPath(spec.loginId);
+      const qPath = findHrcQuotaJsonPath(spec.loginId, spec.filePrefix || '');
       let quotaDb = [];
       let quotaSourceFile = '';
       if (qPath && fs.existsSync(qPath)) {
@@ -276,6 +321,9 @@ export function seedInitialCampaigns({
           loginId: spec.loginId,
           loginPw: spec.loginId,
           surveyorName: spec.surveyorName,
+          ...(spec.filePrefix ? { quotaFilePrefix: spec.filePrefix } : {}),
+          ...(spec.googleSheetId ? { googleSheetId: spec.googleSheetId } : {}),
+          ...(spec.googleSheetUrl ? { googleSheetUrl: spec.googleSheetUrl } : {}),
           quotaSourceFile,
           quotaDatabase: quotaDb
         });
@@ -388,12 +436,18 @@ export function seedInitialCampaigns({
         const metaChanged =
           existingCamp.title !== spec.title ||
           existingCamp.description !== spec.description ||
-          nextStatus !== existingCamp.status;
+          nextStatus !== existingCamp.status ||
+          (spec.googleSheetId && existingCamp.googleSheetId !== spec.googleSheetId) ||
+          (spec.googleSheetUrl && existingCamp.googleSheetUrl !== spec.googleSheetUrl) ||
+          (spec.filePrefix && existingCamp.quotaFilePrefix !== spec.filePrefix);
         if (needUpdate || metaChanged || existingCamp.quotaSourceFile !== quotaSourceFile) {
           CampaignStore.updateCampaign(existingCamp.id, {
             title: spec.title,
             description: spec.description,
             status: nextStatus,
+            ...(spec.filePrefix ? { quotaFilePrefix: spec.filePrefix } : {}),
+            ...(spec.googleSheetId ? { googleSheetId: spec.googleSheetId } : {}),
+            ...(spec.googleSheetUrl ? { googleSheetUrl: spec.googleSheetUrl } : {}),
             quotaDatabase: existingCamp.quotaDatabase,
             quotaSourceFile: quotaSourceFile || existingCamp.quotaSourceFile
           });
@@ -401,12 +455,13 @@ export function seedInitialCampaigns({
       }
     }
 
-    // 2025년 기준 에너지총조사 [상업·공공 사업체] (700193 강영미 15건 · 700189 김정례 15건) 캠페인 자동 시드
+    // 2025년 기준 에너지총조사 [상업·공공 사업체] 캠페인 자동 시드 (시트1 2개 + 시트2 5개)
     const resolveBizQuotaPath = typeof findHrcBizQuotaJsonPath === 'function'
       ? findHrcBizQuotaJsonPath
-      : (lid) => {
+      : (lid, prefixHint = '') => {
+          const targetPfx = prefixHint ? `${prefixHint}_` : `quota_hrc_energy_biz_2025_${lid}_`;
           const entries = listMergedQuotaFiles(quotasDir, '.json')
-            .filter(e => e.fileName.startsWith(`quota_hrc_energy_biz_2025_${lid}_`));
+            .filter(e => e.fileName.startsWith(targetPfx));
           return entries.length > 0 ? entries[0].filePath : null;
         };
 
@@ -424,12 +479,63 @@ export function seedInitialCampaigns({
         surveyorName: '김정례',
         title: '2025년 기준 에너지총조사 [상업·공공 사업체] - 700189 (김정례 / 선정 15건)',
         description: '한국리서치 TAPI(2026-89-0342C · List2/Survey2) 상업·공공 사업체 부문 조사 · 경기 남양주시 (본표본 선정 15건)'
+      },
+      // 시트2 (1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w) 추가 상업·공공 사업체 5개 캠페인
+      {
+        id: 'camp_hrc_energy_biz_701502',
+        loginId: '701502',
+        surveyorName: '김윤아',
+        filePrefix: 'quota_hrc_energy_biz_2025_701502_김윤아',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=886258388#gid=886258388',
+        title: '2025년 기준 에너지총조사 [상업·공공 사업체 · 시트2] - 701502 (김윤아 / 선정 3건)',
+        description: '한국리서치 TAPI(2026-89-0342C · List2/Survey2) 상업·공공 사업체 부문 조사 · 시트2 환경 정화 및 복원업 (선정 3건 · 구글시트2 연동)'
+      },
+      {
+        id: 'camp_hrc_energy_biz_701498',
+        loginId: '701498',
+        surveyorName: '이신애',
+        filePrefix: 'quota_hrc_energy_biz_2025_701498_이신애',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=544854325#gid=544854325',
+        title: '2025년 기준 에너지총조사 [상업·공공 사업체 · 시트2] - 701498 (이신애 / 선정 6건)',
+        description: '한국리서치 TAPI(2026-89-0342C · List2/Survey2) 상업·공공 사업체 부문 조사 · 시트2 골프장 운영업 (선정 6건 · 구글시트2 연동)'
+      },
+      {
+        id: 'camp_hrc_energy_biz_701500',
+        loginId: '701500',
+        surveyorName: '지달순',
+        filePrefix: 'quota_hrc_energy_biz_2025_701500_지달순',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1988275647#gid=1988275647',
+        title: '2025년 기준 에너지총조사 [상업·공공 사업체 · 시트2] - 701500 (지달순 / 선정 117건)',
+        description: '한국리서치 TAPI(2026-89-0342C · List2/Survey2) 상업·공공 사업체 부문 조사 · 시트2 수도·사업시설관리·사업지원·스포츠오락·수리업 (선정 117건 · 업종 구분자별 분할 배치)'
+      },
+      {
+        id: 'camp_hrc_energy_biz_700193_s2',
+        loginId: '700193',
+        surveyorName: '강영미',
+        filePrefix: 'quota_hrc_energy_biz_s2_2025_700193_강영미',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1754695031#gid=1754695031',
+        title: '2025년 기준 에너지총조사 [상업·공공 사업체 · 시트2] - 700193 (강영미 / 2차 추가 선정 29건)',
+        description: '한국리서치 TAPI(2026-89-0342C · List2/Survey2) 상업·공공 사업체 부문 조사 · 시트2 서울 노원구 2차 추가분 (선정 29건 · 구글시트2 연동)'
+      },
+      {
+        id: 'camp_hrc_energy_biz_700832',
+        loginId: '700832',
+        surveyorName: '노영미',
+        filePrefix: 'quota_hrc_energy_biz_2025_700832_노영미',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1582205936#gid=1582205936',
+        title: '2025년 기준 에너지총조사 [상업·공공 사업체 · 시트2] - 700832 (노영미 / 선정 3건)',
+        description: '한국리서치 TAPI(2026-89-0342C · List2/Survey2) 상업·공공 사업체 부문 조사 · 시트2 인천 (선정 3건 · 구글시트2 연동)'
       }
     ];
 
     const latestCampsForBiz = CampaignStore.getAllCampaigns();
     for (const bSpec of hrcBizSeedSpecs) {
-      const bPath = resolveBizQuotaPath(bSpec.loginId);
+      const bPath = resolveBizQuotaPath(bSpec.loginId, bSpec.filePrefix || '');
       if (!bPath || !fs.existsSync(bPath)) continue;
       try {
         const bContent = JSON.parse(fs.readFileSync(bPath, 'utf-8'));
@@ -466,6 +572,9 @@ export function seedInitialCampaigns({
             loginId: bSpec.loginId,
             loginPw: bSpec.loginId,
             surveyorName: bSpec.surveyorName,
+            ...(bSpec.filePrefix ? { quotaFilePrefix: bSpec.filePrefix } : {}),
+            ...(bSpec.googleSheetId ? { googleSheetId: bSpec.googleSheetId } : {}),
+            ...(bSpec.googleSheetUrl ? { googleSheetUrl: bSpec.googleSheetUrl } : {}),
             quotaSourceFile: bFile,
             quotaDatabase: bList
           });
@@ -491,6 +600,8 @@ export function seedInitialCampaigns({
               prev.sq12BuildingName !== seedRow.sq12BuildingName ||
               prev.b11Raw !== seedRow.b11Raw ||
               prev.cookingFacilityLabel !== seedRow.cookingFacilityLabel ||
+              prev.contactName !== seedRow.contactName ||
+              prev.phone !== seedRow.phone ||
               (nextDone && Boolean(prev.error))
             ) {
               changed = true;
@@ -513,12 +624,23 @@ export function seedInitialCampaigns({
           });
           const mergedAllDone = mergedList.length > 0 && mergedList.every(x => x.quotaStatus === 'completed');
           const nextCampStatus = mergedAllDone ? 'completed' : 'ready';
-          if (changed || existingBizCamp.title !== bSpec.title || existingBizCamp.status !== nextCampStatus || existingBizCamp.energySector !== 'commercial') {
+          if (
+            changed ||
+            existingBizCamp.title !== bSpec.title ||
+            existingBizCamp.status !== nextCampStatus ||
+            existingBizCamp.energySector !== 'commercial' ||
+            (bSpec.googleSheetId && existingBizCamp.googleSheetId !== bSpec.googleSheetId) ||
+            (bSpec.googleSheetUrl && existingBizCamp.googleSheetUrl !== bSpec.googleSheetUrl) ||
+            (bSpec.filePrefix && existingBizCamp.quotaFilePrefix !== bSpec.filePrefix)
+          ) {
             CampaignStore.updateCampaign(existingBizCamp.id, {
               title: bSpec.title,
               description: bSpec.description,
               energySector: 'commercial',
               status: nextCampStatus,
+              ...(bSpec.filePrefix ? { quotaFilePrefix: bSpec.filePrefix } : {}),
+              ...(bSpec.googleSheetId ? { googleSheetId: bSpec.googleSheetId } : {}),
+              ...(bSpec.googleSheetUrl ? { googleSheetUrl: bSpec.googleSheetUrl } : {}),
               quotaSourceFile: bFile,
               quotaDatabase: mergedList
             });

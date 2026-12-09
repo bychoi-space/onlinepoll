@@ -438,10 +438,17 @@ export function registerSyncRoutes({
       logger.info(`[에너지총조사 상태 동기화 시작] 캠페인 "${campaign.title}" (조사원 ID: ${loginId}, 부문: ${isCommercialCamp ? '사업체' : '건물'})`);
 
       const syncRes = isCommercialCamp
-        ? await scrapeHrcEnergyBizSlots({ loginId, loginPw })
+        ? await scrapeHrcEnergyBizSlots({
+            loginId,
+            loginPw,
+            quotaSourceFile: campaign.quotaSourceFile,
+            filePrefix: campaign.quotaFilePrefix
+          })
         : await scrapeHrcEnergySlots({
             loginId,
             loginPw,
+            quotaSourceFile: campaign.quotaSourceFile,
+            filePrefix: campaign.quotaFilePrefix,
             onProgress: (msg) => logger.info(`[HRC TAPI 동기화] ${msg}`)
           });
 
@@ -449,10 +456,12 @@ export function registerSyncRoutes({
       (campaign.quotaDatabase || []).forEach(q => {
         if (q.uid) slotHintMap[String(q.uid)] = q;
       });
+      const hasScopedHints = Object.keys(slotHintMap).length > 0;
       let giftSignSummary = null;
       if (!isCommercialCamp && req.body?.skipGiftSign !== true) {
         const completedUids = (syncRes.scrapedSlots || [])
-          .filter(s => s.siteStatus === '완료' || (parseInt(String(s.progress).replace(/[^0-9]/g, ''), 10) || 0) >= 100)
+          .filter(s => (!hasScopedHints || Object.prototype.hasOwnProperty.call(slotHintMap, String(s.uid)))
+            && (s.siteStatus === '완료' || (parseInt(String(s.progress).replace(/[^0-9]/g, ''), 10) || 0) >= 100))
           .map(s => String(s.uid));
         if (completedUids.length > 0) {
           giftSignSummary = await signAllCompletedHrcEnergySlots({

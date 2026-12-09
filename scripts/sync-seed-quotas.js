@@ -284,7 +284,7 @@ function main() {
     }
 
     // HRC 에너지총조사처럼 건수 변경으로 파일명이 바뀐 경우(예: 전체52개 ➔ 전체73개) 구버전 형제 파일 탐색 (runtime + seed 모두 탐색)
-    const hrcAccMatch = baseName.match(/^quota_hrc_energy_(biz_)?2025_(\d+)_/);
+    const hrcAccMatch = baseName.match(/^quota_hrc_energy_((?:biz_s2_|biz_|s2_)?)2025_(\d+)_/);
     const hrcPrefix = hrcAccMatch ? `quota_hrc_energy_${hrcAccMatch[1] || ''}2025_${hrcAccMatch[2]}_` : '';
     const collectStaleSiblings = (scanDir) => (hrcPrefix && fs.existsSync(scanDir))
       ? fs.readdirSync(scanDir).filter(

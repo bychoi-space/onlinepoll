@@ -100,7 +100,7 @@ export function renderHrcEnergyBlueprint(data, { badgeMasterStatus, btnSaveBasel
 
   if (!blueprintStageGrid) return;
   const stages = data.blueprint?.stages || [];
-  const gsheetUrl = 'https://docs.google.com/spreadsheets/d/1YW66qD-j8OHC7NyNWItVhmFDWBmt5jsOwSTOEr7wtm0/edit?gid=1994985141#gid=1994985141';
+  const gsheetUrl = data.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1YW66qD-j8OHC7NyNWItVhmFDWBmt5jsOwSTOEr7wtm0/edit?gid=1994985141#gid=1994985141';
   const policyBannerHtml = `
     <section class="blueprint-card full-width-card" style="grid-column: 1 / -1; width: 100%; border: 1px solid rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.06);">
       <div class="blueprint-card-header">
@@ -110,7 +110,7 @@ export function renderHrcEnergyBlueprint(data, { badgeMasterStatus, btnSaveBasel
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
           <a href="${escapeHtml(gsheetUrl)}" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-secondary btn-pill-small font-bold" style="text-decoration: none;">
-            <i class="fa-solid fa-table text-success"></i> 구글 스프레드시트 열기 (10계정)
+            <i class="fa-solid fa-table text-success"></i> 구글 스프레드시트 열기
           </a>
           <span class="badge-status success"><i class="fa-solid fa-lock"></i> 상시 강제 적용</span>
         </div>

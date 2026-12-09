@@ -14,7 +14,7 @@ import {
   renderHrcEnergyBlueprint,
   renderGallupReturnFarmBlueprint,
   renderGallupAgriworkBlueprint
-} from './modules/blueprint-gallup-hrc-kona.js?v=20261204_sys_v5';
+} from './modules/blueprint-gallup-hrc-kona.js?v=20261209_hrcs2_v1';
 import {
   renderKmacKbpiBlueprint,
   refreshKbpiBrandScanGuidePanel,
@@ -37,7 +37,7 @@ import {
   renderUniversalStep3SegmentPanel,
   resolveSurveySegmentAxes,
   isQuotaItemDone
-} from './modules/quota-segment-filter.js?v=20261209_lit6699_v1';
+} from './modules/quota-segment-filter.js?v=20261209_hrcs2_v1';
 import {
   PRESET_STANDARD,
   PRESET_GROWTH,
@@ -55,6 +55,7 @@ import {
   renderHrcStep3MainUsePanel,
   getHrcItemMainUse,
   isHrcItemDone,
+  hasHrcPhone,
   renderKonaQuotaTable,
   renderMetrixQuotaTable,
   renderMetrixSeoulQuotaTable,
@@ -67,7 +68,7 @@ import {
   renderPublicLangQuotaTable,
   renderDisabilityQuotaTable,
   renderDigitalLiteracy6699QuotaTable
-} from './modules/quota-table-renderers.js?v=20261209_lit6699_v1';
+} from './modules/quota-table-renderers.js?v=20261209_hrcs2_v1';
 import { renderPublicLangBlueprint } from './modules/blueprint-public-lang.js?v=20261208_public_lang_v4';
 import { renderDisabilityBlueprint } from './modules/blueprint-disability.js?v=20261207_dis_v2';
 import { renderDigitalLiteracyBlueprint } from './modules/blueprint-digital-literacy.js?v=20261209_lit6699_v1';
@@ -2066,6 +2067,8 @@ async function initSurveyDetailPage() {
         appendLog('success', `✅ ${data.message}`);
         showToast(data.message, 'success');
       }
+      hrcSelectionInitialized = false;
+      checkedHrcSeqs.clear();
       await loadCampaign();
       await loadBlueprint();
     } catch (err) {
@@ -3737,9 +3740,10 @@ async function initSurveyDetailPage() {
     if (isHrcEnergy) {
       if (!hrcSelectionInitialized && fullDb.length > 0) {
         hrcSelectionInitialized = true;
+        const hasMixedPhones = fullDb.some(it => it?.selectionType === '선정' && !hasHrcPhone(it));
         fullDb.forEach((item, idx) => {
           const seq = Number(item.index || item.seq || (idx + 1));
-          if (!isHrcItemDone(item) && item.selectionType === '선정') {
+          if (!isHrcItemDone(item) && item.selectionType === '선정' && (!hasMixedPhones || hasHrcPhone(item))) {
             checkedHrcSeqs.add(seq);
           }
         });
@@ -3749,6 +3753,7 @@ async function initSurveyDetailPage() {
         db: viewDb,
         quotaTableBody,
         campId,
+        googleSheetUrl: currentCampaign?.googleSheetUrl || '',
         checkedHrcSeqs,
         selectedHrcMainUses,
         onReRender: reRenderFull,

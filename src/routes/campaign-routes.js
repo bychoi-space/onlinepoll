@@ -580,6 +580,7 @@ export function registerCampaignRoutes({
         blueprint: hrcBlueprint,
         policy: effectivePolicy,
         campaignTitle: campaign.title,
+        googleSheetUrl: campaign.googleSheetUrl || '',
         slotCount: (campaign.quotaDatabase || []).length,
         hasCustomBaseline: !!campaign.hrcEnergyPolicy
       });

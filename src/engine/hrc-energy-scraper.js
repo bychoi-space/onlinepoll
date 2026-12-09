@@ -22,15 +22,27 @@ export const HRC_ACCOUNTS = {
   '701492': { loginId: '701492', loginPw: '701492', surveyorName: '문선영', filePrefix: 'quota_hrc_energy_2025_701492_문선영' },
   '700550': { loginId: '700550', loginPw: '700550', surveyorName: '최미자', filePrefix: 'quota_hrc_energy_2025_700550_최미자' },
   '701495': { loginId: '701495', loginPw: '701495', surveyorName: '김재순', filePrefix: 'quota_hrc_energy_2025_701495_김재순' },
-  '701497': { loginId: '701497', loginPw: '701497', surveyorName: '정소영', filePrefix: 'quota_hrc_energy_2025_701497_정소영' }
+  '701497': { loginId: '701497', loginPw: '701497', surveyorName: '정소영', filePrefix: 'quota_hrc_energy_2025_701497_정소영' },
+  '700832': { loginId: '700832', loginPw: '700832', surveyorName: '노영미', filePrefix: 'quota_hrc_energy_2025_700832_노영미' },
+  '701502': { loginId: '701502', loginPw: '701502', surveyorName: '김윤아', filePrefix: 'quota_hrc_energy_biz_2025_701502_김윤아' },
+  '701498': { loginId: '701498', loginPw: '701498', surveyorName: '이신애', filePrefix: 'quota_hrc_energy_biz_2025_701498_이신애' },
+  '701500': { loginId: '701500', loginPw: '701500', surveyorName: '지달순', filePrefix: 'quota_hrc_energy_biz_2025_701500_지달순' }
 };
 
 /**
  * 로컬 data/runtime/quotas (우선) 및 data/quotas/ 폴더에서 특정 조사원 계정의 에너지총조사 쿼터 JSON 파일 경로를 반환
  */
-export function findHrcQuotaJsonPath(loginId) {
-  const entries = listMergedQuotaFiles(quotasDir, '.json')
-    .filter(e => e.fileName.startsWith(`quota_hrc_energy_2025_${loginId}_`));
+export function findHrcQuotaJsonPath(loginId, filePrefixOrSource = '') {
+  const allEntries = listMergedQuotaFiles(quotasDir, '.json');
+  const hint = String(filePrefixOrSource || '').trim();
+  if (hint && hint.endsWith('.json')) {
+    const exact = allEntries.find(e => e.fileName === hint);
+    if (exact) return exact.filePath;
+  }
+  const targetPrefix = hint
+    ? (hint.endsWith('_') ? hint : `${hint.replace(/\.json$/i, '')}_`)
+    : `quota_hrc_energy_2025_${loginId}_`;
+  const entries = allEntries.filter(e => e.fileName.startsWith(targetPrefix));
   if (entries.length === 0) return null;
   entries.sort((a, b) => {
     const cntA = parseInt((a.fileName.match(/전체(\d+)개/) || [])[1] || '0', 10);
@@ -159,7 +171,7 @@ export async function scrapeHrcEnergySlots(options = {}) {
     logger.info(`[HRC 에너지총조사 스크래퍼] 계정=${loginId} 총 ${scrapedMap.size}개 건물 슬롯 실시간 상태 수집 완료`);
 
     // 기존 쿼터 JSON 파일과 병합
-    const jsonPath = findHrcQuotaJsonPath(loginId);
+    const jsonPath = findHrcQuotaJsonPath(loginId, options.quotaSourceFile || options.filePrefix || '');
     let updatedQuota = null;
     if (jsonPath && fs.existsSync(jsonPath)) {
       const content = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
@@ -247,9 +259,17 @@ export async function scrapeHrcEnergySlots(options = {}) {
 /**
  * 로컬 data/runtime/quotas (우선) 및 data/quotas/ 폴더에서 특정 조사원 계정의 에너지총조사 [상업·공공 사업체] 쿼터 JSON 경로 반환
  */
-export function findHrcBizQuotaJsonPath(loginId) {
-  const entries = listMergedQuotaFiles(quotasDir, '.json')
-    .filter(e => e.fileName.startsWith(`quota_hrc_energy_biz_2025_${loginId}_`));
+export function findHrcBizQuotaJsonPath(loginId, filePrefixOrSource = '') {
+  const allEntries = listMergedQuotaFiles(quotasDir, '.json');
+  const hint = String(filePrefixOrSource || '').trim();
+  if (hint && hint.endsWith('.json')) {
+    const exact = allEntries.find(e => e.fileName === hint);
+    if (exact) return exact.filePath;
+  }
+  const targetPrefix = hint
+    ? (hint.endsWith('_') ? hint : `${hint.replace(/\.json$/i, '')}_`)
+    : `quota_hrc_energy_biz_2025_${loginId}_`;
+  const entries = allEntries.filter(e => e.fileName.startsWith(targetPrefix));
   if (entries.length === 0) return null;
   entries.sort((a, b) => {
     const cntA = parseInt((a.fileName.match(/전체(\d+)개/) || [])[1] || '0', 10);
@@ -367,7 +387,7 @@ export async function scrapeHrcEnergyBizSlots(options = {}) {
       await page.waitForSelector('tr[id^="List2_DXDataRow"]', { timeout: 15000 }).catch(err => logger.warn(`[HRC List2 행 대기 경고] ${err.message}`));
     }
 
-    const jsonPath = findHrcBizQuotaJsonPath(loginId);
+    const jsonPath = findHrcBizQuotaJsonPath(loginId, options.quotaSourceFile || options.filePrefix || '');
     let updatedQuota = null;
     if (jsonPath && fs.existsSync(jsonPath)) {
       const content = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));

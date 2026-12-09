@@ -1193,8 +1193,13 @@ export function isHrcItemDone(item) {
   return item?.quotaStatus === 'completed' || item?.status === '완료' || Boolean(item?.substitutedByUid);
 }
 
+export function hasHrcPhone(item) {
+  return String(item?.phone || '').replace(/\D/g, '').length >= 8;
+}
+
 export function computeHrcMainUseStats(db = []) {
   const statsMap = new Map();
+  const hasMixedPhoneRows = Array.isArray(db) && db.some(it => it?.selectionType === '선정' && !hasHrcPhone(it));
   db.forEach((item, idx) => {
     const seq = Number(item.index || item.seq || (idx + 1));
     const useName = getHrcItemMainUse(item);
@@ -1205,6 +1210,7 @@ export function computeHrcMainUseStats(db = []) {
         selTotal: 0,
         selDone: 0,
         selPending: 0,
+        selPhonePending: 0,
         allPending: 0,
         selPendingSeqs: [],
         allPendingSeqs: [],
@@ -1214,6 +1220,7 @@ export function computeHrcMainUseStats(db = []) {
     const st = statsMap.get(useName);
     const done = isHrcItemDone(item);
     const isSel = (item.selectionType === '선정');
+    const phoneOk = !hasMixedPhoneRows || hasHrcPhone(item);
     st.total++;
     st.allSeqs.push(seq);
     if (!done) {
@@ -1225,6 +1232,7 @@ export function computeHrcMainUseStats(db = []) {
       if (done) st.selDone++;
       else {
         st.selPending++;
+        if (phoneOk) st.selPhonePending++;
         st.selPendingSeqs.push(seq);
       }
     }
@@ -1244,6 +1252,7 @@ export function renderHrcEnergyQuotaTable({
   db,
   quotaTableBody,
   campId = '',
+  googleSheetUrl = '',
   checkedHrcSeqs = new Set(),
   selectedHrcMainUses = new Set(),
   onSaveGuide = null,
@@ -1309,7 +1318,9 @@ export function renderHrcEnergyQuotaTable({
   const selectedUncompleted = selectedItems.filter(r => !r.done);
   const selectedDone = selectedItems.length - selectedUncompleted.length;
 
+  const hasMixedPhoneRows = indexedDb.some(r => r.item?.selectionType === '선정' && !hasHrcPhone(r.item));
   const visibleSelUncompleted = visibleIndexed.filter(r => r.item.selectionType === '선정' && !r.done);
+  const visibleSelPhoneReady = visibleSelUncompleted.filter(r => hasHrcPhone(r.item));
   const visibleSelAll = visibleIndexed.filter(r => r.item.selectionType === '선정');
   const visibleUncompletedAll = visibleIndexed.filter(r => !r.done);
 
@@ -1317,7 +1328,11 @@ export function renderHrcEnergyQuotaTable({
   const activeUseSummaryLabel = isAllUsesMode
     ? '전체 용도'
     : Array.from(selectedHrcMainUses).join(', ');
-  const gsheetUrl = 'https://docs.google.com/spreadsheets/d/1YW66qD-j8OHC7NyNWItVhmFDWBmt5jsOwSTOEr7wtm0/edit?gid=1994985141#gid=1994985141';
+  const gsheetUrl = googleSheetUrl || (
+    (/_s2$|_(?:701502|701498|701500|700832)$/.test(String(campId || '')))
+      ? 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit'
+      : 'https://docs.google.com/spreadsheets/d/1YW66qD-j8OHC7NyNWItVhmFDWBmt5jsOwSTOEr7wtm0/edit?gid=1994985141#gid=1994985141'
+  );
 
   if (hrcBar) {
     hrcBar.style.display = 'flex';
@@ -1361,6 +1376,9 @@ export function renderHrcEnergyQuotaTable({
       <div class="metrix-slim-row" style="padding-top: 8px; border-top: 1px solid #e2e8f0;">
         <div class="metrix-slim-group">
           <span class="metrix-slim-label">현재 용도 빠른선택:</span>
+          ${hasMixedPhoneRows
+            ? `<button type="button" class="globalri-quick-check-btn hrc-quick-check-btn" data-quick-check="visible_sel_phone_ready" style="border-color:#16a34a; color:#15803d; font-weight:700;">★ 연락처 확보 미완료 (${visibleSelPhoneReady.length}건)</button>`
+            : ''}
           <button type="button" class="globalri-quick-check-btn hrc-quick-check-btn" data-quick-check="visible_sel_uncompleted">★ 선정 미완료 (${visibleSelUncompleted.length}건)</button>
           <button type="button" class="globalri-quick-check-btn hrc-quick-check-btn" data-quick-check="visible_sel_all">★ 선정 전체 (${visibleSelAll.length}건)</button>
           <button type="button" class="globalri-quick-check-btn hrc-quick-check-btn" data-quick-check="visible_uncompleted">미완료 전체·대체포함 (${visibleUncompletedAll.length}건)</button>
@@ -1390,7 +1408,7 @@ export function renderHrcEnergyQuotaTable({
               ? `${isAllUsesMode ? '체크 쿼터' : `[${escapeHtml(activeUseSummaryLabel)}]`} 배치 바로 실행 (${actionableCheckedCount}건)`
               : '실행할 용도/쿼터를 선택하세요 (0건)'}
           </button>
-          <a href="https://docs.google.com/spreadsheets/d/1YW66qD-j8OHC7NyNWItVhmFDWBmt5jsOwSTOEr7wtm0/edit" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-secondary btn-pill-small font-bold" style="text-decoration: none;" title="마스터 구글 스프레드시트(에너지총조사_건물_업체선정리스트) 열기">
+          <a href="${escapeHtml(gsheetUrl)}" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-secondary btn-pill-small font-bold" style="text-decoration: none;" title="연동 구글 스프레드시트 열기">
             <i class="fa-solid fa-table text-success"></i> 구글시트
           </a>
           <button
@@ -1508,7 +1526,7 @@ export function renderHrcEnergyQuotaTable({
         <td class="text-center font-mono font-caption">${escapeHtml(item.cellKey || '-')}</td>
         <td class="text-center">
           <div><strong>${escapeHtml(item.contactName || item.ceoName || '-')}</strong></div>
-          <div class="font-mono font-caption">${escapeHtml(item.phone || '-')}</div>
+          <div class="font-mono font-caption">${hasHrcPhone(item) ? escapeHtml(item.phone) : '<span style="color:#dc2626;font-weight:700;">연락처 미기입</span>'}</div>
         </td>
         <td class="text-center">
           <a href="${escapeHtml(infoUrl)}" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-secondary btn-pill-small" title="한국리서치 TAPI 기본정보 페이지 열기">
@@ -1526,7 +1544,7 @@ export function renderHrcEnergyQuotaTable({
       ? indexedDb
       : indexedDb.filter(r => selectedHrcMainUses.has(r.useName));
     targetRows.forEach(r => {
-      if (r.item.selectionType === '선정' && !r.done) {
+      if (r.item.selectionType === '선정' && !r.done && (!hasMixedPhoneRows || hasHrcPhone(r.item))) {
         checkedHrcSeqs.add(r.seq);
       }
     });
@@ -1591,7 +1609,8 @@ export function renderHrcEnergyQuotaTable({
         const mode = btn.getAttribute('data-quick-check');
         checkedHrcSeqs.clear();
         visibleIndexed.forEach(r => {
-          if (mode === 'visible_sel_uncompleted' && r.item.selectionType === '선정' && !r.done) checkedHrcSeqs.add(r.seq);
+          if (mode === 'visible_sel_phone_ready' && r.item.selectionType === '선정' && !r.done && hasHrcPhone(r.item)) checkedHrcSeqs.add(r.seq);
+          else if (mode === 'visible_sel_uncompleted' && r.item.selectionType === '선정' && !r.done) checkedHrcSeqs.add(r.seq);
           else if (mode === 'visible_sel_all' && r.item.selectionType === '선정') checkedHrcSeqs.add(r.seq);
           else if (mode === 'visible_uncompleted' && !r.done) checkedHrcSeqs.add(r.seq);
         });
@@ -1629,6 +1648,7 @@ export function renderHrcStep3MainUsePanel({
 
   panelEl.classList.remove('d-none');
   const useStats = computeHrcMainUseStats(db);
+  const hasMixedPhoneRows = db.some(it => it?.selectionType === '선정' && !hasHrcPhone(it));
   const indexedDb = db.map((item, idx) => ({
     item,
     seq: Number(item.index || item.seq || (idx + 1)),
@@ -1667,7 +1687,7 @@ export function renderHrcStep3MainUsePanel({
       <div class="hrc-step3-use-grid">
         ${useStats.map(st => {
           const isSelected = selectedHrcMainUses.has(st.useName);
-          const runCount = st.selPending > 0 ? st.selPending : 0;
+          const runCount = hasMixedPhoneRows ? st.selPhonePending : (st.selPending > 0 ? st.selPending : 0);
           const isDoneUse = (st.selTotal > 0 && st.selPending === 0);
           return `
             <div class="hrc-step3-use-card ${isSelected ? 'is-selected' : ''} ${isDoneUse ? 'is-done' : ''}" data-step3-use="${escapeHtml(st.useName)}">
@@ -1688,7 +1708,7 @@ export function renderHrcStep3MainUsePanel({
               </div>
               <div class="hrc-step3-use-meta">
                 <span>선정 완료 <strong>${st.selDone}/${st.selTotal}건</strong></span>
-                <span>전체 표본 ${st.total}건</span>
+                <span>${hasMixedPhoneRows ? `연락처 확보 ${st.selPhonePending}건` : `전체 표본 ${st.total}건`}</span>
               </div>
               <button
                 type="button"
@@ -1696,10 +1716,10 @@ export function renderHrcStep3MainUsePanel({
                 data-run-single-use="${escapeHtml(st.useName)}"
                 data-has-targets="${runCount > 0 ? '1' : '0'}"
                 ${runCount === 0 ? 'disabled' : ''}
-                title="${runCount > 0 ? `${st.useName}의 미완료 선정 쿼터 ${runCount}건만 단독으로 배치 자동화를 시작합니다` : `${st.useName}의 선정 쿼터가 모두 완료되었습니다`}"
+                title="${runCount > 0 ? `${st.useName}의 실행 가능 선정 쿼터 ${runCount}건만 단독으로 배치 자동화를 시작합니다` : (isDoneUse ? `${st.useName}의 선정 쿼터가 모두 완료되었습니다` : '연락처가 확보된 미완료 건이 없습니다')}"
               >
-                <i class="fa-solid ${runCount > 0 ? 'fa-bolt' : 'fa-check-double'}"></i>
-                ${runCount > 0 ? `이 용도만 바로 배치 (${runCount}건)` : `선정 쿼터 완료 (${st.selDone}/${st.selTotal})`}
+                <i class="fa-solid ${runCount > 0 ? 'fa-bolt' : (isDoneUse ? 'fa-check-double' : 'fa-phone-slash')}"></i>
+                ${runCount > 0 ? `이 용도만 바로 배치 (${runCount}건)` : (isDoneUse ? `선정 쿼터 완료 (${st.selDone}/${st.selTotal})` : '연락처 기입 대기 (0건)')}
               </button>
             </div>
           `;
@@ -1714,7 +1734,7 @@ export function renderHrcStep3MainUsePanel({
       ? indexedDb
       : indexedDb.filter(r => selectedHrcMainUses.has(r.useName));
     targetRows.forEach(r => {
-      if (r.item.selectionType === '선정' && !r.done) {
+      if (r.item.selectionType === '선정' && !r.done && (!hasMixedPhoneRows || hasHrcPhone(r.item))) {
         checkedHrcSeqs.add(r.seq);
       }
     });
@@ -1744,7 +1764,7 @@ export function renderHrcStep3MainUsePanel({
       selectedHrcMainUses.add(useName);
       checkedHrcSeqs.clear();
       indexedDb.forEach(r => {
-        if (r.useName === useName && r.item.selectionType === '선정' && !r.done) {
+        if (r.useName === useName && r.item.selectionType === '선정' && !r.done && (!hasMixedPhoneRows || hasHrcPhone(r.item))) {
           checkedHrcSeqs.add(r.seq);
         }
       });

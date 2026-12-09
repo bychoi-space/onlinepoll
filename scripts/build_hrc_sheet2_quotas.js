@@ -1,0 +1,1696 @@
+/**
+ * [2025년 기준 에너지총조사 - 시트2 (1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w) 쿼터 DB(JSON/XLSX) 빌더 & 라이브 동기화 파서]
+ *
+ * 생성 대상 9개 캠페인 쿼터:
+ *   [건물 부문 Survey4 — 4개 캠페인 · 129건]
+ *   1. camp_hrc_energy_700550_s2  : 최미자700550 (서울 추가 선정 6건) -> quota_hrc_energy_s2_2025_700550_최미자_전체6개_선정6개.{json,xlsx}
+ *   2. camp_hrc_energy_701492_s2  : 우순경 문선영 701492 (경기 추가 선정 32건) -> quota_hrc_energy_s2_2025_701492_문선영_전체32개_선정32개.{json,xlsx}
+ *   3. camp_hrc_energy_700193_s2  : 강영미-700193  (서울 노원구 추가 선정 31건) -> quota_hrc_energy_s2_2025_700193_강영미_전체31개_선정31개.{json,xlsx}
+ *   4. camp_hrc_energy_700832     : 노영미 700832 (인천 남동·미추홀 등 선정 60건) -> quota_hrc_energy_2025_700832_노영미_전체60개_선정60개.{json,xlsx}
+ *
+ *   [상업·공공 사업체 부문 Survey2 — 5개 캠페인 · 158건]
+ *   5. camp_hrc_energy_biz_701502 : 김윤아 701502 (환경 정화·복원업 3건) -> quota_hrc_energy_biz_2025_701502_김윤아_전체3개.{json,xlsx}
+ *   6. camp_hrc_energy_biz_701498 : 이신애 701498 (골프장 운영업 6건) -> quota_hrc_energy_biz_2025_701498_이신애_전체6개.{json,xlsx}
+ *   7. camp_hrc_energy_biz_701500 : 지달순 701500 (수도·시설관리·스포츠·수리업 117건) -> quota_hrc_energy_biz_2025_701500_지달순_전체117개.{json,xlsx}
+ *   8. camp_hrc_energy_biz_700193_s2 : 강영미-700193  (서울 노원구 추가 29건) -> quota_hrc_energy_biz_s2_2025_700193_강영미_전체29개.{json,xlsx}
+ *   9. camp_hrc_energy_biz_700832 : 노영미 700832 (인천 3건) -> quota_hrc_energy_biz_2025_700832_노영미_전체3개.{json,xlsx}
+ */
+import fs from 'fs';
+import https from 'https';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import * as XLSX from 'xlsx';
+import {
+  computeRealisticContractPowerKw,
+  hashUidUnit,
+  snapToRealisticLowVoltageKw
+} from '../src/utils/hrc-contract-power.js';
+import { resolveHrcBuildingCeilingHeightM } from '../src/engine/hrc-energy-runner.js';
+import { buildCommercialSurveyPlan } from '../src/engine/hrc-energy-biz-runner.js';
+import { EXPECTED_TYPE_PRESETS } from './import_hrc_energy_quotas.js';
+import { writeBufferAtomicSync, writeJsonAtomicSync } from '../src/utils/atomic-file.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const rootDir = path.resolve(__dirname, '..');
+const defaultQuotasDir = path.join(rootDir, 'data', 'quotas');
+
+export const HRC_SHEET2_ID = '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w';
+export const HRC_SHEET2_URL = `https://docs.google.com/spreadsheets/d/${HRC_SHEET2_ID}/edit`;
+export const HRC_SHEET2_EXPORT_URL = `https://docs.google.com/spreadsheets/d/${HRC_SHEET2_ID}/export?format=xlsx`;
+const CACHE_PATH = path.join('/tmp', 'hrc_sheet2_tapi_cache.json');
+
+export const SHEET2_CAMPAIGN_SPECS = [
+  {
+    campaignId: 'camp_hrc_energy_700550_s2',
+    sheetName: '최미자700550',
+    gid: '1518131174',
+    accountId: '700550',
+    surveyorName: '최미자',
+    sector: 'building',
+    mode: 'building_compact_11',
+    defaultSido: '서울',
+    regionDesc: '서울 (종로·용산·성동·마포·영등포 등 2차 추가 선정 6건)',
+    filePrefix: 'quota_hrc_energy_s2_2025_700550_최미자',
+    requirePhone: true
+  },
+  {
+    campaignId: 'camp_hrc_energy_701492_s2',
+    sheetName: '우순경 문선영 701492',
+    gid: '1495763811',
+    accountId: '701492',
+    surveyorName: '문선영',
+    sector: 'building',
+    mode: 'building_compact_13',
+    defaultSido: '경기',
+    regionDesc: '경기 (성남·안양·평택·고양·화성 등 2차 추가 선정 32건)',
+    filePrefix: 'quota_hrc_energy_s2_2025_701492_문선영',
+    requirePhone: true
+  },
+  {
+    campaignId: 'camp_hrc_energy_700193_s2',
+    sheetName: '강영미-700193 ',
+    gid: '1754695031',
+    accountId: '700193',
+    surveyorName: '강영미',
+    sector: 'building',
+    mode: 'dual_tables',
+    defaultSido: '서울',
+    regionDesc: '서울 노원구 (시트2 건물 2차 추가 선정 31건)',
+    filePrefix: 'quota_hrc_energy_s2_2025_700193_강영미',
+    requirePhone: true
+  },
+  {
+    campaignId: 'camp_hrc_energy_700832',
+    sheetName: '노영미 700832',
+    gid: '1582205936',
+    accountId: '700832',
+    surveyorName: '노영미',
+    sector: 'building',
+    mode: 'dual_tables',
+    defaultSido: '인천',
+    regionDesc: '인천 (남동·미추홀·연수·서구 등 건물 선정 60건 · 연락처 확보분 우선 실행)',
+    filePrefix: 'quota_hrc_energy_2025_700832_노영미',
+    requirePhone: false
+  },
+  {
+    campaignId: 'camp_hrc_energy_biz_701502',
+    sheetName: '김윤아 701502',
+    gid: '886258388',
+    accountId: '701502',
+    surveyorName: '김윤아',
+    sector: 'commercial',
+    mode: 'commercial_only',
+    defaultSido: '경기',
+    regionDesc: '서울·경기 (환경 정화 및 복원업 선정 3건)',
+    filePrefix: 'quota_hrc_energy_biz_2025_701502_김윤아',
+    requirePhone: true
+  },
+  {
+    campaignId: 'camp_hrc_energy_biz_701498',
+    sheetName: '이신애 701498',
+    gid: '544854325',
+    accountId: '701498',
+    surveyorName: '이신애',
+    sector: 'commercial',
+    mode: 'commercial_only',
+    defaultSido: '경기',
+    regionDesc: '경기·인천 (골프장 운영업 선정 6건)',
+    filePrefix: 'quota_hrc_energy_biz_2025_701498_이신애',
+    requirePhone: true
+  },
+  {
+    campaignId: 'camp_hrc_energy_biz_701500',
+    sheetName: '지달순 701500',
+    gid: '1988275647',
+    accountId: '701500',
+    surveyorName: '지달순',
+    sector: 'commercial',
+    mode: 'commercial_only',
+    defaultSido: '서울',
+    regionDesc: '서울·경기·인천 (수도사업·사업시설관리·사업지원·스포츠오락·수리업 선정 117건)',
+    filePrefix: 'quota_hrc_energy_biz_2025_701500_지달순',
+    requirePhone: true
+  },
+  {
+    campaignId: 'camp_hrc_energy_biz_700193_s2',
+    sheetName: '강영미-700193 ',
+    gid: '1754695031',
+    accountId: '700193',
+    surveyorName: '강영미',
+    sector: 'commercial',
+    mode: 'dual_tables',
+    defaultSido: '서울',
+    regionDesc: '서울 노원구 (시트2 상업·공공 사업체 2차 추가 선정 29건)',
+    filePrefix: 'quota_hrc_energy_biz_s2_2025_700193_강영미',
+    requirePhone: true
+  },
+  {
+    campaignId: 'camp_hrc_energy_biz_700832',
+    sheetName: '노영미 700832',
+    gid: '1582205936',
+    accountId: '700832',
+    surveyorName: '노영미',
+    sector: 'commercial',
+    mode: 'dual_tables',
+    defaultSido: '인천',
+    regionDesc: '인천 (상업·공공 사업체 선정 3건 · 시트2 연락처 기입 시 즉시 동기화)',
+    filePrefix: 'quota_hrc_energy_biz_2025_700832_노영미',
+    requirePhone: false
+  }
+];
+
+const MAIN_USE_CODE_MAP = {
+  '제1종근린생활시설': '1001',
+  '제2종근린생활시설': '1002',
+  '문화및집회시설': '1003',
+  '판매시설': '1004',
+  '의료시설': '1005',
+  '교육연구시설': '1006',
+  '업무시설': '1007',
+  '숙박시설': '1008',
+  '방송통신시설': '1009'
+};
+
+const AREA_SCALE_CODE_MAP = {
+  '3,000-5,000㎡': '1001',
+  '5,000-10,000㎡': '1002',
+  '10,000-30,000㎡': '1003',
+  '30,000-50,000㎡': '1004',
+  '50,000㎡ 초과': '1005'
+};
+
+const AREA_SCALE_MID_M2 = {
+  '3,000-5,000㎡': 4000,
+  '5,000-10,000㎡': 7500,
+  '10,000-30,000㎡': 16000,
+  '30,000-50,000㎡': 38000,
+  '50,000㎡ 초과': 60000
+};
+
+function httpRequest(urlStr, { method = 'GET', headers = {}, body = null, timeoutMs = 20000 } = {}) {
+  return new Promise((resolve, reject) => {
+    const u = new URL(urlStr);
+    const req = https.request(
+      {
+        hostname: u.hostname,
+        port: u.port || 443,
+        path: u.pathname + u.search,
+        method,
+        headers: {
+          'User-Agent': 'Mozilla/5.0',
+          Connection: 'close',
+          ...headers
+        },
+        timeout: timeoutMs
+      },
+      (res) => {
+        const chunks = [];
+        res.on('data', (d) => chunks.push(d));
+        res.on('end', () => {
+          resolve({
+            status: res.statusCode || 0,
+            headers: res.headers,
+            buffer: Buffer.concat(chunks)
+          });
+        });
+      }
+    );
+    req.on('timeout', () => req.destroy(new Error(`Timeout after ${timeoutMs}ms: ${urlStr}`)));
+    req.on('error', reject);
+    if (body) req.write(body);
+    req.end();
+  });
+}
+
+export async function downloadHrcSheet2Xlsx(destPath = '/tmp/hrc_sheet2_latest.xlsx') {
+  const res = await fetch(HRC_SHEET2_EXPORT_URL, {
+    redirect: 'follow',
+    headers: { 'User-Agent': 'Mozilla/5.0' },
+    signal: AbortSignal.timeout(20000)
+  });
+  if (!res.ok) {
+    throw new Error(`시트2 다운로드 실패: HTTP ${res.status}`);
+  }
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (buf.length < 2000) {
+    throw new Error(`시트2 다운로드 크기 비정상: ${buf.length} bytes`);
+  }
+  fs.writeFileSync(destPath, buf);
+  return destPath;
+}
+
+async function loginTapiAccount(accountId) {
+  const cookies = new Map();
+  const absorb = (headers) => {
+    const sc = headers['set-cookie'] || [];
+    for (const raw of (Array.isArray(sc) ? sc : [sc])) {
+      const kv = String(raw || '').split(';')[0];
+      const idx = kv.indexOf('=');
+      if (idx > 0) cookies.set(kv.slice(0, idx).trim(), kv.slice(idx + 1).trim());
+    }
+  };
+  const cookieStr = () => [...cookies.entries()].map(([k, v]) => `${k}=${v}`).join('; ');
+  const r1 = await httpRequest('https://tapi.hrcglobal.com/Home/Login', { timeoutMs: 15000 });
+  absorb(r1.headers);
+  const postBody = new URLSearchParams({ uid: accountId, password: accountId }).toString();
+  const r2 = await httpRequest('https://tapi.hrcglobal.com/Home/Login', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'Content-Length': Buffer.byteLength(postBody),
+      Cookie: cookieStr()
+    },
+    body: postBody,
+    timeoutMs: 15000
+  });
+  absorb(r2.headers);
+  return cookieStr();
+}
+
+function normalizeSidoShort(raw = '') {
+  const s = String(raw || '').trim();
+  if (s.includes('서울')) return '서울';
+  if (s.includes('인천')) return '인천';
+  if (s.includes('경기')) return '경기';
+  return s;
+}
+
+function extractSigunguFromAddr(addr = '') {
+  const s = String(addr || '').trim();
+  const m = s.match(/^(?:서울특별시|서울|인천광역시|인천|경기도|경기)\s+([가-힣]+(?:시\s+[가-힣]+구|시|구|군))/);
+  return m ? m[1].trim() : '';
+}
+
+function formatNormalizedPhone(raw = '') {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  const d = s.replace(/\D/g, '');
+  if (d.length < 8) return '';
+  if (d.startsWith('02')) {
+    if (d.length === 9) return `02-${d.slice(2, 5)}-${d.slice(5)}`;
+    if (d.length === 10) return `02-${d.slice(2, 6)}-${d.slice(6)}`;
+  }
+  if (d.length === 10) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+  if (d.length === 11) return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
+  if (d.length === 8) return `${d.slice(0, 4)}-${d.slice(4)}`;
+  return s;
+}
+
+function parseAnswerInfoHtml(html, sector) {
+  const clean = (s) =>
+    String(s || '')
+      .replace(/<script[\s\S]*?<\/script>/gi, '')
+      .replace(/<style[\s\S]*?<\/style>/gi, '')
+      .replace(/<option[\s\S]*?<\/option>/gi, '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const out = { sector };
+  const trs = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
+  for (const tr of trs) {
+    const rawTds = [...tr[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map((m) => m[1]);
+    const txts = rawTds.map(clean);
+    for (let i = 0; i < txts.length - 1; i++) {
+      const k = txts[i];
+      const v = txts[i + 1];
+      if (k === '광역시도') out.sido = normalizeSidoShort(v);
+      if (k === '시군구') out.sigungu = v;
+      if (k === '주용도') out.mainUse = v;
+      if (k === '면적규모') out.areaScale = v;
+      if (k === '업종') out.tapiIndustry = v;
+      if (k === '종사자규모') out.empScale = v;
+      if (k === '사업체명') out.companyName = v;
+      if (k === '대표자명') out.ceoName = v;
+      if (k === '도로명') out.roadAddress = v;
+      if (k === '지번') out.jibunAddress = v;
+      if (k === '상세주소') out.detailAddress = v;
+      if (k === '건물명') out.siteBuildingName = v;
+    }
+  }
+  if (!out.sido) out.sido = normalizeSidoShort(out.roadAddress || out.jibunAddress || '');
+  if (!out.sigungu) out.sigungu = extractSigunguFromAddr(out.roadAddress || out.jibunAddress || '');
+  out.contact1Name = ((html.match(/id="contact1Name"[^>]*value="([^"]*)"/i) || [])[1] || '').trim();
+  const capiPhones = [];
+  for (const idx of [1, 2, 3]) {
+    const p1 = ((html.match(new RegExp(`contact${idx}TelPrefix"\\)\\.val\\("([^"]*)"\\)`, 'i')) || [])[1] || '').trim();
+    const p2 = ((html.match(new RegExp(`id="contact${idx}Tel2"[^>]*value="([^"]*)"`, 'i')) || [])[1] || '').trim();
+    const p3 = ((html.match(new RegExp(`id="contact${idx}Tel3"[^>]*value="([^"]*)"`, 'i')) || [])[1] || '').trim();
+    const digits = `${p1}${p2}${p3}`.replace(/\D/g, '');
+    if (p1 && p2 && p3 && digits.length >= 9) {
+      capiPhones.push(`${p1}-${p2}-${p3}`);
+    }
+  }
+  out.capiPhones = capiPhones;
+  out.giftSigned = html.includes('서명 완료');
+  return out;
+}
+
+async function fetchTapiListMap(accountId, listCode = 'List4', targetUidSet = null) {
+  const map = new Map();
+  try {
+    const cookies = new Map();
+    const saveCookies = (res) => {
+      const arr = res.headers.getSetCookie ? res.headers.getSetCookie() : [];
+      for (const c of arr) {
+        const [kv] = c.split(';');
+        const idx = kv.indexOf('=');
+        if (idx > 0) cookies.set(kv.slice(0, idx).trim(), kv.slice(idx + 1).trim());
+      }
+    };
+    const cookieHeader = () => [...cookies.entries()].map(([k, v]) => `${k}=${v}`).join('; ');
+
+    let res = await fetch('https://tapi.hrcglobal.com/Home/Login', {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(8000)
+    });
+    saveCookies(res);
+    res = await fetch('https://tapi.hrcglobal.com/Home/Login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Cookie: cookieHeader()
+      },
+      body: new URLSearchParams({ uid: accountId, password: accountId }).toString(),
+      redirect: 'manual',
+      signal: AbortSignal.timeout(8000)
+    });
+    saveCookies(res);
+
+    const parsePageHtml = (html) => {
+      const rowRx = new RegExp(`<tr[^>]*id="${listCode}_DXDataRow\\d+"[^>]*>([\\s\\S]*?)<\\/tr>`, 'g');
+      const rowMatches = [...html.matchAll(rowRx)];
+      let newOnPage = 0;
+      for (const rm of rowMatches) {
+        const tds = [...rm[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) =>
+          m[1].replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()
+        );
+        const uid = tds[0] || '';
+        if (uid && !map.has(uid)) {
+          newOnPage++;
+          map.set(uid, {
+            siteStatus: tds[2] || '',
+            progress: tds[3] || '0%',
+            lastContactStatus: tds[5] || '',
+            contactCount: tds[6] || '0',
+            entityName: tds[7] || '',
+            sampleType: tds[9] || '',
+            scaleLabel: tds[11] || '',
+            sido: normalizeSidoShort(tds[13] || ''),
+            sigungu: tds[14] || ''
+          });
+        }
+      }
+      return { rowCount: rowMatches.length, newOnPage };
+    };
+
+    const p1Res = await fetch(`https://tapi.hrcglobal.com/q260342/${listCode}?page=1`, {
+      headers: { Cookie: cookieHeader() },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!p1Res.ok) return map;
+    const p1Html = await p1Res.text();
+    const p1Stats = parsePageHtml(p1Html);
+    if (p1Stats.rowCount === 0) return map;
+    if (targetUidSet && targetUidSet.size > 0 && [...targetUidSet].every((u) => map.has(u))) {
+      return map;
+    }
+
+    // seoList4 / seoList2 파라미터 추출 후 4페이지 병렬 스캔 (대상 UID 전수 확보 시 즉시 조기 종료)
+    const hrefMatch = p1Html.match(new RegExp(`seo${listCode}=page\\d+([^"&'\\s]+)`, 'i'));
+    const condSuffix = hrefMatch
+      ? hrefMatch[1]
+      : '%257cconditions11%257c0%257c3%257c2%257c3%257c5%257c3%257c6%257c3%257c7%257c3%257c8%257c3%257c9%257c3%257c10%257c3%257c11%257c3%257c12%257c3%257c13%257c3';
+
+    for (let startPg = 2; startPg <= 33; startPg += 4) {
+      const pages = [startPg, startPg + 1, startPg + 2, startPg + 3];
+      const batchStats = await Promise.all(
+        pages.map(async (pg) => {
+          try {
+            const u = `https://tapi.hrcglobal.com/q260342/${listCode}?page=1&seo${listCode}=page${pg}${condSuffix}`;
+            const rp = await fetch(u, {
+              headers: { Cookie: cookieHeader() },
+              signal: AbortSignal.timeout(8000)
+            });
+            if (!rp.ok) return { rowCount: 0, newOnPage: 0 };
+            return parsePageHtml(await rp.text());
+          } catch (_) {
+            return { rowCount: 0, newOnPage: 0 };
+          }
+        })
+      );
+      if (targetUidSet && targetUidSet.size > 0 && [...targetUidSet].every((u) => map.has(u))) {
+        break;
+      }
+      if (batchStats.every((s) => s.newOnPage === 0)) break;
+    }
+  } catch (_) {}
+  return map;
+}
+
+function parseA51Code(raw) {
+  const s = String(raw || '').trim();
+  if (s.includes('①') || (s.includes('중앙') && s.includes('개별'))) return '1';
+  if (s.includes('②') || (s.includes('중앙') && !s.includes('개별'))) return '2';
+  if (s.includes('④') || s.includes('안 함') || s.includes('않음')) return '4';
+  return '3';
+}
+
+function parseT41Codes(raw) {
+  const s = String(raw || '').trim();
+  if (!s || s.includes('해당 없음') || s.includes('해당없음') || s === '없음') return ['77'];
+  const codes = [];
+  if (s.includes('식음료')) codes.push('1');
+  if (s.includes('판매')) codes.push('2');
+  if (s.includes('사우나') || s.includes('목욕')) codes.push('3');
+  if (s.includes('수영장')) codes.push('4');
+  if (s.includes('아이스링크')) codes.push('5');
+  if (s.includes('세탁')) codes.push('6');
+  if (s.includes('수술')) codes.push('7');
+  if (s.includes('실험')) codes.push('8');
+  if (s.includes('냉동')) codes.push('9');
+  if (s.includes('방재실')) codes.push('10');
+  if (s.includes('전산실')) codes.push('11');
+  if (s.includes('서버실')) codes.push('12');
+  return codes.length > 0 ? codes : ['77'];
+}
+
+function parseB11Spec(raw) {
+  const full = String(raw || '').trim();
+  if (!full) return { codes: ['4'], hotWaterOnlyBoiler: false };
+  const primaryPart = full.replace(/\([^)]*또는[^)]*\)/g, ' ');
+  const codes = [];
+  const regex = /(?:^|[^\d])(1[0-5]|[1-9]|20|21)\s*\./g;
+  let m;
+  while ((m = regex.exec(primaryPart)) !== null) {
+    const c = String(Number(m[1]));
+    if (!codes.includes(c)) codes.push(c);
+  }
+  if (codes.length === 1 && codes[0] === '15' && full.includes('4.EHP')) {
+    return { codes: ['4'], hotWaterOnlyBoiler: false };
+  }
+  const hotWaterOnlyBoiler = /급탕용[^+]*6\.온수보일러/.test(primaryPart);
+  return {
+    codes: codes.length > 0 ? codes : ['4'],
+    hotWaterOnlyBoiler
+  };
+}
+
+function parseC52Spec(raw) {
+  const full = String(raw || '').trim();
+  const zebCheckAfter2020 = full.includes('2.ZEB');
+  const primaryPart = full.replace(/\([^)]*이후[^)]*\)/g, ' ');
+  if (!primaryPart || primaryPart.includes('없음')) {
+    return { codes: ['9'], zebCheckAfter2020 };
+  }
+  const codes = [];
+  const regex = /(?:^|[^\d])([2-7])\s*\./g;
+  let m;
+  while ((m = regex.exec(primaryPart)) !== null) {
+    const c = m[1];
+    if (!codes.includes(c)) codes.push(c);
+  }
+  return {
+    codes: codes.length > 0 ? codes : ['9'],
+    zebCheckAfter2020
+  };
+}
+
+function parseT71Codes(renewRaw) {
+  const s = String(renewRaw || '').trim();
+  const codes = [];
+  if (s.includes('태양광')) codes.push('1');
+  if (s.includes('태양열')) codes.push('2');
+  if (s.includes('지열')) codes.push('3');
+  if (s.includes('수열')) codes.push('4');
+  if (s.includes('연료전지')) codes.push('6');
+  if (!codes.includes('10')) codes.push('10');
+  return codes;
+}
+
+function cleanSq12BuildingName(raw) {
+  const s = String(raw || '').trim();
+  if (!s || s === '(건물명 없음)' || s === '건물명 없음' || s === '없음') {
+    return { buildingName: '', sq12BuildingName: '없음' };
+  }
+  const cleaned = s
+    .replace(/\(\s*리스트\s*건물명\s*없음\s*\)/g, '')
+    .replace(/\(\s*사이트\s*건물명[^)]*\)/g, '')
+    .trim();
+  if (!cleaned || cleaned === '(건물명 없음)') {
+    return { buildingName: '', sq12BuildingName: '없음' };
+  }
+  return { buildingName: cleaned, sq12BuildingName: cleaned };
+}
+
+function inferBuildingTypeCode({ mainUse = '', areaScale = '', sigungu = '', buildingName = '' }) {
+  const bName = String(buildingName || '');
+  const sgg = String(sigungu || '');
+  const isSmall = String(areaScale).includes('3,000-5,000');
+  const isLarge10k = /10,000|30,000|50,000/.test(String(areaScale));
+  const isLarge30k = /30,000|50,000/.test(String(areaScale));
+  const isSongdo = sgg.includes('연수') && /송도|테크노|바이오|센트럴|아이타워|포스코|지타워|컨벤시아/.test(bName);
+
+  if (mainUse.includes('근린생활')) {
+    if (/메디컬|의원|치과|병원|클리닉/.test(bName)) return 'MD';
+    if (/주민센터|행정복지|우체국|파출소|보건소|청사/.test(bName)) return 'PS';
+    return isSmall ? 'G1' : 'G2';
+  }
+  if (mainUse.includes('판매')) {
+    if (isLarge10k || /백화점|마트|아울렛|몰|이마트|롯데|현대|홈플러스|코스트코|타임스퀘어|아이파크|디지털센터/.test(bName)) {
+      return isSmall && /디지털센터|프라자|상가/.test(bName) ? 'G2' : 'RT';
+    }
+    return isSmall ? 'G1' : 'G2';
+  }
+  if (mainUse.includes('의료')) {
+    if (isLarge30k || /대학병원|의료원|성모|아산|세브란스|백병원|길병원|종합병원/.test(bName)) return 'HB';
+    return isSmall ? 'H1' : 'H2';
+  }
+  if (mainUse.includes('교육연구')) {
+    if (isSongdo && /연구|R&D|센터|기술원/.test(bName)) return 'RD';
+    if (/초등|중학교|고등학교|유치원/.test(bName) && !/대학교|대학원/.test(bName)) return 'SC';
+    return 'UN';
+  }
+  if (mainUse.includes('문화')) {
+    if (/구민|문화원|아트센터|회관|도서관|체육|복지|박물관|기념관|과학관|미술관|시립|구립|국립/.test(bName)) return 'PB';
+    return 'CN';
+  }
+  if (mainUse.includes('숙박')) {
+    return isLarge10k || /관광호텔/.test(bName) ? 'HL' : 'HT';
+  }
+  if (mainUse.includes('방송통신')) return 'TL';
+  if (mainUse.includes('업무')) {
+    if (isSongdo && isLarge10k) return 'SD';
+    if (/구청|시청|세무서|법원|검찰|경찰|공단|공사|청사|행정복지/.test(bName)) return 'PS';
+    if (
+      /오피스텔|주상복합|아크로텔|효성해링턴|포레나|더샵|자이|푸르지오|롯데캐슬|오피앙|파르코|하이베라스|네스트죤|네스트존|로우폴리스|S클래스|아파트|프라임|M타운|메르디앙|캐슬|코쿠닝|늘푸른파크|샛별주택|쎄레니티|지젤시티|더웰가|더클래스|원더힐|리더스타운|네오빌|헤렌시티|그린힐|디아나/.test(bName)
+      && !/빌딩|센타|센터/.test(bName)
+    ) {
+      return 'OT';
+    }
+    if (isLarge30k) return 'OL';
+    if (isLarge10k) return 'OF2';
+    return 'OF1';
+  }
+  return isSmall ? 'G1' : 'G2';
+}
+
+function buildFormattedAddress(sido, sigungu, roadAddress) {
+  const rd = String(roadAddress || '').trim();
+  const sd = String(sido || '').trim();
+  const sgg = String(sigungu || '').trim();
+  if (!rd) return `${sd} ${sgg}`.trim();
+  if (sd && rd.startsWith(sd)) return rd;
+  if (sgg && rd.startsWith(sgg)) return `${sd} ${rd}`.trim();
+  return `${sd} ${sgg} ${rd}`.trim();
+}
+
+function mapCommercialSectorLabel(ksic2, companyName = '') {
+  if (ksic2 === '36') return '수도·정수사업';
+  if (ksic2 === '39') return '환경 정화·복원업';
+  if (ksic2 === '74') return '사업시설 유지·관리업';
+  if (ksic2 === '75' || ksic2 === '76') return '사업지원·임대 서비스업';
+  if (ksic2 === '91') {
+    if (/씨씨|CC|링스|체력단련|컨트리|PAVILION/i.test(companyName) && !/아카데미|스크린/.test(companyName)) {
+      return '골프장 운영업';
+    }
+    return '스포츠·오락 서비스업';
+  }
+  if (ksic2 === '95') return '자동차·기계 수리업';
+  if (ksic2 === '85') return '교육·연구기관';
+  if (['84', '86', '87'].includes(ksic2)) return '공공·보건·사회복지';
+  if (ksic2 === '72') return '전문·기술·사무';
+  return '음식점·도소매·기타';
+}
+
+function buildCommercialQuotaProfile({
+  uid,
+  companyName = '',
+  industryHint = '',
+  empScale = '',
+  detailAddress = ''
+}) {
+  const u1 = hashUidUnit(uid, 17);
+  const u2 = hashUidUnit(uid, 43);
+  const u3 = hashUidUnit(uid, 79);
+  const nameAndInd = `${companyName} ${industryHint}`.trim();
+
+  let totalEmp = 4;
+  const sc = String(empScale || '').trim();
+  if (sc.includes('500인 이상')) totalEmp = Math.round(520 + u1 * 340);
+  else if (sc.includes('200-499')) totalEmp = Math.round(215 + u1 * 180);
+  else if (sc.includes('100-499')) totalEmp = Math.round(115 + u1 * 145);
+  else if (sc.includes('50-499')) totalEmp = Math.round(56 + u1 * 84);
+  else if (sc.includes('50-199')) totalEmp = Math.round(54 + u1 * 76);
+  else if (sc.includes('20-99')) totalEmp = Math.round(24 + u1 * 38);
+  else if (sc.includes('20-49')) totalEmp = Math.round(22 + u1 * 22);
+  else if (sc.includes('10-99')) totalEmp = Math.round(16 + u1 * 36);
+  else if (sc.includes('10-19')) totalEmp = Math.round(11 + u1 * 8);
+  else if (sc.includes('5-19')) totalEmp = Math.round(6 + u1 * 9);
+  else if (sc.includes('5-9')) totalEmp = Math.round(5 + u1 * 4);
+  else totalEmp = Math.max(2, Math.round(2 + u1 * 2));
+
+  let ksic2 = '75';
+  let ksicLabel = '사업지원 서비스업(사무실)';
+  let useCooking = false;
+  let cookingFacilityLabel = '';
+  let isBuildingManager = false;
+  let totalBuildings = 1;
+  let repSpaceName = '사무실';
+  let b6Codes = ['11', '12'];
+  let expectedTypeCode = 'OF1';
+  let c52Raw = '없음 (참여 안함)';
+  let renewableRaw = '없음';
+  let workDayCode = '1';
+  let closedDays = 8;
+
+  const isGolfCourse = /33\s*골프장|씨씨|CC|링스|체력단련|컨트리|PAVILION/i.test(nameAndInd) && !/아카데미|스크린/.test(companyName);
+  const isOutreachWelfare = /재가|방문|사회활동지원|자활/.test(companyName) && !/요양원|요양병원/.test(companyName);
+  const isSportsAdminOffice = /협회|연맹/.test(companyName) && !/회관|선수촌|체육관|센터/.test(companyName);
+  const isActiveSportsFacility = !isGolfCourse && !isSportsAdminOffice && (
+    /피트니스|헬스|스포애니|짐|GYM|골프|아카데미|스크린|볼링|당구|수영|테니스|매치포인트|선수촌|유도회관|체육산업|스포츠센터|탁구|배드민턴/i.test(companyName)
+  );
+
+  if (/17\s*환경|정화|복원|하수|폐기물/.test(nameAndInd)) {
+    ksic2 = '39';
+    ksicLabel = '환경 정화 및 복원업';
+    repSpaceName = '사무실';
+    expectedTypeCode = 'OF1';
+  } else if (isGolfCourse) {
+    ksic2 = '91';
+    ksicLabel = '골프장 운영업(클럽하우스 식당·조리실 포함)';
+    useCooking = true;
+    cookingFacilityLabel = '클럽하우스 조리실';
+    isBuildingManager = true;
+    totalBuildings = totalEmp >= 100 ? 3 : 2;
+    repSpaceName = '클럽하우스 로비·라운지';
+    b6Codes = ['11', '12', '15'];
+    expectedTypeCode = 'CN';
+    workDayCode = '3';
+    closedDays = 2;
+  } else if (/14\s*수도|정수장|수도사업소|상수도|상하수도|건설용수/.test(nameAndInd)) {
+    ksic2 = '36';
+    ksicLabel = /정수장|수도사업소/.test(companyName) ? '수도업(공공 정수·수도시설)' : '수도·용수 공급업';
+    if (/정수장|수도사업소/.test(companyName)) {
+      isBuildingManager = true;
+      totalBuildings = totalEmp >= 50 ? 3 : 2;
+      c52Raw = '3.ESCO, 4.신재생에너지 지원사업';
+      renewableRaw = '태양광';
+      expectedTypeCode = 'PS';
+      repSpaceName = '중앙제어·펌프동';
+      workDayCode = '3';
+      closedDays = 0;
+    } else {
+      expectedTypeCode = 'OF1';
+      repSpaceName = '사무실';
+    }
+  } else if (/22\s*사업시설|종합관리|건물관리|시설관리|경비|미화/.test(nameAndInd)) {
+    ksic2 = '74';
+    ksicLabel = '사업시설 유지·관리 서비스업';
+    repSpaceName = '사무실';
+    expectedTypeCode = totalEmp >= 100 ? 'OF2' : 'OF1';
+  } else if (/23\s*사업지원|인력|용역|여행|렌트카|렌터카/.test(nameAndInd)) {
+    ksic2 = /렌트카|렌터카/.test(companyName) ? '76' : '75';
+    ksicLabel = /렌트카|렌터카/.test(companyName) ? '자동차 임대업(사무실)' : '사업지원 서비스업';
+    repSpaceName = '사무실';
+    expectedTypeCode = 'OF1';
+  } else if (/29\s*스포츠|오락|체육|피트니스|헬스|볼링|당구|수영|스크린|테니스|매치포인트|선수촌/.test(nameAndInd)) {
+    ksic2 = '91';
+    ksicLabel = isSportsAdminOffice ? '스포츠 협회·단체(사무실)' : '스포츠 및 오락관련 서비스업';
+    repSpaceName = isSportsAdminOffice ? '사무실' : '실내 체육·운동장';
+    expectedTypeCode = isSportsAdminOffice ? 'OF1' : 'CN';
+    workDayCode = isSportsAdminOffice ? '1' : '3';
+    closedDays = isSportsAdminOffice ? 8 : 4;
+  } else if (/31\s*수리|자동차\s*공업|정비|카센터|모터스|수리업/.test(nameAndInd)) {
+    ksic2 = '95';
+    ksicLabel = '자동차·기계 및 소비용품 수리업';
+    repSpaceName = '정비·작업장';
+    expectedTypeCode = 'G1';
+    workDayCode = '3';
+    closedDays = 4;
+  } else if (/장어|음식|식당|한우|갈비|강강술래|레스토랑|카페/.test(companyName)) {
+    ksic2 = '56';
+    const isCafe = /카페|커피/.test(companyName);
+    ksicLabel = isCafe ? '음식점 및 주점업(카페)' : '음식점업(주방·조리실 취사 포함)';
+    useCooking = !isCafe;
+    cookingFacilityLabel = useCooking ? '주방·조리실' : '';
+    repSpaceName = '홀·객석';
+    expectedTypeCode = 'G1';
+    workDayCode = '3';
+    closedDays = 4;
+  } else if (/요양병원|의료법인|병원/.test(companyName)) {
+    ksic2 = '86';
+    ksicLabel = '보건업(의료·요양병원 · 구내식당 조리실 포함)';
+    useCooking = true;
+    cookingFacilityLabel = '구내식당·조리실';
+    isBuildingManager = totalEmp >= 50 || !detailAddress;
+    repSpaceName = '병동·진료실';
+    expectedTypeCode = totalEmp >= 100 ? 'H2' : 'H1';
+    workDayCode = '3';
+    closedDays = 0;
+  } else if (/요양원|실버센터|재가복지|사회활동지원|복지회|자활센터|복지/.test(companyName)) {
+    ksic2 = '87';
+    const hasMeal = /요양원|실버센터/.test(companyName);
+    ksicLabel = hasMeal ? '사회복지 서비스업(노인요양 · 조리실 포함)' : '사회복지 서비스업(재가·복지센터)';
+    useCooking = hasMeal;
+    cookingFacilityLabel = hasMeal ? '조리실' : '';
+    isBuildingManager = hasMeal && !detailAddress && totalEmp >= 30;
+    repSpaceName = hasMeal ? '생활실·프로그램실' : '사무·상담실';
+    expectedTypeCode = isBuildingManager ? 'PB' : 'OF1';
+    if (isBuildingManager) {
+      c52Raw = '4.신재생에너지 지원사업, 6.그린리모델링';
+      renewableRaw = '태양광';
+    }
+  } else if (/어린이집|유치원/.test(companyName)) {
+    ksic2 = '85';
+    ksicLabel = '교육 서비스업(어린이집·유치원 · 조리실 포함)';
+    useCooking = true;
+    cookingFacilityLabel = '조리실';
+    isBuildingManager = !/호/.test(detailAddress);
+    repSpaceName = '보육실·교실';
+    expectedTypeCode = 'G1';
+  } else if (/학원|교육/.test(companyName)) {
+    ksic2 = '85';
+    ksicLabel = '교육 서비스업(학원·교육기관)';
+    repSpaceName = '강의실·사무실';
+    expectedTypeCode = 'G1';
+  } else if (/대리점|유통|마트/.test(companyName)) {
+    ksic2 = /자동차/.test(companyName) ? '45' : '47';
+    ksicLabel = /자동차/.test(companyName) ? '자동차 판매업(전시장)' : '소매·유통업(매장)';
+    repSpaceName = '매장·전시장';
+    expectedTypeCode = 'G1';
+    workDayCode = '3';
+    closedDays = 4;
+  } else if (/국가유산청|관리소|청사|행정/.test(companyName)) {
+    ksic2 = '84';
+    ksicLabel = '공공 행정(국가·공공 관리기관)';
+    isBuildingManager = true;
+    c52Raw = '4.신재생에너지 지원사업, 6.그린리모델링';
+    renewableRaw = '태양광';
+    repSpaceName = '관리사무실';
+    expectedTypeCode = 'PS';
+  } else if (/교회|성당|사찰/.test(companyName)) {
+    ksic2 = '94';
+    ksicLabel = '종교단체(예배·사무실)';
+    repSpaceName = '예배실·사무실';
+    expectedTypeCode = 'G1';
+    workDayCode = '3';
+    closedDays = 4;
+  } else if (/전기|시스템|정보통신|랩|컴즈/.test(companyName)) {
+    ksic2 = '72';
+    ksicLabel = '전문·기술·엔지니어링 서비스업(사무실)';
+    repSpaceName = '사무실';
+    expectedTypeCode = 'OF1';
+  } else if (/농원|농업회사/.test(companyName)) {
+    ksic2 = '46';
+    ksicLabel = '농축산물 도매·유통업(사무실)';
+    repSpaceName = '사무실';
+    expectedTypeCode = 'OF1';
+  }
+
+  let baseAreaM2;
+  if (isGolfCourse) baseAreaM2 = Math.round(2800 + u2 * 4600);
+  else if (ksic2 === '36' && isBuildingManager) baseAreaM2 = Math.round(1450 + u2 * 2750);
+  else if (ksic2 === '86') baseAreaM2 = Math.round(Math.max(950, totalEmp * (26 + u2 * 14)));
+  else if (isOutreachWelfare) {
+    if (totalEmp >= 300) baseAreaM2 = Math.round(210 + u2 * 105);
+    else if (totalEmp >= 50) baseAreaM2 = Math.round(84 + u2 * 64);
+    else baseAreaM2 = Math.round(62 + u2 * 48);
+  } else if (isActiveSportsFacility) {
+    if (totalEmp >= 50) baseAreaM2 = Math.round(1100 + u2 * 1300);
+    else if (totalEmp >= 10) baseAreaM2 = Math.round(440 + u2 * 520);
+    else if (totalEmp >= 5) baseAreaM2 = Math.round(310 + u2 * 260);
+    else baseAreaM2 = Math.round(230 + u2 * 230);
+  } else if (ksic2 === '95') {
+    if (totalEmp >= 20) baseAreaM2 = Math.round(380 + u2 * 340);
+    else if (totalEmp >= 10) baseAreaM2 = Math.round(260 + u2 * 210);
+    else if (totalEmp >= 5) baseAreaM2 = Math.round(185 + u2 * 135);
+    else baseAreaM2 = Math.round(145 + u2 * 125);
+  } else if (totalEmp >= 300) {
+    baseAreaM2 = /74|75/.test(ksic2) ? Math.round(320 + u2 * 380) : Math.round(2400 + u2 * 3600);
+  } else if (totalEmp >= 50) {
+    baseAreaM2 = /74|75/.test(ksic2) ? Math.round(165 + u2 * 185) : Math.round(420 + u2 * 880);
+  } else if (totalEmp >= 20) baseAreaM2 = Math.round(180 + u2 * 240);
+  else if (totalEmp >= 10) baseAreaM2 = Math.round(125 + u2 * 155);
+  else if (totalEmp >= 5) baseAreaM2 = Math.round(78 + u2 * 82);
+  else baseAreaM2 = Math.round(48 + u2 * 67);
+
+  const cookingGasDevices = totalEmp >= 50 ? 5 : 3;
+  const plan = buildCommercialSurveyPlan({
+    uid,
+    isBuildingManager,
+    totalBuildings,
+    fullUseBuildings: isBuildingManager ? totalBuildings : 0,
+    areaM2: baseAreaM2,
+    totalEmp,
+    regularEmp: totalEmp,
+    ksic2,
+    workMonths: 12,
+    closedDays,
+    workDayCode,
+    useCooking,
+    cookingGasDevices,
+    useCityGas: useCooking,
+    repSpaceName,
+    b6Codes,
+    departmentName: isBuildingManager ? '시설관리팀' : '관리팀'
+  });
+
+  const annualGasNm3 = useCooking ? plan.monthlyGasNm3.reduce((a, b) => a + b, 0) : 0;
+  let kwPerM2 = 0.11 + u3 * 0.025;
+  let minKwFloor = 5;
+  if (ksic2 === '36' && isBuildingManager) {
+    kwPerM2 = 0.19 + u3 * 0.05;
+    minKwFloor = 150;
+  } else if (ksic2 === '56') {
+    kwPerM2 = 0.17 + u3 * 0.05;
+    minKwFloor = 15;
+  } else if (ksic2 === '86') {
+    kwPerM2 = 0.14 + u3 * 0.03;
+    minKwFloor = 100;
+  } else if (isActiveSportsFacility) {
+    kwPerM2 = 0.13 + u3 * 0.04;
+    minKwFloor = 30;
+  } else if (ksic2 === '95') {
+    kwPerM2 = 0.14 + u3 * 0.04;
+    minKwFloor = 20;
+  } else if (ksic2 === '47' || ksic2 === '45') {
+    kwPerM2 = 0.14 + u3 * 0.035;
+    minKwFloor = 15;
+  }
+  const contractPowerKw = snapToRealisticLowVoltageKw(
+    Math.max(minKwFloor, plan.areaM2 * kwPerM2),
+    uid,
+    minKwFloor
+  );
+
+  return {
+    ksic2,
+    ksicLabel,
+    mainUse: mapCommercialSectorLabel(ksic2, companyName),
+    isBuildingManager,
+    totalBuildings: plan.totalBuildings,
+    fullUseBuildings: plan.fullUseBuildings,
+    areaM2: plan.areaM2,
+    totalEmp: plan.totalEmp,
+    regularEmp: plan.regularEmp,
+    maleRegular: plan.maleRegular,
+    maleOther: plan.maleOther,
+    workMonths: plan.workMonths,
+    closedDays: plan.closedDays,
+    workDayCode: plan.workDayCode,
+    weekdayStart: plan.weekdayStart,
+    weekdayEnd: plan.weekdayEnd,
+    weekendStart: plan.weekendStart,
+    weekendEnd: plan.weekendEnd,
+    useCooking,
+    cookingFacilityLabel,
+    cookingGasDevices: useCooking ? plan.cookingGasDevices : 0,
+    useCityGas: useCooking,
+    d21UseGas: useCooking ? '1' : '2',
+    d21Raw: useCooking ? '사용한다' : '사용하지 않는다',
+    annualGasNm3,
+    repSpaceName: plan.repSpaceName,
+    repSpaceAvgM2: plan.repSpaceAvgM2,
+    repSpaceRatio: plan.repSpaceRatio,
+    ledCount: plan.ledCount,
+    b6Codes: plan.b6Codes,
+    departmentName: plan.departmentName,
+    b11Raw: useCooking
+      ? `개별 EHP(전기31) + B3 취사(${cookingFacilityLabel} 도시가스23 ${plan.cookingGasDevices}대)`
+      : '개별 EHP(전기31)',
+    t41Codes: useCooking ? ['1'] : ['77'],
+    c52Raw,
+    c52Codes: parseC52Spec(c52Raw).codes,
+    renewableRaw,
+    t71Codes: renewableRaw.includes('태양광') ? ['1'] : ['77'],
+    expectedTypeCode,
+    contractPowerKw
+  };
+}
+
+function loadExistingQuotaMap(quotasDir, filePrefix) {
+  const map = new Map();
+  const oldFiles = [];
+  const runtimeQuotasDir = path.join(path.dirname(quotasDir), 'runtime', 'quotas');
+  for (const dir of [quotasDir, runtimeQuotasDir]) {
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs.readdirSync(dir)) {
+      if (!f.startsWith(`${filePrefix}_`) || !f.endsWith('.json')) continue;
+      oldFiles.push({ dir, file: f });
+      try {
+        const parsed = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8'));
+        const arr = Array.isArray(parsed.data) ? parsed.data : (Array.isArray(parsed.items) ? parsed.items : []);
+        for (const row of arr) {
+          if (row && row.uid) map.set(String(row.uid), row);
+        }
+      } catch (_) {}
+    }
+  }
+  return { map, oldFiles };
+}
+
+export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
+  const quotasDir = options.quotasDir || defaultQuotasDir;
+  const targetCampaignId = options.targetCampaignId ? String(options.targetCampaignId).trim() : '';
+  const syncTapiStatus = options.syncTapiStatus !== false;
+  const refreshAnswerInfo = options.refreshAnswerInfo !== false;
+  const writeSeedFiles = options.writeSeedFiles === true;
+
+  if (!fs.existsSync(quotasDir)) fs.mkdirSync(quotasDir, { recursive: true });
+  if (!fs.existsSync(xlsxPath)) {
+    throw new Error(`시트2 XLSX 파일을 찾을 수 없습니다: ${xlsxPath}`);
+  }
+
+  const wb = XLSX.read(fs.readFileSync(xlsxPath), { type: 'buffer' });
+  const activeSpecs = targetCampaignId
+    ? SHEET2_CAMPAIGN_SPECS.filter((s) => s.campaignId === targetCampaignId)
+    : SHEET2_CAMPAIGN_SPECS;
+
+  if (activeSpecs.length === 0) {
+    throw new Error(`시트2 캠페인 매핑에서 ID(${targetCampaignId})를 찾을 수 없습니다.`);
+  }
+
+  let tapiCache = {};
+  if (fs.existsSync(CACHE_PATH)) {
+    try { tapiCache = JSON.parse(fs.readFileSync(CACHE_PATH, 'utf-8')); } catch (_) {}
+  }
+
+  const cookiesByAcc = {};
+  const ensureCookie = async (acc) => {
+    if (!cookiesByAcc[acc]) cookiesByAcc[acc] = await loginTapiAccount(acc);
+    return cookiesByAcc[acc];
+  };
+
+  if (refreshAnswerInfo) {
+    const toFetch = [];
+    for (const spec of activeSpecs) {
+      const ws = wb.Sheets[spec.sheetName];
+      if (!ws || !ws['!ref']) continue;
+      const range = XLSX.utils.decode_range(ws['!ref']);
+      for (let r0 = 0; r0 <= range.e.r; r0++) {
+        const uid = String(ws[XLSX.utils.encode_cell({ r: r0, c: 1 })]?.v || '').trim();
+        const isBldg = /^8\d{5}$/.test(uid);
+        const isComm = /^3\d{5}$/.test(uid);
+        if (spec.sector === 'building' && !isBldg) continue;
+        if (spec.sector === 'commercial' && !isComm) continue;
+        const key = `${spec.accountId}:${uid}`;
+        const cached = tapiCache[key];
+        if (!cached || cached.error) {
+          toFetch.push({ acc: spec.accountId, uid, sector: spec.sector, key });
+        }
+      }
+    }
+    if (toFetch.length > 0) {
+      const CONC = 3;
+      for (let i = 0; i < toFetch.length; i += CONC) {
+        const slice = toFetch.slice(i, i + CONC);
+        await Promise.all(
+          slice.map(async (it) => {
+            const ck = await ensureCookie(it.acc);
+            const ep = it.sector === 'building' ? 'AnswerInfo4' : 'AnswerInfo2';
+            const url = `https://tapi.hrcglobal.com/q260342/${ep}?pid=${it.uid}&page=1`;
+            for (let attempt = 0; attempt < 2; attempt++) {
+              try {
+                const resp = await httpRequest(url, {
+                  headers: { Cookie: ck },
+                  timeoutMs: 20000
+                });
+                tapiCache[it.key] = parseAnswerInfoHtml(resp.buffer.toString('utf-8'), it.sector);
+                break;
+              } catch (err) {
+                if (attempt === 1) tapiCache[it.key] = { sector: it.sector, error: err.message };
+              }
+            }
+          })
+        );
+      }
+      try { fs.writeFileSync(CACHE_PATH, JSON.stringify(tapiCache, null, 2)); } catch (_) {}
+    }
+  }
+
+  const listMapCache = new Map();
+  const getLiveListMap = async (acc, sector, targetUidSet = null) => {
+    if (!syncTapiStatus) return new Map();
+    const listCode = sector === 'building' ? 'List4' : 'List2';
+    const key = `${acc}:${listCode}`;
+    if (!listMapCache.has(key)) {
+      try {
+        listMapCache.set(key, await fetchTapiListMap(acc, listCode, targetUidSet));
+      } catch (_) {
+        listMapCache.set(key, new Map());
+      }
+    }
+    return listMapCache.get(key);
+  };
+
+  const results = [];
+
+  for (const spec of activeSpecs) {
+    const ws = wb.Sheets[spec.sheetName];
+    if (!ws || !ws['!ref']) continue;
+    const range = XLSX.utils.decode_range(ws['!ref']);
+    const cellVal = (r0, c0) => {
+      const cell = ws[XLSX.utils.encode_cell({ r: r0, c: c0 })];
+      return cell && cell.v !== undefined ? String(cell.v).trim() : '';
+    };
+
+    const targetUidSet = new Set();
+    for (let r0 = 3; r0 <= range.e.r; r0++) {
+      const u = cellVal(r0, 1);
+      if (spec.sector === 'building' && /^8\d{5}$/.test(u)) targetUidSet.add(u);
+      else if (spec.sector === 'commercial' && /^3\d{5}$/.test(u)) targetUidSet.add(u);
+    }
+
+    const { map: prevMap, oldFiles } = loadExistingQuotaMap(quotasDir, spec.filePrefix);
+    const liveListMap = await getLiveListMap(spec.accountId, spec.sector, targetUidSet);
+    const items = [];
+
+    if (spec.sector === 'building') {
+      for (let r0 = 3; r0 <= range.e.r; r0++) {
+        const uid = cellVal(r0, 1);
+        if (!/^8\d{5}$/.test(uid)) continue;
+        const prev = prevMap.get(uid) || {};
+        const meta = tapiCache[`${spec.accountId}:${uid}`] || {};
+        const live = liveListMap.get(uid) || null;
+
+        let rawBuildingCell = '';
+        let sampleType = '';
+        let mainUse = '';
+        let areaScale = '';
+        let sigungu = '';
+        let roadAddress = '';
+        let jibunAddress = '';
+        let siteBuildingName = '';
+        let contactName = '';
+        let rawPhone = '';
+        let memo = '';
+        let a51Cell = '';
+        let t41Cell = '';
+        let b11Cell = '';
+        let c52Cell = '';
+        let renewCell = '';
+        let d21Cell = '';
+        let sheetTypeCode = '';
+
+        if (spec.mode === 'building_compact_11') {
+          // A:No B:UID C:건물명 D:표본구분 E:주용도 F:면적규모 G:시군구 H:도로명 I:지번 J:이름 K:전화번호 L:사이트건물명 M:a5-1 N:t41 O:b1-1 P:c5-2 Q:신재생 R:계약전력 S:도시가스 T:예상유형 U:실제kW V:천장고 W:포인트
+          rawBuildingCell = cellVal(r0, 2);
+          sampleType = cellVal(r0, 3) || live?.sampleType || '본표본';
+          mainUse = cellVal(r0, 4) || meta.mainUse || '';
+          areaScale = cellVal(r0, 5) || meta.areaScale || '';
+          sigungu = cellVal(r0, 6) || meta.sigungu || '';
+          roadAddress = cellVal(r0, 7) || meta.roadAddress || '';
+          jibunAddress = cellVal(r0, 8) || meta.jibunAddress || '';
+          contactName = cellVal(r0, 9) || meta.contact1Name || '';
+          rawPhone = cellVal(r0, 10);
+          siteBuildingName = cellVal(r0, 11) || meta.siteBuildingName || live?.entityName || '';
+          a51Cell = cellVal(r0, 12);
+          t41Cell = cellVal(r0, 13);
+          b11Cell = cellVal(r0, 14);
+          c52Cell = cellVal(r0, 15);
+          renewCell = cellVal(r0, 16);
+          d21Cell = cellVal(r0, 18);
+          sheetTypeCode = cellVal(r0, 19);
+          memo = cellVal(r0, 22);
+        } else if (spec.mode === 'building_compact_13') {
+          // A:No B:UID C:건물명 D:표본구분 E:주용도 F:면적규모 G:시군구 H:도로명 I:지번 J:사이트건물명 K:이름 L:전화번호 M:메모 N:a5-1 O:t41 P:b1-1 Q:c5-2 R:신재생 S:계약전력 T:도시가스 U:예상유형 V:실제kW W:천장고 X:포인트
+          rawBuildingCell = cellVal(r0, 2);
+          sampleType = cellVal(r0, 3) || live?.sampleType || '본표본';
+          mainUse = cellVal(r0, 4) || meta.mainUse || '';
+          areaScale = cellVal(r0, 5) || meta.areaScale || '';
+          sigungu = cellVal(r0, 6) || meta.sigungu || '';
+          roadAddress = cellVal(r0, 7) || meta.roadAddress || '';
+          jibunAddress = cellVal(r0, 8) || meta.jibunAddress || '';
+          siteBuildingName = cellVal(r0, 9) || meta.siteBuildingName || live?.entityName || '';
+          contactName = cellVal(r0, 10) || meta.contact1Name || '';
+          rawPhone = cellVal(r0, 11);
+          memo = cellVal(r0, 12) || cellVal(r0, 23);
+          a51Cell = cellVal(r0, 13);
+          t41Cell = cellVal(r0, 14);
+          b11Cell = cellVal(r0, 15);
+          c52Cell = cellVal(r0, 16);
+          renewCell = cellVal(r0, 17);
+          d21Cell = cellVal(r0, 19);
+          sheetTypeCode = cellVal(r0, 20);
+        } else {
+          // dual_tables 상단 건물 표: A:No B:UID C:건물명 D:표본구분 E:주용도 F:면적규모 G:도로명 H:지번 I:사이트건물명 J:이름 K:전화번호 L:메모 M:a5-1 N:t41 O:b1-1 P:c5-2 Q:신재생 R:계약전력 S:도시가스 T:예상유형 U:실제kW V:포인트
+          rawBuildingCell = cellVal(r0, 2);
+          sampleType = cellVal(r0, 3) || live?.sampleType || '본표본';
+          mainUse = cellVal(r0, 4) || meta.mainUse || '';
+          areaScale = cellVal(r0, 5) || meta.areaScale || '';
+          roadAddress = cellVal(r0, 6) || meta.roadAddress || '';
+          jibunAddress = cellVal(r0, 7) || meta.jibunAddress || '';
+          siteBuildingName = cellVal(r0, 8) || meta.siteBuildingName || live?.entityName || '';
+          contactName = cellVal(r0, 9) || meta.contact1Name || '';
+          rawPhone = cellVal(r0, 10);
+          memo = cellVal(r0, 11) || cellVal(r0, 21);
+          a51Cell = cellVal(r0, 12);
+          t41Cell = cellVal(r0, 13);
+          b11Cell = cellVal(r0, 14);
+          c52Cell = cellVal(r0, 15);
+          renewCell = cellVal(r0, 16);
+          d21Cell = cellVal(r0, 18);
+          sheetTypeCode = cellVal(r0, 19);
+          sigungu = meta.sigungu || live?.sigungu || extractSigunguFromAddr(roadAddress || jibunAddress);
+        }
+
+        const phone = formatNormalizedPhone(rawPhone || prev.phone || '');
+        if (spec.requirePhone && !phone) continue;
+
+        const sido = meta.sido || live?.sido || normalizeSidoShort(roadAddress || jibunAddress) || spec.defaultSido || '서울';
+        if (!sigungu) sigungu = extractSigunguFromAddr(roadAddress || jibunAddress);
+        const { buildingName, sq12BuildingName } = cleanSq12BuildingName(rawBuildingCell);
+        const effBldgName = buildingName || siteBuildingName || '';
+
+        const quotaCode1 = MAIN_USE_CODE_MAP[mainUse] || '1001';
+        const quotaCode2 = AREA_SCALE_CODE_MAP[areaScale] || '1001';
+        const cellKey = `${sido}_${quotaCode1}_${quotaCode2}`;
+
+        const expectedTypeCode = EXPECTED_TYPE_PRESETS[sheetTypeCode]
+          ? sheetTypeCode
+          : inferBuildingTypeCode({ mainUse, areaScale, sigungu, buildingName: effBldgName });
+        const preset = EXPECTED_TYPE_PRESETS[expectedTypeCode] || EXPECTED_TYPE_PRESETS.G1;
+
+        const a51Raw = a51Cell || preset.a51;
+        const t41Raw = t41Cell || preset.t41;
+        const b11Raw = b11Cell || preset.b11;
+        const c52Raw = c52Cell || preset.c52;
+        const renewableRaw = renewCell || preset.renew;
+        const d21RawIn = d21Cell || preset.gas;
+        const midM2 = AREA_SCALE_MID_M2[areaScale] || 4000;
+
+        const a51Code = parseA51Code(a51Raw);
+        const t41Codes = parseT41Codes(t41Raw);
+        const { codes: b11Codes, hotWaterOnlyBoiler } = parseB11Spec(b11Raw);
+        const { codes: c52Codes, zebCheckAfter2020 } = parseC52Spec(c52Raw);
+        const t71Codes = parseT71Codes(renewableRaw);
+        const hasGasEquip = b11Codes.some((c) => ['1', '2', '3', '5', '6'].includes(c));
+        const d21UseGas = (d21RawIn.includes('사용한다') || hasGasEquip) ? '1' : '2';
+
+        const actualGrossAreaM2 = Number(prev.actualGrossAreaM2) > 0 ? Number(prev.actualGrossAreaM2) : undefined;
+        const contractPowerKw = computeRealisticContractPowerKw({
+          uid,
+          actualGrossAreaM2,
+          estimatedGrossAreaM2: actualGrossAreaM2 || midM2,
+          areaScale,
+          expectedTypeCode,
+          mainUse,
+          b11Codes,
+          d21UseGas
+        });
+
+        const isPublicOrSchool = ['SC', 'UN', 'PB', 'PS'].includes(expectedTypeCode)
+          || /학교|대학|공공|청사|주민센터|행정복지|도서관|문화원|보건소/.test(`${mainUse} ${effBldgName}`);
+
+        const ceilPlan = await resolveHrcBuildingCeilingHeightM({
+          slotData: {
+            uid,
+            mainUse,
+            quotaCode1,
+            buildingName: effBldgName,
+            sq12BuildingName,
+            sido,
+            sigungu,
+            estimatedGrossAreaM2: midM2
+          },
+          grossAreaM2: midM2
+        });
+        const ceilingHeightM = ceilPlan?.value || prev.ceilingHeightM || '2.8';
+
+        const livePct = live ? (parseInt(String(live.progress || '').replace(/\D/g, ''), 10) || 0) : 0;
+        const isTapiDone = Boolean(live && (live.siteStatus === '완료' || livePct >= 100));
+        const isDone = Boolean(
+          isTapiDone ||
+          meta.giftSigned ||
+          prev.quotaStatus === 'completed' ||
+          prev.status === '완료' ||
+          prev.progress === '100%'
+        );
+        const resolvedProgress = isDone
+          ? '100%'
+          : ((live && live.progress && live.progress !== '0%') ? live.progress : (prev.progress || '0%'));
+        const resolvedStatus = isDone
+          ? '완료'
+          : (livePct > 0 ? `진행중(${livePct}%)` : (prev.status || '대기'));
+        const resolvedQuotaStatus = isDone
+          ? 'completed'
+          : ((resolvedProgress !== '0%' && prev.quotaStatus === 'in_progress') ? 'in_progress' : 'ready');
+
+        const seq = items.length + 1;
+        const resolvedContact = contactName || prev.contactName || '';
+
+        items.push({
+          ...prev,
+          index: seq,
+          seq,
+          uid,
+          selectionType: '선정',
+          cellPriority: 1,
+          cellKey,
+          companyName: buildingName || siteBuildingName || `(${sigungu || sido} ${mainUse} #${uid})`,
+          buildingName: buildingName || siteBuildingName || '',
+          sq12BuildingName,
+          siteBuildingName: siteBuildingName || buildingName || '',
+          ceoName: resolvedContact || prev.giftSignerName || prev.ceoName || '관리소장',
+          contactName: resolvedContact,
+          phone,
+          sampleType,
+          industry: mainUse,
+          mainUse,
+          areaScale,
+          estimatedGrossAreaM2: midM2,
+          ceilingHeightM,
+          sido,
+          sigungu,
+          roadAddress,
+          jibunAddress,
+          address: buildFormattedAddress(sido, sigungu, roadAddress),
+          handledItems: mainUse,
+          mainProducts: areaScale,
+          lastContactStatus: live?.lastContactStatus || prev.lastContactStatus || '',
+          contactCount: (live?.contactCount && live.contactCount !== '0') ? live.contactCount : (prev.contactCount || '0'),
+          quotaCode1,
+          quotaCode2,
+          memo,
+          expectedTypeCode,
+          expectedTypeDesc: preset.desc,
+          isPublicOrSchool,
+          a51Raw,
+          a51Code,
+          t41Raw,
+          t41Codes,
+          b11Raw,
+          b11Codes,
+          hotWaterOnlyBoiler,
+          c52Raw,
+          c52Codes,
+          zebCheckAfter2020,
+          renewableRaw,
+          t71Codes,
+          contractPowerKw,
+          d21Raw: d21UseGas === '1' ? '사용한다' : '사용하지 않는다',
+          d21UseGas,
+          guideFromSheet: true,
+          surveyorId: spec.accountId,
+          surveyorAccount: spec.accountId,
+          surveyorName: spec.surveyorName,
+          slotUrl: `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${uid}&page=1`,
+          surveyUrl: `https://tapi.hrcglobal.com/q260342/Survey4?pid=${uid}&page=1`,
+          siteStatus: isDone ? '완료' : (live?.siteStatus || prev.siteStatus || ''),
+          ...(isDone ? { surveyCompleted: '완료' } : {}),
+          ...(meta.giftSigned || prev.giftSigned ? { giftSigned: true } : {}),
+          status: resolvedStatus,
+          quotaStatus: resolvedQuotaStatus,
+          progress: resolvedProgress
+        });
+      }
+
+      const cellMap = new Map();
+      for (const it of items) {
+        const g = cellMap.get(it.cellKey) || {
+          cellKey: it.cellKey,
+          sido: it.sido,
+          quotaCode1: it.quotaCode1,
+          mainUse: it.mainUse,
+          quotaCode2: it.quotaCode2,
+          areaScale: it.areaScale,
+          targetQuota: 0,
+          selectedCount: 0,
+          sampleCount: 0,
+          diff: 0
+        };
+        g.sampleCount += 1;
+        g.selectedCount += 1;
+        g.targetQuota += 1;
+        cellMap.set(it.cellKey, g);
+      }
+
+      const baseFileName = `${spec.filePrefix}_전체${items.length}개_선정${items.length}개`;
+      const jsonPath = path.join(quotasDir, `${baseFileName}.json`);
+      const xlsxOutPath = path.join(quotasDir, `${baseFileName}.xlsx`);
+
+      for (const oldEntry of oldFiles) {
+        if (oldEntry.file !== `${baseFileName}.json`) {
+          try { fs.unlinkSync(path.join(oldEntry.dir, oldEntry.file)); } catch (_) {}
+          const oldXlsx = oldEntry.file.replace(/\.json$/i, '.xlsx');
+          try { if (fs.existsSync(path.join(oldEntry.dir, oldXlsx))) fs.unlinkSync(path.join(oldEntry.dir, oldXlsx)); } catch (_) {}
+        }
+      }
+
+      const payload = {
+        title: `2025년 기준 에너지총조사 [건물] - ${spec.accountId} (${spec.surveyorName} · 시트2 선정 ${items.length}건)`,
+        type: 'HRC_ENERGY_BUILDING',
+        surveyType: 'hrc_energy',
+        googleSheetId: HRC_SHEET2_ID,
+        googleSheetUrl: `${HRC_SHEET2_URL}#gid=${spec.gid}`,
+        projectCode: '2026-89-0342C',
+        projectName: '2025년 기준 에너지총조사 (건물)',
+        surveyorId: spec.accountId,
+        accountId: spec.accountId,
+        surveyorName: spec.surveyorName,
+        marketName: `에너지총조사_건물_시트2_${spec.accountId}_${spec.surveyorName}`,
+        regionDesc: spec.regionDesc,
+        count: items.length,
+        totalCount: items.length,
+        selectedCount: items.length,
+        subCount: 0,
+        backupCount: 0,
+        updatedAt: new Date().toISOString(),
+        cellQuotas: [...cellMap.values()],
+        data: items,
+        items
+      };
+
+      const excelRows = items.map((it) => ({
+        '번호': it.seq,
+        '선정구분': it.selectionType,
+        'UID': it.uid,
+        '건물명(SQ12)': it.sq12BuildingName,
+        '이름': it.contactName,
+        '전화번호': it.phone,
+        '표본구분': it.sampleType,
+        '주용도': it.mainUse,
+        '면적규모': it.areaScale,
+        '시도': it.sido,
+        '시군구': it.sigungu,
+        '도로명주소': it.roadAddress || '',
+        '천장고(m)': it.ceilingHeightM || '',
+        'A5-1(공조방식)': it.a51Raw,
+        'T41(입점시설)': it.t41Raw,
+        'B1-1(설비현황)': it.b11Raw,
+        'C5-2(효율개선)': it.c52Raw,
+        '신재생에너지': it.renewableRaw,
+        '계약전력(kW)': it.contractPowerKw,
+        'D2-1(도시가스)': it.d21Raw,
+        '예상유형': it.expectedTypeCode,
+        '조사원ID': it.surveyorAccount,
+        '진행률': it.progress,
+        '설문상태': it.quotaStatus
+      }));
+      const outWb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(outWb, XLSX.utils.json_to_sheet(excelRows), '건물쿼터');
+      const xlsxBuf = XLSX.write(outWb, { type: 'buffer', bookType: 'xlsx' });
+
+      if (writeSeedFiles) {
+        fs.writeFileSync(jsonPath, JSON.stringify(payload, null, 2), 'utf-8');
+        fs.writeFileSync(xlsxOutPath, xlsxBuf);
+      } else {
+        writeJsonAtomicSync(jsonPath, payload);
+        writeBufferAtomicSync(xlsxOutPath, xlsxBuf);
+      }
+
+      results.push({
+        campaignId: spec.campaignId,
+        accountId: spec.accountId,
+        sector: 'building',
+        count: items.length,
+        phoneCount: items.filter((x) => Boolean(x.phone)).length,
+        completedCount: items.filter((x) => x.quotaStatus === 'completed').length,
+        jsonFile: `${baseFileName}.json`
+      });
+    } else {
+      // commercial (Survey2)
+      for (let r0 = 3; r0 <= range.e.r; r0++) {
+        const uid = cellVal(r0, 1);
+        if (!/^3\d{5}$/.test(uid)) continue;
+        const prev = prevMap.get(uid) || {};
+        const meta = tapiCache[`${spec.accountId}:${uid}`] || {};
+        const live = liveListMap.get(uid) || null;
+
+        let companyName = '';
+        let sampleType = '';
+        let industryHint = '';
+        let empScale = '';
+        let tapiCeoName = '';
+        let contactName = '';
+        let rawPhone = '';
+        let sido = '';
+        let sigungu = '';
+        let roadAddress = '';
+        let jibunAddress = '';
+        let detailAddress = '';
+        let siteBuildingName = '';
+
+        if (spec.mode === 'commercial_only') {
+          const isLee701498 = spec.accountId === '701498';
+          companyName = cellVal(r0, 2) || meta.companyName || live?.entityName || '';
+          sampleType = cellVal(r0, 3) || live?.sampleType || '본표본';
+          industryHint = cellVal(r0, 4) || meta.tapiIndustry || '';
+          empScale = cellVal(r0, 5) || meta.empScale || live?.scaleLabel || '5인 미만';
+          sido = normalizeSidoShort(cellVal(r0, 6)) || meta.sido || live?.sido || spec.defaultSido || '서울';
+          sigungu = cellVal(r0, 7) || meta.sigungu || live?.sigungu || '';
+          contactName = cellVal(r0, 8) || meta.contact1Name || '';
+          rawPhone = cellVal(r0, isLee701498 ? 10 : 9);
+
+          if (spec.accountId === '701502') {
+            tapiCeoName = cellVal(r0, 11) || meta.ceoName || '';
+            roadAddress = cellVal(r0, 12) || meta.roadAddress || '';
+            jibunAddress = cellVal(r0, 13) || meta.jibunAddress || '';
+            detailAddress = cellVal(r0, 14) || meta.detailAddress || '';
+            siteBuildingName = cellVal(r0, 15) || meta.siteBuildingName || '';
+          } else if (spec.accountId === '701500') {
+            tapiCeoName = cellVal(r0, 12) || meta.ceoName || '';
+            roadAddress = cellVal(r0, 13) || meta.roadAddress || '';
+            jibunAddress = meta.jibunAddress || '';
+            detailAddress = cellVal(r0, 14) || meta.detailAddress || '';
+            siteBuildingName = meta.siteBuildingName || '';
+          } else {
+            tapiCeoName = meta.ceoName || '';
+            roadAddress = meta.roadAddress || '';
+            jibunAddress = meta.jibunAddress || '';
+            detailAddress = meta.detailAddress || '';
+            siteBuildingName = meta.siteBuildingName || '';
+          }
+        } else {
+          // dual_tables 하단 사업체 표: A:No B:UID C:사업체명 D:표본구분 E:종사자규모 F:대표자 G:도로명 H:지번 I:상세주소 J:사이트건물명 K:이름 L:전화번호
+          companyName = cellVal(r0, 2) || meta.companyName || live?.entityName || '';
+          sampleType = cellVal(r0, 3) || live?.sampleType || '본표본';
+          empScale = cellVal(r0, 4) || meta.empScale || live?.scaleLabel || '5인 미만';
+          tapiCeoName = cellVal(r0, 5) || meta.ceoName || '';
+          roadAddress = cellVal(r0, 6) || meta.roadAddress || '';
+          jibunAddress = cellVal(r0, 7) || meta.jibunAddress || '';
+          detailAddress = cellVal(r0, 8) || meta.detailAddress || '';
+          siteBuildingName = cellVal(r0, 9) || meta.siteBuildingName || '';
+          contactName = cellVal(r0, 10) || meta.contact1Name || '';
+          rawPhone = cellVal(r0, 11);
+          industryHint = meta.tapiIndustry || '';
+          sido = normalizeSidoShort(cellVal(r0, 15)) || meta.sido || live?.sido || spec.defaultSido || '서울';
+          sigungu = cellVal(r0, 16) || meta.sigungu || live?.sigungu || extractSigunguFromAddr(roadAddress || jibunAddress);
+        }
+
+        const phone = formatNormalizedPhone(rawPhone || prev.phone || '');
+        if (spec.requirePhone && !phone) continue;
+        if (!sigungu) sigungu = extractSigunguFromAddr(roadAddress || jibunAddress);
+
+        const prof = buildCommercialQuotaProfile({
+          uid,
+          companyName,
+          industryHint,
+          empScale,
+          detailAddress
+        });
+
+        const livePct = live ? (parseInt(String(live.progress || '').replace(/\D/g, ''), 10) || 0) : 0;
+        const isTapiDone = Boolean(live && (live.siteStatus === '완료' || livePct >= 100));
+        const isDone = Boolean(
+          isTapiDone ||
+          meta.giftSigned ||
+          prev.quotaStatus === 'completed' ||
+          prev.status === '완료' ||
+          prev.progress === '100%'
+        );
+        const resolvedProgress = isDone
+          ? '100%'
+          : ((live && live.progress && live.progress !== '0%') ? live.progress : (prev.progress || '0%'));
+        const resolvedStatus = isDone
+          ? '완료'
+          : (livePct > 0 ? `진행중(${livePct}%)` : (prev.status || '대기'));
+        const resolvedQuotaStatus = isDone ? 'completed' : 'ready';
+
+        const seq = items.length + 1;
+        const resolvedContact = contactName || prev.contactName || tapiCeoName || '';
+
+        items.push({
+          ...prev,
+          index: seq,
+          seq,
+          energySector: 'commercial',
+          selectionType: '선정',
+          cellPriority: 1,
+          cellKey: `${sampleType} · ${empScale}`,
+          uid,
+          companyName,
+          buildingName: companyName,
+          sq12BuildingName: `A7:${prof.ksic2}(${prof.ksicLabel})`,
+          tapiCeoName: tapiCeoName || resolvedContact,
+          ceoName: resolvedContact,
+          contactName: resolvedContact,
+          phone,
+          sampleType,
+          empScale,
+          areaScale: `${prof.areaM2.toLocaleString()}㎡ (${empScale})`,
+          sido,
+          sigungu,
+          roadAddress,
+          jibunAddress,
+          detailAddress,
+          siteBuildingName,
+          mainUse: prof.mainUse,
+          industry: prof.ksicLabel,
+          ksic2: prof.ksic2,
+          ksicLabel: prof.ksicLabel,
+          isBuildingManager: prof.isBuildingManager,
+          totalBuildings: prof.totalBuildings,
+          fullUseBuildings: prof.fullUseBuildings,
+          areaM2: prof.areaM2,
+          estimatedGrossAreaM2: prof.areaM2,
+          totalEmp: prof.totalEmp,
+          regularEmp: prof.regularEmp,
+          maleRegular: prof.maleRegular,
+          maleOther: prof.maleOther,
+          workMonths: prof.workMonths,
+          closedDays: prof.closedDays,
+          workDayCode: prof.workDayCode,
+          weekdayStart: prof.weekdayStart,
+          weekdayEnd: prof.weekdayEnd,
+          weekendStart: prof.weekendStart,
+          weekendEnd: prof.weekendEnd,
+          useCooking: prof.useCooking,
+          cookingFacilityLabel: prof.cookingFacilityLabel,
+          cookingGasDevices: prof.cookingGasDevices,
+          useCityGas: prof.useCityGas,
+          d21UseGas: prof.d21UseGas,
+          d21Raw: prof.d21Raw,
+          annualGasNm3: prof.annualGasNm3,
+          repSpaceName: prof.repSpaceName,
+          repSpaceAvgM2: prof.repSpaceAvgM2,
+          repSpaceRatio: prof.repSpaceRatio,
+          ledCount: prof.ledCount,
+          b6Codes: prof.b6Codes,
+          departmentName: prof.departmentName,
+          a51Code: '3',
+          b11Codes: ['4'],
+          b11Raw: prof.b11Raw,
+          t41Codes: prof.t41Codes,
+          c52Raw: prof.c52Raw,
+          c52Codes: prof.c52Codes,
+          renewableRaw: prof.renewableRaw,
+          t71Codes: prof.t71Codes,
+          expectedTypeCode: prof.expectedTypeCode,
+          contractPowerKw: prof.contractPowerKw,
+          surveyorId: spec.accountId,
+          surveyorAccount: spec.accountId,
+          surveyorName: spec.surveyorName,
+          slotUrl: `https://tapi.hrcglobal.com/q260342/AnswerInfo2?pid=${uid}&page=1`,
+          surveyUrl: `https://tapi.hrcglobal.com/q260342/Survey2?pid=${uid}&page=1`,
+          siteStatus: isDone ? '완료' : (live?.siteStatus || prev.siteStatus || '진행전'),
+          progress: resolvedProgress,
+          lastContactStatus: live?.lastContactStatus || prev.lastContactStatus || '',
+          contactCount: (live?.contactCount && live.contactCount !== '0') ? live.contactCount : (prev.contactCount || '0'),
+          ...(isDone ? { surveyCompleted: '완료' } : {}),
+          ...(meta.giftSigned || prev.giftSigned ? { giftSigned: true } : {}),
+          status: resolvedStatus,
+          quotaStatus: resolvedQuotaStatus
+        });
+      }
+
+      const baseFileName = `${spec.filePrefix}_전체${items.length}개`;
+      const jsonPath = path.join(quotasDir, `${baseFileName}.json`);
+      const xlsxOutPath = path.join(quotasDir, `${baseFileName}.xlsx`);
+
+      for (const oldEntry of oldFiles) {
+        if (oldEntry.file !== `${baseFileName}.json`) {
+          try { fs.unlinkSync(path.join(oldEntry.dir, oldEntry.file)); } catch (_) {}
+          const oldXlsx = oldEntry.file.replace(/\.json$/i, '.xlsx');
+          try { if (fs.existsSync(path.join(oldEntry.dir, oldXlsx))) fs.unlinkSync(path.join(oldEntry.dir, oldXlsx)); } catch (_) {}
+        }
+      }
+
+      const payload = {
+        type: 'HRC_ENERGY_COMMERCIAL',
+        surveyType: 'hrc_energy',
+        energySector: 'commercial',
+        googleSheetId: HRC_SHEET2_ID,
+        googleSheetUrl: `${HRC_SHEET2_URL}#gid=${spec.gid}`,
+        loginId: spec.accountId,
+        surveyorName: spec.surveyorName,
+        regionDesc: spec.regionDesc,
+        totalCount: items.length,
+        selectedCount: items.length,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        data: items,
+        items
+      };
+
+      const excelRows = items.map((it) => ({
+        '번호': it.seq,
+        'UID': it.uid,
+        '사업체명': it.companyName,
+        '대표자(TAPI)': it.tapiCeoName || '',
+        '이름(응답자)': it.contactName || '',
+        '전화번호': it.phone || '',
+        '표본구분': it.sampleType || '',
+        '종사자규모': it.empScale || '',
+        '업종구분': it.mainUse || '',
+        '표준산업분류(A7)': `${it.ksic2} (${it.ksicLabel})`,
+        '관리주체': it.isBuildingManager ? '1.건물관리주체' : '2.호실입주업체',
+        '이용면적(㎡)': it.areaM2,
+        '총종사자(명)': it.totalEmp,
+        '취사여부(B3)': it.useCooking ? `취사함(${it.cookingFacilityLabel || '조리실'})` : '취사안함',
+        '예상계약전력(kW)': it.contractPowerKw,
+        '시도': it.sido || '',
+        '시군구': it.sigungu || '',
+        '도로명주소': it.roadAddress || '',
+        '상세주소': it.detailAddress || '',
+        '진행률': it.progress || '0%',
+        '설문상태': it.quotaStatus || 'ready'
+      }));
+      const outWb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(outWb, XLSX.utils.json_to_sheet(excelRows), '상업공공사업체쿼터');
+      const xlsxBuf = XLSX.write(outWb, { type: 'buffer', bookType: 'xlsx' });
+
+      if (writeSeedFiles) {
+        fs.writeFileSync(jsonPath, JSON.stringify(payload, null, 2), 'utf-8');
+        fs.writeFileSync(xlsxOutPath, xlsxBuf);
+      } else {
+        writeJsonAtomicSync(jsonPath, payload);
+        writeBufferAtomicSync(xlsxOutPath, xlsxBuf);
+      }
+
+      results.push({
+        campaignId: spec.campaignId,
+        accountId: spec.accountId,
+        sector: 'commercial',
+        count: items.length,
+        phoneCount: items.filter((x) => Boolean(x.phone)).length,
+        completedCount: items.filter((x) => x.quotaStatus === 'completed').length,
+        jsonFile: `${baseFileName}.json`
+      });
+    }
+  }
+
+  return results;
+}
+
+const isDirectCli = process.argv[1] && path.resolve(process.argv[1]) === __filename;
+if (isDirectCli) {
+  (async () => {
+    const skipListSync = process.argv.includes('--no-list-sync');
+    console.log(`📥 구글 시트2(${HRC_SHEET2_ID}) 최신 데이터 다운로드 및 시드 파일 생성 중...`);
+    const xlsxPath = await downloadHrcSheet2Xlsx();
+    const res = await importHrcSheet2Quotas(xlsxPath, {
+      syncTapiStatus: !skipListSync,
+      refreshAnswerInfo: true,
+      writeSeedFiles: true
+    });
+    console.log('\n✅ [시트2 9개 캠페인 쿼터 JSON + XLSX 시드 생성 완료]');
+    console.table(res);
+  })().catch((err) => {
+    console.error('❌ 시트2 쿼터 빌드 오류:', err);
+    process.exit(1);
+  });
+}
