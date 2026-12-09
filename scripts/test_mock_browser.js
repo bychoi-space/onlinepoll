@@ -1456,13 +1456,14 @@ if (
   etpA119Rows.length !== 29 ||
   etcA105Rows.length !== 27 ||
   etcA101Rows.length !== 27 ||
-  etcA119Rows.length !== 15
+  etcA119Rows.length !== 17
 ) {
   throw new Error(`6-campaign quota counts mismatch: privA101=${etpA101Rows.length}, privA119=${etpA119Rows.length}, commA105=${etcA105Rows.length}, commA101=${etcA101Rows.length}, commA119=${etcA119Rows.length}`);
 }
 const baseEtcA105 = etcA105Rows.slice(0, 23);
 const baseEtcA101 = etcA101Rows.slice(0, 23);
-const all182BaseRows = [...etpRows, ...etpA101Rows, ...etpA119Rows, ...baseEtcA105, ...baseEtcA101, ...etcA119Rows];
+const baseEtcA119 = etcA119Rows.slice(0, 15);
+const all182BaseRows = [...etpRows, ...etpA101Rows, ...etpA119Rows, ...baseEtcA105, ...baseEtcA101, ...baseEtcA119];
 const all182Names = new Set(all182BaseRows.map(r => r.respondentName));
 const all182Phones = new Set(all182BaseRows.map(r => r.phone));
 if (all182Names.size !== 182 || all182Phones.size !== 182) {
@@ -1471,7 +1472,7 @@ if (all182Names.size !== 182 || all182Phones.size !== 182) {
 for (const [label, rows, expS, expI, expG, expT, expF] of [
   ['A105 영업용(기본23)', baseEtcA105, 8, 8, 7, 12, 11],
   ['A101 영업용(기본23)', baseEtcA101, 8, 8, 7, 12, 11],
-  ['A119 영업용(15)', etcA119Rows, 8, 0, 7, 8, 7]
+  ['A119 영업용(전체17=기본15+이관2)', etcA119Rows, 9, 0, 8, 8, 9]
 ]) {
   const sCnt = rows.filter(r => r.region === '서울').length;
   const iCnt = rows.filter(r => r.region === '인천').length;

@@ -7,7 +7,7 @@
   "surveyorId": "A119",
   "surveyorName": "지연옥",
   "marketName": "에너지총조사 수송부문(자가용·관용차) · 지연옥(A119)",
-  "updatedAt": "2026-12-09T12:50:41.107Z",
+  "updatedAt": "2026-12-09T13:25:11.847Z",
   "targetTotal": 29,
   "count": 29,
   "isComplete": true,
@@ -842,9 +842,11 @@
       "sheetSyncedRev": 3,
       "slotUrl": "https://g-smartdata.co.kr/Contact/Login/?SNUM=6470",
       "surveyUrl": "https://g-smartdata.co.kr/Contact/Login/?SNUM=6470",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "status": "쿼터마감(GIFT #16 이관)",
+      "quotaStatus": "excluded",
+      "progress": "0%",
+      "transferredToGift": true,
+      "transferredCommercialSeq": 16
     },
     {
       "index": 9,
@@ -2237,9 +2239,11 @@
       "sheetSyncedRev": 3,
       "slotUrl": "https://g-smartdata.co.kr/Contact/Login/?SNUM=6470",
       "surveyUrl": "https://g-smartdata.co.kr/Contact/Login/?SNUM=6470",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%"
+      "status": "쿼터마감(GIFT #17 이관)",
+      "quotaStatus": "excluded",
+      "progress": "0%",
+      "transferredToGift": true,
+      "transferredCommercialSeq": 17
     },
     {
       "index": 24,
