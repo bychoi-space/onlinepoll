@@ -159,9 +159,9 @@ function cleanSheetNumberLabel(val = '', suffix = '명', fivePlusLabel = '5명 �
 }
 
 /**
- * 시트의 배경변인(학력·직업·가구소득·결혼여부·가족수·자녀수) 및 조사구·조사동을 정합성 있게 보완
- * - 이미 시트에 기입된 값은 절대 덮어쓰지 않고 보존(숫자 표기 3.0 -> 3명 정규화만 수행)
- * - 단, 서울 응답자의 조사구가 계정 지정 구청(노원구/구로구/송파구)과 다른 구버전 값이면 계정 기준 구·동으로 자동 보정
+ * 시트의 배경변인(학력·직업·가구소득·결혼여부·가족수·자녀수) 및 조사구·조사동을 연령·성별에 100% 정합되게 생성·검증·보정
+ * - 이미 설문 완료(completed/완료) 또는 완료직전 대기(pilot_done)인 행은 실제 제출된 값 100% 보존
+ * - 미진행 행에서 연령·성별·혼인상태와 모순되는 기존 값(예: 26세+ 대학생, 23세 남 대졸, 미혼 주부, 전문직 다인가구 저소득, 1인가구 대학생 고소득, 20대~30대초 다자녀 등)은 현실적인 값으로 자동 정합 보정
  */
 export function enrichKbpiRespondentDemographics(rawItem = {}) {
   const seq = Number(rawItem.seq || rawItem.index || 1);
@@ -169,136 +169,290 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
   const region = String(rawItem.region || '서울').trim();
   const loginId = String(rawItem.loginId || '').trim();
   const gender = String(rawItem.gender || rawItem.ceoGender || '남').trim();
+  const isFemale = gender.startsWith('여');
   const parsedAge = Number(rawItem.age || rawItem.ceoAge || 0);
   const rawAgeGroup = String(rawItem.ageGroup || '').trim();
   const decadeMatch = rawAgeGroup.match(/(10|20|30|40|50|60|70)/);
-  const seed = Math.abs((parseInt(finalId.replace(/\D/g, ''), 10) || seq) * 41 + seq * 17);
+
+  const baseNum = parseInt(finalId.replace(/\D/g, ''), 10) || seq;
+  const seedBase = Math.abs(baseNum * 41 + seq * 17);
   const effAge = parsedAge > 0
     ? parsedAge
     : (decadeMatch
-      ? (Number(decadeMatch[1]) === 10 ? 16 + (seed % 4) : Number(decadeMatch[1]) + (seed % 10))
+      ? (Number(decadeMatch[1]) === 10 ? 17 + (seedBase % 3) : Number(decadeMatch[1]) + (seedBase % 10))
       : 35);
-  const ageGroup = rawAgeGroup || `${Math.floor(effAge / 10) * 10}대`;
 
-  // 조사구 / 조사동 (계정별 서울 지정 구청 자동 정합 보정 — 단, 이미 조사 완료된 행은 실제 제출된 구·동 100% 보존)
+  // 항목 간 모듈로 상관관계(예: 전문직=저소득 동시 당첨) 원천 차단을 위한 독립 소수 시드
+  const seedMar = Math.abs(baseNum * 43 + seq * 19 + effAge * 7);
+  const seedFam = Math.abs(baseNum * 59 + seq * 29 + effAge * 11);
+  const seedJob = Math.abs(baseNum * 73 + seq * 37 + effAge * 13);
+  const seedEdu = Math.abs(baseNum * 89 + seq * 47 + effAge * 17);
+  const seedInc = Math.abs(baseNum * 103 + seq * 53 + effAge * 23);
+
+  const qs = String(rawItem.quotaStatus || '').trim();
+  const st = String(rawItem.status || '').trim();
+  const isCompletedLocked =
+    qs === 'completed' ||
+    st === '완료' ||
+    ((qs === 'pilot_done' && !/문항4/.test(st)) || /완료직전/.test(st)) ||
+    String(rawItem.uid || '').trim() === 'Q2620100101769';
+
+  // 조사구 / 조사동 (계정별 서울 지정 구청 자동 정합 보정 — 단, 완료/완료직전 행은 실제 제출된 구·동 보존)
   const defDist = computeKbpiDistrictDong(region, finalId, seq, loginId);
   const rawDist = String(rawItem.surveyDistrict || '').trim();
   const rawDong = String(rawItem.surveyDong || '').trim();
-  const isCompletedLocked = rawItem.quotaStatus === 'completed' || rawItem.status === '완료' || String(rawItem.uid || '').trim() === 'Q2620100101769';
   const isSeoulMismatch = Boolean(!isCompletedLocked && loginId && !region.includes('인천') && rawDist && rawDist !== defDist.surveyDistrict);
-  const surveyDistrict = (!rawDist || isSeoulMismatch) ? defDist.surveyDistrict : rawDist;
-  const surveyDong = (!rawDong || isSeoulMismatch) ? defDist.surveyDong : rawDong;
+  const isIncheonMismatch = Boolean(!isCompletedLocked && region.includes('인천') && rawDist && rawDist !== '남동구');
+  const surveyDistrict = (!rawDist || isSeoulMismatch || isIncheonMismatch) ? defDist.surveyDistrict : rawDist;
+  const surveyDong = (!rawDong || isSeoulMismatch || isIncheonMismatch) ? defDist.surveyDong : rawDong;
 
-  // 결혼여부 / 가족수 / 자녀수 정규화 및 연령대별 현실 분포 배정
+  if (isCompletedLocked) {
+    const lockedFam = cleanSheetNumberLabel(rawItem.familySize, '명', '5명 이상') || '4명';
+    const lockedFamNum = Number((lockedFam.match(/(\d+)/) || [])[1] || 4);
+    const lockedCh = lockedFamNum <= 1
+      ? '해당사항 없음'
+      : (cleanSheetNumberLabel(rawItem.childrenCount, '명', '4명 이상') || '해당사항 없음');
+    return {
+      education: String(rawItem.education || '').trim() || (effAge <= 19 ? '고등학생' : '대졸'),
+      job: String(rawItem.job || '').trim() || (effAge <= 19 ? '고등학생' : '사무직'),
+      householdIncome: String(rawItem.householdIncome || '').trim() || '400~599만원',
+      maritalStatus: String(rawItem.maritalStatus || '').trim() || (effAge <= 29 ? '미혼' : '기혼'),
+      familySize: lockedFam,
+      childrenCount: lockedCh,
+      surveyDistrict,
+      surveyDong
+    };
+  }
+
+  // 1) 결혼여부 (연령대별 현실 분포 + 비현실 값 자동 보정)
   let maritalStatus = String(rawItem.maritalStatus || '').trim();
+  if (effAge <= 27 && maritalStatus === '기혼') {
+    maritalStatus = ''; // 만 27세 이하 기혼 자동 보정
+  }
   if (!maritalStatus) {
-    if (effAge <= 26) {
+    if (effAge <= 27) {
       maritalStatus = '미혼';
     } else if (effAge <= 29) {
-      maritalStatus = ['미혼', '미혼', '미혼', '미혼', '미혼', '기혼'][seed % 6];
+      maritalStatus = ['미혼', '미혼', '미혼', '미혼', '미혼', '미혼', '기혼'][seedMar % 7];
     } else if (effAge <= 34) {
-      maritalStatus = ['미혼', '기혼', '미혼', '기혼', '미혼'][seed % 5];
+      maritalStatus = ['미혼', '기혼', '미혼', '기혼', '미혼'][seedMar % 5];
     } else if (effAge <= 39) {
-      maritalStatus = ['기혼', '기혼', '기혼', '미혼', '기혼'][seed % 5];
+      maritalStatus = ['기혼', '기혼', '기혼', '미혼', '기혼'][seedMar % 5];
     } else {
-      maritalStatus = ['기혼', '기혼', '기혼', '기혼', '기혼', '기혼', '미혼', '기혼'][(seed + 3) % 8];
+      maritalStatus = ['기혼', '기혼', '기혼', '기혼', '기혼', '기혼', '미혼', '기혼'][seedMar % 8];
     }
   }
 
+  // 2) 가족수 (연령·혼인상태 정합 검증 및 배정)
   let familySize = cleanSheetNumberLabel(rawItem.familySize, '명', '5명 이상');
+  const initFamNum = Number((familySize.match(/(\d+)/) || [])[1] || 0);
+  if (familySize) {
+    if (effAge <= 19 && initFamNum <= 2) familySize = ''; // 10대 1~2인 단독가구 보정
+    else if (maritalStatus === '기혼' && initFamNum <= 1) familySize = ''; // 기혼 1인가구 모순 보정
+    else if (maritalStatus === '기혼' && effAge <= 29 && initFamNum >= 4) familySize = ''; // 20대 후반 신혼 4인+ 보정
+    else if (maritalStatus === '기혼' && effAge <= 33 && initFamNum >= 4) familySize = ''; // 30~33세 기혼 4인+(자녀2+) 보정
+    else if (maritalStatus === '기혼' && effAge <= 39 && initFamNum >= 5) familySize = ''; // 30대 기혼 5인+ 보정
+    else if (maritalStatus === '비혼' && initFamNum >= 3) familySize = '';
+  }
   if (!familySize) {
     if (maritalStatus === '비혼') {
       familySize = '1명';
     } else if (effAge <= 19) {
       const teenFamPool = ['4명', '4명', '3명', '4명', '5명 이상'];
-      familySize = teenFamPool[seed % teenFamPool.length];
+      familySize = teenFamPool[seedFam % teenFamPool.length];
     } else if (maritalStatus === '미혼') {
-      const singleFamPool = ['3명', '4명', '1명', '3명', '1명', '4명'];
-      familySize = singleFamPool[seed % singleFamPool.length];
-    } else if (effAge <= 34) {
-      const youngMarriedPool = ['2명', '3명', '2명', '3명', '4명'];
-      familySize = youngMarriedPool[seed % youngMarriedPool.length];
+      if (effAge <= 25) {
+        const youngSinglePool = ['3명', '4명', '3명', '4명', '1명'];
+        familySize = youngSinglePool[seedFam % youngSinglePool.length];
+      } else if (effAge <= 39) {
+        const adultSinglePool = ['1명', '3명', '1명', '4명', '3명', '1명'];
+        familySize = adultSinglePool[seedFam % adultSinglePool.length];
+      } else {
+        const seniorSinglePool = ['1명', '2명', '1명', '3명'];
+        familySize = seniorSinglePool[seedFam % seniorSinglePool.length];
+      }
+    } else if (effAge <= 29) {
+      const newlywed20Pool = ['2명', '2명', '3명'];
+      familySize = newlywed20Pool[seedFam % newlywed20Pool.length];
+    } else if (effAge <= 33) {
+      const early30MarriedPool = ['2명', '3명', '3명', '2명'];
+      familySize = early30MarriedPool[seedFam % early30MarriedPool.length];
+    } else if (effAge <= 39) {
+      const late30MarriedPool = ['3명', '4명', '3명', '2명', '4명'];
+      familySize = late30MarriedPool[seedFam % late30MarriedPool.length];
     } else {
       const marriedFamPool = ['4명', '3명', '4명', '3명', '2명', '4명', '5명 이상'];
-      familySize = marriedFamPool[seed % marriedFamPool.length];
+      familySize = marriedFamPool[seedFam % marriedFamPool.length];
     }
   }
-  const famNumMatch = familySize.match(/(\d+)/);
-  const famNum = famNumMatch ? Number(famNumMatch[1]) : 4;
+  const famNum = Number((familySize.match(/(\d+)/) || [])[1] || 4);
 
+  // 3) 자녀수 (혼인상태·가족수·연령 완전 정합 보장)
   let childrenCount = cleanSheetNumberLabel(rawItem.childrenCount, '명', '4명 이상');
-  if (!childrenCount) {
-    if (maritalStatus === '미혼' || maritalStatus === '비혼' || famNum <= 1) {
-      childrenCount = '해당사항 없음';
-    } else if (maritalStatus === '기혼' && famNum === 2) {
+  const initChNum = /해당사항/.test(childrenCount) ? 0 : Number((childrenCount.match(/(\d+)/) || [])[1] || 0);
+  if (maritalStatus === '미혼' || maritalStatus === '비혼' || famNum <= 1) {
+    childrenCount = '해당사항 없음';
+  } else if (maritalStatus === '기혼') {
+    if (famNum === 2) {
       childrenCount = '해당사항 없음';
     } else if (famNum === 3) {
       childrenCount = '1명';
     } else if (famNum === 4) {
-      childrenCount = '2명';
+      if (!childrenCount || /해당사항/.test(childrenCount) || initChNum > 2) {
+        childrenCount = '2명';
+      }
     } else {
-      childrenCount = (seed % 2 === 0) ? '2명' : '3명';
+      // 5명 이상
+      if (!childrenCount || /해당사항/.test(childrenCount) || initChNum < 2 || initChNum > 3) {
+        childrenCount = (seedFam % 2 === 0) ? '2명' : '3명';
+      }
     }
-  }
-  // Survey 230 HIDE 안전가드: 1인 가구는 반드시 자녀수 '해당사항 없음'
-  if (famNum <= 1) {
-    childrenCount = '해당사항 없음';
+  } else if (!childrenCount) {
+    childrenCount = famNum >= 3 ? '1명' : '해당사항 없음';
   }
 
-  // 직업 (비어 있을 때만 보완)
+  // 4) 직업 & 학력 (연령·성별·혼인상태 교차 정합 검증 및 보완)
   let job = String(rawItem.job || '').trim();
-  const rawEdu = String(rawItem.education || '').trim();
-  if (!job) {
-    if (/고등|중학/.test(rawEdu) || effAge <= 19) {
-      job = '고등학생';
-    } else if (/대학생/.test(rawEdu) || effAge <= 24) {
-      job = '대학생';
-    } else if (effAge <= 26 && seed % 3 === 0) {
-      job = '대학생';
-    } else if (effAge <= 29) {
-      const pool20 = ['사무직', '판매/서비스직', '사무직', '전문직', '기술직', '사무직'];
-      job = pool20[seed % pool20.length];
-    } else if (gender.startsWith('여')) {
-      const poolAdultF = ['사무직', '주부', '판매/서비스직', '전문직', '사무직', '자영업', '주부'];
-      job = poolAdultF[seed % poolAdultF.length];
-    } else {
-      const poolAdultM = ['사무직', '자영업', '관리직', '기술직', '사무직', '전문직', '자영업', '판매/서비스직'];
-      job = poolAdultM[seed % poolAdultM.length];
-    }
-  }
+  let education = String(rawItem.education || '').trim();
 
-  // 학력 (비어 있을 때만 보완)
-  let education = rawEdu;
-  if (!education) {
-    if (/고등|중학/.test(job) || effAge <= 19) {
-      education = '고등학생';
-    } else if (/대학생/.test(job)) {
+  if (effAge <= 19) {
+    education = '고등학생';
+    job = '고등학생';
+  } else {
+    // 성인(20세+)에서 고등학생 배제
+    if (/고등|중학/.test(job)) job = '';
+    if (/고등|중학/.test(education)) education = '';
+
+    // 만 26세 이상은 대학생 배제 (직장인/사회인 전환)
+    if (effAge >= 26) {
+      if (/대학생/.test(job)) job = '';
+      if (/대학생/.test(education)) education = '';
+    }
+    // 만 20~22세(및 남성 만 23세)에 4년제 대졸/대학원 배제
+    if ((effAge <= 22 || (effAge === 23 && !isFemale)) && /대졸|대학원/.test(education)) {
+      education = '';
+      if (/사무직|전문직|관리직|기술직/.test(job)) job = '';
+    }
+    // 관리직은 만 36세 이상만 허용
+    if (effAge < 36 && /관리/.test(job)) {
+      job = '';
+    }
+    // 전업주부는 기혼 여성(2인 이상 가구)만 허용 (미혼 주부 / 남성 주부 원천 차단)
+    if (/주부/.test(job) && (!isFemale || maritalStatus !== '기혼' || famNum < 2 || effAge < 28)) {
+      job = '';
+    }
+
+    if (!job) {
+      if (/대학생/.test(education)) {
+        job = '대학생';
+      } else if (effAge <= 22 || (effAge === 23 && !isFemale)) {
+        const early20JobPool = ['대학생', '대학생', '대학생', '대학생', '판매/서비스직'];
+        job = early20JobPool[seedJob % early20JobPool.length];
+      } else if (effAge === 23 && isFemale) {
+        const f23JobPool = ['대학생', '대학생', '사무직', '판매/서비스직'];
+        job = f23JobPool[seedJob % f23JobPool.length];
+      } else if (effAge <= 25) {
+        const mid20Pool = isFemale
+          ? ['대학생', '사무직', '판매/서비스직', '사무직', '전문직']
+          : ['대학생', '대학생', '사무직', '기술직', '판매/서비스직'];
+        job = mid20Pool[seedJob % mid20Pool.length];
+      } else if (effAge <= 29) {
+        const late20Pool = isFemale
+          ? ['사무직', '판매/서비스직', '사무직', '전문직', '사무직', '기술직']
+          : ['사무직', '기술직', '사무직', '판매/서비스직', '전문직', '사무직'];
+        job = late20Pool[seedJob % late20Pool.length];
+      } else if (effAge <= 35) {
+        if (isFemale && maritalStatus === '기혼' && famNum >= 2) {
+          const f30MarriedPool = ['사무직', '주부', '판매/서비스직', '전문직', '사무직', '자영업'];
+          job = f30MarriedPool[seedJob % f30MarriedPool.length];
+        } else if (isFemale) {
+          const f30SinglePool = ['사무직', '판매/서비스직', '전문직', '사무직', '자영업', '사무직'];
+          job = f30SinglePool[seedJob % f30SinglePool.length];
+        } else {
+          const m30Pool = ['사무직', '기술직', '자영업', '전문직', '사무직', '판매/서비스직', '기술직'];
+          job = m30Pool[seedJob % m30Pool.length];
+        }
+      } else if (isFemale) {
+        if (maritalStatus === '기혼' && famNum >= 2) {
+          const poolAdultF = ['사무직', '주부', '판매/서비스직', '전문직', '주부', '자영업', '사무직'];
+          job = poolAdultF[seedJob % poolAdultF.length];
+        } else {
+          const poolSingleF = ['사무직', '판매/서비스직', '전문직', '자영업', '사무직', '관리직'];
+          job = poolSingleF[seedJob % poolSingleF.length];
+        }
+      } else {
+        const poolAdultM = ['사무직', '자영업', '관리직', '기술직', '사무직', '전문직', '자영업', '판매/서비스직'];
+        job = poolAdultM[seedJob % poolAdultM.length];
+      }
+    }
+
+    // 직업-학력 상호 정합 보정
+    if (/대학생/.test(job)) {
       education = '대학생';
-    } else if (/전문직/.test(job) && seed % 4 === 0) {
-      education = '대학원 재학/졸업';
-    } else if (/사무직|관리직|전문직/.test(job)) {
-      education = '대졸';
-    } else {
-      const eduPool = ['대졸', '고졸 이하', '대졸', '대졸', '고졸 이하'];
-      education = eduPool[seed % eduPool.length];
+    } else if (/대학생/.test(education)) {
+      education = '';
+    }
+    if ((/전문직|관리직/.test(job) || (/사무직/.test(job) && effAge <= 39)) && /고졸|중졸/.test(education)) {
+      education = '';
+    }
+
+    if (!education) {
+      if (effAge <= 22 || (effAge === 23 && !isFemale)) {
+        education = '고졸 이하';
+      } else if (/전문직/.test(job)) {
+        education = (effAge >= 28 && seedEdu % 3 === 0) ? '대학원 재학/졸업' : '대졸';
+      } else if (/관리직/.test(job)) {
+        education = (seedEdu % 5 === 0) ? '대학원 재학/졸업' : '대졸';
+      } else if (/사무직|기술직/.test(job)) {
+        education = (effAge >= 48 && /기술직/.test(job) && seedEdu % 4 === 0) ? '고졸 이하' : '대졸';
+      } else {
+        const eduPool = effAge >= 50
+          ? ['대졸', '고졸 이하', '대졸', '고졸 이하', '대졸']
+          : ['대졸', '대졸', '고졸 이하', '대졸'];
+        education = eduPool[seedEdu % eduPool.length];
+      }
     }
   }
 
-  // 가구소득 (가족 전체 월평균 소득 — 비어 있을 때만 보완)
+  // 5) 가구소득 (가족 전체 월평균 소득 — 가구원수·직업·학생 여부 정합 검증 및 배정)
   let householdIncome = String(rawItem.householdIncome || '').trim();
+  if (householdIncome) {
+    if (famNum <= 1 && /^(대학생|무직)$/.test(job) && !/200만원\s*미만/.test(householdIncome)) {
+      householdIncome = ''; // 1인 자취 대학생 고소득 보정
+    } else if (famNum <= 1 && !/^(대학생|무직)$/.test(job) && /200만원\s*미만/.test(householdIncome)) {
+      householdIncome = ''; // 직장인 1인가구 200만원 미만 보정
+    } else if (famNum <= 1 && /800/.test(householdIncome)) {
+      householdIncome = ''; // 일반 1인가구 800만원 이상 보정
+    } else if (famNum >= 2 && /전문직|관리직/.test(job) && /200/.test(householdIncome)) {
+      householdIncome = ''; // 전문직·관리직 다인가구 저소득(200~399만원 이하) 보정
+    }
+  }
   if (!householdIncome) {
     if (famNum <= 1) {
-      const inc1 = ['200~399만원', '200~399만원', '400~599만원'];
-      householdIncome = inc1[seed % inc1.length];
+      if (/^(대학생|무직)$/.test(job)) {
+        householdIncome = '200만원 미만';
+      } else if (/전문직|관리직/.test(job)) {
+        const inc1Pro = ['400~599만원', '600~799만원', '400~599만원'];
+        householdIncome = inc1Pro[seedInc % inc1Pro.length];
+      } else if (effAge <= 29) {
+        const inc1Young = ['200~399만원', '200~399만원', '400~599만원'];
+        householdIncome = inc1Young[seedInc % inc1Young.length];
+      } else {
+        const inc1Adult = ['200~399만원', '400~599만원', '400~599만원', '200~399만원', '600~799만원'];
+        householdIncome = inc1Adult[seedInc % inc1Adult.length];
+      }
+    } else if (/전문직|관리직/.test(job)) {
+      const incProFam = ['600~799만원', '800만원 이상', '600~799만원', '800만원 이상', '400~599만원'];
+      householdIncome = incProFam[seedInc % incProFam.length];
     } else if (famNum === 2) {
-      const inc2 = ['400~599만원', '400~599만원', '600~799만원', '200~399만원'];
-      householdIncome = inc2[seed % inc2.length];
+      const inc2 = ['400~599만원', '400~599만원', '600~799만원', '200~399만원', '600~799만원'];
+      householdIncome = inc2[seedInc % inc2.length];
     } else {
       const incFam = [
         '400~599만원', '600~799만원', '400~599만원', '600~799만원',
-        '400~599만원', '200~399만원', '800만원 이상', '600~799만원'
+        '800만원 이상', '400~599만원', '200~399만원', '600~799만원'
       ];
-      householdIncome = incFam[seed % incFam.length];
+      householdIncome = incFam[seedInc % incFam.length];
     }
   }
 
@@ -995,19 +1149,19 @@ export function parseKbpiWorkbookAndMerge({
     const seq = Number(row[0]);
     if (!seq || isNaN(seq)) continue;
 
-    const region = String(row[1] || '').trim();
-    const gender = String(row[2] || '').trim();
-    const ageGroup = String(row[3] || '').trim();
+    const uid = String(row[9] || '').trim();
+    const prev = existingByUid.get(uid) || {};
+    const region = String(row[1] || prev.region || '').trim();
+    const gender = String(row[2] || prev.gender || prev.ceoGender || '').trim();
+    const ageGroup = String(row[3] || prev.ageGroup || '').trim();
     const name = String(row[4] || '').trim();
     const ageRaw = String(row[5] ?? '').trim();
     const ageNum = ageRaw !== '' && !isNaN(Number(ageRaw)) ? Number(ageRaw) : 0;
     const age = ageNum > 0 ? ageNum : '';
     const phone = String(row[6] || '').replace(/\s+/g, '').trim();
     const sheetStatus = String(row[7] || '').trim();
-    const finalId = String(Math.trunc(Number(row[8] || 0)) || String(existingByUid.get(String(row[9] || '').trim())?.finalId || '0'));
-    const uid = String(row[9] || '').trim();
+    const finalId = String(Math.trunc(Number(row[8] || 0)) || String(prev?.finalId || '0'));
 
-    const prev = existingByUid.get(uid) || {};
     const isMissingPerson = (!name || !phone || /빈칸/.test(sheetStatus));
     let sheetQuotaStatus = 'ready';
     if (sheetStatus === '완료') sheetQuotaStatus = 'completed';
@@ -1021,6 +1175,11 @@ export function parseKbpiWorkbookAndMerge({
     const prevHasScannedCats = Array.isArray(prev.categoryConfigs) && prev.categoryConfigs.filter(c => c && c.categoryName).length >= 15;
     const isSheetRowUnscanned = !sheetStatus || /^(미할당|할당|대기)$/.test(sheetStatus) || /빈칸/.test(sheetStatus);
     const ignoreStaleSheetMetaAndBrands = (isSheetRowUnscanned && prevRank < 2) || (prevRank >= 5 && prevHasScannedCats);
+    const prevWasBlankOrAgeChanged = prevRank < 2 && (
+      !String(prev.name || '').trim() ||
+      prev.quotaStatus === 'excluded' ||
+      (ageNum > 0 && Number(prev.age || 0) !== ageNum)
+    );
 
     const isJungJaeJung = uid === 'Q2620100101769';
     const expectedLabel = isJungJaeJung
@@ -1052,12 +1211,12 @@ export function parseKbpiWorkbookAndMerge({
       gender,
       age: ageNum,
       ageGroup,
-      education: sheetEdu || prev.education || '',
-      job: sheetJob || prev.job || '',
-      householdIncome: sheetIncome || prev.householdIncome || '',
-      maritalStatus: sheetMarital || prev.maritalStatus || '',
-      familySize: sheetFamily || prev.familySize || '',
-      childrenCount: sheetChild || prev.childrenCount || '',
+      education: sheetEdu || (prevWasBlankOrAgeChanged ? '' : (prev.education || '')),
+      job: sheetJob || (prevWasBlankOrAgeChanged ? '' : (prev.job || '')),
+      householdIncome: sheetIncome || (prevWasBlankOrAgeChanged ? '' : (prev.householdIncome || '')),
+      maritalStatus: sheetMarital || (prevWasBlankOrAgeChanged ? '' : (prev.maritalStatus || '')),
+      familySize: sheetFamily || (prevWasBlankOrAgeChanged ? '' : (prev.familySize || '')),
+      childrenCount: sheetChild || (prevWasBlankOrAgeChanged ? '' : (prev.childrenCount || '')),
       surveyDistrict: isJungJaeJung ? '노원구' : (sheetDist || prev.surveyDistrict || ''),
       surveyDong: isJungJaeJung ? '상계1동' : (sheetDong || prev.surveyDong || '')
     });
@@ -1665,6 +1824,15 @@ async function _syncKbpiProgressToGoogleSheetImpl({
   const seoulNote = resolveKbpiSeoulProfile(tabName).sheetGpsNote;
   const lastDataRowNum = 4 + sorted.length;
 
+  const hasCompleteRegionGenderAge = sorted.every(
+    it => String(it.region || '').trim() && String(it.gender || it.ceoGender || '').trim() && String(it.ageGroup || '').trim()
+  );
+  const bcdTsv = hasCompleteRegionGenderAge
+    ? sorted
+        .map(it => `${sanitizeCell(it.region)}\t${sanitizeCell(it.gender || it.ceoGender)}\t${sanitizeCell(it.ageGroup)}`)
+        .join('\n')
+    : '';
+
   try {
     const res = await writeGoogleSheetData({
       spreadsheetId,
@@ -1673,6 +1841,7 @@ async function _syncKbpiProgressToGoogleSheetImpl({
       clearBeforeWrite: false,
       blocks: [
         { anchorCell: 'G2', tsvText: seoulNote },
+        ...(bcdTsv ? [{ anchorCell: 'B5', tsvText: bcdTsv }] : []),
         { anchorCell: 'H5', tsvText: statusTsv },
         { anchorCell: 'K4', tsvText: k4Tsv }
       ],
