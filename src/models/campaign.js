@@ -534,8 +534,8 @@ export function createCampaign(data = {}) {
       digitalLiteracyPolicy: {
         stopBeforeComplete: true,
         pacingMode: 'human',
-        targetDurationMinSec: 90,
-        targetDurationMaxSec: 150,
+        targetDurationMinSec: 420,
+        targetDurationMaxSec: 600,
         interSurveyDelayMinSec: 12,
         interSurveyDelayMaxSec: 25,
         qqChoice: 2,
@@ -546,8 +546,8 @@ export function createCampaign(data = {}) {
       surveyBlueprintPolicy: {
         stopBeforeComplete: true,
         pacingMode: 'human',
-        targetDurationMinSec: 90,
-        targetDurationMaxSec: 150,
+        targetDurationMinSec: 420,
+        targetDurationMaxSec: 600,
         interSurveyDelayMinSec: 12,
         interSurveyDelayMaxSec: 25,
         qqChoice: 2,

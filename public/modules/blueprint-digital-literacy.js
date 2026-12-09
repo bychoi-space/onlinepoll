@@ -13,8 +13,8 @@ export function renderDigitalLiteracyBlueprint(data, {
   const policyState = {
     stopBeforeComplete: true,
     pacingMode: 'human',
-    targetDurationMinSec: 90,
-    targetDurationMaxSec: 150,
+    targetDurationMinSec: 420,
+    targetDurationMaxSec: 600,
     interSurveyDelayMinSec: 12,
     interSurveyDelayMaxSec: 25,
     qqChoice: 2,
@@ -24,7 +24,7 @@ export function renderDigitalLiteracyBlueprint(data, {
   };
 
   if (badgeMasterStatus) {
-    badgeMasterStatus.textContent = '성인디지털문해능력 SNUM=6699 · 연령대별 오답률·실습 선택 · QQ(99%) 안전대기';
+    badgeMasterStatus.textContent = '성인디지털문해능력 SNUM=6699 · 건당 7~10분 인간형 페이싱 · QQ(99%) 안전대기';
     badgeMasterStatus.className = 'badge-status pilot';
   }
   if (btnSaveBaseline) {
@@ -36,6 +36,8 @@ export function renderDigitalLiteracyBlueprint(data, {
   const ageRules = Array.isArray(data?.blueprint?.ageGroupRules) ? data.blueprint.ageGroupRules : [];
   const sheetUrl = data?.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1ksmxxuIlNGmBh90i5_agX5N1xOWOzFR40dEidWiuthM/edit';
   const portalUrl = data?.portalUrl || 'https://g-smartdata.co.kr/Custom/6699/household/admin.html';
+  const durMinDisplay = Math.max(1, Math.round((Number(policyState.targetDurationMinSec ?? 420)) / 60));
+  const durMaxDisplay = Math.max(durMinDisplay, Math.round((Number(policyState.targetDurationMaxSec ?? 600)) / 60));
 
   if (blueprintStageGrid) {
     blueprintStageGrid.innerHTML = `
@@ -58,6 +60,16 @@ export function renderDigitalLiteracyBlueprint(data, {
 
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px;">
           <div>
+            <label style="display:block; font-size:12px; font-weight:700; color:#1e293b; margin-bottom:4px;">1명당 인간형 목표 소요시간 (분 · 기본 7~10분)</label>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <input type="number" id="lit6699-dur-min" class="form-input" style="width:72px; padding:5px 8px; font-size:13px;" min="1" max="40" value="${durMinDisplay}" />
+              <span style="color:#64748b;">~</span>
+              <input type="number" id="lit6699-dur-max" class="form-input" style="width:72px; padding:5px 8px; font-size:13px;" min="1" max="40" value="${durMaxDisplay}" />
+              <span style="font-size:12px; color:#64748b;">분</span>
+            </div>
+          </div>
+
+          <div>
             <label style="display:block; font-size:12px; font-weight:700; color:#1e293b; margin-bottom:4px;">다음 설문 시작 전 대기시간 (초 · 기본 12~25초)</label>
             <div style="display:flex; align-items:center; gap:6px;">
               <input type="number" id="lit6699-delay-min" class="form-input" style="width:76px; padding:5px 8px; font-size:13px;" min="0" max="600" value="${Number(policyState.interSurveyDelayMinSec ?? 12)}" />
@@ -70,8 +82,8 @@ export function renderDigitalLiteracyBlueprint(data, {
           <div>
             <label style="display:block; font-size:12px; font-weight:700; color:#1e293b; margin-bottom:4px;">페이싱 모드</label>
             <select id="lit6699-pacing-mode" class="form-input" style="width:100%; padding:5px 8px; font-size:13px;">
-              <option value="human" ${policyState.pacingMode !== 'fast' ? 'selected' : ''}>인간형 페이싱 (자연 응답 · 권장)</option>
-              <option value="fast" ${policyState.pacingMode === 'fast' ? 'selected' : ''}>고속 검증 모드 (테스트용)</option>
+              <option value="human" ${policyState.pacingMode !== 'fast' ? 'selected' : ''}>인간형 페이싱 (7~10분 자연 응답 · 권장)</option>
+              <option value="fast" ${policyState.pacingMode === 'fast' ? 'selected' : ''}>고속 검증 모드 (테스트용 ~1.5분)</option>
             </select>
           </div>
 
@@ -103,14 +115,16 @@ export function renderDigitalLiteracyBlueprint(data, {
       </div>
     `;
 
-    const bindNum = (id, key, fallback) => {
+    const bindNum = (id, key, fallback, multiplier = 1) => {
       const el = blueprintStageGrid.querySelector(`#${id}`);
       if (!el) return;
       el.addEventListener('change', () => {
         const v = Number(el.value);
-        policyState[key] = Number.isFinite(v) ? v : fallback;
+        policyState[key] = Number.isFinite(v) ? Math.round(v * multiplier) : fallback;
       });
     };
+    bindNum('lit6699-dur-min', 'targetDurationMinSec', 420, 60);
+    bindNum('lit6699-dur-max', 'targetDurationMaxSec', 600, 60);
     bindNum('lit6699-delay-min', 'interSurveyDelayMinSec', 12);
     bindNum('lit6699-delay-max', 'interSurveyDelayMaxSec', 25);
 

@@ -2564,8 +2564,8 @@ export function seedInitialCampaigns({
           const defaultLitPolicy = {
             stopBeforeComplete: true,
             pacingMode: 'human',
-            targetDurationMinSec: 90,
-            targetDurationMaxSec: 150,
+            targetDurationMinSec: 420,
+            targetDurationMaxSec: 600,
             interSurveyDelayMinSec: 12,
             interSurveyDelayMaxSec: 25,
             qqChoice: 2,
@@ -2605,7 +2605,7 @@ export function seedInitialCampaigns({
             CampaignStore.createCampaign({
               id: litCampId,
               title: '2026년 제2차 성인디지털문해능력 예비조사 (작전1동·구월1동 40명)',
-              description: '국가평생교육진흥원 / 글로벌알앤씨 SNUM=6699 · 작전1동(0201) 10가구 20명 + 구월1동(0501) 10가구 20명 · 연령대별 오답률(B1~B35) + 실습과제(B36~B40) 선택 수행 · QQ(99%) 안전 대기',
+              description: '국가평생교육진흥원 / 글로벌알앤씨 SNUM=6699 · 작전1동(0201) 10가구 20명 + 구월1동(0501) 10가구 20명 · 연령대별 오답률(B1~B35) + 실습과제(B36~B40) 선택 수행 · 건당 7~10분 인간형 페이싱 · QQ(99%) 안전 대기',
               quotaType: 'b2c',
               surveyType: 'digital_literacy_6699',
               status: doneCnt >= rows.length ? 'completed' : 'ready',
@@ -2628,17 +2628,20 @@ export function seedInitialCampaigns({
             const rows = buildLitRows(prevMap);
             const doneCnt = rows.filter(x => x.surveyCompleted).length;
             const nextStatus = doneCnt >= rows.length ? 'completed' : 'ready';
+            const prevPol = existingLit.digitalLiteracyPolicy || existingLit.surveyBlueprintPolicy || {};
+            const isLegacyShortDur = Number(prevPol.targetDurationMinSec) === 90 && Number(prevPol.targetDurationMaxSec) === 150;
             const mergedPol = {
               ...defaultLitPolicy,
-              ...(existingLit.digitalLiteracyPolicy || existingLit.surveyBlueprintPolicy || {})
+              ...prevPol,
+              ...(isLegacyShortDur ? { targetDurationMinSec: 420, targetDurationMaxSec: 600 } : {})
             };
-            if (existingLit.surveyType !== 'digital_literacy_6699' || (existingLit.quotaDatabase || []).length !== rows.length || !existingLit.digitalLiteracyPolicy) {
+            if (existingLit.surveyType !== 'digital_literacy_6699' || (existingLit.quotaDatabase || []).length !== rows.length || !existingLit.digitalLiteracyPolicy || isLegacyShortDur) {
               CampaignStore.updateCampaign(litCampId, {
                 surveyType: 'digital_literacy_6699',
                 status: nextStatus,
                 digitalLiteracyPolicy: mergedPol,
                 surveyBlueprintPolicy: mergedPol,
-                masterBaseline: existingLit.masterBaseline || { policy: mergedPol },
+                masterBaseline: { ...(existingLit.masterBaseline || {}), policy: mergedPol },
                 hasMasterBlueprint: true,
                 quotaDatabase: rows
               });

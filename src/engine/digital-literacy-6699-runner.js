@@ -20,6 +20,90 @@ function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+async function sleepWithAbort(ms, abortSignal = null) {
+  const total = Math.max(0, Math.round(Number(ms) || 0));
+  if (total === 0) return;
+  if (!abortSignal) {
+    await sleep(total);
+    return;
+  }
+  const chunk = 250;
+  let elapsed = 0;
+  while (elapsed < total) {
+    if (abortSignal.aborted) {
+      throw new Error('사용자에 의해 작업이 중단되었습니다.');
+    }
+    const wait = Math.min(chunk, total - elapsed);
+    await sleep(wait);
+    elapsed += wait;
+  }
+}
+
+/**
+ * 1명당 인간형 목표 소요시간(초) 산출 (기본 420~600초 = 7~10분)
+ * - 연령대(고령일수록 약간 여유)와 실습 수행 개수에 따라 구간 내 자연 분산
+ */
+export function computeTargetDurationSec(slotData = {}, policy = {}) {
+  const minSec = Math.max(60, Number(policy.targetDurationMinSec ?? 420));
+  const maxSec = Math.max(minSec, Number(policy.targetDurationMaxSec ?? 600));
+  if (maxSec <= minSec) return minSec;
+
+  const span = maxSec - minSec;
+  const age = Number(slotData.age || 45);
+  const scnRunCnt = Number(
+    slotData.scenarioRunCount ??
+    Object.values(slotData.scenarios || {}).filter(v => v === '만점' || v === '부분').length
+  );
+
+  // 연령·실습량 기반 소폭 가중(0.0 ~ 0.35) + 균등 랜덤(0.0 ~ 0.65)
+  const ageBias = Math.min(1, Math.max(0, (age - 25) / 55));
+  const scnBias = Math.min(1, Math.max(0, scnRunCnt / 5));
+  const profileBias = (ageBias * 0.5 + scnBias * 0.5) * 0.35;
+  const ratio = Math.min(1, Math.max(0, profileBias + Math.random() * 0.65));
+  return Math.round(minSec + span * ratio);
+}
+
+/**
+ * 문항 유형별 읽기·생각 시간 가중치
+ */
+function getQuestionPacingWeight(sig = '') {
+  const s = String(sig || '');
+  if (/^C(1|2|3_\d+|4)\b/.test(s)) return 1.55; // 다행 리커트 매트릭스
+  if (/^B([1-9]|[12]\d|3[0-5])(?:_(?:ANDROID|IOS))?\b/.test(s)) return 1.20; // 객관식 35문항(지문·이미지 읽기)
+  if (/^(A3|C5|C7_2|C7_3|C8_2)\b/.test(s)) return 1.15; // 복수선택
+  if (/^(DQ|SQ1|SQ3|A1|A2|C6|C7|C7_1|C8_1)\b/.test(s)) return 0.75; // 단문/배경문항
+  return 1.0;
+}
+
+/**
+ * 현재 문항 기준 QQ 도달까지 남은 예상 단계 수
+ */
+function estimateRemainingSteps(sig = '', currentStep = 1) {
+  const s = String(sig || '');
+  if (/^INTRO|^SQ|^A[1-3]/.test(s)) return Math.max(58, 72 - currentStep);
+  const bMatch = s.match(/^B(\d+)/);
+  if (bMatch) {
+    const bNum = Number(bMatch[1]);
+    if (bNum <= 35) return Math.max(20, (35 - bNum) + 23); // 남은 B문항 + 실습5 + C/DQ ~18
+    if (bNum <= 40) return Math.max(15, (40 - bNum) + 17);
+  }
+  if (/^C1/.test(s)) return 16;
+  if (/^C2/.test(s)) return 15;
+  if (/^C3/.test(s)) return 13;
+  if (/^C4/.test(s)) return 11;
+  if (/^C5/.test(s)) return 10;
+  if (/^C6/.test(s)) return 9;
+  if (/^C7/.test(s)) return 8;
+  if (/^C8/.test(s)) return 7;
+  const dqMatch = s.match(/^DQ(\d+)/);
+  if (dqMatch) {
+    const dqNum = Number(dqMatch[1]);
+    return Math.max(1, 7 - dqNum);
+  }
+  if (/^QQ/.test(s)) return 1;
+  return Math.max(3, 72 - currentStep);
+}
+
 function deterministicHash(str) {
   let h = 2166136261;
   const s = String(str || '');
@@ -501,9 +585,11 @@ const SCENARIO_SCRIPTS = {
   }
 };
 
-async function skipScenarioQuestion(page, qName, emitLog) {
-  // .scn-skip 이 렌더링될 때까지 잠깐 대기 후 클릭 -> 확인 모달 .scn-y 클릭 (실패 시 #next 직접 클릭)
-  await page.waitForTimeout(450);
+async function skipScenarioQuestion(page, qName, emitLog, runtimeOpts = {}) {
+  const { pacingMode = 'human', abortSignal = null } = runtimeOpts;
+  // 인간형 모드: 실습 과제를 잠깐 읽어보고 '어렵다/넘어가기' 판단하는 자연스러운 대기(2.4~4.8초)
+  const preWaitMs = pacingMode === 'fast' ? 450 : 2400 + Math.floor(Math.random() * 2400);
+  await sleepWithAbort(preWaitMs, abortSignal);
   const clickedSkip = await page.evaluate(({ questionName }) => {
     const qDiv = document.querySelector(`[question-name="${questionName}"]`);
     if (!qDiv) return false;
@@ -516,7 +602,7 @@ async function skipScenarioQuestion(page, qName, emitLog) {
   }, { questionName: qName });
 
   if (clickedSkip) {
-    await page.waitForTimeout(250);
+    await sleepWithAbort(pacingMode === 'fast' ? 250 : 650 + Math.floor(Math.random() * 550), abortSignal);
     const confirmed = await page.evaluate(() => {
       const yesBtn = document.querySelector('.scn-dlg .scn-y');
       if (yesBtn) {
@@ -527,7 +613,7 @@ async function skipScenarioQuestion(page, qName, emitLog) {
     });
     if (confirmed) {
       emitLog?.(`[${qName}] 실습과제 스킵(.scn-skip → 예) 완료`, 'info');
-      await page.waitForTimeout(500);
+      await sleepWithAbort(500, abortSignal);
       return true;
     }
   }
@@ -538,20 +624,21 @@ async function skipScenarioQuestion(page, qName, emitLog) {
     if (nextBtn) nextBtn.click();
   });
   emitLog?.(`[${qName}] 실습과제 스킵(#next 폴백) 완료`, 'info');
-  await page.waitForTimeout(500);
+  await sleepWithAbort(500, abortSignal);
   return true;
 }
 
-async function runAppScenarioQuestion(page, qName, mode, emitLog) {
+async function runAppScenarioQuestion(page, qName, mode, emitLog, runtimeOpts = {}) {
+  const { pacingMode = 'human', abortSignal = null } = runtimeOpts;
   const normalizedMode = mode === '만점' || mode === '부분' ? mode : '스킵';
   if (normalizedMode === '스킵') {
-    return skipScenarioQuestion(page, qName, emitLog);
+    return skipScenarioQuestion(page, qName, emitLog, runtimeOpts);
   }
 
   const stepsMap = SCENARIO_SCRIPTS[qName]?.[normalizedMode];
   if (!stepsMap) {
     emitLog?.(`[${qName}] 알 수 없는 시나리오 모드(${mode}) → 스킵 처리`, 'warn');
-    return skipScenarioQuestion(page, qName, emitLog);
+    return skipScenarioQuestion(page, qName, emitLog, runtimeOpts);
   }
 
   emitLog?.(`[${qName}] 화면 실습(${normalizedMode}) 시작`, 'info');
@@ -560,7 +647,11 @@ async function runAppScenarioQuestion(page, qName, mode, emitLog) {
   let sameScreenRepeats = 0;
 
   for (let turn = 0; turn < maxTurns; turn++) {
-    await page.waitForTimeout(350);
+    if (abortSignal?.aborted) {
+      throw new Error('사용자에 의해 작업이 중단되었습니다.');
+    }
+    const turnDelayMs = pacingMode === 'fast' ? 350 : 1100 + Math.floor(Math.random() * 1100);
+    await sleepWithAbort(turnDelayMs, abortSignal);
 
     // 이미 다음 문항으로 넘어갔는지 확인
     const stillHere = await page.evaluate(({ questionName }) => {
@@ -586,7 +677,7 @@ async function runAppScenarioQuestion(page, qName, mode, emitLog) {
     }, { questionName: qName });
 
     if (!screenId) {
-      await page.waitForTimeout(300);
+      await sleepWithAbort(300, abortSignal);
       continue;
     }
 
@@ -594,7 +685,7 @@ async function runAppScenarioQuestion(page, qName, mode, emitLog) {
       sameScreenRepeats++;
       if (sameScreenRepeats >= 4) {
         emitLog?.(`[${qName}] 화면(${screenId}) 4회 정체 → 안전 스킵 폴백`, 'warn');
-        return skipScenarioQuestion(page, qName, emitLog);
+        return skipScenarioQuestion(page, qName, emitLog, runtimeOpts);
       }
     } else {
       lastScreenId = screenId;
@@ -603,7 +694,7 @@ async function runAppScenarioQuestion(page, qName, mode, emitLog) {
 
     // END 화면 도달 확인
     if (['e', 'fin', 'fin_p', 'fin_x', 'done', 'done_x', 'noprint', 'nonum', 'fail'].includes(screenId)) {
-      await page.waitForTimeout(600);
+      await sleepWithAbort(pacingMode === 'fast' ? 600 : 1200 + Math.floor(Math.random() * 700), abortSignal);
       const stillOnEnd = await page.evaluate(({ questionName }) => {
         const el = document.querySelector(`[question-name="${questionName}"]`);
         return Boolean(el && window.getComputedStyle(el).display !== 'none');
@@ -613,7 +704,7 @@ async function runAppScenarioQuestion(page, qName, mode, emitLog) {
           const nextBtn = document.querySelector('#next');
           if (nextBtn) nextBtn.click();
         });
-        await page.waitForTimeout(450);
+        await sleepWithAbort(450, abortSignal);
       }
       emitLog?.(`[${qName}] 화면 실습(${normalizedMode}) 종료 화면(${screenId}) 도달`, 'info');
       return true;
@@ -622,7 +713,7 @@ async function runAppScenarioQuestion(page, qName, mode, emitLog) {
     const action = stepsMap[screenId];
     if (!action) {
       emitLog?.(`[${qName}] 정의되지 않은 화면(${screenId}) → 스킵 폴백`, 'warn');
-      return skipScenarioQuestion(page, qName, emitLog);
+      return skipScenarioQuestion(page, qName, emitLog, runtimeOpts);
     }
 
     if (action.click) {
@@ -687,18 +778,18 @@ async function runAppScenarioQuestion(page, qName, mode, emitLog) {
           if (submitBtn) submitBtn.click();
         }, 160);
       }, { questionName: qName, scrId: screenId, val: action.input, extras: action.extraInputs || {} });
-      await page.waitForTimeout(350);
+      await sleepWithAbort(pacingMode === 'fast' ? 350 : 850 + Math.floor(Math.random() * 650), abortSignal);
     }
   }
 
   emitLog?.(`[${qName}] 최대 턴 초과 → 안전 스킵 폴백`, 'warn');
-  return skipScenarioQuestion(page, qName, emitLog);
+  return skipScenarioQuestion(page, qName, emitLog, runtimeOpts);
 }
 
 /**
  * 개별 문항 응답기 (SQ / A / B1~B35 / C / DQ / QQ)
  */
-async function answerQuestionOnPage(page, qInfo, slotData, policy, emitLog) {
+async function answerQuestionOnPage(page, qInfo, slotData, policy, emitLog, runtimeOpts = {}) {
   const { name, type } = qInfo;
   const bAnswers = slotData.bAnswers || {};
   const cPlan = slotData.cPlan || {};
@@ -762,7 +853,7 @@ async function answerQuestionOnPage(page, qInfo, slotData, policy, emitLog) {
   // B36 ~ B40 (APP_SCENARIO)
   if (type === 'APP_SCENARIO' || /^B(36|37|38|39|40)$/.test(name)) {
     const mode = slotData.scenarios?.[name] || slotData[name] || '스킵';
-    await runAppScenarioQuestion(page, name, mode, emitLog);
+    await runAppScenarioQuestion(page, name, mode, emitLog, runtimeOpts);
     return { answered: true, autoAdvanced: true, detail: `${name}=${mode}` };
   }
 
@@ -966,13 +1057,15 @@ export async function runDigitalLiteracy6699Survey({
       await dialog.accept().catch(err => logger.warn(`[다이얼로그 닫기 경고] ${err.message}`));
     });
 
-    log(`[설문 진입] ${slotData.hhid} #${slotData.memberNo} ${slotData.name} (${slotData.ageGroup}, 목표오답 ${slotData.wrongCnt}/35, 실습 ${slotData.scenarioRunCount ?? '-'}/5)`);
+    const targetDurationSec = pacingMode === 'fast'
+      ? 60
+      : computeTargetDurationSec(slotData, policy);
+    const targetDurationMs = targetDurationSec * 1000;
+    log(`[설문 진입] ${slotData.hhid} #${slotData.memberNo} ${slotData.name} (${slotData.ageGroup}, 목표오답 ${slotData.wrongCnt}/35, 실습 ${slotData.scenarioRunCount ?? '-'}/5 · ${pacingMode === 'fast' ? '고속 검증' : `인간형 목표 ${Math.floor(targetDurationSec / 60)}분 ${targetDurationSec % 60}초`})`);
     await page.goto(joinUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await waitForQuestionReady(page, 60000);
-    await page.waitForTimeout(800);
+    await sleepWithAbort(pacingMode === 'fast' ? 500 : 1800 + Math.floor(Math.random() * 1400), abortSignal);
 
-    // 페이싱 계산: human 모드 시 총 ~65~95초 목표로 문항당 딜레이 조절 (fast 모드는 빠른 검증용)
-    const perStepDelayMs = pacingMode === 'fast' ? 220 : 900;
     const maxLoops = 120;
     let lastPageSig = '';
     let repeatCount = 0;
@@ -1004,7 +1097,7 @@ export async function runDigitalLiteracy6699Survey({
       }
 
       if (!st.questions.length) {
-        await page.waitForTimeout(500);
+        await sleepWithAbort(500, abortSignal);
         continue;
       }
 
@@ -1022,6 +1115,14 @@ export async function runDigitalLiteracy6699Survey({
 
       // ★ 완료 직전 안전 대기(99%): QQ 도달 시 처리 (대전제 10번 준수)
       if (st.qNames.includes('QQ')) {
+        if (pacingMode !== 'fast') {
+          const remainingBeforeQqMs = targetDurationMs - (Date.now() - startedAt);
+          if (remainingBeforeQqMs > 4000) {
+            const finalReviewMs = Math.min(45000, remainingBeforeQqMs);
+            log(`[페이싱 마무리] QQ 진입 전 자연 검토 대기 (${Math.round(finalReviewMs / 1000)}초)`);
+            await sleepWithAbort(finalReviewMs, abortSignal);
+          }
+        }
         const qqVal = String(policy.qqChoice ?? slotData.qqChoice ?? '2');
         await selectQuestionRadio(page, 'QQ', qqVal);
         submittedAnswers.QQ = qqVal;
@@ -1033,7 +1134,7 @@ export async function runDigitalLiteracy6699Survey({
               .catch(err => logger.warn(`[스크린샷 저장 경고] ${err.message}`));
           }
           const elapsedSec = Math.round((Date.now() - startedAt) / 1000);
-          log(`🛡️ [99% 안전 대기 도달] ${slotData.name} (${slotData.hhid} #${slotData.memberNo}) — QQ 화면에서 최종 제출 직전 정지 (${elapsedSec}초)`, 'info');
+          log(`🛡️ [99% 안전 대기 도달] ${slotData.name} (${slotData.hhid} #${slotData.memberNo}) — QQ 화면에서 최종 제출 직전 정지 (${Math.floor(elapsedSec / 60)}분 ${elapsedSec % 60}초)`, 'info');
           onProgress?.({ currentQuestion: 'QQ', progress: '99% (QQ 대기)', step });
           return {
             success: true,
@@ -1053,7 +1154,7 @@ export async function runDigitalLiteracy6699Survey({
       let anyAutoAdvanced = false;
       const details = [];
       for (const qInfo of st.questions) {
-        const ansRes = await answerQuestionOnPage(page, qInfo, slotData, policy, log);
+        const ansRes = await answerQuestionOnPage(page, qInfo, slotData, policy, log, { pacingMode, abortSignal });
         submittedAnswers[qInfo.name] = ansRes.detail;
         details.push(ansRes.detail);
         if (ansRes.autoAdvanced) anyAutoAdvanced = true;
@@ -1063,12 +1164,27 @@ export async function runDigitalLiteracy6699Survey({
       onProgress?.({ currentQuestion: sig, progress: st.progressText || `${step}단계`, step });
 
       if (step === 1 || step % 10 === 0 || /^B(36|37|38|39|40)$/.test(sig) || sig.startsWith('C1') || sig.startsWith('DQ1')) {
-        log(`[진행 ${step}] ${sig} → ${details.join(' / ')}`);
+        const elSec = Math.round((Date.now() - startedAt) / 1000);
+        log(`[진행 ${step} · ${Math.floor(elSec / 60)}분${String(elSec % 60).padStart(2, '0')}초] ${sig} → ${details.join(' / ')}`);
       }
 
       if (!anyAutoAdvanced) {
-        const delayMs = /^SQ2|CHG/.test(sig) ? 350 : perStepDelayMs;
-        await sleep(delayMs);
+        let delayMs;
+        if (pacingMode === 'fast') {
+          delayMs = /^SQ2|CHG/.test(sig) ? 200 : 220;
+        } else if (/^SQ2|CHG/.test(sig)) {
+          delayMs = 350 + Math.floor(Math.random() * 250);
+        } else {
+          const elapsedMs = Date.now() - startedAt;
+          const remSteps = estimateRemainingSteps(sig, step);
+          // 각 단계당 기본 브라우저/전환 오버헤드(~850ms)를 제외한 순수 읽기·응답 예산 계산
+          const remBudgetMs = Math.max(remSteps * 1100, (targetDurationMs - elapsedMs) - (remSteps * 850));
+          const basePerStepMs = remBudgetMs / Math.max(1, remSteps);
+          const weight = getQuestionPacingWeight(sig);
+          const jitter = 0.65 + Math.random() * 0.70; // 0.65x ~ 1.35x 자연 분산
+          delayMs = Math.round(Math.max(1100, Math.min(16000, basePerStepMs * weight * jitter)));
+        }
+        await sleepWithAbort(delayMs, abortSignal);
 
         // 현재 페이지가 아직 동일한 문항이면 #next 클릭
         const stillSame = await page.evaluate(({ expectedSig }) => {
@@ -1086,7 +1202,7 @@ export async function runDigitalLiteracy6699Survey({
             const btn = document.querySelector('#next');
             if (btn) btn.click();
           });
-          await page.waitForTimeout(420);
+          await sleepWithAbort(pacingMode === 'fast' ? 350 : 480 + Math.floor(Math.random() * 240), abortSignal);
         }
       }
     }

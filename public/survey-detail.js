@@ -1410,6 +1410,8 @@ async function initSurveyDetailPage() {
       }
 
       const pol = camp.digitalLiteracyPolicy || camp.masterBaseline?.policy || {};
+      const durMinM = Math.max(1, Math.round(Number(pol.targetDurationMinSec ?? 420) / 60));
+      const durMaxM = Math.max(durMinM, Math.round(Number(pol.targetDurationMaxSec ?? 600) / 60));
       const gapMin = Math.max(0, Number(pol.interSurveyDelayMinSec ?? 12));
       const gapMax = Math.max(gapMin, Number(pol.interSurveyDelayMaxSec ?? 25));
       const isSafeWait = pol.stopBeforeComplete !== false;
@@ -1420,7 +1422,7 @@ async function initSurveyDetailPage() {
       }
       const descBatch = document.getElementById('desc-batch-automation');
       if (descBatch) {
-        descBatch.textContent = `상단 구분자(집계구별 · 연령대별 · 실습수행별 · 가구별)로 선택해 Playwright 백그라운드 자동화를 실행합니다. 연령대별 오답률(B1~B35) 및 앱 실습 선택 수행/스킵(B36~B40), 다음 설문 전 ${gapMin}~${gapMax}초 랜덤 대기, QQ(99%) 완료 직전 안전 대기(또는 100% 제출)를 지원합니다.`;
+        descBatch.textContent = `상단 구분자(집계구별 · 연령대별 · 실습수행별 · 가구별)로 선택해 Playwright 백그라운드 자동화를 실행합니다. 1명당 약 ${durMinM}~${durMaxM}분 인간형 자연 페이싱, 연령대별 오답률(B1~B35) 및 앱 실습 선택 수행/스킵(B36~B40), 다음 설문 전 ${gapMin}~${gapMax}초 랜덤 대기, QQ(99%) 완료 직전 안전 대기(또는 100% 제출)를 지원합니다.`;
       }
       const safetyGuardToggle = document.querySelector('.safety-guard-toggle span');
       if (safetyGuardToggle) {
@@ -5893,9 +5895,11 @@ async function initSurveyDetailPage() {
     let hrcUseBreakdownText = '';
     if (isDigitalLiteracy6699) {
       const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} ${b.name || '응답자'}(${b.hhid || ''}·${b.ageGroup || ''}·오답${b.wrongRate ?? 0}%)`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}명` : '');
+      const durMinM = Math.max(1, Math.round(Number(digitalLiteracyPolicyState?.targetDurationMinSec ?? currentCampaign?.digitalLiteracyPolicy?.targetDurationMinSec ?? 420) / 60));
+      const durMaxM = Math.max(durMinM, Math.round(Number(digitalLiteracyPolicyState?.targetDurationMaxSec ?? currentCampaign?.digitalLiteracyPolicy?.targetDurationMaxSec ?? 600) / 60));
       const dlyMin = Number(digitalLiteracyPolicyState?.interSurveyDelayMinSec ?? currentCampaign?.digitalLiteracyPolicy?.interSurveyDelayMinSec ?? 12);
       const dlyMax = Number(digitalLiteracyPolicyState?.interSurveyDelayMaxSec ?? currentCampaign?.digitalLiteracyPolicy?.interSurveyDelayMaxSec ?? 25);
-      confirmMsg = `[2026년 제2차 성인디지털문해능력 예비조사 (SNUM=6699) - Playwright 자동 배치]\n📌 대상 ${targets.length}명(${targetNameList})에 대해 순차 자동화를 시작합니다.\n\n🛡️ 핵심 적용 규칙:\n1. 가구원 포털(0201 작전1동 · 0501 구월1동) 로그인 ➔ 대상자 고유 진입 URL 자동 발급\n2. 연령대별 설계표 기준 B1~B35 오답률 차등 적용 + B36~B40 앱 실습 선택 수행/스킵\n3. 다음 설문 시작 전 ${dlyMin}~${dlyMax}초 랜덤 대기\n4. ${safetyGuard ? '🛡️ QQ(ZOOM 인지면접 의향) 화면에서 완료 직전 99% 안전 대기 (최종 제출 안 함)' : '✅ QQ 이후 최종 완료(100%) 제출까지 진행'}\n\n계속하시겠습니까?`;
+      confirmMsg = `[2026년 제2차 성인디지털문해능력 예비조사 (SNUM=6699) - Playwright 자동 배치]\n📌 대상 ${targets.length}명(${targetNameList})에 대해 순차 자동화를 시작합니다.\n\n🛡️ 핵심 적용 규칙:\n1. 가구원 포털(0201 작전1동 · 0501 구월1동) 로그인 ➔ 대상자 고유 진입 URL 자동 발급\n2. 연령대별 설계표 기준 B1~B35 오답률 차등 적용 + B36~B40 앱 실습 선택 수행/스킵\n3. 1명당 약 ${durMinM}~${durMaxM}분 인간형 자연 페이싱 + 다음 설문 시작 전 ${dlyMin}~${dlyMax}초 랜덤 대기\n4. ${safetyGuard ? '🛡️ QQ(ZOOM 인지면접 의향) 화면에서 완료 직전 99% 안전 대기 (최종 제출 안 함)' : '✅ QQ 이후 최종 완료(100%) 제출까지 진행'}\n\n계속하시겠습니까?`;
     } else if (isMetrixDisability) {
       const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} ${b.respondentName || '응답자'}(UID=${b.uid}·${b.disabilityType || ''})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}건` : '');
       const durMin = Number(disabilityPolicyState?.targetDurationMinSec || currentCampaign?.disabilityPolicy?.targetDurationMinSec || 135);
@@ -6073,7 +6077,7 @@ async function initSurveyDetailPage() {
 
     if (st === 'digital_literacy_6699') {
       return {
-        title: '2026년 제2차 성인디지털문해능력 예비조사 타임라인 (SNUM=6699 · 연령대별 오답률·실습선택 · QQ 99% 안전대기)',
+        title: '2026년 제2차 성인디지털문해능력 예비조사 타임라인 (SNUM=6699 · 건당 7~10분 인간형 페이싱 · QQ 99% 안전대기)',
         steps: [
           'SQ/A스크리닝', 'B1~B35객관식', 'B36~B40실습', 'C활용·교육', 'DQ인구통계', 'QQ(99%대기)'
         ],
