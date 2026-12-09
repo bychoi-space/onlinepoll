@@ -258,8 +258,13 @@ function inferBuildingTypeCode({ mainUse = '', areaScale = '', sigungu = '', bui
   if (mainUse.includes('방송통신')) return 'TL';
   if (mainUse.includes('업무')) {
     if (isSongdo && isLarge10k) return 'SD';
-    if (/오피스텔|주상복합|아크로텔|효성해링턴|포레나|더샵|자이|푸르지오|롯데캐슬/.test(bName)) return 'OT';
     if (/구청|시청|세무서|법원|검찰|경찰|공단|공사|청사|행정복지/.test(bName)) return 'PS';
+    if (
+      /오피스텔|주상복합|아크로텔|효성해링턴|포레나|더샵|자이|푸르지오|롯데캐슬|오피앙|파르코|하이베라스|네스트죤|네스트존|로우폴리스|S클래스|아파트|프라임|M타운|메르디앙|캐슬|코쿠닝|늘푸른파크|샛별주택|쎄레니티|지젤시티|더웰가|더클래스|원더힐|리더스타운|네오빌|헤렌시티|그린힐|디아나/.test(bName)
+      && !/빌딩|센타|센터/.test(bName)
+    ) {
+      return 'OT';
+    }
     if (isLarge30k) return 'OL';
     if (isLarge10k) return 'OF2';
     return 'OF1';
@@ -288,7 +293,9 @@ async function buildBuildingRowGuide({
   sigungu,
   existingFieldNote = ''
 }) {
-  const effName = (buildingName && buildingName !== '(건물명 없음)') ? buildingName : (siteBuildingName || '');
+  const effName = (buildingName && buildingName !== '(건물명 없음)')
+    ? `${buildingName} ${siteBuildingName || ''}`.trim()
+    : (siteBuildingName || '');
   const typeCode = inferBuildingTypeCode({ mainUse, areaScale, sigungu, buildingName: effName });
   const preset = EXPECTED_TYPE_PRESETS[typeCode] || EXPECTED_TYPE_PRESETS.G1;
   const b11Codes = parseB11CodesForKw(preset.b11);
@@ -303,9 +310,12 @@ async function buildBuildingRowGuide({
     d21UseGas
   });
 
-  // 상가/근생 점포 개별계약 건물은 관리실 공용계약 예상치도 병기, 단독건물은 contractKw 동일/근사치
+  // 오피스텔(OT) 및 상가/근생 점포 개별계약 건물은 관리실 공용계약 예상치도 병기
   let practicalKw = contractKw;
-  if (['G1', 'G2', 'OT'].includes(typeCode) && /공용부분만|개별계약|프라자|상가|오피스텔/.test(`${existingFieldNote} ${effName}`)) {
+  if (
+    typeCode === 'OT'
+    || (['G1', 'G2'].includes(typeCode) && /공용부분만|개별계약|프라자|상가|오피스텔/.test(`${existingFieldNote} ${effName}`))
+  ) {
     const ratio = 0.28 + hashUidUnit(uid, 59) * 0.14;
     practicalKw = Math.max(60, Math.round((contractKw * ratio) / 10) * 10);
   }
@@ -319,7 +329,9 @@ async function buildBuildingRowGuide({
     const sq12Hint = (!buildingName || buildingName === '(건물명 없음)') ? 'SQ12="없음" 입력 · ' : '';
     if (mainUse.includes('문화')) {
       fieldNote = `${sq12Hint}천장고(A1-4)=${ceilInfo.value}m(${ceilInfo.source}) · 비상발전기(T71=10) 포함`;
-    } else if (['G1', 'G2', 'MD', 'OT'].includes(typeCode)) {
+    } else if (typeCode === 'OT') {
+      fieldNote = `${sq12Hint}천장고 ${ceilInfo.value}m · 오피스텔/주거복합 전체 추정 ${contractKw}kW(호실 개별계약 제외 관리실 공용부만 고지 시 약 ${practicalKw}kW)`;
+    } else if (['G1', 'G2', 'MD'].includes(typeCode)) {
       fieldNote = `${sq12Hint}천장고 ${ceilInfo.value}m · 상가/집합건물 전체 기준 전력·공조 확인(공용만 고지 시 약 ${practicalKw}kW)`;
     } else if (['H1', 'H2', 'HB'].includes(typeCode)) {
       fieldNote = `${sq12Hint}천장고 ${ceilInfo.value}m · 의료시설 24시간 가동·급탕/난방 보일러 도시가스 확인`;
@@ -360,6 +372,7 @@ function buildCommercialRowGuide({
 }) {
   const u1 = hashUidUnit(uid, 17);
   const u2 = hashUidUnit(uid, 43);
+  const u3 = hashUidUnit(uid, 79);
   const nameAndInd = `${companyName} ${industryHint}`.trim();
 
   // 1) 종사자수(A4) 결정론 산출 (empScale 구간 100% 준수)
@@ -393,12 +406,19 @@ function buildCommercialRowGuide({
   let workDayCode = '1'; // 1: 주중만, 3: 주중+주말
   let closedDays = 8;
 
+  const isGolfCourse = /33\s*골프장|씨씨|CC|링스|체력단련|컨트리|PAVILION/i.test(nameAndInd) && !/아카데미|스크린/.test(companyName);
+  const isOutreachWelfare = /재가|방문|사회활동지원|자활/.test(companyName) && !/요양원|요양병원/.test(companyName);
+  const isSportsAdminOffice = /협회|연맹/.test(companyName) && !/회관|선수촌|체육관|센터/.test(companyName);
+  const isActiveSportsFacility = !isGolfCourse && !isSportsAdminOffice && (
+    /피트니스|헬스|스포애니|짐|GYM|골프|아카데미|스크린|볼링|당구|수영|테니스|매치포인트|선수촌|유도회관|체육산업|스포츠센터|탁구|배드민턴/i.test(companyName)
+  );
+
   if (/17\s*환경|정화|복원|하수|폐기물/.test(nameAndInd)) {
     ksic2 = '39';
     ksicLabel = '환경 정화 및 복원업';
     repSpaceName = '사무실';
     expectedTypeCode = 'OF1';
-  } else if (/33\s*골프장|씨씨|CC|링스|체력단련|컨트리/.test(nameAndInd)) {
+  } else if (isGolfCourse) {
     ksic2 = '91';
     ksicLabel = '골프장 운영업(클럽하우스 식당·조리실 포함)';
     useCooking = true;
@@ -415,11 +435,11 @@ function buildCommercialRowGuide({
     ksicLabel = /정수장|수도사업소/.test(companyName) ? '수도업(공공 정수·수도시설)' : '수도·용수 공급업';
     if (/정수장|수도사업소/.test(companyName)) {
       isBuildingManager = true;
-      totalBuildings = totalEmp >= 50 ? 3 : 1;
+      totalBuildings = totalEmp >= 50 ? 3 : 2;
       c52 = '3.ESCO, 4.신재생에너지 지원사업';
       renew = '태양광';
       expectedTypeCode = 'PS';
-      repSpaceName = '중앙제어·관리실';
+      repSpaceName = '중앙제어·펌프동';
       workDayCode = '3';
       closedDays = 0;
     } else {
@@ -438,11 +458,11 @@ function buildCommercialRowGuide({
     expectedTypeCode = 'OF1';
   } else if (/29\s*스포츠|오락|체육|피트니스|헬스|볼링|당구|수영|스크린|테니스|매치포인트|선수촌/.test(nameAndInd)) {
     ksic2 = '91';
-    ksicLabel = '스포츠 및 오락관련 서비스업';
-    repSpaceName = '실내 체육·운동장';
-    expectedTypeCode = 'CN';
-    workDayCode = '3';
-    closedDays = 4;
+    ksicLabel = isSportsAdminOffice ? '스포츠 협회·단체(사무실)' : '스포츠 및 오락관련 서비스업';
+    repSpaceName = isSportsAdminOffice ? '사무실' : '실내 체육·운동장';
+    expectedTypeCode = isSportsAdminOffice ? 'OF1' : 'CN';
+    workDayCode = isSportsAdminOffice ? '1' : '3';
+    closedDays = isSportsAdminOffice ? 8 : 4;
   } else if (/31\s*수리|자동차\s*공업|정비|카센터|모터스|수리업/.test(nameAndInd)) {
     ksic2 = '95';
     ksicLabel = '자동차·기계 및 소비용품 수리업';
@@ -476,7 +496,7 @@ function buildCommercialRowGuide({
     ksicLabel = hasMeal ? '사회복지 서비스업(노인요양 · 조리실 포함)' : '사회복지 서비스업(재가·복지센터)';
     useCooking = hasMeal;
     cookingFacilityLabel = hasMeal ? '조리실(취사함)' : '';
-    isBuildingManager = !detailAddress && /센터|요양원/.test(companyName) && totalEmp >= 30;
+    isBuildingManager = hasMeal && !detailAddress && totalEmp >= 30;
     repSpaceName = hasMeal ? '생활실·프로그램실' : '사무·상담실';
     expectedTypeCode = isBuildingManager ? 'PB' : 'OF1';
     if (isBuildingManager) {
@@ -530,14 +550,31 @@ function buildCommercialRowGuide({
     expectedTypeCode = 'OF1';
   }
 
-  // 3) 이용면적(A6, ㎡) 산출
+  // 3) 이용면적(A6, ㎡) 산출 — 업종별 실사용 공간 특성 반영
   let baseAreaM2;
-  if (ksic2 === '91' && /골프장|씨씨|CC|링스|체력단련/.test(nameAndInd)) {
-    baseAreaM2 = Math.round(2800 + u2 * 4600); // 클럽하우스·관리동 건축 연면적
+  if (isGolfCourse) {
+    baseAreaM2 = Math.round(2800 + u2 * 4600); // 골프장 클럽하우스·관리동 연면적
   } else if (ksic2 === '36' && isBuildingManager) {
-    baseAreaM2 = Math.round(1400 + u2 * 2800);
+    baseAreaM2 = Math.round(1450 + u2 * 2750); // 정수장·수도사업소 시설 면적
   } else if (ksic2 === '86') {
     baseAreaM2 = Math.round(Math.max(950, totalEmp * (26 + u2 * 14)));
+  } else if (isOutreachWelfare) {
+    // 방문요양·노인일자리 사회활동지원센터: 대다수 인원이 현장 파견이므로 행정·상담 사무실 실사용 면적 적용
+    if (totalEmp >= 300) baseAreaM2 = Math.round(210 + u2 * 105); // 210 ~ 315㎡
+    else if (totalEmp >= 50) baseAreaM2 = Math.round(84 + u2 * 64); // 84 ~ 148㎡
+    else baseAreaM2 = Math.round(62 + u2 * 48);
+  } else if (isActiveSportsFacility) {
+    // 피트니스·스포애니·실내골프·체육시설: 상주 인원이 5인 미만이어도 운동·타석 공간 최소 230~560㎡ 이상 확보
+    if (totalEmp >= 50) baseAreaM2 = Math.round(1100 + u2 * 1300);
+    else if (totalEmp >= 10) baseAreaM2 = Math.round(440 + u2 * 520);
+    else if (totalEmp >= 5) baseAreaM2 = Math.round(310 + u2 * 260);
+    else baseAreaM2 = Math.round(230 + u2 * 230); // 230 ~ 460㎡
+  } else if (ksic2 === '95') {
+    // 자동차·기계 수리·정비업: 정비 작업장·리프트 공간 반영 (최소 145~285㎡)
+    if (totalEmp >= 20) baseAreaM2 = Math.round(380 + u2 * 340);
+    else if (totalEmp >= 10) baseAreaM2 = Math.round(260 + u2 * 210);
+    else if (totalEmp >= 5) baseAreaM2 = Math.round(185 + u2 * 135);
+    else baseAreaM2 = Math.round(145 + u2 * 125);
   } else if (totalEmp >= 300) {
     // 인력파견·경비·미화 본사 사무실(현장 파견직 포함)인 경우 사무실 실사용 면적 현실화
     baseAreaM2 = /74|75/.test(ksic2)
@@ -579,12 +616,32 @@ function buildCommercialRowGuide({
 
   const annualElecKwh = plan.monthlyElecKwh.reduce((a, b) => a + b, 0);
   const annualGasNm3 = useCooking ? plan.monthlyGasNm3.reduce((a, b) => a + b, 0) : 0;
-  const estContractKw = Math.max(
-    5,
-    plan.areaM2 >= 1000
-      ? Math.round((plan.areaM2 * 0.12) / 10) * 10
-      : Math.round((plan.areaM2 * 0.11) / 5) * 5
-  );
+
+  // 4) 업종별 부하 특성(3상 동력·펌프·주방·공조)에 정합하는 한전 실무 계약전력(kW) 산출
+  let kwPerM2 = 0.11 + u3 * 0.025;
+  let minKwFloor = 5;
+  if (ksic2 === '36' && isBuildingManager) {
+    kwPerM2 = 0.19 + u3 * 0.05; // 정수장 고압 펌프 수변전
+    minKwFloor = 150;
+  } else if (ksic2 === '56') {
+    kwPerM2 = 0.17 + u3 * 0.05;
+    minKwFloor = 15;
+  } else if (ksic2 === '86') {
+    kwPerM2 = 0.14 + u3 * 0.03;
+    minKwFloor = 100;
+  } else if (isActiveSportsFacility) {
+    kwPerM2 = 0.13 + u3 * 0.04;
+    minKwFloor = 30;
+  } else if (ksic2 === '95') {
+    kwPerM2 = 0.14 + u3 * 0.04; // 3상 리프트·컴프레서
+    minKwFloor = 20;
+  } else if (ksic2 === '47' || ksic2 === '45') {
+    kwPerM2 = 0.14 + u3 * 0.035;
+    minKwFloor = 15;
+  }
+  const rawEstKw = Math.max(minKwFloor, plan.areaM2 * kwPerM2);
+  const kwStep = rawEstKw >= 500 ? 20 : (rawEstKw >= 100 ? 10 : 5);
+  const estContractKw = Math.max(minKwFloor, Math.round(rawEstKw / kwStep) * kwStep);
 
   const a51Text = '③ 개별방식';
   const t41Text = useCooking

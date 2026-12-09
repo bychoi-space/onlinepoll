@@ -335,12 +335,23 @@ async function extractRpsStep(page) {
   });
 }
 
+function hashBizUnit(uid, salt = 1) {
+  const str = `${String(uid || '300602').trim()}:${salt}`;
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return (h % 100000) / 100000;
+}
+
 /**
  * 사업체 슬롯별 엔지니어링 응답 플랜 생성기
  */
 export function buildCommercialSurveyPlan(slotData = {}) {
-  const uidNum = parseInt(String(slotData.uid || '300602').replace(/\D/g, ''), 10) || 300602;
-  const pick = (arr, offset = 0) => arr[(uidNum + offset) % arr.length];
+  const uidStr = String(slotData.uid || '300602').trim();
+  const uidNum = parseInt(uidStr.replace(/\D/g, ''), 10) || 300602;
+  const randInt = (min, max, salt) => min + Math.floor(hashBizUnit(uidStr, salt) * (max - min + 1));
 
   const isBuildingManager = Boolean(slotData.isBuildingManager);
   const totalBuildings = Math.max(1, Number(slotData.totalBuildings) || 1);
@@ -352,7 +363,8 @@ export function buildCommercialSurveyPlan(slotData = {}) {
   const totalEmp = Math.max(1, Number(slotData.totalEmp) || 4);
   const regularEmp = Math.min(totalEmp, Math.max(0, Number(slotData.regularEmp ?? totalEmp)));
   const otherEmp = Math.max(0, totalEmp - regularEmp);
-  const maleRegular = Math.min(regularEmp, Math.max(0, Number(slotData.maleRegular ?? Math.round(regularEmp * 0.55))));
+  const maleRatio = 0.46 + hashBizUnit(uidStr, 11) * 0.22;
+  const maleRegular = Math.min(regularEmp, Math.max(0, Number(slotData.maleRegular ?? Math.round(regularEmp * maleRatio))));
   const maleOther = Math.min(otherEmp, Math.max(0, Number(slotData.maleOther ?? Math.round(otherEmp * 0.5))));
   const maleTotal = maleRegular + maleOther;
 
@@ -365,60 +377,139 @@ export function buildCommercialSurveyPlan(slotData = {}) {
   const weekendStart = Number(slotData.weekendStart ?? 10);
   const weekendEnd = Number(slotData.weekendEnd ?? 21);
 
-  const heatingRatio = Number(slotData.heatingRatio) || pick([85, 90, 95], 1);
-  const coolingRatio = Number(slotData.coolingRatio) || pick([85, 90, 95], 2);
+  const heatingRatio = Number(slotData.heatingRatio) || randInt(80, 96, 21);
+  const coolingRatio = Number(slotData.coolingRatio) || randInt(80, 96, 22);
 
-  // B3 취사 및 D4 도시가스 (선정된 6개 사업체: 하남돼지집, 요양병원, 어린이집, 과기대, 삼육대, 서울여대)
+  // B3 취사 및 D4 도시가스
   const useCooking = Boolean(slotData.useCooking);
   const cookingGasDevices = Math.max(1, Number(slotData.cookingGasDevices) || 3);
   const useCityGas = Boolean(slotData.useCityGas || useCooking);
   const hasSolar = Boolean(slotData.hasSolar);
 
-  // B4 대표공간 및 조명
+  // B4 대표공간 및 조명 (120㎡·LED 17개 고정 클론 원천 제거 -> 실사용 면적·비중과 100% 정합)
   const repSpaceName = String(slotData.repSpaceName || '사무실').trim();
-  const repSpaceAvgM2 = Math.max(15, Math.min(areaM2, Math.round(Number(slotData.repSpaceAvgM2) || Math.min(120, Math.round(areaM2 * 0.75)))));
-  const repSpaceRatio = Math.min(95, Math.max(50, Number(slotData.repSpaceRatio) || pick([70, 75, 80, 85], 3)));
-  const ledCount = Math.max(4, Math.min(400, Number(slotData.ledCount) || Math.max(4, Math.round(repSpaceAvgM2 / 7))));
+  const repSpaceRatio = Math.min(
+    95,
+    Math.max(50, Number(slotData.repSpaceRatio) || (areaM2 >= 1500 ? randInt(52, 74, 31) : randInt(64, 88, 31)))
+  );
+  let computedRepAvgM2;
+  if (areaM2 <= 800) {
+    // 단일 사업장: 전체 면적 × 대표공간 비중(%)과 일치
+    computedRepAvgM2 = Math.round(areaM2 * (repSpaceRatio / 100));
+  } else {
+    // 다층·대형 시설(골프장 클럽하우스, 대형병원, 정수장 등): 층/홀 단위 대표공간 평균면적 다양화
+    const subSpaces = Math.max(2, Math.min(18, Math.round(areaM2 / randInt(320, 620, 32))));
+    computedRepAvgM2 = Math.round((areaM2 * (repSpaceRatio / 100)) / subSpaces);
+  }
+  const repSpaceAvgM2 = Math.max(
+    15,
+    Math.min(areaM2, Math.round(Number(slotData.repSpaceAvgM2) || computedRepAvgM2))
+  );
+  const sqmPerLed = 5.6 + hashBizUnit(uidStr, 33) * 3.6; // 5.6 ~ 9.2㎡당 LED 1개
+  const ledCount = Math.max(
+    4,
+    Math.min(500, Number(slotData.ledCount) || Math.max(4, Math.round(repSpaceAvgM2 / sqmPerLed)))
+  );
 
   // B6 에너지다소비 기기 코드 목록
   const b6Codes = (Array.isArray(slotData.b6Codes) && slotData.b6Codes.length > 0)
     ? slotData.b6Codes.map(String)
     : ['11', '12'];
 
-  // D2 월별 일반전기 소비량 (kWh) — 면적 및 업종 부하밀도 기반 계절 곡선
-  let annualKwhPerM2 = 105;
-  if (ksic2 === '56') annualKwhPerM2 = 240;      // 음식점·카페
-  else if (ksic2 === '86') annualKwhPerM2 = 195; // 요양병원
-  else if (ksic2 === '47') annualKwhPerM2 = 170; // 판매·소매 매장
-  else if (ksic2 === '85') annualKwhPerM2 = 115; // 대학·어린이집
-  else if (ksic2 === '90') annualKwhPerM2 = 135; // 독서실
+  // D2 월별 일반전기 소비량 (kWh) — 업종별 현실 부하밀도 + UID별 연속 분산
+  const densityJitter = 0.88 + hashBizUnit(uidStr, 41) * 0.26;
+  let baseDensity = 104;
+  if (ksic2 === '36') baseDensity = isBuildingManager ? 285 : 125; // 상수도 정수장(펌프 상시가동) vs 일반 용수사무실
+  else if (ksic2 === '56') baseDensity = 245; // 음식점·카페
+  else if (ksic2 === '86') baseDensity = 200; // 요양병원·의료기관
+  else if (ksic2 === '47' || ksic2 === '45') baseDensity = 172; // 판매·전시장·소매 매장
+  else if (ksic2 === '91') baseDensity = 148; // 피트니스·골프·실내체육시설
+  else if (ksic2 === '95') baseDensity = 132; // 자동차·기계 수리·정비업
+  else if (ksic2 === '90') baseDensity = 135; // 창작·독서실
+  else if (ksic2 === '85') baseDensity = 114; // 교육·유치원·학원
+  else if (ksic2 === '87') baseDensity = useCooking ? 138 : 98; // 입소요양원 vs 재가복지 사무실
+  const annualKwhPerM2 = Number(slotData.annualKwhPerM2) || Math.round(baseDensity * densityJitter);
 
-  const elecSeasonCurve = [0.098, 0.091, 0.075, 0.066, 0.068, 0.083, 0.106, 0.114, 0.081, 0.067, 0.073, 0.092];
+  const elecSeasonCurve = ksic2 === '36' && isBuildingManager
+    ? [0.084, 0.079, 0.082, 0.080, 0.083, 0.086, 0.091, 0.092, 0.083, 0.080, 0.079, 0.081] // 정수장 연중 균등+하절기 소폭 상승
+    : [0.097, 0.090, 0.074, 0.065, 0.067, 0.082, 0.105, 0.113, 0.080, 0.066, 0.072, 0.089];
   const baseAnnualKwh = Math.max(2400, Math.round(areaM2 * annualKwhPerM2));
   const monthlyElecKwh = elecSeasonCurve.map((w, mIdx) => {
-    const jitter = 0.96 + (((uidNum * 13 + mIdx * 7) % 9) * 0.01);
-    return Math.max(120, Math.round(baseAnnualKwh * w * jitter));
+    const mJitter = 0.94 + hashBizUnit(uidStr, 100 + mIdx) * 0.12;
+    return Math.max(120, Math.round(baseAnnualKwh * w * mJitter));
   });
 
-  // D2 전기 용도별 소비비중 (합계 100%, B1=2/B2=2 개별 EHP 정합)
-  const elecHeatPct = pick([30, 32, 35], 4);
-  const elecCoolPct = pick([26, 28, 30], 5);
-  const elecPowerPct = pick([5, 8, 10], 6);
-  const elecLightPct = pick([18, 20, 22], 7);
-  const elecEtcPct = 100 - (elecHeatPct + elecCoolPct + elecPowerPct + elecLightPct);
-  const elecEtcLabel = ksic2 === '56' ? '주방·매장기기'
-    : (ksic2 === '47' ? '매장기기'
-      : (ksic2 === '86' ? '의료·병동기기' : '사무기기'));
+  // D2 전기 용도별 소비비중 (합계 100%, 업종 특성 반영 + UID 독립 해시로 3패턴 클론 제거)
+  let elecHeatPct;
+  let elecCoolPct;
+  let elecPowerPct;
+  let elecLightPct;
+  let elecEtcLabel = '사무기기';
 
-  // D4 월별 도시가스 소비량 (N㎥, 취사 사용 6곳만 해당)
+  if (ksic2 === '36' && isBuildingManager) {
+    // 정수장·수도사업소: 취수·송수 펌프 동력 중심
+    elecPowerPct = randInt(54, 64, 51);
+    elecHeatPct = randInt(9, 14, 52);
+    elecCoolPct = randInt(8, 12, 53);
+    elecLightPct = randInt(7, 11, 54);
+    elecEtcLabel = '제어·계측설비';
+  } else if (ksic2 === '95') {
+    // 자동차·기계 수리업: 리프트·컴프레서 동력 비중 반영
+    elecPowerPct = randInt(24, 34, 51);
+    elecHeatPct = randInt(21, 28, 52);
+    elecCoolPct = randInt(18, 24, 53);
+    elecLightPct = randInt(13, 18, 54);
+    elecEtcLabel = '정비·공구기기';
+  } else if (ksic2 === '91') {
+    // 스포츠·피트니스·골프: 공조 + 조명 + 운동·시뮬레이터 기기
+    elecHeatPct = randInt(24, 32, 51);
+    elecCoolPct = randInt(25, 33, 52);
+    elecLightPct = randInt(18, 25, 53);
+    elecPowerPct = randInt(8, 14, 54);
+    elecEtcLabel = '운동·시설기기';
+  } else if (ksic2 === '56') {
+    elecHeatPct = randInt(22, 28, 51);
+    elecCoolPct = randInt(25, 32, 52);
+    elecLightPct = randInt(14, 20, 53);
+    elecPowerPct = randInt(9, 15, 54);
+    elecEtcLabel = '주방·매장기기';
+  } else if (ksic2 === '86') {
+    elecHeatPct = randInt(25, 32, 51);
+    elecCoolPct = randInt(23, 30, 52);
+    elecLightPct = randInt(17, 22, 53);
+    elecPowerPct = randInt(10, 16, 54);
+    elecEtcLabel = '의료·병동기기';
+  } else if (ksic2 === '47' || ksic2 === '45') {
+    elecHeatPct = randInt(22, 29, 51);
+    elecCoolPct = randInt(25, 32, 52);
+    elecLightPct = randInt(22, 29, 53);
+    elecPowerPct = randInt(6, 11, 54);
+    elecEtcLabel = '매장기기';
+  } else {
+    elecHeatPct = randInt(27, 36, 51);
+    elecCoolPct = randInt(23, 31, 52);
+    elecLightPct = randInt(16, 24, 53);
+    elecPowerPct = randInt(5, 12, 54);
+    elecEtcLabel = '사무기기';
+  }
+  let elecEtcPct = 100 - (elecHeatPct + elecCoolPct + elecPowerPct + elecLightPct);
+  if (elecEtcPct < 5) {
+    const need = 5 - elecEtcPct;
+    elecHeatPct = Math.max(8, elecHeatPct - need);
+    elecEtcPct = 100 - (elecHeatPct + elecCoolPct + elecPowerPct + elecLightPct);
+  }
+
+  // D4 월별 도시가스 소비량 (N㎥, 취사 사용 사업체)
   const gasSeasonCurve = [0.105, 0.098, 0.088, 0.078, 0.072, 0.068, 0.065, 0.065, 0.074, 0.084, 0.098, 0.105];
-  const baseAnnualGasNm3 = Number(slotData.annualGasNm3) || (
-    ksic2 === '56' ? 5800
+  const gasJitter = 0.88 + hashBizUnit(uidStr, 61) * 0.24;
+  const baseAnnualGasNm3 = Number(slotData.annualGasNm3) || Math.round((
+    ksic2 === '56' ? 5600
       : (ksic2 === '86' ? 11500
-        : (areaM2 > 50000 ? Math.round(areaM2 * 0.45) : 1600))
-  );
+        : (ksic2 === '91' ? 6800
+          : (areaM2 > 50000 ? areaM2 * 0.45 : 1650)))
+  ) * gasJitter);
   const monthlyGasNm3 = gasSeasonCurve.map((w, mIdx) => {
-    const jitter = 0.95 + (((uidNum * 11 + mIdx * 5) % 11) * 0.01);
+    const jitter = 0.94 + hashBizUnit(uidStr, 150 + mIdx) * 0.12;
     return Math.max(30, Math.round(baseAnnualGasNm3 * w * jitter));
   });
 
