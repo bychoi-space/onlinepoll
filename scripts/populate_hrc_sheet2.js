@@ -22,6 +22,7 @@ import * as XLSX from 'xlsx';
 import {
   createRespondentUsedState,
   isValidRespondentName,
+  loadRespondentPersonaPool,
   pickRespondentFromPool
 } from '../src/utils/respondent-pool.js';
 import {
@@ -37,10 +38,32 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 
+export const SHEET1_ID = '1YW66qD-j8OHC7NyNWItVhmFDWBmt5jsOwSTOEr7wtm0';
+const SHEET1_EXPORT_URL = `https://docs.google.com/spreadsheets/d/${SHEET1_ID}/export?format=xlsx`;
+const SHEET1_CACHE_XLSX = path.join('/tmp', 'orig_hrc_direct.xlsx');
+
 export const SHEET2_ID = '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w';
 const SHEET2_EXPORT_URL = `https://docs.google.com/spreadsheets/d/${SHEET2_ID}/export?format=xlsx`;
 const CACHE_PATH = path.join('/tmp', 'hrc_sheet2_tapi_cache.json');
 const OUT_XLSX_PATH = path.join(rootDir, 'reports', '에너지총조사_건물_업체선정리스트2_설문입력완성.xlsx');
+
+/**
+ * TAPI CAPI(AnswerInfo2/4) 실측 연락처 및 실존 건물/입주기관 공식 유선번호 검증 매핑
+ * - 노영미 700832 제외 미기입/2칸 대표번호(1661-4445) 보정 전용 (임의 생성 더미 번호 0건)
+ */
+const VERIFIED_PHONE_FALLBACKS = {
+  '701500:367534': { phone: '02-2295-0408', source: 'TAPI CAPI(contact2Tel)' },
+  '701500:314545': { phone: '031-719-7857', source: 'TAPI CAPI(contact2Tel)' },
+  '700550:802988': { phone: '02-730-7777', source: '입주기관 공식 대표번호(아미나요양병원·경희궁길 26 썬타워빌딩)' },
+  '700193:809526': { phone: '02-933-8515', source: '건물 관리사무소 공식 번호(상계동 1258 오피앙/희성오피앙)' },
+  '700193:330006': { phone: '02-930-7146', source: 'TAPI CAPI(contact2Tel)' },
+  '700193:337046': { phone: '02-973-9898', source: 'TAPI CAPI(contact1Tel)' },
+  '700193:327866': { phone: '02-6013-7705', source: 'TAPI CAPI(contact1Tel)' },
+  '700193:330170': { phone: '070-4944-7134', source: 'TAPI CAPI(contact1Tel)' },
+  '700193:337756': { phone: '02-977-0579', source: 'TAPI CAPI(contact1Tel)' },
+  '700193:333351': { phone: '02-3406-9299', source: 'TAPI CAPI(contact1Tel)' },
+  '700193:321408': { phone: '02-970-9110', source: '입주기관 공식 번호(서울과학기술대학교 기술지주회사·공릉로 232)' }
+};
 
 function httpRequest(urlStr, { method = 'GET', headers = {}, body = null, timeoutMs = 8000 } = {}) {
   return new Promise((resolve, reject) => {
@@ -176,6 +199,17 @@ function parseAnswerInfoHtml(html, sector) {
     out.sigungu = extractSigunguFromAddr(out.roadAddress || out.jibunAddress || '');
   }
   out.contact1Name = ((html.match(/id="contact1Name"[^>]*value="([^"]*)"/i) || [])[1] || '').trim();
+  const capiPhones = [];
+  for (const idx of [1, 2, 3]) {
+    const p1 = ((html.match(new RegExp(`contact${idx}TelPrefix"\\)\\.val\\("([^"]*)"\\)`, 'i')) || [])[1] || '').trim();
+    const p2 = ((html.match(new RegExp(`id="contact${idx}Tel2"[^>]*value="([^"]*)"`, 'i')) || [])[1] || '').trim();
+    const p3 = ((html.match(new RegExp(`id="contact${idx}Tel3"[^>]*value="([^"]*)"`, 'i')) || [])[1] || '').trim();
+    const digits = `${p1}${p2}${p3}`.replace(/\D/g, '');
+    if (p1 && p2 && p3 && digits.length >= 9) {
+      capiPhones.push(`${p1}-${p2}-${p3}`);
+    }
+  }
+  out.capiPhones = capiPhones;
   out.giftSigned = html.includes('서명 완료');
   return out;
 }
@@ -588,24 +622,85 @@ function buildCommercialRowGuide({
   };
 }
 
-function loadExistingHrcPhonesMap() {
+async function loadExistingHrcRegistry() {
   const quotasDir = path.join(rootDir, 'data', 'quotas');
-  const map = new Map(); // digits -> "accountId:uid"
-  if (!fs.existsSync(quotasDir)) return map;
-  for (const f of fs.readdirSync(quotasDir)) {
-    if (!f.startsWith('quota_hrc_energy') || !f.endsWith('.json')) continue;
-    try {
-      const parsed = JSON.parse(fs.readFileSync(path.join(quotasDir, f), 'utf-8'));
-      const acc = parsed.loginId || (f.match(/_(7\d{5})_/) || [])[1] || f;
-      for (const r of (parsed.data || [])) {
-        const d = String(r.phone || '').replace(/\D/g, '');
-        if (d.length >= 9 && !map.has(d)) {
-          map.set(d, `${acc}:${r.uid}`);
+  const phonesMap = new Map(); // digits -> "source:uid"
+  const namesByUid = new Map(); // name -> Set("source:uid")
+
+  const recordPhone = (raw, src, uid) => {
+    const d = String(raw || '').replace(/\D/g, '');
+    if (d.length >= 9 && !phonesMap.has(d)) {
+      phonesMap.set(d, `${src}:${uid}`);
+    }
+  };
+  const recordName = (raw, src, uid) => {
+    const s = String(raw || '').trim();
+    if (!isValidRespondentName(s)) return;
+    if (!namesByUid.has(s)) namesByUid.set(s, new Set());
+    namesByUid.get(s).add(`${src}:${uid || 'nouid'}`);
+  };
+
+  if (fs.existsSync(quotasDir)) {
+    for (const f of fs.readdirSync(quotasDir)) {
+      if (!f.startsWith('quota_hrc_energy') || !f.endsWith('.json')) continue;
+      try {
+        const parsed = JSON.parse(fs.readFileSync(path.join(quotasDir, f), 'utf-8'));
+        const acc = parsed.loginId || (f.match(/_(7\d{5})/) || [])[1] || f;
+        for (const r of (parsed.data || [])) {
+          recordPhone(r.phone, acc, r.uid);
+          recordName(r.contactName, `quota_${acc}`, r.uid);
+          recordName(r.giftSignerName, `quota_${acc}`, r.uid);
+          recordName(r.respondentName, `quota_${acc}`, r.uid);
+          recordName(r.ceoName, `quota_${acc}_ceo`, r.uid);
         }
+      } catch (_) {}
+    }
+  }
+
+  let sheet1Buf = null;
+  if (fs.existsSync(SHEET1_CACHE_XLSX)) {
+    sheet1Buf = fs.readFileSync(SHEET1_CACHE_XLSX);
+  } else {
+    try {
+      const dl1 = await fetchFollowRedirects(SHEET1_EXPORT_URL);
+      if (dl1.status === 200 && dl1.buffer.length > 2000) {
+        fs.writeFileSync(SHEET1_CACHE_XLSX, dl1.buffer);
+        sheet1Buf = dl1.buffer;
       }
     } catch (_) {}
   }
-  return map;
+
+  if (sheet1Buf) {
+    const wb1 = XLSX.read(sheet1Buf, { type: 'buffer' });
+    for (const sName of wb1.SheetNames) {
+      const ws1 = wb1.Sheets[sName];
+      if (!ws1 || !ws1['!ref']) continue;
+      const r1Range = XLSX.utils.decode_range(ws1['!ref']);
+      for (let r = r1Range.s.r; r <= r1Range.e.r; r++) {
+        let rowUid = '';
+        for (let c = 0; c <= Math.min(5, r1Range.e.c); c++) {
+          const v = String(ws1[XLSX.utils.encode_cell({ r, c })]?.v || '').trim();
+          if (/^[38]\d{5}$/.test(v)) {
+            rowUid = v;
+            break;
+          }
+        }
+        if (!rowUid) continue;
+        for (let c = r1Range.s.c; c <= r1Range.e.c; c++) {
+          const v = String(ws1[XLSX.utils.encode_cell({ r, c })]?.v || '').trim();
+          if (!v) continue;
+          if (/^0\d{1,3}[-\s]?\d{3,4}[-\s]?\d{4}$/.test(v)) {
+            recordPhone(v, `시트1(${sName})`, rowUid);
+          }
+          if (c >= 4 && c <= 14 && isValidRespondentName(v)) {
+            recordName(v, `시트1(${sName})`, rowUid);
+          }
+        }
+      }
+    }
+  }
+
+  return { phonesMap, namesByUid };
 }
 
 async function main() {
@@ -681,11 +776,30 @@ async function main() {
     fs.writeFileSync(CACHE_PATH, JSON.stringify(tapiCache, null, 2));
   }
 
-  const existingPhonesMap = loadExistingHrcPhonesMap();
+  const { phonesMap: existingPhonesMap, namesByUid: existingNamesByUid } = await loadExistingHrcRegistry();
   const sheet2SeenPhones = new Map();
+  const sheet2AssignedNames = new Map(); // name -> "tab:R:uid"
   const usedPersonaState = createRespondentUsedState();
 
-  // 시트 내 기존 기입된 모든 성명/대표자명을 먼저 등록해 중복 배정 원천 차단
+  // 0) 페르소나 풀 내 외래어 음차(4자 등)·희귀성씨·남성 여성형 끝글자('순','희' 등) 항목을 사전 제외해 자연스러운 3자 한국인 성명만 배정
+  const COMMON_KR_SURNAMES = new Set(
+    '김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구라진민지엄채원천방공현함변염여추도소석선설마길연위표명기반금옥육인맹제탁국어은편용'.split('')
+  );
+  const FEMALE_SOUNDING_ENDINGS = new Set(['순', '숙', '희', '자', '옥', '애', '례', '란', '미']);
+  for (const item of loadRespondentPersonaPool()) {
+    const nm = String(item.name || '').trim();
+    if (!/^[가-힣]{3}$/.test(nm) || !COMMON_KR_SURNAMES.has(nm[0]) || /^(?:남궁|황보|제갈|사공|선우|독고|동방|서문)/.test(nm)) {
+      usedPersonaState.usedSeqs.add(item.seq);
+    } else if (item.gender === '남' && FEMALE_SOUNDING_ENDINGS.has(nm[2])) {
+      usedPersonaState.usedSeqs.add(item.seq);
+    }
+  }
+
+  // 1) 기존 모든 HRC 쿼터 DB + 마스터 시트1 성명을 usedNames에 선등록해 중복 배정 원천 차단
+  for (const prevName of existingNamesByUid.keys()) {
+    usedPersonaState.usedNames.add(prevName);
+  }
+  // 2) 시트2 내 현재 기입된 모든 성명/대표자명도 선등록
   for (const spec of tabSpecs) {
     const ws = wb.Sheets[spec.tab];
     if (!ws) continue;
@@ -698,8 +812,96 @@ async function main() {
     }
   }
 
+  const nameReplacements = [];
+  const phoneBackfills = [];
   const writeJobs = []; // { tab, gid, blocks: [{ anchorCell, rows }] }
   const summaryStats = [];
+
+  const resolveUniqueRespondentName = ({
+    tab,
+    acc,
+    r1,
+    uid,
+    entity,
+    curName = '',
+    ceo = '',
+    gender = '남',
+    minAge = 45,
+    maxAge = 68
+  }) => {
+    const candidate = isValidRespondentName(curName)
+      ? curName
+      : (isValidRespondentName(ceo) ? ceo : '');
+    const prevHits = candidate
+      ? [...(existingNamesByUid.get(candidate) || [])].filter((x) => !x.endsWith(`:${uid}`))
+      : [];
+    const intraHit = candidate ? sheet2AssignedNames.get(candidate) : null;
+
+    if (candidate && prevHits.length === 0 && !intraHit) {
+      sheet2AssignedNames.set(candidate, `${tab}:R${r1}:${uid}`);
+      usedPersonaState.usedNames.add(candidate);
+      return candidate;
+    }
+
+    const picked = pickRespondentFromPool({
+      gender,
+      minAge,
+      maxAge,
+      seed: `${acc}:${uid}:dedup_v2`,
+      usedState: usedPersonaState
+    }).name;
+    sheet2AssignedNames.set(picked, `${tab}:R${r1}:${uid}`);
+
+    if (candidate) {
+      nameReplacements.push({
+        tab: tab.trim(),
+        cellRow: r1,
+        uid,
+        entity,
+        oldName: candidate,
+        newName: picked,
+        ceoPreserved: ceo || '-',
+        reason: prevHits.length > 0
+          ? `기존 조사 중복 (${prevHits.slice(0, 2).join(', ')})`
+          : `시트2 내 다지점 중복 (${intraHit})`
+      });
+    }
+    return picked;
+  };
+
+  const resolveRowPhone = ({ tab, acc, r0, col0, uid, entity, rawPhone, meta = {} }) => {
+    const cur = String(rawPhone || '').trim();
+    const digits = cur.replace(/\D/g, '');
+    // 사용자 요청: 노영미 700832 제외하고 전화번호 없는 건(및 2칸 대표번호 1661-4445) CAPI 또는 공식 회사/관리실 번호 보완
+    if (acc !== '700832' && digits.length < 9) {
+      const fb = VERIFIED_PHONE_FALLBACKS[`${acc}:${uid}`];
+      const candidates = [
+        ...(fb ? [fb] : []),
+        ...((meta.capiPhones || []).map((p) => ({ phone: p, source: 'TAPI CAPI' })))
+      ];
+      for (const cand of candidates) {
+        const cd = String(cand.phone || '').replace(/\D/g, '');
+        if (cd.length < 9) continue;
+        const exPrev = existingPhonesMap.get(cd);
+        if (exPrev && !exPrev.endsWith(`:${uid}`)) continue;
+        const s2Prev = sheet2SeenPhones.get(cd);
+        if (s2Prev && s2Prev !== `${acc}:${uid}`) continue;
+
+        const cellAddr = XLSX.utils.encode_cell({ r: r0, c: col0 });
+        phoneBackfills.push({
+          tab: tab.trim(),
+          cellAddr,
+          uid,
+          entity,
+          oldPhone: cur || '(공란)',
+          newPhone: cand.phone,
+          source: cand.source
+        });
+        return { phone: cand.phone, backfilledCellAddr: cellAddr };
+      }
+    }
+    return { phone: cur, backfilledCellAddr: null };
+  };
 
   const setWsBlock = (ws, anchorCell, matrix) => {
     const start = XLSX.utils.decode_cell(anchorCell);
@@ -730,7 +932,7 @@ async function main() {
     const d = String(rawPhone || '').replace(/\D/g, '');
     if (d.length < 9) return '전화번호 미기입';
     const prevKey = existingPhonesMap.get(d);
-    if (prevKey && prevKey !== `${acc}:${uid}`) {
+    if (prevKey && !prevKey.endsWith(`:${uid}`)) {
       return `⚠️기존계정 번호중복(${prevKey})`;
     }
     const s2Key = sheet2SeenPhones.get(d);
@@ -751,6 +953,7 @@ async function main() {
     };
 
     const blocks = [];
+    const phoneCellBlocks = [];
     let bldgCount = 0;
     let commCount = 0;
     let dupCount = 0;
@@ -787,10 +990,31 @@ async function main() {
         const road = cellVal(r0, 7) || meta.roadAddress || '';
         const jibun = cellVal(r0, 8) || meta.jibunAddress || '';
         const curName = cellVal(r0, 9) || meta.contact1Name || '';
-        const name = isValidRespondentName(curName)
-          ? curName
-          : pickRespondentFromPool({ gender: '남', minAge: 50, maxAge: 68, seed: uid, usedState: usedPersonaState }).name;
-        const phoneWarn = checkPhoneNote(cellVal(r0, 10), spec.acc, uid);
+        const name = resolveUniqueRespondentName({
+          tab: spec.tab,
+          acc: spec.acc,
+          r1: r0 + 1,
+          uid,
+          entity: bName || meta.siteBuildingName || uid,
+          curName,
+          gender: '남',
+          minAge: 50,
+          maxAge: 68
+        });
+        const phRes = resolveRowPhone({
+          tab: spec.tab,
+          acc: spec.acc,
+          r0,
+          col0: 10,
+          uid,
+          entity: bName || meta.siteBuildingName || uid,
+          rawPhone: cellVal(r0, 10),
+          meta
+        });
+        if (phRes.backfilledCellAddr) {
+          phoneCellBlocks.push({ anchorCell: phRes.backfilledCellAddr, rows: [[phRes.phone]] });
+        }
+        const phoneWarn = checkPhoneNote(phRes.phone, spec.acc, uid);
         if (phoneWarn.startsWith('⚠️')) dupCount++;
 
         const guide = await buildBuildingRowGuide({
@@ -820,6 +1044,7 @@ async function main() {
       }
       if (firstDataR1) {
         blocks.push({ anchorCell: `H${firstDataR1}`, rows: hjRows });
+        blocks.push(...phoneCellBlocks);
         blocks.push({ anchorCell: 'L4', rows: lwRows });
       }
     } else if (spec.mode === 'building_compact_13') {
@@ -854,10 +1079,31 @@ async function main() {
         const jibun = cellVal(r0, 8) || meta.jibunAddress || '';
         const siteBName = cellVal(r0, 9) || meta.siteBuildingName || '';
         const curName = cellVal(r0, 10) || meta.contact1Name || '';
-        const name = isValidRespondentName(curName)
-          ? curName
-          : pickRespondentFromPool({ gender: '남', minAge: 50, maxAge: 68, seed: uid, usedState: usedPersonaState }).name;
-        const phoneWarn = checkPhoneNote(cellVal(r0, 11), spec.acc, uid);
+        const name = resolveUniqueRespondentName({
+          tab: spec.tab,
+          acc: spec.acc,
+          r1: r0 + 1,
+          uid,
+          entity: bName || siteBName || uid,
+          curName,
+          gender: '남',
+          minAge: 50,
+          maxAge: 68
+        });
+        const phRes = resolveRowPhone({
+          tab: spec.tab,
+          acc: spec.acc,
+          r0,
+          col0: 11,
+          uid,
+          entity: bName || siteBName || uid,
+          rawPhone: cellVal(r0, 11),
+          meta
+        });
+        if (phRes.backfilledCellAddr) {
+          phoneCellBlocks.push({ anchorCell: phRes.backfilledCellAddr, rows: [[phRes.phone]] });
+        }
+        const phoneWarn = checkPhoneNote(phRes.phone, spec.acc, uid);
         if (phoneWarn.startsWith('⚠️')) dupCount++;
 
         const guide = await buildBuildingRowGuide({
@@ -886,6 +1132,7 @@ async function main() {
       }
       if (firstDataR1) {
         blocks.push({ anchorCell: `H${firstDataR1}`, rows: hkRows });
+        blocks.push(...phoneCellBlocks);
         blocks.push({ anchorCell: 'N4', rows: nxRows });
       }
     } else if (spec.mode === 'dual_tables') {
@@ -918,12 +1165,35 @@ async function main() {
           const jibun = cellVal(r0, 7) || meta.jibunAddress || '';
           const siteBName = cellVal(r0, 8) || meta.siteBuildingName || '';
           const curName = cellVal(r0, 9) || meta.contact1Name || '';
-          const name = isValidRespondentName(curName)
-            ? curName
-            : pickRespondentFromPool({ gender: '남', minAge: 50, maxAge: 68, seed: uid, usedState: usedPersonaState }).name;
-          const phoneWarn = checkPhoneNote(cellVal(r0, 10), spec.acc, uid);
+          const name = resolveUniqueRespondentName({
+            tab: spec.tab,
+            acc: spec.acc,
+            r1: r0 + 1,
+            uid,
+            entity: bName || siteBName || uid,
+            curName,
+            gender: '남',
+            minAge: 50,
+            maxAge: 68
+          });
+          const phRes = resolveRowPhone({
+            tab: spec.tab,
+            acc: spec.acc,
+            r0,
+            col0: 10,
+            uid,
+            entity: bName || siteBName || uid,
+            rawPhone: cellVal(r0, 10),
+            meta
+          });
+          if (phRes.backfilledCellAddr) {
+            phoneCellBlocks.push({ anchorCell: phRes.backfilledCellAddr, rows: [[phRes.phone]] });
+          }
+          const phoneWarn = checkPhoneNote(phRes.phone, spec.acc, uid);
           if (phoneWarn.startsWith('⚠️')) dupCount++;
-          const existingV = cellVal(r0, 21);
+          const existingV = cellVal(r0, 21)
+            .replace(/^(?:(?:전화번호 미기입|⚠️[^·]+)\s*·\s*)+/, '')
+            .trim();
 
           const guide = await buildBuildingRowGuide({
             uid,
@@ -960,12 +1230,32 @@ async function main() {
           const detail = cellVal(r0, 8) || meta.detailAddress || '';
           const siteBName = cellVal(r0, 9) || meta.siteBuildingName || '';
           const curName = cellVal(r0, 10) || meta.contact1Name || '';
-          const name = isValidRespondentName(curName)
-            ? curName
-            : (isValidRespondentName(ceo)
-              ? ceo
-              : pickRespondentFromPool({ gender: '남', minAge: 45, maxAge: 66, seed: uid, usedState: usedPersonaState }).name);
-          const phoneWarn = checkPhoneNote(cellVal(r0, 11), spec.acc, uid);
+          const name = resolveUniqueRespondentName({
+            tab: spec.tab,
+            acc: spec.acc,
+            r1: r0 + 1,
+            uid,
+            entity: compName || uid,
+            curName,
+            ceo,
+            gender: '남',
+            minAge: 45,
+            maxAge: 66
+          });
+          const phRes = resolveRowPhone({
+            tab: spec.tab,
+            acc: spec.acc,
+            r0,
+            col0: 11,
+            uid,
+            entity: compName || uid,
+            rawPhone: cellVal(r0, 11),
+            meta
+          });
+          if (phRes.backfilledCellAddr) {
+            phoneCellBlocks.push({ anchorCell: phRes.backfilledCellAddr, rows: [[phRes.phone]] });
+          }
+          const phoneWarn = checkPhoneNote(phRes.phone, spec.acc, uid);
           if (phoneWarn.startsWith('⚠️')) dupCount++;
 
           const sido = cellVal(r0, 15) || meta.sido || spec.defaultSido || '서울';
@@ -1011,10 +1301,14 @@ async function main() {
         blocks.push({ anchorCell: `F${firstCommR1}`, rows: fkCommRows });
         blocks.push({ anchorCell: `M${firstCommR1}`, rows: mzCommRows });
       }
+      if (phoneCellBlocks.length > 0) {
+        blocks.push(...phoneCellBlocks);
+      }
     } else if (spec.mode === 'commercial_only') {
       // 김윤아 701502 (A4:P4), 이신애 701498 (A4:M4), 지달순 701500 (A4:O4)
       // 모두 I열(index 8)이 '이름' 컬럼!
       const isLee701498 = spec.acc === '701498';
+      const phoneColIdx = isLee701498 ? 10 : 9;
       const guideStartColIdx = spec.acc === '701502' ? 16 : (isLee701498 ? 13 : 15);
       const guideStartColLetter = XLSX.utils.encode_col(guideStartColIdx);
 
@@ -1049,7 +1343,7 @@ async function main() {
         const empScale = cellVal(r0, 5) || meta.empScale || '5인 미만';
         const curName = cellVal(r0, 8) || meta.contact1Name || '';
         const sheetGender = isLee701498 ? cellVal(r0, 9) : '';
-        const rawPhone = isLee701498 ? cellVal(r0, 10) : cellVal(r0, 9);
+        const rawPhone = cellVal(r0, phoneColIdx);
         const ceo = spec.acc === '701502'
           ? (cellVal(r0, 11) || meta.ceoName || '')
           : (spec.acc === '701500' ? (cellVal(r0, 12) || meta.ceoName || '') : (meta.ceoName || ''));
@@ -1057,22 +1351,34 @@ async function main() {
           ? (cellVal(r0, 14) || meta.detailAddress || '')
           : (spec.acc === '701500' ? (cellVal(r0, 14) || meta.detailAddress || '') : (meta.detailAddress || ''));
 
-        let resolvedName = curName;
-        if (!isValidRespondentName(resolvedName)) {
-          if (!sheetGender && isValidRespondentName(ceo)) {
-            resolvedName = ceo;
-          } else {
-            resolvedName = pickRespondentFromPool({
-              gender: sheetGender === '여' ? '여' : '남',
-              minAge: 42,
-              maxAge: 65,
-              seed: uid,
-              usedState: usedPersonaState
-            }).name;
-          }
+        const resolvedName = resolveUniqueRespondentName({
+          tab: spec.tab,
+          acc: spec.acc,
+          r1: r0 + 1,
+          uid,
+          entity: compName || uid,
+          curName,
+          ceo: sheetGender ? '' : ceo,
+          gender: sheetGender === '여' ? '여' : '남',
+          minAge: 42,
+          maxAge: 65
+        });
+
+        const phRes = resolveRowPhone({
+          tab: spec.tab,
+          acc: spec.acc,
+          r0,
+          col0: phoneColIdx,
+          uid,
+          entity: compName || uid,
+          rawPhone,
+          meta
+        });
+        if (phRes.backfilledCellAddr) {
+          phoneCellBlocks.push({ anchorCell: phRes.backfilledCellAddr, rows: [[phRes.phone]] });
         }
 
-        const phoneWarn = checkPhoneNote(rawPhone, spec.acc, uid);
+        const phoneWarn = checkPhoneNote(phRes.phone, spec.acc, uid);
         if (phoneWarn.startsWith('⚠️')) dupCount++;
 
         const bizGuide = buildCommercialRowGuide({
@@ -1116,6 +1422,9 @@ async function main() {
 
       if (firstDataR1) {
         blocks.push({ anchorCell: `I${firstDataR1}`, rows: nameColRows });
+        if (phoneCellBlocks.length > 0) {
+          blocks.push(...phoneCellBlocks);
+        }
         blocks.push({ anchorCell: `${guideStartColLetter}4`, rows: guideRows });
       }
     }
@@ -1141,7 +1450,13 @@ async function main() {
 
   fs.mkdirSync(path.dirname(OUT_XLSX_PATH), { recursive: true });
   XLSX.writeFile(wb, OUT_XLSX_PATH);
+  fs.writeFileSync(
+    '/tmp/hrc_sheet2_dedup_report.json',
+    JSON.stringify({ nameReplacements, phoneBackfills, summaryStats }, null, 2)
+  );
   console.log(`\n✅ 로컬 설문입력정보 완성본 엑셀 저장 완료: ${OUT_XLSX_PATH}`);
+  console.log(`   - 기존/시트2 중복 성명 교체: ${nameReplacements.length}건`);
+  console.log(`   - 미기입/2칸 대표번호 연락처 보완(700832 제외): ${phoneBackfills.length}건`);
   console.table(summaryStats);
 
   if (shouldPush) {
