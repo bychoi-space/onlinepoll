@@ -8,7 +8,7 @@
   "surveyorId": "A119",
   "surveyorName": "지연옥",
   "marketName": "에너지총조사 수송부문(개인택시·개인화물) · 지연옥(A119)",
-  "updatedAt": "2026-12-09T14:17:24.066Z",
+  "updatedAt": "2026-12-09T14:43:04.003Z",
   "targetTotal": 17,
   "count": 17,
   "isComplete": true,
@@ -149,13 +149,13 @@
       "e7_3": "3",
       "sourceDb": "quota_hrc_energy_2025_701494_유희정_전체53개_선정53개.json",
       "sheetSyncedRev": 3,
-      "capiResid": "",
-      "uid": "",
-      "slotUrl": "",
-      "surveyUrl": "",
-      "status": "URL 미바인딩(대기)",
+      "capiResid": "CAPI_4SRboe2ZpD4z6",
+      "uid": "CAPI_4SRboe2ZpD4z6",
+      "slotUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_4SRboe2ZpD4z6&rtype=1",
+      "surveyUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_4SRboe2ZpD4z6&rtype=1",
+      "status": "바인딩완료(대기)",
       "quotaStatus": "ready",
-      "progress": "0%"
+      "progress": "0% (실행가능)"
     },
     {
       "index": 2,
@@ -219,13 +219,13 @@
       "e7_3": "6",
       "sourceDb": "quota_hrc_energy_2025_701494_유희정_전체53개_선정53개.json",
       "sheetSyncedRev": 3,
-      "capiResid": "",
-      "uid": "",
-      "slotUrl": "",
-      "surveyUrl": "",
-      "status": "URL 미바인딩(대기)",
+      "capiResid": "CAPI_3lTarKm7t61YZ",
+      "uid": "CAPI_3lTarKm7t61YZ",
+      "slotUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_3lTarKm7t61YZ&rtype=1",
+      "surveyUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_3lTarKm7t61YZ&rtype=1",
+      "status": "바인딩완료(대기)",
       "quotaStatus": "ready",
-      "progress": "0%"
+      "progress": "0% (실행가능)"
     },
     {
       "index": 3,
@@ -289,13 +289,13 @@
       "e7_3": "3",
       "sourceDb": "quota_hrc_energy_2025_701497_정소영_전체73개_선정73개.json",
       "sheetSyncedRev": 3,
-      "capiResid": "",
-      "uid": "",
-      "slotUrl": "",
-      "surveyUrl": "",
-      "status": "URL 미바인딩(대기)",
+      "capiResid": "CAPI_58T5po6GdO0hm",
+      "uid": "CAPI_58T5po6GdO0hm",
+      "slotUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_58T5po6GdO0hm&rtype=1",
+      "surveyUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_58T5po6GdO0hm&rtype=1",
+      "status": "바인딩완료(대기)",
       "quotaStatus": "ready",
-      "progress": "0%"
+      "progress": "0% (실행가능)"
     },
     {
       "index": 4,
@@ -359,13 +359,13 @@
       "e7_3": "3",
       "sourceDb": "quota_hrc_energy_2025_700193_강영미_전체15개_선정5개.json",
       "sheetSyncedRev": 3,
-      "capiResid": "",
-      "uid": "",
-      "slotUrl": "",
-      "surveyUrl": "",
-      "status": "URL 미바인딩(대기)",
+      "capiResid": "CAPI_eU1aR7YWbzX46",
+      "uid": "CAPI_eU1aR7YWbzX46",
+      "slotUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_eU1aR7YWbzX46&rtype=1",
+      "surveyUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_eU1aR7YWbzX46&rtype=1",
+      "status": "바인딩완료(대기)",
       "quotaStatus": "ready",
-      "progress": "0%"
+      "progress": "0% (실행가능)"
     },
     {
       "index": 5,
@@ -429,13 +429,13 @@
       "e7_3": "6",
       "sourceDb": "quota_hrc_energy_2025_700550_최미자_전체72개_선정72개.json",
       "sheetSyncedRev": 3,
-      "capiResid": "",
-      "uid": "",
-      "slotUrl": "",
-      "surveyUrl": "",
-      "status": "URL 미바인딩(대기)",
+      "capiResid": "CAPI_B8t5Y4boCRi62",
+      "uid": "CAPI_B8t5Y4boCRi62",
+      "slotUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_B8t5Y4boCRi62&rtype=1",
+      "surveyUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_B8t5Y4boCRi62&rtype=1",
+      "status": "바인딩완료(대기)",
       "quotaStatus": "ready",
-      "progress": "0%"
+      "progress": "0% (실행가능)"
     },
     {
       "index": 6,
@@ -500,13 +500,13 @@
       "e7_3": "",
       "sourceDb": "quota_hrc_energy_2025_701494_유희정_전체53개_선정53개.json",
       "sheetSyncedRev": 3,
-      "capiResid": "",
-      "uid": "",
-      "slotUrl": "",
-      "surveyUrl": "",
-      "status": "URL 미바인딩(대기)",
+      "capiResid": "CAPI_aTNknoUm7qJaV",
+      "uid": "CAPI_aTNknoUm7qJaV",
+      "slotUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_aTNknoUm7qJaV&rtype=1",
+      "surveyUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_aTNknoUm7qJaV&rtype=1",
+      "status": "바인딩완료(대기)",
       "quotaStatus": "ready",
-      "progress": "0%"
+      "progress": "0% (실행가능)"
     },
     {
       "index": 7,
@@ -571,13 +571,13 @@
       "e7_3": "",
       "sourceDb": "quota_hrc_energy_2025_700193_강영미_전체15개_선정5개.json",
       "sheetSyncedRev": 3,
-      "capiResid": "",
-      "uid": "",
-      "slotUrl": "",
-      "surveyUrl": "",
-      "status": "URL 미바인딩(대기)",
+      "capiResid": "CAPI_Ts3XoESLuSqD6",
+      "uid": "CAPI_Ts3XoESLuSqD6",
+      "slotUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_Ts3XoESLuSqD6&rtype=1",
+      "surveyUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_Ts3XoESLuSqD6&rtype=1",
+      "status": "바인딩완료(대기)",
       "quotaStatus": "ready",
-      "progress": "0%"
+      "progress": "0% (실행가능)"
     },
     {
       "index": 8,
@@ -642,13 +642,13 @@
       "e7_3": "",
       "sourceDb": "quota_hrc_energy_2025_701494_유희정_전체53개_선정53개.json",
       "sheetSyncedRev": 3,
-      "capiResid": "",
-      "uid": "",
-      "slotUrl": "",
-      "surveyUrl": "",
-      "status": "URL 미바인딩(대기)",
+      "capiResid": "CAPI_IWzDJaSdfd5cF",
+      "uid": "CAPI_IWzDJaSdfd5cF",
+      "slotUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_IWzDJaSdfd5cF&rtype=1",
+      "surveyUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_IWzDJaSdfd5cF&rtype=1",
+      "status": "바인딩완료(대기)",
       "quotaStatus": "ready",
-      "progress": "0%"
+      "progress": "0% (실행가능)"
     },
     {
       "index": 9,
@@ -712,13 +712,13 @@
       "e7_3": "3",
       "sourceDb": "quota_hrc_energy_2025_701492_문선영_전체76개_선정76개.json",
       "sheetSyncedRev": 3,
-      "capiResid": "",
-      "uid": "",
-      "slotUrl": "",
-      "surveyUrl": "",
-      "status": "URL 미바인딩(대기)",
+      "capiResid": "CAPI_3lCBfTVOyTdlr",
+      "uid": "CAPI_3lCBfTVOyTdlr",
+      "slotUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_3lCBfTVOyTdlr&rtype=1",
+      "surveyUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_3lCBfTVOyTdlr&rtype=1",
+      "status": "바인딩완료(대기)",
       "quotaStatus": "ready",
-      "progress": "0%"
+      "progress": "0% (실행가능)"
     },
     {
       "index": 10,
@@ -782,13 +782,13 @@
       "e7_3": "3",
       "sourceDb": "quota_hrc_energy_2025_701495_김재순_전체69개_선정69개.json",
       "sheetSyncedRev": 3,
-      "capiResid": "",
-      "uid": "",
-      "slotUrl": "",
-      "surveyUrl": "",
-      "status": "URL 미바인딩(대기)",
+      "capiResid": "CAPI_fDQUy5SkSEGNo",
+      "uid": "CAPI_fDQUy5SkSEGNo",
+      "slotUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_fDQUy5SkSEGNo&rtype=1",
+      "surveyUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_fDQUy5SkSEGNo&rtype=1",
+      "status": "바인딩완료(대기)",
       "quotaStatus": "ready",
-      "progress": "0%",
+      "progress": "0% (실행가능)",
       "age": 52
     },
     {
@@ -853,13 +853,13 @@
       "e7_3": "6",
       "sourceDb": "quota_hrc_energy_2025_701492_문선영_전체76개_선정76개.json",
       "sheetSyncedRev": 3,
-      "capiResid": "",
-      "uid": "",
-      "slotUrl": "",
-      "surveyUrl": "",
-      "status": "URL 미바인딩(대기)",
+      "capiResid": "CAPI_okC757ajnmLNP",
+      "uid": "CAPI_okC757ajnmLNP",
+      "slotUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_okC757ajnmLNP&rtype=1",
+      "surveyUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_okC757ajnmLNP&rtype=1",
+      "status": "바인딩완료(대기)",
       "quotaStatus": "ready",
-      "progress": "0%"
+      "progress": "0% (실행가능)"
     },
     {
       "index": 12,
@@ -924,13 +924,13 @@
       "e7_3": "",
       "sourceDb": "quota_hrc_energy_2025_701495_김재순_전체69개_선정69개.json",
       "sheetSyncedRev": 3,
-      "capiResid": "",
-      "uid": "",
-      "slotUrl": "",
-      "surveyUrl": "",
-      "status": "URL 미바인딩(대기)",
+      "capiResid": "CAPI_cMZg1wwFI9T28",
+      "uid": "CAPI_cMZg1wwFI9T28",
+      "slotUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_cMZg1wwFI9T28&rtype=1",
+      "surveyUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_cMZg1wwFI9T28&rtype=1",
+      "status": "바인딩완료(대기)",
       "quotaStatus": "ready",
-      "progress": "0%"
+      "progress": "0% (실행가능)"
     },
     {
       "index": 13,
@@ -995,13 +995,13 @@
       "e7_3": "",
       "sourceDb": "quota_hrc_energy_2025_701495_김재순_전체69개_선정69개.json",
       "sheetSyncedRev": 3,
-      "capiResid": "",
-      "uid": "",
-      "slotUrl": "",
-      "surveyUrl": "",
-      "status": "URL 미바인딩(대기)",
+      "capiResid": "CAPI_bFf2iqpwv56I4",
+      "uid": "CAPI_bFf2iqpwv56I4",
+      "slotUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_bFf2iqpwv56I4&rtype=1",
+      "surveyUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_bFf2iqpwv56I4&rtype=1",
+      "status": "바인딩완료(대기)",
       "quotaStatus": "ready",
-      "progress": "0%"
+      "progress": "0% (실행가능)"
     },
     {
       "index": 14,
@@ -1066,13 +1066,13 @@
       "e7_3": "",
       "sourceDb": "quota_hrc_energy_2025_701492_문선영_전체76개_선정76개.json",
       "sheetSyncedRev": 3,
-      "capiResid": "",
-      "uid": "",
-      "slotUrl": "",
-      "surveyUrl": "",
-      "status": "URL 미바인딩(대기)",
+      "capiResid": "CAPI_HEGA5b76sQajz",
+      "uid": "CAPI_HEGA5b76sQajz",
+      "slotUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_HEGA5b76sQajz&rtype=1",
+      "surveyUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_HEGA5b76sQajz&rtype=1",
+      "status": "바인딩완료(대기)",
       "quotaStatus": "ready",
-      "progress": "0%"
+      "progress": "0% (실행가능)"
     },
     {
       "index": 15,
@@ -1137,13 +1137,13 @@
       "e7_3": "",
       "sourceDb": "quota_hrc_energy_2025_701492_문선영_전체76개_선정76개.json",
       "sheetSyncedRev": 3,
-      "capiResid": "",
-      "uid": "",
-      "slotUrl": "",
-      "surveyUrl": "",
-      "status": "URL 미바인딩(대기)",
+      "capiResid": "CAPI_oCqOgtsFMJiiv",
+      "uid": "CAPI_oCqOgtsFMJiiv",
+      "slotUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_oCqOgtsFMJiiv&rtype=1",
+      "surveyUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_oCqOgtsFMJiiv&rtype=1",
+      "status": "바인딩완료(대기)",
       "quotaStatus": "ready",
-      "progress": "0%"
+      "progress": "0% (실행가능)"
     },
     {
       "index": 16,
@@ -1210,13 +1210,13 @@
       "sourceDb": "transfer_from_private_a119_seq8",
       "transferredFromPrivateSeq": 8,
       "sheetSyncedRev": 3,
-      "capiResid": "",
-      "uid": "",
-      "slotUrl": "",
-      "surveyUrl": "",
-      "status": "URL 미바인딩(대기)",
+      "capiResid": "CAPI_XUQeNlj4M6lYI",
+      "uid": "CAPI_XUQeNlj4M6lYI",
+      "slotUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_XUQeNlj4M6lYI&rtype=1",
+      "surveyUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_XUQeNlj4M6lYI&rtype=1",
+      "status": "바인딩완료(대기)",
       "quotaStatus": "ready",
-      "progress": "0%"
+      "progress": "0% (실행가능)"
     },
     {
       "index": 17,
@@ -1283,13 +1283,13 @@
       "sourceDb": "transfer_from_private_a119_seq23",
       "transferredFromPrivateSeq": 23,
       "sheetSyncedRev": 3,
-      "capiResid": "",
-      "uid": "",
-      "slotUrl": "",
-      "surveyUrl": "",
-      "status": "URL 미바인딩(대기)",
+      "capiResid": "CAPI_BgZ6OpygdF7lC",
+      "uid": "CAPI_BgZ6OpygdF7lC",
+      "slotUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_BgZ6OpygdF7lC&rtype=1",
+      "surveyUrl": "https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=CAPI_BgZ6OpygdF7lC&rtype=1",
+      "status": "바인딩완료(대기)",
       "quotaStatus": "ready",
-      "progress": "0%"
+      "progress": "0% (실행가능)"
     }
   ]
 }
