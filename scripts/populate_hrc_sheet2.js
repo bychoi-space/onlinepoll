@@ -27,7 +27,8 @@ import {
 } from '../src/utils/respondent-pool.js';
 import {
   computeRealisticContractPowerKw,
-  hashUidUnit
+  hashUidUnit,
+  snapToRealisticLowVoltageKw
 } from '../src/utils/hrc-contract-power.js';
 import { resolveHrcBuildingCeilingHeightM } from '../src/engine/hrc-energy-runner.js';
 import { buildCommercialSurveyPlan } from '../src/engine/hrc-energy-biz-runner.js';
@@ -310,14 +311,14 @@ async function buildBuildingRowGuide({
     d21UseGas
   });
 
-  // 오피스텔(OT) 및 상가/근생 점포 개별계약 건물은 관리실 공용계약 예상치도 병기
+  // 오피스텔(OT) 및 상가/근생 점포 개별계약 건물은 관리실 공용계약 예상치도 병기 (한전 실무 변압기/저압 단위로 스냅)
   let practicalKw = contractKw;
   if (
     typeCode === 'OT'
     || (['G1', 'G2'].includes(typeCode) && /공용부분만|개별계약|프라자|상가|오피스텔/.test(`${existingFieldNote} ${effName}`))
   ) {
     const ratio = 0.28 + hashUidUnit(uid, 59) * 0.14;
-    practicalKw = Math.max(60, Math.round((contractKw * ratio) / 10) * 10);
+    practicalKw = snapToRealisticLowVoltageKw(contractKw * ratio, `${uid}:common`, 50);
   }
 
   const ceilInfo = await resolveHrcBuildingCeilingHeightM({
@@ -325,6 +326,9 @@ async function buildBuildingRowGuide({
   });
 
   let fieldNote = String(existingFieldNote || '').trim();
+  if (/^(?:SQ12="없음"\s*입력\s*·\s*)?천장고(?:\(A1-4\)=|\s+)\d/.test(fieldNote)) {
+    fieldNote = '';
+  }
   if (!fieldNote) {
     const sq12Hint = (!buildingName || buildingName === '(건물명 없음)') ? 'SQ12="없음" 입력 · ' : '';
     if (mainUse.includes('문화')) {
@@ -640,8 +644,7 @@ function buildCommercialRowGuide({
     minKwFloor = 15;
   }
   const rawEstKw = Math.max(minKwFloor, plan.areaM2 * kwPerM2);
-  const kwStep = rawEstKw >= 500 ? 20 : (rawEstKw >= 100 ? 10 : 5);
-  const estContractKw = Math.max(minKwFloor, Math.round(rawEstKw / kwStep) * kwStep);
+  const estContractKw = snapToRealisticLowVoltageKw(rawEstKw, uid, minKwFloor);
 
   const a51Text = '③ 개별방식';
   const t41Text = useCooking

@@ -85,26 +85,66 @@ export function resolveEffectiveGrossAreaM2({ uid, actualGrossAreaM2, estimatedG
   return Math.round(3200 + u * 2400);
 }
 
+export const KEPCO_HV_TRANSFORMER_BANKS_KW = [
+  100, 125, 150, 175, 200, 225, 250, 275, 300, 350, 400, 450, 500,
+  550, 600, 650, 700, 750, 800, 850, 900, 950, 1000,
+  1050, 1100, 1150, 1200, 1250, 1300, 1350, 1400, 1500,
+  1600, 1700, 1750, 1800, 1900, 2000,
+  2100, 2200, 2250, 2400, 2500, 2600, 2750, 2800, 3000,
+  3200, 3250, 3500, 3600, 3750, 3800, 4000, 4250, 4500, 4750, 5000,
+  5250, 5500, 5750, 6000, 6250, 6500, 6750, 7000, 7500, 8000, 8500, 9000, 9500,
+  10000, 11000, 12000, 12500, 14000, 15000
+];
+
+export const KEPCO_LV_STD_TIERS_KW = [
+  5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 75, 80, 90, 95
+];
+
 /**
- * 한전 실무 계약전력 단위로 자연스럽게 반올림 (938, 1875, 488, 563 같은 비현실 끝자리 원천 차단)
+ * 한전 고압(100kW 이상) 실무 계약전력 스냅:
+ * - 약 84%(및 1,200kW 이상 대형): 기본공급약관 제20조 제2항 변압기설비 기준 KS 표준 단일·2뱅크 용량(1kVA=1kW)
+ * - 약 16%(1,200kW 미만 중소 고압): 기본공급약관 제19조 제2항·제20조 제1항 사용설비 환산 계약(5kW/1kW 단위 혼합)
  */
 export function snapToRealisticKepcoKw(rawKw, uid) {
   const val = Math.max(100, Number(rawKw) || 300);
-  if (val < 500) {
-    // 500kW 미만 중소형 건물: 10kW 단위 (예: 270, 290, 310, 340, 380, 420, 460kW)
-    return Math.max(120, Math.round(val / 10) * 10);
+  const modeRoll = hashUidUnit(uid, 37);
+
+  if (val >= 1200 || modeRoll < 0.84) {
+    if (val > 15000) {
+      return Math.round(val / 500) * 500;
+    }
+    return KEPCO_HV_TRANSFORMER_BANKS_KW.reduce(
+      (best, cur) => (Math.abs(cur - val) < Math.abs(best - val) ? cur : best),
+      KEPCO_HV_TRANSFORMER_BANKS_KW[0]
+    );
   }
-  if (val < 1500) {
-    // 500 ~ 1,500kW 중형 수변전설비: 20kW 또는 50kW 실무 계약단위 혼합 (끝자리 항상 0)
-    const step = hashUidUnit(uid, 37) < 0.55 ? 20 : 50;
-    return Math.round(val / step) * step;
+
+  // 소수(약 16%) 사용설비 환산형 고압 계약: 5kW 단위(8%) + 1kW 단위(8%) 혼합
+  if (modeRoll < 0.92) {
+    return Math.max(105, Math.round(val / 5) * 5);
   }
-  if (val < 5000) {
-    // 1,500 ~ 5,000kW 중대형 빌딩: 50kW 단위 (예: 1550, 1650, 1800, 1950, 2350kW)
-    return Math.round(val / 50) * 50;
+  return Math.max(102, Math.round(val));
+}
+
+/**
+ * 한전 저압(100kW 미만) 및 고압 통합 실무 계약전력 스냅:
+ * - 100kW 이상: snapToRealisticKepcoKw(고압 변압기 뱅크 기준) 위임
+ * - 100kW 미만: 표준 신청 단위(5/10/15/20/25/30/50/75kW 등, 약 58%) + 사용설비 환산 1kW 단위(7/12/14/18/23/32kW 등, 약 42%) 혼합
+ */
+export function snapToRealisticLowVoltageKw(rawKw, uid, minFloor = 5) {
+  const val = Math.max(minFloor, Number(rawKw) || 5);
+  if (val >= 98) {
+    return snapToRealisticKepcoKw(Math.max(100, val), uid);
   }
-  // 5,000kW 이상 대형 빌딩·캠퍼스·유통·병원: 100kW 단위 (예: 5400, 6300, 7200, 8600, 11400kW)
-  return Math.round(val / 100) * 100;
+  const lvRoll = hashUidUnit(uid, 39);
+  if (lvRoll < 0.58) {
+    const snapped = KEPCO_LV_STD_TIERS_KW.reduce(
+      (best, cur) => (Math.abs(cur - val) < Math.abs(best - val) ? cur : best),
+      KEPCO_LV_STD_TIERS_KW[0]
+    );
+    return Math.max(minFloor, snapped);
+  }
+  return Math.min(97, Math.max(minFloor, Math.round(val)));
 }
 
 /**
