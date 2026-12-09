@@ -48,8 +48,8 @@ const CACHE_PATH = path.join('/tmp', 'hrc_sheet2_tapi_cache.json');
 const OUT_XLSX_PATH = path.join(rootDir, 'reports', '에너지총조사_건물_업체선정리스트2_설문입력완성.xlsx');
 
 /**
- * TAPI CAPI(AnswerInfo2/4) 실측 연락처 및 실존 건물/입주기관 공식 유선번호 검증 매핑
- * - 노영미 700832 제외 미기입/2칸 대표번호(1661-4445) 보정 전용 (임의 생성 더미 번호 0건)
+ * TAPI CAPI(AnswerInfo2/4) 실측 연락처 및 실존 건물/입주기관 공식 유선·대표번호 검증 매핑
+ * - 노영미 700832 제외 미기입/2칸 대표번호(1661-4445) 보정 및 강영미-700193 중복번호 공식 회사번호 교체 전용 (임의 생성 더미 번호 0건)
  */
 const VERIFIED_PHONE_FALLBACKS = {
   '701500:367534': { phone: '02-2295-0408', source: 'TAPI CAPI(contact2Tel)' },
@@ -62,7 +62,13 @@ const VERIFIED_PHONE_FALLBACKS = {
   '700193:330170': { phone: '070-4944-7134', source: 'TAPI CAPI(contact1Tel)' },
   '700193:337756': { phone: '02-977-0579', source: 'TAPI CAPI(contact1Tel)' },
   '700193:333351': { phone: '02-3406-9299', source: 'TAPI CAPI(contact1Tel)' },
-  '700193:321408': { phone: '02-970-9110', source: '입주기관 공식 번호(서울과학기술대학교 기술지주회사·공릉로 232)' }
+  '700193:321408': { phone: '02-970-9110', source: '입주기관 공식 번호(서울과학기술대학교 기술지주회사·공릉로 232)' },
+  // 강영미-700193 기존 중복 휴대전화 -> 해당 건물·기관 공식 대표번호 교체
+  '700193:800160': { phone: '02-941-6594', source: '건물 입주기관 공식 번호(노원남부지역자활센터·동일로178길 19-38 연세빌딩 302호)', replaceDup: true },
+  '700193:806874': { phone: '02-971-7087', source: '건물 입주기업 공식 번호((주)청구건축사사무소·상계동 1132-28 수락네스트죤 203호)', replaceDup: true },
+  '700193:808301': { phone: '02-970-0700', source: '사옥 본사 공식 대표번호((주)무궁화·동일로 1114 무궁화빌딩)', replaceDup: true },
+  '700193:339235': { phone: '010-7664-3837', source: '건보공단·심평원 공식 등록 기관 대표번호(서울노인재가복지회·장기요양 21135000562)', replaceDup: true },
+  '700193:340603': { phone: '02-970-0049', source: 'TAPI CAPI(contact1Tel · 대한체육회 태릉선수촌 공식 번호)', replaceDup: true }
 };
 
 function httpRequest(urlStr, { method = 'GET', headers = {}, body = null, timeoutMs = 8000 } = {}) {
@@ -872,9 +878,20 @@ async function main() {
   const resolveRowPhone = ({ tab, acc, r0, col0, uid, entity, rawPhone, meta = {} }) => {
     const cur = String(rawPhone || '').trim();
     const digits = cur.replace(/\D/g, '');
-    // 사용자 요청: 노영미 700832 제외하고 전화번호 없는 건(및 2칸 대표번호 1661-4445) CAPI 또는 공식 회사/관리실 번호 보완
-    if (acc !== '700832' && digits.length < 9) {
-      const fb = VERIFIED_PHONE_FALLBACKS[`${acc}:${uid}`];
+    const fb = VERIFIED_PHONE_FALLBACKS[`${acc}:${uid}`];
+    const exConflict = digits.length >= 9
+      && existingPhonesMap.get(digits)
+      && !existingPhonesMap.get(digits).endsWith(`:${uid}`);
+    const s2Conflict = digits.length >= 9
+      && sheet2SeenPhones.get(digits)
+      && sheet2SeenPhones.get(digits) !== `${acc}:${uid}`;
+    const shouldReplaceDup = Boolean(
+      acc === '700193'
+      && fb?.replaceDup
+      && digits !== String(fb.phone).replace(/\D/g, '')
+    );
+
+    if (acc !== '700832' && (digits.length < 9 || shouldReplaceDup || (acc === '700193' && (exConflict || s2Conflict)))) {
       const candidates = [
         ...(fb ? [fb] : []),
         ...((meta.capiPhones || []).map((p) => ({ phone: p, source: 'TAPI CAPI' })))
@@ -1435,6 +1452,7 @@ async function main() {
 
     writeJobs.push({
       tab: spec.tab,
+      acc: spec.acc,
       gid: spec.gid || null,
       blocks
     });
@@ -1456,12 +1474,14 @@ async function main() {
   );
   console.log(`\n✅ 로컬 설문입력정보 완성본 엑셀 저장 완료: ${OUT_XLSX_PATH}`);
   console.log(`   - 기존/시트2 중복 성명 교체: ${nameReplacements.length}건`);
-  console.log(`   - 미기입/2칸 대표번호 연락처 보완(700832 제외): ${phoneBackfills.length}건`);
+  console.log(`   - 연락처 보완·중복번호 회사번호 교체(700832 제외): ${phoneBackfills.length}건`);
   console.table(summaryStats);
 
   if (shouldPush) {
-    console.log(`\n🚀 구글 스프레드시트(${SHEET2_ID}) 전 탭 자동 기입 시작...`);
-    for (const job of writeJobs) {
+    const accArg = (process.argv.find((a) => a.startsWith('--acc=')) || '').split('=')[1] || '';
+    const targetJobs = accArg ? writeJobs.filter((j) => j.acc === accArg) : writeJobs;
+    console.log(`\n🚀 구글 스프레드시트(${SHEET2_ID}) ${accArg ? `[${accArg}] 탭` : '전 탭'} 자동 기입 시작...`);
+    for (const job of targetJobs) {
       if (!job.blocks.length) continue;
       const res = await writeGoogleSheetData({
         spreadsheetId: SHEET2_ID,
