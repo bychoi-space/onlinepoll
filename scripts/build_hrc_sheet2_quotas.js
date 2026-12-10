@@ -279,7 +279,11 @@ function normalizeSidoShort(raw = '') {
 function extractSigunguFromAddr(addr = '') {
   const s = String(addr || '').trim();
   const m = s.match(/^(?:서울특별시|서울|인천광역시|인천|경기도|경기)\s+([가-힣]+(?:시\s+[가-힣]+구|시|구|군))/);
-  return m ? m[1].trim() : '';
+  if (m) return m[1].trim();
+  const bareMatch = s.match(/^([가-힣]{1,5}(?:시\s+[가-힣]{1,4}구|시|구|군))\s+/);
+  if (bareMatch) return bareMatch[1].trim();
+  if (/^(?:공릉동|상계동|중계동|하계동|월계동)\b/.test(s)) return '노원구';
+  return '';
 }
 
 function formatNormalizedPhone(raw = '') {
@@ -287,12 +291,18 @@ function formatNormalizedPhone(raw = '') {
   if (!s) return '';
   const d = s.replace(/\D/g, '');
   if (d.length < 8) return '';
+  if (d.length === 12 && /^050\d/.test(d)) {
+    return `${d.slice(0, 4)}-${d.slice(4, 8)}-${d.slice(8)}`;
+  }
   if (d.startsWith('02')) {
     if (d.length === 9) return `02-${d.slice(2, 5)}-${d.slice(5)}`;
     if (d.length === 10) return `02-${d.slice(2, 6)}-${d.slice(6)}`;
   }
   if (d.length === 10) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
-  if (d.length === 11) return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
+  if (d.length === 11) {
+    if (/^050[2-9]/.test(d)) return `${d.slice(0, 4)}-${d.slice(4, 7)}-${d.slice(7)}`;
+    return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
+  }
   if (d.length === 8) return `${d.slice(0, 4)}-${d.slice(4)}`;
   return s;
 }
@@ -716,13 +726,16 @@ function buildCommercialQuotaProfile({
     ksicLabel = /렌트카|렌터카/.test(companyName) ? '자동차 임대업(사무실)' : '사업지원 서비스업';
     repSpaceName = '사무실';
     expectedTypeCode = 'OF1';
-  } else if (/29\s*스포츠|오락|체육|피트니스|헬스|볼링|당구|수영|스크린|테니스|매치포인트|선수촌/.test(nameAndInd)) {
+  } else if (/29\s*스포츠|오락|체육|피트니스|헬스|볼링|당구|수영|스크린|테니스|매치포인트|선수촌|VR|PC방|피씨/i.test(nameAndInd)) {
+    const isPcOrVrCafe = /VR|PC방|피씨|\bPC\b/i.test(companyName);
     ksic2 = '91';
-    ksicLabel = isSportsAdminOffice ? '스포츠 협회·단체(사무실)' : '스포츠 및 오락관련 서비스업';
-    repSpaceName = isSportsAdminOffice ? '사무실' : '실내 체육·운동장';
+    ksicLabel = isSportsAdminOffice
+      ? '스포츠 협회·단체(사무실)'
+      : (isPcOrVrCafe ? '컴퓨터 게임방·VR 오락서비스업' : '스포츠 및 오락관련 서비스업');
+    repSpaceName = isSportsAdminOffice ? '사무실' : (isPcOrVrCafe ? 'PC·게임장' : '실내 체육·운동장');
     expectedTypeCode = isSportsAdminOffice ? 'OF1' : 'CN';
     workDayCode = isSportsAdminOffice ? '1' : '3';
-    closedDays = isSportsAdminOffice ? 8 : 4;
+    closedDays = isSportsAdminOffice ? 8 : (isPcOrVrCafe ? 0 : 4);
   } else if (/31\s*수리|자동차\s*공업|정비|카센터|모터스|수리업/.test(nameAndInd)) {
     ksic2 = '95';
     ksicLabel = '자동차·기계 및 소비용품 수리업';
@@ -1154,14 +1167,16 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           renewCell = cellVal(r0, 16);
           d21Cell = cellVal(r0, 18);
           sheetTypeCode = cellVal(r0, 19);
-          sigungu = meta.sigungu || live?.sigungu || extractSigunguFromAddr(roadAddress || jibunAddress);
+          sigungu = meta.sigungu || live?.sigungu || extractSigunguFromAddr(roadAddress) || extractSigunguFromAddr(jibunAddress);
         }
 
         const phone = formatNormalizedPhone(rawPhone || prev.phone || '');
         if (spec.requirePhone && !phone) continue;
 
-        const sido = meta.sido || live?.sido || normalizeSidoShort(roadAddress || jibunAddress) || spec.defaultSido || '서울';
-        if (!sigungu) sigungu = extractSigunguFromAddr(roadAddress || jibunAddress);
+        const sido = meta.sido || live?.sido || normalizeSidoShort(roadAddress) || normalizeSidoShort(jibunAddress) || spec.defaultSido || '서울';
+        if (!sigungu) {
+          sigungu = extractSigunguFromAddr(roadAddress) || extractSigunguFromAddr(jibunAddress) || (spec.accountId === '700193' ? '노원구' : '');
+        }
         const { buildingName, sq12BuildingName } = cleanSq12BuildingName(rawBuildingCell);
         const effBldgName = buildingName || siteBuildingName || '';
 

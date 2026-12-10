@@ -20,8 +20,19 @@ const HRC_BASE_URL = 'https://tapi.hrcglobal.com';
  * 전화번호 문자열(예: '010-7935-2414' 또는 '01079352414')을 [prefix, mid, last]로 분리
  */
 export function parsePhoneParts(rawPhone) {
-  const digits = String(rawPhone || '').replace(/[^0-9]/g, '');
+  const s = String(rawPhone || '').trim();
+  const hyphenMatch = s.match(/^(0\d{1,3})[-.\s]+(\d{3,4})[-.\s]+(\d{4})$/);
+  if (hyphenMatch) {
+    return [hyphenMatch[1], hyphenMatch[2], hyphenMatch[3]];
+  }
+  const digits = s.replace(/[^0-9]/g, '');
+  if (digits.length === 12 && /^050\d/.test(digits)) {
+    return [digits.slice(0, 4), digits.slice(4, 8), digits.slice(8, 12)];
+  }
   if (digits.length === 11) {
+    if (/^050[2-9]/.test(digits)) {
+      return [digits.slice(0, 4), digits.slice(4, 7), digits.slice(7, 11)];
+    }
     return [digits.slice(0, 3), digits.slice(3, 7), digits.slice(7, 11)];
   }
   if (digits.length === 10) {
@@ -33,7 +44,7 @@ export function parsePhoneParts(rawPhone) {
   if (digits.length === 9 && digits.startsWith('02')) {
     return ['02', digits.slice(2, 5), digits.slice(5, 9)];
   }
-  return ['010', '7935', '2414'];
+  return ['', '', ''];
 }
 
 export const HRC_SIGNATURE_STYLES = KOREAN_SIGNATURE_STYLES;

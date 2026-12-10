@@ -69,7 +69,11 @@ const VERIFIED_PHONE_FALLBACKS = {
   '700193:806874': { phone: '02-971-7087', source: '건물 입주기업 공식 번호((주)청구건축사사무소·상계동 1132-28 수락네스트죤 203호)', replaceDup: true },
   '700193:808301': { phone: '02-970-0700', source: '사옥 본사 공식 대표번호((주)무궁화·동일로 1114 무궁화빌딩)', replaceDup: true },
   '700193:339235': { phone: '010-7664-3837', source: '건보공단·심평원 공식 등록 기관 대표번호(서울노인재가복지회·장기요양 21135000562)', replaceDup: true },
-  '700193:340603': { phone: '02-970-0049', source: 'TAPI CAPI(contact1Tel · 대한체육회 태릉선수촌 공식 번호)', replaceDup: true }
+  '700193:340603': { phone: '02-970-0049', source: 'TAPI CAPI(contact1Tel · 대한체육회 태릉선수촌 공식 번호)', replaceDup: true },
+  // 지달순 701500 네이버 0507 가상번호(답례품 Signature 미지원) -> 해당 매장·법인 공식 유선번호 교체
+  '701500:367584': { phone: '031-227-7222', source: '행안부 체육시설 인허가 공공데이터 및 공식 홈페이지(mixgym.co.kr/38)', replaceDup: true },
+  '701500:367544': { phone: '02-877-3624', source: '공식 홈페이지 대표번호((주)버핏서울·teambutfit.com)', replaceDup: true },
+  '701500:367936': { phone: '070-4367-0077', source: '114 공식 등록 동일매장 유선번호(옥토끼·남부순환로108길 27)', replaceDup: true }
 };
 
 function httpRequest(urlStr, { method = 'GET', headers = {}, body = null, timeoutMs = 8000 } = {}) {
@@ -109,17 +113,17 @@ function httpRequest(urlStr, { method = 'GET', headers = {}, body = null, timeou
   });
 }
 
-async function fetchFollowRedirects(urlStr, maxRedirects = 5) {
-  let cur = urlStr;
-  for (let i = 0; i <= maxRedirects; i++) {
-    const res = await httpRequest(cur, { timeoutMs: 20000 });
-    if ([301, 302, 303, 307, 308].includes(res.status) && res.headers.location) {
-      cur = new URL(res.headers.location, cur).toString();
-      continue;
-    }
-    return res;
-  }
-  throw new Error(`Too many redirects: ${urlStr}`);
+async function fetchFollowRedirects(urlStr) {
+  const res = await fetch(urlStr, {
+    redirect: 'follow',
+    headers: { 'User-Agent': 'Mozilla/5.0' },
+    signal: AbortSignal.timeout(20000)
+  });
+  return {
+    status: res.status,
+    headers: res.headers,
+    buffer: Buffer.from(await res.arrayBuffer())
+  };
 }
 
 async function loginTapiAccount(accountId) {
@@ -460,13 +464,16 @@ function buildCommercialRowGuide({
     ksicLabel = /렌트카|렌터카/.test(companyName) ? '자동차 임대업(사무실)' : '사업지원 서비스업';
     repSpaceName = '사무실';
     expectedTypeCode = 'OF1';
-  } else if (/29\s*스포츠|오락|체육|피트니스|헬스|볼링|당구|수영|스크린|테니스|매치포인트|선수촌/.test(nameAndInd)) {
+  } else if (/29\s*스포츠|오락|체육|피트니스|헬스|볼링|당구|수영|스크린|테니스|매치포인트|선수촌|VR|PC방|피씨/i.test(nameAndInd)) {
+    const isPcOrVrCafe = /VR|PC방|피씨|\bPC\b/i.test(companyName);
     ksic2 = '91';
-    ksicLabel = isSportsAdminOffice ? '스포츠 협회·단체(사무실)' : '스포츠 및 오락관련 서비스업';
-    repSpaceName = isSportsAdminOffice ? '사무실' : '실내 체육·운동장';
+    ksicLabel = isSportsAdminOffice
+      ? '스포츠 협회·단체(사무실)'
+      : (isPcOrVrCafe ? '컴퓨터 게임방·VR 오락서비스업' : '스포츠 및 오락관련 서비스업');
+    repSpaceName = isSportsAdminOffice ? '사무실' : (isPcOrVrCafe ? 'PC·게임장' : '실내 체육·운동장');
     expectedTypeCode = isSportsAdminOffice ? 'OF1' : 'CN';
     workDayCode = isSportsAdminOffice ? '1' : '3';
-    closedDays = isSportsAdminOffice ? 8 : 4;
+    closedDays = isSportsAdminOffice ? 8 : (isPcOrVrCafe ? 0 : 4);
   } else if (/31\s*수리|자동차\s*공업|정비|카센터|모터스|수리업/.test(nameAndInd)) {
     ksic2 = '95';
     ksicLabel = '자동차·기계 및 소비용품 수리업';
@@ -946,8 +953,7 @@ async function main() {
       && sheet2SeenPhones.get(digits)
       && sheet2SeenPhones.get(digits) !== `${acc}:${uid}`;
     const shouldReplaceDup = Boolean(
-      acc === '700193'
-      && fb?.replaceDup
+      fb?.replaceDup
       && digits !== String(fb.phone).replace(/\D/g, '')
     );
 

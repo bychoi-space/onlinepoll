@@ -609,10 +609,10 @@ export async function runHrcEnergyBizSurvey(options = {}) {
 
     const respondentName = String(slotData.contactName || slotData.respondentName || slotData.ceoName || '').trim();
     const rawPhoneDigits = String(slotData.phone || '').replace(/\D/g, '');
-    if (!respondentName || rawPhoneDigits.length < 9) {
-      throw new Error(`[UID ${uid}] 응답자 성명("${respondentName}") 또는 연락처("${slotData.phone || ''}")가 누락되어 중단합니다.`);
-    }
     const [p1, p2, p3] = parsePhoneParts(slotData.phone);
+    if (!respondentName || rawPhoneDigits.length < 9 || !p1 || !p2 || !p3) {
+      throw new Error(`[UID ${uid}] 응답자 성명("${respondentName}") 또는 3칸 연락처("${slotData.phone || ''}") 형식이 유효하지 않아 중단합니다.`);
+    }
     const bizPlan = buildCommercialSurveyPlan(slotData);
 
     // 1. TAPI 로그인 및 AnswerInfo2 진입
@@ -923,19 +923,21 @@ export async function runHrcEnergyBizSurvey(options = {}) {
           if (!document.querySelector('#q1300_op9')?.value && typeof window.openApiDivCallBack === 'function') {
             const fullRoad = roadTarget || jibunTarget;
             const fullJibun = jibunTarget || roadTarget;
+            const isSeoul = slotData.sido === '서울';
+            const isIncheon = slotData.sido === '인천';
             window.openApiDivCallBack(
               fullRoad,
               fullRoad,
               detailTarget,
               '',
               fullJibun,
-              slotData.sido === '서울' ? '01800' : '12200',
-              slotData.sido === '서울' ? '1135010300' : '4136010100',
+              isSeoul ? '01800' : (isIncheon ? '21556' : '12200'),
+              isSeoul ? '1135010300' : (isIncheon ? '2820010100' : '4136010100'),
               '',
               '',
               '',
-              slotData.sido === '서울' ? '서울특별시' : '경기도',
-              slotData.sigungu || '남양주시',
+              isSeoul ? '서울특별시' : (isIncheon ? '인천광역시' : '경기도'),
+              slotData.sigungu || (isSeoul ? '노원구' : (isIncheon ? '남동구' : '남양주시')),
               ''
             );
           }
