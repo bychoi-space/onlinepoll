@@ -552,11 +552,17 @@ export function rankKbpiBrandsByPublicAwareness(
   const isRegionalHospitalCat = cleanCat.includes('지역거점');
   const nonMetroHospitalRx = /영남대|동아대|부산대|울산대|전남대|충남대|경북대|조선대|계명대|파티마|동의대|대구한의대|동신대|원광대|대전대|청연/;
   const femaleCentricRx = /스튜디오톰보이|미쏘|에블린|비너스|비비안|원더브라|와코루|솔브|섹시쿠키|샤빌|베리시|지그재그|에이블리|브랜디|퀸잇|이화여자대학교|구호|마인|타임|조이너스|데코|예츠/;
+  // 코드북 편집용 부연 표기('(구. ...)', 'OO(백미...)', 3중 슬래시 'A/B/C', 시리즈 병기 'X10, 20')는 깔끔한 공식 브랜드보다 후순위로 배치
+  const verboseEditorialLabelRx = /\(\s*구\s*\.|\bOO\s*\(|(?:[^/]+\/){2,}|X10,\s*20/i;
 
   const scored = validRaw.map((item, origIdx) => {
     let rank = findCuratedRank(item);
     let excludedFromRecall = KBPI_DEFUNCT_OR_OBSCURE_BRANDS.has(item.label);
+    const hasEditorialClutter = verboseEditorialLabelRx.test(item.label);
 
+    if (hasEditorialClutter) {
+      rank += 45;
+    }
     if (isMetro && METRO_EXCLUDED_REGIONAL_BRANDS.has(item.label)) {
       excludedFromRecall = true;
       rank += 2000;
@@ -571,18 +577,20 @@ export function rankKbpiBrandsByPublicAwareness(
     if (excludedFromRecall) {
       rank += 5000;
     }
-    return { ...item, rank, origIdx, excludedFromRecall };
+    return { ...item, rank, origIdx, excludedFromRecall, hasEditorialClutter };
   });
 
   scored.sort((a, b) => (a.rank !== b.rank ? a.rank - b.rank : a.origIdx - b.origIdx));
 
-  // 모브랜드(root) 기준 중복 제거한 대표 대중 인지도 순 브랜드 추출
+  // 모브랜드(root) 기준 중복 제거한 대표 대중 인지도 순 브랜드 추출 (깔끔한 공식 브랜드가 4개 이상이면 편집 부연표기 라벨은 상위 비보조 풀에서 후순위 배제)
+  const cleanAvailableCount = scored.filter(x => !x.excludedFromRecall && !x.hasEditorialClutter).length;
   const distinctMainstream = [];
   const usedRoots = new Set();
   const usedNorms = new Set();
 
   for (const item of scored) {
     if (item.excludedFromRecall) continue;
+    if (item.hasEditorialClutter && cleanAvailableCount >= 4 && distinctMainstream.length < 4) continue;
     // 큐레이션이 존재하는 산업군(후보 5개 이상)에서는 큐레이션 등재 대중 브랜드만 상위 상기 풀에 우선 포함
     if (curated.length >= 4 && item.rank >= 999 && distinctMainstream.length >= 4) continue;
     if (usedNorms.has(item.norm) || (item.root && usedRoots.has(item.root))) continue;

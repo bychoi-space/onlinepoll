@@ -34,7 +34,8 @@ import {
   buildCategoryAdjectivePool100,
   extractKbpiAdjectiveStem,
   detectKbpiAdjectiveTone,
-  varyKbpiAdjectiveTone
+  varyKbpiAdjectiveTone,
+  humanizeKbpiSubjectiveText
 } from '../config/kbpi-industry-adjectives.js';
 import {
   buildCategoryReasonPools,
@@ -754,8 +755,11 @@ export async function resolveCategoryMeta(categoryName, policy = {}, industryKey
 
   const channels = resolveSmartChannelPool(cleanCat, policy, baseDict);
 
-  // 산업군별로 항상 100개 이상의 다중 어투 맞춤형 연상 형용사 풀 보장
-  const catAdjs = Array.isArray(matchedEntry?.adjectives) ? matchedEntry.adjectives : [];
+  // 산업군별로 항상 100개 이상의 다중 어투 맞춤형 연상 형용사 풀 보장 (중점 기호·오탈자 100% 자연화)
+  const useFreshSectorPool = /아파트|오피스텔|김치냉장고|척추의료기기|유모차|비즈니스캐주얼|모바일뱅킹|통합금융플랫폼|채용\s*플랫폼|부동산플랫폼|중고차플랫폼|숙박예약플랫폼|전자책|오디오북|미용의료\s*플랫폼|병원예약|비대면진료|홈플랫폼|중고거래플랫폼/.test(cleanCat);
+  const catAdjs = (!useFreshSectorPool && Array.isArray(matchedEntry?.adjectives))
+    ? matchedEntry.adjectives.map(humanizeKbpiSubjectiveText).filter(Boolean)
+    : [];
   const adjectives = catAdjs.length >= 95
     ? Array.from(new Set(catAdjs))
     : buildCategoryAdjectivePool100(cleanCat, catAdjs, 105);
@@ -3463,7 +3467,7 @@ export async function runKmacKbpiSurvey({
         const catState = await getOrInitCategoryState(info.categoryName, info.industryKey, activeTarget);
         const stripDotOnRetry = sameScreenStuckCount >= 1;
         const sanitizeAdj = (w) => {
-          const s = String(w || '').trim();
+          const s = humanizeKbpiSubjectiveText(w);
           return stripDotOnRetry ? s.replace(/[.!?]+$/g, '').trim() : s;
         };
 
@@ -3598,7 +3602,9 @@ export async function runKmacKbpiSurvey({
           posReasonPool,
           neuReasonPool,
           priorUsedAdjs,
-          priorUsedStems
+          priorUsedStems,
+          priorUsedReasons,
+          priorUsedReasonStems
         }) => {
           const waitMs = (ms) => new Promise(res => setTimeout(res, ms));
           const normKey = (s) => String(s || '')
@@ -3930,6 +3936,8 @@ export async function runKmacKbpiSurvey({
           const colActualHasExp = [null, null, null, null, null, null];
           const priorUsedSet = new Set(Array.isArray(priorUsedAdjs) ? priorUsedAdjs : []);
           const priorUsedStemSet = new Set(Array.isArray(priorUsedStems) ? priorUsedStems : []);
+          const priorUsedRsnSet = new Set(Array.isArray(priorUsedReasons) ? priorUsedReasons : []);
+          const priorUsedRsnStemSet = new Set(Array.isArray(priorUsedReasonStems) ? priorUsedReasonStems : []);
           const usedMatrixAdjs = new Set();
           const usedMatrixStems = new Set();
           const usedMatrixTones = new Set();
@@ -3948,20 +3956,37 @@ export async function runKmacKbpiSurvey({
             let s = String(raw || '').replace(/[.!?~…,'"()[\]{}·•\s]+/g, '').trim();
             if (!s) return '';
             for (const suf of [
-              '하기때문', '기때문에', '기때문', '편이라서', '편임', '편이다',
-              '스러워서', '스러움', '스럽다', '스러워요', '직해서', '직함', '직하다',
-              '좋아서', '좋음', '좋다', '좋아요', '없어서', '없음', '없다', '없어요',
-              '있어서', '있음', '있다', '있어요', '많아서', '많음', '적어서', '적음',
-              '편해서', '편함', '편하다', '편해요', '빨라서', '빠름', '빠르다', '빨라요',
-              '가서', '감', '간다', '돼서', '됨', '된다', '이라서', '이어서', '라서',
-              '해서', '함', '하다', '해요', '아서', '어서', '아요', '어요', '음', '임', '다'
+              '하기때문입니다', '하기때문이에요', '하기때문이다', '하기때문임', '하기때문에', '하기때문',
+              '기때문입니다', '기때문이에요', '기때문이다', '기때문임', '기때문에', '기때문',
+              '이기때문', '라기때문',
+              '편이라서요', '편이라서', '편이어서', '편입니다', '편이에요', '편이다', '편임',
+              '정도라서요', '정도라서', '정도입니다', '정도예요', '정도이다', '정도임', '정도다',
+              '것같아서요', '것같아서', '것같아요', '것같음', '것같다',
+              '스러워서요', '스러워서', '스러움', '스럽다', '스러워요',
+              '직해서요', '직해서', '직함', '직하다', '직해요',
+              '적이라서', '적이어서', '적임', '적이다', '적이에요',
+              '좋아서요', '좋아서', '좋음', '좋다', '좋아요', '좋은편',
+              '없어서요', '없어서', '없음', '없다', '없어요',
+              '있어서요', '있어서', '있음', '있다', '있어요',
+              '많아서요', '많아서', '많음', '적어서요', '적어서', '적음',
+              '편해서요', '편해서', '편함', '편하다', '편해요',
+              '빨라서요', '빨라서', '빠름', '빠르다', '빨라요',
+              '높아서요', '높아서', '높음', '높다', '높아요',
+              '넓어서요', '넓어서', '넓음', '깊어서요', '깊어서', '깊음',
+              '가서요', '가서', '감', '간다', '가요',
+              '돼서요', '돼서', '됨', '된다', '돼요',
+              '나서요', '나서', '남', '난다', '나요',
+              '이라서요', '이라서', '이어서', '여서', '라서',
+              '해서요', '해서', '함', '하다', '해요',
+              '아서요', '아서', '어서요', '어서', '아요', '어요',
+              '입니다', '이에요', '예요', '이다', '음', '임', '다'
             ]) {
               if (s.length >= suf.length + 3 && s.endsWith(suf)) {
                 s = s.slice(0, -suf.length);
                 break;
               }
             }
-            return s.slice(0, 9);
+            return s.slice(0, 10);
           };
 
           const pickColBrandAdjective = (colIdx, fallbackAdj = '친숙하다') => {
@@ -4031,11 +4056,18 @@ export async function runKmacKbpiSurvey({
               ? (Array.isArray(posReasonPool) ? posReasonPool : [])
               : (Array.isArray(neuReasonPool) ? neuReasonPool : []);
             const candidates = Array.from(new Set([...pool, fallbackReason].map(s => String(s || '').trim()).filter(Boolean)));
+            const isFreshBothRsn = (r) => {
+              const st = reasonStemOf(r);
+              return !usedMatrixReasons.has(r) && !priorUsedRsnSet.has(r) && (!st || (!usedMatrixReasonStems.has(st) && !priorUsedRsnStemSet.has(st)));
+            };
             const isFreshRsnStem = (r) => {
               const st = reasonStemOf(r);
               return !usedMatrixReasons.has(r) && (!st || !usedMatrixReasonStems.has(st));
             };
             const chosen =
+              candidates.find(r => isFreshBothRsn(r) && !usedMatrixReasonTones.has(toneOf(r))) ||
+              candidates.find(r => isFreshBothRsn(r)) ||
+              candidates.find(r => !priorUsedRsnSet.has(r) && isFreshRsnStem(r) && !usedMatrixReasonTones.has(toneOf(r))) ||
               candidates.find(r => isFreshRsnStem(r) && !usedMatrixReasonTones.has(toneOf(r))) ||
               candidates.find(r => isFreshRsnStem(r)) ||
               candidates.find(r => !usedMatrixReasons.has(r)) ||
@@ -4370,7 +4402,9 @@ export async function runKmacKbpiSurvey({
           posReasonPool: uniquePosReasons,
           neuReasonPool: uniqueNeuReasons,
           priorUsedAdjs: Array.from(respondentUsedAdjectives),
-          priorUsedStems: Array.from(respondentUsedAdjectiveStems)
+          priorUsedStems: Array.from(respondentUsedAdjectiveStems),
+          priorUsedReasons: Array.from(respondentUsedReasons),
+          priorUsedReasonStems: Array.from(respondentUsedReasonStems)
         });
 
         for (const usedAdj of (matrixApplied.pickedAdjectives || [])) {
@@ -5322,9 +5356,9 @@ export async function runKmacKbpiSurvey({
       if (info.screenType === 'KBPI_DIAG_SPECIAL') {
         emitLog(`[특수 진단 블록: ${info.qNameAttr}] 조건부 문항 순차 응답...`, 'info', 'DIAG');
         const diagCatName = resolveDiagCategoryName(info.qNameAttr) || info.categoryName || '';
-        const rawDiagReasons = diagCatName
+        const rawDiagReasons = (diagCatName
           ? buildCategoryReasonPools(diagCatName).positive
-          : KBPI_DIAG_OPEN_TEXT_POOL;
+          : KBPI_DIAG_OPEN_TEXT_POOL).map(humanizeKbpiSubjectiveText).filter(Boolean);
         const diagOpenPool = [
           ...rawDiagReasons.filter(r => !respondentUsedReasons.has(r) && !respondentUsedReasonStems.has(extractKbpiReasonStem(r))),
           ...rawDiagReasons.filter(r => !respondentUsedReasons.has(r)),

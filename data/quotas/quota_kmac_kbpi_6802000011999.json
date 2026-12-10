@@ -246,7 +246,7 @@
     "식용유": 100
   },
   "totalCount": 150,
-  "updatedAt": "2026-12-09T15:43:48.448Z",
+  "updatedAt": "2026-12-10T04:54:42.015Z",
   "data": [
     {
       "index": 1,
@@ -24678,7 +24678,34 @@
           "categoryName": "패션주얼리전문점",
           "purchaseExp": "있음",
           "topBrand": "스와로브스키",
-          "channel": ""
+          "channel": "직영 오프라인 매장",
+          "q1Brands": [
+            "스와로브스키",
+            "제이에스티나",
+            "판도라"
+          ],
+          "q3Adjectives": [
+            "패키지 포장이 고급스러워서.",
+            "사랑스럽다.",
+            "예뻐요"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "스와로브스키",
+              "adjective": "패키지 포장이 고급스러워서."
+            },
+            {
+              "col": 2,
+              "brand": "제이에스티나",
+              "adjective": "사랑스럽다."
+            },
+            {
+              "col": 3,
+              "brand": "판도라",
+              "adjective": "예뻐요"
+            }
+          ]
         },
         {
           "slot": 2,
@@ -24686,7 +24713,43 @@
           "categoryName": "종합병원",
           "purchaseExp": "있음",
           "topBrand": "세브란스병원",
-          "channel": ""
+          "channel": "병원 직접 방문",
+          "q1Brands": [
+            "세브란스병원",
+            "서울아산병원",
+            "삼성서울병원",
+            "서울대학교병원"
+          ],
+          "q3Adjectives": [
+            "가족 건강 맡기기 든든한",
+            "차분해요.",
+            "시설이 현대적인 느낌"
+          ],
+          "q3Reasons": [
+            "진료가 꼼꼼하고 신뢰가 감.",
+            "규모는 크지만 대기 등은 보통이라서.",
+            "접근성은 보통이다"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "세브란스병원",
+              "adjective": "가족 건강 맡기기 든든한",
+              "reason": "진료가 꼼꼼하고 신뢰가 감."
+            },
+            {
+              "col": 2,
+              "brand": "서울아산병원",
+              "adjective": "차분해요.",
+              "reason": "규모는 크지만 대기 등은 보통이라서."
+            },
+            {
+              "col": 3,
+              "brand": "삼성서울병원",
+              "adjective": "시설이 현대적인 느낌",
+              "reason": "접근성은 보통이다"
+            }
+          ]
         },
         {
           "slot": 3,
@@ -24694,7 +24757,34 @@
           "categoryName": "밀폐용기",
           "purchaseExp": "있음",
           "topBrand": "락앤락(LOCK&LOCK)",
-          "channel": ""
+          "channel": "쿠팡",
+          "q1Brands": [
+            "락앤락(LOCK&LOCK)",
+            "글라스락",
+            "지퍼락"
+          ],
+          "q3Adjectives": [
+            "친환경적이다.",
+            "알차다",
+            "대용량·기획 구성 가성비 좋음."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "락앤락(LOCK&LOCK)",
+              "adjective": "친환경적이다."
+            },
+            {
+              "col": 2,
+              "brand": "글라스락",
+              "adjective": "알차다"
+            },
+            {
+              "col": 3,
+              "brand": "지퍼락",
+              "adjective": "대용량·기획 구성 가성비 좋음."
+            }
+          ]
         },
         {
           "slot": 4,
@@ -24702,7 +24792,42 @@
           "categoryName": "유산균제품",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "듀오락(쎌바이오텍인터내셔날)",
+            "락토핏(종근당건강)",
+            "여에스더유산균(에스더포뮬러)"
+          ],
+          "q3Adjectives": [
+            "유익한 편",
+            "가성비좋은",
+            "체력과 컨디션 관리에 딱임"
+          ],
+          "q3Reasons": [
+            "포장이 위생적이고 휴대하기 편해서.",
+            "타 제품과 비슷한 편이다",
+            "큰 불편 없이 평범해요"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "듀오락(쎌바이오텍인터내셔날)",
+              "adjective": "유익한 편",
+              "reason": "포장이 위생적이고 휴대하기 편해서."
+            },
+            {
+              "col": 2,
+              "brand": "락토핏(종근당건강)",
+              "adjective": "가성비좋은",
+              "reason": "타 제품과 비슷한 편이다"
+            },
+            {
+              "col": 3,
+              "brand": "여에스더유산균(에스더포뮬러)",
+              "adjective": "체력과 컨디션 관리에 딱임",
+              "reason": "큰 불편 없이 평범해요"
+            }
+          ]
         },
         {
           "slot": 5,
@@ -24710,7 +24835,34 @@
           "categoryName": "여성유산균(질건강유산균)",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "유한양행(엘레나 질건강 유산균)",
+            "락토핏(생유산균 이브)",
+            "뉴오리진(이너플로라)"
+          ],
+          "q3Adjectives": [
+            "부모님께 드리기 좋은 편",
+            "간편한",
+            "탄탄하다"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "유한양행(엘레나 질건강 유산균)",
+              "adjective": "부모님께 드리기 좋은 편"
+            },
+            {
+              "col": 2,
+              "brand": "락토핏(생유산균 이브)",
+              "adjective": "간편한"
+            },
+            {
+              "col": 3,
+              "brand": "뉴오리진(이너플로라)",
+              "adjective": "탄탄하다"
+            }
+          ]
         },
         {
           "slot": 6,
@@ -24718,7 +24870,42 @@
           "categoryName": "미용의료 플랫폼",
           "purchaseExp": "있음",
           "topBrand": "강남언니",
-          "channel": ""
+          "channel": "모바일 공식 앱",
+          "q1Brands": [
+            "강남언니",
+            "바비톡",
+            "여신티켓"
+          ],
+          "q3Adjectives": [
+            "대중적이다",
+            "직관적이에요",
+            "알찬"
+          ],
+          "q3Reasons": [
+            "할인 쿠폰과 멤버십 혜택이 실속 있음",
+            "앱 사용이 직관적이고 검색·결제가 빨라요",
+            "검수나 안전결제 시스템이 믿음직하다."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "강남언니",
+              "adjective": "대중적이다",
+              "reason": "할인 쿠폰과 멤버십 혜택이 실속 있음"
+            },
+            {
+              "col": 2,
+              "brand": "바비톡",
+              "adjective": "직관적이에요",
+              "reason": "앱 사용이 직관적이고 검색·결제가 빨라요"
+            },
+            {
+              "col": 3,
+              "brand": "여신티켓",
+              "adjective": "알찬",
+              "reason": "검수나 안전결제 시스템이 믿음직하다."
+            }
+          ]
         },
         {
           "slot": 7,
@@ -24726,7 +24913,34 @@
           "categoryName": "헤어&뷰티브랜드샵",
           "purchaseExp": "있음",
           "topBrand": "준오헤어",
-          "channel": ""
+          "channel": "쿠팡",
+          "q1Brands": [
+            "준오헤어",
+            "차홍룸",
+            "이가자헤어비스"
+          ],
+          "q3Adjectives": [
+            "가성비가 좋아요",
+            "은은한 향이 오래가다.",
+            "개운한 편"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "준오헤어",
+              "adjective": "가성비가 좋아요"
+            },
+            {
+              "col": 2,
+              "brand": "차홍룸",
+              "adjective": "은은한 향이 오래가다."
+            },
+            {
+              "col": 3,
+              "brand": "이가자헤어비스",
+              "adjective": "개운한 편"
+            }
+          ]
         },
         {
           "slot": 8,
@@ -24734,7 +24948,34 @@
           "categoryName": "모바일뱅킹",
           "purchaseExp": "있음",
           "topBrand": "토스",
-          "channel": ""
+          "channel": "공식 홈페이지",
+          "q1Brands": [
+            "토스",
+            "KB스타뱅킹(KB국민은행)",
+            "kakao bank(카카오)"
+          ],
+          "q3Adjectives": [
+            "빠르다",
+            "친숙한 편",
+            "쾌적해서."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "토스",
+              "adjective": "빠르다"
+            },
+            {
+              "col": 2,
+              "brand": "KB스타뱅킹(KB국민은행)",
+              "adjective": "친숙한 편"
+            },
+            {
+              "col": 3,
+              "brand": "kakao bank(카카오)",
+              "adjective": "쾌적해서."
+            }
+          ]
         },
         {
           "slot": 9,
@@ -24742,7 +24983,35 @@
           "categoryName": "자동차배터리",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "로케트 배터리",
+            "델코",
+            "아트라스BX",
+            "쏠라이트"
+          ],
+          "q3Adjectives": [
+            "세련됨",
+            "인프라와 네트워크가 넓다",
+            "빨라서"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "로케트 배터리",
+              "adjective": "세련됨"
+            },
+            {
+              "col": 2,
+              "brand": "델코",
+              "adjective": "인프라와 네트워크가 넓다"
+            },
+            {
+              "col": 3,
+              "brand": "아트라스BX",
+              "adjective": "빨라서"
+            }
+          ]
         },
         {
           "slot": 10,
@@ -24750,7 +25019,43 @@
           "categoryName": "대형호텔",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "신라호텔 서울",
+            "롯데호텔 서울",
+            "웨스틴조선호텔 서울",
+            "그랜드 하얏트 서울(남산)"
+          ],
+          "q3Adjectives": [
+            "합리적이고 실속 있는 구성.",
+            "기분좋은 편",
+            "다양해요."
+          ],
+          "q3Reasons": [
+            "직원 응대와 서비스가 친절하고 세심하기 때문",
+            "성수기 혼잡 외엔 평범하다.",
+            "익숙하지만 보통이에요"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "신라호텔 서울",
+              "adjective": "합리적이고 실속 있는 구성.",
+              "reason": "직원 응대와 서비스가 친절하고 세심하기 때문"
+            },
+            {
+              "col": 2,
+              "brand": "롯데호텔 서울",
+              "adjective": "기분좋은 편",
+              "reason": "성수기 혼잡 외엔 평범하다."
+            },
+            {
+              "col": 3,
+              "brand": "웨스틴조선호텔 서울",
+              "adjective": "다양해요.",
+              "reason": "익숙하지만 보통이에요"
+            }
+          ]
         },
         {
           "slot": 11,
@@ -24758,7 +25063,35 @@
           "categoryName": "수산가공식품",
           "purchaseExp": "있음",
           "topBrand": "삼진어묵",
-          "channel": ""
+          "channel": "GS25",
+          "q1Brands": [
+            "삼진어묵",
+            "고래사어묵",
+            "대림鮮(선)어묵",
+            "한성 크래미"
+          ],
+          "q3Adjectives": [
+            "남녀노소 호불호 없는 맛.",
+            "고소해요.",
+            "반찬 걱정 덜어줘서 편한"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "삼진어묵",
+              "adjective": "남녀노소 호불호 없는 맛."
+            },
+            {
+              "col": 2,
+              "brand": "고래사어묵",
+              "adjective": "고소해요."
+            },
+            {
+              "col": 3,
+              "brand": "대림鮮(선)어묵",
+              "adjective": "반찬 걱정 덜어줘서 편한"
+            }
+          ]
         },
         {
           "slot": 12,
@@ -24766,7 +25099,42 @@
           "categoryName": "중고차플랫폼",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "케이카(Kcar)",
+            "엔카",
+            "헤이딜러"
+          ],
+          "q3Adjectives": [
+            "효율적인 편",
+            "만족도가 높은 서비스.",
+            "리뷰와 후기가 풍부해서"
+          ],
+          "q3Reasons": [
+            "보통 수준의 플랫폼임.",
+            "익숙해서 무난하게 씀",
+            "타 앱과 큰 차이가 없어서"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "케이카(Kcar)",
+              "adjective": "효율적인 편",
+              "reason": "보통 수준의 플랫폼임."
+            },
+            {
+              "col": 2,
+              "brand": "엔카",
+              "adjective": "만족도가 높은 서비스.",
+              "reason": "익숙해서 무난하게 씀"
+            },
+            {
+              "col": 3,
+              "brand": "헤이딜러",
+              "adjective": "리뷰와 후기가 풍부해서",
+              "reason": "타 앱과 큰 차이가 없어서"
+            }
+          ]
         },
         {
           "slot": 13,
@@ -24774,7 +25142,34 @@
           "categoryName": "벽지",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "LX하우시스 지인(Z:IN) 벽지",
+            "개나리 벽지",
+            "KCC 신한 벽지"
+          ],
+          "q3Adjectives": [
+            "잔고장·하자 없이 안정적임.",
+            "만족스러워요",
+            "꼼꼼한 느낌"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "LX하우시스 지인(Z:IN) 벽지",
+              "adjective": "잔고장·하자 없이 안정적임."
+            },
+            {
+              "col": 2,
+              "brand": "개나리 벽지",
+              "adjective": "만족스러워요"
+            },
+            {
+              "col": 3,
+              "brand": "KCC 신한 벽지",
+              "adjective": "꼼꼼한 느낌"
+            }
+          ]
         },
         {
           "slot": 14,
@@ -24782,7 +25177,34 @@
           "categoryName": "조미김",
           "purchaseExp": "있음",
           "topBrand": "동원 양반김",
-          "channel": ""
+          "channel": "쿠팡",
+          "q1Brands": [
+            "동원 양반김",
+            "비비고 김",
+            "광천김"
+          ],
+          "q3Adjectives": [
+            "양념과 맛의 밸런스가 좋은 편",
+            "맛있다",
+            "익숙하다."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "동원 양반김",
+              "adjective": "양념과 맛의 밸런스가 좋은 편"
+            },
+            {
+              "col": 2,
+              "brand": "비비고 김",
+              "adjective": "맛있다"
+            },
+            {
+              "col": 3,
+              "brand": "광천김",
+              "adjective": "익숙하다."
+            }
+          ]
         },
         {
           "slot": 15,
@@ -24790,7 +25212,34 @@
           "categoryName": "즉석밥",
           "purchaseExp": "있음",
           "topBrand": "CJ제일제당 햇반",
-          "channel": ""
+          "channel": "편의점",
+          "q1Brands": [
+            "CJ제일제당 햇반",
+            "오뚜기 맛있는 오뚜기밥",
+            "동원 쎈쿡"
+          ],
+          "q3Adjectives": [
+            "출출할 때 제일 먼저 생각남.",
+            "착한기업",
+            "종류가 다양한 느낌"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "CJ제일제당 햇반",
+              "adjective": "출출할 때 제일 먼저 생각남."
+            },
+            {
+              "col": 2,
+              "brand": "오뚜기 맛있는 오뚜기밥",
+              "adjective": "착한기업"
+            },
+            {
+              "col": 3,
+              "brand": "동원 쎈쿡",
+              "adjective": "종류가 다양한 느낌"
+            }
+          ]
         },
         {
           "slot": 16,
@@ -24798,7 +25247,34 @@
           "categoryName": "구호개발단체(NGO)",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "유니세프",
+            "월드비전",
+            "굿네이버스"
+          ],
+          "q3Adjectives": [
+            "내역 안내와 소통이 깔끔해요.",
+            "세심하고 친절한 케어",
+            "안심된 편"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "유니세프",
+              "adjective": "내역 안내와 소통이 깔끔해요."
+            },
+            {
+              "col": 2,
+              "brand": "월드비전",
+              "adjective": "세심하고 친절한 케어"
+            },
+            {
+              "col": 3,
+              "brand": "굿네이버스",
+              "adjective": "안심된 편"
+            }
+          ]
         },
         {
           "slot": 17,
@@ -24806,7 +25282,35 @@
           "categoryName": "그릭요거트",
           "purchaseExp": "있음",
           "topBrand": "요즘(YOZM) 그릭요거트",
-          "channel": ""
+          "channel": "이마트",
+          "q1Brands": [
+            "요즘(YOZM) 그릭요거트",
+            "그릭데이 그릭요거트",
+            "매일바이오 그릭요거트",
+            "후디스 그릭요거트"
+          ],
+          "q3Adjectives": [
+            "남녀노소 좋아하는 맛",
+            "신선한 느낌",
+            "신선도가 잘 유지됨."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "요즘(YOZM) 그릭요거트",
+              "adjective": "남녀노소 좋아하는 맛"
+            },
+            {
+              "col": 2,
+              "brand": "그릭데이 그릭요거트",
+              "adjective": "신선한 느낌"
+            },
+            {
+              "col": 3,
+              "brand": "매일바이오 그릭요거트",
+              "adjective": "신선도가 잘 유지됨."
+            }
+          ]
         },
         {
           "slot": 18,
@@ -24814,7 +25318,34 @@
           "categoryName": "침대",
           "purchaseExp": "있음",
           "topBrand": "시몬스",
-          "channel": ""
+          "channel": "공식 온라인몰",
+          "q1Brands": [
+            "시몬스",
+            "에이스침대",
+            "템퍼 매트리스"
+          ],
+          "q3Adjectives": [
+            "고급스러운 느낌",
+            "튼튼해서.",
+            "합리적이다."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "시몬스",
+              "adjective": "고급스러운 느낌"
+            },
+            {
+              "col": 2,
+              "brand": "에이스침대",
+              "adjective": "튼튼해서."
+            },
+            {
+              "col": 3,
+              "brand": "템퍼 매트리스",
+              "adjective": "합리적이다."
+            }
+          ]
         },
         {
           "slot": 19,
@@ -24822,7 +25353,35 @@
           "categoryName": "부동산플랫폼",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "직방",
+            "네이버페이 부동산",
+            "호갱노노",
+            "다방"
+          ],
+          "q3Adjectives": [
+            "한눈에 비교하기 쉬워서.",
+            "실용적인 느낌",
+            "트렌디해요"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "직방",
+              "adjective": "한눈에 비교하기 쉬워서."
+            },
+            {
+              "col": 2,
+              "brand": "네이버페이 부동산",
+              "adjective": "실용적인 느낌"
+            },
+            {
+              "col": 3,
+              "brand": "호갱노노",
+              "adjective": "트렌디해요"
+            }
+          ]
         },
         {
           "slot": 20,
@@ -24830,13 +25389,42 @@
           "categoryName": "대형커피전문점",
           "purchaseExp": "있음",
           "topBrand": "스타벅스",
-          "channel": ""
+          "channel": "배달의민족",
+          "q1Brands": [
+            "스타벅스",
+            "투썸플레이스",
+            "이디야커피",
+            "폴 바셋"
+          ],
+          "q3Adjectives": [
+            "유명한",
+            "디저트맛있음",
+            "무난한 느낌"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "스타벅스",
+              "adjective": "유명한"
+            },
+            {
+              "col": 2,
+              "brand": "투썸플레이스",
+              "adjective": "디저트맛있음"
+            },
+            {
+              "col": 3,
+              "brand": "이디야커피",
+              "adjective": "무난한 느낌"
+            }
+          ]
         }
       ],
-      "status": "신상등록·스캔완료",
-      "quotaStatus": "scanned",
-      "progress": "3%",
-      "scannedAt": "2026-12-08T02:07:27.436Z"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "scannedAt": "2026-12-08T02:07:27.436Z",
+      "completedAt": "2026-12-10T01:27:38.207Z"
     },
     {
       "index": 90,
@@ -24873,7 +25461,42 @@
           "categoryName": "SPA",
           "purchaseExp": "있음",
           "topBrand": "UNIQLO(유니클로)",
-          "channel": ""
+          "channel": "공식 온라인몰",
+          "q1Brands": [
+            "UNIQLO(유니클로)",
+            "TOP10(탑텐)",
+            "SPAO(스파오)"
+          ],
+          "q3Adjectives": [
+            "실용적임.",
+            "무난해요",
+            "소재가 탄탄한 느낌"
+          ],
+          "q3Reasons": [
+            "원단 소재와 박음질 마감이 탄탄함",
+            "어디서나 흔히 볼 수 있어 무난해서",
+            "디자인과 품질이 무난함."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "UNIQLO(유니클로)",
+              "adjective": "실용적임.",
+              "reason": "원단 소재와 박음질 마감이 탄탄함"
+            },
+            {
+              "col": 2,
+              "brand": "TOP10(탑텐)",
+              "adjective": "무난해요",
+              "reason": "어디서나 흔히 볼 수 있어 무난해서"
+            },
+            {
+              "col": 3,
+              "brand": "SPAO(스파오)",
+              "adjective": "소재가 탄탄한 느낌",
+              "reason": "디자인과 품질이 무난함."
+            }
+          ]
         },
         {
           "slot": 2,
@@ -24881,7 +25504,35 @@
           "categoryName": "우유",
           "purchaseExp": "있음",
           "topBrand": "매일 우유",
-          "channel": ""
+          "channel": "이마트",
+          "q1Brands": [
+            "매일 우유",
+            "서울 우유",
+            "남양 맛있는우유 GT",
+            "연세 우유"
+          ],
+          "q3Adjectives": [
+            "건강한",
+            "친숙한 느낌",
+            "꾸준하다."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "매일 우유",
+              "adjective": "건강한"
+            },
+            {
+              "col": 2,
+              "brand": "서울 우유",
+              "adjective": "친숙한 느낌"
+            },
+            {
+              "col": 3,
+              "brand": "남양 맛있는우유 GT",
+              "adjective": "꾸준하다."
+            }
+          ]
         },
         {
           "slot": 3,
@@ -24889,7 +25540,43 @@
           "categoryName": "종합영양제",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "아로나민",
+            "임팩타민",
+            "비맥스",
+            "센트룸"
+          ],
+          "q3Adjectives": [
+            "목넘김이 편한 편",
+            "대중적이다",
+            "맛이 거부감 없다."
+          ],
+          "q3Reasons": [
+            "성분과 가격이 무난하다",
+            "무난하고 대중적이다.",
+            "오랫동안 검증된 건강 브랜드라서"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "아로나민",
+              "adjective": "목넘김이 편한 편",
+              "reason": "성분과 가격이 무난하다"
+            },
+            {
+              "col": 2,
+              "brand": "임팩타민",
+              "adjective": "대중적이다",
+              "reason": "무난하고 대중적이다."
+            },
+            {
+              "col": 3,
+              "brand": "비맥스",
+              "adjective": "맛이 거부감 없다.",
+              "reason": "오랫동안 검증된 건강 브랜드라서"
+            }
+          ]
         },
         {
           "slot": 4,
@@ -24897,7 +25584,34 @@
           "categoryName": "주스",
           "purchaseExp": "있음",
           "topBrand": "델몬트",
-          "channel": ""
+          "channel": "컬리",
+          "q1Brands": [
+            "델몬트",
+            "롯데칠성 델몬트",
+            "미닛메이드"
+          ],
+          "q3Adjectives": [
+            "어디서나 사기 쉽다.",
+            "진한 편",
+            "인기가 많다"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "델몬트",
+              "adjective": "어디서나 사기 쉽다."
+            },
+            {
+              "col": 2,
+              "brand": "롯데칠성 델몬트",
+              "adjective": "진한 편"
+            },
+            {
+              "col": 3,
+              "brand": "미닛메이드",
+              "adjective": "인기가 많다"
+            }
+          ]
         },
         {
           "slot": 5,
@@ -24905,15 +25619,85 @@
           "categoryName": "여성화장품",
           "purchaseExp": "있음",
           "topBrand": "설화수",
-          "channel": ""
+          "channel": "백화점 매장",
+          "q1Brands": [
+            "설화수",
+            "헤라",
+            "에스티로더"
+          ],
+          "q3Adjectives": [
+            "보습력이 좋음.",
+            "유수분 밸런스가 깔끔해요",
+            "우아하다."
+          ],
+          "q3Reasons": [
+            "트러블 걱정 없이 안심됨",
+            "계절 상관없이 데일리로 쓰기 좋기 때문",
+            "보통 수준의 화장품임."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "설화수",
+              "adjective": "보습력이 좋음.",
+              "reason": "트러블 걱정 없이 안심됨"
+            },
+            {
+              "col": 2,
+              "brand": "헤라",
+              "adjective": "유수분 밸런스가 깔끔해요",
+              "reason": "계절 상관없이 데일리로 쓰기 좋기 때문"
+            },
+            {
+              "col": 3,
+              "brand": "에스티로더",
+              "adjective": "우아하다.",
+              "reason": "보통 수준의 화장품임."
+            }
+          ]
         },
         {
           "slot": 6,
           "industryKey": "545",
           "categoryName": "일반 승용차(일반 세단, 해치백)",
           "purchaseExp": "있음",
-          "topBrand": "기아 K5",
-          "channel": ""
+          "topBrand": "4) 기아 K5",
+          "channel": "공식 대리점 전시장 방문",
+          "q1Brands": [
+            "기아 K5",
+            "현대 그랜저",
+            "제네시스 G시리즈(G70·G80)"
+          ],
+          "q3Adjectives": [
+            "세련된 느낌",
+            "만족도가 높은 브랜드.",
+            "중후한"
+          ],
+          "q3Reasons": [
+            "겨울철이나 장거리 운행에도 든든함",
+            "예약과 대여·이용 절차가 간편해서",
+            "성능과 서비스가 무난하다."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "기아 K5",
+              "adjective": "세련된 느낌",
+              "reason": "겨울철이나 장거리 운행에도 든든함"
+            },
+            {
+              "col": 2,
+              "brand": "현대 그랜저",
+              "adjective": "만족도가 높은 브랜드.",
+              "reason": "예약과 대여·이용 절차가 간편해서"
+            },
+            {
+              "col": 3,
+              "brand": "제네시스 G시리즈(G70·G80)",
+              "adjective": "중후한",
+              "reason": "성능과 서비스가 무난하다."
+            }
+          ]
         },
         {
           "slot": 7,
@@ -24921,7 +25705,34 @@
           "categoryName": "가상자산거래소",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "빗썸",
+            "업비트",
+            "코인원"
+          ],
+          "q3Adjectives": [
+            "빠른",
+            "정확해서",
+            "상담과 관리가 꼼꼼한 느낌"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "빗썸",
+              "adjective": "빠른"
+            },
+            {
+              "col": 2,
+              "brand": "업비트",
+              "adjective": "정확해서"
+            },
+            {
+              "col": 3,
+              "brand": "코인원",
+              "adjective": "상담과 관리가 꼼꼼한 느낌"
+            }
+          ]
         },
         {
           "slot": 8,
@@ -24929,7 +25740,34 @@
           "categoryName": "밀폐용기",
           "purchaseExp": "있음",
           "topBrand": "락앤락(LOCK&LOCK)",
-          "channel": ""
+          "channel": "쿠팡",
+          "q1Brands": [
+            "락앤락(LOCK&LOCK)",
+            "글라스락",
+            "지퍼락"
+          ],
+          "q3Adjectives": [
+            "성능좋아요.",
+            "깨끗한 느낌",
+            "순해요"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "락앤락(LOCK&LOCK)",
+              "adjective": "성능좋아요."
+            },
+            {
+              "col": 2,
+              "brand": "글라스락",
+              "adjective": "깨끗한 느낌"
+            },
+            {
+              "col": 3,
+              "brand": "지퍼락",
+              "adjective": "순해요"
+            }
+          ]
         },
         {
           "slot": 9,
@@ -24937,7 +25775,42 @@
           "categoryName": "시니어리빙케어",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "KB골든라이프케어",
+            "삼성노블라이프",
+            "신한라이프케어"
+          ],
+          "q3Adjectives": [
+            "꼼꼼해서.",
+            "희망을 주는 이미지",
+            "성실해요"
+          ],
+          "q3Reasons": [
+            "보통 수준의 기관이라 생각하다",
+            "인지도가 높고 활동이 무난해요",
+            "실질적인 도움과 선한 영향력이 크기 때문"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "KB골든라이프케어",
+              "adjective": "꼼꼼해서.",
+              "reason": "보통 수준의 기관이라 생각하다"
+            },
+            {
+              "col": 2,
+              "brand": "삼성노블라이프",
+              "adjective": "희망을 주는 이미지",
+              "reason": "인지도가 높고 활동이 무난해요"
+            },
+            {
+              "col": 3,
+              "brand": "신한라이프케어",
+              "adjective": "성실해요",
+              "reason": "실질적인 도움과 선한 영향력이 크기 때문"
+            }
+          ]
         },
         {
           "slot": 10,
@@ -24945,7 +25818,34 @@
           "categoryName": "주유소",
           "purchaseExp": "있음",
           "topBrand": "SK주유소",
-          "channel": ""
+          "channel": "셀프주유소 직접 방문",
+          "q1Brands": [
+            "SK주유소",
+            "GS칼텍스",
+            "S-OIL"
+          ],
+          "q3Adjectives": [
+            "품격이 있어요.",
+            "스마트해서.",
+            "안정적이에요"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "SK주유소",
+              "adjective": "품격이 있어요."
+            },
+            {
+              "col": 2,
+              "brand": "GS칼텍스",
+              "adjective": "스마트해서."
+            },
+            {
+              "col": 3,
+              "brand": "S-OIL",
+              "adjective": "안정적이에요"
+            }
+          ]
         },
         {
           "slot": 11,
@@ -24953,7 +25853,34 @@
           "categoryName": "브랜드치킨전문점",
           "purchaseExp": "있음",
           "topBrand": "교촌치킨",
-          "channel": ""
+          "channel": "공식 모바일 앱 주문",
+          "q1Brands": [
+            "교촌치킨",
+            "BHC치킨",
+            "BBQ 치킨"
+          ],
+          "q3Adjectives": [
+            "짭조름한",
+            "트렌디함",
+            "고소한 느낌"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "교촌치킨",
+              "adjective": "짭조름한"
+            },
+            {
+              "col": 2,
+              "brand": "BHC치킨",
+              "adjective": "트렌디함"
+            },
+            {
+              "col": 3,
+              "brand": "BBQ 치킨",
+              "adjective": "고소한 느낌"
+            }
+          ]
         },
         {
           "slot": 12,
@@ -24961,7 +25888,35 @@
           "categoryName": "홈패션(침구류)",
           "purchaseExp": "있음",
           "topBrand": "이브자리",
-          "channel": ""
+          "channel": "백화점 매장",
+          "q1Brands": [
+            "이브자리",
+            "알레르망",
+            "세사리빙",
+            "까사미아"
+          ],
+          "q3Adjectives": [
+            "튼튼하다.",
+            "포근해요",
+            "안심된 편"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "이브자리",
+              "adjective": "튼튼하다."
+            },
+            {
+              "col": 2,
+              "brand": "알레르망",
+              "adjective": "포근해요"
+            },
+            {
+              "col": 3,
+              "brand": "세사리빙",
+              "adjective": "안심된 편"
+            }
+          ]
         },
         {
           "slot": 13,
@@ -24969,7 +25924,34 @@
           "categoryName": "아이스크림",
           "purchaseExp": "있음",
           "topBrand": "투게더",
-          "channel": ""
+          "channel": "홈플러스",
+          "q1Brands": [
+            "투게더",
+            "월드콘",
+            "메로나"
+          ],
+          "q3Adjectives": [
+            "만족스러운 편",
+            "식감과 풍미가 살아있음",
+            "간식으로 딱이다"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "투게더",
+              "adjective": "만족스러운 편"
+            },
+            {
+              "col": 2,
+              "brand": "월드콘",
+              "adjective": "식감과 풍미가 살아있음"
+            },
+            {
+              "col": 3,
+              "brand": "메로나",
+              "adjective": "간식으로 딱이다"
+            }
+          ]
         },
         {
           "slot": 14,
@@ -24977,7 +25959,34 @@
           "categoryName": "생성형 AI",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "Gemini",
+            "ChatGPT",
+            "Claude"
+          ],
+          "q3Adjectives": [
+            "문서 요약과 번역이 빨라서.",
+            "놀라운",
+            "유익함."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "Gemini",
+              "adjective": "문서 요약과 번역이 빨라서."
+            },
+            {
+              "col": 2,
+              "brand": "ChatGPT",
+              "adjective": "놀라운"
+            },
+            {
+              "col": 3,
+              "brand": "Claude",
+              "adjective": "유익함."
+            }
+          ]
         },
         {
           "slot": 15,
@@ -24985,7 +25994,42 @@
           "categoryName": "다이렉트자동차보험",
           "purchaseExp": "있음",
           "topBrand": "삼성화재다이렉트",
-          "channel": ""
+          "channel": "공식 홈페이지",
+          "q1Brands": [
+            "삼성화재다이렉트",
+            "DB손해보험다이렉트",
+            "현대해상다이렉트"
+          ],
+          "q3Adjectives": [
+            "체계적이에요",
+            "전문적인 상담이 체계적인",
+            "깔끔하다."
+          ],
+          "q3Reasons": [
+            "일처리가 빠르고 보안이 믿음직함.",
+            "모바일 앱이 빠르고 비대면 업무 처리가 편하다.",
+            "보상 청구와 고객 상담 처리가 신속 정확해서"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "삼성화재다이렉트",
+              "adjective": "체계적이에요",
+              "reason": "일처리가 빠르고 보안이 믿음직함."
+            },
+            {
+              "col": 2,
+              "brand": "DB손해보험다이렉트",
+              "adjective": "전문적인 상담이 체계적인",
+              "reason": "모바일 앱이 빠르고 비대면 업무 처리가 편하다."
+            },
+            {
+              "col": 3,
+              "brand": "현대해상다이렉트",
+              "adjective": "깔끔하다.",
+              "reason": "보상 청구와 고객 상담 처리가 신속 정확해서"
+            }
+          ]
         },
         {
           "slot": 16,
@@ -24993,7 +26037,35 @@
           "categoryName": "OTT플랫폼",
           "purchaseExp": "있음",
           "topBrand": "유튜브(구글)",
-          "channel": ""
+          "channel": "공식 웹사이트",
+          "q1Brands": [
+            "유튜브(구글)",
+            "넷플릭스(넷플릭스서비시스코리아)",
+            "티빙(CJ E&M)",
+            "쿠팡플레이(쿠팡)"
+          ],
+          "q3Adjectives": [
+            "오리지널 콘텐츠가 탄탄해서",
+            "여가 시간에 늘 켜게 됨",
+            "생생해서."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "유튜브(구글)",
+              "adjective": "오리지널 콘텐츠가 탄탄해서"
+            },
+            {
+              "col": 2,
+              "brand": "넷플릭스(넷플릭스서비시스코리아)",
+              "adjective": "여가 시간에 늘 켜게 됨"
+            },
+            {
+              "col": 3,
+              "brand": "티빙(CJ E&M)",
+              "adjective": "생생해서."
+            }
+          ]
         },
         {
           "slot": 17,
@@ -25001,7 +26073,42 @@
           "categoryName": "치약",
           "purchaseExp": "있음",
           "topBrand": "2080치약",
-          "channel": ""
+          "channel": "동네슈퍼",
+          "q1Brands": [
+            "2080치약",
+            "페리오",
+            "메디안"
+          ],
+          "q3Adjectives": [
+            "합리적인",
+            "편리함.",
+            "집집마다 쓰는 국민 브랜드."
+          ],
+          "q3Reasons": [
+            "가성비가 좋고 구매하기 쉬워서.",
+            "칫솔모가 탄탄하고 잇몸에 부드러워서",
+            "자극이 과하지 않고 깔끔해서."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "2080치약",
+              "adjective": "합리적인",
+              "reason": "가성비가 좋고 구매하기 쉬워서."
+            },
+            {
+              "col": 2,
+              "brand": "페리오",
+              "adjective": "편리함.",
+              "reason": "칫솔모가 탄탄하고 잇몸에 부드러워서"
+            },
+            {
+              "col": 3,
+              "brand": "메디안",
+              "adjective": "집집마다 쓰는 국민 브랜드.",
+              "reason": "자극이 과하지 않고 깔끔해서."
+            }
+          ]
         },
         {
           "slot": 18,
@@ -25009,7 +26116,43 @@
           "categoryName": "가정용바닥재",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "LX하우시스 지인(Z:IN)",
+            "동화자연마루",
+            "KCC 홈씨씨 숲",
+            "한샘 바닥재"
+          ],
+          "q3Adjectives": [
+            "효율적이다.",
+            "집안 분위기가 한결 밝아짐",
+            "디자인이 감각적이다"
+          ],
+          "q3Reasons": [
+            "인지도는 있으나 보통이다",
+            "브랜드 공신력과 브랜드 가치가 높아서",
+            "평범하게 쓸 만한 편이에요"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "LX하우시스 지인(Z:IN)",
+              "adjective": "효율적이다.",
+              "reason": "인지도는 있으나 보통이다"
+            },
+            {
+              "col": 2,
+              "brand": "동화자연마루",
+              "adjective": "집안 분위기가 한결 밝아짐",
+              "reason": "브랜드 공신력과 브랜드 가치가 높아서"
+            },
+            {
+              "col": 3,
+              "brand": "KCC 홈씨씨 숲",
+              "adjective": "디자인이 감각적이다",
+              "reason": "평범하게 쓸 만한 편이에요"
+            }
+          ]
         },
         {
           "slot": 19,
@@ -25017,7 +26160,42 @@
           "categoryName": "대형호텔",
           "purchaseExp": "있음",
           "topBrand": "신라호텔 서울",
-          "channel": ""
+          "channel": "공식 홈페이지 예약",
+          "q1Brands": [
+            "신라호텔 서울",
+            "롯데호텔 서울",
+            "웨스틴조선호텔 서울"
+          ],
+          "q3Adjectives": [
+            "활기차다.",
+            "기분좋아서",
+            "안전 관리가 철저해 믿음직함."
+          ],
+          "q3Reasons": [
+            "일정과 프로그램 구성이 체계적이다.",
+            "시설과 서비스가 무난하다",
+            "가격 대비 보통 수준이에요"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "신라호텔 서울",
+              "adjective": "활기차다.",
+              "reason": "일정과 프로그램 구성이 체계적이다."
+            },
+            {
+              "col": 2,
+              "brand": "롯데호텔 서울",
+              "adjective": "기분좋아서",
+              "reason": "시설과 서비스가 무난하다"
+            },
+            {
+              "col": 3,
+              "brand": "웨스틴조선호텔 서울",
+              "adjective": "안전 관리가 철저해 믿음직함.",
+              "reason": "가격 대비 보통 수준이에요"
+            }
+          ]
         },
         {
           "slot": 20,
@@ -25025,13 +26203,49 @@
           "categoryName": "콘도/리조트",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "소노호텔&리조트",
+            "한화리조트",
+            "롯데리조트"
+          ],
+          "q3Adjectives": [
+            "안심됨",
+            "세심한 편",
+            "여유로워서"
+          ],
+          "q3Reasons": [
+            "무난하게 다녀올 만해서",
+            "특별한 단점 없이 무난하다.",
+            "성수기 혼잡 외엔 평범해서."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "소노호텔&리조트",
+              "adjective": "안심됨",
+              "reason": "무난하게 다녀올 만해서"
+            },
+            {
+              "col": 2,
+              "brand": "한화리조트",
+              "adjective": "세심한 편",
+              "reason": "특별한 단점 없이 무난하다."
+            },
+            {
+              "col": 3,
+              "brand": "롯데리조트",
+              "adjective": "여유로워서",
+              "reason": "성수기 혼잡 외엔 평범해서."
+            }
+          ]
         }
       ],
-      "status": "신상등록·스캔완료",
-      "quotaStatus": "scanned",
-      "progress": "3%",
-      "scannedAt": "2026-12-08T02:07:41.465Z"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "scannedAt": "2026-12-08T02:07:41.465Z",
+      "completedAt": "2026-12-10T01:35:06.091Z"
     },
     {
       "index": 91,
@@ -82531,7 +83745,34 @@
           "categoryName": "패션주얼리전문점",
           "purchaseExp": "있음",
           "topBrand": "스와로브스키",
-          "channel": ""
+          "channel": "직영 오프라인 매장",
+          "q1Brands": [
+            "스와로브스키",
+            "제이에스티나",
+            "판도라"
+          ],
+          "q3Adjectives": [
+            "패키지 포장이 고급스러워서.",
+            "사랑스럽다.",
+            "예뻐요"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "스와로브스키",
+              "adjective": "패키지 포장이 고급스러워서."
+            },
+            {
+              "col": 2,
+              "brand": "제이에스티나",
+              "adjective": "사랑스럽다."
+            },
+            {
+              "col": 3,
+              "brand": "판도라",
+              "adjective": "예뻐요"
+            }
+          ]
         },
         {
           "slot": 2,
@@ -82539,7 +83780,43 @@
           "categoryName": "종합병원",
           "purchaseExp": "있음",
           "topBrand": "세브란스병원",
-          "channel": ""
+          "channel": "병원 직접 방문",
+          "q1Brands": [
+            "세브란스병원",
+            "서울아산병원",
+            "삼성서울병원",
+            "서울대학교병원"
+          ],
+          "q3Adjectives": [
+            "가족 건강 맡기기 든든한",
+            "차분해요.",
+            "시설이 현대적인 느낌"
+          ],
+          "q3Reasons": [
+            "진료가 꼼꼼하고 신뢰가 감.",
+            "규모는 크지만 대기 등은 보통이라서.",
+            "접근성은 보통이다"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "세브란스병원",
+              "adjective": "가족 건강 맡기기 든든한",
+              "reason": "진료가 꼼꼼하고 신뢰가 감."
+            },
+            {
+              "col": 2,
+              "brand": "서울아산병원",
+              "adjective": "차분해요.",
+              "reason": "규모는 크지만 대기 등은 보통이라서."
+            },
+            {
+              "col": 3,
+              "brand": "삼성서울병원",
+              "adjective": "시설이 현대적인 느낌",
+              "reason": "접근성은 보통이다"
+            }
+          ]
         },
         {
           "slot": 3,
@@ -82547,7 +83824,34 @@
           "categoryName": "밀폐용기",
           "purchaseExp": "있음",
           "topBrand": "락앤락(LOCK&LOCK)",
-          "channel": ""
+          "channel": "쿠팡",
+          "q1Brands": [
+            "락앤락(LOCK&LOCK)",
+            "글라스락",
+            "지퍼락"
+          ],
+          "q3Adjectives": [
+            "친환경적이다.",
+            "알차다",
+            "대용량·기획 구성 가성비 좋음."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "락앤락(LOCK&LOCK)",
+              "adjective": "친환경적이다."
+            },
+            {
+              "col": 2,
+              "brand": "글라스락",
+              "adjective": "알차다"
+            },
+            {
+              "col": 3,
+              "brand": "지퍼락",
+              "adjective": "대용량·기획 구성 가성비 좋음."
+            }
+          ]
         },
         {
           "slot": 4,
@@ -82555,7 +83859,42 @@
           "categoryName": "유산균제품",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "듀오락(쎌바이오텍인터내셔날)",
+            "락토핏(종근당건강)",
+            "여에스더유산균(에스더포뮬러)"
+          ],
+          "q3Adjectives": [
+            "유익한 편",
+            "가성비좋은",
+            "체력과 컨디션 관리에 딱임"
+          ],
+          "q3Reasons": [
+            "포장이 위생적이고 휴대하기 편해서.",
+            "타 제품과 비슷한 편이다",
+            "큰 불편 없이 평범해요"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "듀오락(쎌바이오텍인터내셔날)",
+              "adjective": "유익한 편",
+              "reason": "포장이 위생적이고 휴대하기 편해서."
+            },
+            {
+              "col": 2,
+              "brand": "락토핏(종근당건강)",
+              "adjective": "가성비좋은",
+              "reason": "타 제품과 비슷한 편이다"
+            },
+            {
+              "col": 3,
+              "brand": "여에스더유산균(에스더포뮬러)",
+              "adjective": "체력과 컨디션 관리에 딱임",
+              "reason": "큰 불편 없이 평범해요"
+            }
+          ]
         },
         {
           "slot": 5,
@@ -82563,7 +83902,34 @@
           "categoryName": "여성유산균(질건강유산균)",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "유한양행(엘레나 질건강 유산균)",
+            "락토핏(생유산균 이브)",
+            "뉴오리진(이너플로라)"
+          ],
+          "q3Adjectives": [
+            "부모님께 드리기 좋은 편",
+            "간편한",
+            "탄탄하다"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "유한양행(엘레나 질건강 유산균)",
+              "adjective": "부모님께 드리기 좋은 편"
+            },
+            {
+              "col": 2,
+              "brand": "락토핏(생유산균 이브)",
+              "adjective": "간편한"
+            },
+            {
+              "col": 3,
+              "brand": "뉴오리진(이너플로라)",
+              "adjective": "탄탄하다"
+            }
+          ]
         },
         {
           "slot": 6,
@@ -82571,7 +83937,42 @@
           "categoryName": "미용의료 플랫폼",
           "purchaseExp": "있음",
           "topBrand": "강남언니",
-          "channel": ""
+          "channel": "모바일 공식 앱",
+          "q1Brands": [
+            "강남언니",
+            "바비톡",
+            "여신티켓"
+          ],
+          "q3Adjectives": [
+            "대중적이다",
+            "직관적이에요",
+            "알찬"
+          ],
+          "q3Reasons": [
+            "할인 쿠폰과 멤버십 혜택이 실속 있음",
+            "앱 사용이 직관적이고 검색·결제가 빨라요",
+            "검수나 안전결제 시스템이 믿음직하다."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "강남언니",
+              "adjective": "대중적이다",
+              "reason": "할인 쿠폰과 멤버십 혜택이 실속 있음"
+            },
+            {
+              "col": 2,
+              "brand": "바비톡",
+              "adjective": "직관적이에요",
+              "reason": "앱 사용이 직관적이고 검색·결제가 빨라요"
+            },
+            {
+              "col": 3,
+              "brand": "여신티켓",
+              "adjective": "알찬",
+              "reason": "검수나 안전결제 시스템이 믿음직하다."
+            }
+          ]
         },
         {
           "slot": 7,
@@ -82579,7 +83980,34 @@
           "categoryName": "헤어&뷰티브랜드샵",
           "purchaseExp": "있음",
           "topBrand": "준오헤어",
-          "channel": ""
+          "channel": "쿠팡",
+          "q1Brands": [
+            "준오헤어",
+            "차홍룸",
+            "이가자헤어비스"
+          ],
+          "q3Adjectives": [
+            "가성비가 좋아요",
+            "은은한 향이 오래가다.",
+            "개운한 편"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "준오헤어",
+              "adjective": "가성비가 좋아요"
+            },
+            {
+              "col": 2,
+              "brand": "차홍룸",
+              "adjective": "은은한 향이 오래가다."
+            },
+            {
+              "col": 3,
+              "brand": "이가자헤어비스",
+              "adjective": "개운한 편"
+            }
+          ]
         },
         {
           "slot": 8,
@@ -82587,7 +84015,34 @@
           "categoryName": "모바일뱅킹",
           "purchaseExp": "있음",
           "topBrand": "토스",
-          "channel": ""
+          "channel": "공식 홈페이지",
+          "q1Brands": [
+            "토스",
+            "KB스타뱅킹(KB국민은행)",
+            "kakao bank(카카오)"
+          ],
+          "q3Adjectives": [
+            "빠르다",
+            "친숙한 편",
+            "쾌적해서."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "토스",
+              "adjective": "빠르다"
+            },
+            {
+              "col": 2,
+              "brand": "KB스타뱅킹(KB국민은행)",
+              "adjective": "친숙한 편"
+            },
+            {
+              "col": 3,
+              "brand": "kakao bank(카카오)",
+              "adjective": "쾌적해서."
+            }
+          ]
         },
         {
           "slot": 9,
@@ -82595,7 +84050,35 @@
           "categoryName": "자동차배터리",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "로케트 배터리",
+            "델코",
+            "아트라스BX",
+            "쏠라이트"
+          ],
+          "q3Adjectives": [
+            "세련됨",
+            "인프라와 네트워크가 넓다",
+            "빨라서"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "로케트 배터리",
+              "adjective": "세련됨"
+            },
+            {
+              "col": 2,
+              "brand": "델코",
+              "adjective": "인프라와 네트워크가 넓다"
+            },
+            {
+              "col": 3,
+              "brand": "아트라스BX",
+              "adjective": "빨라서"
+            }
+          ]
         },
         {
           "slot": 10,
@@ -82603,7 +84086,43 @@
           "categoryName": "대형호텔",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "신라호텔 서울",
+            "롯데호텔 서울",
+            "웨스틴조선호텔 서울",
+            "그랜드 하얏트 서울(남산)"
+          ],
+          "q3Adjectives": [
+            "합리적이고 실속 있는 구성.",
+            "기분좋은 편",
+            "다양해요."
+          ],
+          "q3Reasons": [
+            "직원 응대와 서비스가 친절하고 세심하기 때문",
+            "성수기 혼잡 외엔 평범하다.",
+            "익숙하지만 보통이에요"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "신라호텔 서울",
+              "adjective": "합리적이고 실속 있는 구성.",
+              "reason": "직원 응대와 서비스가 친절하고 세심하기 때문"
+            },
+            {
+              "col": 2,
+              "brand": "롯데호텔 서울",
+              "adjective": "기분좋은 편",
+              "reason": "성수기 혼잡 외엔 평범하다."
+            },
+            {
+              "col": 3,
+              "brand": "웨스틴조선호텔 서울",
+              "adjective": "다양해요.",
+              "reason": "익숙하지만 보통이에요"
+            }
+          ]
         },
         {
           "slot": 11,
@@ -82611,7 +84130,35 @@
           "categoryName": "수산가공식품",
           "purchaseExp": "있음",
           "topBrand": "삼진어묵",
-          "channel": ""
+          "channel": "GS25",
+          "q1Brands": [
+            "삼진어묵",
+            "고래사어묵",
+            "대림鮮(선)어묵",
+            "한성 크래미"
+          ],
+          "q3Adjectives": [
+            "남녀노소 호불호 없는 맛.",
+            "고소해요.",
+            "반찬 걱정 덜어줘서 편한"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "삼진어묵",
+              "adjective": "남녀노소 호불호 없는 맛."
+            },
+            {
+              "col": 2,
+              "brand": "고래사어묵",
+              "adjective": "고소해요."
+            },
+            {
+              "col": 3,
+              "brand": "대림鮮(선)어묵",
+              "adjective": "반찬 걱정 덜어줘서 편한"
+            }
+          ]
         },
         {
           "slot": 12,
@@ -82619,7 +84166,42 @@
           "categoryName": "중고차플랫폼",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "케이카(Kcar)",
+            "엔카",
+            "헤이딜러"
+          ],
+          "q3Adjectives": [
+            "효율적인 편",
+            "만족도가 높은 서비스.",
+            "리뷰와 후기가 풍부해서"
+          ],
+          "q3Reasons": [
+            "보통 수준의 플랫폼임.",
+            "익숙해서 무난하게 씀",
+            "타 앱과 큰 차이가 없어서"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "케이카(Kcar)",
+              "adjective": "효율적인 편",
+              "reason": "보통 수준의 플랫폼임."
+            },
+            {
+              "col": 2,
+              "brand": "엔카",
+              "adjective": "만족도가 높은 서비스.",
+              "reason": "익숙해서 무난하게 씀"
+            },
+            {
+              "col": 3,
+              "brand": "헤이딜러",
+              "adjective": "리뷰와 후기가 풍부해서",
+              "reason": "타 앱과 큰 차이가 없어서"
+            }
+          ]
         },
         {
           "slot": 13,
@@ -82627,7 +84209,34 @@
           "categoryName": "벽지",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "LX하우시스 지인(Z:IN) 벽지",
+            "개나리 벽지",
+            "KCC 신한 벽지"
+          ],
+          "q3Adjectives": [
+            "잔고장·하자 없이 안정적임.",
+            "만족스러워요",
+            "꼼꼼한 느낌"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "LX하우시스 지인(Z:IN) 벽지",
+              "adjective": "잔고장·하자 없이 안정적임."
+            },
+            {
+              "col": 2,
+              "brand": "개나리 벽지",
+              "adjective": "만족스러워요"
+            },
+            {
+              "col": 3,
+              "brand": "KCC 신한 벽지",
+              "adjective": "꼼꼼한 느낌"
+            }
+          ]
         },
         {
           "slot": 14,
@@ -82635,7 +84244,34 @@
           "categoryName": "조미김",
           "purchaseExp": "있음",
           "topBrand": "동원 양반김",
-          "channel": ""
+          "channel": "쿠팡",
+          "q1Brands": [
+            "동원 양반김",
+            "비비고 김",
+            "광천김"
+          ],
+          "q3Adjectives": [
+            "양념과 맛의 밸런스가 좋은 편",
+            "맛있다",
+            "익숙하다."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "동원 양반김",
+              "adjective": "양념과 맛의 밸런스가 좋은 편"
+            },
+            {
+              "col": 2,
+              "brand": "비비고 김",
+              "adjective": "맛있다"
+            },
+            {
+              "col": 3,
+              "brand": "광천김",
+              "adjective": "익숙하다."
+            }
+          ]
         },
         {
           "slot": 15,
@@ -82643,7 +84279,34 @@
           "categoryName": "즉석밥",
           "purchaseExp": "있음",
           "topBrand": "CJ제일제당 햇반",
-          "channel": ""
+          "channel": "편의점",
+          "q1Brands": [
+            "CJ제일제당 햇반",
+            "오뚜기 맛있는 오뚜기밥",
+            "동원 쎈쿡"
+          ],
+          "q3Adjectives": [
+            "출출할 때 제일 먼저 생각남.",
+            "착한기업",
+            "종류가 다양한 느낌"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "CJ제일제당 햇반",
+              "adjective": "출출할 때 제일 먼저 생각남."
+            },
+            {
+              "col": 2,
+              "brand": "오뚜기 맛있는 오뚜기밥",
+              "adjective": "착한기업"
+            },
+            {
+              "col": 3,
+              "brand": "동원 쎈쿡",
+              "adjective": "종류가 다양한 느낌"
+            }
+          ]
         },
         {
           "slot": 16,
@@ -82651,7 +84314,34 @@
           "categoryName": "구호개발단체(NGO)",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "유니세프",
+            "월드비전",
+            "굿네이버스"
+          ],
+          "q3Adjectives": [
+            "내역 안내와 소통이 깔끔해요.",
+            "세심하고 친절한 케어",
+            "안심된 편"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "유니세프",
+              "adjective": "내역 안내와 소통이 깔끔해요."
+            },
+            {
+              "col": 2,
+              "brand": "월드비전",
+              "adjective": "세심하고 친절한 케어"
+            },
+            {
+              "col": 3,
+              "brand": "굿네이버스",
+              "adjective": "안심된 편"
+            }
+          ]
         },
         {
           "slot": 17,
@@ -82659,7 +84349,35 @@
           "categoryName": "그릭요거트",
           "purchaseExp": "있음",
           "topBrand": "요즘(YOZM) 그릭요거트",
-          "channel": ""
+          "channel": "이마트",
+          "q1Brands": [
+            "요즘(YOZM) 그릭요거트",
+            "그릭데이 그릭요거트",
+            "매일바이오 그릭요거트",
+            "후디스 그릭요거트"
+          ],
+          "q3Adjectives": [
+            "남녀노소 좋아하는 맛",
+            "신선한 느낌",
+            "신선도가 잘 유지됨."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "요즘(YOZM) 그릭요거트",
+              "adjective": "남녀노소 좋아하는 맛"
+            },
+            {
+              "col": 2,
+              "brand": "그릭데이 그릭요거트",
+              "adjective": "신선한 느낌"
+            },
+            {
+              "col": 3,
+              "brand": "매일바이오 그릭요거트",
+              "adjective": "신선도가 잘 유지됨."
+            }
+          ]
         },
         {
           "slot": 18,
@@ -82667,7 +84385,34 @@
           "categoryName": "침대",
           "purchaseExp": "있음",
           "topBrand": "시몬스",
-          "channel": ""
+          "channel": "공식 온라인몰",
+          "q1Brands": [
+            "시몬스",
+            "에이스침대",
+            "템퍼 매트리스"
+          ],
+          "q3Adjectives": [
+            "고급스러운 느낌",
+            "튼튼해서.",
+            "합리적이다."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "시몬스",
+              "adjective": "고급스러운 느낌"
+            },
+            {
+              "col": 2,
+              "brand": "에이스침대",
+              "adjective": "튼튼해서."
+            },
+            {
+              "col": 3,
+              "brand": "템퍼 매트리스",
+              "adjective": "합리적이다."
+            }
+          ]
         },
         {
           "slot": 19,
@@ -82675,7 +84420,35 @@
           "categoryName": "부동산플랫폼",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "직방",
+            "네이버페이 부동산",
+            "호갱노노",
+            "다방"
+          ],
+          "q3Adjectives": [
+            "한눈에 비교하기 쉬워서.",
+            "실용적인 느낌",
+            "트렌디해요"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "직방",
+              "adjective": "한눈에 비교하기 쉬워서."
+            },
+            {
+              "col": 2,
+              "brand": "네이버페이 부동산",
+              "adjective": "실용적인 느낌"
+            },
+            {
+              "col": 3,
+              "brand": "호갱노노",
+              "adjective": "트렌디해요"
+            }
+          ]
         },
         {
           "slot": 20,
@@ -82683,13 +84456,42 @@
           "categoryName": "대형커피전문점",
           "purchaseExp": "있음",
           "topBrand": "스타벅스",
-          "channel": ""
+          "channel": "배달의민족",
+          "q1Brands": [
+            "스타벅스",
+            "투썸플레이스",
+            "이디야커피",
+            "폴 바셋"
+          ],
+          "q3Adjectives": [
+            "유명한",
+            "디저트맛있음",
+            "무난한 느낌"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "스타벅스",
+              "adjective": "유명한"
+            },
+            {
+              "col": 2,
+              "brand": "투썸플레이스",
+              "adjective": "디저트맛있음"
+            },
+            {
+              "col": 3,
+              "brand": "이디야커피",
+              "adjective": "무난한 느낌"
+            }
+          ]
         }
       ],
-      "status": "신상등록·스캔완료",
-      "quotaStatus": "scanned",
-      "progress": "3%",
-      "scannedAt": "2026-12-08T02:07:27.436Z"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "scannedAt": "2026-12-08T02:07:27.436Z",
+      "completedAt": "2026-12-10T01:27:38.207Z"
     },
     {
       "index": 90,
@@ -82726,7 +84528,42 @@
           "categoryName": "SPA",
           "purchaseExp": "있음",
           "topBrand": "UNIQLO(유니클로)",
-          "channel": ""
+          "channel": "공식 온라인몰",
+          "q1Brands": [
+            "UNIQLO(유니클로)",
+            "TOP10(탑텐)",
+            "SPAO(스파오)"
+          ],
+          "q3Adjectives": [
+            "실용적임.",
+            "무난해요",
+            "소재가 탄탄한 느낌"
+          ],
+          "q3Reasons": [
+            "원단 소재와 박음질 마감이 탄탄함",
+            "어디서나 흔히 볼 수 있어 무난해서",
+            "디자인과 품질이 무난함."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "UNIQLO(유니클로)",
+              "adjective": "실용적임.",
+              "reason": "원단 소재와 박음질 마감이 탄탄함"
+            },
+            {
+              "col": 2,
+              "brand": "TOP10(탑텐)",
+              "adjective": "무난해요",
+              "reason": "어디서나 흔히 볼 수 있어 무난해서"
+            },
+            {
+              "col": 3,
+              "brand": "SPAO(스파오)",
+              "adjective": "소재가 탄탄한 느낌",
+              "reason": "디자인과 품질이 무난함."
+            }
+          ]
         },
         {
           "slot": 2,
@@ -82734,7 +84571,35 @@
           "categoryName": "우유",
           "purchaseExp": "있음",
           "topBrand": "매일 우유",
-          "channel": ""
+          "channel": "이마트",
+          "q1Brands": [
+            "매일 우유",
+            "서울 우유",
+            "남양 맛있는우유 GT",
+            "연세 우유"
+          ],
+          "q3Adjectives": [
+            "건강한",
+            "친숙한 느낌",
+            "꾸준하다."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "매일 우유",
+              "adjective": "건강한"
+            },
+            {
+              "col": 2,
+              "brand": "서울 우유",
+              "adjective": "친숙한 느낌"
+            },
+            {
+              "col": 3,
+              "brand": "남양 맛있는우유 GT",
+              "adjective": "꾸준하다."
+            }
+          ]
         },
         {
           "slot": 3,
@@ -82742,7 +84607,43 @@
           "categoryName": "종합영양제",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "아로나민",
+            "임팩타민",
+            "비맥스",
+            "센트룸"
+          ],
+          "q3Adjectives": [
+            "목넘김이 편한 편",
+            "대중적이다",
+            "맛이 거부감 없다."
+          ],
+          "q3Reasons": [
+            "성분과 가격이 무난하다",
+            "무난하고 대중적이다.",
+            "오랫동안 검증된 건강 브랜드라서"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "아로나민",
+              "adjective": "목넘김이 편한 편",
+              "reason": "성분과 가격이 무난하다"
+            },
+            {
+              "col": 2,
+              "brand": "임팩타민",
+              "adjective": "대중적이다",
+              "reason": "무난하고 대중적이다."
+            },
+            {
+              "col": 3,
+              "brand": "비맥스",
+              "adjective": "맛이 거부감 없다.",
+              "reason": "오랫동안 검증된 건강 브랜드라서"
+            }
+          ]
         },
         {
           "slot": 4,
@@ -82750,7 +84651,34 @@
           "categoryName": "주스",
           "purchaseExp": "있음",
           "topBrand": "델몬트",
-          "channel": ""
+          "channel": "컬리",
+          "q1Brands": [
+            "델몬트",
+            "롯데칠성 델몬트",
+            "미닛메이드"
+          ],
+          "q3Adjectives": [
+            "어디서나 사기 쉽다.",
+            "진한 편",
+            "인기가 많다"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "델몬트",
+              "adjective": "어디서나 사기 쉽다."
+            },
+            {
+              "col": 2,
+              "brand": "롯데칠성 델몬트",
+              "adjective": "진한 편"
+            },
+            {
+              "col": 3,
+              "brand": "미닛메이드",
+              "adjective": "인기가 많다"
+            }
+          ]
         },
         {
           "slot": 5,
@@ -82758,15 +84686,85 @@
           "categoryName": "여성화장품",
           "purchaseExp": "있음",
           "topBrand": "설화수",
-          "channel": ""
+          "channel": "백화점 매장",
+          "q1Brands": [
+            "설화수",
+            "헤라",
+            "에스티로더"
+          ],
+          "q3Adjectives": [
+            "보습력이 좋음.",
+            "유수분 밸런스가 깔끔해요",
+            "우아하다."
+          ],
+          "q3Reasons": [
+            "트러블 걱정 없이 안심됨",
+            "계절 상관없이 데일리로 쓰기 좋기 때문",
+            "보통 수준의 화장품임."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "설화수",
+              "adjective": "보습력이 좋음.",
+              "reason": "트러블 걱정 없이 안심됨"
+            },
+            {
+              "col": 2,
+              "brand": "헤라",
+              "adjective": "유수분 밸런스가 깔끔해요",
+              "reason": "계절 상관없이 데일리로 쓰기 좋기 때문"
+            },
+            {
+              "col": 3,
+              "brand": "에스티로더",
+              "adjective": "우아하다.",
+              "reason": "보통 수준의 화장품임."
+            }
+          ]
         },
         {
           "slot": 6,
           "industryKey": "545",
           "categoryName": "일반 승용차(일반 세단, 해치백)",
           "purchaseExp": "있음",
-          "topBrand": "기아 K5",
-          "channel": ""
+          "topBrand": "4) 기아 K5",
+          "channel": "공식 대리점 전시장 방문",
+          "q1Brands": [
+            "기아 K5",
+            "현대 그랜저",
+            "제네시스 G시리즈(G70·G80)"
+          ],
+          "q3Adjectives": [
+            "세련된 느낌",
+            "만족도가 높은 브랜드.",
+            "중후한"
+          ],
+          "q3Reasons": [
+            "겨울철이나 장거리 운행에도 든든함",
+            "예약과 대여·이용 절차가 간편해서",
+            "성능과 서비스가 무난하다."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "기아 K5",
+              "adjective": "세련된 느낌",
+              "reason": "겨울철이나 장거리 운행에도 든든함"
+            },
+            {
+              "col": 2,
+              "brand": "현대 그랜저",
+              "adjective": "만족도가 높은 브랜드.",
+              "reason": "예약과 대여·이용 절차가 간편해서"
+            },
+            {
+              "col": 3,
+              "brand": "제네시스 G시리즈(G70·G80)",
+              "adjective": "중후한",
+              "reason": "성능과 서비스가 무난하다."
+            }
+          ]
         },
         {
           "slot": 7,
@@ -82774,7 +84772,34 @@
           "categoryName": "가상자산거래소",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "빗썸",
+            "업비트",
+            "코인원"
+          ],
+          "q3Adjectives": [
+            "빠른",
+            "정확해서",
+            "상담과 관리가 꼼꼼한 느낌"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "빗썸",
+              "adjective": "빠른"
+            },
+            {
+              "col": 2,
+              "brand": "업비트",
+              "adjective": "정확해서"
+            },
+            {
+              "col": 3,
+              "brand": "코인원",
+              "adjective": "상담과 관리가 꼼꼼한 느낌"
+            }
+          ]
         },
         {
           "slot": 8,
@@ -82782,7 +84807,34 @@
           "categoryName": "밀폐용기",
           "purchaseExp": "있음",
           "topBrand": "락앤락(LOCK&LOCK)",
-          "channel": ""
+          "channel": "쿠팡",
+          "q1Brands": [
+            "락앤락(LOCK&LOCK)",
+            "글라스락",
+            "지퍼락"
+          ],
+          "q3Adjectives": [
+            "성능좋아요.",
+            "깨끗한 느낌",
+            "순해요"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "락앤락(LOCK&LOCK)",
+              "adjective": "성능좋아요."
+            },
+            {
+              "col": 2,
+              "brand": "글라스락",
+              "adjective": "깨끗한 느낌"
+            },
+            {
+              "col": 3,
+              "brand": "지퍼락",
+              "adjective": "순해요"
+            }
+          ]
         },
         {
           "slot": 9,
@@ -82790,7 +84842,42 @@
           "categoryName": "시니어리빙케어",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "KB골든라이프케어",
+            "삼성노블라이프",
+            "신한라이프케어"
+          ],
+          "q3Adjectives": [
+            "꼼꼼해서.",
+            "희망을 주는 이미지",
+            "성실해요"
+          ],
+          "q3Reasons": [
+            "보통 수준의 기관이라 생각하다",
+            "인지도가 높고 활동이 무난해요",
+            "실질적인 도움과 선한 영향력이 크기 때문"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "KB골든라이프케어",
+              "adjective": "꼼꼼해서.",
+              "reason": "보통 수준의 기관이라 생각하다"
+            },
+            {
+              "col": 2,
+              "brand": "삼성노블라이프",
+              "adjective": "희망을 주는 이미지",
+              "reason": "인지도가 높고 활동이 무난해요"
+            },
+            {
+              "col": 3,
+              "brand": "신한라이프케어",
+              "adjective": "성실해요",
+              "reason": "실질적인 도움과 선한 영향력이 크기 때문"
+            }
+          ]
         },
         {
           "slot": 10,
@@ -82798,7 +84885,34 @@
           "categoryName": "주유소",
           "purchaseExp": "있음",
           "topBrand": "SK주유소",
-          "channel": ""
+          "channel": "셀프주유소 직접 방문",
+          "q1Brands": [
+            "SK주유소",
+            "GS칼텍스",
+            "S-OIL"
+          ],
+          "q3Adjectives": [
+            "품격이 있어요.",
+            "스마트해서.",
+            "안정적이에요"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "SK주유소",
+              "adjective": "품격이 있어요."
+            },
+            {
+              "col": 2,
+              "brand": "GS칼텍스",
+              "adjective": "스마트해서."
+            },
+            {
+              "col": 3,
+              "brand": "S-OIL",
+              "adjective": "안정적이에요"
+            }
+          ]
         },
         {
           "slot": 11,
@@ -82806,7 +84920,34 @@
           "categoryName": "브랜드치킨전문점",
           "purchaseExp": "있음",
           "topBrand": "교촌치킨",
-          "channel": ""
+          "channel": "공식 모바일 앱 주문",
+          "q1Brands": [
+            "교촌치킨",
+            "BHC치킨",
+            "BBQ 치킨"
+          ],
+          "q3Adjectives": [
+            "짭조름한",
+            "트렌디함",
+            "고소한 느낌"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "교촌치킨",
+              "adjective": "짭조름한"
+            },
+            {
+              "col": 2,
+              "brand": "BHC치킨",
+              "adjective": "트렌디함"
+            },
+            {
+              "col": 3,
+              "brand": "BBQ 치킨",
+              "adjective": "고소한 느낌"
+            }
+          ]
         },
         {
           "slot": 12,
@@ -82814,7 +84955,35 @@
           "categoryName": "홈패션(침구류)",
           "purchaseExp": "있음",
           "topBrand": "이브자리",
-          "channel": ""
+          "channel": "백화점 매장",
+          "q1Brands": [
+            "이브자리",
+            "알레르망",
+            "세사리빙",
+            "까사미아"
+          ],
+          "q3Adjectives": [
+            "튼튼하다.",
+            "포근해요",
+            "안심된 편"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "이브자리",
+              "adjective": "튼튼하다."
+            },
+            {
+              "col": 2,
+              "brand": "알레르망",
+              "adjective": "포근해요"
+            },
+            {
+              "col": 3,
+              "brand": "세사리빙",
+              "adjective": "안심된 편"
+            }
+          ]
         },
         {
           "slot": 13,
@@ -82822,7 +84991,34 @@
           "categoryName": "아이스크림",
           "purchaseExp": "있음",
           "topBrand": "투게더",
-          "channel": ""
+          "channel": "홈플러스",
+          "q1Brands": [
+            "투게더",
+            "월드콘",
+            "메로나"
+          ],
+          "q3Adjectives": [
+            "만족스러운 편",
+            "식감과 풍미가 살아있음",
+            "간식으로 딱이다"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "투게더",
+              "adjective": "만족스러운 편"
+            },
+            {
+              "col": 2,
+              "brand": "월드콘",
+              "adjective": "식감과 풍미가 살아있음"
+            },
+            {
+              "col": 3,
+              "brand": "메로나",
+              "adjective": "간식으로 딱이다"
+            }
+          ]
         },
         {
           "slot": 14,
@@ -82830,7 +85026,34 @@
           "categoryName": "생성형 AI",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "Gemini",
+            "ChatGPT",
+            "Claude"
+          ],
+          "q3Adjectives": [
+            "문서 요약과 번역이 빨라서.",
+            "놀라운",
+            "유익함."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "Gemini",
+              "adjective": "문서 요약과 번역이 빨라서."
+            },
+            {
+              "col": 2,
+              "brand": "ChatGPT",
+              "adjective": "놀라운"
+            },
+            {
+              "col": 3,
+              "brand": "Claude",
+              "adjective": "유익함."
+            }
+          ]
         },
         {
           "slot": 15,
@@ -82838,7 +85061,42 @@
           "categoryName": "다이렉트자동차보험",
           "purchaseExp": "있음",
           "topBrand": "삼성화재다이렉트",
-          "channel": ""
+          "channel": "공식 홈페이지",
+          "q1Brands": [
+            "삼성화재다이렉트",
+            "DB손해보험다이렉트",
+            "현대해상다이렉트"
+          ],
+          "q3Adjectives": [
+            "체계적이에요",
+            "전문적인 상담이 체계적인",
+            "깔끔하다."
+          ],
+          "q3Reasons": [
+            "일처리가 빠르고 보안이 믿음직함.",
+            "모바일 앱이 빠르고 비대면 업무 처리가 편하다.",
+            "보상 청구와 고객 상담 처리가 신속 정확해서"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "삼성화재다이렉트",
+              "adjective": "체계적이에요",
+              "reason": "일처리가 빠르고 보안이 믿음직함."
+            },
+            {
+              "col": 2,
+              "brand": "DB손해보험다이렉트",
+              "adjective": "전문적인 상담이 체계적인",
+              "reason": "모바일 앱이 빠르고 비대면 업무 처리가 편하다."
+            },
+            {
+              "col": 3,
+              "brand": "현대해상다이렉트",
+              "adjective": "깔끔하다.",
+              "reason": "보상 청구와 고객 상담 처리가 신속 정확해서"
+            }
+          ]
         },
         {
           "slot": 16,
@@ -82846,7 +85104,35 @@
           "categoryName": "OTT플랫폼",
           "purchaseExp": "있음",
           "topBrand": "유튜브(구글)",
-          "channel": ""
+          "channel": "공식 웹사이트",
+          "q1Brands": [
+            "유튜브(구글)",
+            "넷플릭스(넷플릭스서비시스코리아)",
+            "티빙(CJ E&M)",
+            "쿠팡플레이(쿠팡)"
+          ],
+          "q3Adjectives": [
+            "오리지널 콘텐츠가 탄탄해서",
+            "여가 시간에 늘 켜게 됨",
+            "생생해서."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "유튜브(구글)",
+              "adjective": "오리지널 콘텐츠가 탄탄해서"
+            },
+            {
+              "col": 2,
+              "brand": "넷플릭스(넷플릭스서비시스코리아)",
+              "adjective": "여가 시간에 늘 켜게 됨"
+            },
+            {
+              "col": 3,
+              "brand": "티빙(CJ E&M)",
+              "adjective": "생생해서."
+            }
+          ]
         },
         {
           "slot": 17,
@@ -82854,7 +85140,42 @@
           "categoryName": "치약",
           "purchaseExp": "있음",
           "topBrand": "2080치약",
-          "channel": ""
+          "channel": "동네슈퍼",
+          "q1Brands": [
+            "2080치약",
+            "페리오",
+            "메디안"
+          ],
+          "q3Adjectives": [
+            "합리적인",
+            "편리함.",
+            "집집마다 쓰는 국민 브랜드."
+          ],
+          "q3Reasons": [
+            "가성비가 좋고 구매하기 쉬워서.",
+            "칫솔모가 탄탄하고 잇몸에 부드러워서",
+            "자극이 과하지 않고 깔끔해서."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "2080치약",
+              "adjective": "합리적인",
+              "reason": "가성비가 좋고 구매하기 쉬워서."
+            },
+            {
+              "col": 2,
+              "brand": "페리오",
+              "adjective": "편리함.",
+              "reason": "칫솔모가 탄탄하고 잇몸에 부드러워서"
+            },
+            {
+              "col": 3,
+              "brand": "메디안",
+              "adjective": "집집마다 쓰는 국민 브랜드.",
+              "reason": "자극이 과하지 않고 깔끔해서."
+            }
+          ]
         },
         {
           "slot": 18,
@@ -82862,7 +85183,43 @@
           "categoryName": "가정용바닥재",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "LX하우시스 지인(Z:IN)",
+            "동화자연마루",
+            "KCC 홈씨씨 숲",
+            "한샘 바닥재"
+          ],
+          "q3Adjectives": [
+            "효율적이다.",
+            "집안 분위기가 한결 밝아짐",
+            "디자인이 감각적이다"
+          ],
+          "q3Reasons": [
+            "인지도는 있으나 보통이다",
+            "브랜드 공신력과 브랜드 가치가 높아서",
+            "평범하게 쓸 만한 편이에요"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "LX하우시스 지인(Z:IN)",
+              "adjective": "효율적이다.",
+              "reason": "인지도는 있으나 보통이다"
+            },
+            {
+              "col": 2,
+              "brand": "동화자연마루",
+              "adjective": "집안 분위기가 한결 밝아짐",
+              "reason": "브랜드 공신력과 브랜드 가치가 높아서"
+            },
+            {
+              "col": 3,
+              "brand": "KCC 홈씨씨 숲",
+              "adjective": "디자인이 감각적이다",
+              "reason": "평범하게 쓸 만한 편이에요"
+            }
+          ]
         },
         {
           "slot": 19,
@@ -82870,7 +85227,42 @@
           "categoryName": "대형호텔",
           "purchaseExp": "있음",
           "topBrand": "신라호텔 서울",
-          "channel": ""
+          "channel": "공식 홈페이지 예약",
+          "q1Brands": [
+            "신라호텔 서울",
+            "롯데호텔 서울",
+            "웨스틴조선호텔 서울"
+          ],
+          "q3Adjectives": [
+            "활기차다.",
+            "기분좋아서",
+            "안전 관리가 철저해 믿음직함."
+          ],
+          "q3Reasons": [
+            "일정과 프로그램 구성이 체계적이다.",
+            "시설과 서비스가 무난하다",
+            "가격 대비 보통 수준이에요"
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "신라호텔 서울",
+              "adjective": "활기차다.",
+              "reason": "일정과 프로그램 구성이 체계적이다."
+            },
+            {
+              "col": 2,
+              "brand": "롯데호텔 서울",
+              "adjective": "기분좋아서",
+              "reason": "시설과 서비스가 무난하다"
+            },
+            {
+              "col": 3,
+              "brand": "웨스틴조선호텔 서울",
+              "adjective": "안전 관리가 철저해 믿음직함.",
+              "reason": "가격 대비 보통 수준이에요"
+            }
+          ]
         },
         {
           "slot": 20,
@@ -82878,13 +85270,49 @@
           "categoryName": "콘도/리조트",
           "purchaseExp": "없음",
           "topBrand": "없음",
-          "channel": ""
+          "channel": "",
+          "q1Brands": [
+            "소노호텔&리조트",
+            "한화리조트",
+            "롯데리조트"
+          ],
+          "q3Adjectives": [
+            "안심됨",
+            "세심한 편",
+            "여유로워서"
+          ],
+          "q3Reasons": [
+            "무난하게 다녀올 만해서",
+            "특별한 단점 없이 무난하다.",
+            "성수기 혼잡 외엔 평범해서."
+          ],
+          "q3Cols": [
+            {
+              "col": 1,
+              "brand": "소노호텔&리조트",
+              "adjective": "안심됨",
+              "reason": "무난하게 다녀올 만해서"
+            },
+            {
+              "col": 2,
+              "brand": "한화리조트",
+              "adjective": "세심한 편",
+              "reason": "특별한 단점 없이 무난하다."
+            },
+            {
+              "col": 3,
+              "brand": "롯데리조트",
+              "adjective": "여유로워서",
+              "reason": "성수기 혼잡 외엔 평범해서."
+            }
+          ]
         }
       ],
-      "status": "신상등록·스캔완료",
-      "quotaStatus": "scanned",
-      "progress": "3%",
-      "scannedAt": "2026-12-08T02:07:41.465Z"
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
+      "scannedAt": "2026-12-08T02:07:41.465Z",
+      "completedAt": "2026-12-10T01:35:06.091Z"
     },
     {
       "index": 91,
