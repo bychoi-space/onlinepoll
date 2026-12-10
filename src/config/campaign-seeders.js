@@ -2718,6 +2718,100 @@ export function seedInitialCampaigns({
     } catch (litErr) {
       console.warn('[CampaignSeeder] 성인디지털문해능력(SNUM=6699) 캠페인 시드 경고:', litErr.message);
     }
+
+    // 민주평통 평화통일 100만 국민인터뷰 (서울 강북구 · 변현주 자문위원 50건 · Google Forms) 자동 시드
+    try {
+      const nuacQuotaPath = path.join(quotasDir, 'quota_nuac_peace_interview_50.json');
+      if (fs.existsSync(nuacQuotaPath)) {
+        const nuacDoc = JSON.parse(fs.readFileSync(nuacQuotaPath, 'utf-8'));
+        const nuacItems = Array.isArray(nuacDoc.items) ? nuacDoc.items : (Array.isArray(nuacDoc.data) ? nuacDoc.data : []);
+        if (nuacItems.length > 0) {
+          const nuacCampId = 'camp_nuac_peace_interview_50';
+          const defaultNuacPolicy = {
+            stopBeforeComplete: false,
+            privacyConsent: '예',
+            interSurveyDelayMinSec: 1,
+            interSurveyDelayMaxSec: 2,
+            advisorRegion: nuacDoc.advisorMeta?.region || '서울',
+            advisorCouncil: nuacDoc.advisorMeta?.council || '강북구',
+            advisorName: nuacDoc.advisorMeta?.name || '변현주'
+          };
+
+          const buildNuacRows = (existingMap = new Map()) => nuacItems.map((r, idx) => {
+            const seq = Number(r.seq || r.index || (idx + 1));
+            const uidStr = String(r.uid || `nuac_${String(seq).padStart(3, '0')}`);
+            const prev = existingMap.get(uidStr);
+            const isCompleted = Boolean(prev?.surveyCompleted || prev?.quotaStatus === 'completed' || r.surveyCompleted);
+            const isPilotDone = !isCompleted && Boolean(prev?.quotaStatus === 'pilot_done');
+            return {
+              ...r,
+              index: seq,
+              seq,
+              uid: uidStr,
+              surveyUrl: prev?.surveyUrl || r.surveyUrl || nuacDoc.formUrl || 'https://docs.google.com/forms/d/e/1FAIpQLSfnbqrZJtyrEwcgCBctj095nYaZ3mD7AdhvF7eIDVdMVJpExw/viewform',
+              quotaStatus: isCompleted ? 'completed' : (isPilotDone ? 'pilot_done' : 'ready'),
+              status: isCompleted ? (prev?.status || '제출완료(100%)') : (isPilotDone ? (prev?.status || '검증대기(Dry-Run)') : '대기중'),
+              progress: isCompleted ? '100%' : (isPilotDone ? (prev?.progress || '99% (제출직전)') : '0%'),
+              surveyCompleted: isCompleted,
+              durationSec: prev?.durationSec ?? null,
+              submittedAnswers: prev?.submittedAnswers || r.submittedAnswers || undefined,
+              completedAt: isCompleted ? (prev?.completedAt || new Date().toISOString()) : null,
+              pilotAt: prev?.pilotAt || null
+            };
+          });
+
+          const allNowNuac = CampaignStore.getAllCampaigns();
+          const existingNuac = allNowNuac.find(c => c.id === nuacCampId);
+          if (!existingNuac) {
+            const rows = buildNuacRows();
+            const doneCnt = rows.filter(x => x.surveyCompleted).length;
+            CampaignStore.createCampaign({
+              id: nuacCampId,
+              title: nuacDoc.title || '평화통일 100만 국민인터뷰 (서울 강북구 · 변현주 자문위원 50건)',
+              description: '민주평화통일자문회의 Google Forms · 종이설문지 50건 원문 그대로 자동 입력 (서울 · 40~60대 · 남16/여34 · 개인정보 동의 "예" · 건당 1~2초 간격 · 자문위원 서울 강북구 변현주)',
+              quotaType: 'b2c',
+              surveyType: 'nuac_peace_interview',
+              status: doneCnt >= rows.length ? 'completed' : 'ready',
+              quotaSourceFile: 'quota_nuac_peace_interview_50.json',
+              googleSheetUrl: nuacDoc.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1lzdEV1vurjaOq25simHguvJ8wDKyB0VZQak1F32uCx8/edit?gid=977682730#gid=977682730',
+              nuacPeacePolicy: defaultNuacPolicy,
+              surveyBlueprintPolicy: defaultNuacPolicy,
+              masterBaseline: { policy: defaultNuacPolicy },
+              hasMasterBlueprint: true,
+              guidelineConfig: {
+                surveyUrl: nuacDoc.formUrl || 'https://docs.google.com/forms/d/e/1FAIpQLSfnbqrZJtyrEwcgCBctj095nYaZ3mD7AdhvF7eIDVdMVJpExw/viewform',
+                topic: '평화통일 100만 국민인터뷰 (Google Forms)',
+                engine: 'nuac_peace_interview',
+                headless: true
+              },
+              quotaDatabase: rows
+            });
+          } else {
+            const prevMap = new Map((existingNuac.quotaDatabase || []).map(x => [String(x.uid || `nuac_${String(x.seq || x.index).padStart(3, '0')}`), x]));
+            const rows = buildNuacRows(prevMap);
+            const doneCnt = rows.filter(x => x.surveyCompleted).length;
+            const nextStatus = doneCnt >= rows.length ? 'completed' : 'ready';
+            const mergedPol = {
+              ...defaultNuacPolicy,
+              ...(existingNuac.nuacPeacePolicy || existingNuac.surveyBlueprintPolicy || {})
+            };
+            if (existingNuac.surveyType !== 'nuac_peace_interview' || (existingNuac.quotaDatabase || []).length !== rows.length || !existingNuac.nuacPeacePolicy) {
+              CampaignStore.updateCampaign(nuacCampId, {
+                surveyType: 'nuac_peace_interview',
+                status: nextStatus,
+                nuacPeacePolicy: mergedPol,
+                surveyBlueprintPolicy: mergedPol,
+                masterBaseline: { ...(existingNuac.masterBaseline || {}), policy: mergedPol },
+                hasMasterBlueprint: true,
+                quotaDatabase: rows
+              });
+            }
+          }
+        }
+      }
+    } catch (nuacErr) {
+      console.warn('[CampaignSeeder] 평화통일 100만 국민인터뷰 캠페인 시드 경고:', nuacErr.message);
+    }
   } catch (err) {
     console.warn('[CampaignSeeder] 초기 캠페인 시드 처리 경고:', err.message);
   }

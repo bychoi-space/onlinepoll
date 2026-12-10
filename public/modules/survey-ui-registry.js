@@ -14,6 +14,7 @@ export const SURVEY_AGENCY_OPTIONS = [
   { value: 'gallup', label: '한국갤럽' },
   { value: 'kmac', label: '한국능률협회컨설팅 (KMAC)' },
   { value: 'daanal', label: '크리액티브 (Daanal)' },
+  { value: 'nuac', label: '민주평통 (Google Forms)' },
   { value: 'relim', label: '리림리서치 · 기타' }
 ];
 
@@ -177,6 +178,15 @@ export const SURVEY_UI_REGISTRY = {
     timelineTitle: '제2차 성인디지털문해능력 예비조사 타임라인',
     timelineSteps: ['SQ/A.스크리닝', 'B1~B35.객관식', 'B36~B40.실습', 'C.활용·교육', 'DQ.인구통계', 'QQ(99%대기)']
   },
+  nuac_peace_interview: {
+    surveyType: 'nuac_peace_interview',
+    agency: 'nuac',
+    agencyLabel: '민주평통 (Google Forms)',
+    quotaType: 'b2c',
+    modalLabel: '평화통일 100만 국민인터뷰 (민주평통 · Google Forms)',
+    timelineTitle: '평화통일 100만 국민인터뷰 타임라인 (7단계 Google Forms)',
+    timelineSteps: ['INTRO(안내)', 'BASIC(기본정보)', 'STORY(질문1~3)', 'PRIVACY(동의)', 'REGION(지역회의)', 'COUNCIL(협의회)', 'SUBMIT(성함·제출)']
+  },
   metrix_disability_semi_auto: {
     surveyType: 'metrix_disability_semi_auto',
     agency: 'metrix',
@@ -209,6 +219,7 @@ export function resolveCampaignAgencyKey(campaign = {}) {
     return SURVEY_UI_REGISTRY[sType].agency;
   }
   const title = String(campaign?.title || '').toLowerCase();
+  if (title.includes('평화통일') || title.includes('민주평통') || title.includes('100만 국민인터뷰')) return 'nuac';
   if (title.includes('불공정거래') || title.includes('daanal')) return 'daanal';
   if (title.includes('메트릭스') || title.includes('metrix')) return 'metrix';
   if (title.includes('한국리서치') || title.includes('hrc')) return 'hrc';

@@ -3,7 +3,7 @@
  */
 import { escapeHtml } from './blueprint-utils.js';
 import { DEFAULT_GLOBALRI_AGE_POLICIES, resolveGlobalriAgeGroupKey } from './blueprint-globalri.js';
-import { resolveSurveySegmentAxes, computeSegmentStats, isQuotaItemDone, isQuotaItemExcluded } from './quota-segment-filter.js?v=20261207_public_lang_v1';
+import { resolveSurveySegmentAxes, computeSegmentStats, isQuotaItemDone, isQuotaItemExcluded } from './quota-segment-filter.js?v=20261210_nuac_v1';
 
 export const GALLUP_SIG_STYLES_LABELS = [
   '중장년 정자체 (각진획)',
@@ -52,6 +52,7 @@ export const HRC_B11_OPTIONS = [
 
 export function renderQuotaTableHead({
   quotaTableHead,
+  isNuacPeaceInterview,
   isDigitalLiteracy6699,
   isMetrixDisability,
   isPublicLangVulnerable,
@@ -70,6 +71,21 @@ export function renderQuotaTableHead({
   isAssoc
 }) {
   if (!quotaTableHead) return;
+  if (isNuacPeaceInterview) {
+    quotaTableHead.innerHTML = `
+      <tr>
+        <th style="width:42px; text-align:center;"><input type="checkbox" id="cb-nuac-check-all" title="전체 선택" /></th>
+        <th style="width:56px; text-align:center;">번호</th>
+        <th style="min-width:145px;">기본정보 · 자문위원</th>
+        <th style="min-width:210px;">질문 1. 바람직한 남북관계</th>
+        <th style="min-width:210px;">질문 2. 평화공존 정책 의견</th>
+        <th style="min-width:190px;">질문 3. 정부에 바라는 점</th>
+        <th style="width:110px; text-align:center;">진행상태</th>
+        <th style="width:96px; text-align:center;">단건실행</th>
+      </tr>
+    `;
+    return;
+  }
   if (isDigitalLiteracy6699) {
     quotaTableHead.innerHTML = `
       <tr>
@@ -4668,6 +4684,213 @@ export function renderDigitalLiteracy6699QuotaTable({
       btnSel.addEventListener('click', () => onTriggerBatchRun('selected'));
     }
     const btnAll = barEl.querySelector('#btn-lit6699-top-batch-all');
+    if (btnAll && typeof onTriggerBatchRun === 'function') {
+      btnAll.addEventListener('click', () => onTriggerBatchRun('all'));
+    }
+  }
+}
+
+/**
+ * [민주평통 평화통일 100만 국민인터뷰 (Google Forms)] STEP 1 전용 쿼터 테이블 및 구분자 분할 바 렌더러
+ */
+export function renderNuacPeaceInterviewTable(db, {
+  quotaTableBody,
+  activeAxisId = 'age_gender',
+  selectedSegments = new Set(),
+  checkedNuacSeqs = new Set(),
+  onAxisChange = null,
+  onReRender = null,
+  onSelectionChange = null,
+  onTriggerBatchRun = null,
+  onRunSingle = null,
+  onSyncSheet = null
+} = {}) {
+  if (!quotaTableBody) return;
+
+  const axes = resolveSurveySegmentAxes('nuac_peace_interview', db);
+  const currentAxis = axes.find(a => a.id === activeAxisId) || axes[0];
+  const segStats = computeSegmentStats({ db, surveyType: 'nuac_peace_interview', axis: currentAxis });
+
+  const indexed = db.map((item, i) => ({
+    item,
+    seq: Number(item.index || item.seq || (i + 1)),
+    segKey: String(currentAxis ? (currentAxis.extractor(item, i) || '기타') : '전체').trim() || '전체',
+    done: isQuotaItemDone(item, 'nuac_peace_interview')
+  }));
+
+  const syncCheckedBySegments = () => {
+    checkedNuacSeqs.clear();
+    if (selectedSegments.size === 0) return;
+    indexed.forEach(r => {
+      if (!r.done && selectedSegments.has(r.segKey)) {
+        checkedNuacSeqs.add(r.seq);
+      }
+    });
+  };
+
+  const visibleIndexed = selectedSegments.size > 0
+    ? indexed.filter(r => selectedSegments.has(r.segKey))
+    : indexed;
+
+  let barEl = document.getElementById('nuac-segment-filter-bar');
+  const tableWrap = quotaTableBody.closest('.table-responsive') || quotaTableBody.closest('.table-scroll-container') || quotaTableBody.parentElement;
+  if (!barEl && tableWrap && tableWrap.parentElement) {
+    barEl = document.createElement('div');
+    barEl.id = 'nuac-segment-filter-bar';
+    barEl.style.marginBottom = '12px';
+    tableWrap.parentElement.insertBefore(barEl, tableWrap);
+  } else if (barEl) {
+    barEl.classList.remove('d-none');
+  }
+
+  const actionableCnt = visibleIndexed.filter(r => !r.done && checkedNuacSeqs.has(r.seq)).length;
+  const allTodoCnt = indexed.filter(r => !r.done).length;
+
+  if (barEl) {
+    barEl.innerHTML = `
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:12.5px; font-weight:700; color:#1e293b;"><i class="fa-solid fa-layer-group" style="color:#2563eb;"></i> 구분자 분할 기준:</span>
+            <select id="sel-nuac-step1-axis" class="form-input" style="width:auto; min-width:270px; padding:4px 8px; font-size:12.5px;">
+              ${axes.map(a => `<option value="${escapeHtml(a.id)}" ${a.id === currentAxis?.id ? 'selected' : ''}>${escapeHtml(a.label)}</option>`).join('')}
+            </select>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btn-nuac-sync-sheet" class="btn-pill btn-pill-secondary" style="font-size:12.5px;" title="구글 시트 원문 최신 내용 동기화 (완료 상태 보존)">
+              <i class="fa-solid fa-rotate"></i> 시트 원문 동기화
+            </button>
+            <button type="button" id="btn-nuac-top-batch-selected" class="btn-pill btn-pill-primary" style="font-size:12.5px;" ${actionableCnt === 0 ? 'disabled' : ''}>
+              <i class="fa-solid fa-play"></i> 선택 구분자 실행 (${actionableCnt}건)
+            </button>
+            <button type="button" id="btn-nuac-top-batch-all" class="btn-pill btn-pill-outline" style="font-size:12.5px;" ${allTodoCnt === 0 ? 'disabled' : ''}>
+              <i class="fa-solid fa-bolt"></i> 미완료 전체 실행 (${allTodoCnt}건)
+            </button>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" data-nuac-seg="__ALL__" class="btn-pill ${selectedSegments.size === 0 ? 'btn-pill-primary' : 'btn-pill-outline'}" style="font-size:12px; padding:4px 10px;">
+            전체 보기 (${db.length}건)
+          </button>
+          ${segStats.map(s => `
+            <button type="button" data-nuac-seg="${escapeHtml(s.segName)}" class="btn-pill ${selectedSegments.has(s.segName) ? 'btn-pill-primary' : 'btn-pill-outline'}" style="font-size:12px; padding:4px 10px;">
+              ${escapeHtml(s.segName)} (${s.done}/${s.total} · 잔여 ${s.pending})
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  const clip = (txt, max = 38) => {
+    const s = String(txt || '').trim();
+    return s.length > max ? `${s.slice(0, max)}…` : s;
+  };
+
+  quotaTableBody.innerHTML = visibleIndexed.map(({ item, seq, done }) => {
+    const isChecked = checkedNuacSeqs.has(seq);
+    const isRunning = item.quotaStatus === 'running';
+    const isCompleted = Boolean(item.surveyCompleted) || item.quotaStatus === 'completed' || String(item.status || '').includes('100%');
+    const isDryRunDone = !isCompleted && (item.quotaStatus === 'pilot_done' || String(item.status || '').includes('Dry-Run'));
+
+    const badgeHtml = isRunning
+      ? '<span class="badge-status running"><i class="fa-solid fa-spinner fa-spin"></i> 입력중</span>'
+      : (isCompleted
+        ? '<span class="badge-status completed"><i class="fa-solid fa-check"></i> 제출완료</span>'
+        : (isDryRunDone
+          ? '<span class="badge-status pilot">Dry-Run완료</span>'
+          : '<span class="badge-status ready">대기</span>'));
+
+    const durLabel = item.durationSec ? `<div style="font-size:10.5px; color:#64748b; margin-top:2px;">${item.durationSec}초</div>` : '';
+    const errLabel = item.error ? `<div style="font-size:10.5px; color:#dc2626; margin-top:2px;" title="${escapeHtml(item.error)}">오류: ${escapeHtml(clip(item.error, 26))}</div>` : '';
+
+    return `
+      <tr class="${isCompleted ? 'row-completed' : ''}">
+        <td style="text-align:center;">
+          <input type="checkbox" class="cb-nuac-row" data-seq="${seq}" ${isChecked ? 'checked' : ''} ${done ? 'disabled' : ''} />
+        </td>
+        <td style="text-align:center; font-weight:700;">${seq}</td>
+        <td>
+          <div style="font-weight:700; color:#0f172a;">${escapeHtml(item.region || '서울')} · ${escapeHtml(item.ageGroup || '-')} · ${escapeHtml(item.gender || item.genderRaw || '-')}</div>
+          <div style="font-size:11px; color:#64748b;">자문위원: ${escapeHtml(item.advisorRegion || '서울')} ${escapeHtml(item.advisorCouncil || '강북구')} ${escapeHtml(item.advisorName || '변현주')}</div>
+        </td>
+        <td style="font-size:11.5px; color:#334155; max-width:240px;" title="${escapeHtml(item.q1 || '')}">${escapeHtml(clip(item.q1, 42))}</td>
+        <td style="font-size:11.5px; color:#334155; max-width:240px;" title="${escapeHtml(item.q2 || '')}">${escapeHtml(clip(item.q2, 42))}</td>
+        <td style="font-size:11.5px; color:#334155; max-width:220px;" title="${escapeHtml(item.q3 || '')}">${escapeHtml(clip(item.q3, 38))}</td>
+        <td style="text-align:center;">${badgeHtml}${durLabel}${errLabel}</td>
+        <td style="text-align:center;">
+          <button type="button" class="btn-pill btn-pill-outline btn-nuac-run-single" data-seq="${seq}" style="font-size:11.5px; padding:3px 9px;" ${isRunning ? 'disabled' : ''}>
+            <i class="fa-solid fa-play"></i> ${isCompleted ? '재실행' : '단건실행'}
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  const checkAllEl = document.getElementById('cb-nuac-check-all');
+  if (checkAllEl) {
+    const actionableVisible = visibleIndexed.filter(r => !r.done);
+    checkAllEl.checked = actionableVisible.length > 0 && actionableVisible.every(r => checkedNuacSeqs.has(r.seq));
+    checkAllEl.onchange = () => {
+      actionableVisible.forEach(r => {
+        if (checkAllEl.checked) checkedNuacSeqs.add(r.seq);
+        else checkedNuacSeqs.delete(r.seq);
+      });
+      if (typeof onReRender === 'function') onReRender(db);
+      if (typeof onSelectionChange === 'function') onSelectionChange();
+    };
+  }
+
+  quotaTableBody.querySelectorAll('.cb-nuac-row').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const seq = Number(cb.getAttribute('data-seq'));
+      if (cb.checked) checkedNuacSeqs.add(seq);
+      else checkedNuacSeqs.delete(seq);
+      if (typeof onReRender === 'function') onReRender(db);
+      if (typeof onSelectionChange === 'function') onSelectionChange();
+    });
+  });
+
+  quotaTableBody.querySelectorAll('.btn-nuac-run-single').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const seq = Number(btn.getAttribute('data-seq'));
+      if (seq && typeof onRunSingle === 'function') onRunSingle(seq);
+    });
+  });
+
+  if (barEl) {
+    const axisSel = barEl.querySelector('#sel-nuac-step1-axis');
+    if (axisSel) {
+      axisSel.addEventListener('change', () => {
+        selectedSegments.clear();
+        checkedNuacSeqs.clear();
+        if (typeof onAxisChange === 'function') onAxisChange(axisSel.value);
+      });
+    }
+    barEl.querySelectorAll('[data-nuac-seg]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const seg = chip.getAttribute('data-nuac-seg');
+        if (seg === '__ALL__') {
+          selectedSegments.clear();
+          checkedNuacSeqs.clear();
+        } else if (seg) {
+          if (selectedSegments.has(seg)) selectedSegments.delete(seg);
+          else selectedSegments.add(seg);
+          syncCheckedBySegments();
+        }
+        if (typeof onReRender === 'function') onReRender(db);
+        if (typeof onSelectionChange === 'function') onSelectionChange();
+      });
+    });
+    const btnSync = barEl.querySelector('#btn-nuac-sync-sheet');
+    if (btnSync && typeof onSyncSheet === 'function') {
+      btnSync.addEventListener('click', () => onSyncSheet(btnSync));
+    }
+    const btnSel = barEl.querySelector('#btn-nuac-top-batch-selected');
+    if (btnSel && typeof onTriggerBatchRun === 'function') {
+      btnSel.addEventListener('click', () => onTriggerBatchRun('selected'));
+    }
+    const btnAll = barEl.querySelector('#btn-nuac-top-batch-all');
     if (btnAll && typeof onTriggerBatchRun === 'function') {
       btnAll.addEventListener('click', () => onTriggerBatchRun('all'));
     }

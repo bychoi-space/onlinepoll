@@ -37,7 +37,7 @@ import {
   renderUniversalStep3SegmentPanel,
   resolveSurveySegmentAxes,
   isQuotaItemDone
-} from './modules/quota-segment-filter.js?v=20261209_hrcs2_v1';
+} from './modules/quota-segment-filter.js?v=20261210_nuac_v1';
 import {
   PRESET_STANDARD,
   PRESET_GROWTH,
@@ -67,11 +67,13 @@ import {
   renderDaanalUnfairQuotaTable,
   renderPublicLangQuotaTable,
   renderDisabilityQuotaTable,
-  renderDigitalLiteracy6699QuotaTable
-} from './modules/quota-table-renderers.js?v=20261209_hrcs2_v1';
+  renderDigitalLiteracy6699QuotaTable,
+  renderNuacPeaceInterviewTable
+} from './modules/quota-table-renderers.js?v=20261210_nuac_v1';
 import { renderPublicLangBlueprint } from './modules/blueprint-public-lang.js?v=20261208_public_lang_v4';
 import { renderDisabilityBlueprint } from './modules/blueprint-disability.js?v=20261207_dis_v2';
 import { renderDigitalLiteracyBlueprint } from './modules/blueprint-digital-literacy.js?v=20261209_lit6699_v1';
+import { renderNuacPeaceBlueprint } from './modules/blueprint-nuac-peace.js?v=20261210_nuac_v1';
 import {
   createResilientSseMonitor,
   appendBoundedTerminalLog
@@ -212,13 +214,20 @@ async function initSurveyDetailPage() {
     const isPublicLangVulnerable = (camp.surveyType === 'public_lang_vulnerable');
     const isMetrixDisability = (camp.surveyType === 'metrix_disability');
     const isDigitalLiteracy6699 = (camp.surveyType === 'digital_literacy_6699');
+    const isNuacPeaceInterview = (camp.surveyType === 'nuac_peace_interview');
 
     // 배지 상태
     statusBadge.className = `badge-status ${camp.status || 'ready'}`;
     statusBadge.textContent = camp.status === 'running' ? '실행 중' : (camp.status === 'completed' ? '완료' : '준비 완료');
 
     if (quotaBadge) {
-      if (isDigitalLiteracy6699) {
+      if (isNuacPeaceInterview) {
+        const qList = camp.quotaDatabase || [];
+        const dryCnt = qList.filter(q => !q.surveyCompleted && q.quotaStatus === 'pilot_done').length;
+        const doneCnt = qList.filter(q => q.quotaStatus === 'completed' || q.surveyCompleted || /100%/.test(String(q.status || ''))).length;
+        quotaBadge.className = 'badge-quota-type b2c';
+        quotaBadge.textContent = `민주평통 Google Forms (총 ${qList.length}건 · 제출완료 ${doneCnt}${dryCnt > 0 ? ` · Dry-Run ${dryCnt}` : ''})`;
+      } else if (isDigitalLiteracy6699) {
         const qList = camp.quotaDatabase || [];
         const waitCnt = qList.filter(q => q.quotaStatus === 'pilot_done' || /완료직전|QQ/.test(String(q.status || ''))).length;
         const doneCnt = qList.filter(q => q.quotaStatus === 'completed' || q.surveyCompleted || /완료\(100%\)|완료\(포털\)/.test(String(q.status || ''))).length;
@@ -317,7 +326,9 @@ async function initSurveyDetailPage() {
       : (camp.loginId === '6801000002586' ? '송파구청' : '노원구청');
 
     // 조사원 연동 계정 바인딩
-    const defaultSurveyor = isDigitalLiteracy6699
+    const defaultSurveyor = isNuacPeaceInterview
+      ? `${camp.nuacPeacePolicy?.advisorRegion || '서울'} ${camp.nuacPeacePolicy?.advisorCouncil || '강북구'} · ${camp.nuacPeacePolicy?.advisorName || '변현주'} 자문위원`
+      : isDigitalLiteracy6699
       ? `${camp.surveyorName || '0201 작전1동 · 0501 구월1동'} (SNUM=6699 · 40명)`
       : isMetrixDisability
       ? `${camp.surveyorName || '강영미·김정례'} (SNUM=666 · 44부)`
@@ -353,7 +364,11 @@ async function initSurveyDetailPage() {
     const step2TitleEl = document.querySelector('#section-master-blueprint .step-card-title');
     const step2DescEl = document.querySelector('#section-master-blueprint .font-caption.text-dim');
     const quickJumpStep2Label = document.getElementById('quick-jump-step2-label');
-    if (isDigitalLiteracy6699) {
+    if (isNuacPeaceInterview) {
+      if (step2TitleEl) step2TitleEl.textContent = '평화통일 100만 국민인터뷰 (Google Forms) · 동의·간격·자문위원 실행 기준점';
+      if (step2DescEl) step2DescEl.textContent = '종이설문지 정리 원문 50건(질문 1·2·3)을 그대로 구글 폼에 자동 입력합니다. 개인정보 수집·이용 동의("예"), 건당 대기시간(1~2초), 권유 자문위원 정보 및 Dry-Run 안전대기 여부를 설정합니다.';
+      if (quickJumpStep2Label) quickJumpStep2Label.innerHTML = '<i class="fa-brands fa-google"></i> 구글 폼 입력 기준점';
+    } else if (isDigitalLiteracy6699) {
       if (step2TitleEl) step2TitleEl.textContent = '2026년 제2차 성인디지털문해능력 예비조사 (SNUM=6699) · 연령대별 오답률·실습 선택 · QQ(99%) 안전대기 기준점';
       if (step2DescEl) step2DescEl.textContent = '작전1동(0201 · 아파트 10가구 20명) · 구월1동(0501 · 일반 10가구 20명) · B1~B35 연령대별 오답률 차등, B36~B40 앱 실습 선택 수행/스킵, QQ 완료직전 99% 안전 대기 기준점을 설정합니다.';
       if (quickJumpStep2Label) quickJumpStep2Label.innerHTML = '<i class="fa-solid fa-tablet-screen-button"></i> 성인디지털문해 실행 기준점';
@@ -425,13 +440,15 @@ async function initSurveyDetailPage() {
     // STEP 3 캡처 버튼 문구 동적화
     const btnViewPilotCaptures = document.getElementById('btn-view-pilot-captures');
     if (btnViewPilotCaptures) {
-      btnViewPilotCaptures.textContent = (isDigitalLiteracy6699 || isMetrixDisability || isPublicLangVulnerable || isEnergyTransportCommercial || isEnergyTransportPrivate || isGallupAgriwork || isRelimForestry || isGallupReturnFarm || isMetrixSeoul || isKmacKbpi) ? '단계별 설문 캡처 보기' : (isGlobalriLiteracy ? '단계별 설문 캡처 보기' : (isHrcEnergy ? '설문 완료 캡처 보기' : (isKona ? '제출 직전 캡처 보기' : (isAssoc ? '24단계 캡처 전체보기' : '15단계 캡처 전체보기'))));
+      btnViewPilotCaptures.textContent = (isNuacPeaceInterview || isDigitalLiteracy6699 || isMetrixDisability || isPublicLangVulnerable || isEnergyTransportCommercial || isEnergyTransportPrivate || isGallupAgriwork || isRelimForestry || isGallupReturnFarm || isMetrixSeoul || isKmacKbpi) ? '단계별 설문 캡처 보기' : (isGlobalriLiteracy ? '단계별 설문 캡처 보기' : (isHrcEnergy ? '설문 완료 캡처 보기' : (isKona ? '제출 직전 캡처 보기' : (isAssoc ? '24단계 캡처 전체보기' : '15단계 캡처 전체보기'))));
     }
 
     // 대상 설문 요약 스트립 동적화
     const labelExecTargetMarket = document.getElementById('label-exec-target-market');
     if (labelExecTargetMarket) {
-      labelExecTargetMarket.textContent = isDigitalLiteracy6699
+      labelExecTargetMarket.textContent = isNuacPeaceInterview
+        ? '[민주평통 Google Forms] 평화통일 100만 국민인터뷰 (서울 강북구 · 변현주 자문위원 50건)'
+        : isDigitalLiteracy6699
         ? '[SNUM=6699] 2026년 제2차 성인디지털문해능력 예비조사 (0201 작전1동 20명 · 0501 구월1동 20명)'
         : isMetrixDisability
         ? '[SNUM=666] 2026년 장애인 재난안전 실태조사 (강영미 22부 · 김정례 22부 · 노원 센터 4부)'
@@ -465,7 +482,9 @@ async function initSurveyDetailPage() {
     if (badgeBlueprintStatus) {
       const agriPol = camp.gallupAgriworkPolicy || camp.masterBaseline?.policy || {};
       const agriSafeWait = Boolean(agriPol.safetyGuard ?? (agriPol.submitComplete === false));
-      badgeBlueprintStatus.innerHTML = isDigitalLiteracy6699
+      badgeBlueprintStatus.innerHTML = isNuacPeaceInterview
+        ? '<i class="fa-brands fa-google"></i> 종이설문 원문 50건 · 동의 "예" · 건당 1~2초 · 서울 강북구 변현주'
+        : isDigitalLiteracy6699
         ? '<i class="fa-solid fa-tablet-screen-button"></i> 0201·0501 40명 · 연령대별 오답률·실습 선택 · QQ(99%) 안전대기'
         : isMetrixDisability
         ? '<i class="fa-solid fa-wheelchair"></i> 237노드 정합 · 44명 010 · 센터4부 · 대리14부 · DDQ 안전대기'
@@ -497,7 +516,9 @@ async function initSurveyDetailPage() {
     }
     const badgeExecEngine = document.getElementById('badge-exec-engine');
     if (badgeExecEngine) {
-      badgeExecEngine.textContent = isDigitalLiteracy6699
+      badgeExecEngine.textContent = isNuacPeaceInterview
+        ? 'Google Forms 7단계 자동입력 (평화통일 100만 국민인터뷰)'
+        : isDigitalLiteracy6699
         ? '글로벌알앤씨 g-smartdata / seolmoon (SNUM=6699 · QQ 99% 안전대기)'
         : isMetrixDisability
         ? '메트릭스 GetData (SNUM=666 · 237노드 · DDQ 안전대기)'
@@ -525,7 +546,9 @@ async function initSurveyDetailPage() {
     }
     const execSurveyorLabel = document.getElementById('exec-surveyor-label');
     if (execSurveyorLabel) {
-      execSurveyorLabel.textContent = isDigitalLiteracy6699
+      execSurveyorLabel.textContent = isNuacPeaceInterview
+        ? `서울 강북구 · 변현주 자문위원 · 총 ${(camp.quotaDatabase || []).length}건`
+        : isDigitalLiteracy6699
         ? `0201 작전1동(20명) · 0501 구월1동(20명) · 총 ${(camp.quotaDatabase || []).length}명`
         : isMetrixDisability
         ? `4번 강영미(22부) · 5번 김정례(22부) · 총 ${(camp.quotaDatabase || []).length}부`
@@ -1370,6 +1393,75 @@ async function initSurveyDetailPage() {
         btnPilot.style.display = 'inline-flex';
         btnPilot.innerHTML = '<i class="fa-solid fa-flask"></i> 바인딩된 미완료 1건 Out.asp 직전(99%)까지 단건 안전 실행';
       }
+    } else if (isNuacPeaceInterview) {
+      if (btnOpenBindSlots) {
+        btnOpenBindSlots.style.display = 'none';
+        btnOpenBindSlots.classList.add('hidden');
+      }
+      if (btnOpenSlotModalToolbar) btnOpenSlotModalToolbar.style.display = 'none';
+      if (btnOpenCampaignAddMerchant) btnOpenCampaignAddMerchant.style.display = 'none';
+      if (btnEnrichCampaign) btnEnrichCampaign.style.display = 'none';
+
+      const btnSyncKstat = document.getElementById('btn-sync-kstat-status');
+      if (btnSyncKstat) {
+        btnSyncKstat.style.display = 'inline-flex';
+        btnSyncKstat.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> 구글 시트 원문 실시간 동기화';
+        let btnExportAns = document.getElementById('btn-export-globalri-answers-top');
+        const gsheetUrl = camp.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1lzdEV1vurjaOq25simHguvJ8wDKyB0VZQak1F32uCx8/edit?gid=977682730#gid=977682730';
+        if (!btnExportAns && btnSyncKstat.parentElement) {
+          btnExportAns = document.createElement('a');
+          btnExportAns.id = 'btn-export-globalri-answers-top';
+          btnExportAns.className = 'btn-pill btn-pill-primary font-bold';
+          btnExportAns.style.textDecoration = 'none';
+          btnSyncKstat.parentElement.insertBefore(btnExportAns, btnSyncKstat.nextSibling);
+        }
+        if (btnExportAns) {
+          btnExportAns.href = gsheetUrl;
+          btnExportAns.target = '_blank';
+          btnExportAns.rel = 'noopener noreferrer';
+          btnExportAns.innerHTML = '<i class="fa-solid fa-table"></i> 50건 원문 구글 시트 열기';
+          btnExportAns.title = '종이설문지 정리 구글 시트(예상답변 탭)를 엽니다';
+          btnExportAns.style.display = 'inline-flex';
+        }
+      }
+
+      const qList = camp.quotaDatabase || [];
+      const doneCnt = qList.filter(q => q.surveyCompleted || q.quotaStatus === 'completed' || /100%/.test(String(q.status || ''))).length;
+      const kstatPill = document.getElementById('badge-kstat-account-pill');
+      if (kstatPill) {
+        kstatPill.innerHTML = `<i class="fa-brands fa-google text-primary-color"></i> <span>자문위원: <strong>서울 강북구 · 변현주</strong> · 전체 <strong>${qList.length}건</strong> (제출완료 ${doneCnt} · 잔여 ${Math.max(0, qList.length - doneCnt)})</span>`;
+      }
+
+      const pol = camp.nuacPeacePolicy || camp.surveyBlueprintPolicy || camp.masterBaseline?.policy || {};
+      const gapMin = Math.max(0, Number(pol.interSurveyDelayMinSec ?? 1));
+      const gapMax = Math.max(gapMin, Number(pol.interSurveyDelayMaxSec ?? 2));
+      const isDryRun = Boolean(pol.stopBeforeComplete);
+      const consentVal = pol.privacyConsent || '예';
+
+      const titleBatch = document.getElementById('title-batch-automation');
+      if (titleBatch) {
+        titleBatch.textContent = '평화통일 100만 국민인터뷰 (Google Forms) [구분자별] 자동 제출 배치';
+      }
+      const descBatch = document.getElementById('desc-batch-automation');
+      if (descBatch) {
+        descBatch.textContent = `상단 구분자(연령대×성별 · 10건 단위 분할 · 연령대별 · 성별)로 나누어 종이설문지 50건 원문을 Google Forms에 순차 자동 입력합니다. 개인정보 동의 "${consentVal}", 건당 대기시간 ${gapMin}~${gapMax}초, 자문위원(${pol.advisorRegion || '서울'} ${pol.advisorCouncil || '강북구'} ${pol.advisorName || '변현주'}) 자동 기입을 지원합니다.`;
+      }
+      const safetyGuardToggle = document.querySelector('.safety-guard-toggle span');
+      if (safetyGuardToggle) {
+        safetyGuardToggle.textContent = '제출 직전 검증 대기 (Dry-Run · 체크 시 "제출" 미클릭 / 해제 시 100% 실제 제출)';
+      }
+      if (checkSafetyGuard) {
+        checkSafetyGuard.checked = isDryRun;
+      }
+
+      if (btnPilot) {
+        btnPilot.classList.remove('d-none');
+        btnPilot.className = 'btn-action-secondary font-bold';
+        btnPilot.style.display = 'inline-flex';
+        btnPilot.innerHTML = isDryRun
+          ? '<i class="fa-solid fa-flask"></i> 미완료 1건 제출 직전(Dry-Run) 단건 검증'
+          : '<i class="fa-solid fa-bolt"></i> 미완료 1건 단건 자동 입력 (100% 제출)';
+      }
     } else if (isDigitalLiteracy6699) {
       if (btnOpenBindSlots) {
         btnOpenBindSlots.style.display = 'none';
@@ -1610,7 +1702,7 @@ async function initSurveyDetailPage() {
 
     // 버튼 상태 머신 갱신 (1번 검증 완료 및 배치 완료 제어)
     updateButtonStates();
-    if (!isDigitalLiteracy6699 && !isMetrixDisability && !isPublicLangVulnerable && !isEnergyTransportCommercial && !isEnergyTransportPrivate && !isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isAssoc && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm && !isMetrixSeoul && !isMetrix) updateGroupStatsUI();
+    if (!isNuacPeaceInterview && !isDigitalLiteracy6699 && !isMetrixDisability && !isPublicLangVulnerable && !isEnergyTransportCommercial && !isEnergyTransportPrivate && !isGallupAgriwork && !isRelimForestry && !isKmacKbpi && !isAssoc && !isHrcEnergy && !isGlobalriLiteracy && !isGallupReturnFarm && !isMetrixSeoul && !isMetrix) updateGroupStatsUI();
   }
 
   let checkedAgriworkSeqs = new Set();
@@ -1634,6 +1726,7 @@ async function initSurveyDetailPage() {
   let checkedPublicLangSeqs = new Set();
   let checkedDisabilitySeqs = new Set();
   let checkedLit6699Seqs = new Set();
+  let checkedNuacSeqs = new Set();
   let checkedUniversalSeqs = new Set();
   let selectedUniversalSegments = new Set();
   let activeSegmentAxisId = '';
@@ -1645,8 +1738,10 @@ async function initSurveyDetailPage() {
   let publicLangPolicyState = {};
   let disabilityPolicyState = {};
   let digitalLiteracyPolicyState = {};
+  let nuacPeacePolicyState = {};
 
   function getActiveCheckedSeqSet(surveyType = '') {
+    if (surveyType === 'nuac_peace_interview') return checkedNuacSeqs;
     if (surveyType === 'digital_literacy_6699') return checkedLit6699Seqs;
     if (surveyType === 'metrix_disability') return checkedDisabilitySeqs;
     if (surveyType === 'public_lang_vulnerable') return checkedPublicLangSeqs;
@@ -1662,6 +1757,69 @@ async function initSurveyDetailPage() {
     if (surveyType === 'globalri_literacy') return checkedGlobalriSeqs;
     if (surveyType === 'hrc_energy') return checkedHrcSeqs;
     return checkedUniversalSeqs;
+  }
+
+  async function runSingleNuacPeaceQuota(targetSeq) {
+    if (!targetSeq || !currentCampaign) return;
+    const targetItem = (currentCampaign.quotaDatabase || []).find(b => Number(b.index || b.seq) === Number(targetSeq));
+    if (!targetItem) return;
+    try {
+      setRunningState(true);
+      openMonitorDrawer();
+      resetTimelineChips();
+      const sg = nuacPeacePolicyState?.stopBeforeComplete !== undefined
+        ? Boolean(nuacPeacePolicyState.stopBeforeComplete)
+        : (checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : false);
+      appendLog('info', `🎯 [평화통일 국민인터뷰 단건 실행] #${targetSeq} (${targetItem.region || '서울'}·${targetItem.ageGroup || ''}·${targetItem.gender || ''}) Google Forms 자동 입력을 ${sg ? 'Dry-Run 제출직전 대기' : '100% 최종 제출'} 모드로 시작합니다...`);
+      await saveBaseline(false);
+      const res = await fetch(`/api/campaigns/${encodeURIComponent(campId)}/pilot-run`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          quotaIndex: targetSeq,
+          safetyGuard: sg,
+          policy: { ...(currentCampaign?.nuacPeacePolicy || {}), ...(nuacPeacePolicyState || {}), stopBeforeComplete: sg }
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || '단건 실행 시작 실패');
+      appendLog('success', data.message);
+    } catch (err) {
+      appendLog('error', `평화통일 국민인터뷰 단건 실행 실패: ${err.message}`);
+      setRunningState(false);
+      alert(`평화통일 국민인터뷰 단건 실행 실패:\n${err.message}`);
+    }
+  }
+
+  async function syncNuacPeaceSheetFromUi(btnEl = null) {
+    if (!currentCampaign?.id) return;
+    const prevHtml = btnEl ? btnEl.innerHTML : '';
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 구글 시트 동기화 중...';
+    }
+    try {
+      appendLog('info', '🔄 [평화통일 국민인터뷰 시트 동기화] 구글 시트 원문 최신 데이터를 조회합니다...');
+      const res = await fetch(`/api/campaigns/${encodeURIComponent(currentCampaign.id)}/sync-nuac-peace`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || '시트 동기화 실패');
+      const msg = `구글 시트 동기화 완료: 총 ${data.totalCount}건 (제출완료 ${data.completedCount}건 보존 · 자문위원 ${data.advisorMeta?.region || '서울'} ${data.advisorMeta?.council || '강북구'} ${data.advisorMeta?.name || '변현주'})`;
+      appendLog('success', `✅ ${msg}`);
+      showToast(msg, 'success');
+      await loadCampaign();
+      await loadBlueprint();
+    } catch (err) {
+      appendLog('error', `구글 시트 동기화 오류: ${err.message}`);
+      showToast('구글 시트 동기화 오류: ' + err.message, 'error');
+    } finally {
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.innerHTML = prevHtml || '<i class="fa-solid fa-rotate"></i> 시트 원문 동기화';
+      }
+    }
   }
 
   async function syncGallupAgriworkPortal() {
@@ -2387,6 +2545,7 @@ async function initSurveyDetailPage() {
     const isPublicLangVulnerable = (currentCampaign.surveyType === 'public_lang_vulnerable');
     const isMetrixDisability = (currentCampaign.surveyType === 'metrix_disability');
     const isDigitalLiteracy6699 = (currentCampaign.surveyType === 'digital_literacy_6699');
+    const isNuacPeaceInterview = (currentCampaign.surveyType === 'nuac_peace_interview');
     const firstQuota = quotaDb.find(b => b.index === 1) || quotaDb[0];
     const firstDone = firstQuota && (firstQuota.quotaStatus === 'pilot_done' || firstQuota.quotaStatus === 'completed');
 
@@ -2396,7 +2555,10 @@ async function initSurveyDetailPage() {
     const isRunning = currentCampaign.status === 'running' || statusIndicator.classList.contains('running');
 
     // 프로그레스 바 동기화
-    if (isRelimForestry) {
+    if (isNuacPeaceInterview) {
+      const nuacDone = quotaDb.filter(b => b.surveyCompleted || b.quotaStatus === 'completed' || String(b.status || '').includes('100%')).length;
+      updateBatchProgressBar(nuacDone, quotaDb.length);
+    } else if (isRelimForestry) {
       const effQuotas = quotaDb.filter(b => b.effectiveRole === '선정(유효)' || b.effectiveRole === '예비(선정대체)');
       const effDone = quotaDb.filter(b => b.quotaStatus === 'completed' || b.quotaStatus === 'pilot_done' || String(b.status || '').includes('99%')).length;
       updateBatchProgressBar(effDone, effQuotas.length || quotaDb.length);
@@ -2447,7 +2609,10 @@ async function initSurveyDetailPage() {
 
       // 1) 블루프린트 상태 동기화
       if (badgeBlueprintStatus) {
-        if (isDigitalLiteracy6699) {
+        if (isNuacPeaceInterview) {
+          badgeBlueprintStatus.className = 'badge-status badge-blueprint ready';
+          badgeBlueprintStatus.innerHTML = '<i class="fa-brands fa-google text-success"></i> 종이설문 원문 50건 · 동의 "예" · 건당 1~2초 · 서울 강북구 변현주 활성';
+        } else if (isDigitalLiteracy6699) {
           badgeBlueprintStatus.className = 'badge-status badge-blueprint ready';
           badgeBlueprintStatus.innerHTML = '<i class="fa-solid fa-tablet-screen-button text-success"></i> 작전1동(0201)·구월1동(0501) 40명 · 연령대별 오답률·실습 선택 · QQ(99%) 안전대기 활성';
         } else if (isEnergyTransportCommercial) {
@@ -2491,7 +2656,16 @@ async function initSurveyDetailPage() {
       const isMetrix = (currentCampaign.surveyType === 'metrix_panel');
       const isKona = (currentCampaign.surveyType === 'kona_youth');
       if (btnPilot) {
-        if (isDigitalLiteracy6699) {
+        if (isNuacPeaceInterview) {
+          const pendingCnt = quotaDb.filter(b => !isQuotaItemDone(b, 'nuac_peace_interview')).length;
+          const sg = nuacPeacePolicyState?.stopBeforeComplete !== undefined ? Boolean(nuacPeacePolicyState.stopBeforeComplete) : (checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : false);
+          btnPilot.disabled = pendingCnt === 0;
+          btnPilot.innerHTML = pendingCnt === 0
+            ? `<i class="fa-solid fa-circle-check"></i> 전체 ${quotaDb.length}건 제출 완료`
+            : (sg
+              ? '<i class="fa-solid fa-flask"></i> 미완료 1건 제출 직전(Dry-Run) 단건 검증'
+              : '<i class="fa-solid fa-bolt"></i> 미완료 1건 단건 자동 입력 (100% 제출)');
+        } else if (isDigitalLiteracy6699) {
           const pendingCnt = quotaDb.filter(b => !isQuotaItemDone(b, 'digital_literacy_6699')).length;
           const sg = digitalLiteracyPolicyState?.stopBeforeComplete !== undefined ? Boolean(digitalLiteracyPolicyState.stopBeforeComplete) : (checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : true);
           btnPilot.disabled = pendingCnt === 0;
@@ -2570,7 +2744,31 @@ async function initSurveyDetailPage() {
         hrcStep3PanelEl.classList.add('d-none');
       }
 
-      if (isDigitalLiteracy6699) {
+      if (isNuacPeaceInterview) {
+        const pendingRows = quotaDb.filter(b => !isQuotaItemDone(b, 'nuac_peace_interview'));
+        const selectedRows = quotaDb.filter((b, idx) => !isQuotaItemDone(b, 'nuac_peace_interview') && checkedNuacSeqs.has(Number(b.index || b.seq || (idx + 1))));
+        const segLabel = selectedUniversalSegments.size > 0
+          ? Array.from(selectedUniversalSegments).join(', ')
+          : '전체/구분자 선택 가능';
+        const sg = nuacPeacePolicyState?.stopBeforeComplete !== undefined ? Boolean(nuacPeacePolicyState.stopBeforeComplete) : (checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : false);
+        const modeTag = sg ? 'Dry-Run 검증대기' : '100% 실제 제출';
+        const labelSummary = document.getElementById('label-batch-slot-summary');
+        if (labelSummary) {
+          labelSummary.textContent = `구분 [${segLabel}] · 선택 ${selectedRows.length}건 / 잔여 ${pendingRows.length}건 (${modeTag})`;
+        }
+        if (pendingRows.length === 0 && quotaDb.length > 0) {
+          btnBatch.disabled = true;
+          btnBatch.innerHTML = `<i class="fa-solid fa-circle-check"></i> 전체 ${quotaDb.length}건 제출 완료!`;
+        } else if (selectedRows.length > 0) {
+          btnBatch.disabled = false;
+          btnBatch.className = 'btn-action-success flex-1 font-bold';
+          btnBatch.innerHTML = `<i class="fa-solid fa-play"></i> 선택한 구분 ${selectedRows.length}건 자동 입력 가동 (${modeTag})`;
+        } else {
+          btnBatch.disabled = false;
+          btnBatch.className = 'btn-action-success flex-1 font-bold';
+          btnBatch.innerHTML = `<i class="fa-solid fa-bolt"></i> 미완료 전체 ${pendingRows.length}건 연속 자동 입력 가동 (${modeTag})`;
+        }
+      } else if (isDigitalLiteracy6699) {
         const pendingRows = quotaDb.filter(b => !isQuotaItemDone(b, 'digital_literacy_6699'));
         const selectedRows = quotaDb.filter((b, idx) => !isQuotaItemDone(b, 'digital_literacy_6699') && checkedLit6699Seqs.has(Number(b.index || b.seq || (idx + 1))));
         const segLabel = selectedUniversalSegments.size > 0
@@ -3037,6 +3235,7 @@ async function initSurveyDetailPage() {
     const isPublicLangVulnerable = (currentCampaign?.surveyType === 'public_lang_vulnerable');
     const isMetrixDisability = (currentCampaign?.surveyType === 'metrix_disability');
     const isDigitalLiteracy6699 = (currentCampaign?.surveyType === 'digital_literacy_6699');
+    const isNuacPeaceInterview = (currentCampaign?.surveyType === 'nuac_peace_interview');
     let ready = 0;
     let pilot = 0;
     let completed = 0;
@@ -3048,7 +3247,7 @@ async function initSurveyDetailPage() {
       else if (item.surveyCompleted || st === 'completed' || st === '완료' || st === '완료(c)' || st === '조사완료' || String(item.status || '').includes('완료(100%)') || String(item.status || '').includes('완료(포털)')) completed++;
       else ready++;
 
-      if (item.capiResid || item.slotUrl || item.surveyUrl || item.householdUrl || isDigitalLiteracy6699 || isMetrixDisability || isPublicLangVulnerable || isDaanalUnfairTrade || isKmacKbpi || isGallupAgriwork || isRelimForestry || isEnergyTransportPrivate) mappedSlots++;
+      if (item.capiResid || item.slotUrl || item.surveyUrl || item.householdUrl || isNuacPeaceInterview || isDigitalLiteracy6699 || isMetrixDisability || isPublicLangVulnerable || isDaanalUnfairTrade || isKmacKbpi || isGallupAgriwork || isRelimForestry || isEnergyTransportPrivate) mappedSlots++;
     });
 
     if (isRelimForestry) {
@@ -3174,7 +3373,9 @@ async function initSurveyDetailPage() {
     const isMetrix = (currentCampaign?.surveyType === 'metrix_panel');
     const isKona = (currentCampaign?.surveyType === 'kona_youth');
 
-    const currentSurveyor = isDigitalLiteracy6699
+    const currentSurveyor = isNuacPeaceInterview
+      ? `${currentCampaign?.nuacPeacePolicy?.advisorRegion || '서울'} ${currentCampaign?.nuacPeacePolicy?.advisorCouncil || '강북구'} · ${currentCampaign?.nuacPeacePolicy?.advisorName || '변현주'} 자문위원`
+      : isDigitalLiteracy6699
       ? '0201 작전1동(10가구 20명) · 0501 구월1동(10가구 20명)'
       : ((isEnergyTransportPrivate || isEnergyTransportCommercial)
       ? `${currentCampaign?.loginId || 'A105'} (${currentCampaign?.surveyorName || (currentCampaign?.loginId === 'A101' ? '강영미' : '김정례')})`
@@ -3200,7 +3401,11 @@ async function initSurveyDetailPage() {
     if (kstatAccountNameBadge) kstatAccountNameBadge.textContent = currentSurveyor;
     if (execSurveyorLabel) execSurveyorLabel.textContent = currentSurveyor;
     if (execSlotCountLabel) {
-      if (isDigitalLiteracy6699) {
+      if (isNuacPeaceInterview) {
+        const maleCnt = fullDb.filter(i => i.gender === '남성' || i.genderRaw === '남').length;
+        const femaleCnt = fullDb.filter(i => i.gender === '여성' || i.genderRaw === '여').length;
+        execSlotCountLabel.textContent = `서울 50건 · 남성 ${maleCnt}건 · 여성 ${femaleCnt}건 (Google Forms 원문 장착)`;
+      } else if (isDigitalLiteracy6699) {
         const jakjeonCnt = fullDb.filter(i => String(i.loginCode || '') === '0201').length;
         const guwolCnt = fullDb.filter(i => String(i.loginCode || '') === '0501').length;
         execSlotCountLabel.textContent = `작전1동(0201) ${jakjeonCnt}명 · 구월1동(0501) ${guwolCnt}명 (총 ${total}명 장착)`;
@@ -3274,11 +3479,11 @@ async function initSurveyDetailPage() {
         if (quotaMountedGroup) quotaMountedGroup.classList.remove('hidden');
         if (detailsMarketbz) detailsMarketbz.style.display = 'none';
         if (btnEnrichCampaign) {
-          if (isDigitalLiteracy6699 || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm || isGallupAgriwork || isMetrixSeoul || isKmacKbpi || isRelimForestry || isEnergyTransportPrivate || isEnergyTransportCommercial) btnEnrichCampaign.classList.add('hidden');
+          if (isNuacPeaceInterview || isDigitalLiteracy6699 || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm || isGallupAgriwork || isMetrixSeoul || isKmacKbpi || isRelimForestry || isEnergyTransportPrivate || isEnergyTransportCommercial) btnEnrichCampaign.classList.add('hidden');
           else btnEnrichCampaign.classList.remove('hidden');
         }
         if (btnMountedExcelUpload) {
-          if (isDigitalLiteracy6699 || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm || isGallupAgriwork || isMetrixSeoul || isMetrix || isKona || isKmacKbpi || isRelimForestry || isEnergyTransportPrivate || isEnergyTransportCommercial) {
+          if (isNuacPeaceInterview || isDigitalLiteracy6699 || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm || isGallupAgriwork || isMetrixSeoul || isMetrix || isKona || isKmacKbpi || isRelimForestry || isEnergyTransportPrivate || isEnergyTransportCommercial) {
             btnMountedExcelUpload.classList.add('hidden');
           } else {
             btnMountedExcelUpload.classList.remove('hidden');
@@ -3297,6 +3502,7 @@ async function initSurveyDetailPage() {
     const quotaTableHead = document.getElementById('quota-table-head');
     renderQuotaTableHead({
       quotaTableHead,
+      isNuacPeaceInterview,
       isDigitalLiteracy6699,
       isMetrixDisability,
       isPublicLangVulnerable,
@@ -3318,6 +3524,7 @@ async function initSurveyDetailPage() {
     if (total === 0) {
       renderEmptyQuotaTableRow({
         quotaTableBody,
+        isNuacPeaceInterview,
         isDigitalLiteracy6699,
         isMetrixDisability,
         isPublicLangVulnerable,
@@ -3360,6 +3567,34 @@ async function initSurveyDetailPage() {
           </td>
         </tr>
       `;
+      return;
+    }
+
+    // [민주평통 평화통일 100만 국민인터뷰 (Google Forms) 50건 테이블 + 구분자 분할 툴바 + 시트 동기화]
+    if (isNuacPeaceInterview) {
+      const axes = resolveSurveySegmentAxes('nuac_peace_interview', fullDb);
+      if (axes.length > 0 && (!activeSegmentAxisId || !axes.some(a => a.id === activeSegmentAxisId))) {
+        activeSegmentAxisId = axes[0].id;
+      }
+      renderNuacPeaceInterviewTable(viewDb, {
+        quotaTableBody,
+        checkedNuacSeqs,
+        activeAxisId: activeSegmentAxisId,
+        selectedSegments: selectedUniversalSegments,
+        onAxisChange: (nextAxis) => {
+          activeSegmentAxisId = nextAxis;
+          reRenderFull();
+          updateButtonStates();
+        },
+        onReRender: reRenderFull,
+        onSelectionChange: () => {
+          updateButtonStates();
+        },
+        onTriggerBatchRun: (mode) => triggerBatchRun(mode || 'selected'),
+        onRunSingle: (seq) => runSingleNuacPeaceQuota(seq),
+        onSyncSheet: (btnEl) => syncNuacPeaceSheetFromUi(btnEl)
+      });
+      updateButtonStates();
       return;
     }
 
@@ -4613,6 +4848,25 @@ async function initSurveyDetailPage() {
       const hasCampaignContext = Boolean(currentCampaign);
       const quotaCount = currentCampaign?.quotaDatabase?.length || 0;
 
+      // 민주평통 평화통일 100만 국민인터뷰 (Google Forms) 전용 블루프린트 분기
+      const isNuacPeaceInterviewCampaign = (data.surveyType === 'nuac_peace_interview' || currentCampaign?.surveyType === 'nuac_peace_interview');
+      if (isNuacPeaceInterviewCampaign) {
+        nuacPeacePolicyState = renderNuacPeaceBlueprint(data, {
+          quotaDatabase: currentCampaign?.quotaDatabase || [],
+          blueprintStageGrid,
+          badgeMasterStatus,
+          btnSaveBaseline,
+          onToggleSafetyGuard: (nextGuard) => {
+            if (checkSafetyGuard) checkSafetyGuard.checked = Boolean(nextGuard);
+            updateButtonStates();
+          }
+        });
+        if (checkSafetyGuard && nuacPeacePolicyState.stopBeforeComplete !== undefined) {
+          checkSafetyGuard.checked = Boolean(nuacPeacePolicyState.stopBeforeComplete);
+        }
+        return;
+      }
+
       // 2026년 제2차 성인디지털문해능력 예비조사(SNUM=6699) 전용 블루프린트 분기
       const isDigitalLiteracy6699Campaign = (data.surveyType === 'digital_literacy_6699' || currentCampaign?.surveyType === 'digital_literacy_6699');
       if (isDigitalLiteracy6699Campaign) {
@@ -5045,9 +5299,20 @@ async function initSurveyDetailPage() {
       const isPublicLangVulnerable = (currentCampaign?.surveyType === 'public_lang_vulnerable');
       const isMetrixDisability = (currentCampaign?.surveyType === 'metrix_disability');
       const isDigitalLiteracy6699 = (currentCampaign?.surveyType === 'digital_literacy_6699');
+      const isNuacPeaceInterview = (currentCampaign?.surveyType === 'nuac_peace_interview');
 
       let payload;
-      if (isDigitalLiteracy6699) {
+      if (isNuacPeaceInterview) {
+        if (currentCampaign) {
+          currentCampaign.nuacPeacePolicy = nuacPeacePolicyState;
+          currentCampaign.surveyBlueprintPolicy = nuacPeacePolicyState;
+        }
+        payload = {
+          surveyType: 'nuac_peace_interview',
+          policy: nuacPeacePolicyState,
+          nuacPeacePolicy: nuacPeacePolicyState
+        };
+      } else if (isDigitalLiteracy6699) {
         if (currentCampaign) {
           currentCampaign.digitalLiteracyPolicy = digitalLiteracyPolicyState;
           currentCampaign.surveyBlueprintPolicy = digitalLiteracyPolicyState;
@@ -5415,8 +5680,13 @@ async function initSurveyDetailPage() {
     const isPublicLangVulnerable = (currentCampaign?.surveyType === 'public_lang_vulnerable');
     const isMetrixDisability = (currentCampaign?.surveyType === 'metrix_disability');
     const isDigitalLiteracy6699 = (currentCampaign?.surveyType === 'digital_literacy_6699');
+    const isNuacPeaceInterview = (currentCampaign?.surveyType === 'nuac_peace_interview');
     const isNotClosed = (b) => !b.isClosedBiz && !String(b.bizStatus || '').includes('폐업') && b.quotaStatus !== 'excluded' && !String(b.status || '').includes('인원초과') && !String(b.quotaStatus || '').includes('인원초과');
-    const firstBiz = isDigitalLiteracy6699
+    const firstBiz = isNuacPeaceInterview
+      ? (quotaDb.find((b, idx) => checkedNuacSeqs.has(Number(b.index || b.seq || (idx + 1))) && !isQuotaItemDone(b, 'nuac_peace_interview'))
+        || quotaDb.find(b => !isQuotaItemDone(b, 'nuac_peace_interview'))
+        || quotaDb[0])
+      : isDigitalLiteracy6699
       ? (quotaDb.find((b, idx) => checkedLit6699Seqs.has(Number(b.index || b.seq || (idx + 1))) && !isQuotaItemDone(b, 'digital_literacy_6699'))
         || quotaDb.find(b => !isQuotaItemDone(b, 'digital_literacy_6699'))
         || quotaDb[0])
@@ -5476,7 +5746,7 @@ async function initSurveyDetailPage() {
                       : ((isKona || isGlobalriLiteracy)
                         ? (quotaDb.find(b => b.quotaStatus !== 'completed' && b.status !== '완료') || quotaDb[0])
                         : quotaDb[0]))))))))))));
-    const firstSlot = firstBiz?.surveyUrl || firstBiz?.slotUrl || firstBiz?.householdUrl || (isDigitalLiteracy6699 ? 'https://g-smartdata.co.kr/Custom/6699/household/admin.html' : (isMetrixDisability ? `https://survey.metrix.co.kr/?ACCESS_KEY=9bd8c5d7fb6341259b9f&grpid=&UID=${encodeURIComponent(String(firstBiz?.uid || '1181'))}` : (isPublicLangVulnerable ? 'https://svybx.kr/sp7/S21617bz2928/in.asp' : (isEnergyTransportCommercial ? (firstBiz?.capiResid ? `https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=${encodeURIComponent(firstBiz.capiResid)}&rtype=1` : '') : (isEnergyTransportPrivate ? 'https://g-smartdata.co.kr/Contact/Login/?SNUM=6470' : (isGallupAgriwork ? 'https://agriwork.gallup.co.kr/survey/login.asp' : (isRelimForestry ? `https://relim.svybx.kr/?pid=S21629axjxr5&grpid=list&resid=${firstBiz?.resid || ''}&fwid=S21629axjxr5${firstBiz?.accountKey || '2009'}` : (isKmacKbpi ? 'https://isurvey.kmaresearch.co.kr/sy/login' : (isMetrix ? 'https://survey.metrix.co.kr/Contact/?SNUM=622' : (isMetrixSeoul ? 'https://metrix.svybx.kr/sp7/S21401by41s3/mlist.asp' : (isGallupReturnFarm ? 'https://rs.gallup.co.kr/webApp/response/ResponseIdStart_20263603.asp?p_vr_no=317729C6AC&p_intrvw_id=076_000009&p_intrvw_nm=%EB%B0%B1%EC%98%81%EC%9E%90&p_rspns_mthd=P&p_mode=W' : (isHrcEnergy ? `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${firstBiz?.uid || ''}&page=1` : (isKona ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : '')))))))))))));
+    const firstSlot = firstBiz?.surveyUrl || firstBiz?.slotUrl || firstBiz?.householdUrl || (isNuacPeaceInterview ? 'https://docs.google.com/forms/d/e/1FAIpQLSfnbqrZJtyrEwcgCBctj095nYaZ3mD7AdhvF7eIDVdMVJpExw/viewform' : (isDigitalLiteracy6699 ? 'https://g-smartdata.co.kr/Custom/6699/household/admin.html' : (isMetrixDisability ? `https://survey.metrix.co.kr/?ACCESS_KEY=9bd8c5d7fb6341259b9f&grpid=&UID=${encodeURIComponent(String(firstBiz?.uid || '1181'))}` : (isPublicLangVulnerable ? 'https://svybx.kr/sp7/S21617bz2928/in.asp' : (isEnergyTransportCommercial ? (firstBiz?.capiResid ? `https://svybx.kr/sp7/S21756wrhm32/?pid=S21756wrhm32&grpid=list&resid=${encodeURIComponent(firstBiz.capiResid)}&rtype=1` : '') : (isEnergyTransportPrivate ? 'https://g-smartdata.co.kr/Contact/Login/?SNUM=6470' : (isGallupAgriwork ? 'https://agriwork.gallup.co.kr/survey/login.asp' : (isRelimForestry ? `https://relim.svybx.kr/?pid=S21629axjxr5&grpid=list&resid=${firstBiz?.resid || ''}&fwid=S21629axjxr5${firstBiz?.accountKey || '2009'}` : (isKmacKbpi ? 'https://isurvey.kmaresearch.co.kr/sy/login' : (isMetrix ? 'https://survey.metrix.co.kr/Contact/?SNUM=622' : (isMetrixSeoul ? 'https://metrix.svybx.kr/sp7/S21401by41s3/mlist.asp' : (isGallupReturnFarm ? 'https://rs.gallup.co.kr/webApp/response/ResponseIdStart_20263603.asp?p_vr_no=317729C6AC&p_intrvw_id=076_000009&p_intrvw_nm=%EB%B0%B1%EC%98%81%EC%9E%90&p_rspns_mthd=P&p_mode=W' : (isHrcEnergy ? `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${firstBiz?.uid || ''}&page=1` : (isKona ? 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL' : ''))))))))))))));
     const targetPilotIdx = firstBiz?.index || firstBiz?.seq || 1;
 
     // 1번 쿼터 슬롯 매핑 검증
@@ -5501,7 +5771,10 @@ async function initSurveyDetailPage() {
       setRunningState(true);
       openMonitorDrawer();
       resetTimelineChips();
-      if (isDigitalLiteracy6699) {
+      if (isNuacPeaceInterview) {
+        const isSafeWait = checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : false;
+        appendLog('info', `🎯 [평화통일 국민인터뷰 단건 실행] #${targetPilotIdx} (${firstBiz.region || '서울'}·${firstBiz.ageGroup || ''}·${firstBiz.gender || ''}) Google Forms 자동 입력을 ${isSafeWait ? 'Dry-Run 제출직전 대기' : '100% 최종 제출'} 모드로 진행합니다...`);
+      } else if (isDigitalLiteracy6699) {
         const isSafeWait = checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : true;
         appendLog('info', `🎯 [성인디지털문해능력 SNUM=6699 단건 실행] #${targetPilotIdx} "${firstBiz.name || '응답자'}" (${firstBiz.hhid || ''} #${firstBiz.memberNo || ''} · ${firstBiz.ageGroup || ''} · 오답 ${firstBiz.wrongRate ?? 0}%) Playwright 자동화를 ${isSafeWait ? 'QQ 99% 완료 직전 안전 대기' : '100% 최종 제출'} 모드로 진행합니다...`);
       } else if (isMetrixDisability) {
@@ -5547,7 +5820,10 @@ async function initSurveyDetailPage() {
         surveyUrl,
         quotaIndex: targetPilotIdx
       };
-      if (isDigitalLiteracy6699) {
+      if (isNuacPeaceInterview) {
+        pilotBody.safetyGuard = checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : false;
+        pilotBody.policy = { ...(currentCampaign?.nuacPeacePolicy || {}), ...(nuacPeacePolicyState || {}), stopBeforeComplete: pilotBody.safetyGuard };
+      } else if (isDigitalLiteracy6699) {
         pilotBody.safetyGuard = checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : true;
         pilotBody.policy = { ...(currentCampaign?.digitalLiteracyPolicy || {}), ...(digitalLiteracyPolicyState || {}), stopBeforeComplete: pilotBody.safetyGuard };
       } else if (isMetrixDisability) {
@@ -5600,14 +5876,31 @@ async function initSurveyDetailPage() {
     const isPublicLangVulnerable = (currentCampaign?.surveyType === 'public_lang_vulnerable');
     const isMetrixDisability = (currentCampaign?.surveyType === 'metrix_disability');
     const isDigitalLiteracy6699 = (currentCampaign?.surveyType === 'digital_literacy_6699');
+    const isNuacPeaceInterview = (currentCampaign?.surveyType === 'nuac_peace_interview');
     const firstQuota = quotaDb.find(b => b.index === 1) || quotaDb[0];
     const firstDone = firstQuota && (firstQuota.quotaStatus === 'pilot_done' || firstQuota.quotaStatus === 'completed' || firstQuota.status === '완료' || /98%|99%/.test(String(firstQuota.quotaStatus || '')) || /98%|99%/.test(String(firstQuota.status || '')));
-    const startIdx = (isDigitalLiteracy6699 || isMetrixDisability || isPublicLangVulnerable || isDaanalUnfairTrade || isEnergyTransportCommercial || isEnergyTransportPrivate || isGallupAgriwork || isRelimForestry || isKmacKbpi || isKona || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm || isMetrixSeoul || isMetrix) ? 1 : (firstDone ? 2 : 1);
+    const startIdx = (isNuacPeaceInterview || isDigitalLiteracy6699 || isMetrixDisability || isPublicLangVulnerable || isDaanalUnfairTrade || isEnergyTransportCommercial || isEnergyTransportPrivate || isGallupAgriwork || isRelimForestry || isKmacKbpi || isKona || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm || isMetrixSeoul || isMetrix) ? 1 : (firstDone ? 2 : 1);
 
     // 1:1 슬롯 매핑 전수 검증 및 선택 항목 필터링
     let selectedTargetIndices = null;
     let targets = [];
-    if (isDigitalLiteracy6699) {
+    if (isNuacPeaceInterview) {
+      const indexedActive = quotaDb
+        .map((b, idx) => ({ item: b, seq: Number(b.index || b.seq || (idx + 1)) }))
+        .filter(r => !isQuotaItemDone(r.item, 'nuac_peace_interview'));
+      if (indexedActive.length === 0) {
+        alert('실행할 미완료 평화통일 100만 국민인터뷰 응답이 없습니다.');
+        return;
+      }
+      const checkedRows = indexedActive.filter(r => checkedNuacSeqs.has(r.seq));
+      if (checkedRows.length > 0 && runMode !== 'all') {
+        targets = checkedRows.map(r => r.item);
+        selectedTargetIndices = checkedRows.map(r => r.seq);
+      } else {
+        targets = indexedActive.map(r => r.item);
+        selectedTargetIndices = indexedActive.map(r => r.seq);
+      }
+    } else if (isDigitalLiteracy6699) {
       const indexedActive = quotaDb
         .map((b, idx) => ({ item: b, seq: Number(b.index || b.seq || (idx + 1)) }))
         .filter(r => !isQuotaItemDone(r.item, 'digital_literacy_6699'));
@@ -5874,7 +6167,7 @@ async function initSurveyDetailPage() {
           : quotaDb.filter(b => (b.index || b.seq) >= startIdx);
       }
     }
-    const unmappedTargets = (isDigitalLiteracy6699 || isMetrixDisability || isPublicLangVulnerable || isDaanalUnfairTrade || isEnergyTransportCommercial || isEnergyTransportPrivate || isRelimForestry || isGallupAgriwork || isKmacKbpi || isKona || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm || isMetrixSeoul) ? [] : targets.filter(b => !b.slotUrl && !b.surveyUrl);
+    const unmappedTargets = (isNuacPeaceInterview || isDigitalLiteracy6699 || isMetrixDisability || isPublicLangVulnerable || isDaanalUnfairTrade || isEnergyTransportCommercial || isEnergyTransportPrivate || isRelimForestry || isGallupAgriwork || isKmacKbpi || isKona || isHrcEnergy || isGlobalriLiteracy || isGallupReturnFarm || isMetrixSeoul) ? [] : targets.filter(b => !b.slotUrl && !b.surveyUrl);
     if (unmappedTargets.length > 0) {
       if (isMetrix) {
         alert(`⚠️ 실행 대상 패널 ${targets.length}건 중 ${unmappedTargets.length}건에 설문 참여 URL(surveyUrl)이 누락되었습니다.`);
@@ -5885,8 +6178,10 @@ async function initSurveyDetailPage() {
       return;
     }
 
-    let surveyUrl = targets[0]?.slotUrl || targets[0]?.surveyUrl || targets[0]?.householdUrl || (inputSurveyUrl?.value || '').trim() || (isDigitalLiteracy6699 ? 'https://g-smartdata.co.kr/Custom/6699/household/admin.html' : (isMetrixDisability ? `https://survey.metrix.co.kr/?ACCESS_KEY=9bd8c5d7fb6341259b9f&grpid=&UID=${encodeURIComponent(String(targets[0]?.uid || '1181'))}` : (isPublicLangVulnerable ? 'https://svybx.kr/sp7/S21617bz2928/in.asp' : (isDaanalUnfairTrade ? 'https://www.daanal.com/login/login.aspx' : (isEnergyTransportCommercial ? 'https://gift.globalri.it/project/pt-project' : (isEnergyTransportPrivate ? 'https://g-smartdata.co.kr/Contact/Login/?SNUM=6470' : (isGallupAgriwork ? 'https://agriwork.gallup.co.kr/survey/login.asp' : (isKmacKbpi ? 'https://isurvey.kmaresearch.co.kr/sy/login' : (isMetrixSeoul ? 'https://metrix.svybx.kr/sp7/S21401by41s3/mlist.asp' : (isGallupReturnFarm ? 'https://rs.gallup.co.kr/webApp/response/ResponseIdStart_20263603.asp?p_vr_no=317729C6AC&p_intrvw_id=076_000009&p_intrvw_nm=%EB%B0%B1%EC%98%81%EC%9E%90&p_rspns_mthd=P&p_mode=W' : (isGlobalriLiteracy ? 'https://gift.globalri.it/login' : (isHrcEnergy ? 'https://tapi.hrcglobal.com/Home/Login' : 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL'))))))))))));
-    const safetyGuard = isDigitalLiteracy6699
+    let surveyUrl = targets[0]?.slotUrl || targets[0]?.surveyUrl || targets[0]?.householdUrl || (inputSurveyUrl?.value || '').trim() || (isNuacPeaceInterview ? 'https://docs.google.com/forms/d/e/1FAIpQLSfnbqrZJtyrEwcgCBctj095nYaZ3mD7AdhvF7eIDVdMVJpExw/viewform' : (isDigitalLiteracy6699 ? 'https://g-smartdata.co.kr/Custom/6699/household/admin.html' : (isMetrixDisability ? `https://survey.metrix.co.kr/?ACCESS_KEY=9bd8c5d7fb6341259b9f&grpid=&UID=${encodeURIComponent(String(targets[0]?.uid || '1181'))}` : (isPublicLangVulnerable ? 'https://svybx.kr/sp7/S21617bz2928/in.asp' : (isDaanalUnfairTrade ? 'https://www.daanal.com/login/login.aspx' : (isEnergyTransportCommercial ? 'https://gift.globalri.it/project/pt-project' : (isEnergyTransportPrivate ? 'https://g-smartdata.co.kr/Contact/Login/?SNUM=6470' : (isGallupAgriwork ? 'https://agriwork.gallup.co.kr/survey/login.asp' : (isKmacKbpi ? 'https://isurvey.kmaresearch.co.kr/sy/login' : (isMetrixSeoul ? 'https://metrix.svybx.kr/sp7/S21401by41s3/mlist.asp' : (isGallupReturnFarm ? 'https://rs.gallup.co.kr/webApp/response/ResponseIdStart_20263603.asp?p_vr_no=317729C6AC&p_intrvw_id=076_000009&p_intrvw_nm=%EB%B0%B1%EC%98%81%EC%9E%90&p_rspns_mthd=P&p_mode=W' : (isGlobalriLiteracy ? 'https://gift.globalri.it/login' : (isHrcEnergy ? 'https://tapi.hrcglobal.com/Home/Login' : 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL')))))))))))));
+    const safetyGuard = isNuacPeaceInterview
+      ? (nuacPeacePolicyState?.stopBeforeComplete !== undefined ? Boolean(nuacPeacePolicyState.stopBeforeComplete) : (checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : false))
+      : isDigitalLiteracy6699
       ? (digitalLiteracyPolicyState?.stopBeforeComplete !== undefined ? Boolean(digitalLiteracyPolicyState.stopBeforeComplete) : (checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : true))
       : isMetrixDisability
       ? (disabilityPolicyState?.stopBeforeComplete !== undefined ? Boolean(disabilityPolicyState.stopBeforeComplete) : (checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : true))
@@ -5898,7 +6193,16 @@ async function initSurveyDetailPage() {
     
     let confirmMsg;
     let hrcUseBreakdownText = '';
-    if (isDigitalLiteracy6699) {
+    if (isNuacPeaceInterview) {
+      const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq}(${b.ageGroup || ''}·${b.genderRaw || b.gender || ''})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}건` : '');
+      const dlyMin = Number(nuacPeacePolicyState?.interSurveyDelayMinSec ?? currentCampaign?.nuacPeacePolicy?.interSurveyDelayMinSec ?? 1);
+      const dlyMax = Number(nuacPeacePolicyState?.interSurveyDelayMaxSec ?? currentCampaign?.nuacPeacePolicy?.interSurveyDelayMaxSec ?? 2);
+      const consentVal = nuacPeacePolicyState?.privacyConsent ?? currentCampaign?.nuacPeacePolicy?.privacyConsent ?? '예';
+      const advRegion = nuacPeacePolicyState?.advisorRegion ?? currentCampaign?.nuacPeacePolicy?.advisorRegion ?? '서울';
+      const advCouncil = nuacPeacePolicyState?.advisorCouncil ?? currentCampaign?.nuacPeacePolicy?.advisorCouncil ?? '강북구';
+      const advName = nuacPeacePolicyState?.advisorName ?? currentCampaign?.nuacPeacePolicy?.advisorName ?? '변현주';
+      confirmMsg = `[평화통일 100만 국민인터뷰 (Google Forms) - 자동 입력 배치]\n📌 대상 ${targets.length}건(${targetNameList})을 Google Forms에 순차 입력합니다.\n\n🛡️ 핵심 적용 규칙:\n1. 거주지역·성별·연령대 및 종이설문 주관식 3문항 원문 100% 그대로 입력\n2. 3. 개인정보 수집·이용 동의: "${consentVal}"\n3. 4. 권유 자문위원: ${advRegion} / ${advCouncil} / ${advName}\n4. 건당 대기시간 ${dlyMin}~${dlyMax}초\n5. ${safetyGuard ? '🛡️ Dry-Run 모드 (최종 "제출" 버튼 미클릭 · 검증만 수행)' : '✅ 100% 실제 Google Forms 최종 제출 완료까지 진행'}\n\n계속하시겠습니까?`;
+    } else if (isDigitalLiteracy6699) {
       const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} ${b.name || '응답자'}(${b.hhid || ''}·${b.ageGroup || ''}·오답${b.wrongRate ?? 0}%)`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}명` : '');
       const durMinM = Math.max(1, Math.round(Number(digitalLiteracyPolicyState?.targetDurationMinSec ?? currentCampaign?.digitalLiteracyPolicy?.targetDurationMinSec ?? 420) / 60));
       const durMaxM = Math.max(durMinM, Math.round(Number(digitalLiteracyPolicyState?.targetDurationMaxSec ?? currentCampaign?.digitalLiteracyPolicy?.targetDurationMaxSec ?? 600) / 60));
@@ -5986,7 +6290,9 @@ async function initSurveyDetailPage() {
     try {
       setRunningState(true);
       openMonitorDrawer();
-      if (isDigitalLiteracy6699) {
+      if (isNuacPeaceInterview) {
+        appendLog('info', `🚀 [평화통일 100만 국민인터뷰 자동 배치 시작] 선택 대상 ${targets.length}건 순차 Google Forms 입력을 시작합니다... (${safetyGuard ? 'Dry-Run 제출직전 대기' : '100% 실제 최종 제출'})`);
+      } else if (isDigitalLiteracy6699) {
         appendLog('info', `🚀 [성인디지털문해능력 SNUM=6699 자동 배치 시작] 선택 대상 ${targets.length}명 순차 Playwright 자동화를 시작합니다... (${safetyGuard ? 'QQ 99% 완료 직전 안전 대기' : '100% 최종 제출 완료'})`);
       } else if (isMetrixDisability) {
         appendLog('info', `🚀 [장애인 재난안전 SNUM=666 자동 배치 시작] 선택 대상 ${targets.length}부 순차 Playwright 자동화를 시작합니다... (${safetyGuard ? 'DDQ 완료 직전 안전 대기' : '100% 최종 제출 완료'})`);
@@ -6080,6 +6386,15 @@ async function initSurveyDetailPage() {
       ? surveyTypeOrAssoc
       : (isGallupFlag ? 'gallup_return_farm' : (surveyTypeOrAssoc ? 'kstat_assoc' : (currentCampaign?.surveyType || 'kstat_store')));
 
+    if (st === 'nuac_peace_interview') {
+      return {
+        title: '평화통일 100만 국민인터뷰 타임라인 (Google Forms 7단계 · 건당 1~2초 간격)',
+        steps: [
+          'INTRO', 'BASIC', 'STORY', 'PRIVACY', 'REGION', 'COUNCIL', 'SUBMIT'
+        ],
+        finalStep: 'SUBMIT'
+      };
+    }
     if (st === 'digital_literacy_6699') {
       return {
         title: '2026년 제2차 성인디지털문해능력 예비조사 타임라인 (SNUM=6699 · 건당 7~10분 인간형 페이싱 · QQ 99% 안전대기)',
@@ -6647,7 +6962,13 @@ async function initSurveyDetailPage() {
 
   if (checkSafetyGuard) {
     checkSafetyGuard.addEventListener('change', () => {
-      if (currentCampaign?.surveyType === 'digital_literacy_6699') {
+      if (currentCampaign?.surveyType === 'nuac_peace_interview') {
+        const nextGuard = Boolean(checkSafetyGuard.checked);
+        if (!nuacPeacePolicyState) nuacPeacePolicyState = {};
+        nuacPeacePolicyState.stopBeforeComplete = nextGuard;
+        const step2Cb = document.getElementById('nuac-stop-before-complete');
+        if (step2Cb) step2Cb.checked = nextGuard;
+      } else if (currentCampaign?.surveyType === 'digital_literacy_6699') {
         const nextGuard = Boolean(checkSafetyGuard.checked);
         if (!digitalLiteracyPolicyState) digitalLiteracyPolicyState = {};
         digitalLiteracyPolicyState.stopBeforeComplete = nextGuard;
@@ -6720,6 +7041,10 @@ async function initSurveyDetailPage() {
   if (btnSyncKstatStatus) {
     btnSyncKstatStatus.addEventListener('click', async () => {
       if (!currentCampaign?.id) return;
+      if (currentCampaign.surveyType === 'nuac_peace_interview') {
+        await syncNuacPeaceSheetFromUi(btnSyncKstatStatus);
+        return;
+      }
       if (currentCampaign.surveyType === 'digital_literacy_6699') {
         await syncDigitalLiteracy6699PortalFromUi(btnSyncKstatStatus);
         return;

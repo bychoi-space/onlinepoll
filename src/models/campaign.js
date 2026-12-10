@@ -146,6 +146,7 @@ export function createCampaign(data = {}) {
   const isPublicLangVulnerable = resolvedSurveyType === 'public_lang_vulnerable';
   const isMetrixDisability = resolvedSurveyType === 'metrix_disability';
   const isDigitalLiteracy6699 = resolvedSurveyType === 'digital_literacy_6699';
+  const isNuacPeaceInterview = resolvedSurveyType === 'nuac_peace_interview';
 
   const fallbackAssocPolicy = bpDefaultPolicy || {
     preserveExistingInputs: true,
@@ -554,6 +555,33 @@ export function createCampaign(data = {}) {
         allowScenarioSkip: true,
         ...(bpDefaultPolicy || {}),
         ...(data.digitalLiteracyPolicy || data.surveyBlueprintPolicy || {})
+      },
+      hasMasterBlueprint: true
+    } : {}),
+    ...(isNuacPeaceInterview ? {
+      quotaSourceFile: data.quotaSourceFile || 'quota_nuac_peace_interview_50.json',
+      googleSheetUrl: data.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1lzdEV1vurjaOq25simHguvJ8wDKyB0VZQak1F32uCx8/edit?gid=977682730#gid=977682730',
+      nuacPeacePolicy: {
+        stopBeforeComplete: false,
+        privacyConsent: '예',
+        interSurveyDelayMinSec: 1,
+        interSurveyDelayMaxSec: 2,
+        advisorRegion: '서울',
+        advisorCouncil: '강북구',
+        advisorName: '변현주',
+        ...(bpDefaultPolicy || {}),
+        ...(data.nuacPeacePolicy || data.surveyBlueprintPolicy || {})
+      },
+      surveyBlueprintPolicy: {
+        stopBeforeComplete: false,
+        privacyConsent: '예',
+        interSurveyDelayMinSec: 1,
+        interSurveyDelayMaxSec: 2,
+        advisorRegion: '서울',
+        advisorCouncil: '강북구',
+        advisorName: '변현주',
+        ...(bpDefaultPolicy || {}),
+        ...(data.nuacPeacePolicy || data.surveyBlueprintPolicy || {})
       },
       hasMasterBlueprint: true
     } : {})

@@ -9,7 +9,7 @@
  * 4) 비-Kstat 설문에서도 각 설문에 맞는 타임라인 단계 칩 동적 렌더링
  */
 import { escapeHtml } from './blueprint-utils.js?v=20261204_sys_v5';
-import { getSurveyUiSpec } from './survey-ui-registry.js?v=20261204_sys_v5';
+import { getSurveyUiSpec } from './survey-ui-registry.js?v=20261210_nuac_v1';
 
 const MAX_TERMINAL_LOG_NODES = 500;
 const FALLBACK_STATUS_POLL_MS = 10000;

@@ -274,6 +274,22 @@ export const SURVEY_ENGINE_CATALOG = Object.freeze({
     haltBatchOnItemError: false,
     defaultSafetyGuard: true
   },
+  nuac_peace_interview: {
+    surveyType: 'nuac_peace_interview',
+    label: '민주평통 평화통일 100만 국민인터뷰 (Google Forms)',
+    shortLabel: '평화통일 100만 국민인터뷰',
+    agency: 'nuac',
+    agencyLabel: '민주평통 (Google Forms)',
+    category: 'special',
+    quotaType: 'b2c',
+    defaultTitle: '평화통일 100만 국민인터뷰 (서울 강북구 · 변현주 자문위원 50건)',
+    defaultSurveyUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfnbqrZJtyrEwcgCBctj095nYaZ3mD7AdhvF7eIDVdMVJpExw/viewform',
+    policyKey: 'nuacPeacePolicy',
+    legacyPolicyKeys: ['surveyBlueprintPolicy'],
+    blueprintFile: 'nuac_peace_interview_blueprint.json',
+    haltBatchOnItemError: false,
+    defaultSafetyGuard: false
+  },
   generic_b2c: {
     surveyType: 'generic_b2c',
     label: '일반 개인(B2C) 온라인 설문조사 (표준 DOM)',
@@ -408,6 +424,9 @@ export function inferSurveyTypeFromQuotaMeta({ fileName = '', surveyType = '', s
   if (explicit && SURVEY_ENGINE_CATALOG[explicit]) return explicit;
 
   const hay = `${fileName} ${source} ${title}`.toLowerCase();
+  if (hay.includes('nuac_peace') || hay.includes('평화통일') || hay.includes('100만 국민인터뷰') || hay.includes('민주평통')) {
+    return 'nuac_peace_interview';
+  }
   if (hay.includes('digital_literacy_6699') || hay.includes('성인디지털문해') || hay.includes('디지털문해능력') || hay.includes('6699')) {
     return 'digital_literacy_6699';
   }

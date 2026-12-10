@@ -1,0 +1,39 @@
+{
+  "surveyType": "nuac_peace_interview",
+  "title": "평화통일 100만 국민인터뷰 (민주평통 · Google Forms)",
+  "agency": "민주평화통일자문회의 (Google Forms)",
+  "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfnbqrZJtyrEwcgCBctj095nYaZ3mD7AdhvF7eIDVdMVJpExw/viewform",
+  "googleSheetId": "1lzdEV1vurjaOq25simHguvJ8wDKyB0VZQak1F32uCx8",
+  "googleSheetGid": "977682730",
+  "googleSheetUrl": "https://docs.google.com/spreadsheets/d/1lzdEV1vurjaOq25simHguvJ8wDKyB0VZQak1F32uCx8/edit?gid=977682730#gid=977682730",
+  "defaultPolicy": {
+    "stopBeforeComplete": false,
+    "privacyConsent": "예",
+    "interSurveyDelayMinSec": 1,
+    "interSurveyDelayMaxSec": 2,
+    "advisorRegion": "서울",
+    "advisorCouncil": "강북구",
+    "advisorName": "변현주"
+  },
+  "stages": [
+    { "step": 1, "code": "INTRO", "title": "안내 화면", "desc": "평화통일 100만 국민인터뷰 시작 및 다음 이동" },
+    { "step": 2, "code": "BASIC", "title": "1. 기본 정보 (필수)", "desc": "거주 지역(서울), 성별(남성/여성), 연령대(40대/50대/60대)" },
+    { "step": 3, "code": "STORY", "title": "2. 이야기 나누기", "desc": "종이설문지 주관식 3문항(질문1·질문2·질문3) 원문 그대로 입력" },
+    { "step": 4, "code": "PRIVACY", "title": "3. 개인정보 수집·이용 동의", "desc": "정책 설정값(기본: 예) 선택" },
+    { "step": 5, "code": "REGION", "title": "4. 자문위원 소속 지역회의", "desc": "서울 선택 → 서울지역회의 섹션 자동 분기" },
+    { "step": 6, "code": "COUNCIL", "title": "서울지역회의 소속협의회", "desc": "강북구 선택 → 자문위원 성함 섹션 이동" },
+    { "step": 7, "code": "SUBMIT", "title": "4. 자문위원 성함 & 제출", "desc": "변현주 입력 후 최종 제출(또는 Dry-Run 대기)" }
+  ],
+  "entryMap": {
+    "region": "entry.738789819",
+    "gender": "entry.1186128366",
+    "ageGroup": "entry.1417354500",
+    "q1": "entry.427023349",
+    "q2": "entry.288862387",
+    "q3": "entry.1793948365",
+    "privacyConsent": "entry.1596114797",
+    "advisorRegion": "entry.1887975329",
+    "advisorCouncilSeoul": "entry.1383889349",
+    "advisorName": "entry.1259015931"
+  }
+}

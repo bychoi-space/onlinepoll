@@ -53,6 +53,12 @@ import {
   DIGITAL_LITERACY_6699_GOOGLE_SHEET_URL,
   syncDigitalLiteracy6699Portal
 } from '../engine/digital-literacy-6699-runner.js';
+import {
+  NUAC_PEACE_FORM_URL,
+  NUAC_PEACE_SHEET_URL,
+  DEFAULT_NUAC_PEACE_POLICY,
+  fetchNuacPeaceSheetRows
+} from '../engine/nuac-peace-interview-runner.js';
 
 export function registerCampaignRoutes({
   app,
@@ -1052,6 +1058,37 @@ export function registerCampaignRoutes({
       });
     }
 
+    // 민주평통 평화통일 100만 국민인터뷰 (Google Forms) 전용 블루프린트 분기
+    if (campaign.surveyType === 'nuac_peace_interview') {
+      const effectivePolicy = {
+        ...DEFAULT_NUAC_PEACE_POLICY,
+        ...(campaign.nuacPeacePolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline?.policy || {})
+      };
+      let bpJson = null;
+      try {
+        const bpPath = path.join(dataDir, 'nuac_peace_interview_blueprint.json');
+        if (fs.existsSync(bpPath)) {
+          bpJson = JSON.parse(fs.readFileSync(bpPath, 'utf-8'));
+        }
+      } catch (err) {
+        logger.warn(`[평화통일 국민인터뷰 블루프린트 로드 경고] ${err.message}`);
+      }
+      return res.json({
+        surveyType: 'nuac_peace_interview',
+        policy: effectivePolicy,
+        blueprint: bpJson || {
+          title: '평화통일 100만 국민인터뷰 (민주평통 · Google Forms)',
+          defaultPolicy: DEFAULT_NUAC_PEACE_POLICY,
+          formUrl: NUAC_PEACE_FORM_URL
+        },
+        googleSheetUrl: campaign.googleSheetUrl || NUAC_PEACE_SHEET_URL,
+        formUrl: campaign.guidelineConfig?.surveyUrl || NUAC_PEACE_FORM_URL,
+        campaignTitle: campaign.title,
+        slotCount: (campaign.quotaDatabase || []).length,
+        hasCustomBaseline: !!(campaign.nuacPeacePolicy || campaign.surveyBlueprintPolicy || campaign.masterBaseline)
+      });
+    }
+
     // KMAC 2027년 한국산업의브랜드파워(K-BPI) 조사 전용 블루프린트 분기
     if (campaign.surveyType === 'kmac_kbpi') {
       const effectiveKbpiPolicy = {
@@ -1307,6 +1344,7 @@ export function registerCampaignRoutes({
     const isPublicLangVulnerable = (campaign.surveyType === 'public_lang_vulnerable');
     const isMetrixDisability = (campaign.surveyType === 'metrix_disability');
     const isDigitalLiteracy6699 = (campaign.surveyType === 'digital_literacy_6699');
+    const isNuacPeaceInterview = (campaign.surveyType === 'nuac_peace_interview');
 
     CampaignStore.updateCampaign(campaign.id, {
       masterBaseline: baseline,
@@ -1345,6 +1383,10 @@ export function registerCampaignRoutes({
       ...(isDigitalLiteracy6699 ? {
         digitalLiteracyPolicy: baseline.policy || baseline.digitalLiteracyPolicy || baseline,
         surveyBlueprintPolicy: baseline.policy || baseline.digitalLiteracyPolicy || baseline
+      } : {}),
+      ...(isNuacPeaceInterview ? {
+        nuacPeacePolicy: baseline.policy || baseline.nuacPeacePolicy || baseline,
+        surveyBlueprintPolicy: baseline.policy || baseline.nuacPeacePolicy || baseline
       } : {}),
       ...(isKona ? { konaPolicy: baseline.policy || baseline } : {}),
       ...(isHrcEnergy ? { hrcEnergyPolicy: baseline.policy || baseline } : {}),
@@ -2751,6 +2793,53 @@ export function registerCampaignRoutes({
       });
     } catch (err) {
       logger.error('[디지털문해6699 포털 동기화 오류]', err);
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  /**
+   * 평화통일 100만 국민인터뷰 (Google Forms) 구글 시트 원문 실시간 동기화
+   * - 시트에서 수정된 문항·응답을 반영하되 이미 제출 완료된 행의 완료 상태는 보존합니다.
+   */
+  app.post('/api/campaigns/:id/sync-nuac-peace', async (req, res) => {
+    try {
+      const campaign = CampaignStore.getCampaignById(req.params.id);
+      if (!campaign || campaign.surveyType !== 'nuac_peace_interview') {
+        return res.status(404).json({ error: '평화통일 100만 국민인터뷰 캠페인을 찾을 수 없습니다.' });
+      }
+      const syncCheck = checkCanSyncCampaign(campaign.id);
+      if (!syncCheck.allowed) {
+        return res.status(409).json({ error: syncCheck.reason || '실행 중에는 동기화할 수 없습니다.' });
+      }
+
+      const existingRows = Array.isArray(campaign.quotaDatabase) ? campaign.quotaDatabase : [];
+      const synced = await fetchNuacPeaceSheetRows({ existingRows });
+      const doneCnt = synced.items.filter(x => x.surveyCompleted).length;
+      const mergedPol = {
+        ...DEFAULT_NUAC_PEACE_POLICY,
+        ...(campaign.nuacPeacePolicy || campaign.surveyBlueprintPolicy || {}),
+        advisorRegion: synced.advisorMeta.region,
+        advisorCouncil: synced.advisorMeta.council,
+        advisorName: synced.advisorMeta.name
+      };
+
+      CampaignStore.updateCampaign(campaign.id, {
+        quotaDatabase: synced.items,
+        nuacPeacePolicy: mergedPol,
+        surveyBlueprintPolicy: mergedPol,
+        status: doneCnt >= synced.items.length ? 'completed' : 'ready'
+      });
+
+      logger.success(`[평화통일 국민인터뷰 시트 동기화] 총 ${synced.items.length}건 동기화 완료 (제출완료 ${doneCnt}건 보존 · 자문위원 ${synced.advisorMeta.region} ${synced.advisorMeta.council} ${synced.advisorMeta.name})`);
+      res.json({
+        success: true,
+        totalCount: synced.items.length,
+        completedCount: doneCnt,
+        advisorMeta: synced.advisorMeta,
+        formUrl: synced.formUrl
+      });
+    } catch (err) {
+      logger.error('[평화통일 국민인터뷰 시트 동기화 오류]', err);
       res.status(500).json({ error: err.message });
     }
   });
