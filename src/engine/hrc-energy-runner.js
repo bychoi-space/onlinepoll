@@ -13,6 +13,7 @@ import {
   computeRealisticEmergencyGenKw,
   computeRealisticMonthlyElecKwh
 } from '../utils/hrc-contract-power.js';
+import { createHrcDistributedPacer } from '../utils/hrc-energy-pacing.js';
 
 const HRC_BASE_URL = 'https://tapi.hrcglobal.com';
 
@@ -957,6 +958,24 @@ export async function runHrcEnergySurvey(options = {}) {
 
     // 중간 문항에서 열렸을 경우 현재 문항이 유효할 때 SQ. 일반 특성(isqpart) 처음으로 이동하여 규칙 문항이 누락 없이 적용되도록 보장
     const initCheck = await extractRpsStep(page);
+    const pacer = createHrcDistributedPacer({
+      uid,
+      sector: 'building',
+      policy,
+      optionsPacingMode: options.pacingMode,
+      slotData,
+      initPct: initCheck.pct
+    });
+    if (pacer.enabled) {
+      logger.info(`[HRC 에너지총조사] ⏱️ [자연 분산 페이싱 활성화] UID=${uid} 건물 목표 소요시간 약 ${pacer.targetDurationLabel} (문항 난이도 가중 · 랜덤 분산)`);
+      onProgress({
+        step: 'PACING_INIT',
+        stepIndex: 2,
+        totalSteps: 7,
+        progress: 2,
+        message: `[UID ${uid}] 자연 분산 페이싱 활성화 — 목표 소요시간 약 ${pacer.targetDurationLabel} (문항 난이도 가중 분산)`
+      });
+    }
     if (!initCheck.isCompleted && initCheck.cv && initCheck.cv !== 'q1000') {
       const clickedNav = await page.evaluate(() => {
         const btn = document.querySelector('#qnav-bar button[onclick*="isqpart"]');
@@ -1305,12 +1324,13 @@ export async function runHrcEnergySurvey(options = {}) {
           ? ` (답례품: ${giftSignResult.giftLabel || '신세계상품권 5,000원'} / 서명: ${giftSignResult.signerName} [${giftSignResult.styleLabel || '자필서명'}])`
           : ` (답례품 서명 확인 필요: ${giftSignResult?.error || '미완료'})`;
 
+        const elapsedSummary = pacer.getElapsedSummary();
         onProgress({
           step: 'COMPLETE',
           stepIndex: 7,
           totalSteps: 7,
           progress: 100,
-          message: `[UID ${uid}] 100% 조사완료 및 답례품 지급 서명 완료!${giftSummaryMsg}`
+          message: `[UID ${uid}] 100% 조사완료 및 답례품 지급 서명 완료! [소요시간: ${elapsedSummary.elapsedLabel}]${giftSummaryMsg}`
         });
         return {
           success: true,
@@ -1320,7 +1340,10 @@ export async function runHrcEnergySurvey(options = {}) {
           basicInfoState,
           giftSignResult,
           stepTrace,
-          capturedSteps
+          capturedSteps,
+          elapsedSec: elapsedSummary.elapsedSec,
+          elapsedLabel: elapsedSummary.elapsedLabel,
+          targetDurationSec: elapsedSummary.targetDurationSec
         };
       }
 
@@ -2879,6 +2902,12 @@ export async function runHrcEnergySurvey(options = {}) {
         }
       }
 
+      // 문항 난이도 가중 · 랜덤 분산 페이싱 적용
+      const stepDelayMs = pacer.computeStepDelayMs({ cv: step.cv, pctStr: step.pct });
+      if (stepDelayMs > 0) {
+        await page.waitForTimeout(stepDelayMs);
+      }
+
       // 안전가드(safetyGuard) 활성화 시 마지막 응답자 화면(q90020_r1) 입력 후 제출 직전에 정지
       if (safetyGuard && step.cv === 'q90020_r1' && jumpedToStart) {
         if (reportDir) {
@@ -2894,15 +2923,20 @@ export async function runHrcEnergySurvey(options = {}) {
             url: `/reports/${path.basename(path.dirname(reportDir))}/${path.basename(reportDir)}/${fileName}`
           });
         }
-        logger.info(`[HRC 에너지총조사] UID=${uid} 안전가드(91% q90020_r1) 도달 — 최종 제출 전 안전 정지`);
+        const elapsedSummary = pacer.getElapsedSummary();
+        logger.info(`[HRC 에너지총조사] UID=${uid} 안전가드(91% q90020_r1) 도달 — 최종 제출 전 안전 정지 [소요시간: ${elapsedSummary.elapsedLabel}]`);
         return {
           success: true,
           status: 'stopped_at_review',
+          stoppedAtPct: '91%',
           uid,
           rpsUrl,
           basicInfoState,
           stepTrace,
-          capturedSteps
+          capturedSteps,
+          elapsedSec: elapsedSummary.elapsedSec,
+          elapsedLabel: elapsedSummary.elapsedLabel,
+          targetDurationSec: elapsedSummary.targetDurationSec
         };
       }
 

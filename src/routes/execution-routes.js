@@ -1151,11 +1151,13 @@ export function registerExecutionRoutes({
             logger.success(`🎉 [성인문해능력조사 Part C 완료] "${targetBiz.respondentName || targetBiz.companyName}" (${targetBiz.memberUid}) ${targetBiz.status} 달성 및 답변 엑셀/구글시트 갱신 완료!`);
           } else if (isHrcEnergy) {
             const isStoppedReview = (result.status === 'stopped_at_review');
+            const guardPct = result.stoppedAtPct || (targetBiz.energySector === 'commercial' || String(targetBiz.uid || '').startsWith('3') ? '94%' : '91%');
             targetBiz.quotaStatus = isStoppedReview ? 'pilot_done' : 'completed';
-            targetBiz.status = isStoppedReview ? '검증대기(91%)' : '완료';
-            targetBiz.progress = isStoppedReview ? '91%' : '100%';
+            targetBiz.status = isStoppedReview ? `검증대기(${guardPct})` : '완료';
+            targetBiz.progress = isStoppedReview ? guardPct : '100%';
             targetBiz.surveyCompleted = isStoppedReview ? '대기' : '완료';
             targetBiz.pilotAt = new Date().toISOString();
+            if (result.elapsedSec) targetBiz.durationSec = result.elapsedSec;
             targetBiz.capturedSteps = result.capturedSteps;
             if (result.giftSignResult?.ok) {
               targetBiz.giftSigned = true;
@@ -1165,7 +1167,7 @@ export function registerExecutionRoutes({
               targetBiz.giftSignerPhone = result.giftSignResult.signerPhone || targetBiz.phone || '';
               targetBiz.giftStyleLabel = result.giftSignResult.styleLabel || '';
             }
-            logger.success(`🎉 [에너지총조사 파일럿 성공] "${targetBiz.buildingName || targetBiz.companyName}" (UID: ${targetBiz.uid}) ${targetBiz.status} 달성!`);
+            logger.success(`🎉 [에너지총조사 파일럿 성공] "${targetBiz.buildingName || targetBiz.companyName}" (UID: ${targetBiz.uid}, 소요=${result.elapsedLabel || `${result.elapsedSec || 0}초`}) ${targetBiz.status} 달성!`);
           } else if (isKona) {
             targetBiz.quotaStatus = (result.status === 'stopped_before_submit') ? 'pilot_done' : 'completed';
             targetBiz.status = (result.status === 'stopped_before_submit') ? '검증완료(제출직전)' : '완료';
@@ -2419,11 +2421,13 @@ export function registerExecutionRoutes({
             } else if (isHrcEnergy) {
               if (!biz.substitutedByUid) {
                 const isStoppedReview = (result.status === 'stopped_at_review' || safetyGuard);
+                const guardPct = result.stoppedAtPct || (biz.energySector === 'commercial' || String(biz.uid || '').startsWith('3') ? '94%' : '91%');
                 biz.quotaStatus = isStoppedReview ? 'pilot_done' : 'completed';
-                biz.status = isStoppedReview ? '검증대기(91%)' : '완료';
-                biz.progress = isStoppedReview ? '91%' : '100%';
+                biz.status = isStoppedReview ? `검증대기(${guardPct})` : '완료';
+                biz.progress = isStoppedReview ? guardPct : '100%';
                 biz.surveyCompleted = isStoppedReview ? '대기' : '완료';
                 biz.completedAt = new Date().toISOString();
+                if (result.elapsedSec) biz.durationSec = result.elapsedSec;
                 biz.capturedSteps = result.capturedSteps;
                 if (result.giftSignResult?.ok) {
                   biz.giftSigned = true;
@@ -2434,7 +2438,7 @@ export function registerExecutionRoutes({
                   biz.giftStyleLabel = result.giftSignResult.styleLabel || '';
                 }
               }
-              logger.success(`🎉 [에너지총조사 배치 ${i + 1}/${targets.length} 완료] "${biz.buildingName || biz.companyName}" (UID: ${biz.uid}) ${biz.status} 달성!`);
+              logger.success(`🎉 [에너지총조사 배치 ${i + 1}/${targets.length} 완료] "${biz.buildingName || biz.companyName}" (UID: ${biz.uid}, 소요=${result.elapsedLabel || `${result.elapsedSec || 0}초`}) ${biz.status} 달성!`);
             } else if (isKona) {
               biz.quotaStatus = (result.status === 'stopped_before_submit' || safetyGuard) ? 'pilot_done' : 'completed';
               biz.status = (result.status === 'stopped_before_submit' || safetyGuard) ? '검증완료(제출직전)' : '완료';
@@ -2691,9 +2695,10 @@ export function registerExecutionRoutes({
           }
 
           persistRowAndBroadcast(campaign.id, biz);
-          if ((isPublicLangVulnerable || isMetrixDisability || isDigitalLiteracy6699 || isNuacPeaceInterview) && i < targets.length - 1 && isCampaignTaskRunning(campaign.id)) {
-            const minDelay = Math.max(0, Number(effectivePolicy.interSurveyDelayMinSec ?? (isNuacPeaceInterview ? 1 : (isDigitalLiteracy6699 ? 12 : (isMetrixDisability ? 15 : 0)))));
-            const maxDelay = Math.max(minDelay, Number(effectivePolicy.interSurveyDelayMaxSec ?? (isNuacPeaceInterview ? 2 : (isDigitalLiteracy6699 ? 25 : (isMetrixDisability ? 35 : 0)))));
+          const isHrcPacedCooldown = isHrcEnergy && String(effectivePolicy?.pacingMode || 'human').toLowerCase() !== 'fast';
+          if ((isPublicLangVulnerable || isMetrixDisability || isDigitalLiteracy6699 || isNuacPeaceInterview || isHrcPacedCooldown) && i < targets.length - 1 && isCampaignTaskRunning(campaign.id)) {
+            const minDelay = Math.max(0, Number(effectivePolicy.interSurveyDelayMinSec ?? (isHrcPacedCooldown ? 8 : (isNuacPeaceInterview ? 1 : (isDigitalLiteracy6699 ? 12 : (isMetrixDisability ? 15 : 0))))));
+            const maxDelay = Math.max(minDelay, Number(effectivePolicy.interSurveyDelayMaxSec ?? (isHrcPacedCooldown ? 18 : (isNuacPeaceInterview ? 2 : (isDigitalLiteracy6699 ? 25 : (isMetrixDisability ? 35 : 0))))));
             const waitSec = minDelay + Math.floor(Math.random() * (maxDelay - minDelay + 1));
             if (waitSec > 0) {
               logger.info(`⏳ [다음 설문 대기] 다음 대상자(${i + 2}/${targets.length}) 시작 전 ${waitSec}초(${Math.floor(waitSec / 60)}분 ${waitSec % 60}초) 쿨다운 대기...`);

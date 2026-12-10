@@ -1,0 +1,215 @@
+/**
+ * 한국리서치 2025년 기준 에너지총조사 (건물 부문 Survey4 / 상업·공공 사업체 부문 Survey2)
+ * 문항 난이도 가중 · 슬롯별 랜덤 분산 페이싱(Distributed Human Pacing) 엔진
+ *
+ * - 기계적인 고정 딜레이나 일괄 동일 소요시간(LOI) 패턴이 남지 않도록:
+ *   1) 슬롯(UID)별로 목표 소요시간 자체에 ±14% 자연 편차 부여
+ *      · 건물 부문(Survey4, 72~95+화면): 기본 5.5분 (약 4분 44초 ~ 6분 16초 분산)
+ *      · 상업·공공 사업체(Survey2, 45~54화면): 기본 3.5분 (약 3분 00초 ~ 4분 00초 분산)
+ *   2) 문항 유형별 인지·입력 난이도 가중치 차등 배분
+ *      · 고난도(w=2.45): 12개월 전력/가스/열 고지서 표, 냉난방·열원 설비 제원/용량, 시간표·조명비율 표
+ *      · 중난도(w=1.30): 계약전력, 에너지 용도별 100% 구성비, 주소·산업분류·면적·점포/근로자 수, 응답자 정보
+ *      · 단순문항(w=0.42): 단일 라디오·예/아니오·단순 확인 화면
+ *   3) 실시간 네트워크/렌더링 오버헤드를 자동 차감하여 서버 지연 시 과도한 시간 초과 방지
+ *   4) 이미 완료 직전(91% / 94% 안전대기)까지 입력된 슬롯을 재진입해 마감할 때는 불필요한 중복 대기 생략
+ */
+
+export const DEFAULT_HRC_PACING_POLICY = {
+  pacingMode: 'human',                // 'human' (문항 난이도 가중 분산 페이싱) | 'fast' (고속 입력 · 대기 없음)
+  buildingTargetLoiMinutes: 5.5,      // 건물 부문(Survey4) 1건당 기본 목표 소요시간(분) (0 = 제한없음)
+  commercialTargetLoiMinutes: 3.5,    // 상업·공공 사업체(Survey2) 1건당 기본 목표 소요시간(분) (0 = 제한없음)
+  interSurveyDelayMinSec: 8,          // 배치 연속 실행 시 다음 슬롯 시작 전 최소 랜덤 대기(초)
+  interSurveyDelayMaxSec: 18          // 배치 연속 실행 시 다음 슬롯 시작 전 최대 랜덤 대기(초)
+};
+
+function hashUidSeed(str) {
+  const s = String(str || 'hrc_2025');
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+
+function createSeededRng(seedNum) {
+  let a = (seedNum >>> 0) || 123456789;
+  return function nextRand() {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function formatDurationMinSec(totalSec) {
+  const sec = Math.max(0, Math.round(Number(totalSec) || 0));
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return m > 0 ? `${m}분 ${String(s).padStart(2, '0')}초` : `${s}초`;
+}
+
+/**
+ * RPS 문항 변수코드(#CurrentVariable)별 난이도 가중치 및 허용 지연 범위 산출
+ */
+export function resolveHrcQuestionPacingSpec(cv = '') {
+  const code = String(cv || '').trim().toLowerCase();
+
+  // [Tier 3 — 고난도] 12개월 에너지 사용량 고지서 표, 열원·공조 설비 제원/용량/연료, 운영·영업시간 매트릭스, 조명비율 표
+  if (
+    /^q(7250|7650|7850|8150|8350|3800|3950|2200|5300)/.test(code) ||
+    /^q(4250|4300|4350|4400|4450|4500|4550|5050)/.test(code)
+  ) {
+    return { tier: 'heavy_table', w: 2.45, minMs: 900, maxMs: 11500 };
+  }
+
+  // [Tier 2 — 중난도] 주소·표준산업분류·면적·층수·천장고·입주업체/근로자·계약전력·100% 용도배분·응답자 정보
+  if (
+    /^q(1200|1260|1300|1350|1500|1520|1550|1600|1650|1700|1800|1850)/.test(code) ||
+    /^q(2100|2150|2250|2350|2400|2500|2600|3150|3650|3700)/.test(code) ||
+    /^q(7050|7100|7150|7550|7950|90020)/.test(code)
+  ) {
+    return { tier: 'medium_numeric', w: 1.3, minMs: 450, maxMs: 6500 };
+  }
+
+  // [Tier 1 — 단순 객관식/확인] 단일 라디오, 설비 보유 유무, 예/아니오 분기 문항
+  return { tier: 'simple_choice', w: 0.42, minMs: 140, maxMs: 3600 };
+}
+
+/**
+ * 슬롯 단위 분산 페이싱 컨트롤러 생성
+ */
+export function createHrcDistributedPacer({
+  uid = '',
+  sector = 'building',
+  policy = {},
+  optionsPacingMode = undefined,
+  slotData = {},
+  initPct = 0
+} = {}) {
+  const startedAtMs = Date.now();
+  const isCommercial = sector === 'commercial' || slotData?.energySector === 'commercial' || String(uid || '').trim().startsWith('3');
+
+  const effectiveMode = String(optionsPacingMode || policy?.pacingMode || DEFAULT_HRC_PACING_POLICY.pacingMode).trim().toLowerCase();
+  const defaultMin = isCommercial
+    ? DEFAULT_HRC_PACING_POLICY.commercialTargetLoiMinutes
+    : DEFAULT_HRC_PACING_POLICY.buildingTargetLoiMinutes;
+
+  const rawConfiguredMin = isCommercial
+    ? (policy?.commercialTargetLoiMinutes ?? policy?.targetLoiMinutes ?? defaultMin)
+    : (policy?.buildingTargetLoiMinutes ?? policy?.targetLoiMinutes ?? defaultMin);
+  const parsedMin = Number(rawConfiguredMin);
+  const baseLoiMinutes = Number.isFinite(parsedMin) ? Math.max(0, Math.min(25, parsedMin)) : defaultMin;
+
+  const parsedInitPct = typeof initPct === 'number'
+    ? initPct
+    : (parseInt(String(initPct || '0').replace(/\D/g, ''), 10) || 0);
+
+  const statusText = String(slotData?.status || '');
+  const isResumingFromFinalGate = Boolean(
+    parsedInitPct >= 85 ||
+    slotData?.quotaStatus === 'pilot_done' ||
+    /검증대기|91%|94%/.test(statusText)
+  );
+
+  const rng = createSeededRng(hashUidSeed(`${uid}_${isCommercial ? 'biz' : 'bldg'}_${Date.now() % 9973}`));
+  const blendRand = () => 0.45 * rng() + 0.55 * Math.random();
+
+  let targetTotalMs = 0;
+  let resumeScale = 1;
+  if (effectiveMode !== 'fast' && baseLoiMinutes > 0 && !isResumingFromFinalGate) {
+    if (parsedInitPct >= 15 && parsedInitPct < 85) {
+      resumeScale = Math.max(0.35, Math.min(1, (96 - parsedInitPct) / 90));
+    }
+    // 슬롯마다 ±14% (0.86 ~ 1.14배) 고유 목표 시간 분산 부여
+    const slotVariance = 0.86 + blendRand() * 0.28;
+    targetTotalMs = Math.round(baseLoiMinutes * 60 * 1000 * resumeScale * slotVariance);
+  }
+
+  const enabled = targetTotalMs > 0;
+  const expectedTotalScreens = isCommercial ? 49 : 80;
+  const expectedTotalWeight = isCommercial ? 44 : 74;
+
+  let pacedScreenCount = 0;
+  let completedWeightUnits = 0;
+  let totalInjectedMs = 0;
+  const pacedCvSet = new Set();
+
+  return {
+    enabled,
+    pacingMode: enabled ? 'human' : (isResumingFromFinalGate ? 'resume_skip' : 'fast'),
+    isResumingFromFinalGate,
+    baseLoiMinutes,
+    targetTotalMs,
+    targetDurationSec: Math.round(targetTotalMs / 1000),
+    targetDurationLabel: formatDurationMinSec(Math.round(targetTotalMs / 1000)),
+
+    /**
+     * 각 문항 입력 완료 직후 GoNext 호출 전 대기할 밀리초(ms) 계산
+     */
+    computeStepDelayMs({ cv = '', pctStr = '' } = {}) {
+      if (!enabled) return 0;
+      const cleanCv = String(cv || '').trim();
+      if (!cleanCv) return 0;
+
+      // 동일 문항 재시도/점프 재방문 시 중복 대기 방지
+      if (pacedCvSet.has(cleanCv)) {
+        return Math.round(110 + blendRand() * 150);
+      }
+      pacedCvSet.add(cleanCv);
+
+      const { w, minMs, maxMs } = resolveHrcQuestionPacingSpec(cleanCv);
+      const elapsedMs = Date.now() - startedAtMs;
+      const rawPct = parseInt(String(pctStr || '0').replace(/\D/g, ''), 10) || 0;
+
+      const weightProgress = Math.min(0.98, completedWeightUnits / expectedTotalWeight);
+      const progressFrac = (rawPct >= 4 && rawPct <= 98 && pacedScreenCount >= 3)
+        ? Math.min(0.985, Math.max(0.03, (0.65 * (rawPct / 96)) + (0.35 * weightProgress)))
+        : weightProgress;
+
+      const avgOverheadMs = pacedScreenCount >= 4
+        ? Math.min(2600, Math.max(650, (elapsedMs - totalInjectedMs) / pacedScreenCount))
+        : (isCommercial ? 820 : 950);
+
+      const estTotalScreens = (pacedScreenCount >= 8 && progressFrac >= 0.14)
+        ? Math.min(isCommercial ? 68 : 115, Math.max(isCommercial ? 38 : 62, Math.round(pacedScreenCount / progressFrac)))
+        : expectedTotalScreens;
+
+      const estRemScreens = Math.max(1, estTotalScreens - pacedScreenCount);
+      const remWeight = Math.max(w, (1 - progressFrac) * expectedTotalWeight);
+      const estRemOverheadMs = estRemScreens * avgOverheadMs;
+      const neededExtraMs = (targetTotalMs - elapsedMs) - estRemOverheadMs;
+
+      let delayMs = 0;
+      if (neededExtraMs > 0) {
+        // 문항마다 0.72 ~ 1.32배 추가 랜덤 변동 부여
+        const rawShareMs = neededExtraMs * (w / remWeight) * (0.72 + blendRand() * 0.60);
+        const dynamicCapMs = Math.min(maxMs, Math.max(minMs, Math.round(neededExtraMs + 900)));
+        delayMs = Math.round(Math.min(dynamicCapMs, Math.max(minMs, rawShareMs)));
+      } else {
+        delayMs = Math.round(90 + blendRand() * 190);
+      }
+
+      totalInjectedMs += delayMs;
+      completedWeightUnits += w;
+      pacedScreenCount++;
+      return delayMs;
+    },
+
+    getElapsedSummary() {
+      const elapsedMs = Date.now() - startedAtMs;
+      const elapsedSec = Math.max(1, Math.round(elapsedMs / 1000));
+      return {
+        enabled,
+        pacingMode: enabled ? 'human' : (isResumingFromFinalGate ? 'resume_skip' : 'fast'),
+        elapsedSec,
+        elapsedLabel: formatDurationMinSec(elapsedSec),
+        targetDurationSec: Math.round(targetTotalMs / 1000),
+        targetDurationLabel: formatDurationMinSec(Math.round(targetTotalMs / 1000)),
+        totalInjectedSec: Math.round(totalInjectedMs / 1000),
+        pacedScreenCount
+      };
+    }
+  };
+}

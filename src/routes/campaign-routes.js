@@ -714,6 +714,7 @@ export function registerCampaignRoutes({
       };
       return res.json({
         surveyType: 'hrc_energy',
+        energySector: campaign.energySector || 'building',
         blueprint: hrcBlueprint,
         policy: effectivePolicy,
         campaignTitle: campaign.title,

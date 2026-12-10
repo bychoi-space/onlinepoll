@@ -12,9 +12,10 @@ import {
 import {
   renderKonaBlueprint,
   renderHrcEnergyBlueprint,
+  collectHrcEnergyPolicyFromDom,
   renderGallupReturnFarmBlueprint,
   renderGallupAgriworkBlueprint
-} from './modules/blueprint-gallup-hrc-kona.js?v=20261209_hrcs2_v1';
+} from './modules/blueprint-gallup-hrc-kona.js?v=20261210_hrc_pacing_v1';
 import {
   renderKmacKbpiBlueprint,
   refreshKbpiBrandScanGuidePanel,
@@ -5120,7 +5121,7 @@ async function initSurveyDetailPage() {
         return;
       }
 
-      // 한국리서치 에너지총조사 [건물 부문] 전용 블루프린트 분기 (완전 격리)
+      // 한국리서치 에너지총조사 [건물 / 상업·공공 사업체 부문] 전용 블루프린트 분기 (완전 격리)
       const isHrcEnergyCampaign = (data.surveyType === 'hrc_energy' || currentCampaign?.surveyType === 'hrc_energy');
       if (isHrcEnergyCampaign) {
         renderHrcEnergyBlueprint(data, {
@@ -5128,7 +5129,8 @@ async function initSurveyDetailPage() {
           badgeMasterStatus,
           btnSaveBaseline,
           hasCampaignContext,
-          quotaCount
+          quotaCount,
+          energySector: currentCampaign?.energySector || data.energySector || 'building'
         });
         return;
       }
@@ -5536,12 +5538,15 @@ async function initSurveyDetailPage() {
           }
         };
       } else if (isHrcEnergy) {
+        const nextHrcPolicy = collectHrcEnergyPolicyFromDom(
+          currentCampaign?.hrcEnergyPolicy || currentCampaign?.masterBaseline?.policy || {}
+        );
+        if (currentCampaign) {
+          currentCampaign.hrcEnergyPolicy = nextHrcPolicy;
+        }
         payload = {
           surveyType: 'hrc_energy',
-          policy: currentCampaign?.masterBaseline?.policy || {
-            preserveExistingInputs: true,
-            prioritizeSelectedOverReplacement: true
-          }
+          policy: nextHrcPolicy
         };
       } else if (isKona) {
         payload = {
@@ -5579,7 +5584,7 @@ async function initSurveyDetailPage() {
 
       if (btnSaveBaseline) {
         btnSaveBaseline.disabled = false;
-        btnSaveBaseline.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${isEnergyTransportCommercial ? '수송(영업용) 정합성 가이드 저장 완료!' : (isEnergyTransportPrivate ? '수송(자가용) 정합성 정책 저장 완료!' : (isGallupAgriwork ? '농업고용인력 자동화 정책 저장 완료!' : (isRelimForestry ? '산림·정원산업조사 가이드 저장 완료!' : (isKmacKbpi ? 'K-BPI 응답 가이드 저장 완료!' : (isGlobalriLiteracy ? '나이대별 응답 가이드 저장 완료!' : (isHrcEnergy ? '에너지총조사 [건물] 정책 저장 완료!' : (isKona ? '청소년 설문 기준 가이드 저장 완료!' : (isAssoc ? '상인회 정책 가이드라인 저장 완료!' : (isMetrix ? '설문 가이드 저장 완료!' : '마스터 기준점 &amp; 평가 가이드 저장 완료!')))))))))}`;
+        btnSaveBaseline.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${isEnergyTransportCommercial ? '수송(영업용) 정합성 가이드 저장 완료!' : (isEnergyTransportPrivate ? '수송(자가용) 정합성 정책 저장 완료!' : (isGallupAgriwork ? '농업고용인력 자동화 정책 저장 완료!' : (isRelimForestry ? '산림·정원산업조사 가이드 저장 완료!' : (isKmacKbpi ? 'K-BPI 응답 가이드 저장 완료!' : (isGlobalriLiteracy ? '나이대별 응답 가이드 저장 완료!' : (isHrcEnergy ? '에너지총조사 응답·페이싱 규칙 저장 완료!' : (isKona ? '청소년 설문 기준 가이드 저장 완료!' : (isAssoc ? '상인회 정책 가이드라인 저장 완료!' : (isMetrix ? '설문 가이드 저장 완료!' : '마스터 기준점 &amp; 평가 가이드 저장 완료!')))))))))}`;
         btnSaveBaseline.className = 'btn-pill btn-pill-success';
       }
 
@@ -5597,7 +5602,7 @@ async function initSurveyDetailPage() {
                   : (isGlobalriLiteracy
                     ? '<i class="fa-solid fa-layer-group"></i> 나이대별(20대~70대+) 6개 그룹 가이드 저장 완료'
                     : (isHrcEnergy
-                      ? '<i class="fa-solid fa-shield-halved"></i> 기존 입력값 100% 보존 &amp; 14단계 검증 활성'
+                      ? `<i class="fa-solid fa-shield-halved"></i> 구글시트 연동 · ${currentCampaign?.hrcEnergyPolicy?.pacingMode === 'fast' ? '고속 입력(0분)' : `분산 페이싱 약 ${currentCampaign?.energySector === 'commercial' ? (currentCampaign?.hrcEnergyPolicy?.commercialTargetLoiMinutes ?? 3.5) : (currentCampaign?.hrcEnergyPolicy?.buildingTargetLoiMinutes ?? 5.5)}분`} · 8종 서명 활성`
                       : (isKona
                         ? '<i class="fa-solid fa-camera"></i> 40문항 규칙 &amp; 제출 직전 캡처 활성'
                         : (isAssoc 
@@ -6330,13 +6335,27 @@ async function initSurveyDetailPage() {
       const targetNameList = targets.map(b => `#${b.index || b.seq} ${b.memberName || b.ceoName}(${b.ageGroupLabel || ''})`).join(', ');
       confirmMsg = `[제5차 성인문해능력조사 - 선택 쿼터 일괄 자동 배치]\n선택된 대상자 ${targets.length}명(${targetNameList})에 대해 순차 배치 자동화를 시작합니다.\n\n🛡️ 핵심 적용 규칙:\n1. 각 대상자에게 부여된 맞춤 응답 가이드(또는 연령 프리셋) 적용\n2. CONSENT~GP1 및 기존 입력 문항 100% 보존\n3. 설정된 진행 범위(Part C 채점 저장 후 D1 수기 대기 또는 F05_2까지 진행) 준수 (Part D D5 4~5 / 3~4 교차체크 보장)\n4. 제출 문항·답변 내역 엑셀(.xlsx) 자동 저장\n\n계속하시겠습니까?`;
     } else if (isHrcEnergy) {
+      const isCommercialCamp = (currentCampaign?.energySector === 'commercial' || targets.some(b => b.energySector === 'commercial' || String(b.uid || '').startsWith('3')));
+      const liveHrcPol = collectHrcEnergyPolicyFromDom(
+        currentCampaign?.hrcEnergyPolicy || currentCampaign?.masterBaseline?.policy || {}
+      );
+      const isFastPacing = String(liveHrcPol.pacingMode || 'human').toLowerCase() === 'fast';
+      const targetMin = isCommercialCamp
+        ? Number(liveHrcPol.commercialTargetLoiMinutes ?? 3.5)
+        : Number(liveHrcPol.buildingTargetLoiMinutes ?? 5.5);
+      const dMin = Number(liveHrcPol.interSurveyDelayMinSec ?? 8);
+      const dMax = Number(liveHrcPol.interSurveyDelayMaxSec ?? 18);
+      const pacingLine = (isFastPacing || targetMin <= 0)
+        ? '고속 입력 모드 (추가 체류 대기 없음 · 즉시 진행)'
+        : `건당 약 ${targetMin}분(±14% 자연 편차 · 문항 난이도 가중 랜덤 분산)${targets.length > 1 && dMax > 0 ? ` + 다음 슬롯 시작 전 ${dMin}~${dMax}초 랜덤 쿨다운` : ''}`;
+      const guardLabel = isCommercialCamp ? '94% 마지막 문항(G)' : '91% 마지막 문항(E1-5)';
       const useCountMap = new Map();
       targets.forEach(b => {
         const u = getHrcItemMainUse(b);
         useCountMap.set(u, (useCountMap.get(u) || 0) + 1);
       });
       hrcUseBreakdownText = Array.from(useCountMap.entries()).map(([u, cnt]) => `${u} ${cnt}건`).join(', ');
-      confirmMsg = `[2025년 기준 에너지총조사 - 건물 부문 (주 용도 선택 배치)]\n📌 실행 대상 주용도: ${hrcUseBreakdownText} (총 ${targets.length}건)\n\n🛡️ 핵심 적용 규칙:\n1. 선택하지 않은 다른 주 용도 쿼터는 실행하지 않음 (기입력 항목 100% 보존)\n2. 구글 시트 건물별 가이드(SQ12·A5·B1·T71·C5·계약전력·도시가스) 및 설비 용량 산출 규칙 적용\n3. SMS/이메일 발송 버튼 절대 클릭 금지 · 진행 불가 시 동일 표본층(Cell) [대체] 자동 승계\n4. ${safetyGuard ? '91% 마지막 문항(E1-5)에서 완료 보류' : '100% 조사완료 처리 후 답례품 수령증(신세계 5,000원 · 한글 필체) 자동 서명'}\n\n계속하시겠습니까?`;
+      confirmMsg = `[2025년 기준 에너지총조사 - ${isCommercialCamp ? '상업·공공 사업체 부문' : '건물 부문'} (선택 배치)]\n📌 실행 대상: ${hrcUseBreakdownText} (총 ${targets.length}건)\n\n🛡️ 핵심 적용 규칙:\n1. 선택하지 않은 쿼터는 실행하지 않음 (기입력 항목 100% 보존)\n2. 구글 시트 가이드(SQ12·공조·설비·한전 실계약전력·도시가스) 및 엔지니어링 부하 산출 적용\n3. SMS/이메일 발송 버튼 절대 클릭 금지 · 진행 불가 시 동일 표본층(Cell) [대체] 자동 승계\n4. ⏱️ 분산 페이싱: ${pacingLine}\n5. ${safetyGuard ? `${guardLabel}에서 완료 직전 안전 대기` : '100% 조사완료 처리 후 답례품 수령증(신세계 5,000원 · 8종 한글 필체) 자동 서명'}\n\n계속하시겠습니까?`;
     } else if (isKona) {
       confirmMsg = safetyGuard
         ? `[화성특례시 청소년 설문조사]\n미완료 ${targets.length}명(IDX ${targets[0]?.idx}~${targets[targets.length - 1]?.idx})에 대해 제출 직전 안전 대기(캡처만 수행) 모드로 배치를 시작하시겠습니까?`
@@ -6384,7 +6403,8 @@ async function initSurveyDetailPage() {
         }
         appendLog('info', `🚀 [성인문해능력조사 선택 배치 가동 시작] 선택 대상자 ${targets.length}명 순차 자동화 실행을 시작합니다...`);
       } else if (isHrcEnergy) {
-        appendLog('info', `🚀 [에너지총조사 주용도 선택 배치 시작] [${hrcUseBreakdownText}] 총 ${targets.length}건 순차 자동화 실행을 시작합니다... (${safetyGuard ? '91% 안전 대기' : '100% 완료 + 답례품 자동 서명'})`);
+        const isCommercialCamp = (currentCampaign?.energySector === 'commercial');
+        appendLog('info', `🚀 [에너지총조사 ${isCommercialCamp ? '사업체' : '건물'} 선택 배치 시작] [${hrcUseBreakdownText}] 총 ${targets.length}건 분산 페이싱 자동화 실행을 시작합니다... (${safetyGuard ? `${isCommercialCamp ? '94%' : '91%'} 안전 대기` : '100% 완료 + 답례품 자동 서명'})`);
       } else if (isKona) {
         appendLog('info', `🚀 [코나 청소년 배치 가동 시작] 미완료 ${targets.length}건 순차 자동화 실행을 시작합니다... (제출 직전 캡처 + ${safetyGuard ? '제출 보류' : '실제 최종 제출'})`);
       } else if (isMetrix) {

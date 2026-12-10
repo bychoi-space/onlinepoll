@@ -11,6 +11,7 @@ import {
   normalizeHrcSignerName,
   normalizeHrcSignerPhoneParts
 } from './hrc-energy-runner.js';
+import { createHrcDistributedPacer } from '../utils/hrc-energy-pacing.js';
 
 const HRC_BASE_URL = 'https://tapi.hrcglobal.com';
 
@@ -567,6 +568,7 @@ export async function runHrcEnergyBizSurvey(options = {}) {
     policy = {},
     loginId: rawLoginId,
     loginPw: rawLoginPw,
+    quotaIndex = 1,
     safetyGuard = true,
     reportDir = null,
     onProgress = () => {}
@@ -728,6 +730,24 @@ export async function runHrcEnergyBizSurvey(options = {}) {
 
     // 처음 진입 시 이미 조사완료 상태인지 확인, 아니면 SQ 처음(isqpart)부터 전 문항 정합성 있게 진행
     const initialStep = await extractRpsStep(page);
+    const pacer = createHrcDistributedPacer({
+      uid,
+      sector: 'commercial',
+      policy,
+      optionsPacingMode: options.pacingMode,
+      slotData,
+      initPct: initialStep.pct
+    });
+    if (pacer.enabled) {
+      logger.info(`[HRC 사업체 러너] ⏱️ [자연 분산 페이싱 활성화] UID=${uid} 사업체 목표 소요시간 약 ${pacer.targetDurationLabel} (문항 난이도 가중 · 랜덤 분산)`);
+      onProgress({
+        step: 'PACING_INIT',
+        stepIndex: 2,
+        totalSteps: 8,
+        progress: 3,
+        message: `[UID ${uid}] 자연 분산 페이싱 활성화 — 목표 소요시간 약 ${pacer.targetDurationLabel} (문항 난이도 가중 분산)`
+      });
+    }
     if (!initialStep.isCompleted && initialStep.cv !== 'q1000') {
       const startUrl = new URL(rpsUrl);
       startUrl.searchParams.set('qnum', 'isqpart');
@@ -782,12 +802,13 @@ export async function runHrcEnergyBizSurvey(options = {}) {
           giftSignResult = { ok: false, uid, error: giftErr.message };
         }
 
+        const elapsedSummary = pacer.getElapsedSummary();
         onProgress({
           step: 'COMPLETE',
           stepIndex: 8,
           totalSteps: 8,
           progress: 100,
-          message: `[UID ${uid}] 100% 조사완료 및 답례품 서명 완료 (${giftSignResult?.signerName || respondentName})`
+          message: `[UID ${uid}] 100% 조사완료 및 답례품 서명 완료 (${giftSignResult?.signerName || respondentName}) [소요시간: ${elapsedSummary.elapsedLabel}]`
         });
 
         return {
@@ -798,7 +819,10 @@ export async function runHrcEnergyBizSurvey(options = {}) {
           basicInfoState,
           giftSignResult,
           stepTrace,
-          capturedSteps
+          capturedSteps,
+          elapsedSec: elapsedSummary.elapsedSec,
+          elapsedLabel: elapsedSummary.elapsedLabel,
+          targetDurationSec: elapsedSummary.targetDurationSec
         };
       }
 
@@ -1322,6 +1346,12 @@ export async function runHrcEnergyBizSurvey(options = {}) {
         action: actionDesc
       });
 
+      // 문항 난이도 가중 · 랜덤 분산 페이싱 적용
+      const stepDelayMs = pacer.computeStepDelayMs({ cv: step.cv, pctStr: step.pct });
+      if (stepDelayMs > 0) {
+        await page.waitForTimeout(stepDelayMs);
+      }
+
       if (safetyGuard && step.cv.startsWith('q90020_r')) {
         if (reportDir) {
           const fileName = `step_BIZ_GUARD_${uid}_${Date.now()}.png`;
@@ -1334,15 +1364,20 @@ export async function runHrcEnergyBizSurvey(options = {}) {
             url: `/reports/${path.basename(path.dirname(reportDir))}/${path.basename(reportDir)}/${fileName}`
           });
         }
-        logger.info(`[HRC 사업체 러너] UID=${uid} 안전가드(${step.pct} ${step.cv}) 도달 — 제출 전 안전 대기`);
+        const elapsedSummary = pacer.getElapsedSummary();
+        logger.info(`[HRC 사업체 러너] UID=${uid} 안전가드(${step.pct} ${step.cv}) 도달 — 제출 전 안전 대기 [소요시간: ${elapsedSummary.elapsedLabel}]`);
         return {
           success: true,
           status: 'stopped_at_review',
+          stoppedAtPct: step.pct || '94%',
           uid,
           rpsUrl,
           basicInfoState,
           stepTrace,
-          capturedSteps
+          capturedSteps,
+          elapsedSec: elapsedSummary.elapsedSec,
+          elapsedLabel: elapsedSummary.elapsedLabel,
+          targetDurationSec: elapsedSummary.targetDurationSec
         };
       }
 

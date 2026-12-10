@@ -64,7 +64,14 @@ export function renderKonaBlueprint(data, { badgeMasterStatus, btnSaveBaseline, 
   `).join('');
 }
 
-export function renderHrcEnergyBlueprint(data, { badgeMasterStatus, btnSaveBaseline, blueprintStageGrid, hasCampaignContext = false, quotaCount = 0 } = {}) {
+export function renderHrcEnergyBlueprint(data, {
+  badgeMasterStatus,
+  btnSaveBaseline,
+  blueprintStageGrid,
+  hasCampaignContext = false,
+  quotaCount = 0,
+  energySector = ''
+} = {}) {
   const bpSection = document.getElementById('section-master-blueprint');
   if (bpSection && (!hasCampaignContext || quotaCount > 0)) {
     bpSection.classList.remove('hidden');
@@ -83,14 +90,29 @@ export function renderHrcEnergyBlueprint(data, { badgeMasterStatus, btnSaveBasel
   const legendWrap = document.querySelector('.blueprint-legend-inline');
   if (legendWrap) legendWrap.style.display = 'none';
 
+  const isCommercial = (energySector === 'commercial' || data?.energySector === 'commercial');
+  const pol = data?.policy || {};
+  const pacingMode = String(pol.pacingMode || 'human').toLowerCase() === 'fast' ? 'fast' : 'human';
+  const buildingLoi = Number.isFinite(Number(pol.buildingTargetLoiMinutes)) ? Number(pol.buildingTargetLoiMinutes) : 5.5;
+  const commercialLoi = Number.isFinite(Number(pol.commercialTargetLoiMinutes)) ? Number(pol.commercialTargetLoiMinutes) : 3.5;
+  const delayMinSec = Number.isFinite(Number(pol.interSurveyDelayMinSec)) ? Number(pol.interSurveyDelayMinSec) : 8;
+  const delayMaxSec = Number.isFinite(Number(pol.interSurveyDelayMaxSec)) ? Number(pol.interSurveyDelayMaxSec) : 18;
+  const activeLoiLabel = pacingMode === 'fast'
+    ? '고속 입력(0분)'
+    : `분산 페이싱 약 ${isCommercial ? commercialLoi : buildingLoi}분`;
+
   const titleEl = document.querySelector('#section-master-blueprint .step-card-title');
-  if (titleEl) titleEl.textContent = '2025년 기준 에너지총조사 [건물 부문] 구글시트 연동 엔지니어링 응답 가이드 (10개 계정 통합)';
+  if (titleEl) {
+    titleEl.textContent = isCommercial
+      ? '2025년 기준 에너지총조사 [상업·공공 사업체 부문] 구글시트 연동 엔지니어링 응답 가이드 & 분산 페이싱'
+      : '2025년 기준 에너지총조사 [건물 부문] 구글시트 연동 엔지니어링 응답 가이드 & 분산 페이싱';
+  }
 
   const subtitleEl = document.querySelector('#section-master-blueprint .blueprint-header-subtitle');
-  if (subtitleEl) subtitleEl.textContent = '한국리서치 TAPI(2026-89-0342C) 10개 계정(700275·700277·701493·701494·700193·700189·701492·700550·701495·701497) 구글시트 가이드 연동 및 연면적·용도별 엔지니어링 부하 추정 규칙입니다.';
+  if (subtitleEl) subtitleEl.textContent = '한국리서치 TAPI(2026-89-0342C) 구글시트 가이드 연동, 연면적·업종·용도별 엔지니어링 부하 산출 및 문항 난이도 가중 랜덤 분산 페이싱 규칙입니다.';
 
   if (badgeMasterStatus) {
-    badgeMasterStatus.innerHTML = '<i class="fa-solid fa-shield-halved"></i> 구글시트 가이드 연동 · 문화시설 천장고 검색/추정 · 신세계 5천원 8종 서명 활성';
+    badgeMasterStatus.innerHTML = `<i class="fa-solid fa-shield-halved"></i> 구글시트 연동 · ${escapeHtml(activeLoiLabel)} · 신세계 5천원 8종 서명 활성`;
     badgeMasterStatus.className = 'badge-status badge-blueprint ready';
   }
 
@@ -105,28 +127,56 @@ export function renderHrcEnergyBlueprint(data, { badgeMasterStatus, btnSaveBasel
     <section class="blueprint-card full-width-card" style="grid-column: 1 / -1; width: 100%; border: 1px solid rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.06);">
       <div class="blueprint-card-header">
         <div class="blueprint-card-title-group">
-          <span class="blueprint-step-pill" style="background: rgba(16, 185, 129, 0.2); color: #34d399;"><i class="fa-solid fa-shield-halved"></i> 핵심 보호 · 시트 연동 규칙</span>
-          <h3 class="blueprint-stage-title">에너지총조사 [건물 부문] 4대 절대 준수 &amp; 구글시트 엔지니어링 연동 원칙</h3>
+          <span class="blueprint-step-pill" style="background: rgba(16, 185, 129, 0.2); color: #34d399;"><i class="fa-solid fa-shield-halved"></i> 핵심 보호 · 시트 연동 · 분산 페이싱 규칙</span>
+          <h3 class="blueprint-stage-title">에너지총조사 [${isCommercial ? '상업·공공 사업체' : '건물'} 부문] 4대 절대 준수 &amp; 문항 난이도 가중 분산 페이싱 설정</h3>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
           <a href="${escapeHtml(gsheetUrl)}" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-secondary btn-pill-small font-bold" style="text-decoration: none;">
             <i class="fa-solid fa-table text-success"></i> 구글 스프레드시트 열기
           </a>
-          <span class="badge-status success"><i class="fa-solid fa-lock"></i> 상시 강제 적용</span>
+          <span class="badge-status success"><i class="fa-solid fa-stopwatch"></i> ${escapeHtml(activeLoiLabel)}</span>
+        </div>
+      </div>
+      <div class="p-14" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; border-bottom: 1px dashed rgba(148, 163, 184, 0.28);">
+        <div class="form-group mb-0">
+          <label class="figma-label font-bold" for="sel-hrc-pacing-mode">설문 입력 속도(분산 페이싱) 모드</label>
+          <select id="sel-hrc-pacing-mode" class="figma-select w-full">
+            <option value="human" ${pacingMode !== 'fast' ? 'selected' : ''}>문항 난이도 가중 · 슬롯별 ±14% 랜덤 분산 페이싱 (권장)</option>
+            <option value="fast" ${pacingMode === 'fast' ? 'selected' : ''}>고속 입력 모드 (추가 대기 없음 · 0분)</option>
+          </select>
+        </div>
+        <div class="form-group mb-0">
+          <label class="figma-label font-bold" for="num-hrc-building-loi">건물 부문(Survey4) 건당 목표 시간(분)</label>
+          <input type="number" id="num-hrc-building-loi" class="figma-input w-full" min="0" max="25" step="0.5" value="${buildingLoi}" />
+          <div class="font-caption text-dim mt-4">기본 5.5분 (건별 약 4분 45초~6분 15초 자연 분산)</div>
+        </div>
+        <div class="form-group mb-0">
+          <label class="figma-label font-bold" for="num-hrc-commercial-loi">상업·공공 사업체(Survey2) 건당 목표 시간(분)</label>
+          <input type="number" id="num-hrc-commercial-loi" class="figma-input w-full" min="0" max="25" step="0.5" value="${commercialLoi}" />
+          <div class="font-caption text-dim mt-4">기본 3.5분 (건별 약 3분 00초~4분 00초 자연 분산)</div>
+        </div>
+        <div class="form-group mb-0">
+          <label class="figma-label font-bold">연속 배치 시 슬롯 간 랜덤 쿨다운(초)</label>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <input type="number" id="num-hrc-delay-min" class="figma-input w-full" min="0" max="120" step="1" value="${delayMinSec}" aria-label="최소 대기 초" />
+            <span class="text-dim">~</span>
+            <input type="number" id="num-hrc-delay-max" class="figma-input w-full" min="0" max="180" step="1" value="${delayMaxSec}" aria-label="최대 대기 초" />
+          </div>
+          <div class="font-caption text-dim mt-4">12개월 고지서·설비 표에 더 길게, 단순 문항에 짧게 가중 분배</div>
         </div>
       </div>
       <div class="p-14" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
         <div class="assoc-rule-box mb-0">
-          <strong class="text-success"><i class="fa-solid fa-table-columns"></i> 1. 구글시트 M~U열 건물별 가이드 100% 연동</strong>
-          <div class="font-caption text-dim mt-4">SQ12(건물명/없음), A5-1~3(공조·민간/공공 온도), T41(입점), B1-1(설비·표준단위·연료·1~999만 용량보정·모름), T71(신재생+비상발전기), C5-2(효율사업), D1(계약전력·기타 2~6%), D2(도시가스), D3(지역난방 Gcal)를 시트 기준으로 주입합니다.</div>
+          <strong class="text-success"><i class="fa-solid fa-table-columns"></i> 1. 구글시트 M~U열 엔지니어링 가이드 100% 연동</strong>
+          <div class="font-caption text-dim mt-4">SQ12(건물명/없음), A5-1~3(공조·민간/공공 온도), T41(입점), B1-1(설비·표준단위·연료·용량보정·모름), T71(신재생+비상발전기), C5-2(효율사업), D1(한전 실계약전력·기타 2~6%), D2(도시가스), D3(지역난방 Gcal)를 시트 기준으로 주입합니다.</div>
         </div>
         <div class="assoc-rule-box mb-0">
           <strong class="text-warning"><i class="fa-solid fa-ban"></i> 2. 기입력 보존 &amp; SMS/메일 발송 버튼 클릭 금지</strong>
-          <div class="font-caption text-dim mt-4">[기본정보]의 문자/이메일 발송 버튼은 절대 클릭하지 않으며, 이미 현장에서 입력된 일반 문항 값은 안전하게 보존합니다.</div>
+          <div class="font-caption text-dim mt-4">[기본정보]의 문자/이메일 발송 버튼은 절대 클릭하지 않으며, 이미 현장에서 입력된 일반 문항 값은 안전하게 보존합니다. (91%/94% 대기 건 재개 시 중복 대기 자동 생략)</div>
         </div>
         <div class="assoc-rule-box mb-0">
-          <strong class="text-primary-color"><i class="fa-solid fa-shuffle"></i> 3. 용도별 천장고(문화시설 검색·추정) &amp; 다양성 보장</strong>
-          <div class="font-caption text-dim mt-4">A1-4 천장고(일반 2.6~3.0m / <strong>문화및집회시설은 건물명 검색 실측치 우선 · 미확인 시 3.5~9.5m 추정</strong>), A3-1-1 점포수(1~999 보정), A3-3-1 근로자(×2~7), A5-6/8 운영시간, D4-5-1 경유, E1-2 업무를 다양화합니다.</div>
+          <strong class="text-primary-color"><i class="fa-solid fa-shuffle"></i> 3. 용도별 천장고·부하 다양성 &amp; 문항 난이도별 페이싱</strong>
+          <div class="font-caption text-dim mt-4">12개월 전력·가스 고지서 표 및 열원설비 문항(가중치 2.45x), 계약전력·용도구성비(1.30x), 단순 객관식(0.42x)별로 체류시간을 비대칭 랜덤 배분하여 기계적 동일 시간 패턴을 원천 방지합니다.</div>
         </div>
         <div class="assoc-rule-box mb-0">
           <strong style="color: #8b5cf6;"><i class="fa-solid fa-signature"></i> 4. [답례품 지급] 신세계 5,000원 &amp; 50~70대 남성 8종 필체 서명</strong>
@@ -162,6 +212,38 @@ export function renderHrcEnergyBlueprint(data, { badgeMasterStatus, btnSaveBasel
       </div>
     </section>
   `).join('');
+}
+
+export function collectHrcEnergyPolicyFromDom(fallback = {}) {
+  const modeEl = document.getElementById('sel-hrc-pacing-mode');
+  const bldgLoiEl = document.getElementById('num-hrc-building-loi');
+  const commLoiEl = document.getElementById('num-hrc-commercial-loi');
+  const dlyMinEl = document.getElementById('num-hrc-delay-min');
+  const dlyMaxEl = document.getElementById('num-hrc-delay-max');
+
+  const bldgMin = bldgLoiEl && bldgLoiEl.value !== ''
+    ? Math.max(0, Math.min(25, Number(bldgLoiEl.value)))
+    : Number(fallback.buildingTargetLoiMinutes ?? 5.5);
+  const commMin = commLoiEl && commLoiEl.value !== ''
+    ? Math.max(0, Math.min(25, Number(commLoiEl.value)))
+    : Number(fallback.commercialTargetLoiMinutes ?? 3.5);
+  const minSec = dlyMinEl && dlyMinEl.value !== ''
+    ? Math.max(0, Math.min(180, Number(dlyMinEl.value)))
+    : Number(fallback.interSurveyDelayMinSec ?? 8);
+  const maxSec = dlyMaxEl && dlyMaxEl.value !== ''
+    ? Math.max(minSec, Math.min(300, Number(dlyMaxEl.value)))
+    : Math.max(minSec, Number(fallback.interSurveyDelayMaxSec ?? 18));
+
+  return {
+    preserveExistingInputs: true,
+    prioritizeSelectedOverReplacement: true,
+    ...fallback,
+    pacingMode: modeEl ? modeEl.value : (fallback.pacingMode || 'human'),
+    buildingTargetLoiMinutes: Number.isFinite(bldgMin) ? bldgMin : 5.5,
+    commercialTargetLoiMinutes: Number.isFinite(commMin) ? commMin : 3.5,
+    interSurveyDelayMinSec: Number.isFinite(minSec) ? minSec : 8,
+    interSurveyDelayMaxSec: Number.isFinite(maxSec) ? maxSec : 18
+  };
 }
 
 export function renderGallupReturnFarmBlueprint(data, {
