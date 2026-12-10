@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="tokens.css?v=20261204_sys_v5">
   <link rel="stylesheet" href="figma-base.css?v=20261204_sys_v5">
   <link rel="stylesheet" href="campaign.css?v=20261204_sys_v5">
-  <link rel="stylesheet" href="custom-styles.css?v=20261204_sys_v5">
+  <link rel="stylesheet" href="custom-styles.css?v=20261209_archive_v2">
 </head>
 <body>
 
@@ -48,6 +48,10 @@
           <span class="status-dot"></span>
           <span class="status-text font-caption" id="system-status-text">준비 완료 (대기 중)</span>
         </div>
+        <button type="button" class="btn-pill btn-pill-secondary d-none" id="btn-header-toggle-vault" title="완료된 설문 보관함으로 이동하거나 진행 목록으로 복원합니다">
+          <i class="fa-solid fa-box-archive" id="icon-header-toggle-vault"></i>
+          <span id="label-header-toggle-vault">완료 보관함 이동</span>
+        </button>
         <a href="settlement.html" class="btn-pill btn-pill-secondary" id="btn-header-settlement" onclick="const cid=new URLSearchParams(location.search).get('id'); if(cid){this.href='settlement.html?campaignId='+encodeURIComponent(cid);}">
           <i class="fa-solid fa-coins"></i> 조사 정산
         </a>
@@ -907,7 +911,7 @@
     </div>
   </div>
 
-  <script type="module" src="survey-detail.js?v=20261210_nuac_v1"></script>
+  <script type="module" src="survey-detail.js?v=20261210_vault_v1"></script>
   <script type="module" src="nav-auth.js?v=20261204_sys_v6"></script>
 </body>
 </html>

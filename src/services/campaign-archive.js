@@ -289,9 +289,13 @@ export function buildLightCampaignListItem(camp, liveTask = null) {
     status: liveTask ? 'running' : camp.status,
     createdAt: camp.createdAt,
     updatedAt: camp.updatedAt,
-    ...(camp.completedAt || quotaSummary.latestCompletedAt
-      ? { completedAt: camp.completedAt || quotaSummary.latestCompletedAt }
+    ...(camp.manualCompletedAt || camp.completedAt || quotaSummary.latestCompletedAt
+      ? { completedAt: camp.manualCompletedAt || camp.completedAt || quotaSummary.latestCompletedAt }
       : {}),
+    ...(camp.manualCompleted ? { manualCompleted: true } : {}),
+    ...(camp.manualArchivedToVault ? { manualArchivedToVault: true } : {}),
+    ...(camp.manualCompletedAt ? { manualCompletedAt: camp.manualCompletedAt } : {}),
+    ...(camp.manualReopened ? { manualReopened: true } : {}),
     ...(lightQuotaConfig ? { quotaConfig: lightQuotaConfig } : {}),
     ...(camp.quotaSourceFile ? { quotaSourceFile: camp.quotaSourceFile } : {}),
     ...(camp.quotaFileName ? { quotaFileName: camp.quotaFileName } : {}),

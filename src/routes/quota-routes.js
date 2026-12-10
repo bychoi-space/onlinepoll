@@ -1049,6 +1049,7 @@ export function registerQuotaRoutes({
           linkedCampaignId: linkedCamp ? linkedCamp.id : meta.rawLinkedCampaignId,
           campaignStatus: effectiveCampStatus,
           campaignCompletedAt: effectiveCompletedAt,
+          campaignManualArchived: Boolean(linkedCamp && linkedCamp.manualArchivedToVault),
           campaignTitle: linkedCamp ? linkedCamp.title : null,
           selectedCount: meta.selectedCount,
           substituteCount: meta.substituteCount,

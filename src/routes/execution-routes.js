@@ -231,6 +231,9 @@ export function registerExecutionRoutes({
 
     CampaignStore.updateCampaign(campaign.id, {
       status: 'running',
+      manualCompleted: false,
+      manualArchivedToVault: false,
+      manualReopened: false,
       guidelineConfig: {
         ...campaign.guidelineConfig,
         ...req.body,
@@ -1569,7 +1572,12 @@ export function registerExecutionRoutes({
     }
 
     const batchTask = startCampaignTask(campaign, 'batch', { current: 0, total: targets.length, percent: 0 });
-    CampaignStore.updateCampaign(campaign.id, { status: 'running' });
+    CampaignStore.updateCampaign(campaign.id, {
+      status: 'running',
+      manualCompleted: false,
+      manualArchivedToVault: false,
+      manualReopened: false
+    });
     logger.runWithCampaignContext(campaign.id, () => {
       logger.info(`[배치 자동화 가동] 캠페인 "${campaign.title}" 대상 ${targets.length}건 연속 실행 시작 (안전가드: ${effectiveSafetyGuard ? 'ON' : 'OFF'}, 기입력보존: ${effectivePolicy.preserveExistingInputs !== false ? 'ON' : 'OFF'}, 가동 슬롯: ${getActiveTasksList().length}/${MAX_CONCURRENT_TASKS})`);
     });

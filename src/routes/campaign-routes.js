@@ -178,6 +178,53 @@ export function registerCampaignRoutes({
     res.json(updated);
   });
 
+  // 캠페인 수동 마감(완료된 설문 보관함 즉시 이동) ⇄ 진행 목록 복원 토글
+  app.post('/api/campaigns/:id/completion-archive', (req, res) => {
+    const targetId = String(req.params.id || '').trim();
+    const campaign = CampaignStore.getCampaignById(targetId);
+    if (!campaign) {
+      return res.status(404).json({ error: '캠페인을 찾을 수 없습니다.' });
+    }
+    if (isCampaignTaskRunning(targetId)) {
+      return res.status(409).json({
+        error: '현재 자동 배치가 가동 중인 캠페인은 먼저 배치를 중지한 후 완료 보관함으로 이동해 주세요.'
+      });
+    }
+
+    const action = String(req.body?.action || '').trim();
+    const moveToArchive = action === 'move_to_archive' || (action !== 'restore_to_active' && req.body?.archived === true);
+    const nowIso = new Date().toISOString();
+
+    let updated;
+    if (moveToArchive) {
+      updated = CampaignStore.updateCampaign(targetId, {
+        status: 'completed',
+        manualCompleted: true,
+        manualArchivedToVault: true,
+        manualReopened: false,
+        manualCompletedAt: nowIso,
+        completedAt: campaign.completedAt || nowIso
+      });
+      logger.info(`[완료 보관함 이동] "${campaign.title}" (ID: ${targetId}) 캠페인을 수동 마감하여 완료된 설문 보관함으로 이동했습니다.`);
+    } else {
+      updated = CampaignStore.updateCampaign(targetId, {
+        status: 'ready',
+        manualCompleted: false,
+        manualArchivedToVault: false,
+        manualReopened: true,
+        manualCompletedAt: null,
+        completedAt: null
+      });
+      logger.info(`[진행 목록 복원] "${campaign.title}" (ID: ${targetId}) 캠페인을 완료 보관함에서 진행·대기 목록으로 복원했습니다.`);
+    }
+
+    res.json({
+      success: true,
+      action: moveToArchive ? 'move_to_archive' : 'restore_to_active',
+      campaign: buildLightCampaignListItem(updated, null)
+    });
+  });
+
   // 캠페인 삭제 (삭제 전 요약 메타데이터·기준점 아카이브 백업, 정산 스냅샷 보호 및 시드 자동 부활 차단)
   app.delete('/api/campaigns/:id', (req, res) => {
     const targetId = String(req.params.id || '').trim();

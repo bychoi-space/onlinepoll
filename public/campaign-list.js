@@ -405,6 +405,7 @@ runDashboardWhenReady(() => {
   // 캠페인 완료 시각 추출 및 당일 완료 여부 판별 (경량 quotaSummary 1순위 참조)
   function getCampaignCompletionTimestamp(c) {
     if (c.status !== 'completed') return null;
+    if (c.manualCompletedAt) return c.manualCompletedAt;
     if (c.completedAt) return c.completedAt;
     if (c.quotaSummary?.latestCompletedAt) return c.quotaSummary.latestCompletedAt;
     if (Array.isArray(c.quotaDatabase) && c.quotaDatabase.length > 0) {
@@ -427,6 +428,7 @@ runDashboardWhenReady(() => {
 
   function isCampaignCompletedToday(c) {
     if (c.status !== 'completed') return false;
+    if (c.manualArchivedToVault) return false;
     return isCompletedOnToday(getCampaignCompletionTimestamp(c));
   }
 
@@ -635,6 +637,15 @@ runDashboardWhenReady(() => {
 
     const liveTask = getLiveTaskForCampaign(c.id) || c.liveTask || null;
     const isRunning = isCampaignLiveRunning(c);
+    const isManualCompleted = Boolean(c.manualCompleted);
+    const isInVault = Boolean(isCompleted && (!isTodayDone || c.manualArchivedToVault));
+
+    const targetCount = isHrcEnergy
+      ? (selCount || c.quotaConfig?.targetCount || dbCount)
+      : (c.quotaConfig?.targetCount || (isMetrixDisability ? 44 : (isKmacKbpi ? 150 : (isKona ? 103 : (isAssoc ? 8 : (isMetrixSeoul ? 163 : (isSmallBiz ? 54 : Math.max(dbCount, 1))))))));
+    const effectiveDoneForTarget = isHrcEnergy ? doneSelCount : doneItemCount;
+    const isAllTargetDone = targetCount > 0 && effectiveDoneForTarget >= targetCount;
+
     let statusText = '대기 중';
     let statusClass = 'ready';
     if (isRunning) {
@@ -646,13 +657,11 @@ runDashboardWhenReady(() => {
       statusText = '쿼터 DB 구축 중';
       statusClass = 'building';
     } else if (isCompleted) {
-      statusText = isTodayDone ? '오늘 마감 완료' : '조사 마감 완료';
+      statusText = (isManualCompleted && !isAllTargetDone)
+        ? '수동 마감 (보관함)'
+        : (isTodayDone ? '오늘 마감 완료' : '조사 마감 완료');
       statusClass = 'completed';
     }
-
-    const targetCount = isHrcEnergy
-      ? (selCount || c.quotaConfig?.targetCount || dbCount)
-      : (c.quotaConfig?.targetCount || (isMetrixDisability ? 44 : (isKmacKbpi ? 150 : (isKona ? 103 : (isAssoc ? 8 : (isMetrixSeoul ? 163 : (isSmallBiz ? 54 : Math.max(dbCount, 1))))))));
 
     let quotaSummaryText = `${dbCount}개 점포 보유 / 목표 ${targetCount}개`;
     if (isMetrixDisability) {
@@ -712,6 +721,9 @@ runDashboardWhenReady(() => {
       isSmallBiz,
       isCompleted,
       isTodayDone,
+      isManualCompleted,
+      isInVault,
+      isAllTargetDone,
       isRunning,
       liveTask,
       dbCount,
@@ -748,6 +760,8 @@ runDashboardWhenReady(() => {
         : Number(info.liveTask?.progress?.percent || 0);
       const slotNum = info.liveTask?.slotNumber || 1;
       const maxSlot = info.liveTask?.maxConcurrency || liveRunningState.maxConcurrency || 2;
+      const showRestoreBtn = !info.isRunning && info.isCompleted && (info.isInVault || currentStatus === 'completed');
+      const showMoveToVaultBtn = !info.isRunning && !showRestoreBtn;
 
       return `
         <div class="${cardClass}" data-id="${escapeHtml(c.id)}">
@@ -763,7 +777,7 @@ runDashboardWhenReady(() => {
               <div class="flex-center-gap-6">
                 ${info.isRunning
                   ? `<span class="badge-status running"><span class="status-dot-sm running-pulse"></span> ${escapeHtml(info.statusText)}</span>`
-                  : `${info.isTodayDone ? '<span class="badge-completed-today"><i class="fa-solid fa-wand-magic-sparkles"></i> 오늘 완료</span>' : (info.isCompleted ? '<span class="completed-stamp-badge"><i class="fa-solid fa-check-double"></i> 100% 완료</span>' : '')}
+                  : `${info.isTodayDone ? '<span class="badge-completed-today"><i class="fa-solid fa-wand-magic-sparkles"></i> 오늘 완료</span>' : (info.isCompleted ? ((info.isManualCompleted && !info.isAllTargetDone) ? '<span class="completed-stamp-badge manual-archived-badge"><i class="fa-solid fa-box-archive"></i> 수동 보관</span>' : '<span class="completed-stamp-badge"><i class="fa-solid fa-check-double"></i> 100% 완료</span>') : '')}
                      <span class="badge-status ${info.statusClass}">${info.isCompleted ? '<i class="fa-solid fa-circle-check"></i> ' : ''}${info.statusText}</span>`}
               </div>
             </div>
@@ -815,6 +829,16 @@ runDashboardWhenReady(() => {
               <div class="flex-center-gap-6">
                 ${isKbpi ? `<a href="kbpi-report.html" class="btn-compact-open" title="K-BPI 제출 응답 요약 리포트 확인"><i class="fa-solid fa-clipboard-check"></i> 응답확인</a>` : ''}
                 ${isMetrixDisability ? `<a href="disability-semi-auto.html" class="btn-compact-open" title="브라우저 수동/반자동(Tampermonkey) 보조 화면 열기"><i class="fa-solid fa-hand-pointer"></i> 반자동</a>` : ''}
+                ${showMoveToVaultBtn ? `
+                  <button type="button" class="btn-compact-open btn-move-to-vault" data-id="${escapeHtml(c.id)}" data-title="${escapeHtml(c.title || '')}" data-done="${info.doneItemCount}" data-total="${info.dbCount}" data-already-completed="${info.isCompleted ? '1' : '0'}" title="이 설문을 완료 처리하고 하단 [완료된 설문 보관함]으로 즉시 이동합니다">
+                    <i class="fa-solid fa-box-archive"></i> 보관함 이동
+                  </button>
+                ` : ''}
+                ${showRestoreBtn ? `
+                  <button type="button" class="btn-compact-open btn-restore-from-vault" data-id="${escapeHtml(c.id)}" data-title="${escapeHtml(c.title || '')}" title="완료 보관함에서 다시 진행·대기 설문 목록으로 꺼냅니다">
+                    <i class="fa-solid fa-rotate-left"></i> 진행 복원
+                  </button>
+                ` : ''}
                 <button type="button" class="btn-icon-circle btn-delete" data-id="${escapeHtml(c.id)}" data-title="${escapeHtml(c.title || '')}" data-count="${info.dbCount}" title="캠페인 삭제">
                   <i class="fa-solid fa-trash-can"></i>
                 </button>
@@ -857,6 +881,8 @@ runDashboardWhenReady(() => {
               const progPct = progTot > 0
                 ? Math.min(100, Math.round((progCur / progTot) * 100))
                 : Number(info.liveTask?.progress?.percent || 0);
+              const showRestoreBtn = !info.isRunning && info.isCompleted && (info.isInVault || currentStatus === 'completed');
+              const showMoveToVaultBtn = !info.isRunning && !showRestoreBtn;
               return `
                 <tr class="${info.isRunning ? 'row-running' : ''} ${info.isCompleted ? 'row-completed' : ''} ${info.isTodayDone ? 'row-completed-today' : ''} ${isPinned ? 'row-pinned' : ''}" data-id="${escapeHtml(c.id)}">
                   <td class="col-cat">
@@ -896,6 +922,16 @@ runDashboardWhenReady(() => {
                       </a>
                       ${isKbpi ? `<a href="kbpi-report.html" class="btn-compact-open" title="K-BPI 제출 응답 요약 리포트"><i class="fa-solid fa-chart-column"></i> 응답확인</a>` : ''}
                       ${isMetrixDisability ? `<a href="disability-semi-auto.html" class="btn-compact-open" title="브라우저 수동/반자동(Tampermonkey) 보조 화면"><i class="fa-solid fa-hand-pointer"></i> 반자동</a>` : ''}
+                      ${showMoveToVaultBtn ? `
+                        <button type="button" class="btn-compact-open btn-move-to-vault" data-id="${escapeHtml(c.id)}" data-title="${escapeHtml(c.title || '')}" data-done="${info.doneItemCount}" data-total="${info.dbCount}" data-already-completed="${info.isCompleted ? '1' : '0'}" title="이 설문을 완료 처리하고 하단 [완료된 설문 보관함]으로 즉시 이동합니다">
+                          <i class="fa-solid fa-box-archive"></i> 보관함 이동
+                        </button>
+                      ` : ''}
+                      ${showRestoreBtn ? `
+                        <button type="button" class="btn-compact-open btn-restore-from-vault" data-id="${escapeHtml(c.id)}" data-title="${escapeHtml(c.title || '')}" title="완료 보관함에서 다시 진행·대기 설문 목록으로 꺼냅니다">
+                          <i class="fa-solid fa-rotate-left"></i> 진행 복원
+                        </button>
+                      ` : ''}
                       ${info.isRunning ? `
                         <button type="button" class="btn-stop-inline btn-stop-campaign" data-id="${escapeHtml(c.id)}" data-title="${escapeHtml(c.title || '')}" title="이 캠페인 배치 중지">
                           <i class="fa-solid fa-stop"></i> 중지
@@ -939,6 +975,61 @@ runDashboardWhenReady(() => {
     }
   }
 
+  async function toggleCampaignCompletionVault(campaignId, {
+    moveToArchive = true,
+    title = '',
+    doneCount = 0,
+    totalCount = 0,
+    alreadyCompleted = false
+  } = {}) {
+    if (!campaignId) return;
+    const label = title ? `"${title}"` : `ID: ${campaignId}`;
+
+    if (moveToArchive) {
+      const ok = await showConfirmModal({
+        title: alreadyCompleted ? '📦 완료된 설문 보관함으로 즉시 이동' : '📦 완료된 설문 보관함으로 이동 (수동 마감)',
+        message: alreadyCompleted
+          ? `${label} 캠페인을 상단 당일 완료 목록에서 하단 [완료된 설문 보관함]으로 즉시 이동하시겠습니까?\n(언제든 [진행 복원] 버튼으로 다시 꺼낼 수 있습니다.)`
+          : `${label} 캠페인${totalCount > 0 ? ` (현재 완료 ${doneCount}/${totalCount}건)` : ''}을 마감 처리하여 하단 [완료된 설문 보관함]으로 이동하시겠습니까?\n\n• 잔여 미진행 쿼터가 있어도 서버 재기동 시 다시 진행 목록으로 올라오지 않습니다.\n• 기존 설문 응답 데이터는 100% 보존되며, 언제든 [진행 복원] 버튼으로 다시 꺼낼 수 있습니다.`,
+        confirmText: '완료 보관함으로 이동',
+        cancelText: '취소',
+        danger: false
+      });
+      if (!ok) return;
+    } else {
+      const ok = await showConfirmModal({
+        title: '🔄 진행·대기 설문 목록으로 복원',
+        message: `${label} 캠페인을 [완료된 설문 보관함]에서 상단 진행중인 설문 목록으로 다시 꺼내시겠습니까?`,
+        confirmText: '진행 목록으로 복원',
+        cancelText: '취소',
+        danger: false
+      });
+      if (!ok) return;
+    }
+
+    try {
+      const res = await fetch(`/api/campaigns/${encodeURIComponent(campaignId)}/completion-archive`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: moveToArchive ? 'move_to_archive' : 'restore_to_active' })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data.error || '보관함 상태 변경에 실패했습니다.', 'error');
+        return;
+      }
+      showToast(
+        moveToArchive
+          ? `${label} 캠페인을 하단 [완료된 설문 보관함]으로 이동했습니다.`
+          : `${label} 캠페인을 상단 진행·대기 설문 목록으로 복원했습니다.`,
+        'success'
+      );
+      await loadCampaigns();
+    } catch (err) {
+      showToast('보관함 이동 처리 실패: ' + err.message, 'error');
+    }
+  }
+
   function bindCampaignDeleteButtons(rootEl) {
     if (!rootEl) return;
     rootEl.querySelectorAll('.btn-pin-campaign').forEach(btn => {
@@ -949,6 +1040,36 @@ runDashboardWhenReady(() => {
         const pinned = toggleCampaignPin(id);
         showToast(pinned ? '⭐ 캠페인을 목록 상단에 고정했습니다.' : '상단 고정을 해제했습니다.', 'info');
         applyFiltersAndRender();
+      });
+    });
+    rootEl.querySelectorAll('.btn-move-to-vault').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = btn.getAttribute('data-id');
+        const title = btn.getAttribute('data-title') || id;
+        const doneCount = Number(btn.getAttribute('data-done') || 0);
+        const totalCount = Number(btn.getAttribute('data-total') || 0);
+        const alreadyCompleted = btn.getAttribute('data-already-completed') === '1';
+        await toggleCampaignCompletionVault(id, {
+          moveToArchive: true,
+          title,
+          doneCount,
+          totalCount,
+          alreadyCompleted
+        });
+      });
+    });
+    rootEl.querySelectorAll('.btn-restore-from-vault').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = btn.getAttribute('data-id');
+        const title = btn.getAttribute('data-title') || id;
+        await toggleCampaignCompletionVault(id, {
+          moveToArchive: false,
+          title
+        });
       });
     });
     rootEl.querySelectorAll('.btn-delete').forEach(btn => {
@@ -1238,7 +1359,7 @@ runDashboardWhenReady(() => {
             <span class="archive-folder-icon"><i class="fa-solid ${archiveExpanded ? 'fa-folder-open' : 'fa-box-archive'}"></i></span>
             <div class="archive-title-group">
               <strong class="archive-title">완료된 설문 보관함 <span class="archive-count-pill">${archiveItems.length}건</span></strong>
-              <span class="archive-subtitle">완료 당일 건은 상단 목록에 표시되며, 어제 이전에 100% 마감된 설문 캠페인이 이곳에 자동 정리됩니다.</span>
+              <span class="archive-subtitle">수동으로 [보관함 이동]한 캠페인과 어제 이전에 마감된 설문 캠페인이 이곳에 정리됩니다. (언제든 [진행 복원] 가능)</span>
             </div>
           </div>
           <span class="archive-toggle-action">
@@ -1868,6 +1989,7 @@ runDashboardWhenReady(() => {
     let status = q.campaignStatus || null;
     let completedAt = q.campaignCompletedAt || null;
     let linkedId = q.linkedCampaignId || null;
+    let manualArchived = Boolean(q.campaignManualArchived);
 
     if ((!status || !linkedId) && allCampaigns.length > 0) {
       const matchedCamps = allCampaigns.filter(c =>
@@ -1884,14 +2006,24 @@ runDashboardWhenReady(() => {
       if (matched) {
         linkedId = matched.id;
         status = matched.status;
+        manualArchived = manualArchived || Boolean(matched.manualArchivedToVault);
         if (matched.status === 'completed') {
           completedAt = getCampaignCompletionTimestamp(matched);
+        }
+      }
+    } else if (linkedId && allCampaigns.length > 0) {
+      const liveMatch = allCampaigns.find(c => c.id === linkedId);
+      if (liveMatch) {
+        status = liveMatch.status;
+        manualArchived = Boolean(liveMatch.manualArchivedToVault);
+        if (liveMatch.status === 'completed') {
+          completedAt = getCampaignCompletionTimestamp(liveMatch);
         }
       }
     }
 
     const isCompleted = (status === 'completed');
-    const isTodayDone = isCompleted && isCompletedOnToday(completedAt || q.updatedAt || q.createdAt);
+    const isTodayDone = isCompleted && !manualArchived && isCompletedOnToday(completedAt || q.updatedAt || q.createdAt);
     return { linkedId, status, isCompleted, isTodayDone, completedAt };
   }
 

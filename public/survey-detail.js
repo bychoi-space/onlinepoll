@@ -109,6 +109,9 @@ async function initSurveyDetailPage() {
   const statusBadge = document.getElementById('detail-status-badge');
   const statusIndicator = document.getElementById('system-status-indicator');
   const statusText = document.getElementById('system-status-text');
+  const btnHeaderToggleVault = document.getElementById('btn-header-toggle-vault');
+  const iconHeaderToggleVault = document.getElementById('icon-header-toggle-vault');
+  const labelHeaderToggleVault = document.getElementById('label-header-toggle-vault');
 
   // KPI 요약 칩
   const kpiTotal = document.getElementById('kpi-total-count');
@@ -181,6 +184,57 @@ async function initSurveyDetailPage() {
 
   let currentCampaign = null;
 
+  if (btnHeaderToggleVault) {
+    btnHeaderToggleVault.addEventListener('click', async () => {
+      if (!currentCampaign || currentCampaign.status === 'running') return;
+      const isCompleted = currentCampaign.status === 'completed';
+      const moveToArchive = !isCompleted;
+      const qList = Array.isArray(currentCampaign.quotaDatabase) ? currentCampaign.quotaDatabase : [];
+      const doneCnt = qList.filter(q => q.quotaStatus === 'completed' || q.surveyCompleted || q.status === '완료' || /완료\(100%\)|완료\(포털\)|완료\(c\)/.test(String(q.status || ''))).length;
+
+      const ok = await showConfirmModal(
+        moveToArchive
+          ? {
+              title: '📦 완료된 설문 보관함으로 이동 (수동 마감)',
+              message: `"${currentCampaign.title}" 캠페인${qList.length > 0 ? ` (현재 완료 ${doneCnt}/${qList.length}건)` : ''}을 마감 처리하여 메인 대시보드의 [완료된 설문 보관함]으로 이동하시겠습니까?\n\n• 잔여 미진행 쿼터가 있어도 서버 재기동 시 다시 진행 목록으로 올라오지 않습니다.\n• 기존 응답 데이터는 100% 보존되며 언제든 다시 [진행 목록 복원]이 가능합니다.`,
+              confirmText: '완료 보관함으로 이동',
+              cancelText: '취소',
+              danger: false
+            }
+          : {
+              title: '🔄 진행·대기 설문 목록으로 복원',
+              message: `"${currentCampaign.title}" 캠페인을 완료 보관함에서 메인 상단 진행·대기 목록으로 복원하시겠습니까?`,
+              confirmText: '진행 목록으로 복원',
+              cancelText: '취소',
+              danger: false
+            }
+      );
+      if (!ok) return;
+
+      try {
+        const res = await fetch(`/api/campaigns/${encodeURIComponent(campId)}/completion-archive`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: moveToArchive ? 'move_to_archive' : 'restore_to_active' })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(data.error || '보관함 상태 변경에 실패했습니다.', 'error');
+          return;
+        }
+        showToast(
+          moveToArchive
+            ? '캠페인이 [완료된 설문 보관함]으로 이동되었습니다.'
+            : '캠페인이 상단 진행·대기 설문 목록으로 복원되었습니다.',
+          'success'
+        );
+        await loadCampaign();
+      } catch (err) {
+        showToast('보관함 상태 변경 오류: ' + err.message, 'error');
+      }
+    });
+  }
+
   // ------------------------------------------------------------------------
   // 1. 캠페인 데이터 로드 및 UI 렌더링
   // ------------------------------------------------------------------------
@@ -216,9 +270,29 @@ async function initSurveyDetailPage() {
     const isDigitalLiteracy6699 = (camp.surveyType === 'digital_literacy_6699');
     const isNuacPeaceInterview = (camp.surveyType === 'nuac_peace_interview');
 
-    // 배지 상태
+    // 배지 상태 및 완료 보관함 이동/복원 헤더 버튼 동기화
     statusBadge.className = `badge-status ${camp.status || 'ready'}`;
-    statusBadge.textContent = camp.status === 'running' ? '실행 중' : (camp.status === 'completed' ? '완료' : '준비 완료');
+    statusBadge.textContent = camp.status === 'running'
+      ? '실행 중'
+      : (camp.status === 'completed'
+        ? (camp.manualCompleted ? '수동 마감 (보관함)' : '완료')
+        : '준비 완료');
+
+    if (btnHeaderToggleVault) {
+      if (camp.status === 'running') {
+        btnHeaderToggleVault.classList.add('d-none');
+      } else {
+        btnHeaderToggleVault.classList.remove('d-none');
+        const isComp = camp.status === 'completed';
+        btnHeaderToggleVault.classList.toggle('btn-header-vault-restore', isComp);
+        if (iconHeaderToggleVault) {
+          iconHeaderToggleVault.className = isComp ? 'fa-solid fa-rotate-left' : 'fa-solid fa-box-archive';
+        }
+        if (labelHeaderToggleVault) {
+          labelHeaderToggleVault.textContent = isComp ? '진행 목록 복원' : '완료 보관함 이동';
+        }
+      }
+    }
 
     if (quotaBadge) {
       if (isNuacPeaceInterview) {

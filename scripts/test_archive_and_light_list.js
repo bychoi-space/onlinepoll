@@ -230,7 +230,65 @@ try {
     assert.ok(indexHtml.includes(`id="${id}"`), `public/index.html 에 필수 요소 #${id} 가 존재해야 합니다.`);
   }
 
-  console.log('✅ 모든 아카이브 백업·종료 과제 정리·재시드 방지·초경량 목록 API·DOM 교차 검증 100% 통과!');
+  const detailHtml = fs.readFileSync(path.resolve('public/survey-detail.html'), 'utf-8');
+  for (const id of ['btn-header-toggle-vault', 'icon-header-toggle-vault', 'label-header-toggle-vault']) {
+    assert.ok(detailHtml.includes(`id="${id}"`), `public/survey-detail.html 에 필수 요소 #${id} 가 존재해야 합니다.`);
+  }
+
+  // 7. 진행중(미완료 잔여 쿼터 보유) 캠페인의 수동 완료 보관함 이동 & 서버 재기동 시 상태 유지 검증
+  const activeCamp = CampaignStore.getAllCampaigns().find(
+    c => c.status !== 'completed' && Array.isArray(c.quotaDatabase) && c.quotaDatabase.some(q => !q.quotaStatus || q.quotaStatus === 'ready')
+  );
+  assert.ok(activeCamp, '미완료 쿼터를 보유한 진행·대기 캠페인이 존재해야 합니다.');
+
+  const manualTs = new Date().toISOString();
+  CampaignStore.updateCampaign(activeCamp.id, {
+    status: 'completed',
+    manualCompleted: true,
+    manualArchivedToVault: true,
+    manualReopened: false,
+    manualCompletedAt: manualTs,
+    completedAt: manualTs
+  });
+
+  const lightVaultItem = buildLightCampaignListItem(CampaignStore.getCampaignById(activeCamp.id), null);
+  assert.strictEqual(lightVaultItem.status, 'completed');
+  assert.strictEqual(lightVaultItem.manualCompleted, true);
+  assert.strictEqual(lightVaultItem.manualArchivedToVault, true);
+
+  // PM2 서버 재기동 시뮬레이션 (미진행 쿼터가 남아 있어도 수동 마감 상태가 ready로 풀리지 않아야 함)
+  seedInitialCampaigns({
+    CampaignStore,
+    SettlementStore,
+    quotasDir: realSeedQuotasDir,
+    findHrcQuotaJsonPath,
+    findHrcBizQuotaJsonPath,
+    findGlobalriQuotaJsonPath,
+    GALLUP_20263603_DEFAULT_URL
+  });
+  const afterRestartVaultCamp = CampaignStore.getCampaignById(activeCamp.id);
+  assert.strictEqual(
+    afterRestartVaultCamp.status,
+    'completed',
+    '수동으로 완료 보관함에 이동한 캠페인은 서버 재기동 후에도 completed 상태를 유지해야 합니다.'
+  );
+  assert.strictEqual(afterRestartVaultCamp.manualArchivedToVault, true);
+
+  // 다시 진행 목록으로 복원(restore_to_active) 검증
+  CampaignStore.updateCampaign(activeCamp.id, {
+    status: 'ready',
+    manualCompleted: false,
+    manualArchivedToVault: false,
+    manualReopened: true,
+    manualCompletedAt: null,
+    completedAt: null
+  });
+  const restoredLight = buildLightCampaignListItem(CampaignStore.getCampaignById(activeCamp.id), null);
+  assert.strictEqual(restoredLight.status, 'ready');
+  assert.strictEqual(restoredLight.manualArchivedToVault, undefined);
+  assert.strictEqual(restoredLight.manualReopened, true);
+
+  console.log('✅ 모든 아카이브 백업·종료 과제 정리·수동 완료 보관함 이동/복원·초경량 목록 API·DOM 교차 검증 100% 통과!');
 } finally {
   CampaignStore.setCampaignDbPath(null);
   SettlementStore.setSettlementDbPath(null);

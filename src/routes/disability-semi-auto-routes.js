@@ -79,10 +79,12 @@ function syncCampaignCompletionState(stateObj) {
     });
 
     const total = nextDb.length || 44;
-    const nextStatus = doneCount >= total ? 'completed' : 'ready';
+    const nextStatus = camp.manualCompleted
+      ? 'completed'
+      : (camp.manualReopened ? 'ready' : (doneCount >= total ? 'completed' : 'ready'));
     CampaignStore.updateCampaign(DISABILITY_SEMI_AUTO_CAMPAIGN_ID, {
       status: nextStatus,
-      completedAt: nextStatus === 'completed' ? (camp.completedAt || new Date().toISOString()) : null,
+      completedAt: nextStatus === 'completed' ? (camp.manualCompletedAt || camp.completedAt || new Date().toISOString()) : null,
       quotaDatabase: nextDb
     });
   } catch (err) {

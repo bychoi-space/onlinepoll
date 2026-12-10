@@ -57,7 +57,7 @@ export function seedInitialCampaigns({
             needSave = true;
           }
         });
-        if (camp.status === 'completed' && (camp.surveyType === 'globalri_literacy' || camp.surveyType === 'gallup_return_farm' || camp.surveyType === 'gallup_agriwork' || camp.surveyType === 'kmac_kbpi' || camp.surveyType === 'hrc_energy' || camp.surveyType === 'energy_transport_private' || camp.surveyType === 'energy_transport_commercial' || camp.surveyType === 'daanal_unfair_trade' || camp.surveyType === 'public_lang_vulnerable' || camp.surveyType === 'metrix_disability')) {
+        if (!camp.manualCompleted && camp.status === 'completed' && (camp.surveyType === 'globalri_literacy' || camp.surveyType === 'gallup_return_farm' || camp.surveyType === 'gallup_agriwork' || camp.surveyType === 'kmac_kbpi' || camp.surveyType === 'hrc_energy' || camp.surveyType === 'energy_transport_private' || camp.surveyType === 'energy_transport_commercial' || camp.surveyType === 'daanal_unfair_trade' || camp.surveyType === 'public_lang_vulnerable' || camp.surveyType === 'metrix_disability')) {
           const hasUnrunReady = camp.surveyType === 'hrc_energy'
             ? camp.quotaDatabase.some(q => q.selectionType === '선정' && (!q.quotaStatus || q.quotaStatus === 'ready'))
             : camp.quotaDatabase.some(q => !q.quotaStatus || q.quotaStatus === 'ready');
@@ -454,7 +454,7 @@ export function seedInitialCampaigns({
         const hasNewReadySelected = existingCamp.quotaDatabase.some(
           q => q.selectionType === '선정' && (!q.quotaStatus || q.quotaStatus === 'ready')
         );
-        const nextStatus = (existingCamp.status === 'completed' && hasNewReadySelected)
+        const nextStatus = (!existingCamp.manualCompleted && existingCamp.status === 'completed' && hasNewReadySelected)
           ? 'ready'
           : existingCamp.status;
         const metaChanged =
@@ -647,7 +647,9 @@ export function seedInitialCampaigns({
             return mergedItem;
           });
           const mergedAllDone = mergedList.length > 0 && mergedList.every(x => x.quotaStatus === 'completed');
-          const nextCampStatus = mergedAllDone ? 'completed' : 'ready';
+          const nextCampStatus = existingBizCamp.manualCompleted
+            ? 'completed'
+            : (existingBizCamp.manualReopened ? 'ready' : (mergedAllDone ? 'completed' : 'ready'));
           if (
             changed ||
             existingBizCamp.title !== bSpec.title ||
@@ -2464,7 +2466,7 @@ export function seedInitialCampaigns({
                 ...defaultPlPolicy
               };
               CampaignStore.updateCampaign(plSpec.id, {
-                status: 'ready',
+                status: existingPl.manualCompleted ? 'completed' : 'ready',
                 title: nextTitle,
                 description: nextDesc,
                 quotaDatabase: curDb,
@@ -2589,7 +2591,9 @@ export function seedInitialCampaigns({
             const prevMap = new Map((existingDis.quotaDatabase || []).map(x => [String(x.uid || ''), x]));
             const rows = buildDisRows(prevMap);
             const doneCnt = rows.filter(x => x.surveyCompleted).length;
-            const nextStatus = doneCnt >= rows.length ? 'completed' : 'ready';
+            const nextStatus = existingDis.manualCompleted
+              ? 'completed'
+              : (existingDis.manualReopened ? 'ready' : (doneCnt >= rows.length ? 'completed' : 'ready'));
             const mergedPol = {
               ...defaultDisPolicy,
               ...(existingDis.disabilityPolicy || existingDis.surveyBlueprintPolicy || {})
@@ -2693,7 +2697,9 @@ export function seedInitialCampaigns({
             const prevMap = new Map((existingLit.quotaDatabase || []).map(x => [String(x.uid || `${x.hhid}_${x.memberNo}`), x]));
             const rows = buildLitRows(prevMap);
             const doneCnt = rows.filter(x => x.surveyCompleted).length;
-            const nextStatus = doneCnt >= rows.length ? 'completed' : 'ready';
+            const nextStatus = existingLit.manualCompleted
+              ? 'completed'
+              : (existingLit.manualReopened ? 'ready' : (doneCnt >= rows.length ? 'completed' : 'ready'));
             const prevPol = existingLit.digitalLiteracyPolicy || existingLit.surveyBlueprintPolicy || {};
             const isLegacyShortDur = Number(prevPol.targetDurationMinSec) === 90 && Number(prevPol.targetDurationMaxSec) === 150;
             const mergedPol = {
@@ -2790,7 +2796,9 @@ export function seedInitialCampaigns({
             const prevMap = new Map((existingNuac.quotaDatabase || []).map(x => [String(x.uid || `nuac_${String(x.seq || x.index).padStart(3, '0')}`), x]));
             const rows = buildNuacRows(prevMap);
             const doneCnt = rows.filter(x => x.surveyCompleted).length;
-            const nextStatus = doneCnt >= rows.length ? 'completed' : 'ready';
+            const nextStatus = existingNuac.manualCompleted
+              ? 'completed'
+              : (existingNuac.manualReopened ? 'ready' : (doneCnt >= rows.length ? 'completed' : 'ready'));
             const mergedPol = {
               ...defaultNuacPolicy,
               ...(existingNuac.nuacPeacePolicy || existingNuac.surveyBlueprintPolicy || {})

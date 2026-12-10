@@ -570,7 +570,7 @@ export function registerSyncRoutes({
       const hasNewReadySelected = sheetSyncRes.quotaDatabase.some(
         q => q.selectionType === '선정' && (!q.quotaStatus || q.quotaStatus === 'ready')
       );
-      const nextStatus = (campaign.status === 'completed' && hasNewReadySelected)
+      const nextStatus = (!campaign.manualCompleted && campaign.status === 'completed' && hasNewReadySelected)
         ? 'ready'
         : campaign.status;
 
