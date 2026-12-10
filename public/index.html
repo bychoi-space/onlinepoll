@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="tokens.css?v=20261204_sys_v5">
   <link rel="stylesheet" href="figma-base.css?v=20261204_sys_v5">
   <link rel="stylesheet" href="campaign.css?v=20261204_sys_v5">
-  <link rel="stylesheet" href="custom-styles.css?v=20261204_sys_v5">
+  <link rel="stylesheet" href="custom-styles.css?v=20261209_archive_v1">
 </head>
 <body>
 
@@ -39,6 +39,7 @@
       <ul class="nav-links">
         <li><a href="#campaigns" id="tab-nav-campaigns" class="nav-link-item active"><i class="fa-solid fa-list-check"></i> 설문 캠페인</a></li>
         <li><a href="#quotas" id="tab-nav-quotas" class="nav-link-item"><i class="fa-solid fa-database"></i> 조사 쿼터 보관함</a></li>
+        <li><a href="#archive" id="tab-nav-archive" class="nav-link-item"><i class="fa-solid fa-book-bookmark"></i> 설문 아카이브</a></li>
         <li><a href="quota-builder.html" class="nav-link-item"><i class="fa-solid fa-plus-circle"></i> 새 쿼터 생성기</a></li>
         <li><a href="settlement.html" class="nav-link-item"><i class="fa-solid fa-coins"></i> 조사 정산</a></li>
       </ul>
@@ -372,6 +373,91 @@
       </section>
     </div>
 
+    <!-- [뷰 3] 설문 히스토리 & 응답 가이드 아카이브 뷰 -->
+    <div id="section-archive" class="tab-view-content hidden">
+      <div class="page-header">
+        <div class="page-title-wrap">
+          <h1 class="page-title">설문 히스토리 &amp; 응답 가이드 아카이브</h1>
+          <p class="page-subtitle">종료되어 정리된 설문(전통시장 온누리 점포조사 등)을 포함해, 과제별 진행 방식·접속 구조·유효성 트랩·응답 가이드와 정리된 캠페인 요약 기록을 영구 보관합니다.</p>
+        </div>
+        <button type="button" id="btn-open-bulk-archive-from-tab" class="btn-pill btn-pill-secondary d-none">
+          <i class="fa-solid fa-broom"></i> 완료 캠페인 아카이브 정리 (<span id="badge-archive-tab-cleanable">0</span>건)
+        </button>
+      </div>
+
+      <section class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-icon"><i class="fa-solid fa-book-bookmark"></i></div>
+          <div class="metric-info">
+            <span class="metric-label">수록 설문 백서</span>
+            <strong class="metric-value" id="stat-archive-engines">18종</strong>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon success"><i class="fa-solid fa-box-archive"></i></div>
+          <div class="metric-info">
+            <span class="metric-label">요약 보관·정리된 캠페인</span>
+            <strong class="metric-value" id="stat-archive-campaigns">0건</strong>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon b2b"><i class="fa-solid fa-table-list"></i></div>
+          <div class="metric-info">
+            <span class="metric-label">정리된 쿼터 스냅샷</span>
+            <strong class="metric-value" id="stat-archive-quotas">0건</strong>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon b2c"><i class="fa-solid fa-gauge-high"></i></div>
+          <div class="metric-info">
+            <span class="metric-label">목록 로딩 모드</span>
+            <strong class="metric-value">초경량 요약 API</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="campaign-filter-search-section mb-24">
+        <div class="campaign-filter-search-bar">
+          <div class="filter-tabs-group" role="tablist">
+            <button type="button" class="filter-tab-pill archive-filter-pill active" data-archive-filter="all">
+              <i class="fa-solid fa-layer-group"></i>
+              <span>전체 설문 백서</span>
+            </button>
+            <button type="button" class="filter-tab-pill archive-filter-pill" data-archive-filter="terminated">
+              <i class="fa-solid fa-box-archive text-amber"></i>
+              <span>종료·아카이브 과제</span>
+            </button>
+            <button type="button" class="filter-tab-pill archive-filter-pill" data-archive-filter="active">
+              <i class="fa-solid fa-bolt text-teal"></i>
+              <span>현재 지원 엔진</span>
+            </button>
+          </div>
+          <div class="search-and-status-controls">
+            <div class="campaign-search-box">
+              <div class="search-input-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="input-archive-search" class="campaign-search-input" placeholder="설문명, 수행기관, 트랩, 응답 규칙 검색..." autocomplete="off" />
+                <button type="button" id="btn-clear-archive-search" class="btn-clear-search d-none" title="검색어 지우기">&times;</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- [섹션 A] 정리된 개별 캠페인 & 쿼터 런타임 요약 기록 (Progressive Disclosure) -->
+      <section id="archive-runtime-records-section" class="mb-24 d-none"></section>
+
+      <!-- [섹션 B] 18종 설문 엔진별 진행 방식·히스토리·특징·응답 가이드 마스터 백서 -->
+      <section class="campaigns-section mb-32">
+        <div id="archive-catalog-container" class="archive-catalog-list">
+          <div class="empty-state empty-state-card">
+            <i class="fa-solid fa-spinner fa-spin empty-state-icon"></i>
+            <p class="empty-state-text">설문 아카이브 백서를 불러오는 중입니다...</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
   </main>
 
   <!-- New Campaign Modal -->
@@ -408,7 +494,6 @@
         <div class="form-group mb-20" id="new-survey-type-group">
           <label class="figma-label" for="select-new-survey-type">설문 엔진 유형 <span class="required">*</span></label>
           <select id="select-new-survey-type" name="new-survey-type" class="figma-input">
-            <option value="kstat_store">케이스탯 전통시장 점포조사 (15단계)</option>
             <option value="kstat_assoc">케이스탯 상인회 실태조사 (24단계)</option>
             <option value="metrix_panel">메트릭스 경기도 소상공인패널 3차 (SNUM=622)</option>
             <option value="metrix_seoul_panel">메트릭스 서울시 소상공인패널 5차</option>
@@ -433,7 +518,7 @@
     </div>
   </div>
 
-  <script type="module" src="campaign-list.js?v=20261209_lit6699_v1"></script>
+  <script type="module" src="campaign-list.js?v=20261209_archive_v1"></script>
   <script type="module" src="nav-auth.js?v=20261204_sys_v6"></script>
 </body>
 </html>

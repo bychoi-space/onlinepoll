@@ -69,7 +69,7 @@ export function registerSettlementRoutes({ app }) {
         if (!camp) {
           return {
             ...proj,
-            liveCampaignStats: null
+            liveCampaignStats: proj.archivedCampaignStats || null
           };
         }
         const liveStats = SettlementStore.extractAutoSurveyCampaignStats(camp);

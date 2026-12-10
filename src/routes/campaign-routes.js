@@ -1,6 +1,17 @@
 import fs from 'fs';
 import path from 'path';
 import * as CampaignStore from '../models/campaign.js';
+import * as SettlementStore from '../models/settlement.js';
+import { getSurveyArchiveCatalog } from '../config/survey-archive-catalog.js';
+import {
+  summarizeCampaignQuota,
+  buildLightCampaignListItem,
+  loadArchiveStore,
+  archiveAndPurgeCampaign,
+  bulkArchiveCampaigns,
+  unmarkCampaignPurged,
+  deleteArchivedCampaignRecord
+} from '../services/campaign-archive.js';
 import { exportBusinessesToExcel } from '../utils/excel.js';
 import { getIndustryGroupKey } from '../engine/persona-builder.js';
 import { getAgeGroupFromBirthYear } from '../engine/globalri-literacy-scraper.js';
@@ -57,13 +68,14 @@ export function registerCampaignRoutes({
     return res.redirect(id ? `/survey-detail.html?id=${encodeURIComponent(String(id))}#section-master-blueprint` : '/index.html');
   });
 
-  // 전체 캠페인 목록 조회 (실시간 배치 가동 슬롯 및 진행률 정보 결합 + 잔류 running 상태 자동 정합성 보정)
+  // 전체 캠페인 목록 조회 (무거운 quotaDatabase 원본을 제외하고 경량 quotaSummary만 반환하여 대시보드 로딩 즉시화)
   app.get('/api/campaigns', (req, res) => {
     res.set({
       'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
       'Pragma': 'no-cache',
       'Expires': '0'
     });
+    const includeFullQuota = String(req.query.includeQuota || '') === '1';
     const activeTasks = getActiveTasksList();
     const activeMap = new Map();
     activeTasks.forEach((t, idx) => {
@@ -74,28 +86,24 @@ export function registerCampaignRoutes({
       });
     });
 
-    const campaigns = CampaignStore.getAllCampaigns().map(camp => {
-      const liveTask = activeMap.get(camp.id) || null;
-      if (liveTask) {
-        return {
-          ...camp,
-          status: 'running',
-          liveTask
-        };
-      }
-      if (camp.status === 'running') {
-        CampaignStore.updateCampaign(camp.id, { status: 'ready' });
-        return {
-          ...camp,
-          status: 'ready',
-          liveTask: null
-        };
-      }
-      return {
-        ...camp,
-        liveTask: null
-      };
-    });
+    const campaigns = CampaignStore.withDeferredFlush(() =>
+      CampaignStore.getAllCampaigns().map(camp => {
+        const liveTask = activeMap.get(camp.id) || null;
+        if (!liveTask && camp.status === 'running') {
+          CampaignStore.updateCampaign(camp.id, { status: 'ready' });
+          camp = { ...camp, status: 'ready' };
+        }
+        if (includeFullQuota) {
+          return {
+            ...camp,
+            status: liveTask ? 'running' : camp.status,
+            quotaSummary: summarizeCampaignQuota(camp),
+            liveTask
+          };
+        }
+        return buildLightCampaignListItem(camp, liveTask);
+      })
+    );
     res.json(campaigns);
   });
 
@@ -164,10 +172,85 @@ export function registerCampaignRoutes({
     res.json(updated);
   });
 
-  // 캠페인 삭제
+  // 캠페인 삭제 (삭제 전 요약 메타데이터·기준점 아카이브 백업, 정산 스냅샷 보호 및 시드 자동 부활 차단)
   app.delete('/api/campaigns/:id', (req, res) => {
-    CampaignStore.deleteCampaign(req.params.id);
-    res.json({ message: '캠페인이 삭제되었습니다.' });
+    const targetId = String(req.params.id || '').trim();
+    if (isCampaignTaskRunning(targetId)) {
+      return res.status(409).json({ error: '현재 자동 배치가 실행 중인 캠페인은 먼저 중지한 후 삭제해 주세요.' });
+    }
+    const deleteLinkedQuota = String(req.query.deleteQuota || '') === '1';
+    const result = archiveAndPurgeCampaign(targetId, {
+      CampaignStore,
+      SettlementStore,
+      quotasDir,
+      deleteLinkedQuota,
+      reason: 'user_delete'
+    });
+    res.json({
+      message: '캠페인 진행 요약이 아카이브에 보관된 후 삭제되었습니다.',
+      archived: result.archived,
+      deletedQuotaFile: result.deletedQuotaFile || null
+    });
+  });
+
+  // [설문 아카이브 API] 18종 설문 마스터 히스토리·가이드 카탈로그 + 정리된 캠페인/쿼터 요약 기록 조회
+  app.get('/api/archive/overview', (_req, res) => {
+    res.set({
+      'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+      'Pragma': 'no-cache',
+      'Expires': '0'
+    });
+    const store = loadArchiveStore();
+    res.json({
+      catalog: getSurveyArchiveCatalog(),
+      archivedCampaigns: store.archivedCampaigns || [],
+      archivedQuotas: store.archivedQuotas || [],
+      purgedCampaignIds: store.purgedCampaignIds || []
+    });
+  });
+
+  // [설문 아카이브 API] 완료된 과거 캠페인 선택/일괄 요약 아카이브 보관 및 영구 삭제
+  app.post('/api/archive/campaigns/bulk-purge', (req, res) => {
+    const rawIds = Array.isArray(req.body?.campaignIds) ? req.body.campaignIds : [];
+    const deleteLinkedQuota = Boolean(req.body?.deleteLinkedQuota);
+    if (rawIds.length === 0) {
+      return res.status(400).json({ error: '아카이브 정리할 캠페인을 1개 이상 선택해 주세요.' });
+    }
+    const result = bulkArchiveCampaigns({
+      campaignIds: rawIds,
+      CampaignStore,
+      SettlementStore,
+      quotasDir,
+      deleteLinkedQuota,
+      isCampaignTaskRunning,
+      reason: 'bulk_completed_cleanup'
+    });
+    logger.info(`[아카이브 정리] 완료 캠페인 ${result.archivedCount}건 요약 보관 후 삭제 완료 (연결 쿼터 정리: ${result.deletedQuotaFiles.length}건)`);
+    res.json({
+      success: true,
+      ...result
+    });
+  });
+
+  // [설문 아카이브 API] 삭제되어 재시드가 차단된 캠페인 ID의 자동 시드 복원 허용
+  app.post('/api/archive/restore-seed/:id', (req, res) => {
+    const restored = unmarkCampaignPurged(req.params.id);
+    res.json({
+      success: true,
+      restored,
+      message: restored
+        ? '해당 시드 캠페인의 재시드 차단이 해제되었습니다. (다음 서버 기동 시 시드 파일이 존재하면 복원됩니다.)'
+        : '차단 목록에 없는 캠페인 ID입니다.'
+    });
+  });
+
+  // [설문 아카이브 API] 보관된 런타임 캠페인 요약 스냅샷 개별 삭제
+  app.delete('/api/archive/records/:id', (req, res) => {
+    const removed = deleteArchivedCampaignRecord(req.params.id);
+    if (!removed) {
+      return res.status(404).json({ error: '해당 아카이브 요약 기록을 찾을 수 없습니다.' });
+    }
+    res.json({ success: true, message: '아카이브 요약 기록이 삭제되었습니다.' });
   });
 
   // 캠페인 쿼터 DB 업데이트 (대표자 성별, 나이, 점포 수동 추가, 개별 슬롯 URL 수정 및 보관 파일 동기화)
@@ -210,10 +293,11 @@ export function registerCampaignRoutes({
     });
 
     // 1. 캠페인 쿼터 DB 갱신
-    CampaignStore.updateCampaign(campaign.id, { quotaDatabase });
+    const updatedCamp = CampaignStore.updateCampaign(campaign.id, { quotaDatabase });
     logger.broadcast({
       type: 'QUOTA_UPDATED',
       campaignId: campaign.id,
+      quotaSummary: summarizeCampaignQuota(updatedCamp || { ...campaign, quotaDatabase }),
       quotaDatabase
     });
 

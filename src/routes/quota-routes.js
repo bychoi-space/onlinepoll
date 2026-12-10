@@ -10,6 +10,10 @@ import {
   listMergedQuotaFiles,
   deleteQuotaFiles
 } from '../services/quota-storage.js';
+import {
+  summarizeCampaignQuota,
+  archiveQuotaFileBeforeDelete
+} from '../services/campaign-archive.js';
 
 const BASE_FIELD_LABELS = {
   companyName: '상호',
@@ -1282,8 +1286,9 @@ export function registerQuotaRoutes({
         return res.status(404).json({ error: '해당 쿼터 파일을 찾을 수 없습니다.' });
       }
 
+      archiveQuotaFileBeforeDelete(safeFilename, quotasDir, 'user_quota_delete');
       deleteQuotaFiles(safeFilename, quotasDir);
-      logger.info(`[쿼터 삭제 완료] "${safeFilename}" 및 엑셀 파일이 삭제되었습니다.`);
+      logger.info(`[쿼터 삭제 완료] "${safeFilename}" 요약 보관 후 원본 및 엑셀 파일이 삭제되었습니다.`);
 
       res.json({
         success: true,

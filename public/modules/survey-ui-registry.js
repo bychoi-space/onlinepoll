@@ -28,7 +28,8 @@ export const SURVEY_UI_REGISTRY = {
     agency: 'kstat',
     agencyLabel: '케이스탯',
     quotaType: 'b2b',
-    modalLabel: '케이스탯 전통시장 점포조사 (15단계)',
+    archived: true,
+    modalLabel: '케이스탯 전통시장 점포조사 (15단계 · 종료 아카이브)',
     timelineTitle: '15단계 점포 실태조사 타임라인',
     timelineSteps: KSTAT_STORE_CHIPS
   },

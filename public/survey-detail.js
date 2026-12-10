@@ -5336,7 +5336,7 @@ async function initSurveyDetailPage() {
         const res = await fetch('/api/campaigns');
         if (!res.ok) throw new Error('캠페인 목록을 불러올 수 없습니다.');
         const camps = await res.json();
-        const otherCamps = (camps || []).filter(c => c.id !== campId && (c.masterBaseline || c.hasMasterBlueprint));
+        const otherCamps = (camps || []).filter(c => c.id !== campId && (c.hasMasterBaseline || c.masterBaseline || c.hasMasterBlueprint));
         if (otherCamps.length === 0) {
           showToast('가져올 수 있는 기준점이 설정된 다른 캠페인이 없습니다.', 'warn');
           return;
@@ -5348,7 +5348,7 @@ async function initSurveyDetailPage() {
           options: otherCamps.map(c => ({
             value: c.id,
             label: c.title,
-            sublabel: `점포 ${c.quotaDatabase?.length || 0}개`
+            sublabel: `점포 ${c.quotaSummary?.totalCount ?? c.quotaDatabase?.length ?? 0}개`
           })),
           confirmText: '선택한 기준점 복제'
         });

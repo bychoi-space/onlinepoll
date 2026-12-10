@@ -4,10 +4,12 @@ import express from 'express';
 import cors from 'cors';
 import path from 'path';
 import fs from 'fs';
+import zlib from 'zlib';
 import { ROOT_DIR as rootDir } from './config/env.js';
 
 import { logger } from './utils/logger.js';
 import * as CampaignStore from './models/campaign.js';
+import * as SettlementStore from './models/settlement.js';
 import {
   exportBusinessesToExcel,
   generateQuotaTemplateBuffer,
@@ -71,6 +73,34 @@ app.use((req, res, next) => {
   return cors({ origin, credentials: true })(req, res, next);
 });
 
+// 대용량 JSON API 응답 자동 Gzip 압축 (SSE 스트림·바이너리 엑셀에는 전혀 간섭하지 않도록 res.json만 타겟팅)
+app.use((req, res, next) => {
+  const acceptEnc = String(req.headers['accept-encoding'] || '');
+  if (!/\bgzip\b/i.test(acceptEnc)) return next();
+
+  const origJson = res.json.bind(res);
+  res.json = (body) => {
+    try {
+      if (res.headersSent || res.getHeader('Content-Encoding')) {
+        return origJson(body);
+      }
+      const rawJson = JSON.stringify(body);
+      if (!rawJson || Buffer.byteLength(rawJson, 'utf8') < 1024) {
+        return origJson(body);
+      }
+      const gz = zlib.gzipSync(Buffer.from(rawJson, 'utf8'), { level: 6 });
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Vary', 'Accept-Encoding');
+      res.setHeader('Content-Length', String(gz.length));
+      return res.send(gz);
+    } catch (_) {
+      return origJson(body);
+    }
+  };
+  next();
+});
+
 app.use(express.json({ limit: '20mb' }));
 app.use(authGate); // 모든 정적 파일, /reports 스크린샷 및 API 보호
 app.get('/api/survey-engines', (_req, res) => {
@@ -91,9 +121,10 @@ if (!fs.existsSync(quotasDir)) {
   fs.mkdirSync(quotasDir, { recursive: true });
 }
 
-// 서버 기동 시 비정상 중단된 running 상태 초기화 및 에너지총조사/성인문해/귀농실태 캠페인 자동 시드
+// 서버 기동 시 비정상 중단된 running 상태 초기화, 종료 과제 아카이브 정리 및 활성 캠페인 자동 시드
 seedInitialCampaigns({
   CampaignStore,
+  SettlementStore,
   quotasDir,
   findHrcQuotaJsonPath,
   findHrcBizQuotaJsonPath,

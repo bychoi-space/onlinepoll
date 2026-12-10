@@ -1394,3 +1394,32 @@ export function importSettlementData(parsed = {}, {
   };
 }
 
+/**
+ * AutoSurvey 캠페인이 아카이브/삭제되기 직전, 연결된 정산 프로젝트에 최종 완료 통계를 스냅샷으로 영구 보존합니다.
+ */
+export function snapshotArchivedCampaignStats(campaign) {
+  if (!campaign || !campaign.id) return 0;
+  const store = loadStore();
+  let updatedCount = 0;
+  const stats = extractAutoSurveyCampaignStats(campaign);
+  const now = new Date().toISOString();
+
+  for (const proj of store.projects) {
+    if (proj && proj.linkedCampaignId === campaign.id) {
+      proj.archivedCampaignStats = {
+        ...stats,
+        isArchivedSnapshot: true,
+        archivedAt: now
+      };
+      proj.updatedAt = now;
+      updatedCount++;
+    }
+  }
+
+  if (updatedCount > 0) {
+    saveStore(store);
+  }
+  return updatedCount;
+}
+
+

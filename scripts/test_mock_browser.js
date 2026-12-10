@@ -86,6 +86,8 @@ const filesToCheck = [
   'public/modules/blueprint-daanal-unfair.js',
   'scripts/build_daanal_unfair_trade_sheet.js',
   'scripts/sync-seed-quotas.js',
+  'src/config/survey-archive-catalog.js',
+  'src/services/campaign-archive.js',
   'src/ai/persona.js',
   'src/ai/decision.js'
 ];

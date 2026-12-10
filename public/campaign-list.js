@@ -9,7 +9,7 @@ import {
   SURVEY_UI_REGISTRY,
   SURVEY_AGENCY_OPTIONS,
   resolveCampaignAgencyKey
-} from './modules/survey-ui-registry.js?v=20261204_sys_v6';
+} from './modules/survey-ui-registry.js?v=20261209_archive_v1';
 import { showToast, showConfirmModal } from './ui-feedback.js?v=20261204_sys_v5';
 
 const runDashboardWhenReady = (fn) => {
@@ -76,25 +76,29 @@ runDashboardWhenReady(() => {
   }
 
   // ------------------------------------------------------------------------
-  // 1. 탭 네비게이션 & 뷰 전환 (캠페인 목록 vs 조사 쿼터 보관함)
+  // 1. 탭 네비게이션 & 뷰 전환 (캠페인 목록 vs 조사 쿼터 보관함 vs 설문 아카이브)
   // ------------------------------------------------------------------------
   const tabNavCampaigns = document.getElementById('tab-nav-campaigns');
   const tabNavQuotas = document.getElementById('tab-nav-quotas');
+  const tabNavArchive = document.getElementById('tab-nav-archive');
   const sectionCampaigns = document.getElementById('section-campaigns');
   const sectionQuotas = document.getElementById('section-quotas');
+  const sectionArchive = document.getElementById('section-archive');
 
   function switchTab(tabKey) {
+    tabNavCampaigns?.classList.toggle('active', tabKey === 'campaigns' || (tabKey !== 'quotas' && tabKey !== 'archive'));
+    tabNavQuotas?.classList.toggle('active', tabKey === 'quotas');
+    tabNavArchive?.classList.toggle('active', tabKey === 'archive');
+
+    sectionCampaigns?.classList.toggle('hidden', tabKey === 'quotas' || tabKey === 'archive');
+    sectionQuotas?.classList.toggle('hidden', tabKey !== 'quotas');
+    sectionArchive?.classList.toggle('hidden', tabKey !== 'archive');
+
     if (tabKey === 'quotas') {
-      tabNavCampaigns.classList.remove('active');
-      tabNavQuotas.classList.add('active');
-      sectionCampaigns.classList.add('hidden');
-      sectionQuotas.classList.remove('hidden');
       loadQuotas();
+    } else if (tabKey === 'archive') {
+      loadArchiveOverview();
     } else {
-      tabNavQuotas.classList.remove('active');
-      tabNavCampaigns.classList.add('active');
-      sectionQuotas.classList.add('hidden');
-      sectionCampaigns.classList.remove('hidden');
       loadCampaigns();
     }
   }
@@ -115,9 +119,18 @@ runDashboardWhenReady(() => {
     });
   }
 
+  if (tabNavArchive) {
+    tabNavArchive.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.location.hash = 'archive';
+      switchTab('archive');
+    });
+  }
+
   window.addEventListener('hashchange', () => {
     const hash = window.location.hash.replace('#', '');
     if (hash === 'quotas') switchTab('quotas');
+    else if (hash === 'archive') switchTab('archive');
     else switchTab('campaigns');
   });
 
@@ -138,7 +151,7 @@ runDashboardWhenReady(() => {
   const statCompleted = document.getElementById('stat-completed-campaigns');
 
   // 카테고리 필터 탭 & 뱃지
-  const filterCatPills = document.querySelectorAll('.filter-tab-pill:not(.quota-filter-tab-pill)');
+  const filterCatPills = document.querySelectorAll('.filter-tab-pill:not(.quota-filter-tab-pill):not(.archive-filter-pill)');
   const badgeFilterAll = document.getElementById('badge-filter-all');
   const badgeFilterTraditional = document.getElementById('badge-filter-traditional');
   const badgeFilterAssoc = document.getElementById('badge-filter-assoc');
@@ -389,10 +402,11 @@ runDashboardWhenReady(() => {
     }
   }
 
-  // 캠페인 완료 시각 추출 및 당일 완료 여부 판별
+  // 캠페인 완료 시각 추출 및 당일 완료 여부 판별 (경량 quotaSummary 1순위 참조)
   function getCampaignCompletionTimestamp(c) {
     if (c.status !== 'completed') return null;
     if (c.completedAt) return c.completedAt;
+    if (c.quotaSummary?.latestCompletedAt) return c.quotaSummary.latestCompletedAt;
     if (Array.isArray(c.quotaDatabase) && c.quotaDatabase.length > 0) {
       let latestMs = 0;
       let latestIso = null;
@@ -416,6 +430,13 @@ runDashboardWhenReady(() => {
     return isCompletedOnToday(getCampaignCompletionTimestamp(c));
   }
 
+  function getCampaignTotalQuotaCount(c) {
+    if (c?.quotaSummary && typeof c.quotaSummary.totalCount === 'number') {
+      return c.quotaSummary.totalCount;
+    }
+    return Array.isArray(c?.quotaDatabase) ? c.quotaDatabase.length : 0;
+  }
+
   // 정렬 헬퍼 (상단 고정 ⭐ 최우선 -> 선택 정렬 기준)
   function sortCampaignList(list) {
     const arr = [...list];
@@ -428,8 +449,8 @@ runDashboardWhenReady(() => {
         return String(a.title || '').localeCompare(String(b.title || ''), 'ko');
       }
       if (currentSort === 'count') {
-        const cntA = Array.isArray(a.quotaDatabase) ? a.quotaDatabase.length : 0;
-        const cntB = Array.isArray(b.quotaDatabase) ? b.quotaDatabase.length : 0;
+        const cntA = getCampaignTotalQuotaCount(a);
+        const cntB = getCampaignTotalQuotaCount(b);
         if (cntB !== cntA) return cntB - cntA;
       }
       if (currentSort === 'priority') {
@@ -498,7 +519,7 @@ runDashboardWhenReady(() => {
     if (badgeFilterSpecial) badgeFilterSpecial.textContent = countSpecial;
   }
 
-  // 캠페인 카드 메타 정보 계산 헬퍼
+  // 캠페인 카드 메타 정보 계산 헬퍼 (경량 quotaSummary O(1) 소비 + 레거시 quotaDatabase 폴백)
   function buildCampaignDisplayInfo(c) {
     const cat = getCampaignCategory(c);
     const sType = String(c.surveyType || '').toLowerCase();
@@ -521,44 +542,48 @@ runDashboardWhenReady(() => {
     const isTodayDone = isCampaignCompletedToday(c);
     const catMeta = getCategoryMeta(cat, sType);
 
-    const dbCount = Array.isArray(c.quotaDatabase) ? c.quotaDatabase.length : 0;
+    const qs = c.quotaSummary || null;
+    const rawList = Array.isArray(c.quotaDatabase) ? c.quotaDatabase : [];
+    const dbCount = qs ? Number(qs.totalCount || 0) : rawList.length;
     const selCount = isHrcEnergy
-      ? (c.quotaDatabase || []).filter(q => q.selectionType === '선정').length
+      ? (qs ? Number(qs.selCount || 0) : rawList.filter(q => q.selectionType === '선정').length)
       : 0;
     const doneSelCount = isHrcEnergy
-      ? (c.quotaDatabase || []).filter(q => q.selectionType === '선정' && (q.quotaStatus === 'completed' || q.status === '완료')).length
+      ? (qs ? Number(qs.doneSelCount || 0) : rawList.filter(q => q.selectionType === '선정' && (q.quotaStatus === 'completed' || q.status === '완료')).length)
       : 0;
-    const doneItemCount = (c.quotaDatabase || []).filter(q =>
-      q.isPriorCompleted === true || q.quotaStatus === 'completed' || q.quotaStatus === 'used' || q.status === '완료' || q.status === '완료(c)' || String(q.status || '').includes('완료(100%)') || String(q.status || '').includes('완료(포털)') || q.surveyCompleted === true || q.serverStatus === '99'
-    ).length;
+    const doneItemCount = qs
+      ? Number(qs.doneItemCount || 0)
+      : rawList.filter(q =>
+          q.isPriorCompleted === true || q.quotaStatus === 'completed' || q.quotaStatus === 'used' || q.status === '완료' || q.status === '완료(c)' || String(q.status || '').includes('완료(100%)') || String(q.status || '').includes('완료(포털)') || q.surveyCompleted === true || q.serverStatus === '99'
+        ).length;
 
     const isMetrixSeoul = (sType === 'metrix_seoul_panel');
     let quotaLabel = '점포 경영실태 (15단계)';
     if (isDigitalLiteracy6699) {
-      const waitQqCount = (c.quotaDatabase || []).filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('완료직전') || String(q.status || '').includes('QQ')).length;
+      const waitQqCount = qs ? Number(qs.waitQqCount || 0) : rawList.filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('완료직전') || String(q.status || '').includes('QQ')).length;
       quotaLabel = `작전1동 20 · 구월1동 20 (QQ대기 ${waitQqCount} · 완료 ${doneItemCount}/${dbCount || 40}명)`;
     } else if (isMetrixDisability) {
-      const waitDisCount = (c.quotaDatabase || []).filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('완료직전') || String(q.status || '').includes('DDQ')).length;
+      const waitDisCount = qs ? Number(qs.waitDisCount || 0) : rawList.filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('완료직전') || String(q.status || '').includes('DDQ')).length;
       quotaLabel = `강영미 22 · 김정례 22 · 센터 4 (DDQ대기 ${waitDisCount} · 완료 ${doneItemCount}/${dbCount || 44}부)`;
     } else if (isDisabilitySemiAuto) {
       quotaLabel = `강영미 22 · 김정례 22 · 센터 4 (완료 ${doneItemCount}/${dbCount || 44}부 · 반자동)`;
     } else if (isPublicLangVulnerable) {
-      const wait025Count = (c.quotaDatabase || []).filter(q => q.quotaStatus === 'pilot_done' || /완료직전|025/.test(String(q.status || ''))).length;
+      const wait025Count = qs ? Number(qs.wait025Count || 0) : rawList.filter(q => q.quotaStatus === 'pilot_done' || /완료직전|025/.test(String(q.status || ''))).length;
       quotaLabel = `취약계층 공공언어 (면접원 ${c.loginId || '-'} · 완료 ${doneItemCount}건 · 직전대기 ${wait025Count}건 / 총 ${dbCount}건)`;
     } else if (isEnergyTransportCommercial) {
-      const wait99Count = (c.quotaDatabase || []).filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('99%')).length;
-      const boundCount = (c.quotaDatabase || []).filter(q => Boolean(q.capiResid || q.slotUrl || q.surveyUrl)).length;
+      const wait99Count = qs ? Number(qs.wait99Count || 0) : rawList.filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('99%')).length;
+      const boundCount = qs ? Number(qs.boundCount || 0) : rawList.filter(q => Boolean(q.capiResid || q.slotUrl || q.surveyUrl)).length;
       quotaLabel = `서울 8 · 인천 8 · 경기 7 [택시12·화물11] (총 ${dbCount || 23}건 · 바인딩 ${boundCount} · 99%대기 ${wait99Count} · 완료 ${doneItemCount})`;
     } else if (isEnergyTransportPrivate) {
-      const wait99Count = (c.quotaDatabase || []).filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('99%')).length;
+      const wait99Count = qs ? Number(qs.wait99Count || 0) : rawList.filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('99%')).length;
       quotaLabel = `서울 12 · 인천 18 · 경기 16 (총 ${dbCount || 46}건 · 99%대기 ${wait99Count}건 / 완료 ${doneItemCount}건)`;
     } else if (isGallupAgriwork) {
-      const owCnt = (c.quotaDatabase || []).filter(q => q.surveySubType === 'owner').length;
-      const wkCnt = (c.quotaDatabase || []).filter(q => q.surveySubType === 'worker').length;
+      const owCnt = qs ? Number(qs.owCnt || 0) : rawList.filter(q => q.surveySubType === 'owner').length;
+      const wkCnt = qs ? Number(qs.wkCnt || 0) : rawList.filter(q => q.surveySubType === 'worker').length;
       quotaLabel = `경영체 ${owCnt} · 내국인근로자 ${wkCnt} (완료 ${doneItemCount}/${dbCount}건)`;
     } else if (isRelimForestry) {
-      const wait99Count = (c.quotaDatabase || []).filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('99%')).length;
-      const effCount = (c.quotaDatabase || []).filter(q => q.effectiveRole === '선정(유효)' || q.effectiveRole === '예비(선정대체)').length || 197;
+      const wait99Count = qs ? Number(qs.wait99Count || 0) : rawList.filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('99%')).length;
+      const effCount = (qs ? Number(qs.effCount || 0) : rawList.filter(q => q.effectiveRole === '선정(유효)' || q.effectiveRole === '예비(선정대체)').length) || 197;
       quotaLabel = `산림·정원산업조사 (유효목표 ${effCount}건 · 99%대기 ${wait99Count}건 / 완료 ${doneItemCount}건)`;
     } else if (isKmacKbpi) {
       quotaLabel = `서울 100 · 인천 50 (총 ${dbCount}명 · 구분자별 분할 배치)`;
@@ -573,7 +598,7 @@ runDashboardWhenReady(() => {
     } else if (isAssoc) {
       quotaLabel = '상인회 실태조사 (24단계)';
     } else if (isMetrixSeoul) {
-      const wait99Count = (c.quotaDatabase || []).filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('99%')).length;
+      const wait99Count = qs ? Number(qs.wait99Count || 0) : rawList.filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('99%')).length;
       quotaLabel = `서울시 소상공인 패널 5차 (115단계 99% 대기 · ${wait99Count}건 대기 / 완료 ${doneItemCount}건)`;
     } else if (isSmallBiz) {
       quotaLabel = '소상공인 패널 (120단계)';
@@ -631,19 +656,19 @@ runDashboardWhenReady(() => {
 
     let quotaSummaryText = `${dbCount}개 점포 보유 / 목표 ${targetCount}개`;
     if (isMetrixDisability) {
-      const disWaitCnt = (c.quotaDatabase || []).filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('완료직전') || String(q.status || '').includes('DDQ')).length;
+      const disWaitCnt = qs ? Number(qs.waitDisCount || 0) : rawList.filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('완료직전') || String(q.status || '').includes('DDQ')).length;
       const disRemainCnt = Math.max(0, dbCount - doneItemCount - disWaitCnt);
       quotaSummaryText = `완료 ${doneItemCount}부 · DDQ대기 ${disWaitCnt}부 · 잔여 ${disRemainCnt}부 / 총 ${dbCount || 44}부`;
     } else if (isPublicLangVulnerable) {
-      const plWaitCnt = (c.quotaDatabase || []).filter(q => q.quotaStatus === 'pilot_done' || /완료직전|025/.test(String(q.status || ''))).length;
+      const plWaitCnt = qs ? Number(qs.wait025Count || 0) : rawList.filter(q => q.quotaStatus === 'pilot_done' || /완료직전|025/.test(String(q.status || ''))).length;
       const plRemainCnt = Math.max(0, dbCount - doneItemCount - plWaitCnt);
       quotaSummaryText = `완료 ${doneItemCount}명 · 남음 ${plRemainCnt}명${plWaitCnt > 0 ? ` (직전대기 ${plWaitCnt}명)` : ''} / 전체 ${dbCount}명`;
     } else if (isKmacKbpi) {
-      const kbpiValidRows = (c.quotaDatabase || []).filter(q => q.quotaStatus !== 'excluded');
-      const kbpiDoneCnt = kbpiValidRows.filter(q => q.quotaStatus === 'completed' || q.status === '완료').length;
-      const kbpiWaitCnt = kbpiValidRows.filter(q => (q.quotaStatus === 'pilot_done' && !/문항4/.test(String(q.status || ''))) || /완료직전/.test(String(q.status || ''))).length;
-      const kbpiRemainCnt = Math.max(0, kbpiValidRows.length - kbpiDoneCnt - kbpiWaitCnt);
-      quotaSummaryText = `완료 ${kbpiDoneCnt}명 · 남음 ${kbpiRemainCnt}명${kbpiWaitCnt > 0 ? ` (완료직전 ${kbpiWaitCnt}명)` : ''} / 유효 ${kbpiValidRows.length}명`;
+      const kbpiValidCnt = qs ? Number(qs.kbpiValidCount || 0) : rawList.filter(q => q.quotaStatus !== 'excluded').length;
+      const kbpiDoneCnt = qs ? Number(qs.kbpiDoneCnt || 0) : rawList.filter(q => q.quotaStatus !== 'excluded' && (q.quotaStatus === 'completed' || q.status === '완료')).length;
+      const kbpiWaitCnt = qs ? Number(qs.kbpiWaitCnt || 0) : rawList.filter(q => q.quotaStatus !== 'excluded' && ((q.quotaStatus === 'pilot_done' && !/문항4/.test(String(q.status || ''))) || /완료직전/.test(String(q.status || '')))).length;
+      const kbpiRemainCnt = Math.max(0, kbpiValidCnt - kbpiDoneCnt - kbpiWaitCnt);
+      quotaSummaryText = `완료 ${kbpiDoneCnt}명 · 남음 ${kbpiRemainCnt}명${kbpiWaitCnt > 0 ? ` (완료직전 ${kbpiWaitCnt}명)` : ''} / 유효 ${kbpiValidCnt}명`;
     } else if (isHrcEnergy) {
       quotaSummaryText = `선정 ${selCount}건 (완료 ${doneSelCount}건) / 전체 ${dbCount}건`;
     } else if (isGlobalriLiteracy) {
@@ -933,9 +958,9 @@ runDashboardWhenReady(() => {
         const title = btn.getAttribute('data-title') || id;
         const count = Number(btn.getAttribute('data-count') || 0);
         const ok = await showConfirmModal({
-          title: '⚠️ 설문 캠페인 삭제 확인',
-          message: `"${title}" 캠페인${count > 0 ? ` (장착 쿼터 ${count}건)` : ''}을 정말 삭제하시겠습니까?\n삭제된 캠페인 설정은 되돌릴 수 없습니다.`,
-          confirmText: '영구 삭제',
+          title: '⚠️ 설문 캠페인 아카이브 보관 및 삭제',
+          message: `"${title}" 캠페인${count > 0 ? ` (장착 쿼터 ${count}건)` : ''}을 정리하시겠습니까?\n진행 요약과 기준점 가이드는 [설문 아카이브]에 자동 보관되며, 시드 캠페인도 서버 재기동 시 다시 생성되지 않습니다.`,
+          confirmText: '요약 보관 후 삭제',
           cancelText: '취소',
           danger: true
         });
@@ -946,7 +971,7 @@ runDashboardWhenReady(() => {
           showToast(errData.error || '캠페인 삭제에 실패했습니다.', 'error');
           return;
         }
-        showToast(`"${title}" 캠페인이 삭제되었습니다.`, 'success');
+        showToast(`"${title}" 요약이 아카이브에 보관된 후 삭제되었습니다.`, 'success');
         loadCampaigns();
       });
     });
@@ -1223,6 +1248,15 @@ runDashboardWhenReady(() => {
         </button>
         ${archiveExpanded ? `
           <div class="completed-archive-body">
+            <div class="completed-archive-toolbar">
+              <div class="completed-archive-toolbar-desc">
+                <i class="fa-solid fa-book-bookmark text-primary-color"></i>
+                오래된 완료 캠페인 <strong>${archiveItems.length}건</strong>의 진행 통계·구분자·기준점 가이드를 <strong>[설문 아카이브]</strong>에 요약 보관하고 무거운 원본 데이터를 일괄 정리할 수 있습니다.
+              </div>
+              <button type="button" class="btn-pill btn-pill-secondary" id="btn-bulk-archive-completed">
+                <i class="fa-solid fa-broom"></i> 보관함 완료 캠페인 일괄 아카이브 정리 (${archiveItems.length}건)
+              </button>
+            </div>
             <div class="${currentViewMode === 'list' ? 'campaign-list-mode-container' : 'campaign-grid'}" id="campaign-archive-list-inner">
               ${currentViewMode === 'list' ? renderCampaignTableHtml(slicedArchive) : renderCampaignCardsHtml(slicedArchive)}
             </div>
@@ -1244,6 +1278,9 @@ runDashboardWhenReady(() => {
     document.getElementById('btn-toggle-campaign-archive')?.addEventListener('click', () => {
       archiveExpanded = !archiveExpanded;
       applyFiltersAndRender();
+    });
+    document.getElementById('btn-bulk-archive-completed')?.addEventListener('click', () => {
+      promptBulkArchiveCompleted(archiveItems);
     });
     document.getElementById('btn-archive-load-more')?.addEventListener('click', () => {
       archiveVisibleLimit += PAGE_SIZE;
@@ -1421,8 +1458,12 @@ runDashboardWhenReady(() => {
             loadCampaigns();
           } else if (payload.type === 'QUOTA_UPDATED' && payload.campaignId) {
             const c = allCampaigns.find(item => item.id === payload.campaignId);
-            if (c && Array.isArray(payload.quotaDatabase)) {
-              c.quotaDatabase = payload.quotaDatabase;
+            if (c) {
+              if (payload.quotaSummary) {
+                c.quotaSummary = payload.quotaSummary;
+              } else if (Array.isArray(payload.quotaDatabase)) {
+                c.quotaDatabase = payload.quotaDatabase;
+              }
               applyFiltersAndRender();
             }
           }
@@ -1585,7 +1626,7 @@ runDashboardWhenReady(() => {
           const cat = getCampaignCategory(c);
           const catMeta = getCategoryMeta(cat, c.surveyType);
           const isComp = (c.status === 'completed');
-          const dbCount = c.quotaDatabase ? c.quotaDatabase.length : 0;
+          const dbCount = getCampaignTotalQuotaCount(c);
           return `
             <div class="autocomplete-item" data-id="${escapeHtml(c.id)}" data-idx="${idx}">
               <div class="autocomplete-item-left">
@@ -1689,7 +1730,10 @@ runDashboardWhenReady(() => {
     if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
       e.preventDefault();
       const isQuotaTabActive = sectionQuotas && !sectionQuotas.classList.contains('hidden');
-      const targetInput = isQuotaTabActive ? document.getElementById('input-quota-search') : inputSearch;
+      const isArchiveTabActive = sectionArchive && !sectionArchive.classList.contains('hidden');
+      const targetInput = isArchiveTabActive
+        ? document.getElementById('input-archive-search')
+        : (isQuotaTabActive ? document.getElementById('input-quota-search') : inputSearch);
       if (targetInput && document.activeElement !== targetInput) {
         targetInput.focus();
         targetInput.select();
@@ -1707,7 +1751,9 @@ runDashboardWhenReady(() => {
       surveyTypeGroup.style.display = '';
     }
     if (selectNewSurveyType) {
-      const matchingEngines = Object.values(SURVEY_UI_REGISTRY).filter(spec => spec.quotaType === selectedQuotaType);
+      const matchingEngines = Object.values(SURVEY_UI_REGISTRY).filter(
+        spec => spec.quotaType === selectedQuotaType && !spec.archived
+      );
       selectNewSurveyType.innerHTML = matchingEngines
         .map(spec => `<option value="${escapeHtml(spec.surveyType)}">${escapeHtml(spec.modalLabel)} [${escapeHtml(spec.agencyLabel)}]</option>`)
         .join('');
@@ -1723,7 +1769,7 @@ runDashboardWhenReady(() => {
     const quotaType = document.querySelector('input[name="new-quota-type"]:checked')?.value || 'b2b';
     const surveyType = selectNewSurveyType?.value
       || document.querySelector('input[name="new-survey-type"]:checked')?.value
-      || (quotaType === 'b2c' ? 'generic_b2c' : 'kstat_store');
+      || (quotaType === 'b2c' ? 'generic_b2c' : 'kstat_assoc');
 
     try {
       const res = await fetch('/api/campaigns', {
@@ -2721,11 +2767,387 @@ runDashboardWhenReady(() => {
     if (statExcelSync) statExcelSync.textContent = `${rate}%`;
   }
 
+  // ------------------------------------------------------------------------
+  // 4. 설문 히스토리 & 응답 가이드 아카이브 뷰 (#section-archive) 및 완료 캠페인 일괄 아카이브 정리
+  // ------------------------------------------------------------------------
+  const archiveCatalogContainer = document.getElementById('archive-catalog-container');
+  const archiveRuntimeRecordsSection = document.getElementById('archive-runtime-records-section');
+  const statArchiveEngines = document.getElementById('stat-archive-engines');
+  const statArchiveCampaigns = document.getElementById('stat-archive-campaigns');
+  const statArchiveQuotas = document.getElementById('stat-archive-quotas');
+  const btnOpenBulkArchiveFromTab = document.getElementById('btn-open-bulk-archive-from-tab');
+  const badgeArchiveTabCleanable = document.getElementById('badge-archive-tab-cleanable');
+  const archiveFilterPills = document.querySelectorAll('.archive-filter-pill');
+  const inputArchiveSearch = document.getElementById('input-archive-search');
+  const btnClearArchiveSearch = document.getElementById('btn-clear-archive-search');
+
+  let archiveOverviewData = {
+    catalog: [],
+    archivedCampaigns: [],
+    archivedQuotas: [],
+    purgedCampaignIds: []
+  };
+  let currentArchiveFilter = 'all'; // 'all' | 'terminated' | 'active'
+  let currentArchiveSearch = '';
+  const expandedArchiveTypes = new Set(['kstat_store']); // 종료된 전통시장 점포조사(온누리)는 기본 펼침
+
+  async function promptBulkArchiveCompleted(candidateList = null) {
+    const targets = Array.isArray(candidateList)
+      ? candidateList
+      : allCampaigns.filter(c => c.status === 'completed' && !isCampaignLiveRunning(c));
+
+    if (targets.length === 0) {
+      showToast('현재 아카이브로 정리할 완료 캠페인이 없습니다.', 'info');
+      return;
+    }
+
+    const previewNames = targets
+      .slice(0, 4)
+      .map(c => `• ${c.title}`)
+      .join('\n');
+    const extraLine = targets.length > 4 ? `\n...외 ${targets.length - 4}건` : '';
+
+    const ok = await showConfirmModal({
+      title: `📦 완료 캠페인 ${targets.length}건 아카이브 요약 보관 및 정리`,
+      message: `다음 완료된 캠페인(${targets.length}건)의 진행 통계·구분자 분포·기준점 가이드를 [설문 아카이브]에 영구 요약 보관하고, 무거운 원본 캠페인 데이터를 삭제하시겠습니까?\n\n${previewNames}${extraLine}\n\n(정산 시스템 연결 건수도 자동 스냅샷 보호되며, 재기동 시 자동 재시드되지 않습니다.)`,
+      confirmText: `${targets.length}건 요약 보관 후 정리`,
+      cancelText: '취소',
+      danger: true
+    });
+    if (!ok) return;
+
+    try {
+      const res = await fetch('/api/archive/campaigns/bulk-purge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          campaignIds: targets.map(c => c.id),
+          deleteLinkedQuota: false
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || '아카이브 정리 실패');
+      showToast(`완료 캠페인 ${data.archivedCount}건이 아카이브에 요약 보관된 후 정리되었습니다.`, 'success');
+      await loadCampaigns();
+      if (sectionArchive && !sectionArchive.classList.contains('hidden')) {
+        await loadArchiveOverview();
+      }
+    } catch (err) {
+      showToast('완료 캠페인 정리 실패: ' + err.message, 'error');
+    }
+  }
+
+  btnOpenBulkArchiveFromTab?.addEventListener('click', () => {
+    const oldCompleted = allCampaigns.filter(c => c.status === 'completed' && !isCampaignLiveRunning(c));
+    promptBulkArchiveCompleted(oldCompleted);
+  });
+
+  archiveFilterPills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      archiveFilterPills.forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      currentArchiveFilter = pill.getAttribute('data-archive-filter') || 'all';
+      renderArchiveOverview();
+    });
+  });
+
+  if (inputArchiveSearch) {
+    inputArchiveSearch.addEventListener('input', () => {
+      currentArchiveSearch = inputArchiveSearch.value.trim();
+      btnClearArchiveSearch?.classList.toggle('d-none', !currentArchiveSearch);
+      renderArchiveOverview();
+    });
+  }
+
+  if (btnClearArchiveSearch) {
+    btnClearArchiveSearch.addEventListener('click', () => {
+      if (inputArchiveSearch) inputArchiveSearch.value = '';
+      currentArchiveSearch = '';
+      btnClearArchiveSearch.classList.add('d-none');
+      inputArchiveSearch?.focus();
+      renderArchiveOverview();
+    });
+  }
+
+  async function loadArchiveOverview() {
+    try {
+      const [archRes, campRes] = await Promise.all([
+        fetch('/api/archive/overview'),
+        allCampaigns.length === 0 ? fetch('/api/campaigns').catch(() => null) : Promise.resolve(null)
+      ]);
+      if (campRes && campRes.ok) {
+        const camps = await campRes.json().catch(() => null);
+        if (Array.isArray(camps)) allCampaigns = camps;
+      }
+      if (!archRes.ok) throw new Error('아카이브 데이터를 불러오지 못했습니다.');
+      const data = await archRes.json();
+      archiveOverviewData = {
+        catalog: Array.isArray(data.catalog) ? data.catalog : [],
+        archivedCampaigns: Array.isArray(data.archivedCampaigns) ? data.archivedCampaigns : [],
+        archivedQuotas: Array.isArray(data.archivedQuotas) ? data.archivedQuotas : [],
+        purgedCampaignIds: Array.isArray(data.purgedCampaignIds) ? data.purgedCampaignIds : []
+      };
+      renderArchiveOverview();
+    } catch (err) {
+      if (archiveCatalogContainer) {
+        archiveCatalogContainer.innerHTML = `<div class="empty-state empty-state-card"><p class="empty-state-text">설문 아카이브 로드 실패: ${escapeHtml(err.message)}</p></div>`;
+      }
+    }
+  }
+
+  function renderArchiveOverview() {
+    const catalog = archiveOverviewData.catalog || [];
+    const archivedCamps = archiveOverviewData.archivedCampaigns || [];
+    const archivedQuotas = archiveOverviewData.archivedQuotas || [];
+    const purgedIds = new Set(archiveOverviewData.purgedCampaignIds || []);
+
+    if (statArchiveEngines) statArchiveEngines.textContent = `${catalog.length}종`;
+    if (statArchiveCampaigns) statArchiveCampaigns.textContent = `${archivedCamps.length}건`;
+    if (statArchiveQuotas) statArchiveQuotas.textContent = `${archivedQuotas.length}건`;
+
+    const cleanableCompleted = allCampaigns.filter(c => c.status === 'completed' && !isCampaignLiveRunning(c));
+    if (btnOpenBulkArchiveFromTab) {
+      btnOpenBulkArchiveFromTab.classList.toggle('d-none', cleanableCompleted.length === 0);
+      if (badgeArchiveTabCleanable) badgeArchiveTabCleanable.textContent = String(cleanableCompleted.length);
+    }
+
+    const q = currentArchiveSearch.toLowerCase();
+
+    // 섹션 A: 정리된 캠페인 & 쿼터 스냅샷 기록 (Progressive Disclosure)
+    if (archiveRuntimeRecordsSection) {
+      const matchedCampRecords = archivedCamps.filter(r => {
+        if (!q) return true;
+        return (
+          String(r.title || '').toLowerCase().includes(q) ||
+          String(r.surveyTypeLabel || '').toLowerCase().includes(q) ||
+          String(r.marketName || '').toLowerCase().includes(q) ||
+          String(r.surveyorAccounts || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (matchedCampRecords.length === 0 && archivedQuotas.length === 0) {
+        archiveRuntimeRecordsSection.classList.add('d-none');
+        archiveRuntimeRecordsSection.innerHTML = '';
+      } else {
+        archiveRuntimeRecordsSection.classList.remove('d-none');
+        archiveRuntimeRecordsSection.innerHTML = `
+          <div class="archive-records-card">
+            <div class="archive-records-header">
+              <div>
+                <h3 class="font-card-title m-0"><i class="fa-solid fa-box-archive text-primary-color"></i> 요약 보관·정리된 캠페인 이력 (${matchedCampRecords.length}건)</h3>
+                <p class="font-caption text-dim m-0 mt-4">삭제·정리된 캠페인의 표본 통계, 구분자 분포, 적용 기준점 요약입니다. 무거운 원본 쿼터 행은 제거되어 로딩 속도에 영향을 주지 않습니다.</p>
+              </div>
+            </div>
+            ${matchedCampRecords.length > 0 ? `
+              <div class="compact-list-table-wrap">
+                <table class="compact-list-table">
+                  <thead>
+                    <tr>
+                      <th>설문 유형</th>
+                      <th>보관된 캠페인명 / 조사원</th>
+                      <th>표본·완료 통계 / 구분자 분포</th>
+                      <th>적용 기준점 요약</th>
+                      <th>보관일</th>
+                      <th>관리</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${matchedCampRecords.map(r => {
+                      const segText = Object.entries(r.segmentBreakdown || {})
+                        .slice(0, 4)
+                        .map(([k, v]) => `${k} ${v}`)
+                        .join(' · ');
+                      const polChips = Object.entries(r.policyDigest || {})
+                        .filter(([k]) => k !== 'surveyUrl' && k !== 'listUrl')
+                        .slice(0, 5)
+                        .map(([k, v]) => `<span class="archive-policy-chip">${escapeHtml(k)}=${escapeHtml(Array.isArray(v) ? v.join(',') : String(v))}</span>`)
+                        .join('');
+                      const isPurgedSeed = purgedIds.has(String(r.id)) && String(r.id || '').startsWith('camp_') && !/^camp_\d+$/.test(String(r.id || ''));
+                      return `
+                        <tr>
+                          <td><span class="badge-category special">${escapeHtml(r.surveyTypeLabel || r.surveyType)}</span></td>
+                          <td>
+                            <div class="compact-title-wrap">
+                              <strong class="text-strong">${highlightQuery(escapeHtml(r.title), currentArchiveSearch)}</strong>
+                              <span class="compact-sub-desc">${escapeHtml(r.agencyLabel || '')} · 조사원: ${escapeHtml(r.surveyorAccounts || '-')}${r.marketName ? ` · 시장: ${escapeHtml(r.marketName)}` : ''}</span>
+                            </div>
+                          </td>
+                          <td>
+                            <span class="compact-quota-text">완료 ${Number(r.quotaStats?.completedRows || 0)} / 총 ${Number(r.quotaStats?.totalRows || 0)}건</span>
+                            ${segText ? `<div class="compact-sub-desc">${escapeHtml(segText)}</div>` : ''}
+                          </td>
+                          <td>${polChips || '<span class="text-dim font-caption">기본 정책</span>'}</td>
+                          <td class="font-mono font-caption">${formatShortDate(r.archivedAt || r.completedAt)}</td>
+                          <td>
+                            <div class="compact-action-group">
+                              ${r.googleSheetUrl ? `<a href="${escapeHtml(r.googleSheetUrl)}" target="_blank" rel="noopener" class="btn-compact-open" title="연결 구글 시트 열기"><i class="fa-solid fa-table"></i> 시트</a>` : ''}
+                              ${isPurgedSeed && r.surveyType !== 'kstat_store' ? `<button type="button" class="btn-compact-open btn-restore-seed-allow" data-id="${escapeHtml(r.id)}" title="다음 서버 재기동 시 시드 복원 허용">시드허용</button>` : ''}
+                              <button type="button" class="btn-icon-circle btn-delete-archive-record" data-id="${escapeHtml(r.id)}" data-title="${escapeHtml(r.title)}" title="요약 기록 삭제">
+                                <i class="fa-solid fa-trash-can"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : `<p class="font-caption text-dim m-0">검색어에 일치하는 캠페인 보관 이력이 없습니다. (보관된 쿼터 스냅샷: ${archivedQuotas.length}건)</p>`}
+          </div>
+        `;
+
+        archiveRuntimeRecordsSection.querySelectorAll('.btn-restore-seed-allow').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-id');
+            const res = await fetch(`/api/archive/restore-seed/${encodeURIComponent(id)}`, { method: 'POST' });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+              showToast(data.message || '재시드 차단이 해제되었습니다.', 'success');
+              loadArchiveOverview();
+            }
+          });
+        });
+
+        archiveRuntimeRecordsSection.querySelectorAll('.btn-delete-archive-record').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-id');
+            const title = btn.getAttribute('data-title') || id;
+            const ok = await showConfirmModal({
+              title: '아카이브 요약 기록 삭제',
+              message: `"${title}" 요약 기록을 아카이브 목록에서 삭제하시겠습니까?`,
+              confirmText: '기록 삭제',
+              danger: true
+            });
+            if (!ok) return;
+            const res = await fetch(`/api/archive/records/${encodeURIComponent(id)}`, { method: 'DELETE' });
+            if (res.ok) {
+              showToast('아카이브 요약 기록이 삭제되었습니다.', 'info');
+              loadArchiveOverview();
+            }
+          });
+        });
+      }
+    }
+
+    // 섹션 B: 18종 설문 엔진별 진행 방식·히스토리·특징·응답 가이드 마스터 백서
+    if (!archiveCatalogContainer) return;
+    const filteredCatalog = catalog.filter(item => {
+      const isTerminatedOrArchived = item.lifecycleStatus === 'archived_terminated' || item.lifecycleStatus === 'archived_completed';
+      if (currentArchiveFilter === 'terminated' && !isTerminatedOrArchived) return false;
+      if (currentArchiveFilter === 'active' && isTerminatedOrArchived) return false;
+
+      if (q) {
+        const hay = [
+          item.title,
+          item.shortLabel,
+          item.surveyType,
+          item.agency,
+          item.clientOrg,
+          item.segmentAxes,
+          ...(item.historyAndScope || []),
+          ...(item.executionMethod || []),
+          ...(item.responseGuidelines || []),
+          ...(item.keyTrapsSolved || [])
+        ].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (filteredCatalog.length === 0) {
+      archiveCatalogContainer.innerHTML = `
+        <div class="empty-state empty-state-card">
+          <i class="fa-solid fa-filter-circle-xmark empty-state-icon"></i>
+          <p class="empty-state-text">조건에 일치하는 설문 아카이브 백서가 없습니다.</p>
+        </div>
+      `;
+      return;
+    }
+
+    archiveCatalogContainer.innerHTML = filteredCatalog.map(item => {
+      const isTerminated = item.lifecycleStatus === 'archived_terminated' || item.lifecycleStatus === 'archived_completed';
+      const isOpen = expandedArchiveTypes.has(item.surveyType) || Boolean(q);
+      const catMeta = getCategoryMeta(item.category, item.surveyType);
+
+      return `
+        <article class="archive-engine-card ${isTerminated ? 'is-terminated' : ''}" data-survey-type="${escapeHtml(item.surveyType)}">
+          <button type="button" class="archive-engine-header" data-toggle-type="${escapeHtml(item.surveyType)}">
+            <div class="archive-engine-title-wrap">
+              <div class="archive-badge-row">
+                <span class="${isTerminated ? 'badge-archive-terminated' : 'badge-archive-active'}">
+                  <i class="fa-solid ${isTerminated ? 'fa-box-archive' : 'fa-circle-check'}"></i>
+                  ${escapeHtml(item.lifecycleBadge)}
+                </span>
+                <span class="badge-category ${catMeta.class}"><i class="fa-solid ${catMeta.icon}"></i> ${escapeHtml(item.agency)}</span>
+                <span class="badge-quota-type ${item.quotaType === 'b2c' ? 'b2c' : 'b2b'}">${escapeHtml(item.quotaType.toUpperCase())} · ${escapeHtml(item.clientOrg || '')}</span>
+              </div>
+              <h3 class="archive-engine-title">${highlightQuery(escapeHtml(item.title), currentArchiveSearch)}</h3>
+              <span class="archive-engine-sub">${escapeHtml(item.periodSummary)} &nbsp;|&nbsp; 구분자 축: ${highlightQuery(escapeHtml(item.segmentAxes || '-'), currentArchiveSearch)}</span>
+            </div>
+            <span class="archive-engine-toggle">
+              <span>${isOpen ? '가이드 접기' : '진행방식·가이드 열람'}</span>
+              <i class="fa-solid fa-chevron-${isOpen ? 'up' : 'down'}"></i>
+            </span>
+          </button>
+          ${isOpen ? `
+            <div class="archive-engine-body">
+              <div class="archive-platform-strip">
+                <span><strong>식별자:</strong> <code>${escapeHtml(item.surveyType)}</code></span>
+                ${item.platformInfo?.adminPortal ? `<span><strong>포털/목록:</strong> <code>${escapeHtml(item.platformInfo.adminPortal)}</code></span>` : ''}
+                ${item.platformInfo?.surveyEngine ? `<span><strong>본설문 엔진:</strong> ${escapeHtml(item.platformInfo.surveyEngine)}</span>` : ''}
+                ${item.platformInfo?.evalEngine ? `<span><strong>평가 엔진:</strong> ${escapeHtml(item.platformInfo.evalEngine)}</span>` : ''}
+              </div>
+              <div class="archive-detail-2col">
+                <div class="archive-guide-box">
+                  <h4 class="archive-guide-box-title"><i class="fa-solid fa-clock-rotate-left text-primary-color"></i> 진행 히스토리 및 표본 범위</h4>
+                  <ul class="archive-bullet-list">
+                    ${(item.historyAndScope || []).map(line => `<li>${highlightQuery(escapeHtml(line), currentArchiveSearch)}</li>`).join('')}
+                  </ul>
+                </div>
+                <div class="archive-guide-box">
+                  <h4 class="archive-guide-box-title"><i class="fa-solid fa-gears text-primary-color"></i> 설문 진행 및 슬롯 바인딩 방식</h4>
+                  <ul class="archive-bullet-list">
+                    ${(item.executionMethod || []).map(line => `<li>${highlightQuery(escapeHtml(line), currentArchiveSearch)}</li>`).join('')}
+                  </ul>
+                </div>
+                <div class="archive-guide-box is-wide">
+                  <h4 class="archive-guide-box-title"><i class="fa-solid fa-clipboard-list text-success"></i> 핵심 응답 가이드라인 및 정합성 규칙</h4>
+                  <ul class="archive-bullet-list">
+                    ${(item.responseGuidelines || []).map(line => `<li>${highlightQuery(escapeHtml(line), currentArchiveSearch)}</li>`).join('')}
+                  </ul>
+                </div>
+                <div class="archive-guide-box is-wide">
+                  <h4 class="archive-guide-box-title"><i class="fa-solid fa-shield-halved text-amber"></i> 주요 DOM · 유효성 검증 트랩 및 해결책</h4>
+                  <ul class="archive-bullet-list">
+                    ${(item.keyTrapsSolved || []).map(line => `<li>${highlightQuery(escapeHtml(line), currentArchiveSearch)}</li>`).join('')}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }).join('');
+
+    archiveCatalogContainer.querySelectorAll('[data-toggle-type]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sType = btn.getAttribute('data-toggle-type');
+        if (!sType) return;
+        if (expandedArchiveTypes.has(sType)) expandedArchiveTypes.delete(sType);
+        else expandedArchiveTypes.add(sType);
+        renderArchiveOverview();
+      });
+    });
+  }
+
   // 초기 로딩 분기 (이전 필터/뷰 상태 복원 포함)
   restoreDashboardViewState();
   const initialHash = window.location.hash.replace('#', '');
   if (initialHash === 'quotas') {
     switchTab('quotas');
+  } else if (initialHash === 'archive') {
+    switchTab('archive');
   } else {
     switchTab('campaigns');
   }

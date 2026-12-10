@@ -7,19 +7,42 @@ import { fileURLToPath } from 'url';
 import * as XLSX from 'xlsx';
 import { writeJsonAtomicSync, writeBufferAtomicSync } from '../utils/atomic-file.js';
 import { resolveQuotaReadPath, writeQuotaJsonRuntime, listMergedQuotaFiles } from '../services/quota-storage.js';
+import {
+  isCampaignPurged,
+  runTerminatedTraditionalStoreCleanup
+} from '../services/campaign-archive.js';
 
 const __seederDir = path.dirname(fileURLToPath(import.meta.url));
 
 export function seedInitialCampaigns({
-  CampaignStore,
+  CampaignStore: rawCampaignStore,
+  SettlementStore = null,
   quotasDir,
   findHrcQuotaJsonPath,
   findHrcBizQuotaJsonPath,
   findGlobalriQuotaJsonPath,
   GALLUP_20263603_DEFAULT_URL
 }) {
+  // 사용자가 삭제·아카이브 처리한 시드 캠페인이 서버 재기동 시 다시 자동 생성되지 않도록 공통 차단
+  const CampaignStore = {
+    ...rawCampaignStore,
+    createCampaign(data = {}) {
+      if (data?.id && isCampaignPurged(data.id)) {
+        return null;
+      }
+      return rawCampaignStore.createCampaign(data);
+    }
+  };
+
   const runSeed = () => {
   try {
+    // 종료된 [전통시장 점포 경영 실태 (온누리)] (kstat_store & quota_onnuri_*) 캠페인·쿼터 요약 아카이브 백업 후 정리
+    runTerminatedTraditionalStoreCleanup({
+      CampaignStore: rawCampaignStore,
+      SettlementStore,
+      quotasDir
+    });
+
     const allBootCamps = CampaignStore.getAllCampaigns();
     allBootCamps.forEach(camp => {
       let needSave = false;
@@ -198,6 +221,7 @@ export function seedInitialCampaigns({
     const currentCamps = CampaignStore.getAllCampaigns();
     for (const spec of hrcSeedSpecs) {
       const existingCamp = currentCamps.find(c => c.id === spec.id);
+      if (!existingCamp && isCampaignPurged(spec.id)) continue;
       const qPath = findHrcQuotaJsonPath(spec.loginId, spec.filePrefix || '');
       let quotaDb = [];
       let quotaSourceFile = '';
@@ -2292,107 +2316,8 @@ export function seedInitialCampaigns({
       console.warn('[CampaignSeeder] 소상공인 불공정거래 실태조사 캠페인 시드 경고:', daanalErr.message);
     }
 
-    // [케이스탯 전통시장 점포주] 안양1번가지하쇼핑몰 재입력 30건 (송춘희 · 의류신발 23 / 기타소매 7) 자동 시드
-    try {
-      const ugCampId = 'camp_kstat_anyang1_ug_30';
-      const ugFile = 'quota_onnuri_2026_안양1번가지하쇼핑몰_업종별30개_조사쿼터.json';
-      const ugPath = resolveQuotaReadPath(ugFile, quotasDir);
-      if (fs.existsSync(ugPath)) {
-        const ugJson = JSON.parse(fs.readFileSync(ugPath, 'utf-8'));
-        const ugList = ugJson.data || [];
-        if (ugList.length > 0) {
-          const allNow = CampaignStore.getAllCampaigns();
-          const existingUg = allNow.find(c => c.id === ugCampId);
-          if (!existingUg) {
-            const baseSource =
-              allNow.find(c => (!c.surveyType || c.surveyType === 'kstat_store') && c.masterBaseline && c.masterBaseline.groups) ||
-              allNow.find(c => (!c.surveyType || c.surveyType === 'kstat_store') && c.masterBaseline);
-            const inheritedBaseline = baseSource?.masterBaseline
-              ? JSON.parse(JSON.stringify(baseSource.masterBaseline))
-              : null;
-
-            const quotaDb = ugList.map((b, idx) => ({
-              seq: idx + 1,
-              index: idx + 1,
-              slotIndex: b.slotIndex || (idx + 1),
-              ...b,
-              quotaStatus: 'ready',
-              usedAt: null,
-              surveyorAccount: '송춘희'
-            }));
-
-            CampaignStore.createCampaign({
-              id: ugCampId,
-              title: '[전통시장 점포주] 안양1번가지하쇼핑몰 재입력 30건 (송춘희 · 의류신발 23 / 기타소매 7)',
-              description: '케이스탯 점포경영 실태조사(PRID:2026070802) · 조사원 송춘희(mnid=413) · 온누리 안양일번가 지하쇼핑몰 실존 30개 점포(의류및신발 23 + 기타소매업 7) · 빈 슬롯 (30)추가~(59)추가 1:1 매칭',
-              status: 'ready',
-              quotaType: 'b2b',
-              surveyType: 'kstat_store',
-              kstatLoginId: '송춘희',
-              kstatLoginPw: '1234',
-              kstatListUrl: 'https://survey.kstat.co.kr/kstat_survey/survey/2026070802/list.php?pridSel=2026070802&josa=tapi',
-              targetPrid: '2026070802',
-              quotaSourceFile: ugFile,
-              guidelineConfig: {
-                ...(quotaDb[0]?.slotUrl ? { surveyUrl: quotaDb[0].slotUrl } : {})
-              },
-              quotaConfig: {
-                quotaSource: 'FILE_IMPORT',
-                quotaFileName: ugFile,
-                quotaTitle: ugJson.title || '2026_안양1번가지하쇼핑몰_업종별30개_조사쿼터',
-                marketName: '안양1번가지하쇼핑몰',
-                targetCount: quotaDb.length,
-                selectedFields: (ugJson.columns || []).map(c => c.key)
-              },
-              ...(inheritedBaseline ? { masterBaseline: inheritedBaseline } : {}),
-              hasMasterBlueprint: true,
-              quotaDatabase: quotaDb
-            });
-          } else {
-            // 기존에 완료 슬롯(idSel <= 81006, (0)추가~(29)추가)에 매핑되어 있던 미실행 행들을 신규 빈 슬롯((30)추가~(59)추가)으로 자동 교정
-            const currDb = Array.isArray(existingUg.quotaDatabase) ? existingUg.quotaDatabase : [];
-            const hasOldCompletedSlotBinding = currDb.some(r => {
-              const idNum = Number(r.kstatIdSel || r.idSel || 0);
-              return idNum > 0 && idNum <= 81006 && r.quotaStatus !== 'completed';
-            });
-            if (hasOldCompletedSlotBinding && currDb.length === ugList.length) {
-              const nextDb = currDb.map((r, idx) => {
-                if (r.quotaStatus === 'completed') return r;
-                const seedRow = ugList[idx] || {};
-                return {
-                  ...r,
-                  slotIndex: seedRow.slotIndex || (idx + 1),
-                  slotExtra: seedRow.slotExtra,
-                  ranId: seedRow.ranId,
-                  slotUrl: seedRow.slotUrl,
-                  surveyUrl: seedRow.surveyUrl,
-                  evalUrl: seedRow.evalUrl,
-                  surveyCompleted: false,
-                  evalCompleted: false,
-                  idSel: seedRow.idSel || seedRow.kstatIdSel,
-                  kid: seedRow.kid || seedRow.kstatKid,
-                  gid: seedRow.gid || seedRow.kstatGid || '0',
-                  kstatIdSel: seedRow.kstatIdSel,
-                  kstatKid: seedRow.kstatKid,
-                  kstatGid: seedRow.kstatGid || '0',
-                  kstatMeta: seedRow.kstatMeta
-                };
-              });
-              CampaignStore.updateCampaign(ugCampId, {
-                description: '케이스탯 점포경영 실태조사(PRID:2026070802) · 조사원 송춘희(mnid=413) · 온누리 안양일번가 지하쇼핑몰 실존 30개 점포(의류및신발 23 + 기타소매업 7) · 빈 슬롯 (30)추가~(59)추가 1:1 매칭',
-                quotaDatabase: nextDb,
-                guidelineConfig: {
-                  ...(existingUg.guidelineConfig || {}),
-                  ...(nextDb[0]?.slotUrl ? { surveyUrl: nextDb[0].slotUrl } : {})
-                }
-              });
-            }
-          }
-        }
-      }
-    } catch (ugErr) {
-      console.warn('[CampaignSeeder] 안양1번가지하쇼핑몰 30건 캠페인 시드 경고:', ugErr.message);
-    }
+    // [종료 아카이브 처리됨] 케이스탯 전통시장 점포주 조사 (kstat_store / 온누리)는 설문 완전 종료에 따라
+    // src/config/survey-archive-catalog.js 및 docs/SURVEY_ARCHIVE_CATALOG.md 에 진행 방식·응답 가이드를 영구 보관하고 자동 시드에서 제외함.
 
     // -------------------------------------------------------------------------
     // [2026 취약계층 공공언어 이해도 및 소통 환경 실태조사] (svybx.kr / S21617bz2928 · 6211 & 5131)

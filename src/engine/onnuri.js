@@ -39,9 +39,23 @@ const DEFAULT_HEADERS = {
 // ============================================================================
 let cachedMasterDB = null;
 let cachedMtime = 0;
+let masterDbIdleTimer = null;
+const MASTER_DB_IDLE_TTL_MS = 5 * 60 * 1000;
+
+function scheduleMasterDbEviction() {
+  if (masterDbIdleTimer) clearTimeout(masterDbIdleTimer);
+  masterDbIdleTimer = setTimeout(() => {
+    cachedMasterDB = null;
+    cachedMtime = 0;
+    masterDbIdleTimer = null;
+  }, MASTER_DB_IDLE_TTL_MS);
+  if (typeof masterDbIdleTimer.unref === 'function') {
+    masterDbIdleTimer.unref();
+  }
+}
 
 /**
- * 온누리 전국 마스터 DB 로드 (파일 수정 시간 기준 자동 무효화 및 리로드)
+ * 온누리 전국 마스터 DB 로드 (파일 수정 시간 기준 자동 무효화 및 5분 유휴 시 메모리 자동 반환)
  */
 export function getMasterDB() {
   try {
@@ -56,6 +70,7 @@ export function getMasterDB() {
       cachedMtime = stat.mtimeMs;
       logger.info(`[Onnuri Master DB] 인메모리 로드 완료: ${cachedMasterDB.totalMarkets}개 시장, ${cachedMasterDB.totalMerchants}개 가맹점 (경로: ${dbPath})`);
     }
+    scheduleMasterDbEviction();
     return cachedMasterDB;
   } catch (err) {
     logger.error(`[Onnuri Master DB] 로드 실패: ${err.message}`);
