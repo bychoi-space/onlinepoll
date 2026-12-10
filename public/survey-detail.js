@@ -19,7 +19,7 @@ import {
   renderKmacKbpiBlueprint,
   refreshKbpiBrandScanGuidePanel,
   collectKmacKbpiPolicyFromDom
-} from './modules/blueprint-kbpi.js?v=20261207_kbpi_office';
+} from './modules/blueprint-kbpi.js?v=20261209_kbpi_q2';
 import {
   renderRelimForestryBlueprint,
   collectRelimForestryPolicyFromDom

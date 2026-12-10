@@ -69,14 +69,74 @@ export const DEFAULT_KBPI_POLICY = {
   stopBeforeFinalSubmit: true,    // 배치 실행 시에도 기본 완료 직전 대기 (Rule 10)
   purchaseYesRate: 90,            // 시트 미지정 품목의 구입경험 '있음' 비율 (기본 90%)
   unaided4thBrandRate: 35,        // 문항 1-4 추가 브랜드 1개 입력 비율 (나머지 65%는 '없음' 체크)
-  aidedExtraMin: 2,               // 문항 2 추가 랜덤 선택 최소 개수
-  aidedExtraMax: 4,               // 문항 2 추가 랜덤 선택 최대 개수
+  aidedProportionalMode: true,    // 문항 2 보조인지도: 보기 수 × 품목 대중성(30%~82%) 비례 현실적 다수 선택 모드
+  aidedExtraMin: 4,               // 문항 2 최소 추가 선택 하한
+  aidedExtraMax: 16,              // 문항 2 최대 추가 선택 상한
   q6NoRate: 80,                   // 문항 6 '아니오' 선택 비율 (기본 80%)
   targetLoiMinutes: 7,            // 1인당 본설문 목표 소요시간(분) — 문항 난이도별 랜덤 분산 페이싱 (기본 7분, 0=제한없음)
   teenAutoNoneUnfitCategories: true, // 10대 미성년자에게 주류/자동차/금융/대형주방가전 출제 시 시트 미지정이면 '없음' 자동 보정
   autoSyncGoogleSheet: true,      // 진행 후 구글 시트 자동 기록 여부
   proxyServer: ''                 // 필요 시 서울 리전 프록시 경유 주소
 };
+
+/**
+ * [문항 2 보조인지도 현실적 다수 선택 산출기]
+ * - 화면의 유효 브랜드 보기 개수(totalValidOptions)와 품목 대중 인지도(categoryYesRate)에 비례하여
+ *   소비자가 실제로 "이름을 들어본 적 있는" 브랜드 개수를 자연스럽게 산출합니다.
+ *   * 초대중 일상 품목(yesRate >= 85: 치킨·우유·커피·편의점·라면·은행·카드 등): 유효 보기의 58%~82% (최대 22개)
+ *   * 중고관여 대중 품목(yesRate 60~84: 맥주·소주·주유소·아파트·종합병원·가전 등): 유효 보기의 46%~68% (최대 18개)
+ *   * 중관여 품목(yesRate 35~59: 여행사·렌터카·로봇청소기·안마의자 등): 유효 보기의 36%~56% (최대 14개)
+ *   * 저관여·전문 품목(yesRate < 35: 창호재·요소수·은퇴설계·바닥재 등): 유효 보기의 28%~46% (최대 10개)
+ */
+export function computeRealisticKbpiAidedTargetCount({
+  totalValidOptions = 12,
+  alreadyCheckedCount = 3,
+  categoryYesRate = 75,
+  hasPurchaseExp = true,
+  rng = Math.random
+} = {}) {
+  const validTotal = Math.max(1, Number(totalValidOptions) || 1);
+  const baseChecked = Math.max(0, Number(alreadyCheckedCount) || 0);
+  const yesRate = Number.isFinite(Number(categoryYesRate)) ? Number(categoryYesRate) : 75;
+  const roll = typeof rng === 'function' ? rng() : 0.5;
+
+  let minRatio;
+  let maxRatio;
+  let maxCap;
+  if (yesRate >= 85) {
+    minRatio = 0.58;
+    maxRatio = 0.82;
+    maxCap = 22;
+  } else if (yesRate >= 60) {
+    minRatio = 0.46;
+    maxRatio = 0.68;
+    maxCap = 18;
+  } else if (yesRate >= 35) {
+    minRatio = 0.36;
+    maxRatio = 0.56;
+    maxCap = 14;
+  } else {
+    minRatio = 0.28;
+    maxRatio = 0.46;
+    maxCap = 10;
+  }
+
+  let ratio = minRatio + roll * (maxRatio - minRatio);
+  if (!hasPurchaseExp) {
+    ratio = Math.max(0.25, ratio - 0.06);
+  }
+
+  // 전체선택(100% 몰표) 인상을 피하기 위해 보기가 6개 이상이면 최소 1개 이상은 미선택으로 남김
+  const hardCeiling = validTotal >= 6 ? Math.min(maxCap, validTotal - 1) : validTotal;
+  const minFloor = Math.min(hardCeiling, Math.max(baseChecked + 2, yesRate >= 60 ? 6 : 4));
+  const desiredTotal = Math.max(minFloor, Math.min(hardCeiling, Math.round(validTotal * ratio)));
+
+  return {
+    desiredTotal,
+    extraToPick: Math.max(0, desiredTotal - baseChecked),
+    ratioPct: Math.round((desiredTotal / validTotal) * 100)
+  };
+}
 
 const TEEN_UNFIT_CATEGORY_KEYWORDS = [
   '소주', '맥주', '위스키', '와인', '막걸리', '전통주', '주류', '숙취', '담배', '전자담배',
@@ -3327,16 +3387,32 @@ export async function runKmacKbpiSurvey({
         continue;
       }
 
-      // [문항 2] 보조 인지도 (문항 1 최초상기 포함 전 응답값 필수 체크 + 상위 대중인지도 브랜드 우선 2~4개 추가 선택)
+      // [문항 2] 보조 인지도 (문항 1 응답 브랜드 필수 포함 + 보기 수·품목 대중성[28%~82%] 비례 현실적 다수 브랜드 선택)
       if (info.screenType === 'Q2_AIDED') {
         const catState = await getOrInitCategoryState(info.categoryName, info.industryKey, activeTarget);
-        const extraMin = Number(policy.aidedExtraMin ?? 2);
-        const extraMax = Math.max(extraMin, Number(policy.aidedExtraMax ?? 4));
-        const extraTargetCount = extraMin + Math.floor(rng() * (extraMax - extraMin + 1));
-        const awarenessHints = (catState.allDistinctBrands || []).slice(0, 10);
+        const extraMin = Number(policy.aidedExtraMin ?? 4);
+        const extraMax = Math.max(extraMin, Number(policy.aidedExtraMax ?? 16));
+        const fallbackExtraCount = extraMin + Math.floor(rng() * (extraMax - extraMin + 1));
+        const catYesRate = getKbpiCategoryTargetYesRate(
+          catState.categoryName,
+          Number(policy.purchaseYesRate ?? 75),
+          policy.categoryRateOverrides || null
+        );
+        const rankedAwarenessList = Array.isArray(catState.allDistinctBrands) ? catState.allDistinctBrands : [];
         const defunctList = Array.from(KBPI_DEFUNCT_OR_OBSCURE_BRANDS);
 
-        const q2Result = await activeTarget.evaluate(({ unaidedList, firstAkey, addCount, randSeed, topAwarenessList, excludedNames }) => {
+        const q2Result = await activeTarget.evaluate(({
+          unaidedList,
+          firstAkey,
+          fallbackAddCount,
+          useProportional,
+          categoryYesRate,
+          hasPurchaseExp,
+          proportionalRoll,
+          randSeed,
+          rankedAwarenessBrands,
+          excludedNames
+        }) => {
           const normKey = (s) => String(s || '')
             .replace(/브랜드$/g, '')
             .replace(/[\s()[\]{}·•,./'"`’‘“”_-]+/g, '')
@@ -3350,7 +3426,11 @@ export async function runKmacKbpiSurvey({
           const uncheckedNormal = [];
           const checkedNorms = new Set();
           const checkedLabels = [];
-          const topAwarenessNormSet = new Set((Array.isArray(topAwarenessList) ? topAwarenessList : []).map(normKey).filter(Boolean));
+          const awarenessRankMap = new Map();
+          (Array.isArray(rankedAwarenessBrands) ? rankedAwarenessBrands : []).forEach((b, idx) => {
+            const nk = normKey(b);
+            if (nk && !awarenessRankMap.has(nk)) awarenessRankMap.set(nk, idx);
+          });
           const excludedNormSet = new Set((Array.isArray(excludedNames) ? excludedNames : []).map(normKey).filter(Boolean));
 
           const getCbLabel = (cb) => {
@@ -3368,6 +3448,7 @@ export async function runKmacKbpiSurvey({
             if (typeof window.$ !== 'undefined') window.$(cb).prop('checked', true).trigger('change');
           };
 
+          let nonExcludedTotal = 0;
           for (const cb of checkboxes) {
             const labelText = getCbLabel(cb);
             if (!labelText) continue;
@@ -3382,6 +3463,8 @@ export async function runKmacKbpiSurvey({
             }
             allOfficialLabels.push(labelText);
             const lbNorm = normKey(labelText);
+            const isExcluded = excludedNormSet.has(lbNorm);
+            if (!isExcluded) nonExcludedTotal++;
 
             const matchesFirstAkey = Boolean(firstAkey && cbAkey === String(firstAkey));
             const matchesUnaided = matchesFirstAkey || unaidedList.some(u => {
@@ -3397,14 +3480,35 @@ export async function runKmacKbpiSurvey({
               if (lbNorm) checkedNorms.add(lbNorm);
               checkedLabels.push(labelText);
             } else {
+              const rankIdx = awarenessRankMap.has(lbNorm) ? awarenessRankMap.get(lbNorm) : 999;
               uncheckedNormal.push({
                 cb,
                 labelText,
                 lbNorm,
-                isTopAwareness: topAwarenessNormSet.has(lbNorm),
-                isExcluded: excludedNormSet.has(lbNorm)
+                rankIdx,
+                isExcluded
               });
             }
+          }
+
+          // 보기 수 × 품목 대중성 비례 목표 선택 수 계산
+          let addCount = fallbackAddCount;
+          if (useProportional && nonExcludedTotal > 0) {
+            const yesR = Number.isFinite(Number(categoryYesRate)) ? Number(categoryYesRate) : 75;
+            let minR = 0.28;
+            let maxR = 0.46;
+            let maxCap = 10;
+            if (yesR >= 85) { minR = 0.58; maxR = 0.82; maxCap = 22; }
+            else if (yesR >= 60) { minR = 0.46; maxR = 0.68; maxCap = 18; }
+            else if (yesR >= 35) { minR = 0.36; maxR = 0.56; maxCap = 14; }
+
+            let ratio = minR + (Number(proportionalRoll) || 0.5) * (maxR - minR);
+            if (!hasPurchaseExp) ratio = Math.max(0.25, ratio - 0.06);
+
+            const hardCeiling = nonExcludedTotal >= 6 ? Math.min(maxCap, nonExcludedTotal - 1) : nonExcludedTotal;
+            const minFloor = Math.min(hardCeiling, Math.max(checkedLabels.length + 2, yesR >= 60 ? 6 : 4));
+            const desiredTotal = Math.max(minFloor, Math.min(hardCeiling, Math.round(nonExcludedTotal * ratio)));
+            addCount = Math.max(0, desiredTotal - checkedLabels.length);
           }
 
           let s = randSeed || 777;
@@ -3417,13 +3521,15 @@ export async function runKmacKbpiSurvey({
             return arr;
           };
 
-          const tier1 = shuffleInPlace(uncheckedNormal.filter(x => x.isTopAwareness && !x.isExcluded));
-          const tier2 = shuffleInPlace(uncheckedNormal.filter(x => !x.isTopAwareness && !x.isExcluded));
-          const tier3 = shuffleInPlace(uncheckedNormal.filter(x => x.isExcluded));
-          const prioritizedUnchecked = [...tier1, ...tier2, ...tier3];
+          // 1군(Top 1~8 대표 브랜드) ➔ 2군(Rank 9~20 중상위 인지도 브랜드) ➔ 3군(일반 유효 브랜드) 순으로 현실적 선택
+          // 폐업·타지역 제외 브랜드(isExcluded)는 다수 선택 풀에서 배제하여 어색한 브랜드 체크 원천 방지
+          const tier1 = shuffleInPlace(uncheckedNormal.filter(x => !x.isExcluded && x.rankIdx < 8));
+          const tier2 = shuffleInPlace(uncheckedNormal.filter(x => !x.isExcluded && x.rankIdx >= 8 && x.rankIdx < 20));
+          const tier3 = shuffleInPlace(uncheckedNormal.filter(x => !x.isExcluded && x.rankIdx >= 20));
+          const nonExcludedCandidates = [...tier1, ...tier2, ...tier3];
 
           const pickedExtra = [];
-          for (const target of prioritizedUnchecked) {
+          for (const target of nonExcludedCandidates) {
             if (pickedExtra.length >= addCount) break;
             if (target.lbNorm && checkedNorms.has(target.lbNorm)) continue;
             setCbChecked(target.cb);
@@ -3432,20 +3538,27 @@ export async function runKmacKbpiSurvey({
             checkedLabels.push(target.labelText);
           }
 
-          // 최소 1개 이상 체크 보장
-          if (checkedLabels.length === 0 && prioritizedUnchecked[0]) {
-            setCbChecked(prioritizedUnchecked[0].cb);
-            pickedExtra.push(prioritizedUnchecked[0].labelText);
-            checkedLabels.push(prioritizedUnchecked[0].labelText);
+          // 최소 1개 이상 체크 보장 (만약 모든 보기가 제외 대상이었던 극단적 예외 시에만 폴백)
+          if (checkedLabels.length === 0) {
+            const fallbackTarget = nonExcludedCandidates[0] || uncheckedNormal[0];
+            if (fallbackTarget) {
+              setCbChecked(fallbackTarget.cb);
+              pickedExtra.push(fallbackTarget.labelText);
+              checkedLabels.push(fallbackTarget.labelText);
+            }
           }
 
-          return { allOfficialLabels, pickedExtra, checkedLabels };
+          return { allOfficialLabels, nonExcludedTotal, pickedExtra, checkedLabels };
         }, {
           unaidedList: catState.unaidedBrands,
           firstAkey: catState.firstRecalledAkey || '',
-          addCount: extraTargetCount,
+          fallbackAddCount: fallbackExtraCount,
+          useProportional: policy.aidedProportionalMode !== false,
+          categoryYesRate: catYesRate,
+          hasPurchaseExp: catState.purchaseExp !== '없음',
+          proportionalRoll: rng(),
           randSeed: Math.floor(rng() * 1000000),
-          topAwarenessList: awarenessHints,
+          rankedAwarenessBrands: rankedAwarenessList,
           excludedNames: defunctList
         });
 
@@ -3455,7 +3568,11 @@ export async function runKmacKbpiSurvey({
         if (q2Result.allOfficialLabels?.length >= 3) {
           saveLearnedCategoryBrands(catState.categoryName, q2Result.allOfficialLabels);
         }
-        emitLog(`[${catState.categoryName} - 문항 2] 보조인지도 총 ${q2Result.checkedLabels?.length || 0}개 선택 (추가: [${q2Result.pickedExtra.join(', ')}])`, 'info', 'Q2');
+        emitLog(
+          `[${catState.categoryName} - 문항 2] 보조인지도 전체 ${q2Result.allOfficialLabels?.length || 0}개 중 총 ${q2Result.checkedLabels?.length || 0}개 선택 (추가 ${q2Result.pickedExtra.length}개: [${q2Result.pickedExtra.join(', ')}])`,
+          'info',
+          'Q2'
+        );
 
         await surveyPage.waitForTimeout(500);
         await clickNextButton(activeTarget);
