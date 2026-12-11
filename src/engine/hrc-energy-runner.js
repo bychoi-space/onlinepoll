@@ -13,7 +13,10 @@ import {
   computeRealisticEmergencyGenKw,
   computeRealisticMonthlyElecKwh
 } from '../utils/hrc-contract-power.js';
-import { createHrcDistributedPacer } from '../utils/hrc-energy-pacing.js';
+import {
+  createHrcDistributedPacer,
+  sanitizeHrcKoreanEnglishName
+} from '../utils/hrc-energy-pacing.js';
 
 const HRC_BASE_URL = 'https://tapi.hrcglobal.com';
 
@@ -420,6 +423,7 @@ export async function signHrcEnergyGiftReceipt(page, {
  * - #QuestionView가 로드되고 (window.isRun === false 이거나 #ErrorMessage/#AlertMessage 팝업이 떴거나 '조사완료' 텍스트가 표시된 경우) 즉시 반환
  */
 async function waitForRpsReady(page) {
+  let ready = true;
   await page.waitForFunction(() => {
     const jqActive = (typeof window.$ !== 'undefined' && typeof window.$.active === 'number') ? window.$.active : 0;
     if (jqActive > 0) return false;
@@ -434,8 +438,23 @@ async function waitForRpsReady(page) {
       err !== '' ||
       alertMsg !== ''
     );
-  }, { timeout: 20000 }).catch(err => console.warn('[waitForRpsReady 대기 경고]', err.message));
+  }, { timeout: 35000 }).catch(err => {
+    ready = false;
+    console.warn('[waitForRpsReady 대기 경고]', err.message);
+  });
+
+  if (!ready) {
+    await page.waitForFunction(() => {
+      const jqActive = (typeof window.$ !== 'undefined' && typeof window.$.active === 'number') ? window.$.active : 0;
+      return jqActive === 0 && (typeof window.isRun === 'undefined' || window.isRun === false);
+    }, { timeout: 20000 }).then(() => {
+      ready = true;
+    }).catch(err => {
+      console.warn('[waitForRpsReady XHR 지연 지속]', err.message);
+    });
+  }
   await page.waitForTimeout(250);
+  return ready;
 }
 
 /**
@@ -1058,12 +1077,14 @@ export async function runHrcEnergySurvey(options = {}) {
     const rawSq12 = (slotData.sq12BuildingName !== undefined)
       ? String(slotData.sq12BuildingName || '')
       : String(slotData.buildingName || '');
-    const cleanedSq12 = rawSq12
-      .replace(/\(리스트\s*건물명\s*없음\)/g, '')
-      .replace(/\(건물명\s*없음\)/g, '')
-      .replace(/\s*,\s*/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
+    const cleanedSq12 = sanitizeHrcKoreanEnglishName(
+      rawSq12
+        .replace(/\(리스트\s*건물명\s*없음\)/g, '')
+        .replace(/\(건물명\s*없음\)/g, '')
+        .replace(/\s*,\s*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+    );
     const sq12TargetName = (cleanedSq12 && cleanedSq12 !== '-' && !cleanedSq12.startsWith('건물_'))
       ? cleanedSq12
       : '없음';
@@ -2944,14 +2965,25 @@ export async function runHrcEnergySurvey(options = {}) {
       const prevCv = step.cv;
       await page.evaluate(() => window.GoNext(false, false));
       await page.waitForTimeout(350);
-      await waitForRpsReady(page);
+      const nextReady = await waitForRpsReady(page);
+      if (!nextReady) {
+        logger.warn(`[HRC 에너지총조사] UID=${uid} 문항 ${prevCv} 서버 응답 지연 지속 ➔ 중복 GoNext 차단 및 현재 세션 재동기화`);
+        await page.goto(rpsUrl, { waitUntil: 'domcontentloaded', timeout: 25000 });
+        await waitForRpsReady(page);
+        continue;
+      }
 
       let after = await extractRpsStep(page);
       if (after.alertMsg) {
         logger.info(`[HRC 에너지총조사] UID=${uid} 문항 ${prevCv} 확인 알림 자동 승인: ${after.alertMsg}`);
         await page.evaluate(() => window.GoNext(false, true));
         await page.waitForTimeout(350);
-        await waitForRpsReady(page);
+        const alertReady = await waitForRpsReady(page);
+        if (!alertReady) {
+          await page.goto(rpsUrl, { waitUntil: 'domcontentloaded', timeout: 25000 });
+          await waitForRpsReady(page);
+          continue;
+        }
         after = await extractRpsStep(page);
       }
 

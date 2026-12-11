@@ -11,7 +11,10 @@ import {
   normalizeHrcSignerName,
   normalizeHrcSignerPhoneParts
 } from './hrc-energy-runner.js';
-import { createHrcDistributedPacer } from '../utils/hrc-energy-pacing.js';
+import {
+  createHrcDistributedPacer,
+  sanitizeHrcKoreanEnglishName
+} from '../utils/hrc-energy-pacing.js';
 
 const HRC_BASE_URL = 'https://tapi.hrcglobal.com';
 
@@ -304,6 +307,7 @@ export async function signHrcEnergyBizGiftReceipt(page, {
 }
 
 async function waitForRpsReady(page) {
+  let ready = true;
   await page.waitForFunction(() => {
     const jqActive = (typeof window.$ !== 'undefined' && typeof window.$.active === 'number') ? window.$.active : 0;
     if (jqActive > 0) return false;
@@ -318,8 +322,24 @@ async function waitForRpsReady(page) {
       err !== '' ||
       alertMsg !== ''
     );
-  }, { timeout: 20000 }).catch(err => logger.warn(`[HRC 사업체 waitForRpsReady 경고] ${err.message}`));
+  }, { timeout: 35000 }).catch(err => {
+    ready = false;
+    logger.warn(`[HRC 사업체 waitForRpsReady 경고] ${err.message}`);
+  });
+
+  if (!ready) {
+    // GoNext XHR 요청이 아직 진행 중(isRun=true 또는 $.active>0)이면 중복 GoNext 발사 방지를 위해 추가 대기
+    await page.waitForFunction(() => {
+      const jqActive = (typeof window.$ !== 'undefined' && typeof window.$.active === 'number') ? window.$.active : 0;
+      return jqActive === 0 && (typeof window.isRun === 'undefined' || window.isRun === false);
+    }, { timeout: 20000 }).then(() => {
+      ready = true;
+    }).catch(err => {
+      logger.warn(`[HRC 사업체 XHR 지연 지속] ${err.message}`);
+    });
+  }
   await page.waitForTimeout(250);
+  return ready;
 }
 
 async function extractRpsStep(page) {
@@ -755,7 +775,17 @@ export async function runHrcEnergyBizSurvey(options = {}) {
       await waitForRpsReady(page);
     }
 
+    const cleanCompanyName = sanitizeHrcKoreanEnglishName(
+      basicInfoState.tapiCompanyName || slotData.companyName,
+      sanitizeHrcKoreanEnglishName(slotData.companyName, `사업체 ${uid}`)
+    ) || `사업체 ${uid}`;
+    const cleanCeoName = sanitizeHrcKoreanEnglishName(
+      basicInfoState.tapiCeoName || slotData.tapiCeoName || slotData.contactName || slotData.ceoName,
+      sanitizeHrcKoreanEnglishName(slotData.contactName || slotData.ceoName, respondentName)
+    ) || respondentName;
+
     const stepTrace = [];
+    let q1390RecoveryCount = 0;
 
     for (let stepIdx = 0; stepIdx < 120; stepIdx++) {
       const step = await extractRpsStep(page);
@@ -826,16 +856,27 @@ export async function runHrcEnergyBizSurvey(options = {}) {
         };
       }
 
+      // [자가 복구 가드] q1400 진입 시 상단 표에 '총 종사자 수 0 명'(직전 q1390 미저장)이 감지되면 q1390으로 복귀해 재저장
+      if (step.cv === 'q1400' && /총\s*종사자\s*수\s*[:：]?\s*0\s*명/.test(step.text) && q1390RecoveryCount < 2) {
+        q1390RecoveryCount++;
+        logger.warn(`[HRC 사업체 러너] UID=${uid} q1400 진입 시 총 종사자 수 0명(q1390 미저장) 감지 ➔ q1390 복귀 재저장(${q1390RecoveryCount}/2)`);
+        const fixUrl = new URL(rpsUrl);
+        fixUrl.searchParams.set('qnum', 'q1390');
+        await page.goto(fixUrl.toString(), { waitUntil: 'domcontentloaded', timeout: 25000 });
+        await waitForRpsReady(page);
+        continue;
+      }
+
       const pctNum = parseInt(String(step.pct).replace(/\D/g, ''), 10) || 0;
       onProgress({
         step: step.cv || `STEP_${stepIdx + 1}`,
         stepIndex: Math.min(7, Math.max(2, Math.ceil((pctNum / 100) * 7))),
         totalSteps: 8,
         progress: pctNum,
-        message: `[UID ${uid}] (${step.pct || '진행중'}) ${slotData.companyName || ''} — 문항 ${step.cv} 처리 중...`
+        message: `[UID ${uid}] (${step.pct || '진행중'}) ${cleanCompanyName || slotData.companyName || ''} — 문항 ${step.cv} 처리 중...`
       });
 
-      const actionDesc = await page.evaluate(async ({ cv, text, slotData, basicInfoState, bizPlan }) => {
+      const actionDesc = await page.evaluate(async ({ cv, text, slotData, basicInfoState, bizPlan, cleanCompanyName, cleanCeoName }) => {
         function clk(el) {
           if (el && (el.type === 'radio' || el.type === 'checkbox') && !el.checked && !el.disabled) {
             el.click();
@@ -903,13 +944,14 @@ export async function runHrcEnergyBizSurvey(options = {}) {
 
         // [A. 업체 일반사항]
         if (cv === 'q1240') {
+          const hasBadNameChars = (val) => /[\u2E80-\u2EFF\u3131-\u318E\u31C0-\u31EF\u3200-\u32FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/.test(String(val || ''));
           const op1 = document.querySelector('#OpenList_q1240_op1_, input[variable="q1240_op1"]');
           const op2 = document.querySelector('#OpenList_q1240_op2_, input[variable="q1240_op2"]');
-          if (op1 && !op1.value.trim()) {
-            setVal(op1, basicInfoState.tapiCompanyName || slotData.companyName || '');
+          if (op1 && (!op1.value.trim() || hasBadNameChars(op1.value))) {
+            setVal(op1, cleanCompanyName, true);
           }
-          if (op2 && !op2.value.trim()) {
-            setVal(op2, basicInfoState.tapiCeoName || slotData.tapiCeoName || slotData.contactName || '');
+          if (op2 && (!op2.value.trim() || hasBadNameChars(op2.value))) {
+            setVal(op2, cleanCeoName, true);
           }
           return `q1240: 사업체명/대표자명 확인 (${op1?.value} / ${op2?.value})`;
         }
@@ -1336,7 +1378,9 @@ export async function runHrcEnergyBizSurvey(options = {}) {
         text: step.text,
         slotData,
         basicInfoState,
-        bizPlan
+        bizPlan,
+        cleanCompanyName,
+        cleanCeoName
       });
 
       stepTrace.push({
@@ -1384,14 +1428,25 @@ export async function runHrcEnergyBizSurvey(options = {}) {
       const prevCv = step.cv;
       await page.evaluate(() => window.GoNext(false, false));
       await page.waitForTimeout(300);
-      await waitForRpsReady(page);
+      const nextReady = await waitForRpsReady(page);
+      if (!nextReady) {
+        logger.warn(`[HRC 사업체 러너] UID=${uid} 문항 ${prevCv} 서버 응답 지연 지속 ➔ 중복 GoNext 차단 및 현재 세션 재동기화`);
+        await page.goto(rpsUrl, { waitUntil: 'domcontentloaded', timeout: 25000 });
+        await waitForRpsReady(page);
+        continue;
+      }
 
       let after = await extractRpsStep(page);
       if (after.alertMsg) {
         logger.info(`[HRC 사업체 러너] UID=${uid} 문항 ${prevCv} 확인 알림 승인: ${after.alertMsg}`);
         await page.evaluate(() => window.GoNext(false, true));
         await page.waitForTimeout(300);
-        await waitForRpsReady(page);
+        const alertReady = await waitForRpsReady(page);
+        if (!alertReady) {
+          await page.goto(rpsUrl, { waitUntil: 'domcontentloaded', timeout: 25000 });
+          await waitForRpsReady(page);
+          continue;
+        }
         after = await extractRpsStep(page);
       }
 
@@ -1407,6 +1462,15 @@ export async function runHrcEnergyBizSurvey(options = {}) {
         if (after.err.includes('인터넷 연결 오류')) {
           logger.warn(`[HRC 사업체 러너] UID=${uid} 문항 ${after.cv} 통신 지연 재시도...`);
           await page.waitForTimeout(800);
+          continue;
+        }
+        if (after.cv === 'q1400' && after.err.includes('전체 합계 인원보다 남자') && q1390RecoveryCount < 2) {
+          q1390RecoveryCount++;
+          logger.warn(`[HRC 사업체 러너] UID=${uid} q1400 인원 교차오류 감지 ➔ q1390 복귀 후 총 종사자 수 재저장(${q1390RecoveryCount}/2)`);
+          const fixUrl = new URL(rpsUrl);
+          fixUrl.searchParams.set('qnum', 'q1390');
+          await page.goto(fixUrl.toString(), { waitUntil: 'domcontentloaded', timeout: 25000 });
+          await waitForRpsReady(page);
           continue;
         }
         throw new Error(`[UID ${uid}] 문항 ${after.cv} 검증 오류: ${after.err.replace(/<[^>]+>/g, ' ').trim()}`);

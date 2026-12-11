@@ -616,7 +616,14 @@ export function seedInitialCampaigns({
             }
             const nextDone = prev.quotaStatus === 'completed' || seedRow.quotaStatus === 'completed';
             const nextSigned = Boolean(prev.giftSigned || seedRow.giftSigned);
+            const rowDataCorrected = (
+              prev.companyName !== seedRow.companyName ||
+              prev.buildingName !== seedRow.buildingName ||
+              prev.contactName !== seedRow.contactName ||
+              prev.phone !== seedRow.phone
+            );
             if (
+              rowDataCorrected ||
               prev.quotaStatus !== (nextDone ? 'completed' : prev.quotaStatus) ||
               Boolean(prev.giftSigned) !== nextSigned ||
               prev.energySector !== 'commercial' ||
@@ -624,26 +631,27 @@ export function seedInitialCampaigns({
               prev.sq12BuildingName !== seedRow.sq12BuildingName ||
               prev.b11Raw !== seedRow.b11Raw ||
               prev.cookingFacilityLabel !== seedRow.cookingFacilityLabel ||
-              prev.contactName !== seedRow.contactName ||
-              prev.phone !== seedRow.phone ||
               (nextDone && Boolean(prev.error))
             ) {
               changed = true;
             }
+            const clearCorrectedError = !nextDone && rowDataCorrected && (
+              prev.quotaStatus === 'error' || prev.status === '오류' || Boolean(prev.error)
+            );
             const mergedItem = {
               ...prev,
               ...seedRow,
               index: idx + 1,
               seq: idx + 1,
-              status: nextDone ? '완료' : (prev.status || seedRow.status || '대기'),
-              quotaStatus: nextDone ? 'completed' : (prev.quotaStatus || seedRow.quotaStatus || 'ready'),
+              status: nextDone ? '완료' : (clearCorrectedError ? '대기' : (prev.status || seedRow.status || '대기')),
+              quotaStatus: nextDone ? 'completed' : (clearCorrectedError ? 'ready' : (prev.quotaStatus || seedRow.quotaStatus || 'ready')),
               progress: nextDone ? '100%' : (prev.progress || seedRow.progress || '0%'),
               giftSigned: nextSigned,
               giftSignerName: seedRow.giftSignerName || prev.giftSignerName || seedRow.contactName,
               giftSignerPhone: seedRow.giftSignerPhone || prev.giftSignerPhone || seedRow.phone,
               giftStyleLabel: seedRow.giftStyleLabel || prev.giftStyleLabel || ''
             };
-            if (nextDone) delete mergedItem.error;
+            if (nextDone || clearCorrectedError) delete mergedItem.error;
             return mergedItem;
           });
           const mergedAllDone = mergedList.length > 0 && mergedList.every(x => x.quotaStatus === 'completed');
