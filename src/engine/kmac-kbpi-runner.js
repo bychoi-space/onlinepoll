@@ -5363,10 +5363,14 @@ export async function runKmacKbpiSurvey({
         continue;
       }
 
-      // [KBPI_NGO 특수 블록] 구호개발단체(NGO) 세부진단 (국내/해외 중복 단체 입력 원천 차단)
+      // [KBPI_NGO 특수 블록] 구호개발단체(NGO) 세부진단 (국내/해외 중복 단체 입력 및 계단식/일자 척도 원천 차단)
       if (info.screenType === 'KBPI_NGO_SPECIAL') {
-        emitLog('[특수 진단: 구호개발단체(NGO)] 문항 1~11 중복 없는 자동 입력...', 'info', 'NGO');
-        await activeTarget.evaluate(({ sNum }) => {
+        emitLog('[특수 진단: 구호개발단체(NGO)] 문항 1~11 중복 없는 자연 응답 입력...', 'info', 'NGO');
+        const ngoSlotCfg = (categoryConfigs || []).find(c => String(c?.industryKey || '') === String(info.industryKey || '36')) ||
+          (categoryConfigs || []).find(c => /구호개발|NGO/i.test(c?.categoryName || ''));
+        const ngoHasExp = age >= 20 && ngoSlotCfg?.purchaseExp === '있음';
+
+        await activeTarget.evaluate(({ sNum, hasExp, respAge }) => {
           const visBoxes = Array.from(document.querySelectorAll('[question-name^="KBPI_NGO"]')).filter(el => el.offsetParent !== null);
           const queryAllInBoxes = (sel) => {
             if (visBoxes.length === 0) return Array.from(document.querySelectorAll(sel));
@@ -5398,35 +5402,41 @@ export async function runKmacKbpiSurvey({
             inp.blur();
           };
 
-          // 국내/해외 후원단체 풀을 100% 분리하여 동일 화면 내 중복 브랜드('월드비전' 등) 입력 원천 차단
-          const ngoDomestic = ['월드비전', '초록우산 어린이재단', '굿네이버스', '대한적십자사', '사랑의열매'];
-          const ngoOverseas = ['유니세프', '세이브더칠드런', '국경없는의사회', '옥스팜', '플랜코리아'];
-          const assocWords = ['어린이 후원', '국제 구호', '이웃 나눔', '아동 복지', '긴급 의료구호', '투명한 기부', '생명 나눔', '교육 지원'];
+          // 국내/해외 후원단체 풀을 100% 분리하여 동일 화면 내 중복 브랜드('월드비전' 등) 입력 원천 차단 (숫자 접미사 0%)
+          const ngoDomestic = ['월드비전', '초록우산 어린이재단', '굿네이버스', '대한적십자사', '사랑의열매', '기아대책', '굿피플', '아름다운동행'];
+          const ngoOverseas = ['유니세프', '세이브더칠드런', '국경없는의사회', '유엔난민기구', '한국컴패션', '그린피스', '세계자연기금'];
+          const assocWords = [
+            '어린이 후원', '국제 구호', '이웃 나눔', '아동 복지', '긴급 의료구호',
+            '투명한 기부', '생명 나눔', '교육 지원', '난민 보호', '식수 지원',
+            '재난 구호', '빈곤 퇴치', '정기 후원', '봉사 활동', '취약계층 지원',
+            '지구촌 나눔', '의료 봉사', '희망 나눔', '아동 결연', '따뜻한 동행'
+          ];
 
           const allTxt = queryAllInBoxes('input[type="text"], textarea, input:not([type])')
             .filter(el => el.offsetParent !== null && !el.disabled && !el.readOnly && !['radio', 'checkbox', 'hidden', 'button'].includes(el.type));
           allTxt.forEach((inp, idx) => {
             const cName = inp.getAttribute('custom-save-name') || inp.name || '';
             const ctxTxt = (inp.closest('[question-name], tr, div')?.innerText || '').trim();
+            const hSeed = Math.abs(sNum * 13 + idx * 7 + 3);
             if (/_1_[34]$|^Q?1_[34]$|_2_[34]$|^Q?2_[34]$/i.test(cName)) {
               setTxt(inp, '');
             } else if (/_1_[12]$|^Q?1_[12]$/i.test(cName) || (/국내/.test(ctxTxt) && /단체|후원|브랜드/.test(ctxTxt))) {
-              setTxt(inp, pickUniqueFromPool(ngoDomestic, sNum + idx));
+              setTxt(inp, pickUniqueFromPool(ngoDomestic, hSeed));
             } else if (/_2_[12]$|^Q?2_[12]$/i.test(cName) || (/해외|국제/.test(ctxTxt) && /단체|후원|브랜드/.test(ctxTxt))) {
-              setTxt(inp, pickUniqueFromPool(ngoOverseas, sNum + idx));
+              setTxt(inp, pickUniqueFromPool(ngoOverseas, hSeed));
             } else if (!String(inp.value || '').trim()) {
-              setTxt(inp, pickUniqueFromPool(assocWords, sNum + idx) || `나눔 활동${idx + 1}`);
+              setTxt(inp, pickUniqueFromPool(assocWords, hSeed) || '따뜻한 나눔 실천');
             } else {
               const exNk = normKey(inp.value);
               if (exNk && usedNgoNorms.has(exNk)) {
-                setTxt(inp, pickUniqueFromPool([...ngoDomestic, ...ngoOverseas, ...assocWords], sNum + idx));
+                setTxt(inp, pickUniqueFromPool([...ngoDomestic, ...ngoOverseas, ...assocWords], hSeed));
               } else if (exNk) {
                 usedNgoNorms.add(exNk);
               }
             }
           });
 
-          // 드롭다운(select)이 있는 경우에도 열/문항 간 중복 선택 방지
+          // 드롭다운(select) 열/문항 간 중복 선택 및 단순 순차 패턴 방지
           const usedSelVals = new Set();
           queryAllInBoxes('select:not(:disabled)').forEach((sel, sIdx) => {
             if (sel.offsetParent === null && sel.closest('td, th, div')?.offsetParent === null) return;
@@ -5436,7 +5446,9 @@ export async function runKmacKbpiSurvey({
               return;
             }
             const validOpts = Array.from(sel.options).filter(o => o.value !== '' && !/선택|기타|모름/.test(o.text));
-            const pick = validOpts.find(o => !usedSelVals.has(String(o.value))) || validOpts[(sNum + sIdx) % Math.max(1, validOpts.length)];
+            const nonDupOpts = validOpts.filter(o => !usedSelVals.has(String(o.value)));
+            const pool = nonDupOpts.length > 0 ? nonDupOpts : validOpts;
+            const pick = pool[Math.abs(sNum * 17 + sIdx * 11 + 5) % Math.max(1, pool.length)];
             if (pick) {
               sel.value = pick.value;
               sel.dispatchEvent(new Event('change', { bubbles: true }));
@@ -5457,28 +5469,54 @@ export async function runKmacKbpiSurvey({
           for (const grp of byGroup.values()) {
             const visGrp = grp.filter(r => r.offsetParent !== null || r.closest('label, td, div')?.offsetParent !== null);
             if (visGrp.length > 0 && !visGrp.some(r => r.checked)) {
-              const noOpt = visGrp.find(r => /아니오|모른다|없다/.test((r.closest('label, span, div')?.innerText || '').trim()));
-              const pick = noOpt || visGrp[(sNum + gIdx) % visGrp.length];
-              const lb = pick.closest('label') || (pick.id ? document.querySelector(`label[for="${CSS.escape(pick.id)}"]`) : null);
-              if (pick.offsetParent !== null) pick.click();
-              else if (lb && lb.offsetParent !== null) lb.click();
-              else pick.click();
-              pick.checked = true;
-              pick.dispatchEvent(new Event('change', { bubbles: true }));
-              if (typeof window.$ !== 'undefined') window.$(pick).prop('checked', true).trigger('change');
+              const hSeed = Math.abs(sNum * 19 + gIdx * 13 + 7);
+              const optLabels = visGrp.map(r => (r.closest('label, span, td, div')?.innerText || '').trim());
+              const isScaleGroup = visGrp.length >= 5 && (
+                visGrp.every(r => /^\d+$/.test(String(r.value || ''))) ||
+                optLabels.some(t => /전혀|매우|보통|만족|그렇다|신뢰/.test(t))
+              );
+              let pick = null;
+              if (isScaleGroup) {
+                // 5점/7점 척도에서 계단식(1->2->3->4->5) 및 극단 1점 배제, 자연스러운 중상위(3~5점 위주) 비선형 분산
+                const bandWeights = [0.6, 0.78, 0.78, 0.95, 0.42, 0.78, 0.95];
+                const frac = bandWeights[hSeed % bandWeights.length];
+                const targetIdx = Math.min(visGrp.length - 1, Math.max(Math.floor(visGrp.length * 0.4), Math.round((visGrp.length - 1) * frac)));
+                pick = visGrp[targetIdx];
+              } else {
+                const yesOpt = visGrp.find(r => /^(예|있다|있음|경험\s*있)/.test((r.closest('label, span, div')?.innerText || '').trim()));
+                const noOpt = visGrp.find(r => /아니오|모른다|없다|없음/.test((r.closest('label, span, div')?.innerText || '').trim()));
+                if (hasExp && respAge >= 20 && yesOpt && noOpt) {
+                  pick = yesOpt;
+                } else if (noOpt) {
+                  pick = noOpt;
+                } else {
+                  const nonEtc = visGrp.filter(r => !/기타/.test((r.closest('label, span, div')?.innerText || '').trim()));
+                  const pool = nonEtc.length > 0 ? nonEtc : visGrp;
+                  pick = pool[hSeed % pool.length];
+                }
+              }
+              if (pick) {
+                const lb = pick.closest('label') || (pick.id ? document.querySelector(`label[for="${CSS.escape(pick.id)}"]`) : null);
+                if (pick.offsetParent !== null) pick.click();
+                else if (lb && lb.offsetParent !== null) lb.click();
+                else pick.click();
+                pick.checked = true;
+                pick.dispatchEvent(new Event('change', { bubbles: true }));
+                if (typeof window.$ !== 'undefined') window.$(pick).prop('checked', true).trigger('change');
+              }
             }
             gIdx++;
           }
-        }, { sNum: Math.floor(rng() * 100) });
+        }, { sNum: Math.floor(rng() * 997) + seq * 17, hasExp: ngoHasExp, respAge: age });
 
         await surveyPage.waitForTimeout(450);
         await clickNextButton(activeTarget);
         continue;
       }
 
-      // [KBPI_DIAG_* 특수 블록] 가정용보일러 · 신용카드 · 자동차배터리 세부진단
+      // [KBPI_DIAG_* 특수 블록] 가정용보일러 · 신용카드 · 자동차배터리 세부진단 (일자응답 차단 및 척도·주관식 정합성 보장)
       if (info.screenType === 'KBPI_DIAG_SPECIAL') {
-        emitLog(`[특수 진단 블록: ${info.qNameAttr}] 조건부 문항 순차 응답...`, 'info', 'DIAG');
+        emitLog(`[특수 진단 블록: ${info.qNameAttr}] 조건부 문항 정합성 기반 순차 응답...`, 'info', 'DIAG');
         const diagCatName = resolveDiagCategoryName(info.qNameAttr) || info.categoryName || '';
         const rawDiagReasons = (diagCatName
           ? buildCategoryReasonPools(diagCatName).positive
@@ -5488,11 +5526,12 @@ export async function runKmacKbpiSurvey({
           ...rawDiagReasons.filter(r => !respondentUsedReasons.has(r)),
           ...rawDiagReasons
         ];
-        await activeTarget.evaluate(async ({ isBoilerSkip, sNum, openPool }) => {
+        const usedDiagOpenTexts = await activeTarget.evaluate(async ({ isBoilerSkip, respAge, sNum, openPool }) => {
           const waitMs = (ms) => new Promise(res => setTimeout(res, ms));
           const box = Array.from(document.querySelectorAll('[question-name^="KBPI_DIAG_"]')).find(el => el.offsetParent !== null) || document;
+          const usedTexts = [];
 
-          // 보일러(BOILER): 구입/사용 경험 ELIGIBLE='2'(아니오) 선택 시 즉시 검증 통과 가능
+          // 보일러(BOILER) 등 ELIGIBLE 게이트: 만 24세 이하 청년/미성년자는 ELIGIBLE='2'(아니오)로 비현실 응답 방지, 만 25세 이상 성인은 ELIGIBLE='1'로 유효 표본 확보
           const eligRadios = Array.from(box.querySelectorAll('input[type="radio"][custom-save-name="ELIGIBLE"]'));
           if (eligRadios.length >= 2) {
             const wantCode = isBoilerSkip ? '2' : '1';
@@ -5501,18 +5540,20 @@ export async function runKmacKbpiSurvey({
             pickElig.checked = true;
             if (typeof window.$ !== 'undefined') window.$(pickElig).prop('checked', true).trigger('change');
             await waitMs(200);
-            if (wantCode === '2') return;
+            if (wantCode === '2') return usedTexts;
 
             const purRadios = Array.from(box.querySelectorAll('input[type="radio"][custom-save-name="PURCHASE"]'));
-            if (purRadios[0]) {
-              purRadios[0].click();
-              purRadios[0].checked = true;
-              if (typeof window.$ !== 'undefined') window.$(purRadios[0]).prop('checked', true).trigger('change');
+            const validPur = purRadios.filter(r => !/기타|없음|아니오/.test((r.closest('label, span, div')?.innerText || '').trim()));
+            const pickPur = (validPur.length > 0 ? validPur : purRadios)[Math.abs(sNum * 7 + 3) % Math.max(1, validPur.length || purRadios.length)];
+            if (pickPur) {
+              pickPur.click();
+              pickPur.checked = true;
+              if (typeof window.$ !== 'undefined') window.$(pickPur).prop('checked', true).trigger('change');
               await waitMs(180);
             }
           }
 
-          // 조건부 섹션이 열릴 수 있으므로 최대 4회 반복 스윕
+          // 조건부 섹션이 열릴 수 있으므로 최대 4회 반복 스윕 (문항별 비선형 해시로 일자응답 원천 차단)
           for (let pass = 0; pass < 4; pass++) {
             const radios = Array.from(box.querySelectorAll('input[type="radio"]:not(:disabled)'))
               .filter(r => r.offsetParent !== null || r.closest('label, div, td')?.offsetParent !== null);
@@ -5523,10 +5564,48 @@ export async function runKmacKbpiSurvey({
               if (!radGroups.has(k)) radGroups.set(k, []);
               radGroups.get(k).push(r);
             });
-            for (const grp of radGroups.values()) {
+            let radIdx = 0;
+            for (const [grpKey, grp] of radGroups.entries()) {
+              radIdx++;
               if (grp.some(r => r.checked)) continue;
+              const hSeed = Math.abs(sNum * 17 + radIdx * 13 + pass * 5);
               const nonEtc = grp.filter(r => !/기타/.test((r.closest('label, span, div')?.innerText || '').trim()));
-              const pick = (nonEtc.length > 0 ? nonEtc : grp)[sNum % Math.max(1, (nonEtc.length || grp.length))];
+              const pool = nonEtc.length > 0 ? nonEtc : grp;
+              const optTexts = pool.map(r => (r.closest('label, span, td, div')?.innerText || '').trim());
+              const qCtxText = (pool[0]?.closest('[data-diag], tr, .question-box, div')?.innerText || '').trim();
+
+              const isScale = pool.length >= 5 && (
+                pool.every(r => /^\d+$/.test(String(r.value || ''))) ||
+                optTexts.some(t => /전혀|매우|보통|만족|그렇다|중요/.test(t))
+              );
+              let pick = null;
+              if (isScale) {
+                // 긍정 추천사유 주관식과 모순되지 않도록 5점 척도 기준 3~5점(4·5점 중심)으로 행마다 자연 분산
+                const valNums = pool.map(r => Number(r.value));
+                const isAscending1ToN = valNums.every((n, i) => !isNaN(n) && n === i + 1);
+                const highPref = isAscending1ToN
+                  ? pool.slice(Math.max(0, Math.floor(pool.length * 0.45)))
+                  : pool;
+                const scaleChoices = highPref.length >= 2 ? highPref : pool;
+                pick = scaleChoices[hSeed % scaleChoices.length];
+              } else if (pool.length === 2) {
+                const yesOpt = pool.find(r => /^(예|있다|있음|보유)/.test((r.closest('label, span, div')?.innerText || '').trim()));
+                const noOpt = pool.find(r => /^(아니오|없다|없음|미보유)/.test((r.closest('label, span, div')?.innerText || '').trim()));
+                if (yesOpt && noOpt) {
+                  if (respAge <= 19 || /불만|고장|피해|문제|사고|불편/.test(qCtxText) || /TROUBLE|PROBLEM|FAIL/i.test(grpKey)) {
+                    pick = noOpt;
+                  } else if (respAge >= 25 && (/경험|보유|사용|교체|운전|가입/.test(qCtxText) || /EXP|OWN|USE|ELIG/i.test(grpKey))) {
+                    pick = yesOpt;
+                  } else {
+                    pick = pool[hSeed % pool.length];
+                  }
+                } else {
+                  pick = pool[hSeed % pool.length];
+                }
+              } else {
+                pick = pool[hSeed % Math.max(1, pool.length)];
+              }
+
               if (pick) {
                 pick.click();
                 pick.checked = true;
@@ -5535,53 +5614,77 @@ export async function runKmacKbpiSurvey({
             }
             await waitMs(150);
 
-            // 복수선택 체크박스 섹션
+            // 복수선택 체크박스 섹션 (섹션별 비선형 분산 + 가능한 경우 1~2개 자연 복수선택)
             const diagSections = Array.from(box.querySelectorAll('[data-diag]')).filter(sec => sec.offsetParent !== null);
+            let secIdx = 0;
             for (const sec of diagSections) {
+              secIdx++;
               const cbs = Array.from(sec.querySelectorAll('input[type="checkbox"]:not(:disabled)')).filter(c => c.offsetParent !== null);
               if (cbs.length > 0 && !cbs.some(c => c.checked)) {
-                const validCbs = cbs.filter(c => !/기타|없음|모름/.test((c.closest('label, span, div')?.innerText || '').trim()));
-                const targetCb = (validCbs.length > 0 ? validCbs : cbs)[sNum % Math.max(1, validCbs.length || cbs.length)];
-                if (targetCb) {
-                  targetCb.click();
-                  targetCb.checked = true;
-                  if (typeof window.$ !== 'undefined') window.$(targetCb).prop('checked', true).trigger('change');
+                const validCbs = cbs.filter(c => !/기타|없음|모름|해당\s*없/.test((c.closest('label, span, div')?.innerText || '').trim()));
+                const pool = validCbs.length > 0 ? validCbs : cbs;
+                const hSeed = Math.abs(sNum * 19 + secIdx * 11 + 3);
+                const wantCnt = (validCbs.length >= 4 && (hSeed % 3 !== 0)) ? 2 : 1;
+                for (let k = 0; k < Math.min(wantCnt, pool.length); k++) {
+                  const targetCb = pool[(hSeed + k * 3) % pool.length];
+                  if (targetCb && !targetCb.checked) {
+                    targetCb.click();
+                    targetCb.checked = true;
+                    if (typeof window.$ !== 'undefined') window.$(targetCb).prop('checked', true).trigger('change');
+                  }
                 }
               }
             }
 
-            // 순위/일반 select
+            // 순위/일반 select (문항별 비선형 분산 + 1·2순위 상호 중복 원천 차단)
             const sels = Array.from(box.querySelectorAll('select:not(:disabled)')).filter(s => s.offsetParent !== null);
             const chosenByPrefix = new Map();
+            let selIdx = 0;
             for (const sel of sels) {
+              selIdx++;
               const cName = sel.getAttribute('custom-save-name') || sel.name || '';
               const basePrefix = cName.replace(/_[12]$/, '');
-              const prevVal = chosenByPrefix.get(basePrefix) || '';
+              const prevVals = chosenByPrefix.get(basePrefix) || new Set();
               if (!sel.value) {
                 const validOpts = Array.from(sel.options).filter(o =>
                   o.value !== '' &&
-                  o.value !== prevVal &&
+                  !prevVals.has(o.value) &&
                   !/선택|기타|정보탐색하지|없음/.test(o.text)
                 );
-                const pickOpt = validOpts[sNum % Math.max(1, validOpts.length)] || Array.from(sel.options).find(o => o.value !== '' && o.value !== prevVal);
+                const hSeed = Math.abs(sNum * 23 + selIdx * 13 + 7);
+                const pickOpt = validOpts[hSeed % Math.max(1, validOpts.length)] ||
+                  Array.from(sel.options).find(o => o.value !== '' && !prevVals.has(o.value));
                 if (pickOpt) {
                   sel.value = pickOpt.value;
                   sel.dispatchEvent(new Event('change', { bubbles: true }));
                   if (typeof window.$ !== 'undefined') window.$(sel).val(pickOpt.value).trigger('change');
-                  chosenByPrefix.set(basePrefix, pickOpt.value);
+                  prevVals.add(pickOpt.value);
+                  chosenByPrefix.set(basePrefix, prevVals);
                 }
               } else {
-                chosenByPrefix.set(basePrefix, sel.value);
+                prevVals.add(sel.value);
+                chosenByPrefix.set(basePrefix, prevVals);
               }
             }
 
-            // 주관식 텍스트 (기타 입력칸 제외 — 다수 응답자 간 동일 문구 중복 방지)
+            // 주관식 텍스트 (기타 입력칸 제외 — 동일 응답자 내 타 문항과의 어근 중복 차단)
+            const usedLocalTexts = new Set(usedTexts);
             box.querySelectorAll('input[type="text"]:not(:disabled), textarea:not(:disabled)').forEach((inp, tIdx) => {
               if (inp.offsetParent === null || inp.readOnly) return;
               const cName = inp.getAttribute('custom-save-name') || inp.name || '';
               if (/_ETC$/i.test(cName) || inp.closest('[data-other]')) return;
               if (!String(inp.value || '').trim()) {
-                const pickedTxt = openPool[(sNum + tIdx) % openPool.length] || '성능이 안정적이고 만족스러워서';
+                let pickedTxt = '';
+                for (let off = 0; off < openPool.length; off++) {
+                  const cand = openPool[(Math.abs(sNum * 11 + tIdx * 7) + off) % openPool.length];
+                  if (cand && !usedLocalTexts.has(cand)) {
+                    pickedTxt = cand;
+                    break;
+                  }
+                }
+                if (!pickedTxt) pickedTxt = openPool[(sNum + tIdx) % Math.max(1, openPool.length)] || '성능이 안정적이고 만족스러워서';
+                usedLocalTexts.add(pickedTxt);
+                usedTexts.push(pickedTxt);
                 inp.value = pickedTxt;
                 inp.dispatchEvent(new Event('input', { bubbles: true }));
                 inp.dispatchEvent(new Event('change', { bubbles: true }));
@@ -5590,7 +5693,18 @@ export async function runKmacKbpiSurvey({
             });
             await waitMs(150);
           }
-        }, { isBoilerSkip: age <= 24, sNum: Math.floor(rng() * 1000), openPool: diagOpenPool });
+          return usedTexts;
+        }, { isBoilerSkip: age <= 24, respAge: age, sNum: Math.floor(rng() * 1000) + seq * 29, openPool: diagOpenPool });
+
+        if (Array.isArray(usedDiagOpenTexts)) {
+          usedDiagOpenTexts.forEach((txt) => {
+            if (txt) {
+              respondentUsedReasons.add(txt);
+              const st = extractKbpiReasonStem(txt);
+              if (st) respondentUsedReasonStems.add(st);
+            }
+          });
+        }
 
         await surveyPage.waitForTimeout(420);
         await clickNextButton(activeTarget);
