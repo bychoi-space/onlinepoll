@@ -1451,6 +1451,11 @@ export function parseKbpiWorkbookAndMerge({
     });
   }
 
+  mergedList.sort((a, b) => Number(a.seq || a.index || 0) - Number(b.seq || b.index || 0));
+  mergedList.forEach((it, idx) => {
+    if (!it.index) it.index = it.seq || (idx + 1);
+  });
+
   return { mergedList, updatedCount };
 }
 
@@ -1868,8 +1873,45 @@ async function _syncKbpiProgressToGoogleSheetImpl({
       ...enrichKbpiRespondentDemographics({ ...it, loginId: tabName, seq: it.seq || it.index || idx + 1 })
     }));
 
+  const targetUrl = sheetUrl || KBPI_DEFAULT_SHEET_URL;
+  const idMatch = String(targetUrl).match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  const spreadsheetId = idMatch ? idMatch[1] : KBPI_DEFAULT_SHEET_ID;
+
+  // 사용자가 시트를 조사구·연령대 등으로 정렬한 경우 실제 시트 행 순서(A5:J{4+N})에 1:1 매칭하여 행 밀림·뒤섞임 원천 차단
+  let writeOrdered = sorted;
+  try {
+    const preExportUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(spreadsheetId)}/export?format=xlsx&ts=${Date.now()}`;
+    const preRes = await fetch(preExportUrl, { redirect: 'follow' });
+    if (preRes.ok) {
+      const preWb = XLSX.read(Buffer.from(await preRes.arrayBuffer()), { type: 'buffer' });
+      const preWs = preWb.Sheets[tabName];
+      if (preWs) {
+        const preRows = XLSX.utils.sheet_to_json(preWs, { header: 1, defval: '' });
+        const byUid = new Map(sorted.filter(x => x.uid).map(x => [String(x.uid).trim(), x]));
+        const bySeq = new Map(sorted.map(x => [Number(x.seq || x.index), x]));
+        const candidateOrder = [];
+        const usedSeqs = new Set();
+        for (let r = 4; r < 4 + sorted.length && r < preRows.length; r++) {
+          const pr = preRows[r] || [];
+          const rowUid = String(pr[9] || '').trim();
+          const rowSeq = Number(pr[0]);
+          const matched = (rowUid && byUid.get(rowUid)) || (!isNaN(rowSeq) && rowSeq > 0 ? bySeq.get(rowSeq) : null);
+          const mSeq = matched ? Number(matched.seq || matched.index) : 0;
+          if (!matched || usedSeqs.has(mSeq)) break;
+          usedSeqs.add(mSeq);
+          candidateOrder.push(matched);
+        }
+        if (candidateOrder.length === sorted.length) {
+          writeOrdered = candidateOrder;
+        }
+      }
+    }
+  } catch (preOrderWarn) {
+    console.warn(`[K-BPI 시트 현재 정렬순서 확인 경고 - ${tabName}] ${preOrderWarn.message}`);
+  }
+
   let maxSlots = 20;
-  for (const item of sorted) {
+  for (const item of writeOrdered) {
     if (Array.isArray(item.categoryConfigs) && item.categoryConfigs.length > maxSlots) {
       maxSlots = item.categoryConfigs.length;
     }
@@ -1877,8 +1919,8 @@ async function _syncKbpiProgressToGoogleSheetImpl({
 
   const sanitizeCell = (v) => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim();
 
-  // 1) H5:I(4+N) (진행상태 열 업데이트 + 최종id 숫자 정합 복원)
-  const statusTsv = sorted
+  // 1) H5:I(4+N) (진행상태 열 업데이트 + 최종id 숫자 정합 복원 — 시트 현재 행 순서 1:1 정렬)
+  const statusTsv = writeOrdered
     .map(it => {
       const st = sanitizeCell(it.status || '대기');
       const fidNum = Number(it.finalId || 0);
@@ -1895,7 +1937,7 @@ async function _syncKbpiProgressToGoogleSheetImpl({
   }
   const trailingBlankCols = Array(12).fill('');
   const k4Lines = [[...metaHeaders, ...pairHeaders, ...trailingBlankCols].join('\t')];
-  for (const it of sorted) {
+  for (const it of writeOrdered) {
     const cfgs = normalizeCategoryConfigs(it.categoryConfigs, maxSlots, it);
     const sameCatUsedMap = new Map();
     const cells = [
@@ -1928,19 +1970,16 @@ async function _syncKbpiProgressToGoogleSheetImpl({
   }
   const k4Tsv = k4Lines.join('\n');
 
-  const targetUrl = sheetUrl || KBPI_DEFAULT_SHEET_URL;
-  const idMatch = String(targetUrl).match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-  const spreadsheetId = idMatch ? idMatch[1] : KBPI_DEFAULT_SHEET_ID;
   const otherProtectedTabs = ['가이드', KBPI_USAGE_RATE_TAB_NAME, ...KBPI_KNOWN_ACCOUNT_TABS]
     .filter(t => t !== tabName);
   const seoulNote = resolveKbpiSeoulProfile(tabName).sheetGpsNote;
-  const lastDataRowNum = 4 + sorted.length;
+  const lastDataRowNum = 4 + writeOrdered.length;
 
-  const hasCompleteRegionGenderAge = sorted.every(
+  const hasCompleteRegionGenderAge = writeOrdered.every(
     it => String(it.region || '').trim() && String(it.gender || it.ceoGender || '').trim() && String(it.ageGroup || '').trim()
   );
   const bcdTsv = hasCompleteRegionGenderAge
-    ? sorted
+    ? writeOrdered
         .map(it => `${sanitizeCell(it.region)}\t${sanitizeCell(it.gender || it.ceoGender)}\t${sanitizeCell(it.ageGroup)}`)
         .join('\n')
     : '';
