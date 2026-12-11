@@ -684,21 +684,39 @@ export async function resolveHrcBuildingCeilingHeightM({
 } = {}) {
   const mainUse = String(slotData.mainUse || slotData.mainUsage || basicInfoState.mainUse || '').trim();
   const quotaCode1 = String(slotData.quotaCode1 || '').trim();
-  const bldgName = String(
-    slotData.sq12BuildingName || slotData.buildingName || slotData.siteBuildingName || basicInfoState.buildingName || ''
-  ).replace(/\(건물명\s*없음\)/g, '').trim();
+  const bldgName = [
+    slotData.sq12BuildingName,
+    slotData.buildingName,
+    slotData.siteBuildingName,
+    basicInfoState.buildingName
+  ]
+    .map(v => String(v || '').replace(/\(건물명\s*없음\)/g, '').trim())
+    .filter(v => v && v !== '없음')
+    .join(' ')
+    .trim();
   const uidNum = parseInt(String(slotData.uid || '800001').replace(/[^0-9]/g, ''), 10) || 800001;
   const effArea = Number(grossAreaM2 || slotData.estimatedGrossAreaM2 || 4000) || 4000;
 
+  if (/(?:실내)?배드민턴장|실내체육관|다목적체육관|실내테니스장/.test(bldgName)) {
+    return { value: '7.2', source: '실내체육관 층고 기준치(7.2m)', isCultural: true };
+  }
+
   const isCultural = mainUse.includes('문화') || quotaCode1 === '1003';
   if (!isCultural) {
-    const customCeil = String(policy.ceilingHeightM || '').trim();
-    if (customCeil && customCeil !== '2.8' && !isNaN(parseFloat(customCeil))) {
-      return { value: Number(parseFloat(customCeil)).toFixed(1), source: '정책 지정값', isCultural: false };
+    const customCeil = String(policy.ceilingHeightM || slotData.ceilingHeightM || '').replace(/m$/i, '').trim();
+    if (customCeil && customCeil !== '2.8' && !isNaN(parseFloat(customCeil)) && parseFloat(customCeil) >= 2.5) {
+      return { value: Number(parseFloat(customCeil)).toFixed(1), source: '건물별 지정 천장고', isCultural: false };
     }
     const generalPool = ['2.6', '2.7', '2.8', '2.9', '3.0'];
     const picked = generalPool[uidNum % generalPool.length];
     return { value: picked, source: '일반건물 가이드(2.6~3.0m)', isCultural: false };
+  }
+
+  if (/공예역사관|현대공예관|공예박물관/.test(bldgName)) {
+    return { value: '4.5', source: '문화시설 검색실측(서울공예박물관 전시동 기준치)', isCultural: true };
+  }
+  if (/외국어고|고등학교|중학교|초등학교/.test(bldgName)) {
+    return { value: '4.8', source: '문화시설 검색실측(학교 강당·집회동 기준치)', isCultural: true };
   }
 
   // [문화및집회시설] 1) 공식 건축·시설안내 실측 DB 우선 매칭

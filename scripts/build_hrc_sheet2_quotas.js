@@ -42,22 +42,49 @@ const CACHE_PATH = path.join('/tmp', 'hrc_sheet2_tapi_cache.json');
 
 export const SHEET2_CAMPAIGN_SPECS = [
   {
+    campaignId: 'camp_hrc_energy_700550_s2_22',
+    sheetName: '최미자 700550',
+    gid: '1769594871',
+    accountId: '700550',
+    surveyorName: '최미자',
+    sector: 'building',
+    mode: 'building_detail_14',
+    defaultSido: '서울',
+    regionDesc: '서울 (용산·동대문·종로·중구 건물 22건 · 주용도별 정렬 · 구글시트2 연동)',
+    filePrefix: 'quota_hrc_energy_s2b_2025_700550_최미자',
+    requirePhone: true
+  },
+  {
+    campaignId: 'camp_hrc_energy_701495_s2',
+    sheetName: '김재순 701495',
+    gid: '588300218',
+    accountId: '701495',
+    surveyorName: '김재순',
+    sector: 'building',
+    mode: 'building_detail_13',
+    defaultSido: '경기',
+    regionDesc: '경기 북부 (의정부·남양주·구리 건물 24건 · 주용도별 정렬 · 구글시트2 연동)',
+    filePrefix: 'quota_hrc_energy_s2_2025_701495_김재순',
+    requirePhone: true
+  },
+  {
     campaignId: 'camp_hrc_energy_700550_s2',
-    sheetName: '최미자700550',
+    sheetName: '최미자700550-유희정',
+    fallbackSheetName: '최미자700550',
     gid: '1518131174',
     accountId: '700550',
     surveyorName: '최미자',
     sector: 'building',
     mode: 'building_compact_11',
     defaultSido: '서울',
-    regionDesc: '서울 (종로·용산·성동·마포·영등포 등 2차 추가 선정 6건)',
+    regionDesc: '서울 (종로·중구·용산·동대문 최미자-유희정 추가 선정 6건)',
     filePrefix: 'quota_hrc_energy_s2_2025_700550_최미자',
     requirePhone: true
   },
   {
     campaignId: 'camp_hrc_energy_701492_s2',
     sheetName: '우순경 문선영 701492',
-    gid: '1495763811',
+    gid: '142748559',
     accountId: '701492',
     surveyorName: '문선영',
     sector: 'building',
@@ -70,7 +97,7 @@ export const SHEET2_CAMPAIGN_SPECS = [
   {
     campaignId: 'camp_hrc_energy_700193_s2',
     sheetName: '강영미-700193 ',
-    gid: '1754695031',
+    gid: '0',
     accountId: '700193',
     surveyorName: '강영미',
     sector: 'building',
@@ -83,7 +110,7 @@ export const SHEET2_CAMPAIGN_SPECS = [
   {
     campaignId: 'camp_hrc_energy_700832',
     sheetName: '노영미 700832',
-    gid: '1582205936',
+    gid: '1088705694',
     accountId: '700832',
     surveyorName: '노영미',
     sector: 'building',
@@ -96,7 +123,7 @@ export const SHEET2_CAMPAIGN_SPECS = [
   {
     campaignId: 'camp_hrc_energy_biz_701502',
     sheetName: '김윤아 701502',
-    gid: '886258388',
+    gid: '1885598085',
     accountId: '701502',
     surveyorName: '김윤아',
     sector: 'commercial',
@@ -109,7 +136,7 @@ export const SHEET2_CAMPAIGN_SPECS = [
   {
     campaignId: 'camp_hrc_energy_biz_701498',
     sheetName: '이신애 701498',
-    gid: '544854325',
+    gid: '2139011426',
     accountId: '701498',
     surveyorName: '이신애',
     sector: 'commercial',
@@ -122,7 +149,7 @@ export const SHEET2_CAMPAIGN_SPECS = [
   {
     campaignId: 'camp_hrc_energy_biz_701500',
     sheetName: '지달순 701500',
-    gid: '1988275647',
+    gid: '591476949',
     accountId: '701500',
     surveyorName: '지달순',
     sector: 'commercial',
@@ -135,7 +162,7 @@ export const SHEET2_CAMPAIGN_SPECS = [
   {
     campaignId: 'camp_hrc_energy_biz_700193_s2',
     sheetName: '강영미-700193 ',
-    gid: '1754695031',
+    gid: '0',
     accountId: '700193',
     surveyorName: '강영미',
     sector: 'commercial',
@@ -148,7 +175,7 @@ export const SHEET2_CAMPAIGN_SPECS = [
   {
     campaignId: 'camp_hrc_energy_biz_700832',
     sheetName: '노영미 700832',
-    gid: '1582205936',
+    gid: '1088705694',
     accountId: '700832',
     surveyorName: '노영미',
     sector: 'commercial',
@@ -555,6 +582,12 @@ function cleanSq12BuildingName(raw) {
   return { buildingName: cleaned, sq12BuildingName: cleaned };
 }
 
+function sanitizeNoisySiteBuildingName(siteBName = '') {
+  const s = String(siteBName || '').trim();
+  if (/^(?:가로판매대|구두수선대|가판대|공중전화)$/.test(s)) return '';
+  return s;
+}
+
 function inferBuildingTypeCode({ mainUse = '', areaScale = '', sigungu = '', buildingName = '' }) {
   const bName = String(buildingName || '');
   const sgg = String(sigungu || '');
@@ -564,6 +597,7 @@ function inferBuildingTypeCode({ mainUse = '', areaScale = '', sigungu = '', bui
   const isSongdo = sgg.includes('연수') && /송도|테크노|바이오|센트럴|아이타워|포스코|지타워|컨벤시아/.test(bName);
 
   if (mainUse.includes('근린생활')) {
+    if (/(?:실내)?배드민턴장|실내체육관|다목적체육관|구민체육/.test(bName)) return 'PB';
     if (/메디컬|의원|치과|병원|클리닉/.test(bName)) return 'MD';
     if (/주민센터|행정복지|우체국|파출소|보건소|청사/.test(bName)) return 'PS';
     return isSmall ? 'G1' : 'G2';
@@ -580,11 +614,19 @@ function inferBuildingTypeCode({ mainUse = '', areaScale = '', sigungu = '', bui
   }
   if (mainUse.includes('교육연구')) {
     if (isSongdo && /연구|R&D|센터|기술원/.test(bName)) return 'RD';
-    if (/초등|중학교|고등학교|유치원/.test(bName) && !/대학교|대학원/.test(bName)) return 'SC';
+    const isAffiliatedK12 = /부속(?:초|중|고)|부설(?:초|중|고)/.test(bName);
+    const isK12OrSpecialSchool =
+      isAffiliatedK12 ||
+      ((/초등|중학교|고등학교|유치원|농학교|맹학교|특수학교|[가-힣]{2,}학교/.test(bName)) && !/대학교|대학원/.test(bName));
+    if (isK12OrSpecialSchool) return 'SC';
     return 'UN';
   }
   if (mainUse.includes('문화')) {
-    if (/구민|문화원|아트센터|회관|도서관|체육|복지|박물관|기념관|과학관|미술관|시립|구립|국립/.test(bName)) return 'PB';
+    if (
+      /구민|문화원|아트센터|회관|도서관|체육|복지|박물관|기념관|과학관|미술관|공예관|역사관|전시관|시립|구립|국립|외국어고|고등학교|중학교|초등학교/.test(bName)
+    ) {
+      return 'PB';
+    }
     return 'CN';
   }
   if (mainUse.includes('숙박')) {
@@ -593,9 +635,9 @@ function inferBuildingTypeCode({ mainUse = '', areaScale = '', sigungu = '', bui
   if (mainUse.includes('방송통신')) return 'TL';
   if (mainUse.includes('업무')) {
     if (isSongdo && isLarge10k) return 'SD';
-    if (/구청|시청|세무서|법원|검찰|경찰|공단|공사|청사|행정복지/.test(bName)) return 'PS';
+    if (/구청|시청|세무서|법원|검찰|경찰|공단|공사|청사|행정복지|주민센터/.test(bName)) return 'PS';
     if (
-      /오피스텔|주상복합|아크로텔|효성해링턴|포레나|더샵|자이|푸르지오|롯데캐슬|오피앙|파르코|하이베라스|네스트죤|네스트존|로우폴리스|S클래스|아파트|프라임|M타운|메르디앙|캐슬|코쿠닝|늘푸른파크|샛별주택|쎄레니티|지젤시티|더웰가|더클래스|원더힐|리더스타운|네오빌|헤렌시티|그린힐|디아나/.test(bName)
+      /오피스텔|주상복합|아크로텔|효성해링턴|포레나|더샵|자이|푸르지오|롯데캐슬|오피앙|파르코|하이베라스|네스트죤|네스트존|로우폴리스|S클래스|아파트|프라임|M타운|메르디앙|캐슬|코쿠닝|늘푸른파크|샛별주택|쎄레니티|지젤시티|더웰가|더클래스|원더힐|리더스타운|네오빌|헤렌시티|그린힐|디아나|트라움|디베뉴스타|드림시티|큐브스테이트/.test(bName)
       && !/빌딩|센타|센터/.test(bName)
     ) {
       return 'OT';
@@ -1000,7 +1042,7 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
   if (refreshAnswerInfo) {
     const toFetch = [];
     for (const spec of activeSpecs) {
-      const ws = wb.Sheets[spec.sheetName];
+      const ws = wb.Sheets[spec.sheetName] || (spec.fallbackSheetName ? wb.Sheets[spec.fallbackSheetName] : null);
       if (!ws || !ws['!ref']) continue;
       const range = XLSX.utils.decode_range(ws['!ref']);
       for (let r0 = 0; r0 <= range.e.r; r0++) {
@@ -1062,7 +1104,7 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
   const results = [];
 
   for (const spec of activeSpecs) {
-    const ws = wb.Sheets[spec.sheetName];
+    const ws = wb.Sheets[spec.sheetName] || (spec.fallbackSheetName ? wb.Sheets[spec.fallbackSheetName] : null);
     if (!ws || !ws['!ref']) continue;
     const range = XLSX.utils.decode_range(ws['!ref']);
     const cellVal = (r0, c0) => {
@@ -1071,7 +1113,7 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
     };
 
     const targetUidSet = new Set();
-    for (let r0 = 3; r0 <= range.e.r; r0++) {
+    for (let r0 = 2; r0 <= range.e.r; r0++) {
       const u = cellVal(r0, 1);
       if (spec.sector === 'building' && /^8\d{5}$/.test(u)) targetUidSet.add(u);
       else if (spec.sector === 'commercial' && /^3\d{5}$/.test(u)) targetUidSet.add(u);
@@ -1082,7 +1124,7 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
     const items = [];
 
     if (spec.sector === 'building') {
-      for (let r0 = 3; r0 <= range.e.r; r0++) {
+      for (let r0 = 2; r0 <= range.e.r; r0++) {
         const uid = cellVal(r0, 1);
         if (!/^8\d{5}$/.test(uid)) continue;
         const prev = prevMap.get(uid) || {};
@@ -1096,6 +1138,7 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
         let sigungu = '';
         let roadAddress = '';
         let jibunAddress = '';
+        let detailAddress = '';
         let siteBuildingName = '';
         let contactName = '';
         let rawPhone = '';
@@ -1105,8 +1148,10 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
         let b11Cell = '';
         let c52Cell = '';
         let renewCell = '';
+        let sheetKwCell = '';
         let d21Cell = '';
         let sheetTypeCode = '';
+        let sheetCeilCell = '';
 
         if (spec.mode === 'building_compact_11') {
           // A:No B:UID C:건물명 D:표본구분 E:주용도 F:면적규모 G:시군구 H:도로명 I:지번 J:이름 K:전화번호 L:사이트건물명 M:a5-1 N:t41 O:b1-1 P:c5-2 Q:신재생 R:계약전력 S:도시가스 T:예상유형 U:실제kW V:천장고 W:포인트
@@ -1125,8 +1170,10 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           b11Cell = cellVal(r0, 14);
           c52Cell = cellVal(r0, 15);
           renewCell = cellVal(r0, 16);
+          sheetKwCell = cellVal(r0, 17);
           d21Cell = cellVal(r0, 18);
           sheetTypeCode = cellVal(r0, 19);
+          sheetCeilCell = cellVal(r0, 21);
           memo = cellVal(r0, 22);
         } else if (spec.mode === 'building_compact_13') {
           // A:No B:UID C:건물명 D:표본구분 E:주용도 F:면적규모 G:시군구 H:도로명 I:지번 J:사이트건물명 K:이름 L:전화번호 M:메모 N:a5-1 O:t41 P:b1-1 Q:c5-2 R:신재생 S:계약전력 T:도시가스 U:예상유형 V:실제kW W:천장고 X:포인트
@@ -1146,8 +1193,37 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           b11Cell = cellVal(r0, 15);
           c52Cell = cellVal(r0, 16);
           renewCell = cellVal(r0, 17);
+          sheetKwCell = cellVal(r0, 18);
           d21Cell = cellVal(r0, 19);
           sheetTypeCode = cellVal(r0, 20);
+          sheetCeilCell = cellVal(r0, 22);
+        } else if (spec.mode === 'building_detail_13' || spec.mode === 'building_detail_14') {
+          // 최미자 700550 (building_detail_14): A:No B:UID C:건물명 D:표본구분 E:주용도 F:면적규모 G:시군구 H:도로명 I:지번 J:상세주소 K:사이트건물명 L:이름 M:전화번호 N:대체메모 O:a5-1 P:t41 Q:b1-1 R:c5-2 S:신재생 T:계약전력 U:도시가스 V:예상유형 W:실제kW X:천장고 Y:포인트
+          // 김재순 701495 (building_detail_13): A:No B:UID C:건물명 D:표본구분 E:주용도 F:면적규모 G:시군구 H:도로명 I:지번 J:상세주소 K:사이트건물명 L:이름 M:전화번호 N:a5-1 O:t41 P:b1-1 Q:c5-2 R:신재생 S:계약전력 T:도시가스 U:예상유형 V:실제kW W:천장고 X:포인트
+          const gOff = spec.mode === 'building_detail_14' ? 14 : 13;
+          rawBuildingCell = cellVal(r0, 2);
+          sampleType = cellVal(r0, 3) || live?.sampleType || '본표본';
+          mainUse = cellVal(r0, 4) || meta.mainUse || '';
+          areaScale = cellVal(r0, 5) || meta.areaScale || '';
+          sigungu = cellVal(r0, 6) || meta.sigungu || '';
+          roadAddress = cellVal(r0, 7) || meta.roadAddress || '';
+          jibunAddress = cellVal(r0, 8) || meta.jibunAddress || '';
+          detailAddress = cellVal(r0, 9) || meta.detailAddress || '';
+          siteBuildingName = cellVal(r0, 10) || meta.siteBuildingName || live?.entityName || '';
+          contactName = cellVal(r0, 11) || meta.contact1Name || '';
+          rawPhone = cellVal(r0, 12);
+          const subMemo = spec.mode === 'building_detail_14' ? cellVal(r0, 13) : '';
+          a51Cell = cellVal(r0, gOff);
+          t41Cell = cellVal(r0, gOff + 1);
+          b11Cell = cellVal(r0, gOff + 2);
+          c52Cell = cellVal(r0, gOff + 3);
+          renewCell = cellVal(r0, gOff + 4);
+          sheetKwCell = cellVal(r0, gOff + 5);
+          d21Cell = cellVal(r0, gOff + 6);
+          sheetTypeCode = cellVal(r0, gOff + 7);
+          sheetCeilCell = cellVal(r0, gOff + 9);
+          const pointNote = cellVal(r0, gOff + 10);
+          memo = [subMemo, pointNote].filter(Boolean).join(' · ');
         } else {
           // dual_tables 상단 건물 표: A:No B:UID C:건물명 D:표본구분 E:주용도 F:면적규모 G:도로명 H:지번 I:사이트건물명 J:이름 K:전화번호 L:메모 M:a5-1 N:t41 O:b1-1 P:c5-2 Q:신재생 R:계약전력 S:도시가스 T:예상유형 U:실제kW V:포인트
           rawBuildingCell = cellVal(r0, 2);
@@ -1165,6 +1241,7 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           b11Cell = cellVal(r0, 14);
           c52Cell = cellVal(r0, 15);
           renewCell = cellVal(r0, 16);
+          sheetKwCell = cellVal(r0, 17);
           d21Cell = cellVal(r0, 18);
           sheetTypeCode = cellVal(r0, 19);
           sigungu = meta.sigungu || live?.sigungu || extractSigunguFromAddr(roadAddress) || extractSigunguFromAddr(jibunAddress);
@@ -1178,7 +1255,8 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           sigungu = extractSigunguFromAddr(roadAddress) || extractSigunguFromAddr(jibunAddress) || (spec.accountId === '700193' ? '노원구' : '');
         }
         const { buildingName, sq12BuildingName } = cleanSq12BuildingName(rawBuildingCell);
-        const effBldgName = buildingName || siteBuildingName || '';
+        const cleanSiteBName = sanitizeNoisySiteBuildingName(siteBuildingName);
+        const effBldgName = buildingName ? `${buildingName} ${cleanSiteBName}`.trim() : cleanSiteBName;
 
         const quotaCode1 = MAIN_USE_CODE_MAP[mainUse] || '1001';
         const quotaCode2 = AREA_SCALE_CODE_MAP[areaScale] || '1001';
@@ -1206,34 +1284,44 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
         const d21UseGas = (d21RawIn.includes('사용한다') || hasGasEquip) ? '1' : '2';
 
         const actualGrossAreaM2 = Number(prev.actualGrossAreaM2) > 0 ? Number(prev.actualGrossAreaM2) : undefined;
-        const contractPowerKw = computeRealisticContractPowerKw({
-          uid,
-          actualGrossAreaM2,
-          estimatedGrossAreaM2: actualGrossAreaM2 || midM2,
-          areaScale,
-          expectedTypeCode,
-          mainUse,
-          b11Codes,
-          d21UseGas
-        });
+        const parsedSheetKw = parseInt(String(sheetKwCell || '').replace(/[^0-9]/g, ''), 10);
+        const contractPowerKw = (!actualGrossAreaM2 && Number.isFinite(parsedSheetKw) && parsedSheetKw >= 50)
+          ? parsedSheetKw
+          : computeRealisticContractPowerKw({
+              uid,
+              actualGrossAreaM2,
+              estimatedGrossAreaM2: actualGrossAreaM2 || midM2,
+              areaScale,
+              expectedTypeCode,
+              mainUse,
+              b11Codes,
+              d21UseGas
+            });
 
         const isPublicOrSchool = ['SC', 'UN', 'PB', 'PS'].includes(expectedTypeCode)
           || /학교|대학|공공|청사|주민센터|행정복지|도서관|문화원|보건소/.test(`${mainUse} ${effBldgName}`);
 
+        const parsedSheetCeil = parseFloat(String(sheetCeilCell || '').replace(/[^0-9.]/g, ''));
         const ceilPlan = await resolveHrcBuildingCeilingHeightM({
           slotData: {
             uid,
             mainUse,
             quotaCode1,
-            buildingName: effBldgName,
+            buildingName,
+            siteBuildingName: cleanSiteBName,
             sq12BuildingName,
             sido,
             sigungu,
-            estimatedGrossAreaM2: midM2
+            estimatedGrossAreaM2: midM2,
+            ...(Number.isFinite(parsedSheetCeil) && parsedSheetCeil >= 2.5
+              ? { ceilingHeightM: parsedSheetCeil.toFixed(1) }
+              : {})
           },
           grossAreaM2: midM2
         });
-        const ceilingHeightM = ceilPlan?.value || prev.ceilingHeightM || '2.8';
+        const ceilingHeightM = (Number.isFinite(parsedSheetCeil) && parsedSheetCeil >= 2.5)
+          ? parsedSheetCeil.toFixed(1)
+          : (ceilPlan?.value || prev.ceilingHeightM || '2.8');
 
         const livePct = live ? (parseInt(String(live.progress || '').replace(/\D/g, ''), 10) || 0) : 0;
         const isTapiDone = Boolean(live && (live.siteStatus === '완료' || livePct >= 100));

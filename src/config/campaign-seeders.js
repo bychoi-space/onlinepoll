@@ -151,7 +151,29 @@ export function seedInitialCampaigns({
         title: '2025년 기준 에너지총조사 [건물] - 701497 (정소영 / 전화번호 확보 선정 73건)',
         description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 서울 강남·서초·영등포·송파 외 서초/성북 열 (전화번호 확보 선정 73건 · 구글시트 가이드 연동)'
       },
-      // 시트2 (1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w) 추가 건물 조사 4개 캠페인
+      // 시트2 (1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w) 추가 건물 조사 6개 캠페인
+      {
+        id: 'camp_hrc_energy_700550_s2_22',
+        loginId: '700550',
+        surveyorName: '최미자',
+        filePrefix: 'quota_hrc_energy_s2b_2025_700550_최미자',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1769594871#gid=1769594871',
+        requirePhone: true,
+        title: '2025년 기준 에너지총조사 [건물 · 시트2] - 700550 (최미자 / 추가 선정 22건)',
+        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 시트2 서울 용산·동대문·종로·중구 (추가 선정 22건 + 대체명단 7건 · 주용도별 정렬 및 구글시트2 실시간 연동)'
+      },
+      {
+        id: 'camp_hrc_energy_701495_s2',
+        loginId: '701495',
+        surveyorName: '김재순',
+        filePrefix: 'quota_hrc_energy_s2_2025_701495_김재순',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=588300218#gid=588300218',
+        requirePhone: true,
+        title: '2025년 기준 에너지총조사 [건물 · 시트2] - 701495 (김재순 / 추가 선정 24건)',
+        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 시트2 경기 북부 의정부·남양주·구리 (추가 선정 24건 + 대체명단 9건 · 주용도별 정렬 및 구글시트2 실시간 연동)'
+      },
       {
         id: 'camp_hrc_energy_700550_s2',
         loginId: '700550',
@@ -160,8 +182,8 @@ export function seedInitialCampaigns({
         googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
         googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1518131174#gid=1518131174',
         requirePhone: true,
-        title: '2025년 기준 에너지총조사 [건물 · 시트2] - 700550 (최미자 / 2차 추가 선정 6건)',
-        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 시트2 서울 종로·용산·성동·마포·영등포 등 (2차 추가 선정 6건 · 구글시트2 가이드 연동)'
+        title: '2025년 기준 에너지총조사 [건물 · 시트2] - 700550 (최미자-유희정 / 2차 추가 선정 6건)',
+        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 시트2 서울 종로·중구·용산·동대문 최미자700550-유희정 탭 (선정 6건 · 구글시트2 가이드 연동)'
       },
       {
         id: 'camp_hrc_energy_701492_s2',
@@ -169,7 +191,7 @@ export function seedInitialCampaigns({
         surveyorName: '문선영',
         filePrefix: 'quota_hrc_energy_s2_2025_701492_문선영',
         googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
-        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1495763811#gid=1495763811',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=142748559#gid=142748559',
         requirePhone: true,
         title: '2025년 기준 에너지총조사 [건물 · 시트2] - 701492 (우순경·문선영 / 2차 추가 선정 32건)',
         description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 시트2 경기 성남·안양·평택·고양·화성 외 (2차 추가 선정 32건 · 구글시트2 가이드 연동)'
@@ -180,7 +202,7 @@ export function seedInitialCampaigns({
         surveyorName: '강영미',
         filePrefix: 'quota_hrc_energy_s2_2025_700193_강영미',
         googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
-        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1754695031#gid=1754695031',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=0#gid=0',
         requirePhone: true,
         title: '2025년 기준 에너지총조사 [건물 · 시트2] - 700193 (강영미 / 2차 추가 선정 31건)',
         description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 시트2 서울 노원구 (2차 추가 선정 31건 · 구글시트2 가이드 연동)'
@@ -191,7 +213,7 @@ export function seedInitialCampaigns({
         surveyorName: '노영미',
         filePrefix: 'quota_hrc_energy_2025_700832_노영미',
         googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
-        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1582205936#gid=1582205936',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1088705694#gid=1088705694',
         requirePhone: false,
         title: '2025년 기준 에너지총조사 [건물 · 시트2] - 700832 (노영미 / 선정 60건)',
         description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 시트2 인천 남동·미추홀·연수·서구 외 (선정 60건 · 연락처 확보분 우선 자동체크 및 시트2 실시간 동기화 지원)'
@@ -511,7 +533,7 @@ export function seedInitialCampaigns({
         surveyorName: '김윤아',
         filePrefix: 'quota_hrc_energy_biz_2025_701502_김윤아',
         googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
-        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=886258388#gid=886258388',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1885598085#gid=1885598085',
         title: '2025년 기준 에너지총조사 [상업·공공 사업체 · 시트2] - 701502 (김윤아 / 선정 3건)',
         description: '한국리서치 TAPI(2026-89-0342C · List2/Survey2) 상업·공공 사업체 부문 조사 · 시트2 환경 정화 및 복원업 (선정 3건 · 구글시트2 연동)'
       },
@@ -521,7 +543,7 @@ export function seedInitialCampaigns({
         surveyorName: '이신애',
         filePrefix: 'quota_hrc_energy_biz_2025_701498_이신애',
         googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
-        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=544854325#gid=544854325',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=2139011426#gid=2139011426',
         title: '2025년 기준 에너지총조사 [상업·공공 사업체 · 시트2] - 701498 (이신애 / 선정 6건)',
         description: '한국리서치 TAPI(2026-89-0342C · List2/Survey2) 상업·공공 사업체 부문 조사 · 시트2 골프장 운영업 (선정 6건 · 구글시트2 연동)'
       },
@@ -531,7 +553,7 @@ export function seedInitialCampaigns({
         surveyorName: '지달순',
         filePrefix: 'quota_hrc_energy_biz_2025_701500_지달순',
         googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
-        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1988275647#gid=1988275647',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=591476949#gid=591476949',
         title: '2025년 기준 에너지총조사 [상업·공공 사업체 · 시트2] - 701500 (지달순 / 선정 117건)',
         description: '한국리서치 TAPI(2026-89-0342C · List2/Survey2) 상업·공공 사업체 부문 조사 · 시트2 수도·사업시설관리·사업지원·스포츠오락·수리업 (선정 117건 · 업종 구분자별 분할 배치)'
       },
@@ -541,7 +563,7 @@ export function seedInitialCampaigns({
         surveyorName: '강영미',
         filePrefix: 'quota_hrc_energy_biz_s2_2025_700193_강영미',
         googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
-        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1754695031#gid=1754695031',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=0#gid=0',
         title: '2025년 기준 에너지총조사 [상업·공공 사업체 · 시트2] - 700193 (강영미 / 2차 추가 선정 29건)',
         description: '한국리서치 TAPI(2026-89-0342C · List2/Survey2) 상업·공공 사업체 부문 조사 · 시트2 서울 노원구 2차 추가분 (선정 29건 · 구글시트2 연동)'
       },
@@ -551,7 +573,7 @@ export function seedInitialCampaigns({
         surveyorName: '노영미',
         filePrefix: 'quota_hrc_energy_biz_2025_700832_노영미',
         googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
-        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1582205936#gid=1582205936',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1088705694#gid=1088705694',
         title: '2025년 기준 에너지총조사 [상업·공공 사업체 · 시트2] - 700832 (노영미 / 선정 3건)',
         description: '한국리서치 TAPI(2026-89-0342C · List2/Survey2) 상업·공공 사업체 부문 조사 · 시트2 인천 (선정 3건 · 구글시트2 연동)'
       }

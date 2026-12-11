@@ -76,8 +76,11 @@ const VERIFIED_PHONE_FALLBACKS = {
   '701500:367936': { phone: '070-4367-0077', source: '114 공식 등록 동일매장 유선번호(옥토끼·남부순환로108길 27)', replaceDup: true }
 };
 
-function httpRequest(urlStr, { method = 'GET', headers = {}, body = null, timeoutMs = 8000 } = {}) {
+const tapiAgent = new https.Agent({ keepAlive: true, maxSockets: 3 });
+
+function httpRequest(urlStr, { method = 'GET', headers = {}, body = null, timeoutMs = 6000 } = {}) {
   return new Promise((resolve, reject) => {
+    let settled = false;
     const u = new URL(urlStr);
     const req = https.request(
       {
@@ -85,17 +88,19 @@ function httpRequest(urlStr, { method = 'GET', headers = {}, body = null, timeou
         port: u.port || 443,
         path: u.pathname + u.search,
         method,
+        agent: tapiAgent,
         headers: {
           'User-Agent': 'Mozilla/5.0',
-          Connection: 'close',
           ...headers
-        },
-        timeout: timeoutMs
+        }
       },
       (res) => {
         const chunks = [];
         res.on('data', (d) => chunks.push(d));
         res.on('end', () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(hardTimer);
           resolve({
             status: res.statusCode || 0,
             headers: res.headers,
@@ -104,10 +109,18 @@ function httpRequest(urlStr, { method = 'GET', headers = {}, body = null, timeou
         });
       }
     );
-    req.on('timeout', () => {
-      req.destroy(new Error(`Timeout after ${timeoutMs}ms: ${urlStr}`));
+    const hardTimer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      req.destroy();
+      reject(new Error(`Hard timeout after ${timeoutMs}ms: ${urlStr}`));
+    }, timeoutMs);
+    req.on('error', (err) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(hardTimer);
+      reject(err);
     });
-    req.on('error', reject);
     if (body) req.write(body);
     req.end();
   });
@@ -225,6 +238,12 @@ function parseAnswerInfoHtml(html, sector) {
   return out;
 }
 
+function sanitizeNoisySiteBuildingName(siteBName = '') {
+  const s = String(siteBName || '').trim();
+  if (/^(?:가로판매대|구두수선대|가판대|공중전화)$/.test(s)) return '';
+  return s;
+}
+
 function inferBuildingTypeCode({ mainUse = '', areaScale = '', sigungu = '', buildingName = '' }) {
   const bName = String(buildingName || '');
   const sgg = String(sigungu || '');
@@ -234,6 +253,7 @@ function inferBuildingTypeCode({ mainUse = '', areaScale = '', sigungu = '', bui
   const isSongdo = sgg.includes('연수') && /송도|테크노|바이오|센트럴|아이타워|포스코|지타워|컨벤시아/.test(bName);
 
   if (mainUse.includes('근린생활')) {
+    if (/(?:실내)?배드민턴장|실내체육관|다목적체육관|구민체육/.test(bName)) return 'PB';
     if (/메디컬|의원|치과|병원|클리닉/.test(bName)) return 'MD';
     if (/주민센터|행정복지|우체국|파출소|보건소|청사/.test(bName)) return 'PS';
     return isSmall ? 'G1' : 'G2';
@@ -250,11 +270,19 @@ function inferBuildingTypeCode({ mainUse = '', areaScale = '', sigungu = '', bui
   }
   if (mainUse.includes('교육연구')) {
     if (isSongdo && /연구|R&D|센터|기술원/.test(bName)) return 'RD';
-    if (/초등|중학교|고등학교|유치원/.test(bName) && !/대학교|대학원/.test(bName)) return 'SC';
+    const isAffiliatedK12 = /부속(?:초|중|고)|부설(?:초|중|고)/.test(bName);
+    const isK12OrSpecialSchool =
+      isAffiliatedK12 ||
+      ((/초등|중학교|고등학교|유치원|농학교|맹학교|특수학교|[가-힣]{2,}학교/.test(bName)) && !/대학교|대학원/.test(bName));
+    if (isK12OrSpecialSchool) return 'SC';
     return 'UN';
   }
   if (mainUse.includes('문화')) {
-    if (/구민|문화원|아트센터|회관|도서관|체육|복지|박물관|기념관|과학관|미술관|시립|구립|국립/.test(bName)) return 'PB';
+    if (
+      /구민|문화원|아트센터|회관|도서관|체육|복지|박물관|기념관|과학관|미술관|공예관|역사관|전시관|시립|구립|국립|외국어고|고등학교|중학교|초등학교/.test(bName)
+    ) {
+      return 'PB';
+    }
     return 'CN';
   }
   if (mainUse.includes('숙박')) {
@@ -263,9 +291,9 @@ function inferBuildingTypeCode({ mainUse = '', areaScale = '', sigungu = '', bui
   if (mainUse.includes('방송통신')) return 'TL';
   if (mainUse.includes('업무')) {
     if (isSongdo && isLarge10k) return 'SD';
-    if (/구청|시청|세무서|법원|검찰|경찰|공단|공사|청사|행정복지/.test(bName)) return 'PS';
+    if (/구청|시청|세무서|법원|검찰|경찰|공단|공사|청사|행정복지|주민센터/.test(bName)) return 'PS';
     if (
-      /오피스텔|주상복합|아크로텔|효성해링턴|포레나|더샵|자이|푸르지오|롯데캐슬|오피앙|파르코|하이베라스|네스트죤|네스트존|로우폴리스|S클래스|아파트|프라임|M타운|메르디앙|캐슬|코쿠닝|늘푸른파크|샛별주택|쎄레니티|지젤시티|더웰가|더클래스|원더힐|리더스타운|네오빌|헤렌시티|그린힐|디아나/.test(bName)
+      /오피스텔|주상복합|아크로텔|효성해링턴|포레나|더샵|자이|푸르지오|롯데캐슬|오피앙|파르코|하이베라스|네스트죤|네스트존|로우폴리스|S클래스|아파트|프라임|M타운|메르디앙|캐슬|코쿠닝|늘푸른파크|샛별주택|쎄레니티|지젤시티|더웰가|더클래스|원더힐|리더스타운|네오빌|헤렌시티|그린힐|디아나|트라움|디베뉴스타|드림시티|큐브스테이트/.test(bName)
       && !/빌딩|센타|센터/.test(bName)
     ) {
       return 'OT';
@@ -298,15 +326,112 @@ async function buildBuildingRowGuide({
   sigungu,
   existingFieldNote = ''
 }) {
-  const effName = (buildingName && buildingName !== '(건물명 없음)')
-    ? `${buildingName} ${siteBuildingName || ''}`.trim()
-    : (siteBuildingName || '');
+  const cleanSiteName = sanitizeNoisySiteBuildingName(siteBuildingName);
+  const rawBName = (buildingName && buildingName !== '(건물명 없음)') ? String(buildingName).trim() : '';
+  const effName = rawBName ? `${rawBName} ${cleanSiteName}`.trim() : cleanSiteName;
   const typeCode = inferBuildingTypeCode({ mainUse, areaScale, sigungu, buildingName: effName });
-  const preset = EXPECTED_TYPE_PRESETS[typeCode] || EXPECTED_TYPE_PRESETS.G1;
-  const b11Codes = parseB11CodesForKw(preset.b11);
-  const d21UseGas = preset.gas.includes('사용한다') ? '1' : '2';
+  const basePreset = EXPECTED_TYPE_PRESETS[typeCode] || EXPECTED_TYPE_PRESETS.G1;
 
-  const contractKw = computeRealisticContractPowerKw({
+  // 주용도 및 건물 세부 특성에 따른 정밀 오버라이드 (획일적 복붙 방지 · 리체크 원천 차단)
+  let a51 = basePreset.a51;
+  let t41 = basePreset.t41;
+  let b11 = basePreset.b11;
+  let c52 = basePreset.c52;
+  let renew = basePreset.renew;
+  let gas = basePreset.gas;
+  let customSubtypeNote = '';
+  let customKwScale = 1.0;
+
+  const isIndoorGym = /(?:실내)?배드민턴장|실내체육관|다목적체육관/.test(effName);
+  const isBankBranch = /국민은행|신한은행|농협은행|NH농협은행|우리은행|하나은행|기업은행/.test(effName);
+  const isParkingOnlyBldg = /^주차장$|^주차동$|주차전용/.test(rawBName);
+  const isUnivDorm = mainUse.includes('교육연구') && /기숙사|생활관/.test(effName);
+  const isUnivLabOrMed = mainUse.includes('교육연구') && /과학관|진료지원|의학관|공학관|약학관|자연과학/.test(effName);
+  const isPublicLibrary = mainUse.includes('교육연구') && /도서관/.test(effName) && !/대학교|대학원/.test(effName);
+  const isPrivateEduCenter = mainUse.includes('교육연구') && typeCode === 'UN'
+    && !/대학교|대학원/.test(effName)
+    && String(areaScale).includes('5,000-10,000');
+  const isSchoolCulturalHall = mainUse.includes('문화') && /외국어고|고등학교|중학교|초등학교/.test(effName);
+  const isPublicMuseum = mainUse.includes('문화') && /공예역사관|현대공예관|박물관|미술관/.test(effName);
+
+  const isLarge10k = /10,000|30,000|50,000/.test(String(areaScale));
+  if (isIndoorGym) {
+    t41 = '해당 없음';
+    c52 = '4.신재생에너지 지원사업';
+    renew = '태양광';
+    gas = '사용하지 않는다';
+    customKwScale = 0.85;
+    customSubtypeNote = '공공 실내체육관 고층고(7.2m)·개별 EHP 냉난방 및 태양광 설비 확인';
+  } else if (isSchoolCulturalHall) {
+    t41 = '방재실';
+    c52 = '4.신재생에너지 지원사업, 6.그린리모델링';
+    renew = '태양광';
+    gas = '사용하지 않는다';
+    customKwScale = 0.80;
+    customSubtypeNote = '학교 강당·문화집회동 고층고(>3.0m)·비상발전기(T71=10) 및 개별 EHP 확인';
+  } else if (isPublicMuseum) {
+    t41 = '식음료시설, 판매시설, 방재실';
+    c52 = '3.ESCO, 4.신재생에너지 지원사업, 6.그린리모델링';
+    renew = '태양광';
+    gas = '사용한다';
+    customSubtypeNote = '공립 박물관·전시동 항온항습/공조·비상발전기(T71=10) 및 태양광 확인';
+  } else if (isParkingOnlyBldg) {
+    t41 = '방재실';
+    c52 = '3.ESCO';
+    renew = '없음';
+    gas = '사용하지 않는다';
+    customKwScale = 0.36;
+    customSubtypeNote = '캠퍼스 주차·부속동 환기/조명 저부하 및 대학 캠퍼스 통합수전 여부 확인';
+  } else if (isUnivDorm) {
+    a51 = '① 중앙+개별 모두 이용';
+    t41 = '식음료시설, 세탁실, 방재실';
+    b11 = '냉난방 개별 4.시스템에어컨(EHP)[전기31] + 급탕용 중앙 6.온수보일러[도시가스23]';
+    c52 = '3.ESCO';
+    renew = '태양광';
+    gas = '사용한다';
+    customKwScale = 1.05;
+    customSubtypeNote = '대학 기숙사 24시간 운영·호실 EHP 및 급탕용 중앙 온수보일러(도시가스) 확인';
+  } else if (isUnivLabOrMed) {
+    t41 = '식음료시설, 실험실, 방재실';
+    c52 = '3.ESCO';
+    renew = '태양광';
+    gas = '사용한다';
+    customKwScale = 1.15;
+    customSubtypeNote = '대학 연구·실험/지원동 실험장비 전력부하 및 캠퍼스 통합계량 여부 확인';
+  } else if (isPublicLibrary) {
+    t41 = '식음료시설, 방재실';
+    c52 = '4.신재생에너지 지원사업, 6.그린리모델링';
+    renew = '태양광';
+    gas = '사용한다';
+    customSubtypeNote = '공공 도서관 열람실 공조·신재생(태양광) 및 주중/주말 운영시간 확인';
+  } else if (isPrivateEduCenter) {
+    t41 = '식음료시설';
+    c52 = '없음 (참여 안함)';
+    renew = '없음';
+    gas = '사용하지 않는다';
+    customKwScale = 0.90;
+    customSubtypeNote = '민간 교육·연수시설 강의동 개별 EHP 공조 및 한전 계약전력 확인';
+  } else if (typeCode === 'UN' && isLarge10k) {
+    t41 = /도서/.test(effName) ? '식음료시설, 방재실' : '식음료시설, 방재실';
+    customSubtypeNote = /도서/.test(effName)
+      ? '대학 중앙/신관 도서관 상시 열람실 공조 및 캠퍼스 통합계량 여부 확인'
+      : '대학 강의·행정동 방학/학기 부하편차 및 캠퍼스 통합계량 여부 확인';
+  } else if (typeCode === 'SC') {
+    if (/훈련센터/.test(effName)) {
+      t41 = '해당 없음';
+      gas = '사용하지 않는다';
+    }
+    customSubtypeNote = '초중고·특수학교 방학/학기 전력편차·태양광 및 그린스마트미래학교 확인';
+  } else if (isBankBranch) {
+    t41 = mainUse.includes('업무') ? '방재실' : '식음료시설';
+    gas = '사용하지 않는다';
+    customSubtypeNote = '금융지점·업무건물 전산/개별 EHP 냉난방 및 한전 계약전력 확인';
+  }
+
+  const b11Codes = parseB11CodesForKw(b11);
+  const d21UseGas = gas.includes('사용한다') ? '1' : '2';
+
+  let contractKw = computeRealisticContractPowerKw({
     uid,
     areaScale,
     expectedTypeCode: typeCode,
@@ -314,19 +439,29 @@ async function buildBuildingRowGuide({
     b11Codes,
     d21UseGas
   });
+  if (customKwScale !== 1.0) {
+    contractKw = snapToRealisticLowVoltageKw(Math.max(100, contractKw * customKwScale), `${uid}:scaled`, 100);
+  }
 
   // 오피스텔(OT) 및 상가/근생 점포 개별계약 건물은 관리실 공용계약 예상치도 병기 (한전 실무 변압기/저압 단위로 스냅)
   let practicalKw = contractKw;
   if (
     typeCode === 'OT'
-    || (['G1', 'G2'].includes(typeCode) && /공용부분만|개별계약|프라자|상가|오피스텔/.test(`${existingFieldNote} ${effName}`))
+    || (['G1', 'G2'].includes(typeCode) && /공용부분만|개별계약|프라자|상가|오피스텔|타워|타운/.test(`${existingFieldNote} ${effName}`))
   ) {
     const ratio = 0.28 + hashUidUnit(uid, 59) * 0.14;
     practicalKw = snapToRealisticLowVoltageKw(contractKw * ratio, `${uid}:common`, 50);
+  } else if (isParkingOnlyBldg) {
+    practicalKw = snapToRealisticLowVoltageKw(contractKw * 0.75, `${uid}:parking`, 100);
   }
 
   const ceilInfo = await resolveHrcBuildingCeilingHeightM({
-    slotData: { uid, mainUse, buildingName: effName }
+    slotData: {
+      uid,
+      mainUse,
+      buildingName: rawBName,
+      siteBuildingName: cleanSiteName
+    }
   });
 
   let fieldNote = String(existingFieldNote || '').trim();
@@ -335,7 +470,9 @@ async function buildBuildingRowGuide({
   }
   if (!fieldNote) {
     const sq12Hint = (!buildingName || buildingName === '(건물명 없음)') ? 'SQ12="없음" 입력 · ' : '';
-    if (mainUse.includes('문화')) {
+    if (customSubtypeNote) {
+      fieldNote = `${sq12Hint}천장고 ${ceilInfo.value}m · ${customSubtypeNote}`;
+    } else if (mainUse.includes('문화')) {
       fieldNote = `${sq12Hint}천장고(A1-4)=${ceilInfo.value}m(${ceilInfo.source}) · 비상발전기(T71=10) 포함`;
     } else if (typeCode === 'OT') {
       fieldNote = `${sq12Hint}천장고 ${ceilInfo.value}m · 오피스텔/주거복합 전체 추정 ${contractKw}kW(호실 개별계약 제외 관리실 공용부만 고지 시 약 ${practicalKw}kW)`;
@@ -347,19 +484,21 @@ async function buildBuildingRowGuide({
       fieldNote = `${sq12Hint}천장고 ${ceilInfo.value}m · 숙박시설 24시간 운영·객실 EHP 및 급탕용 온수보일러(도시가스) 확인`;
     } else if (['SC', 'UN'].includes(typeCode)) {
       fieldNote = `${sq12Hint}천장고 ${ceilInfo.value}m · 교육연구시설 방학/학기 부하편차 및 캠퍼스 통합계량 여부 확인`;
+    } else if (typeCode === 'PS') {
+      fieldNote = `${sq12Hint}천장고 ${ceilInfo.value}m · 공공청사 개별 EHP·태양광 및 한전 계약전력(${contractKw}kW 내외) 확인`;
     } else {
       fieldNote = `${sq12Hint}천장고 ${ceilInfo.value}m · 단독/업무건물 한전 계약전력(${contractKw}kW 내외) 확인`;
     }
   }
 
   return {
-    a51: preset.a51,
-    t41: preset.t41,
-    b11: preset.b11,
-    c52: preset.c52,
-    renew: preset.renew,
+    a51,
+    t41,
+    b11,
+    c52,
+    renew,
     contractKw,
-    gas: preset.gas,
+    gas,
     typeCode,
     practicalKw,
     ceilingM: ceilInfo.value,
@@ -792,13 +931,15 @@ async function main() {
   }
 
   const tabSpecs = [
-    { tab: '김윤아 701502', acc: '701502', mode: 'commercial_only' },
-    { tab: '이신애 701498', acc: '701498', mode: 'commercial_only' },
-    { tab: '지달순 701500', acc: '701500', mode: 'commercial_only' },
-    { tab: '최미자700550', acc: '700550', mode: 'building_compact_11', defaultSido: '서울', gid: '1518131174' },
-    { tab: '우순경 문선영 701492', acc: '701492', mode: 'building_compact_13', defaultSido: '경기' },
-    { tab: '강영미-700193 ', acc: '700193', mode: 'dual_tables', defaultSido: '서울' },
-    { tab: '노영미 700832', acc: '700832', mode: 'dual_tables', defaultSido: '인천' }
+    { tab: '김윤아 701502', acc: '701502', mode: 'commercial_only', gid: '1885598085' },
+    { tab: '이신애 701498', acc: '701498', mode: 'commercial_only', gid: '2139011426' },
+    { tab: '지달순 701500', acc: '701500', mode: 'commercial_only', gid: '591476949' },
+    { tab: '최미자700550-유희정', acc: '700550', mode: 'building_compact_11', defaultSido: '서울', gid: '1518131174' },
+    { tab: '우순경 문선영 701492', acc: '701492', mode: 'building_compact_13', defaultSido: '경기', gid: '142748559' },
+    { tab: '강영미-700193 ', acc: '700193', mode: 'dual_tables', defaultSido: '서울', gid: '0' },
+    { tab: '노영미 700832', acc: '700832', mode: 'dual_tables', defaultSido: '인천', gid: '1088705694' },
+    { tab: '최미자 700550', acc: '700550', mode: 'building_detail_14', defaultSido: '서울', gid: '1769594871', sortByMainUse: true },
+    { tab: '김재순 701495', acc: '701495', mode: 'building_detail_13', defaultSido: '경기', gid: '588300218', sortByMainUse: true }
   ];
 
   // TAPI 조회가 필요한 UID 수집 (캐시에 없는 항목만 조회)
@@ -858,7 +999,7 @@ async function main() {
   const COMMON_KR_SURNAMES = new Set(
     '김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구라진민지엄채원천방공현함변염여추도소석선설마길연위표명기반금옥육인맹제탁국어은편용'.split('')
   );
-  const FEMALE_SOUNDING_ENDINGS = new Set(['순', '숙', '희', '자', '옥', '애', '례', '란', '미']);
+  const FEMALE_SOUNDING_ENDINGS = new Set(['순', '숙', '희', '자', '옥', '애', '례', '란', '미', '화', '임']);
   for (const item of loadRespondentPersonaPool()) {
     const nm = String(item.name || '').trim();
     if (!/^[가-힣]{3}$/.test(nm) || !COMMON_KR_SURNAMES.has(nm[0]) || /^(?:남궁|황보|제갈|사공|선우|독고|동방|서문)/.test(nm)) {
@@ -1218,6 +1359,236 @@ async function main() {
         blocks.push(...phoneCellBlocks);
         blocks.push({ anchorCell: 'N4', rows: nxRows });
       }
+    } else if (spec.mode === 'building_detail_13' || spec.mode === 'building_detail_14') {
+      // 최미자 700550 (building_detail_14: A:No B:UID C:건물명 D:표본구분 E:주용도 F:면적규모 G:시군구 H:도로명 I:지번 J:상세주소 K:사이트건물명 L:이름 M:전화번호 N:대체메모, O~Y 가이드)
+      // 김재순 701495 (building_detail_13: A:No B:UID C:건물명 D:표본구분 E:주용도 F:면적규모 G:시군구 H:도로명 I:지번 J:상세주소 K:사이트건물명 L:이름 M:전화번호, N~X 가이드)
+      const hasSubMemoCol = spec.mode === 'building_detail_14';
+      const guideHeaders = [
+        'a5-1 이용방식',
+        't41',
+        'b1-1 에너지 설비현황',
+        'c5-2 에너지효율개선',
+        '신재생에너지',
+        'd1-2-1 계약전력용량(kW, 예상)',
+        'd2-1 도시가스',
+        '예상유형(코드)',
+        '계약전력 실제 예상(kW)',
+        '천장고(A1-4, m)',
+        '현장 확인 포인트'
+      ];
+      const MAIN_USE_ORDER = {
+        '제1종근린생활시설': 1,
+        '제2종근린생활시설': 2,
+        '문화및집회시설': 3,
+        '판매시설': 4,
+        '의료시설': 5,
+        '교육연구시설': 6,
+        '업무시설': 7,
+        '숙박시설': 8,
+        '방송통신시설': 9
+      };
+      const SAMPLE_TYPE_ORDER = { '전수층': 1, '본표본': 2, '예비표본': 3 };
+      const AREA_SCALE_ORDER = {
+        '3,000-5,000㎡': 1,
+        '5,000-10,000㎡': 2,
+        '10,000-30,000㎡': 3,
+        '30,000-50,000㎡': 4,
+        '50,000㎡ 초과': 5
+      };
+
+      // 상단 선정 테이블 헤더(mainHeaderR0)와 하단 [대체명단] 테이블 헤더(reserveHeaderR0) 동적 탐색
+      const headerR0s = [];
+      for (let r0 = range.s.r; r0 <= range.e.r; r0++) {
+        const a0 = cellVal(r0, 0);
+        const b0 = cellVal(r0, 1);
+        if (a0 === 'No' && b0 === 'UID') {
+          headerR0s.push(r0);
+        }
+      }
+      const mainHeaderR0 = headerR0s[0] ?? 2;
+      const reserveHeaderR0 = headerR0s.length > 1 ? headerR0s[1] : null;
+
+      const collectSectionRows = (startR0, endR0, isReserve) => {
+        const parsed = [];
+        let firstR1 = null;
+        for (let r0 = startR0; r0 <= endR0; r0++) {
+          const uid = cellVal(r0, 1);
+          if (!/^8\d{5}$/.test(uid)) continue;
+          if (!firstR1) firstR1 = r0 + 1;
+          const rawNo = cellVal(r0, 0);
+          const origNum = parseInt(rawNo.replace(/\D/g, ''), 10) || (parsed.length + 1);
+          const meta = tapiCache[`${spec.acc}:${uid}`] || {};
+          const bName = cellVal(r0, 2);
+          const sampleType = cellVal(r0, 3) || '본표본';
+          const mainUse = cellVal(r0, 4) || meta.mainUse || '';
+          const areaScale = cellVal(r0, 5) || meta.areaScale || '';
+          const sigungu = cellVal(r0, 6) || meta.sigungu || '';
+          const road = cellVal(r0, 7) || meta.roadAddress || '';
+          const jibun = cellVal(r0, 8) || meta.jibunAddress || '';
+          const detail = cellVal(r0, 9) || meta.detailAddress || '';
+          const siteBName = cellVal(r0, 10) || meta.siteBuildingName || '';
+          const curName = cellVal(r0, 11) || meta.contact1Name || '';
+          const rawPhone = cellVal(r0, 12);
+          let subMemo = hasSubMemoCol ? cellVal(r0, 13) : '';
+          // 최미자 700550 기존 12~22번 타 면적규모 대체 선정분 메모 자동 보존
+          if (hasSubMemoCol && !isReserve && !subMemo && sampleType === '예비표본' && mainUse === '교육연구시설' && areaScale.includes('10,000-30,000')) {
+            subMemo = '타 면적규모 대체';
+          }
+          parsed.push({
+            origR0: r0,
+            origNum,
+            isReserve,
+            uid,
+            meta,
+            bName,
+            sampleType,
+            mainUse,
+            areaScale,
+            sigungu,
+            road,
+            jibun,
+            detail,
+            siteBName,
+            curName,
+            rawPhone,
+            subMemo
+          });
+        }
+
+        if (spec.sortByMainUse && parsed.length > 1) {
+          parsed.sort((a, b) => {
+            const muA = MAIN_USE_ORDER[a.mainUse] || 99;
+            const muB = MAIN_USE_ORDER[b.mainUse] || 99;
+            if (muA !== muB) return muA - muB;
+            // 최미자 700550 타 면적 대체분은 동일 주용도 내 본표본 뒤에 배치
+            const subA = a.subMemo ? 1 : 0;
+            const subB = b.subMemo ? 1 : 0;
+            if (subA !== subB) return subA - subB;
+            const stA = SAMPLE_TYPE_ORDER[a.sampleType] || 9;
+            const stB = SAMPLE_TYPE_ORDER[b.sampleType] || 9;
+            if (stA !== stB) return stA - stB;
+            const arA = AREA_SCALE_ORDER[a.areaScale] || 9;
+            const arB = AREA_SCALE_ORDER[b.areaScale] || 9;
+            if (arA !== arB) return arA - arB;
+            return a.origNum - b.origNum;
+          });
+        }
+        return { firstR1, rows: parsed };
+      };
+
+      const mainEndR0 = reserveHeaderR0 !== null ? reserveHeaderR0 - 1 : range.e.r;
+      const mainSec = collectSectionRows(mainHeaderR0 + 1, mainEndR0, false);
+      const resSec = reserveHeaderR0 !== null ? collectSectionRows(reserveHeaderR0 + 1, range.e.r, true) : { firstR1: null, rows: [] };
+
+      const buildFullSectionMatrix = async (sec, isReserve) => {
+        const outRows = [];
+        for (let idx = 0; idx < sec.rows.length; idx++) {
+          const item = sec.rows[idx];
+          const targetR1 = (sec.firstR1 || (mainHeaderR0 + 2)) + idx;
+          bldgCount++;
+          const name = resolveUniqueRespondentName({
+            tab: spec.tab,
+            acc: spec.acc,
+            r1: targetR1,
+            uid: item.uid,
+            entity: item.bName || item.siteBName || item.uid,
+            curName: item.curName,
+            gender: '남',
+            minAge: 50,
+            maxAge: 68
+          });
+          let finalPhone = String(item.rawPhone || '').trim();
+          let phoneWarn = '';
+          if (!isReserve || finalPhone) {
+            const phRes = resolveRowPhone({
+              tab: spec.tab,
+              acc: spec.acc,
+              r0: targetR1 - 1,
+              col0: 12,
+              uid: item.uid,
+              entity: item.bName || item.siteBName || item.uid,
+              rawPhone: item.rawPhone,
+              meta: item.meta
+            });
+            finalPhone = phRes.phone;
+            phoneWarn = checkPhoneNote(finalPhone, spec.acc, item.uid);
+            if (phoneWarn.startsWith('⚠️')) dupCount++;
+          }
+
+          const guide = await buildBuildingRowGuide({
+            uid: item.uid,
+            buildingName: item.bName,
+            siteBuildingName: item.siteBName,
+            mainUse: item.mainUse,
+            areaScale: item.areaScale,
+            sigungu: item.sigungu
+          });
+
+          const noCell = isReserve ? `예${idx + 1}` : (idx + 1);
+          const baseCols = [
+            noCell,
+            Number(item.uid),
+            item.bName,
+            item.sampleType,
+            item.mainUse,
+            item.areaScale,
+            item.sigungu,
+            item.road,
+            item.jibun,
+            item.detail,
+            item.siteBName,
+            name,
+            finalPhone
+          ];
+          if (hasSubMemoCol) baseCols.push(item.subMemo || '');
+          const guideCols = [
+            guide.a51,
+            guide.t41,
+            guide.b11,
+            guide.c52,
+            guide.renew,
+            guide.contractKw,
+            guide.gas,
+            guide.typeCode,
+            guide.practicalKw,
+            `${guide.ceilingM}m`,
+            phoneWarn ? `${phoneWarn} · ${guide.fieldNote}` : guide.fieldNote
+          ];
+          outRows.push([...baseCols, ...guideCols]);
+        }
+        return outRows;
+      };
+
+      const guideStartCol = hasSubMemoCol ? 'O' : 'N';
+      if (hasSubMemoCol) {
+        for (let r0 = 0; r0 < mainHeaderR0; r0++) {
+          const curTitle = cellVal(r0, 0);
+          if (curTitle.includes('12~22번')) {
+            blocks.push({
+              anchorCell: `A${r0 + 1}`,
+              rows: [[curTitle.replace('12~22번은 다른 면적 대체', '주용도별 정렬 · 11~21번은 타 면적규모 대체')]]
+            });
+            break;
+          }
+        }
+      }
+      blocks.push({ anchorCell: `${guideStartCol}${mainHeaderR0 + 1}`, rows: [guideHeaders] });
+      if (mainSec.firstR1 && mainSec.rows.length > 0) {
+        const mainMatrix = await buildFullSectionMatrix(mainSec, false);
+        blocks.push({ anchorCell: `A${mainSec.firstR1}`, rows: mainMatrix });
+      }
+      if (reserveHeaderR0 !== null) {
+        const resHeaderR1 = reserveHeaderR0 + 1;
+        if (!hasSubMemoCol && !cellVal(reserveHeaderR0, 12)) {
+          blocks.push({ anchorCell: `M${resHeaderR1}`, rows: [['전화번호', ...guideHeaders]] });
+        } else {
+          blocks.push({ anchorCell: `${guideStartCol}${resHeaderR1}`, rows: [guideHeaders] });
+        }
+        if (resSec.firstR1 && resSec.rows.length > 0) {
+          const resMatrix = await buildFullSectionMatrix(resSec, true);
+          blocks.push({ anchorCell: `A${resSec.firstR1}`, rows: resMatrix });
+        }
+      }
     } else if (spec.mode === 'dual_tables') {
       // 강영미-700193  및 노영미 700832 (상단 건물 표 + 하단 사업체 표)
       const gjBldgRows = [];
@@ -1545,8 +1916,14 @@ async function main() {
 
   if (shouldPush) {
     const accArg = (process.argv.find((a) => a.startsWith('--acc=')) || '').split('=')[1] || '';
-    const targetJobs = accArg ? writeJobs.filter((j) => j.acc === accArg) : writeJobs;
-    console.log(`\n🚀 구글 스프레드시트(${SHEET2_ID}) ${accArg ? `[${accArg}] 탭` : '전 탭'} 자동 기입 시작...`);
+    const tabsArg = (process.argv.find((a) => a.startsWith('--tabs=')) || '').slice('--tabs='.length).trim();
+    const tabSet = tabsArg ? new Set(tabsArg.split(',').map((s) => s.trim()).filter(Boolean)) : null;
+    const targetJobs = writeJobs.filter((j) => {
+      if (tabSet) return tabSet.has(j.tab.trim());
+      if (accArg) return j.acc === accArg;
+      return true;
+    });
+    console.log(`\n🚀 구글 스프레드시트(${SHEET2_ID}) ${tabSet ? `[${[...tabSet].join(', ')}] 탭` : (accArg ? `[${accArg}] 탭` : '전 탭')} 자동 기입 시작...`);
     for (const job of targetJobs) {
       if (!job.blocks.length) continue;
       const res = await writeGoogleSheetData({
