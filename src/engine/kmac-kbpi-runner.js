@@ -20,6 +20,7 @@ import { writeJsonAtomicSync } from '../utils/atomic-file.js';
 import {
   KBPI_DEFAULT_LOGIN_ID,
   resolveKbpiSeoulProfile,
+  resolveKbpiExpectedGpsLabel,
   computeKbpiGps,
   computeKbpiDistrictDong,
   enrichKbpiRespondentDemographics,
@@ -2008,10 +2009,10 @@ export async function runKmacKbpiSurvey({
   const surveyDong = String(demoEnriched.surveyDong || distInfo.surveyDong).trim();
   const cityCode = distInfo.cityCode;
 
-  const expectedGpsLabel = region.includes('인천') ? '인천광역시청' : resolveKbpiSeoulProfile(loginId).gpsLabel;
+  const expectedGpsLabel = resolveKbpiExpectedGpsLabel(region, loginId, surveyDistrict);
   const gps = (slotData.latitude && slotData.longitude && slotData.gpsLabel === expectedGpsLabel)
     ? { baseLabel: slotData.gpsLabel, latitude: Number(slotData.latitude), longitude: Number(slotData.longitude) }
-    : computeKbpiGps(region, finalId, seq, loginId);
+    : computeKbpiGps(region, finalId, seq, loginId, surveyDistrict);
 
   const categoryConfigs = normalizeCategoryConfigs(slotData.categoryConfigs || [], 20);
   const rng = makeSeededRng(`${uid}_${finalId}_${seq}_${respondentName}`);
@@ -2952,7 +2953,7 @@ export async function runKmacKbpiSurvey({
       // [M_CHECK + INDUSTRY_ORDER] 조사지역·조사구·조사동 선택 및 배정 브랜드 할당 대기
       if (info.screenType === 'M_CHECK_REGION') {
         emitLog(`[조사지역 입력] 지역=${region}(코드:${cityCode}) · 조사구=${surveyDistrict} · 조사동=${surveyDong} 선택 및 브랜드 할당 대기...`, 'info', 'M_CHECK');
-        await activeTarget.evaluate(async ({ cCode, sDist, sDong }) => {
+        await activeTarget.evaluate(async ({ cCode, sDist, sDong, dSeed }) => {
           const waitMs = (ms) => new Promise(res => setTimeout(res, ms));
           const box = document.querySelector('[question-name="M_CHECK"]') || document;
           const cityRadio = box.querySelector(`input[custom-save-name="ZQ1"][value="${cCode}"]`);
@@ -2980,9 +2981,15 @@ export async function runKmacKbpiSurvey({
           if (dongSel && !dongSel.disabled) {
             const normDong = (v) => String(v || '').replace(/\s+/g, '').replace(/제(\d+)/g, '$1').trim();
             const wantNorm = normDong(sDong);
+            const stemPrefix = wantNorm.replace(/(\d+|[·.])?동$/, '');
             const validOpts = Array.from(dongSel.options).filter(o => o.value !== '' && !/선택/.test(o.text));
+            const stemOpts = stemPrefix.length >= 1
+              ? validOpts.filter(o => normDong(o.text).startsWith(stemPrefix) || normDong(o.value).startsWith(stemPrefix))
+              : [];
+            const seedIdx = Math.abs(Number(dSeed) || 1);
             const dongOpt = Array.from(dongSel.options).find(o => o.value === sDong || o.text.trim() === sDong || normDong(o.text) === wantNorm || normDong(o.value) === wantNorm) ||
-              validOpts[dSeed % Math.max(1, validOpts.length)];
+              (stemOpts.length > 0 ? stemOpts[seedIdx % stemOpts.length] : null) ||
+              validOpts[seedIdx % Math.max(1, validOpts.length)];
             if (dongOpt) {
               dongSel.value = dongOpt.value;
               dongSel.dispatchEvent(new Event('change', { bubbles: true }));

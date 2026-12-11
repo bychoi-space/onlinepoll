@@ -20,7 +20,7 @@ import {
   renderKmacKbpiBlueprint,
   refreshKbpiBrandScanGuidePanel,
   collectKmacKbpiPolicyFromDom
-} from './modules/blueprint-kbpi.js?v=20261209_kbpi_q2';
+} from './modules/blueprint-kbpi.js?v=20261211_kbpi_6703';
 import {
   renderRelimForestryBlueprint,
   collectRelimForestryPolicyFromDom
@@ -398,7 +398,9 @@ async function initSurveyDetailPage() {
 
     const kbpiSeoulOfficeLabel = camp.loginId === '6802000011999'
       ? '구로구청'
-      : (camp.loginId === '6801000002586' ? '송파구청' : '노원구청');
+      : (camp.loginId === '6801000002586'
+        ? '송파구청'
+        : (camp.loginId === '6703000004357' ? '구로·강서·양천구청' : '노원구청'));
 
     // 조사원 연동 계정 바인딩
     const defaultSurveyor = isNuacPeaceInterview
@@ -6322,9 +6324,12 @@ async function initSurveyDetailPage() {
     } else if (isKmacKbpi) {
       const kbpiSeoulOffice = currentCampaign?.loginId === '6802000011999'
         ? '구로구청'
-        : (currentCampaign?.loginId === '6801000002586' ? '송파구청' : '노원구청');
+        : (currentCampaign?.loginId === '6801000002586'
+          ? '송파구청'
+          : (currentCampaign?.loginId === '6703000004357' ? '구로·강서·양천구청' : '노원구청'));
+      const kbpiIncheonOffice = currentCampaign?.loginId === '6703000004357' ? '부평구청·인천광역시청' : '인천광역시청';
       const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} ${b.name || b.companyName}(${b.region}·${b.gender}·${b.ageGroup})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}명` : '');
-      confirmMsg = `[2027년 한국산업의브랜드파워(K-BPI) 조사 - 구분자별 안전 배치]\n📌 선택된 대상자 ${targets.length}명(${targetNameList})에 대해 순차 배치 자동화를 시작합니다.\n\n🛡️ 핵심 적용 규칙:\n1. GP1 위치 주입: 서울=${kbpiSeoulOffice} / 인천=인천광역시청 (대상자별 50~80m 미세 분산)\n2. 신상정보 등록(010 휴대폰 / 02 일반전화 자동 분기) 및 SQ1 전 항목 '모두 없다'\n3. 시트 구입경험('있음' 브랜드 / '없음') 정합 반영 및 품목별 맞춤 추천이유 기재\n4. 1인당 목표 시간(약 ${Number(currentCampaign?.kbpiPolicy?.targetLoiMinutes ?? 7)}분 · 문항 난이도 가중 랜덤 분산) 적용\n5. ${safetyGuard ? '🛡️ 최종 제출 직전(ZQ6) 화면에서 안전 대기' : '✅ 최종 제출 클릭까지 진행하여 100% [조사완료] 처리 (완료직전 대기자 포함)'}\n\n계속하시겠습니까?`;
+      confirmMsg = `[2027년 한국산업의브랜드파워(K-BPI) 조사 - 구분자별 안전 배치]\n📌 선택된 대상자 ${targets.length}명(${targetNameList})에 대해 순차 배치 자동화를 시작합니다.\n\n🛡️ 핵심 적용 규칙:\n1. GP1 위치 주입: 서울=${kbpiSeoulOffice} / 인천=${kbpiIncheonOffice} (대상자별 50~80m 미세 분산)\n2. 신상정보 등록(010 휴대폰 / 02·032 일반전화 자동 분기) 및 SQ1 전 항목 '모두 없다'\n3. 시트 구입경험('있음' 브랜드 / '없음') 정합 반영 및 품목별 맞춤 추천이유 기재\n4. 1인당 목표 시간(약 ${Number(currentCampaign?.kbpiPolicy?.targetLoiMinutes ?? 7)}분 · 문항 난이도 가중 랜덤 분산) 적용\n5. ${safetyGuard ? '🛡️ 최종 제출 직전(ZQ6) 화면에서 안전 대기' : '✅ 최종 제출 클릭까지 진행하여 100% [조사완료] 처리 (완료직전 대기자 포함)'}\n\n계속하시겠습니까?`;
     } else if (isMetrixSeoul) {
       const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} ${b.companyName}(${b.accountKey || '2010'})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}건` : '');
       confirmMsg = `[2026년 서울시 소상공인 사업체 패널조사(5차) - svyA115.asp(99%) 안전 대기 배치]\n선택된 사업체 ${targets.length}건(${targetNameList})에 대해 순차 배치 자동화를 시작합니다.\n\n🛡️ 핵심 안전 규칙:\n1. 2개 계정(2010 송준희 / 2016 정소영) 사업체별 전용 URL로 독립 진입\n2. 2025년 기입력 수치(C3 매출·영업비용 등) 자동 역산 및 전 문항 정합성 보장\n3. svyA115.asp(99%, 개인정보 동의서 화면) 도달 시 100% 즉시 정지 (절대 완료 처리 안 함)\n4. 매 사업체 응답 완료 즉시 구글 스프레드시트(gid=506086780, 시트2) 및 엑셀(.xlsx) 자동 기록\n\n계속하시겠습니까?`;

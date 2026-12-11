@@ -1748,6 +1748,103 @@ export function seedInitialCampaigns({
       console.warn('[CampaignSeeder] K-BPI 6801000002586 캠페인 시드 경고:', kbpi3Err.message);
     }
 
+    // [KMAC] 2027년 한국산업의브랜드파워(K-BPI) 조사 (6703000004357 · 권정애 · 서울 60명 / 인천 100명 총 160명) 자동 시드
+    try {
+      const kbpi4CampId = 'camp_kmac_kbpi_6703000004357';
+      const kbpi4File = 'quota_kmac_kbpi_6703000004357.json';
+      const seedKbpi4DirectPath = path.join(quotasDir, kbpi4File);
+      const kbpi4Path = resolveQuotaReadPath(kbpi4File, quotasDir);
+      if (fs.existsSync(kbpi4Path)) {
+        const kbpi4Json = JSON.parse(fs.readFileSync(kbpi4Path, 'utf-8'));
+        const seedKbpi4Json = fs.existsSync(seedKbpi4DirectPath)
+          ? JSON.parse(fs.readFileSync(seedKbpi4DirectPath, 'utf-8'))
+          : kbpi4Json;
+        const kbpi4List = kbpi4Json.data || kbpi4Json.items || [];
+        const seedKbpi4List = seedKbpi4Json.data || seedKbpi4Json.items || kbpi4List;
+        if (kbpi4List.length > 0) {
+          const allNow4 = CampaignStore.getAllCampaigns();
+          const existingKbpi4 = allNow4.find(c => c.id === kbpi4CampId);
+          const baseKbpiCamp = allNow4.find(c => c.id === 'camp_kmac_kbpi_5911000005645');
+          const inheritedProxy = baseKbpiCamp?.kbpiPolicy?.proxyServer || process.env.KBPI_PROXY_SERVER || '';
+          const defaultKbpi4Policy = {
+            pilotStopAtStep: 'FINAL_GATE',
+            pilotStopMigratedV31: true,
+            usageRateCalibratedV35: true,
+            loi7mMigratedV1: true,
+            seoulOfficeCalibratedV1: true,
+            ...(seedKbpi4Json.categoryRateOverrides ? { categoryRateOverrides: seedKbpi4Json.categoryRateOverrides } : {}),
+            stopBeforeFinalSubmit: true,
+            targetLoiMinutes: 7,
+            purchaseYesRate: 90,
+            unaided4thBrandRate: 35,
+            aidedExtraMin: 2,
+            aidedExtraMax: 4,
+            q6NoRate: 80,
+            teenAutoNoneUnfitCategories: true,
+            autoSyncGoogleSheet: true,
+            customFoodLivingChannels: '편의점, 동네슈퍼, 이마트, 쿠팡, 홈플러스, 롯데마트, GS25, CU, 컬리, 네이버쇼핑',
+            proxyServer: inheritedProxy
+          };
+          const kbpi4Desc = 'KMA Research CAPI(ID:230) · 면접원 권정애 · 서울 구로·강서·양천구청 / 인천 부평구청·인천시청 미세분산 GPS · 품목별 구입경험 연동 · 성별·연령대 구분자 분할 배치';
+          if (!existingKbpi4) {
+            CampaignStore.createCampaign({
+              id: kbpi4CampId,
+              title: '[KMAC] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 6703000004357 (권정애 · 서울 60 · 인천 100 / 총 160명)',
+              description: kbpi4Desc,
+              quotaType: 'b2c',
+              surveyType: 'kmac_kbpi',
+              loginId: '6703000004357',
+              loginPw: '6703000004357',
+              surveyorName: '6703000004357',
+              googleSheetUrl: 'https://docs.google.com/spreadsheets/d/16XEpH7ru9A3eBpEHQqYm3cd3sMUWNBxqD-1tXoCR8Hg/edit?gid=1343468278#gid=1343468278',
+              quotaSourceFile: kbpi4File,
+              kbpiPolicy: defaultKbpi4Policy,
+              hasMasterBlueprint: true,
+              guidelineConfig: {
+                surveyUrl: 'https://isurvey.kmaresearch.co.kr/sy/login',
+                engine: 'kmac_kbpi',
+                headless: true
+              },
+              quotaDatabase: kbpi4List
+            });
+          } else if (!Array.isArray(existingKbpi4.quotaDatabase) || existingKbpi4.quotaDatabase.length === 0) {
+            CampaignStore.updateCampaign(kbpi4CampId, {
+              description: kbpi4Desc,
+              quotaDatabase: kbpi4List,
+              quotaSourceFile: kbpi4File,
+              kbpiPolicy: existingKbpi4.kbpiPolicy || defaultKbpi4Policy,
+              hasMasterBlueprint: true
+            });
+          } else {
+            let kbpi4NeedUpdate = existingKbpi4.description !== kbpi4Desc;
+            let nextKbpi4Policy = existingKbpi4.kbpiPolicy ? { ...existingKbpi4.kbpiPolicy } : { ...defaultKbpi4Policy };
+            const seed4ByUid = new Map(seedKbpi4List.map(x => [String(x.uid || '').trim(), x]));
+            for (const row of existingKbpi4.quotaDatabase) {
+              const seedRow = seed4ByUid.get(String(row.uid || '').trim());
+              if (!seedRow) continue;
+              for (const fk of ['education', 'job', 'householdIncome', 'maritalStatus', 'familySize', 'childrenCount', 'surveyDistrict', 'surveyDong']) {
+                if (!row[fk] && seedRow[fk]) {
+                  row[fk] = seedRow[fk];
+                  kbpi4NeedUpdate = true;
+                }
+              }
+            }
+            if (kbpi4NeedUpdate) {
+              CampaignStore.updateCampaign(kbpi4CampId, {
+                description: kbpi4Desc,
+                quotaDatabase: existingKbpi4.quotaDatabase,
+                quotaSourceFile: existingKbpi4.quotaSourceFile || kbpi4File,
+                kbpiPolicy: nextKbpi4Policy,
+                hasMasterBlueprint: true
+              });
+            }
+          }
+        }
+      }
+    } catch (kbpi4Err) {
+      console.warn('[CampaignSeeder] K-BPI 6703000004357 캠페인 시드 경고:', kbpi4Err.message);
+    }
+
     // [한국갤럽] 2025년 기준 농업고용인력 실태조사 (양주 안재은 40878 · 동두천 김미경 47837 · 서울과천광주 이설이 2283 · 서울 손순천 47736 · 수원성남오산 한상희 25621 = 경영체 221건 + 내국인 근로자 58건, 총 279건) 자동 시드
     try {
       const agriCampId = 'camp_gallup_agriwork_2025';
