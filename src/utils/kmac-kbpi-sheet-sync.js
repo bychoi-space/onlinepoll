@@ -183,9 +183,23 @@ export function resolveKbpiExpectedGpsLabel(region = '서울', loginId = '', sur
 export function normalizeKbpiAdminDong(surveyDistrict = '', rawDong = '', seed = 1) {
   const cleanDong = String(rawDong || '').trim();
   const distProf = KBPI_DISTRICT_PROFILES[String(surveyDistrict || '').trim()];
+  if (cleanDong && distProf && Array.isArray(distProf.dongs) && distProf.dongs.includes(cleanDong)) {
+    return cleanDong;
+  }
   if (cleanDong && KBPI_SHORTHAND_DONG_MAP[cleanDong]) {
     const arr = KBPI_SHORTHAND_DONG_MAP[cleanDong];
     return arr[Math.abs(Number(seed) || 1) % arr.length];
+  }
+  if (cleanDong && distProf && Array.isArray(distProf.dongs) && distProf.dongs.length > 0) {
+    const stem = cleanDong.replace(/동$/, '');
+    if (stem.length >= 1) {
+      const matchedDongs = distProf.dongs.filter(
+        d => d.startsWith(stem) && /^(\d+|본|[0-9·.]+)동$/.test(d.slice(stem.length))
+      );
+      if (matchedDongs.length > 0) {
+        return matchedDongs[Math.abs(Number(seed) || 1) % matchedDongs.length];
+      }
+    }
   }
   if (cleanDong) return cleanDong;
   if (distProf && Array.isArray(distProf.dongs) && distProf.dongs.length > 0) {
@@ -1294,14 +1308,16 @@ export function parseKbpiWorkbookAndMerge({
     );
 
     const isJungJaeJung = uid === 'Q2620100101769';
-    const sheetEdu = (!ignoreStaleSheetMetaAndBrands && eduCol >= 0) ? String(row[eduCol] ?? '').trim() : '';
-    const sheetJob = (!ignoreStaleSheetMetaAndBrands && jobCol >= 0) ? String(row[jobCol] ?? '').trim() : '';
-    const sheetIncome = (!ignoreStaleSheetMetaAndBrands && incomeCol >= 0) ? String(row[incomeCol] ?? '').trim() : '';
-    const sheetMarital = (!ignoreStaleSheetMetaAndBrands && maritalCol >= 0) ? String(row[maritalCol] ?? '').trim() : '';
-    const sheetFamily = (!ignoreStaleSheetMetaAndBrands && familyCol >= 0) ? String(row[familyCol] ?? '').trim() : '';
-    const sheetChild = (!ignoreStaleSheetMetaAndBrands && childCol >= 0) ? String(row[childCol] ?? '').trim() : '';
-    const sheetDist = (!ignoreStaleSheetMetaAndBrands && distCol >= 0) ? String(row[distCol] ?? '').trim() : '';
-    const sheetDong = (!ignoreStaleSheetMetaAndBrands && dongCol >= 0) ? String(row[dongCol] ?? '').trim() : '';
+    const lockCompletedMeta = prevRank >= 5 && prevHasScannedCats;
+    const ignoreSheetDemographics = (isSheetRowUnscanned && prevRank < 2 && prevWasBlankOrAgeChanged) || lockCompletedMeta;
+    const sheetEdu = (!ignoreSheetDemographics && eduCol >= 0) ? String(row[eduCol] ?? '').trim() : '';
+    const sheetJob = (!ignoreSheetDemographics && jobCol >= 0) ? String(row[jobCol] ?? '').trim() : '';
+    const sheetIncome = (!ignoreSheetDemographics && incomeCol >= 0) ? String(row[incomeCol] ?? '').trim() : '';
+    const sheetMarital = (!ignoreSheetDemographics && maritalCol >= 0) ? String(row[maritalCol] ?? '').trim() : '';
+    const sheetFamily = (!ignoreSheetDemographics && familyCol >= 0) ? String(row[familyCol] ?? '').trim() : '';
+    const sheetChild = (!ignoreSheetDemographics && childCol >= 0) ? String(row[childCol] ?? '').trim() : '';
+    const sheetDist = (!lockCompletedMeta && distCol >= 0) ? String(row[distCol] ?? '').trim() : '';
+    const sheetDong = (!lockCompletedMeta && dongCol >= 0) ? String(row[dongCol] ?? '').trim() : '';
 
     const demo = enrichKbpiRespondentDemographics({
       seq,
