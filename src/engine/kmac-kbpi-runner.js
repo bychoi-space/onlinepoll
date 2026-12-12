@@ -2856,8 +2856,9 @@ export async function runKmacKbpiSurvey({
           continue;
         }
 
-        // WorkerCheck(IDENTITY -> CHECK) 비동기 응답 및 자동 페이지 전환 대기 (최대 16초)
+        // WorkerCheck(IDENTITY -> CHECK) 비동기 응답 및 자동 페이지 전환 대기 (최대 16초, 일시 연결 오류 시 최대 3회 자동 재시도)
         let workerErr = '';
+        let transientConnRetry = 0;
         for (let wIdx = 0; wIdx < 32; wIdx++) {
           await surveyPage.waitForTimeout(500);
           const checkState = await activeTarget.evaluate(() => {
@@ -2872,7 +2873,10 @@ export async function runKmacKbpiSurvey({
             const resMsg = resBox ? (resBox.innerText || '').replace(/\s+/g, ' ').trim() : '';
             const btnDisabled = Boolean(wBox.querySelector('.worker-api-submit')?.disabled);
             return { transitioned: false, jqSaved, resVisible, isSuccess, resMsg, btnDisabled };
-          }).catch(() => ({ transitioned: true }));
+          }).catch(evalErr => {
+            console.warn('[WOKERD_DUP 상태 조회 경고]', evalErr.message);
+            return { transitioned: true };
+          });
 
           if (checkState.transitioned) break;
           if (checkState.jqSaved) {
@@ -2881,6 +2885,29 @@ export async function runKmacKbpiSurvey({
             break;
           }
           if (checkState.resVisible && !checkState.isSuccess && !checkState.btnDisabled && checkState.resMsg) {
+            if (/연결 상태를 확인/i.test(checkState.resMsg) && transientConnRetry < 3) {
+              transientConnRetry++;
+              emitLog(`[신상명세 AJAX 일시 지연 재시도 ${transientConnRetry}/3] #${seq} ${respondentName}(${phone})...`, 'warn', 'PROFILE_RETRY');
+              await surveyPage.waitForTimeout(1200);
+              const reclicked = await activeTarget.evaluate(() => {
+                const wBox = document.querySelector('[question-name="WOKERD_DUP"]');
+                const resBox = wBox?.querySelector('.worker-api-result');
+                if (resBox) resBox.textContent = '';
+                const btn = wBox?.querySelector('.worker-api-submit');
+                if (btn && !btn.disabled) {
+                  btn.click();
+                  return true;
+                }
+                return false;
+              }).catch(reErr => {
+                console.warn('[WOKERD_DUP 재클릭 경고]', reErr.message);
+                return false;
+              });
+              if (reclicked) {
+                wIdx = -1;
+                continue;
+              }
+            }
             workerErr = checkState.resMsg;
             break;
           }
