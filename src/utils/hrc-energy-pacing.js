@@ -263,12 +263,33 @@ const HANJA_CHAR_TO_HANGUL = {
   奇: '기', 房: '방', 王: '왕', 琴: '금', 玉: '옥', 陸: '육', 印: '인'
 };
 
+function decodeHtmlEntitiesForHrcName(input = '') {
+  return String(input || '')
+    .replace(/&(?:sim|tilde);/gi, '~')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&middot;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '(')
+    .replace(/&gt;/gi, ')')
+    .replace(/&(?:quot|apos);/gi, ' ')
+    .replace(/&#(\d+);/g, (_, dec) => {
+      const code = parseInt(dec, 10);
+      return Number.isFinite(code) && code >= 32 ? String.fromCharCode(code) : ' ';
+    })
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
+      const code = parseInt(hex, 16);
+      return Number.isFinite(code) && code >= 32 ? String.fromCharCode(code) : ' ';
+    })
+    .replace(/&[a-z0-9]+;/gi, ' ');
+}
+
 export function containsHrcDisallowedNameChars(raw = '') {
-  return HRC_DISALLOWED_NAME_REGEX.test(String(raw || ''));
+  const s = String(raw || '');
+  return HRC_DISALLOWED_NAME_REGEX.test(s) || /&[a-z0-9#]+;/i.test(s);
 }
 
 export function sanitizeHrcKoreanEnglishName(raw = '', fallback = '') {
-  let s = String(raw || '').trim();
+  let s = decodeHtmlEntitiesForHrcName(raw).trim();
   if (!s) {
     return fallback ? sanitizeHrcKoreanEnglishName(fallback, '') : '';
   }
@@ -284,10 +305,19 @@ export function sanitizeHrcKoreanEnglishName(raw = '', fallback = '') {
       : ch;
   }
 
-  const cleaned = mapped
+  let cleaned = mapped
     .replace(new RegExp(HRC_DISALLOWED_NAME_REGEX.source, 'g'), '')
     .replace(/\s+/g, ' ')
     .trim();
+
+  // RPS "완성형 한글 또는 영문으로 입력해 주세요" 제약: 숫자·기호만 남은 경우(예: "59", "1~21") '동'을 붙여 한글 포함 보장
+  if (cleaned && cleaned !== '-' && !/[가-힣a-zA-Z]/.test(cleaned)) {
+    if (/\d/.test(cleaned)) {
+      cleaned = `${cleaned}동`;
+    } else {
+      cleaned = '';
+    }
+  }
 
   if (cleaned) return cleaned;
   if (fallback && fallback !== raw) {

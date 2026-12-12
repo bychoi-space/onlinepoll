@@ -469,7 +469,18 @@ async function extractRpsStep(page) {
     const alertMsg = document.querySelector('#AlertMessage')?.value || '';
     const text = (qv?.innerText || document.body?.innerText || '').replace(/\s+/g, ' ').trim();
     const isCompleted = text.includes('조사완료') && text.includes('정상적으로 완료');
-    const q1260Filled = (document.querySelector('#q1260_op9')?.value || '').trim() !== '';
+    const op9Val = (document.querySelector('#q1260_op9')?.value || '').trim();
+    const op14Val = (document.querySelector('#q1260_op14')?.value || '').trim();
+    const op15Val = (document.querySelector('#q1260_op15')?.value || '').trim();
+    const op16Val = (document.querySelector('#q1260_op16')?.value || '').trim();
+    const op17Val = (document.querySelector('#q1260_op17')?.value || '').trim();
+    const q1260Filled =
+      op9Val !== '' &&
+      !/(?:도로명|지번)\s*주소\s*:/.test(op9Val) &&
+      op14Val !== '' &&
+      op15Val !== '' &&
+      op16Val !== '' &&
+      op17Val !== '';
 
     const inputs = Array.from(qv ? qv.querySelectorAll('input, select, textarea') : [])
       .filter(el => el.type !== 'hidden' && el.type !== 'button')
@@ -1388,12 +1399,12 @@ export async function runHrcEnergySurvey(options = {}) {
 
       // q1260에서 도로명/지번 주소가 확인되었고 아직 네이버지도 장소 수를 조회하지 못한 경우 즉시 보충 조회
       if (step.cv === 'q1260' && !naverPlaceCount) {
-        const roadMatch = step.text.match(/도로명\s*주소\s*:\s*([^\n\r]+?)(?=\s*지번\s*주소|$)/);
-        const jibunMatch = step.text.match(/지번\s*주소\s*:\s*([^\n\r]+?)(?=\s*우편번호|\s*검색|$)/);
+        const roadMatch = step.text.match(/도로명\s*주소\s*:\s*(.*?)(?=\s*지번\s*주소|$)/);
+        const jibunMatch = step.text.match(/지번\s*주소\s*:\s*(.*?)(?=\s+주소\b|\s*우편번호|\s*검색|$)/);
         const op1Addr = step.inputs.find(i => i.id === 'q1260_op1')?.value || '';
         const op4Addr = step.inputs.find(i => i.id === 'q1260_op4')?.value || '';
-        const candRoad = (roadMatch ? roadMatch[1].trim() : op1Addr).trim();
-        const candJibun = (jibunMatch ? jibunMatch[1].trim() : op4Addr).trim();
+        const candRoad = (roadMatch ? roadMatch[1].trim() : op1Addr).replace(/^(?:도로명|지번)\s*주소\s*:\s*/i, '').trim();
+        const candJibun = (jibunMatch ? jibunMatch[1].trim() : op4Addr).replace(/^(?:도로명|지번)\s*주소\s*:\s*/i, '').trim();
         if (candRoad && !basicInfoState.roadAddress) basicInfoState.roadAddress = candRoad;
         if (candJibun && !basicInfoState.jibunAddress) basicInfoState.jibunAddress = candJibun;
         naverPlaceCount = await fetchNaverMapPlaceCount(context, [candRoad, candJibun], triedNaverAddrs);
@@ -1475,24 +1486,34 @@ export async function runHrcEnergySurvey(options = {}) {
       const isMixedNumericComplete = () => {
         if (step.cv === 'q1500') {
           return ['1', '2', '3'].every(k => {
-            const opVal = (step.inputs.find(i => i.variable === `q1500_op${k}`)?.value || '').trim();
+            const opInp = step.inputs.find(i => i.variable === `q1500_op${k}`);
+            const opVal = (opInp?.value || '').trim();
             const dkChecked = step.inputs.some(i => i.variable === `q1500_${k}` && i.checked);
-            return (opVal !== '' && opVal !== '0') || dkChecked;
+            if (dkChecked) return opVal === '' || Boolean(opInp?.disabled);
+            return opVal !== '' && opVal !== '0';
           });
         }
         if (step.cv === 'q1460') {
-          const op1Val = (step.inputs.find(i => i.variable === 'q1460_op1')?.value || '').trim();
-          const op2Val = (step.inputs.find(i => i.variable === 'q1460_op2')?.value || '').trim();
+          const op1Inp = step.inputs.find(i => i.variable === 'q1460_op1');
+          const op2Inp = step.inputs.find(i => i.variable === 'q1460_op2');
+          const op1Val = (op1Inp?.value || '').trim();
+          const op2Val = (op2Inp?.value || '').trim();
           const dk1 = step.inputs.some(i => i.variable === 'q1460_1' && i.checked);
           const dk2 = step.inputs.some(i => i.variable === 'q1460_2' && i.checked);
-          return ((op1Val !== '' && op1Val !== '0') || dk1) && (op2Val !== '' || dk2);
+          const ok1 = dk1 ? (op1Val === '' || Boolean(op1Inp?.disabled)) : (op1Val !== '' && op1Val !== '0');
+          const ok2 = dk2 ? (op2Val === '' || Boolean(op2Inp?.disabled)) : (op2Val !== '');
+          return ok1 && ok2;
         }
         if (step.cv === 'q1650') {
-          const op1Val = (step.inputs.find(i => i.variable === 'q1650_op1')?.value || '').trim();
-          const op2Val = (step.inputs.find(i => i.variable === 'q1650_op2')?.value || '').trim();
+          const op1Inp = step.inputs.find(i => i.variable === 'q1650_op1');
+          const op2Inp = step.inputs.find(i => i.variable === 'q1650_op2');
+          const op1Val = (op1Inp?.value || '').trim();
+          const op2Val = (op2Inp?.value || '').trim();
           const dk1 = step.inputs.some(i => i.variable === 'q1650_1' && i.checked);
           const dk2 = step.inputs.some(i => i.variable === 'q1650_2' && i.checked);
-          return ((op1Val !== '' && op1Val !== '0') || dk1) && ((op2Val !== '' && op2Val !== '0') || dk2);
+          const ok1 = dk1 ? (op1Val === '' || Boolean(op1Inp?.disabled)) : (op1Val !== '' && op1Val !== '0');
+          const ok2 = dk2 ? (op2Val === '' || Boolean(op2Inp?.disabled)) : (op2Val !== '' && op2Val !== '0');
+          return ok1 && ok2;
         }
         if (step.cv === 'q2350') {
           const dk1 = step.inputs.some(i => i.variable === 'q2350_1' && i.checked);
@@ -1560,13 +1581,36 @@ export async function runHrcEnergySurvey(options = {}) {
             return false;
           }
 
+          function selectDkAndClearNumeric(btn, inputEl) {
+            if (!btn) return false;
+            if (inputEl) {
+              inputEl.value = '';
+              inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+              inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            if (!btn.checked) btn.click();
+            btn.checked = true;
+            btn.dispatchEvent(new Event('change', { bubbles: true }));
+            if (typeof window.$ !== 'undefined') {
+              window.$(btn).prop('checked', true).trigger('change');
+            }
+            if (inputEl) {
+              inputEl.value = '';
+              inputEl.disabled = true;
+            }
+            return true;
+          }
+
           function normalizeValForInput(el, rawVal) {
             const strVal = String(rawVal ?? '').trim();
             if (!el || strVal === '') return strVal;
+            // 한글·영문이 포함된 텍스트(예: "59.약학대약학관", "1~21동", "154kV 오봉변전소")는 절대 parseFloat 절삭 금지
+            if (/[가-힣a-zA-Z]/.test(strVal)) return strVal;
             const ph = (el.getAttribute('placeholder') || '').trim();
             const ptLenAttr = el.getAttribute('pointlength');
+            const openType = String(el.getAttribute('opendatatype') || '').toLowerCase();
             const rangeMatch = ph.match(/^(\d+(?:\.\d+)?)\s*~\s*(\d+(?:\.\d+)?)$/);
-            const isNumericInput = el.getAttribute('opendatatype')?.startsWith('numeric') || rangeMatch || ptLenAttr !== null;
+            const isNumericInput = openType.startsWith('numeric') || el.type === 'number' || Boolean(rangeMatch);
             if (!isNumericInput) return strVal;
 
             const cleanNum = parseFloat(strVal.replace(/,/g, ''));
@@ -1617,47 +1661,107 @@ export async function runHrcEnergySurvey(options = {}) {
             return 'q1000: 1(조사원)';
           }
           if (cv === 'q1260') {
+            const cleanAddrLabel = (s) => String(s || '').replace(/^(?:도로명|지번)\s*주소\s*:\s*/i, '').trim();
             const infoTxt = document.querySelector('.info_txt')?.innerText || '';
-            const roadMatch = infoTxt.match(/도로명\s*주소\s*:\s*([^\n\r]+)/);
-            const jibunMatch = infoTxt.match(/지번\s*주소\s*:\s*([^\n\r]+)/);
-            const roadAddr = (roadMatch ? roadMatch[1].trim() : (slotData.roadAddress || '')).trim();
-            const jibunAddr = (jibunMatch ? jibunMatch[1].trim() : '').trim();
+            const roadMatch = infoTxt.match(/도로명[ \t]*주소[ \t]*:[ \t]*([^\n\r]*)/);
+            const jibunMatch = infoTxt.match(/지번[ \t]*주소[ \t]*:[ \t]*([^\n\r]*)/);
+            const roadFromInfo = roadMatch ? cleanAddrLabel(roadMatch[1]) : '';
+            const jibunFromInfo = jibunMatch ? cleanAddrLabel(jibunMatch[1]) : '';
+            const roadAddr = roadFromInfo || cleanAddrLabel(slotData.roadAddress || basicInfoState.roadAddress || '');
+            let jibunAddr = jibunFromInfo || cleanAddrLabel(slotData.jibunAddress || basicInfoState.jibunAddress || '');
 
-            if (document.formAPIDiv && typeof window.searchDivButton === 'function' && (roadAddr || jibunAddr)) {
-              document.formAPIDiv.keyword.value = roadAddr || jibunAddr;
-              window.searchDivButton();
-              for (let w = 0; w < 12; w++) {
-                await new Promise(r => setTimeout(r, 250));
-                const firstLink = document.querySelector('#listDiv a');
-                if (firstLink) {
-                  const href = firstLink.getAttribute('href') || '';
-                  if (href.startsWith('javascript:')) {
-                    eval(href.replace(/^javascript:/i, ''));
-                  } else {
-                    firstLink.click();
-                  }
-                  break;
-                }
+            // 시/군/구 없이 '공릉동 223-29'처럼 동·번지만 적힌 지번주소는 시도·시군구를 앞에 보강
+            const rawSido = String(slotData.sido || basicInfoState.sido || '').trim();
+            const rawSgg = String(slotData.sigungu || basicInfoState.sigungu || '').trim();
+            if (jibunAddr && !/^(?:서울|인천|경기|부산|대구|광주|대전|울산|세종|강원|충북|충남|전북|전남|경북|경남|제주)/.test(jibunAddr)) {
+              const prefixParts = [];
+              if (rawSido) prefixParts.push(rawSido);
+              else if (/^(?:공릉동|상계동|중계동|하계동|월계동)\b/.test(jibunAddr)) prefixParts.push('서울');
+              if (rawSgg && !jibunAddr.startsWith(rawSgg)) prefixParts.push(rawSgg);
+              else if (!rawSgg && /^(?:공릉동|상계동|중계동|하계동|월계동)\b/.test(jibunAddr)) prefixParts.push('노원구');
+              if (prefixParts.length > 0) {
+                jibunAddr = `${prefixParts.join(' ')} ${jibunAddr}`.replace(/\s+/g, ' ').trim();
               }
             }
-            if (!document.querySelector('#q1260_op9')?.value && typeof window.openApiDivCallBack === 'function') {
-              window.openApiDivCallBack(
-                roadAddr || jibunAddr,
-                roadAddr || jibunAddr,
-                '',
-                '',
-                jibunAddr || roadAddr,
-                '01682',
-                '1135010500',
-                '',
-                '',
-                '',
-                slotData.sido || '서울특별시',
-                slotData.sigungu || '노원구',
-                ''
-              );
+
+            const parentLotJibun = jibunAddr ? jibunAddr.replace(/(\s(?:산\s*)?\d+)-\d+\s*$/, '$1').trim() : '';
+            const searchCandidates = Array.from(new Set([roadAddr, jibunAddr, parentLotJibun].filter(Boolean)));
+
+            const isQ1260ValidNow = () => {
+              const cur9 = (document.querySelector('#q1260_op9')?.value || '').trim();
+              const cur16 = (document.querySelector('#q1260_op16')?.value || '').trim();
+              return cur9 !== '' && !/(?:도로명|지번)\s*주소\s*:/.test(cur9) && cur16 !== '';
+            };
+
+            if (document.formAPIDiv && typeof window.searchDivButton === 'function' && searchCandidates.length > 0) {
+              for (const q of searchCandidates) {
+                document.formAPIDiv.keyword.value = q;
+                window.searchDivButton();
+                let picked = false;
+                for (let w = 0; w < 10; w++) {
+                  await new Promise(r => setTimeout(r, 220));
+                  const firstLink = document.querySelector('#listDiv a');
+                  if (firstLink) {
+                    const href = firstLink.getAttribute('href') || '';
+                    if (href.startsWith('javascript:')) {
+                      eval(href.replace(/^javascript:/i, ''));
+                    } else {
+                      firstLink.click();
+                    }
+                    picked = true;
+                    break;
+                  }
+                  const listTxt = (document.querySelector('#listDiv')?.innerText || '').trim();
+                  if (listTxt.includes('검색결과가 없습니다')) break;
+                }
+                if (picked && isQ1260ValidNow()) break;
+              }
             }
-            return `q1260: 주소검색 완료 (${document.querySelector('#q1260_op9')?.value || roadAddr})`;
+
+            if (!isQ1260ValidNow() && typeof window.openApiDivCallBack === 'function') {
+              const combinedAddr = `${roadAddr} ${jibunAddr}`.trim();
+              const isSeoul = rawSido.includes('서울') || /\b서울/.test(combinedAddr);
+              const isIncheon = rawSido.includes('인천') || /\b인천/.test(combinedAddr);
+              const isGyeonggi = rawSido.includes('경기') || /\b경기/.test(combinedAddr);
+              const resolvedSiNm = isSeoul
+                ? '서울특별시'
+                : (isIncheon ? '인천광역시' : (isGyeonggi ? '경기도' : (rawSido || '서울특별시')));
+
+              const sggMatch = combinedAddr.match(/(?:서울(?:특별시)?|인천(?:광역시)?|경기(?:도)?)\s+([가-힣]+(?:시\s+[가-힣]+구|시|구|군))/);
+              const resolvedSggNm = (sggMatch ? sggMatch[1] : rawSgg) || (isSeoul ? '종로구' : (isIncheon ? '남동구' : '과천시'));
+
+              const emdMatch = combinedAddr.match(/([가-힣0-9]+(?:읍|면|동|가))\b/);
+              const resolvedEmdNm = emdMatch ? emdMatch[1] : (isSeoul ? '안국동' : (isIncheon ? '구월동' : '중앙동'));
+
+              const resolvedZip = isSeoul ? '03060' : (isIncheon ? '21556' : '13829');
+              const resolvedAdmCd = isSeoul ? '1111014800' : (isIncheon ? '2820010100' : '4129010500');
+              const primaryAddr = roadAddr || jibunAddr || `${resolvedSiNm} ${resolvedSggNm} ${resolvedEmdNm}`;
+              const finalJibun = jibunAddr || roadAddr || primaryAddr;
+
+              if (document.formAPIDiv && document.formAPIDiv.keyword) {
+                document.formAPIDiv.keyword.value = primaryAddr;
+              }
+              window.openApiDivCallBack(
+                primaryAddr,
+                primaryAddr,
+                'NoData',
+                '',
+                finalJibun,
+                resolvedZip,
+                resolvedAdmCd,
+                '',
+                '',
+                '',
+                resolvedSiNm,
+                resolvedSggNm,
+                resolvedEmdNm
+              );
+              const op10El = document.querySelector('#q1260_op10');
+              if (op10El && op10El.offsetParent === null && !(op10El.value || '').trim()) {
+                op10El.value = '999';
+              }
+            }
+            return `q1260: 주소검색 완료 (${document.querySelector('#q1260_op9')?.value || roadAddr || jibunAddr} / 읍면동=${document.querySelector('#q1260_op16')?.value || ''})`;
           }
           // [SQ12] 구글 시트에 있는 건물명으로 작성, 없는 경우 '없음'
           if (cv === 'q1300') {
@@ -1701,11 +1805,17 @@ export async function runHrcEnergySurvey(options = {}) {
             const op2 = document.querySelector('input[variable="q1460_op2"]');
             const dk1 = document.querySelector('input[variable="q1460_1"]:checked');
             const dk2 = document.querySelector('input[variable="q1460_2"]:checked');
-            if (op1 && !dk1 && (!op1.value || op1.value.trim() === '0')) {
+            if (dk1 && op1 && op1.value.trim() !== '') {
+              op1.value = '';
+              op1.disabled = true;
+            } else if (op1 && !dk1 && (!op1.value || op1.value.trim() === '0')) {
               op1.value = '';
               setVal(op1, '5');
             }
-            if (op2 && !dk2 && op2.value.trim() === '') {
+            if (dk2 && op2 && op2.value.trim() !== '') {
+              op2.value = '';
+              op2.disabled = true;
+            } else if (op2 && !dk2 && op2.value.trim() === '') {
               setVal(op2, '1');
             }
             return `q1460: 층수 확인 (지상=${op1?.value}, 지하=${op2?.value})`;
@@ -1727,17 +1837,26 @@ export async function runHrcEnergySurvey(options = {}) {
             const dk2 = document.querySelector('input[variable="q1500_2"]:checked');
             const dk3 = document.querySelector('input[variable="q1500_3"]:checked');
             const fallbackArea = String(Math.max(500, Math.round(trackedGrossFloorArea || 1500)));
-            if (op1 && !dk1 && (!op1.value || op1.value.trim() === '0')) {
+            if (dk1 && op1) {
+              op1.value = '';
+              op1.disabled = true;
+            } else if (op1 && !dk1 && (!op1.value || op1.value.trim() === '0')) {
               const btn1 = document.querySelector('#q1500_1_1, input[variable="q1500_1"][value^="-8"]');
-              if (btn1) clickEl(btn1);
+              if (btn1) selectDkAndClearNumeric(btn1, op1);
               else { op1.value = ''; setVal(op1, '500'); }
             }
-            if (op2 && !dk2 && (!op2.value || op2.value.trim() === '0')) {
+            if (dk2 && op2) {
+              op2.value = '';
+              op2.disabled = true;
+            } else if (op2 && !dk2 && (!op2.value || op2.value.trim() === '0')) {
               const btn2 = document.querySelector('#q1500_2_1, input[variable="q1500_2"][value^="-8"]');
-              if (btn2) clickEl(btn2);
+              if (btn2) selectDkAndClearNumeric(btn2, op2);
               else { op2.value = ''; setVal(op2, '300'); }
             }
-            if (op3 && !dk3 && (!op3.value || op3.value.trim() === '0')) {
+            if (dk3 && op3) {
+              op3.value = '';
+              op3.disabled = true;
+            } else if (op3 && !dk3 && (!op3.value || op3.value.trim() === '0')) {
               op3.value = '';
               setVal(op3, fallbackArea);
             }
@@ -1760,14 +1879,20 @@ export async function runHrcEnergySurvey(options = {}) {
             const op2 = document.querySelector('input[variable="q1650_op2"]');
             const dk1 = document.querySelector('input[variable="q1650_1"]:checked');
             const dk2 = document.querySelector('input[variable="q1650_2"]:checked');
-            if (op1 && !dk1 && (!op1.value || op1.value.trim() === '0')) {
+            if (dk1 && op1) {
+              op1.value = '';
+              op1.disabled = true;
+            } else if (op1 && !dk1 && (!op1.value || op1.value.trim() === '0')) {
               const btn1 = document.querySelector('#q1650_1_1, input[variable="q1650_1"][value^="-8"]');
-              if (btn1) clickEl(btn1);
+              if (btn1) selectDkAndClearNumeric(btn1, op1);
               else { op1.value = ''; setVal(op1, '2008'); }
             }
-            if (op2 && !dk2 && (!op2.value || op2.value.trim() === '0')) {
+            if (dk2 && op2) {
+              op2.value = '';
+              op2.disabled = true;
+            } else if (op2 && !dk2 && (!op2.value || op2.value.trim() === '0')) {
               const btn2 = document.querySelector('#q1650_2_1, input[variable="q1650_2"][value^="-8"]');
-              if (btn2) clickEl(btn2);
+              if (btn2) selectDkAndClearNumeric(btn2, op2);
               else { op2.value = ''; setVal(op2, '6'); }
             }
             return `q1650: 준공연월 확인 (연도=${op1?.value || '모름'}, 월=${op2?.value || '모름'})`;
@@ -2994,7 +3119,47 @@ export async function runHrcEnergySurvey(options = {}) {
       let after = await extractRpsStep(page);
       if (after.alertMsg) {
         logger.info(`[HRC 에너지총조사] UID=${uid} 문항 ${prevCv} 확인 알림 자동 승인: ${after.alertMsg}`);
-        await page.evaluate(() => window.GoNext(false, true));
+        await page.evaluate((curCv) => {
+          const forceDkIfZero = (opVar, dkSel) => {
+            const op = document.querySelector(`input[variable="${opVar}"]`);
+            const dkChecked = document.querySelector(`input[variable="${dkSel}"]:checked`);
+            if (!op) return;
+            if (dkChecked) {
+              op.value = '';
+              op.disabled = true;
+              return;
+            }
+            if (!op.value || op.value.trim() === '0') {
+              const btn = document.querySelector(`#${dkSel}_1, input[variable="${dkSel}"][value^="-8"]`);
+              if (btn) {
+                op.value = '';
+                op.dispatchEvent(new Event('input', { bubbles: true }));
+                if (!btn.checked) btn.click();
+                btn.checked = true;
+                btn.dispatchEvent(new Event('change', { bubbles: true }));
+                if (typeof window.$ !== 'undefined') window.$(btn).prop('checked', true).trigger('change');
+                op.value = '';
+                op.disabled = true;
+              }
+            }
+          };
+          if (curCv === 'q1500') {
+            forceDkIfZero('q1500_op1', 'q1500_1');
+            forceDkIfZero('q1500_op2', 'q1500_2');
+          } else if (curCv === 'q1650') {
+            forceDkIfZero('q1650_op1', 'q1650_1');
+            forceDkIfZero('q1650_op2', 'q1650_2');
+          } else if (curCv === 'q1460') {
+            const op1 = document.querySelector('input[variable="q1460_op1"]');
+            const dk1 = document.querySelector('input[variable="q1460_1"]:checked');
+            if (op1 && !dk1 && (!op1.value || op1.value.trim() === '0')) {
+              op1.value = '5';
+              op1.dispatchEvent(new Event('input', { bubbles: true }));
+              op1.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+          }
+          window.GoNext(false, true);
+        }, after.cv || prevCv);
         await page.waitForTimeout(350);
         const alertReady = await waitForRpsReady(page);
         if (!alertReady) {

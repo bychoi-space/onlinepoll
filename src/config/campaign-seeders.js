@@ -443,10 +443,17 @@ export function seedInitialCampaigns({
               rowDataCorrected = true;
               needUpdate = true;
             }
-            if (rowDataCorrected && (target.quotaStatus === 'error' || target.status === '오류' || target.error)) {
+            const existingErrMsg = String(target.lastError || target.error || '');
+            const isFixedRunnerBugError = /문항\s*q(?:1260|1300|1500)\s*검증\s*오류|3칸\s*연락처\(""\)/.test(existingErrMsg);
+            if (
+              (rowDataCorrected || isFixedRunnerBugError) &&
+              target.quotaStatus !== 'completed' &&
+              (target.quotaStatus === 'error' || target.status === '오류' || target.error || target.lastError)
+            ) {
               target.quotaStatus = 'ready';
               target.status = (target.progress && target.progress !== '0%') ? '진행중' : '대기';
               delete target.error;
+              delete target.lastError;
               delete target.substitutedByUid;
               needUpdate = true;
             }
@@ -644,8 +651,14 @@ export function seedInitialCampaigns({
               prev.contactName !== seedRow.contactName ||
               prev.phone !== seedRow.phone
             );
+            const prevBizErrMsg = String(prev.lastError || prev.error || '');
+            const isFixedBizRunnerBugError = /문항\s*q(?:1240|1300|1400)\s*검증\s*오류|3칸\s*연락처\(""\)/.test(prevBizErrMsg);
+            const clearCorrectedError = !nextDone && (rowDataCorrected || isFixedBizRunnerBugError) && (
+              prev.quotaStatus === 'error' || prev.status === '오류' || Boolean(prev.error || prev.lastError)
+            );
             if (
               rowDataCorrected ||
+              clearCorrectedError ||
               prev.quotaStatus !== (nextDone ? 'completed' : prev.quotaStatus) ||
               Boolean(prev.giftSigned) !== nextSigned ||
               prev.energySector !== 'commercial' ||
@@ -653,13 +666,10 @@ export function seedInitialCampaigns({
               prev.sq12BuildingName !== seedRow.sq12BuildingName ||
               prev.b11Raw !== seedRow.b11Raw ||
               prev.cookingFacilityLabel !== seedRow.cookingFacilityLabel ||
-              (nextDone && Boolean(prev.error))
+              (nextDone && Boolean(prev.error || prev.lastError))
             ) {
               changed = true;
             }
-            const clearCorrectedError = !nextDone && rowDataCorrected && (
-              prev.quotaStatus === 'error' || prev.status === '오류' || Boolean(prev.error)
-            );
             const mergedItem = {
               ...prev,
               ...seedRow,
@@ -673,7 +683,10 @@ export function seedInitialCampaigns({
               giftSignerPhone: seedRow.giftSignerPhone || prev.giftSignerPhone || seedRow.phone,
               giftStyleLabel: seedRow.giftStyleLabel || prev.giftStyleLabel || ''
             };
-            if (nextDone || clearCorrectedError) delete mergedItem.error;
+            if (nextDone || clearCorrectedError) {
+              delete mergedItem.error;
+              delete mergedItem.lastError;
+            }
             return mergedItem;
           });
           const mergedAllDone = mergedList.length > 0 && mergedList.every(x => x.quotaStatus === 'completed');

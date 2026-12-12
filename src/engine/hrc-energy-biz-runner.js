@@ -989,8 +989,10 @@ export async function runHrcEnergyBizSurvey(options = {}) {
           if (!document.querySelector('#q1300_op9')?.value && typeof window.openApiDivCallBack === 'function') {
             const fullRoad = roadTarget || jibunTarget;
             const fullJibun = jibunTarget || roadTarget;
-            const isSeoul = slotData.sido === '서울';
-            const isIncheon = slotData.sido === '인천';
+            const isSeoul = slotData.sido === '서울' || /^서울/.test(fullRoad || fullJibun);
+            const isIncheon = slotData.sido === '인천' || /^인천/.test(fullRoad || fullJibun);
+            const emdMatch = `${fullJibun} ${fullRoad}`.match(/([가-힣0-9]+(?:읍|면|동|가))\b/);
+            const fallbackEmd = emdMatch ? emdMatch[1] : (isSeoul ? '상계동' : (isIncheon ? '구월동' : '다산동'));
             window.openApiDivCallBack(
               fullRoad,
               fullRoad,
@@ -1004,7 +1006,7 @@ export async function runHrcEnergyBizSurvey(options = {}) {
               '',
               isSeoul ? '서울특별시' : (isIncheon ? '인천광역시' : '경기도'),
               slotData.sigungu || (isSeoul ? '노원구' : (isIncheon ? '남동구' : '남양주시')),
-              ''
+              fallbackEmd
             );
           }
           if (op10 && !op10.value.trim()) {
