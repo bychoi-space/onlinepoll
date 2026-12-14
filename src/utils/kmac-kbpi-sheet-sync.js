@@ -48,7 +48,8 @@ export const KBPI_GPS_BASES = {
   seoulEunpyeong: { lat: 37.602700, lng: 126.929117, label: '서울 은평구청' },
   seoulGangdong: { lat: 37.530125, lng: 127.123762, label: '서울 강동구청' },
   incheon: { lat: 37.456256, lng: 126.705206, label: '인천광역시청' },
-  incheonBupyeong: { lat: 37.507052, lng: 126.721852, label: '인천 부평구청' }
+  incheonBupyeong: { lat: 37.507052, lng: 126.721852, label: '인천 부평구청' },
+  incheonSeogu: { lat: 37.545472, lng: 126.675972, label: '인천 서구청' }
 };
 
 // Survey 230 M_CHECK 공식 행정동 목록
@@ -125,6 +126,15 @@ export const KBPI_INCHEON_BUPYEONG_DONGS = [
   '부개1동', '부개2동', '부개3동', '일신동', '십정1동', '십정2동'
 ];
 
+export const KBPI_INCHEON_SEOGU_DONGS = [
+  '검암경서동', '연희동', '청라1동', '청라2동', '청라3동',
+  '가정1동', '가정2동', '가정3동', '석남1동', '석남2동', '석남3동',
+  '신현원창동', '가좌1동', '가좌2동', '가좌3동', '가좌4동',
+  '검단동', '불로대곡동', '원당동', '당하동', '오류왕길동', '마전동', '아라동'
+];
+
+export const KBPI_INCHEON_SEOGU_4DONGS = ['청라1동', '가정1동', '석남1동', '가좌1동'];
+
 export const KBPI_DISTRICT_PROFILES = {
   '노원구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoul, dongs: KBPI_SEOUL_NOWON_DONGS },
   '구로구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulGuro, dongs: KBPI_SEOUL_GURO_DONGS },
@@ -135,7 +145,8 @@ export const KBPI_DISTRICT_PROFILES = {
   '은평구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulEunpyeong, dongs: KBPI_SEOUL_EUNPYEONG_DONGS },
   '강동구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulGangdong, dongs: KBPI_SEOUL_GANGDONG_DONGS },
   '남동구': { city: '인천', gpsBase: KBPI_GPS_BASES.incheon, dongs: KBPI_INCHEON_NAMDONG_DONGS },
-  '부평구': { city: '인천', gpsBase: KBPI_GPS_BASES.incheonBupyeong, dongs: KBPI_INCHEON_BUPYEONG_DONGS }
+  '부평구': { city: '인천', gpsBase: KBPI_GPS_BASES.incheonBupyeong, dongs: KBPI_INCHEON_BUPYEONG_DONGS },
+  '서구': { city: '인천', gpsBase: KBPI_GPS_BASES.incheonSeogu, dongs: KBPI_INCHEON_SEOGU_DONGS }
 };
 
 export const KBPI_SHORTHAND_DONG_MAP = {
@@ -148,6 +159,10 @@ export const KBPI_SHORTHAND_DONG_MAP = {
   '응암동': ['응암1동', '응암2동', '응암3동'],
   '불광동': ['불광1동', '불광2동'],
   '갈현동': ['갈현1동', '갈현2동'],
+  '청라동': ['청라1동', '청라2동', '청라3동'],
+  '가정동': ['가정1동', '가정2동', '가정3동'],
+  '석남동': ['석남1동', '석남2동', '석남3동'],
+  '가좌동': ['가좌1동', '가좌2동', '가좌3동', '가좌4동'],
   '부평동': ['부평1동', '부평2동', '부평3동', '부평4동', '부평5동', '부평6동'],
   '부개동': ['부개1동', '부개2동', '부개3동'],
   '간석동': ['간석1동', '간석2동', '간석3동', '간석4동']
@@ -156,6 +171,7 @@ export const KBPI_SHORTHAND_DONG_MAP = {
 export const KBPI_SEOUL_ACCOUNT_PROFILES = {
   '5911000005645': {
     district: '노원구',
+    incheonDistrict: '남동구',
     allowedSeoulDistricts: ['노원구'],
     allowedIncheonDistricts: ['남동구'],
     shortOffice: '노원구청',
@@ -168,6 +184,7 @@ export const KBPI_SEOUL_ACCOUNT_PROFILES = {
   },
   '6802000011999': {
     district: '구로구',
+    incheonDistrict: '남동구',
     allowedSeoulDistricts: ['구로구'],
     allowedIncheonDistricts: ['남동구'],
     shortOffice: '구로구청',
@@ -180,6 +197,7 @@ export const KBPI_SEOUL_ACCOUNT_PROFILES = {
   },
   '6801000002586': {
     district: '송파구',
+    incheonDistrict: '남동구',
     allowedSeoulDistricts: ['송파구'],
     allowedIncheonDistricts: ['남동구'],
     shortOffice: '송파구청',
@@ -192,6 +210,7 @@ export const KBPI_SEOUL_ACCOUNT_PROFILES = {
   },
   '6703000004357': {
     district: '구로구',
+    incheonDistrict: '남동구',
     allowedSeoulDistricts: ['구로구', '강서구', '양천구'],
     allowedIncheonDistricts: ['부평구', '남동구'],
     shortOffice: '구로·강서·양천구청',
@@ -205,14 +224,15 @@ export const KBPI_SEOUL_ACCOUNT_PROFILES = {
   '6509000006982': {
     surveyorLabel: '이계숙',
     district: '광진구',
+    incheonDistrict: '서구',
     allowedSeoulDistricts: ['광진구'],
-    allowedIncheonDistricts: ['남동구'],
+    allowedIncheonDistricts: ['서구'],
     preferredSeoulDongs: KBPI_SEOUL_GWANGJIN_4DONGS,
-    preferredIncheonDongs: KBPI_INCHEON_NAMDONG_4DONGS,
+    preferredIncheonDongs: KBPI_INCHEON_SEOGU_4DONGS,
     shortOffice: '광진구청',
     gpsLabel: '서울 광진구청',
     sheetGpsNote: 'gps 서울 광진구청',
-    incheonGpsNote: 'gps 인천 인천광역시청',
+    incheonGpsNote: 'gps 인천 서구청',
     lat: 37.538484,
     lng: 127.082293,
     dongs: KBPI_SEOUL_GWANGJIN_4DONGS
@@ -220,6 +240,7 @@ export const KBPI_SEOUL_ACCOUNT_PROFILES = {
   '5904000000069': {
     surveyorLabel: '편혜정',
     district: '은평구',
+    incheonDistrict: '남동구',
     allowedSeoulDistricts: ['은평구'],
     allowedIncheonDistricts: ['남동구'],
     preferredSeoulDongs: KBPI_SEOUL_EUNPYEONG_4DONGS,
@@ -246,7 +267,11 @@ export function resolveKbpiExpectedGpsLabel(region = '서울', loginId = '', sur
   if (distProf && ((isIncheon && distProf.city === '인천') || (!isIncheon && distProf.city === '서울'))) {
     return distProf.gpsBase.label;
   }
-  return isIncheon ? KBPI_GPS_BASES.incheon.label : resolveKbpiSeoulProfile(loginId).gpsLabel;
+  const accProf = resolveKbpiSeoulProfile(loginId);
+  if (isIncheon && accProf.incheonDistrict && KBPI_DISTRICT_PROFILES[accProf.incheonDistrict]) {
+    return KBPI_DISTRICT_PROFILES[accProf.incheonDistrict].gpsBase.label;
+  }
+  return isIncheon ? KBPI_GPS_BASES.incheon.label : accProf.gpsLabel;
 }
 
 export function normalizeKbpiAdminDong(surveyDistrict = '', rawDong = '', seed = 1) {
@@ -280,7 +305,7 @@ export function normalizeKbpiAdminDong(surveyDistrict = '', rawDong = '', seed =
 /**
  * 지역('서울' | '인천'), 조사원 계정 및 응답자 고유 시드 기반 조사구·조사동 결정
  * - 서울 = 계정별 지정 구청(5911=노원구 / 6802=구로구 / 6801=송파구 / 6703=구로·강서·양천구 / 6509=광진구 4개동 / 5904=은평구 4개동) 관내 행정동 분산
- * - 인천 = 남동구 또는 부평구 관내 행정동 분산 (6509는 남동구 4개동)
+ * - 인천 = 남동구·부평구·서구(6509=서구 4개동) 관내 행정동 분산
  */
 export function computeKbpiDistrictDong(region = '서울', finalId = '1', seq = 1, loginId = '', preferredDistrict = '') {
   const isIncheon = String(region || '').includes('인천');
@@ -297,8 +322,9 @@ export function computeKbpiDistrictDong(region = '서울', finalId = '1', seq = 
   const prefProf = KBPI_DISTRICT_PROFILES[pref];
   const seoulProf = resolveKbpiSeoulProfile(loginId);
   if (isIncheon) {
-    const dist = (prefProf && prefProf.city === '인천') ? pref : '남동구';
-    const dongs = (dist === '남동구' && Array.isArray(seoulProf.preferredIncheonDongs) && seoulProf.preferredIncheonDongs.length > 0)
+    const defIncheonDist = seoulProf.incheonDistrict || '남동구';
+    const dist = (prefProf && prefProf.city === '인천') ? pref : defIncheonDist;
+    const dongs = (dist === defIncheonDist && Array.isArray(seoulProf.preferredIncheonDongs) && seoulProf.preferredIncheonDongs.length > 0)
       ? seoulProf.preferredIncheonDongs
       : KBPI_DISTRICT_PROFILES[dist].dongs;
     return {

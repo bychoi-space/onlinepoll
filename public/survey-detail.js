@@ -20,7 +20,7 @@ import {
   renderKmacKbpiBlueprint,
   refreshKbpiBrandScanGuidePanel,
   collectKmacKbpiPolicyFromDom
-} from './modules/blueprint-kbpi.js?v=20261214_kbpi_4dong';
+} from './modules/blueprint-kbpi.js?v=20261214_kbpi_seogu';
 import {
   renderRelimForestryBlueprint,
   collectRelimForestryPolicyFromDom
@@ -6333,7 +6333,9 @@ async function initSurveyDetailPage() {
         '5904000000069': '은평구청'
       };
       const kbpiSeoulOffice = KBPI_SEOUL_OFFICE_CONFIRM_MAP[currentCampaign?.loginId] || '노원구청';
-      const kbpiIncheonOffice = currentCampaign?.loginId === '6703000004357' ? '부평구청·인천광역시청' : '인천광역시청';
+      const kbpiIncheonOffice = currentCampaign?.loginId === '6703000004357'
+        ? '부평구청·인천광역시청'
+        : (currentCampaign?.loginId === '6509000006982' ? '인천 서구청' : '인천광역시청');
       const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} ${b.name || b.companyName}(${b.region}·${b.gender}·${b.ageGroup})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}명` : '');
       confirmMsg = `[2027년 한국산업의브랜드파워(K-BPI) 조사 - 구분자별 안전 배치]\n📌 선택된 대상자 ${targets.length}명(${targetNameList})에 대해 순차 배치 자동화를 시작합니다.\n\n🛡️ 핵심 적용 규칙:\n1. GP1 위치 주입: 서울=${kbpiSeoulOffice} / 인천=${kbpiIncheonOffice} (대상자별 50~80m 미세 분산)\n2. 신상정보 등록(010 휴대폰 / 02·032 일반전화 자동 분기) 및 SQ1 전 항목 '모두 없다'\n3. 시트 구입경험('있음' 브랜드 / '없음') 정합 반영 및 품목별 맞춤 추천이유 기재\n4. 1인당 목표 시간(약 ${Number(currentCampaign?.kbpiPolicy?.targetLoiMinutes ?? 7)}분 · 문항 난이도 가중 랜덤 분산) 적용\n5. ${safetyGuard ? '🛡️ 최종 제출 직전(ZQ6) 화면에서 안전 대기' : '✅ 최종 제출 클릭까지 진행하여 100% [조사완료] 처리 (완료직전 대기자 포함)'}\n\n계속하시겠습니까?`;
     } else if (isMetrixSeoul) {
