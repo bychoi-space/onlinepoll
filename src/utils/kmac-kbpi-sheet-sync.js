@@ -44,6 +44,7 @@ export const KBPI_GPS_BASES = {
   seoulSongpa: { lat: 37.514544, lng: 127.105918, label: '서울 송파구청' },
   seoulGangseo: { lat: 37.550966, lng: 126.849532, label: '서울 강서구청' },
   seoulYangcheon: { lat: 37.516987, lng: 126.866543, label: '서울 양천구청' },
+  seoulGwangjin: { lat: 37.538484, lng: 127.082293, label: '서울 광진구청' },
   seoulEunpyeong: { lat: 37.602700, lng: 126.929117, label: '서울 은평구청' },
   seoulGangdong: { lat: 37.530125, lng: 127.123762, label: '서울 강동구청' },
   incheon: { lat: 37.456256, lng: 126.705206, label: '인천광역시청' },
@@ -85,11 +86,21 @@ export const KBPI_SEOUL_YANGCHEON_DONGS = [
   '신정1동', '신정2동', '신정3동', '신정4동', '신정6동', '신정7동'
 ];
 
+export const KBPI_SEOUL_GWANGJIN_DONGS = [
+  '화양동', '군자동', '중곡1동', '중곡2동', '중곡3동', '중곡4동',
+  '능동', '광장동', '자양1동', '자양2동', '자양3동', '자양4동',
+  '구의1동', '구의2동', '구의3동'
+];
+
+export const KBPI_SEOUL_GWANGJIN_4DONGS = ['자양1동', '구의1동', '중곡1동', '화양동'];
+
 export const KBPI_SEOUL_EUNPYEONG_DONGS = [
   '녹번동', '불광1동', '불광2동', '갈현1동', '갈현2동',
   '구산동', '대조동', '응암1동', '응암2동', '응암3동',
   '역촌동', '신사1동', '신사2동', '증산동', '수색동', '진관동'
 ];
+
+export const KBPI_SEOUL_EUNPYEONG_4DONGS = ['녹번동', '응암1동', '불광1동', '역촌동'];
 
 export const KBPI_SEOUL_GANGDONG_DONGS = [
   '강일동', '상일1동', '상일2동', '명일1동', '명일2동',
@@ -105,6 +116,8 @@ export const KBPI_INCHEON_NAMDONG_DONGS = [
   '장수서창동', '서창2동', '남촌도림동', '논현1동', '논현2동', '논현고잔동'
 ];
 
+export const KBPI_INCHEON_NAMDONG_4DONGS = ['구월1동', '간석1동', '만수1동', '논현1동'];
+
 export const KBPI_INCHEON_BUPYEONG_DONGS = [
   '부평1동', '부평2동', '부평3동', '부평4동', '부평5동', '부평6동',
   '산곡1동', '산곡2동', '산곡3동', '산곡4동', '청천1동', '청천2동',
@@ -118,6 +131,7 @@ export const KBPI_DISTRICT_PROFILES = {
   '송파구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulSongpa, dongs: KBPI_SEOUL_SONGPA_DONGS },
   '강서구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulGangseo, dongs: KBPI_SEOUL_GANGSEO_DONGS },
   '양천구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulYangcheon, dongs: KBPI_SEOUL_YANGCHEON_DONGS },
+  '광진구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulGwangjin, dongs: KBPI_SEOUL_GWANGJIN_DONGS },
   '은평구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulEunpyeong, dongs: KBPI_SEOUL_EUNPYEONG_DONGS },
   '강동구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulGangdong, dongs: KBPI_SEOUL_GANGDONG_DONGS },
   '남동구': { city: '인천', gpsBase: KBPI_GPS_BASES.incheon, dongs: KBPI_INCHEON_NAMDONG_DONGS },
@@ -128,6 +142,12 @@ export const KBPI_SHORTHAND_DONG_MAP = {
   '구로동': ['구로1동', '구로2동', '구로3동', '구로4동', '구로5동'],
   '화곡동': ['화곡1동', '화곡2동', '화곡3동', '화곡4동', '화곡본동', '화곡6동', '화곡8동'],
   '목동': ['목1동', '목2동', '목3동', '목4동', '목5동'],
+  '자양동': ['자양1동', '자양2동', '자양3동', '자양4동'],
+  '구의동': ['구의1동', '구의2동', '구의3동'],
+  '중곡동': ['중곡1동', '중곡2동', '중곡3동', '중곡4동'],
+  '응암동': ['응암1동', '응암2동', '응암3동'],
+  '불광동': ['불광1동', '불광2동'],
+  '갈현동': ['갈현1동', '갈현2동'],
   '부평동': ['부평1동', '부평2동', '부평3동', '부평4동', '부평5동', '부평6동'],
   '부개동': ['부개1동', '부개2동', '부개3동'],
   '간석동': ['간석1동', '간석2동', '간석3동', '간석4동']
@@ -183,30 +203,34 @@ export const KBPI_SEOUL_ACCOUNT_PROFILES = {
     dongs: KBPI_SEOUL_GURO_DONGS
   },
   '6509000006982': {
-    district: '은평구',
-    allowAnyCityDistrict: true,
-    allowedSeoulDistricts: ['은평구', '노원구', '구로구', '송파구', '강서구', '양천구', '강동구'],
-    allowedIncheonDistricts: ['남동구', '부평구'],
-    shortOffice: '은평구청',
-    gpsLabel: '서울 은평구청',
-    sheetGpsNote: 'gps 서울 은평구청 (이계숙)',
+    surveyorLabel: '이계숙',
+    district: '광진구',
+    allowedSeoulDistricts: ['광진구'],
+    allowedIncheonDistricts: ['남동구'],
+    preferredSeoulDongs: KBPI_SEOUL_GWANGJIN_4DONGS,
+    preferredIncheonDongs: KBPI_INCHEON_NAMDONG_4DONGS,
+    shortOffice: '광진구청',
+    gpsLabel: '서울 광진구청',
+    sheetGpsNote: 'gps 서울 광진구청',
     incheonGpsNote: 'gps 인천 인천광역시청',
-    lat: 37.602700,
-    lng: 126.929117,
-    dongs: KBPI_SEOUL_EUNPYEONG_DONGS
+    lat: 37.538484,
+    lng: 127.082293,
+    dongs: KBPI_SEOUL_GWANGJIN_4DONGS
   },
   '5904000000069': {
-    district: '강동구',
-    allowAnyCityDistrict: true,
-    allowedSeoulDistricts: ['강동구', '은평구', '노원구', '구로구', '송파구', '강서구', '양천구'],
-    allowedIncheonDistricts: ['남동구', '부평구'],
-    shortOffice: '강동구청',
-    gpsLabel: '서울 강동구청',
-    sheetGpsNote: 'gps 서울 강동구청 (김영옥)',
+    surveyorLabel: '편혜정',
+    district: '은평구',
+    allowedSeoulDistricts: ['은평구'],
+    allowedIncheonDistricts: ['남동구'],
+    preferredSeoulDongs: KBPI_SEOUL_EUNPYEONG_4DONGS,
+    preferredIncheonDongs: KBPI_INCHEON_NAMDONG_4DONGS,
+    shortOffice: '은평구청',
+    gpsLabel: '서울 은평구청',
+    sheetGpsNote: 'gps 서울 은평구청',
     incheonGpsNote: '',
-    lat: 37.530125,
-    lng: 127.123762,
-    dongs: KBPI_SEOUL_GANGDONG_DONGS
+    lat: 37.602700,
+    lng: 126.929117,
+    dongs: KBPI_SEOUL_EUNPYEONG_4DONGS
   }
 };
 
@@ -255,30 +279,42 @@ export function normalizeKbpiAdminDong(surveyDistrict = '', rawDong = '', seed =
 
 /**
  * 지역('서울' | '인천'), 조사원 계정 및 응답자 고유 시드 기반 조사구·조사동 결정
- * - 서울 = 계정별 지정 구청(5911=노원구 / 6802=구로구 / 6801=송파구 / 6703=구로·강서·양천구) 관내 행정동 분산
- * - 인천 = 남동구 또는 부평구 관내 행정동 분산
+ * - 서울 = 계정별 지정 구청(5911=노원구 / 6802=구로구 / 6801=송파구 / 6703=구로·강서·양천구 / 6509=광진구 4개동 / 5904=은평구 4개동) 관내 행정동 분산
+ * - 인천 = 남동구 또는 부평구 관내 행정동 분산 (6509는 남동구 4개동)
  */
 export function computeKbpiDistrictDong(region = '서울', finalId = '1', seq = 1, loginId = '', preferredDistrict = '') {
   const isIncheon = String(region || '').includes('인천');
-  const seed = Math.abs((parseInt(String(finalId).replace(/\D/g, ''), 10) || 1) * 53 + (Number(seq) || 1) * 19);
+  const fidNum = parseInt(String(finalId).replace(/\D/g, ''), 10) || 1;
+  const seqNum = Number(seq) || 1;
+  const seed = Math.abs(fidNum * 53 + seqNum * 19);
+  const pickDong = (dongs) => {
+    const idx = dongs.length === 4
+      ? (Math.abs(fidNum * 31 + seqNum * 14) % 4)
+      : (seed % dongs.length);
+    return dongs[idx];
+  };
   const pref = String(preferredDistrict || '').trim();
   const prefProf = KBPI_DISTRICT_PROFILES[pref];
+  const seoulProf = resolveKbpiSeoulProfile(loginId);
   if (isIncheon) {
     const dist = (prefProf && prefProf.city === '인천') ? pref : '남동구';
-    const dongs = KBPI_DISTRICT_PROFILES[dist].dongs;
+    const dongs = (dist === '남동구' && Array.isArray(seoulProf.preferredIncheonDongs) && seoulProf.preferredIncheonDongs.length > 0)
+      ? seoulProf.preferredIncheonDongs
+      : KBPI_DISTRICT_PROFILES[dist].dongs;
     return {
       cityCode: '2',
       surveyDistrict: dist,
-      surveyDong: dongs[seed % dongs.length]
+      surveyDong: pickDong(dongs)
     };
   }
-  const seoulProf = resolveKbpiSeoulProfile(loginId);
   const dist = (prefProf && prefProf.city === '서울') ? pref : seoulProf.district;
-  const dongs = KBPI_DISTRICT_PROFILES[dist]?.dongs || seoulProf.dongs;
+  const dongs = (dist === seoulProf.district && Array.isArray(seoulProf.preferredSeoulDongs) && seoulProf.preferredSeoulDongs.length > 0)
+    ? seoulProf.preferredSeoulDongs
+    : (KBPI_DISTRICT_PROFILES[dist]?.dongs || seoulProf.dongs);
   return {
     cityCode: '1',
     surveyDistrict: dist,
-    surveyDong: dongs[seed % dongs.length]
+    surveyDong: pickDong(dongs)
   };
 }
 
@@ -378,11 +414,19 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
     (seoulProf.allowAnyCityDistrict ? rawDistCity === '서울' : !allowedIncheonDists.includes(rawDist))
   );
   const surveyDistrict = (!rawDist || isSeoulMismatch || isIncheonMismatch) ? defDist.surveyDistrict : rawDist;
+  const preferredDongPool = isIncheonRegion ? seoulProf.preferredIncheonDongs : seoulProf.preferredSeoulDongs;
+  const normalizedRawDong = normalizeKbpiAdminDong(surveyDistrict, rawDong, seedBase);
+  const isOutsidePreferred4Dongs = Boolean(
+    !isCompletedLocked &&
+    Array.isArray(preferredDongPool) &&
+    preferredDongPool.length > 0 &&
+    (!normalizedRawDong || !preferredDongPool.includes(normalizedRawDong))
+  );
   const surveyDong = isCompletedLocked
     ? (rawDong || defDist.surveyDong)
-    : ((isSeoulMismatch || isIncheonMismatch)
+    : ((isSeoulMismatch || isIncheonMismatch || isOutsidePreferred4Dongs)
         ? defDist.surveyDong
-        : normalizeKbpiAdminDong(surveyDistrict, rawDong, seedBase));
+        : normalizedRawDong);
 
   if (isCompletedLocked) {
     const lockedFam = cleanSheetNumberLabel(rawItem.familySize, '명', '5명 이상') || '4명';
@@ -2458,8 +2502,8 @@ export async function formatAndSyncKbpiAccountTab({
         maritalStatus: prev.maritalStatus || s.maritalStatus || '',
         familySize: prev.familySize || s.familySize || '',
         childrenCount: prev.childrenCount || s.childrenCount || '',
-        surveyDistrict: prev.surveyDistrict || s.surveyDistrict || '',
-        surveyDong: prev.surveyDong || s.surveyDong || ''
+        surveyDistrict: s.surveyDistrict || prev.surveyDistrict || '',
+        surveyDong: s.surveyDong || prev.surveyDong || ''
       });
       const gps = computeKbpiGps(region, finalId || String(effSeq), effSeq, tabName, demo.surveyDistrict);
       const isMissingPerson = !name || !phone;
@@ -2564,9 +2608,10 @@ export async function formatAndSyncKbpiAccountTab({
 
   const seoulProfForHeader = resolveKbpiSeoulProfile(tabName);
   const seoulHeaderNote = seoulProfForHeader.sheetGpsNote;
-  const incheonHeaderNote = seoulProfForHeader.incheonGpsNote || 'gps 인천 인천구청';
+  const hasIncheonRows = assignedItems.some(it => String(it.region || '').includes('인천'));
+  const incheonHeaderNote = hasIncheonRows ? (seoulProfForHeader.incheonGpsNote || 'gps 인천 인천구청') : '';
   const sheetMatrix = [
-    padRow(['', '', 'https://isurvey.kmaresearch.co.kr/sy/login']),
+    padRow(['', '', 'https://isurvey.kmaresearch.co.kr/sy/login', '', '', '', '', seoulProfForHeader.surveyorLabel || '']),
     padRow(['아이디', tabName, '', '', '', '', seoulHeaderNote]),
     padRow(['', '', '', '', '', '', incheonHeaderNote]),
     [

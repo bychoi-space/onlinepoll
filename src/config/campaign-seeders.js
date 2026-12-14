@@ -1858,23 +1858,23 @@ export function seedInitialCampaigns({
       console.warn('[CampaignSeeder] K-BPI 6703000004357 캠페인 시드 경고:', kbpi4Err.message);
     }
 
-    // [KMAC] 2027년 한국산업의브랜드파워(K-BPI) 조사 (6509000006982 · 이계숙 · 서울 120명 / 인천 30명 총 150명) & (5904000000069 · 김영옥 · 서울 100명) 자동 시드
+    // [KMAC] 2027년 한국산업의브랜드파워(K-BPI) 조사 (6509000006982 · 이계숙 · 서울 광진구 120명 / 인천 남동구 30명 총 150명) & (5904000000069 · 편혜정 · 서울 은평구 100명) 자동 시드
     for (const extraKbpi of [
       {
         campId: 'camp_kmac_kbpi_6509000006982',
         file: 'quota_kmac_kbpi_6509000006982.json',
         loginId: '6509000006982',
         gid: '1503992553',
-        title: '[KMAC] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 6509000006982 (이계숙 · 서울 120 · 인천 30 / 총 150명)',
-        desc: 'KMA Research CAPI(ID:230) · 면접원 이계숙 · 서울 은평구청 / 인천광역시청 미세분산 GPS · 품목별 구입경험 연동 · 성별·연령대 구분자 분할 배치'
+        title: '[KMAC] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 6509000006982 (이계숙 · 서울 광진구 120 · 인천 30 / 총 150명)',
+        desc: 'KMA Research CAPI(ID:230) · 면접원 이계숙 · 서울 광진구청(4개동) / 인천광역시청(4개동) 미세분산 GPS · 품목별 구입경험 연동 · 성별·연령대 구분자 분할 배치'
       },
       {
         campId: 'camp_kmac_kbpi_5904000000069',
         file: 'quota_kmac_kbpi_5904000000069.json',
         loginId: '5904000000069',
         gid: '23432168',
-        title: '[KMAC] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 5904000000069 (김영옥 · 서울 100명)',
-        desc: 'KMA Research CAPI(ID:230) · 면접원 김영옥 · 서울 강동구청 미세분산 GPS · 품목별 구입경험 연동 · 성별·연령대 구분자 분할 배치'
+        title: '[KMAC] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 5904000000069 (편혜정 · 서울 은평구 100명)',
+        desc: 'KMA Research CAPI(ID:230) · 면접원 편혜정(가상ID 김영옥) · 서울 은평구청(4개동) 미세분산 GPS · 품목별 구입경험 연동 · 성별·연령대 구분자 분할 배치'
       }
     ]) {
       try {
@@ -1898,6 +1898,7 @@ export function seedInitialCampaigns({
               usageRateCalibratedV35: true,
               loi7mMigratedV1: true,
               seoulOfficeCalibratedV1: true,
+              district4DongCalibratedV1: true,
               ...(seedKbpiJson.categoryRateOverrides ? { categoryRateOverrides: seedKbpiJson.categoryRateOverrides } : {}),
               stopBeforeFinalSubmit: true,
               targetLoiMinutes: 7,
@@ -1935,12 +1936,57 @@ export function seedInitialCampaigns({
               });
             } else if (!Array.isArray(existingCamp.quotaDatabase) || existingCamp.quotaDatabase.length === 0) {
               CampaignStore.updateCampaign(extraKbpi.campId, {
+                title: extraKbpi.title,
                 description: extraKbpi.desc,
                 quotaDatabase: kbpiList,
                 quotaSourceFile: extraKbpi.file,
                 kbpiPolicy: existingCamp.kbpiPolicy || defaultPolicy,
                 hasMasterBlueprint: true
               });
+            } else {
+              let needUpd = existingCamp.title !== extraKbpi.title || existingCamp.description !== extraKbpi.desc;
+              const nextPol = existingCamp.kbpiPolicy ? { ...existingCamp.kbpiPolicy } : { ...defaultPolicy };
+              const apply4Dong = !nextPol.district4DongCalibratedV1;
+              if (apply4Dong) {
+                nextPol.district4DongCalibratedV1 = true;
+                needUpd = true;
+              }
+              const seedByUid = new Map(seedKbpiList.map(x => [String(x.uid || '').trim(), x]));
+              for (const row of existingCamp.quotaDatabase) {
+                const seedRow = seedByUid.get(String(row.uid || '').trim());
+                if (!seedRow) continue;
+                const isDone = row.quotaStatus === 'completed' || row.status === '완료' || row.quotaStatus === 'pilot_done' || /완료직전/.test(String(row.status || ''));
+                if (!isDone && apply4Dong) {
+                  for (const gk of ['surveyDistrict', 'surveyDong', 'gpsLabel', 'latitude', 'longitude']) {
+                    if (seedRow[gk] && row[gk] !== seedRow[gk]) {
+                      row[gk] = seedRow[gk];
+                      needUpd = true;
+                    }
+                  }
+                }
+              }
+              if (needUpd) {
+                CampaignStore.updateCampaign(extraKbpi.campId, {
+                  title: extraKbpi.title,
+                  description: extraKbpi.desc,
+                  quotaDatabase: existingCamp.quotaDatabase,
+                  quotaSourceFile: existingCamp.quotaSourceFile || extraKbpi.file,
+                  kbpiPolicy: nextPol,
+                  hasMasterBlueprint: true
+                });
+                if (apply4Dong && path.resolve(readPath) !== path.resolve(seedDirectPath)) {
+                  writeQuotaJsonRuntime(
+                    extraKbpi.file,
+                    {
+                      ...kbpiJson,
+                      updatedAt: new Date().toISOString(),
+                      totalCount: existingCamp.quotaDatabase.length,
+                      data: existingCamp.quotaDatabase
+                    },
+                    quotasDir
+                  );
+                }
+              }
             }
           }
         }

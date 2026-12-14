@@ -20,7 +20,7 @@ import {
   renderKmacKbpiBlueprint,
   refreshKbpiBrandScanGuidePanel,
   collectKmacKbpiPolicyFromDom
-} from './modules/blueprint-kbpi.js?v=20261214_kbpi_6509_5904';
+} from './modules/blueprint-kbpi.js?v=20261214_kbpi_4dong';
 import {
   renderRelimForestryBlueprint,
   collectRelimForestryPolicyFromDom
@@ -400,8 +400,8 @@ async function initSurveyDetailPage() {
       '6802000011999': '구로구청',
       '6801000002586': '송파구청',
       '6703000004357': '구로·강서·양천구청',
-      '6509000006982': '은평구청',
-      '5904000000069': '강동구청'
+      '6509000006982': '광진구청',
+      '5904000000069': '은평구청'
     };
     const kbpiSeoulOfficeLabel = KBPI_SEOUL_OFFICE_MAP[camp.loginId] || '노원구청';
 
@@ -6329,8 +6329,8 @@ async function initSurveyDetailPage() {
         '6802000011999': '구로구청',
         '6801000002586': '송파구청',
         '6703000004357': '구로·강서·양천구청',
-        '6509000006982': '은평구청',
-        '5904000000069': '강동구청'
+        '6509000006982': '광진구청',
+        '5904000000069': '은평구청'
       };
       const kbpiSeoulOffice = KBPI_SEOUL_OFFICE_CONFIRM_MAP[currentCampaign?.loginId] || '노원구청';
       const kbpiIncheonOffice = currentCampaign?.loginId === '6703000004357' ? '부평구청·인천광역시청' : '인천광역시청';
