@@ -20,7 +20,7 @@ import {
   renderKmacKbpiBlueprint,
   refreshKbpiBrandScanGuidePanel,
   collectKmacKbpiPolicyFromDom
-} from './modules/blueprint-kbpi.js?v=20261211_kbpi_6703';
+} from './modules/blueprint-kbpi.js?v=20261214_kbpi_6509_5904';
 import {
   renderRelimForestryBlueprint,
   collectRelimForestryPolicyFromDom
@@ -396,11 +396,14 @@ async function initSurveyDetailPage() {
       }
     }
 
-    const kbpiSeoulOfficeLabel = camp.loginId === '6802000011999'
-      ? '구로구청'
-      : (camp.loginId === '6801000002586'
-        ? '송파구청'
-        : (camp.loginId === '6703000004357' ? '구로·강서·양천구청' : '노원구청'));
+    const KBPI_SEOUL_OFFICE_MAP = {
+      '6802000011999': '구로구청',
+      '6801000002586': '송파구청',
+      '6703000004357': '구로·강서·양천구청',
+      '6509000006982': '은평구청',
+      '5904000000069': '강동구청'
+    };
+    const kbpiSeoulOfficeLabel = KBPI_SEOUL_OFFICE_MAP[camp.loginId] || '노원구청';
 
     // 조사원 연동 계정 바인딩
     const defaultSurveyor = isNuacPeaceInterview
@@ -6322,11 +6325,14 @@ async function initSurveyDetailPage() {
       const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} ${b.name}(${b.surveySubType === 'worker' ? '근로자' : '경영체'}·${b.listId})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}건` : '');
       confirmMsg = `[2025년 기준 농업고용인력 실태조사 - 구분자별 자동 배치]\n📌 선택 대상 ${targets.length}건 (경영체 ${ownerTargetCnt}건 · 내국인근로자 ${workerTargetCnt}건 / 관외 타지역 농장 ${outFarmCnt}건)\n대상: ${targetNameList}\n\n🛡️ 핵심 적용 규칙:\n1. 포털(agriwork.gallup.co.kr) 방문일시·상태 등록 및 포털 기완료건 자동 스킵\n2. 문1(거주지 시도·시군구) ➔ 거주지 vs 농장 주소 비교로 관내(문1-2A=있다·1-2B=없다) / 관외(문1-2A=없다·1-2B=있다 1개 ➔ 타지역 소재지 Section B) 자동 분기\n3. 현장에서 수집된 기존 서명(Z1/P2) 100% 보존 + 미서명 캔버스 8종 한글 필체 업로드\n4. 양주·동두천·서울·과천·광주 읍면동별 GPS 주입 및 연락처 중복 검증(ajax/phoneChk.asp)\n5. ${safetyGuard ? 'Page LAST(연락처 중복검증 완료)에서 최종 제출 직전 안전 대기' : '✅ 최종 [조사완료] 버튼 클릭까지 진행하여 100% 제출 완료 처리'}\n\n계속하시겠습니까?`;
     } else if (isKmacKbpi) {
-      const kbpiSeoulOffice = currentCampaign?.loginId === '6802000011999'
-        ? '구로구청'
-        : (currentCampaign?.loginId === '6801000002586'
-          ? '송파구청'
-          : (currentCampaign?.loginId === '6703000004357' ? '구로·강서·양천구청' : '노원구청'));
+      const KBPI_SEOUL_OFFICE_CONFIRM_MAP = {
+        '6802000011999': '구로구청',
+        '6801000002586': '송파구청',
+        '6703000004357': '구로·강서·양천구청',
+        '6509000006982': '은평구청',
+        '5904000000069': '강동구청'
+      };
+      const kbpiSeoulOffice = KBPI_SEOUL_OFFICE_CONFIRM_MAP[currentCampaign?.loginId] || '노원구청';
       const kbpiIncheonOffice = currentCampaign?.loginId === '6703000004357' ? '부평구청·인천광역시청' : '인천광역시청';
       const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} ${b.name || b.companyName}(${b.region}·${b.gender}·${b.ageGroup})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}명` : '');
       confirmMsg = `[2027년 한국산업의브랜드파워(K-BPI) 조사 - 구분자별 안전 배치]\n📌 선택된 대상자 ${targets.length}명(${targetNameList})에 대해 순차 배치 자동화를 시작합니다.\n\n🛡️ 핵심 적용 규칙:\n1. GP1 위치 주입: 서울=${kbpiSeoulOffice} / 인천=${kbpiIncheonOffice} (대상자별 50~80m 미세 분산)\n2. 신상정보 등록(010 휴대폰 / 02·032 일반전화 자동 분기) 및 SQ1 전 항목 '모두 없다'\n3. 시트 구입경험('있음' 브랜드 / '없음') 정합 반영 및 품목별 맞춤 추천이유 기재\n4. 1인당 목표 시간(약 ${Number(currentCampaign?.kbpiPolicy?.targetLoiMinutes ?? 7)}분 · 문항 난이도 가중 랜덤 분산) 적용\n5. ${safetyGuard ? '🛡️ 최종 제출 직전(ZQ6) 화면에서 안전 대기' : '✅ 최종 제출 클릭까지 진행하여 100% [조사완료] 처리 (완료직전 대기자 포함)'}\n\n계속하시겠습니까?`;
