@@ -4079,7 +4079,7 @@ export function renderPublicLangQuotaTable({
               <i class="fa-solid fa-play"></i> 선택 구분자 배치 실행 (${actionableCnt}건)
             </button>
             <button type="button" id="btn-public-lang-top-batch-all" class="btn-pill btn-pill-outline" style="font-size:12.5px;" ${allTodoCnt === 0 ? 'disabled' : ''}>
-              <i class="fa-solid fa-bolt"></i> 미완료 전체 실행 (${allTodoCnt}건 · 2분/건 · 간격 0초 · 바로 완료)
+              <i class="fa-solid fa-bolt"></i> 미완료 전체 실행 (${allTodoCnt}건 · 5~7분/건 · 간격 1~2분)
             </button>
           </div>
         </div>
@@ -4104,6 +4104,7 @@ export function renderPublicLangQuotaTable({
     const isCompleted = isPrior || item.quotaStatus === 'completed' || String(item.status || '').includes('완료(100%)') || String(item.status || '') === '완료(c)';
     const isSafeWait = item.quotaStatus === 'pilot_done' || String(item.status || '').includes('완료직전');
     const isError = item.quotaStatus === 'error';
+    const hasPhone = /^010-\d{4}-\d{4}$/.test(String(item.phone || '').trim());
 
     const badgeHtml = isRunning
       ? '<span class="badge-status running"><i class="fa-solid fa-spinner fa-spin"></i> 진행중(5~7분)</span>'
@@ -4113,15 +4114,19 @@ export function renderPublicLangQuotaTable({
           ? '<span class="badge-status pilot">완료직전대기(025)</span>'
           : (isError
             ? `<span class="badge-status error" title="${escapeHtml(String(item.error || '실행 오류'))}"><i class="fa-solid fa-triangle-exclamation"></i> 오류</span>`
-            : '<span class="badge-status ready">대기</span>')));
+            : (!hasPhone && !isPrior
+              ? '<span class="badge-status" style="background:#fef3c7; color:#92400e;">번호입력대기</span>'
+              : '<span class="badge-status ready">대기</span>'))));
 
     const segBg = item.segmentGroup === '고령층'
       ? '#dbeafe; color:#1d4ed8;'
       : (item.segmentGroup === '등록장애인'
         ? '#fef3c7; color:#b45309;'
-        : (item.segmentGroup === '이주민'
-          ? '#dcfce7; color:#15803d;'
-          : '#e2e8f0; color:#475569;'));
+        : (String(item.segmentGroup || '').includes('외국인이주민')
+          ? '#ccfbf1; color:#0f766e;'
+          : (item.segmentGroup === '이주민'
+            ? '#dcfce7; color:#15803d;'
+            : '#e2e8f0; color:#475569;')));
 
     const detailSub = item.sq3 === '5'
       ? `장애: ${item.sq3aLabel || '-'}`
@@ -4132,6 +4137,12 @@ export function renderPublicLangQuotaTable({
     const durText = item.durationSec
       ? `${Math.floor(item.durationSec / 60)}분 ${item.durationSec % 60}초`
       : '-';
+
+    const phoneCellHtml = hasPhone
+      ? `<code style="font-size:12.5px; font-weight:600; color:#1d4ed8;">${escapeHtml(item.phone)}</code>`
+      : (isPrior
+        ? '<span style="color:#94a3b8;">-</span>'
+        : '<span style="display:inline-block; padding:2px 7px; border-radius:6px; font-size:11.5px; font-weight:700; background:#fef3c7; color:#b45309;">미입력 (나중에 추가)</span>');
 
     return `
       <tr class="${isChecked ? 'row-focused' : ''}">
@@ -4148,7 +4159,7 @@ export function renderPublicLangQuotaTable({
           <div style="font-size:11.5px; color:#64748b;">${escapeHtml(item.genderLabel || '-')} · ${item.birthYear ? `${escapeHtml(String(item.birthYear))}년(${escapeHtml(String(item.age || ''))}세)` : '-'}</div>
         </td>
         <td>
-          <code style="font-size:12.5px; font-weight:600; color:#1d4ed8;">${escapeHtml(item.phone || '-')}</code>
+          ${phoneCellHtml}
         </td>
         <td>
           <div style="font-weight:600;">${escapeHtml(item.sido || '서울특별시')}</div>

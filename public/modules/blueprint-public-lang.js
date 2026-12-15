@@ -11,19 +11,24 @@ export function renderPublicLangBlueprint(data, {
   onToggleSafetyGuard = null
 } = {}) {
   const policyState = {
-    stopBeforeComplete: false,
+    stopBeforeComplete: true,
     pacingMode: 'human',
-    targetDurationMinSec: 110,
-    targetDurationMaxSec: 135,
-    interSurveyDelayMinSec: 0,
-    interSurveyDelayMaxSec: 0,
+    targetDurationMinSec: 310,
+    targetDurationMaxSec: 410,
+    interSurveyDelayMinSec: 60,
+    interSurveyDelayMaxSec: 120,
     dq5Skip: false,
     ...(data?.blueprint?.defaultPolicy || {}),
     ...(data?.policy || {})
   };
 
+  const loginIdText = String(data?.loginId || policyState.loginId || '6211').trim();
+  const isGuroAccount = loginIdText === '01023256668';
+  const regionBadgeText = isGuroAccount ? '서울 구로구(SQ1=1)' : '인천 서구(SQ1=2)';
+
   if (badgeMasterStatus) {
-    badgeMasterStatus.textContent = '공공언어 실태조사 · 인천 서구(SQ1=2) · 2분 페이싱 · 간격 0초 · 바로 완료';
+    const modeTag = policyState.stopBeforeComplete === true ? '완료직전 안전대기' : '바로 완료(100%)';
+    badgeMasterStatus.textContent = `공공언어 실태조사 · ${regionBadgeText} · ${Math.round((policyState.targetDurationMinSec || 310) / 60)}~${Math.round((policyState.targetDurationMaxSec || 410) / 60)}분 · ${modeTag}`;
     badgeMasterStatus.className = 'badge-status pilot';
   }
   if (btnSaveBaseline) {
@@ -42,10 +47,10 @@ export function renderPublicLangBlueprint(data, {
           <div>
             <div style="font-size:15px; font-weight:800; color:#0f172a;">
               <i class="fa-solid fa-language" style="color:#2563eb;"></i>
-              취약계층 공공언어 이해도 및 소통 환경 실태조사 실행 기준점 (S21617bz2928 · 인천 서구 SQ1=2)
+              취약계층 공공언어 이해도 및 소통 환경 실태조사 실행 기준점 (S21617bz2928 · ${escapeHtml(regionBadgeText)})
             </div>
             <div style="font-size:12.5px; color:#475569; margin-top:3px;">
-              면접원 <strong>${escapeHtml(String(data?.loginId || policyState.loginId || '6211'))}</strong> · 전체 ${quotaDatabase.length}건 (완료 ${doneCnt}건 · 잔여 ${readyCnt}건)
+              면접원 <strong>${escapeHtml(loginIdText)}</strong> · 전체 ${quotaDatabase.length}건 (완료 ${doneCnt}건 · 잔여 ${readyCnt}건)
             </div>
           </div>
           ${sheetUrl ? `<a href="${escapeHtml(sheetUrl)}" target="_blank" rel="noopener" class="btn-pill btn-pill-outline" style="font-size:12px; text-decoration:none;"><i class="fa-solid fa-table"></i> 연동 구글 시트 열기</a>` : ''}
@@ -53,21 +58,21 @@ export function renderPublicLangBlueprint(data, {
 
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px;">
           <div>
-            <label style="display:block; font-size:12px; font-weight:700; color:#1e293b; margin-bottom:4px;">1건당 설문 소요시간 (초 · 기본 약 2분)</label>
+            <label style="display:block; font-size:12px; font-weight:700; color:#1e293b; margin-bottom:4px;">1건당 설문 소요시간 (초 · 기본 5~7분)</label>
             <div style="display:flex; align-items:center; gap:6px;">
-              <input type="number" id="pl-dur-min" class="form-input" style="width:82px; padding:5px 8px; font-size:13px;" min="60" max="900" value="${Number(policyState.targetDurationMinSec || 110)}" />
+              <input type="number" id="pl-dur-min" class="form-input" style="width:82px; padding:5px 8px; font-size:13px;" min="60" max="900" value="${Number(policyState.targetDurationMinSec || 310)}" />
               <span style="color:#64748b;">~</span>
-              <input type="number" id="pl-dur-max" class="form-input" style="width:82px; padding:5px 8px; font-size:13px;" min="60" max="900" value="${Number(policyState.targetDurationMaxSec || 135)}" />
+              <input type="number" id="pl-dur-max" class="form-input" style="width:82px; padding:5px 8px; font-size:13px;" min="60" max="900" value="${Number(policyState.targetDurationMaxSec || 410)}" />
               <span style="font-size:12px; color:#64748b;">초</span>
             </div>
           </div>
 
           <div>
-            <label style="display:block; font-size:12px; font-weight:700; color:#1e293b; margin-bottom:4px;">다음 설문 시작 전 대기시간 (초 · 0=바로 진행)</label>
+            <label style="display:block; font-size:12px; font-weight:700; color:#1e293b; margin-bottom:4px;">다음 설문 시작 전 대기시간 (초 · 기본 1~2분)</label>
             <div style="display:flex; align-items:center; gap:6px;">
-              <input type="number" id="pl-delay-min" class="form-input" style="width:82px; padding:5px 8px; font-size:13px;" min="0" max="600" value="${Number(policyState.interSurveyDelayMinSec ?? 0)}" />
+              <input type="number" id="pl-delay-min" class="form-input" style="width:82px; padding:5px 8px; font-size:13px;" min="0" max="600" value="${Number(policyState.interSurveyDelayMinSec ?? 60)}" />
               <span style="color:#64748b;">~</span>
-              <input type="number" id="pl-delay-max" class="form-input" style="width:82px; padding:5px 8px; font-size:13px;" min="0" max="600" value="${Number(policyState.interSurveyDelayMaxSec ?? 0)}" />
+              <input type="number" id="pl-delay-max" class="form-input" style="width:82px; padding:5px 8px; font-size:13px;" min="0" max="600" value="${Number(policyState.interSurveyDelayMaxSec ?? 120)}" />
               <span style="font-size:12px; color:#64748b;">초</span>
             </div>
           </div>

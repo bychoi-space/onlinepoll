@@ -2622,25 +2622,37 @@ export function seedInitialCampaigns({
     // src/config/survey-archive-catalog.js 및 docs/SURVEY_ARCHIVE_CATALOG.md 에 진행 방식·응답 가이드를 영구 보관하고 자동 시드에서 제외함.
 
     // -------------------------------------------------------------------------
-    // [2026 취약계층 공공언어 이해도 및 소통 환경 실태조사] (svybx.kr / S21617bz2928 · 6211 & 5131)
+    // [2026 취약계층 공공언어 이해도 및 소통 환경 실태조사] (svybx.kr / S21617bz2928 · 6211, 5131 & 01023256668)
     // -------------------------------------------------------------------------
     try {
+      const UNIFIED_PUBLIC_LANG_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1AcXumeK-z_ThDoECknCrpN-x9OYuXVdoCVquArCojhM/edit';
       const publicLangSpecs = [
         {
           id: 'camp_public_lang_6211',
           loginId: '6211',
-          district: '인천 서구 (전체 SQ1=2)',
+          district: '인천 서구 (SQ1=2)',
           file: 'quota_public_lang_6211.json',
-          countLabel: '33건(12/02 기존 1 + 신규 32)',
-          summary: '고령층 23 · 등록장애인 6 · 이주민 3'
+          countLabel: '63건(기존 33 + 외국인추가 30)',
+          summary: '기존완료 33 + 외국인이주민 30 (여18·남12 · 번호추가입력)',
+          priorPortalMaxResidNum: 71
         },
         {
           id: 'camp_public_lang_5131',
           loginId: '5131',
-          district: '인천 서구 (전체 SQ1=2)',
+          district: '인천 서구 (SQ1=2)',
           file: 'quota_public_lang_5131.json',
-          countLabel: '30건',
-          summary: '고령층 22 · 등록장애인 5 · 이주민 3'
+          countLabel: '60건(기존 30 + 외국인추가 30)',
+          summary: '기존완료 30 + 외국인이주민 30 (여17·남13 · 29건 번호완료)',
+          priorPortalMaxResidNum: 66
+        },
+        {
+          id: 'camp_public_lang_01023256668',
+          loginId: '01023256668',
+          district: '서울 구로구 (SQ1=1)',
+          file: 'quota_public_lang_01023256668.json',
+          countLabel: '29건(외국인이주민)',
+          summary: '외국인이주민 29 (여18·남11 · 29건 번호완료 · 포털기존26 보존)',
+          priorPortalMaxResidNum: 26
         }
       ];
 
@@ -2653,27 +2665,29 @@ export function seedInitialCampaigns({
         const plList = plJson.data || plJson.items || [];
         const seedPlJson = fs.existsSync(seedPlPath) ? JSON.parse(fs.readFileSync(seedPlPath, 'utf-8')) : plJson;
         const seedPlList = seedPlJson.data || seedPlJson.items || plList;
-        if (plList.length === 0) continue;
+        if (seedPlList.length === 0) continue;
 
         const allNow = CampaignStore.getAllCampaigns();
         const existingPl = allNow.find(c => c.id === plSpec.id);
         const defaultPlPolicy = {
-          stopBeforeComplete: false,
+          stopBeforeComplete: true,
           pacingMode: 'human',
-          targetDurationMinSec: 110,
-          targetDurationMaxSec: 135,
-          interSurveyDelayMinSec: 0,
-          interSurveyDelayMaxSec: 0,
+          targetDurationMinSec: 310,
+          targetDurationMaxSec: 410,
+          interSurveyDelayMinSec: 60,
+          interSurveyDelayMaxSec: 120,
           dq5Skip: false,
           loginId: plSpec.loginId,
+          priorPortalMaxResidNum: plSpec.priorPortalMaxResidNum,
           incheonSeoguPendingMigratedV1: true,
           incheonSeoguFullResetV2: true,
           incheonSeoguSheetPhoneSyncV3: true,
-          incheonSeoguSheetPhoneSyncV4: true
+          incheonSeoguSheetPhoneSyncV4: true,
+          migrantBatch2AppendV5: true
         };
 
         const nextTitle = `[공공언어 이해도 실태조사] ${plSpec.district} ${plSpec.countLabel} - 면접원 ${plSpec.loginId}`;
-        const nextDesc = `국어문화원연합회 · ㈜리서치앤리서치(svybx.kr S21617bz2928) · ${plSpec.district}(${plSpec.summary}) · 건당 2분(110~135초) · 다음 설문 간격 0초 · 바로 최종 완료(100%)`;
+        const nextDesc = `국어문화원연합회 · ㈜리서치앤리서치(svybx.kr S21617bz2928) · ${plSpec.district}(${plSpec.summary}) · 건당 5~7분(310~410초) · 설문 간격 1~2분 · 완료직전 안전대기(변경가능)`;
 
         if (!existingPl) {
           CampaignStore.createCampaign({
@@ -2686,7 +2700,7 @@ export function seedInitialCampaigns({
             loginPw: plSpec.loginId,
             surveyorName: `면접원 ${plSpec.loginId}`,
             quotaSourceFile: plSpec.file,
-            googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1Y8e1eg1gRUEPNWOW8LT-riLexS-lpLs21kaZ8jZxp9g/edit',
+            googleSheetUrl: UNIFIED_PUBLIC_LANG_SHEET_URL,
             publicLangPolicy: defaultPlPolicy,
             surveyBlueprintPolicy: defaultPlPolicy,
             masterBaseline: { policy: defaultPlPolicy },
@@ -2699,76 +2713,57 @@ export function seedInitialCampaigns({
             },
             quotaDatabase: seedPlList
           });
+          try {
+            writeQuotaJsonRuntime(plSpec.file, { ...seedPlJson, updatedAt: new Date().toISOString(), data: seedPlList }, quotasDir);
+          } catch (rtErr) {
+            console.warn(`[CampaignSeeder] ${plSpec.id} 초기 런타임 쿼터 저장 경고:`, rtErr.message);
+          }
+          console.log(`[CampaignSeeder] ${plSpec.id} 신규 생성 완료 (${seedPlList.length}건 · ${plSpec.district})`);
         } else {
           const curDb = Array.isArray(existingPl.quotaDatabase) ? existingPl.quotaDatabase : [];
           if (curDb.length === 0) {
             CampaignStore.updateCampaign(plSpec.id, {
+              status: 'ready',
+              manualCompleted: false,
               title: nextTitle,
               description: nextDesc,
               quotaDatabase: seedPlList,
               quotaSourceFile: plSpec.file,
+              googleSheetUrl: UNIFIED_PUBLIC_LANG_SHEET_URL,
               publicLangPolicy: defaultPlPolicy,
               surveyBlueprintPolicy: defaultPlPolicy,
               masterBaseline: { policy: defaultPlPolicy },
               hasMasterBlueprint: true
             });
           } else {
-            // 1회성 전면 리셋(사용자 요청): 서울 기입력분 사이트 삭제 후 전체 인천 서구(SQ1=2) 재진행 (건당 2분 · 간격 0초 · 바로 완료)
-            // 단, 6211의 12/02 기존 완료 1건(isPriorCompleted=true, 6211R0001)만 유지
-            const needFullReset = !existingPl.publicLangPolicy?.incheonSeoguFullResetV2;
-            const needSheetPhoneSync = !existingPl.publicLangPolicy?.incheonSeoguSheetPhoneSyncV4;
-            let resetCount = 0;
-            let phoneSyncedCount = 0;
-
-            if (needFullReset || needSheetPhoneSync) {
-              const seedBySeq = new Map(seedPlList.map(r => [Number(r.seq), r]));
-              for (const row of curDb) {
-                if (row.isPriorCompleted === true || row.resid === '6211R0001') continue;
-                const seedRow = seedBySeq.get(Number(row.seq)) || seedPlList.find(r => r.respondentName === row.respondentName);
-                if (needFullReset) {
-                  row.sq1 = '2';
-                  row.sq1Label = '인천광역시';
-                  row.sido = '인천광역시';
-                  row.sigungu = '서구';
-                  row.quotaStatus = 'ready';
-                  row.status = '대기';
-                  row.progress = '';
-                  row.resid = '';
-                  row.surveyCompleted = false;
-                  delete row.error;
-                  delete row.durationSec;
-                  delete row.pilotAt;
-                  delete row.completedAt;
-                  delete row.submittedAnswers;
-                  resetCount++;
-                }
-                if (needSheetPhoneSync && seedRow && seedRow.phone) {
-                  const isAlreadyDone = row.quotaStatus === 'completed' || row.surveyCompleted === true;
-                  if (!isAlreadyDone) {
-                    if (row.phone !== seedRow.phone) {
-                      row.phone = seedRow.phone;
-                      phoneSyncedCount++;
-                    }
-                    row.sq1 = '2';
-                    row.sq1Label = '인천광역시';
-                    row.sido = '인천광역시';
-                    row.sigungu = '서구';
-                    if (row.quotaStatus === 'error') {
-                      row.quotaStatus = 'ready';
-                      row.status = '대기';
-                      delete row.error;
-                    }
-                  }
+            // 1회성 외국인 이주민 2차 추가 마이그레이션(migrantBatch2AppendV5):
+            // - 기존 완료 건(#1~#33 / #1~#30)은 100% 보존
+            // - 시드에 새로 추가된 isAddedMigrantBatch2 행들만 안전하게 추가(append)
+            // - 정책을 건당 5~7분(310~410초) · 간격 1~2분(60~120초) · 완료직전 안전대기(true)로 갱신
+            const needBatch2Append = !existingPl.publicLangPolicy?.migrantBatch2AppendV5;
+            if (needBatch2Append) {
+              const existingSeqSet = new Set(curDb.map(r => Number(r.seq)));
+              let appendedCount = 0;
+              for (const seedRow of seedPlList) {
+                const sSeq = Number(seedRow.seq);
+                if (!existingSeqSet.has(sSeq)) {
+                  curDb.push({ ...seedRow });
+                  existingSeqSet.add(sSeq);
+                  appendedCount++;
                 }
               }
+              curDb.sort((a, b) => Number(a.seq || a.index || 0) - Number(b.seq || b.index || 0));
+
               const finalPol = {
                 ...(existingPl.publicLangPolicy || {}),
                 ...defaultPlPolicy
               };
               CampaignStore.updateCampaign(plSpec.id, {
-                status: existingPl.manualCompleted ? 'completed' : 'ready',
+                status: 'ready',
+                manualCompleted: false,
                 title: nextTitle,
                 description: nextDesc,
+                googleSheetUrl: UNIFIED_PUBLIC_LANG_SHEET_URL,
                 quotaDatabase: curDb,
                 publicLangPolicy: finalPol,
                 surveyBlueprintPolicy: finalPol,
@@ -2780,7 +2775,7 @@ export function seedInitialCampaigns({
               } catch (rtErr) {
                 console.warn(`[CampaignSeeder] ${plSpec.id} 런타임 쿼터 동기화 저장 경고:`, rtErr.message);
               }
-              console.log(`[CampaignSeeder] ${plSpec.id} 인천 서구 시트 동기화 완료 (리셋=${resetCount}건, 시트 전화번호 반영=${phoneSyncedCount}건)`);
+              console.log(`[CampaignSeeder] ${plSpec.id} 외국인 2차 추가 완료 (기존 보존 + 신규 ${appendedCount}건 추가 = 총 ${curDb.length}건 · 5~7분/건 · 간격 1~2분)`);
             }
           }
         }

@@ -849,7 +849,7 @@ export function persistPublicLangAccountQuota({
   quotaSourceFile = ''
 } = {}) {
   const acc = String(accountId || '6211').trim();
-  const fileName = quotaSourceFile || (acc === '5131' ? 'quota_public_lang_5131.json' : 'quota_public_lang_6211.json');
+  const fileName = quotaSourceFile || `quota_public_lang_${acc}.json`;
   const targetPath = path.join(quotasDir, fileName);
   let baseDoc = {};
   try {

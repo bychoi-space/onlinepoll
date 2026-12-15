@@ -1664,9 +1664,16 @@ export function registerSyncRoutes({
       }
 
       // 2단계: resid 미매핑 상태인 포털 완료(c) / 완료직전(025) 건을 아직 미완료·미매핑인 쿼터 행에 시간순 보정 매핑
-      const unmappedPortalDoneOrWait = live.records.filter(rec =>
-        (rec.status === 'c' || rec.status === '025') && !rowByResid.has(rec.resid)
-      );
+      const priorMaxResidNum = Number(campaign.publicLangPolicy?.priorPortalMaxResidNum || 0);
+      const parseResidNum = (resStr = '') => {
+        const m = String(resStr || '').match(/R(\d+)$/i);
+        return m ? Number(m[1]) : 0;
+      };
+      const unmappedPortalDoneOrWait = live.records.filter(rec => {
+        if ((rec.status !== 'c' && rec.status !== '025') || rowByResid.has(rec.resid)) return false;
+        if (priorMaxResidNum > 0 && parseResidNum(rec.resid) <= priorMaxResidNum) return false;
+        return true;
+      });
       if (unmappedPortalDoneOrWait.length > 0) {
         const candidateRows = quotaDb.filter(row =>
           !row.isPriorCompleted &&
@@ -1703,32 +1710,20 @@ export function registerSyncRoutes({
         }
       }
 
-      // 3단계: 동기화 이후에도 미완료로 남은 행들은 이전 오류 정리 + 인천광역시 서구(SQ1=2) 보장 (기완료 행은 원 지역 그대로 보존)
+      // 3단계: 동기화 이후에도 미완료로 남은 행들은 이전 오류 정리 (기존 SQ1/시도/시군구는 절대 덮어쓰지 않고 빈 경우에만 보완)
       let clearedErrorCount = 0;
-      let incheonPendingCount = 0;
       for (const row of quotaDb) {
-        if (row.quotaStatus === 'error' && !row.resid) {
+        if (row.quotaStatus === 'error' && !row.resid && !String(row.status || '').includes('전화번호중복')) {
           row.quotaStatus = 'ready';
-          row.status = '대기';
+          row.status = row.phone ? '대기' : '대기(전화번호입력필요)';
           delete row.error;
           clearedErrorCount++;
         }
-        const stText = String(row.status || '');
-        const isRowDone = Boolean(
-          row.isPriorCompleted ||
-          row.surveyCompleted === true ||
-          row.quotaStatus === 'completed' ||
-          row.quotaStatus === 'pilot_done' ||
-          stText === '완료(c)' ||
-          stText.includes('완료(100%)') ||
-          stText.includes('완료직전')
-        );
-        if (!isRowDone) {
-          row.sq1 = '2';
-          row.sq1Label = '인천광역시';
-          row.sido = '인천광역시';
-          row.sigungu = '서구';
-          incheonPendingCount++;
+        if (!row.sq1) {
+          row.sq1 = accountId === '01023256668' ? '1' : '2';
+          row.sq1Label = accountId === '01023256668' ? '서울특별시' : '인천광역시';
+          row.sido = row.sq1Label;
+          row.sigungu = accountId === '01023256668' ? '구로구' : '서구';
         }
       }
 

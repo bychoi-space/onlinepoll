@@ -7,33 +7,41 @@
   "version": "1.0.0",
   "loginUrl": "https://svybx.kr/sp7/S21617bz2928/in.asp",
   "surveyBaseUrl": "https://svybx.kr/sp7/S21617bz2928/",
-  "googleSheetId": "1Y8e1eg1gRUEPNWOW8LT-riLexS-lpLs21kaZ8jZxp9g",
-  "googleSheetUrl": "https://docs.google.com/spreadsheets/d/1Y8e1eg1gRUEPNWOW8LT-riLexS-lpLs21kaZ8jZxp9g/edit",
+  "googleSheetId": "1AcXumeK-z_ThDoECknCrpN-x9OYuXVdoCVquArCojhM",
+  "googleSheetUrl": "https://docs.google.com/spreadsheets/d/1AcXumeK-z_ThDoECknCrpN-x9OYuXVdoCVquArCojhM/edit",
   "accounts": [
     {
       "loginId": "6211",
       "district": "인천광역시 서구 (SQ1=2)",
-      "totalSlots": 33,
-      "priorCompleted": 1,
-      "remainingSlots": 32,
+      "totalSlots": 63,
+      "priorCompleted": 33,
+      "remainingSlots": 30,
       "quotaFile": "quota_public_lang_6211.json"
     },
     {
       "loginId": "5131",
       "district": "인천광역시 서구 (SQ1=2)",
-      "totalSlots": 30,
-      "priorCompleted": 0,
+      "totalSlots": 60,
+      "priorCompleted": 30,
       "remainingSlots": 30,
       "quotaFile": "quota_public_lang_5131.json"
+    },
+    {
+      "loginId": "01023256668",
+      "district": "서울특별시 구로구 (SQ1=1)",
+      "totalSlots": 29,
+      "priorCompleted": 0,
+      "remainingSlots": 29,
+      "quotaFile": "quota_public_lang_01023256668.json"
     }
   ],
   "defaultPolicy": {
-    "stopBeforeComplete": false,
+    "stopBeforeComplete": true,
     "pacingMode": "human",
-    "targetDurationMinSec": 110,
-    "targetDurationMaxSec": 135,
-    "interSurveyDelayMinSec": 0,
-    "interSurveyDelayMaxSec": 0,
+    "targetDurationMinSec": 310,
+    "targetDurationMaxSec": 410,
+    "interSurveyDelayMinSec": 60,
+    "interSurveyDelayMaxSec": 120,
     "dq5Skip": false
   },
   "stages": [

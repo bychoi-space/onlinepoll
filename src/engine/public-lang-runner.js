@@ -372,6 +372,23 @@ export async function runPublicLangSurvey({
   const pacing = buildPacingPlan(slotData, persona.seed, pacingMode, effectivePolicy);
   const startedAt = Date.now();
 
+  const preCleanPhone = String(slotData.phone || '').trim();
+  if (!slotData.dq5Skip && !/^010-\d{4}-\d{4}$/.test(preCleanPhone)) {
+    const errMsg = `전화번호(DQ5) 미입력/형식오류("${preCleanPhone || '빈칸'}") — 번호 입력 후 실행해 주세요 (포털 슬롯 미발급·건너뜀)`;
+    emitLog(`⚠️ [사전 차단 — 전화번호 미입력] ${errMsg}`, 'warn', '사전검증');
+    return {
+      success: false,
+      completed: false,
+      missingPhone: true,
+      accountId: fwid,
+      resid: String(existingResid || slotData.resid || '').trim(),
+      respondentName: slotData.respondentName,
+      phone: preCleanPhone,
+      error: errMsg,
+      timestamp: new Date().toISOString()
+    };
+  }
+
   const submittedAnswers = {};
   const pageTrail = [];
   const dialogs = [];

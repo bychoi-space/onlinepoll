@@ -181,19 +181,38 @@ export function resolveSurveySegmentAxes(surveyType = '', db = []) {
     return [
       {
         id: 'vulnerable_group',
-        label: '취약계층 구분자별 (권장 · 고령층 / 등록장애인 / 이주민)',
-        shortLabel: '취약계층구분',
+        label: '구분자별 (권장 · 외국인이주민 추가 / 고령층 / 등록장애인 / 기존이주민)',
+        shortLabel: '구분자별',
         extractor: (it) => {
           const seg = String(it.segmentGroup || '').trim();
           if (seg === '기존완료') return '0. 기존완료(포털)';
+          if (seg.includes('외국인이주민') || it.isAddedMigrantBatch2) return `4. ${seg || '외국인이주민(추가)'}`;
           if (seg === '고령층' || String(it.sq3) === '1') return '1. 고령층 (SQ3=1)';
           if (seg === '등록장애인' || String(it.sq3) === '5') return '2. 등록장애인 (SQ3=5)';
-          return '3. 이주민 (SQ3=2,4,6,7)';
+          return '3. 이주민 (1차)';
+        }
+      },
+      {
+        id: 'phone_ready',
+        label: '전화번호 준비상태별 (번호 입력완료 / 번호 미입력)',
+        shortLabel: '번호준비별',
+        extractor: (it) => {
+          const p = String(it.phone || '').trim();
+          return /^010-\d{4}-\d{4}$/.test(p) ? '1. 전화번호 입력완료 (실행가능)' : '2. 전화번호 미입력 (입력대기)';
+        }
+      },
+      {
+        id: 'country',
+        label: '국적별 (베트남 / 태국 / 필리핀 / 우즈벡 / 중국 / 일본 / 몽골 등)',
+        shortLabel: '국적별',
+        extractor: (it) => {
+          if (it.sq5Label && it.sq5Label !== '-') return String(it.sq5Label);
+          return '내국인 (고령층·장애인)';
         }
       },
       {
         id: 'group_gender',
-        label: '취약계층 × 성별 (고령층 남/여 · 등록장애인 남/여 · 이주민 남/여)',
+        label: '구분자 × 성별 (외국인이주민 여/남 · 고령층 · 장애인)',
         shortLabel: '구분×성별',
         extractor: (it) => {
           const seg = String(it.segmentGroup || '고령층').trim();
@@ -203,15 +222,16 @@ export function resolveSurveySegmentAxes(surveyType = '', db = []) {
       },
       {
         id: 'age_band',
-        label: '연령대별 (75세+ / 70~74세 / 65~69세 / 64세 이하)',
+        label: '연령대별 (20대 / 30대 / 40대 / 50대 / 65세 이상)',
         shortLabel: '연령대별',
         extractor: (it) => {
           if (it.isPriorCompleted || it.segmentGroup === '기존완료') return '0. 기존완료';
           const age = Number(it.age || 0);
-          if (age >= 75) return '1. 75세 이상';
-          if (age >= 70) return '2. 70~74세';
-          if (age >= 65) return '3. 65~69세';
-          return '4. 64세 이하 (장애인·이주민)';
+          if (age >= 65) return '5. 65세 이상';
+          if (age >= 50) return '4. 50대';
+          if (age >= 40) return '3. 40대';
+          if (age >= 30) return '2. 30대';
+          return '1. 20대';
         }
       }
     ];

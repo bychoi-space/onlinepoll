@@ -2631,6 +2631,11 @@ export function registerExecutionRoutes({
                   logger.warn(`[K-BPI 실패 항목 로컬저장 경고] ${pErr.message}`);
                 }
                 logger.warn(`⏭️ [K-BPI 배치 계속 진행] #${biz.index || (i + startIndex)} "${biz.name || biz.companyName}" (${biz.uid || '-'}) 항목을 오류 상태로 기록하고 다음 응답자 설문을 계속 진행합니다.`);
+              } else if (isPublicLangVulnerable && result?.missingPhone) {
+                biz.quotaStatus = 'ready';
+                biz.status = '대기(전화번호입력필요)';
+                delete biz.error;
+                logger.warn(`⏭️ [전화번호 미입력 건너뜀 ➔ 다음 대상자 진행] #${biz.seq || biz.index} "${biz.respondentName || biz.name}" — 전화번호가 비어 있어 포털 미발급 상태로 건너뛰고 다음 응답자로 이동합니다.`);
               } else if (isPublicLangVulnerable && result?.duplicatePhone) {
                 biz.quotaStatus = 'error';
                 biz.status = '전화번호중복(중단)';
@@ -2696,7 +2701,7 @@ export function registerExecutionRoutes({
 
           persistRowAndBroadcast(campaign.id, biz);
           const isHrcPacedCooldown = isHrcEnergy && String(effectivePolicy?.pacingMode || 'human').toLowerCase() !== 'fast';
-          if ((isPublicLangVulnerable || isMetrixDisability || isDigitalLiteracy6699 || isNuacPeaceInterview || isHrcPacedCooldown) && i < targets.length - 1 && isCampaignTaskRunning(campaign.id)) {
+          if ((isPublicLangVulnerable || isMetrixDisability || isDigitalLiteracy6699 || isNuacPeaceInterview || isHrcPacedCooldown) && !result?.missingPhone && i < targets.length - 1 && isCampaignTaskRunning(campaign.id)) {
             const minDelay = Math.max(0, Number(effectivePolicy.interSurveyDelayMinSec ?? (isHrcPacedCooldown ? 8 : (isNuacPeaceInterview ? 1 : (isDigitalLiteracy6699 ? 12 : (isMetrixDisability ? 15 : 0))))));
             const maxDelay = Math.max(minDelay, Number(effectivePolicy.interSurveyDelayMaxSec ?? (isHrcPacedCooldown ? 18 : (isNuacPeaceInterview ? 2 : (isDigitalLiteracy6699 ? 25 : (isMetrixDisability ? 35 : 0))))));
             const waitSec = minDelay + Math.floor(Math.random() * (maxDelay - minDelay + 1));

@@ -474,10 +474,8 @@ export function createCampaign(data = {}) {
       loginId: String(data.loginId || '6211'),
       loginPw: String(data.loginPw || data.loginId || '6211'),
       surveyorName: data.surveyorName || `면접원 ${data.loginId || '6211'}`,
-      quotaSourceFile: data.quotaSourceFile || (String(data.loginId || '') === '5131'
-        ? 'quota_public_lang_5131.json'
-        : 'quota_public_lang_6211.json'),
-      googleSheetUrl: data.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1Y8e1eg1gRUEPNWOW8LT-riLexS-lpLs21kaZ8jZxp9g/edit',
+      quotaSourceFile: data.quotaSourceFile || `quota_public_lang_${String(data.loginId || '6211').trim()}.json`,
+      googleSheetUrl: data.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1AcXumeK-z_ThDoECknCrpN-x9OYuXVdoCVquArCojhM/edit',
       publicLangPolicy: {
         stopBeforeComplete: true,
         pacingMode: 'human',
