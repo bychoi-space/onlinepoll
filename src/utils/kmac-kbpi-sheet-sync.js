@@ -238,7 +238,7 @@ export const KBPI_SEOUL_ACCOUNT_PROFILES = {
     dongs: KBPI_SEOUL_GWANGJIN_4DONGS
   },
   '5904000000069': {
-    surveyorLabel: '편혜정',
+    surveyorLabel: '김영옥',
     district: '은평구',
     incheonDistrict: '남동구',
     allowedSeoulDistricts: ['은평구'],
@@ -1467,7 +1467,7 @@ export function parseKbpiWorkbookAndMerge({
     const rawFinalIdNum = Math.trunc(Number(row[finalIdCol] || 0));
     const finalId = String(rawFinalIdNum > 0 ? rawFinalIdNum : (prev?.finalId || '0'));
 
-    const isMissingPerson = (!name || !phone);
+    const isMissingPerson = (!name || !phone || !ageNum);
     const sheetStatus = (!isMissingPerson && /빈칸|미할당|확인필요/.test(rawSheetStatus))
       ? '대기'
       : rawSheetStatus;
@@ -2436,8 +2436,10 @@ export async function formatAndSyncKbpiAccountTab({
             purchaseExp: sc.expCol >= 0 ? String(row[sc.expCol] || '').trim() : ''
           };
         }
-        const isMissingPerson = !name || !phone || /빈칸/.test(rawStatus);
-        const resolvedStatus = rawStatus || (isMissingPerson ? '빈칸(해당 연령 없음)' : '대기');
+        const isMissingPerson = !name || !phone || !ageNum || (/빈칸/.test(rawStatus) && (!name || !phone || !ageNum));
+        const resolvedStatus = (!isMissingPerson && /빈칸/.test(rawStatus))
+          ? '대기'
+          : (rawStatus || (isMissingPerson ? '빈칸(해당 연령 없음)' : '대기'));
         let resolvedQuotaStatus = 'ready';
         if (resolvedStatus === '완료') resolvedQuotaStatus = 'completed';
         else if (/완료직전/.test(resolvedStatus)) resolvedQuotaStatus = 'pilot_done';
@@ -2511,9 +2513,11 @@ export async function formatAndSyncKbpiAccountTab({
       const gender = String(s.gender || prev.gender || '').trim();
       const ageGroup = String(s.ageGroup || prev.ageGroup || '').trim();
       const finalId = String(s.finalId || prev.finalId || '').trim();
-      const name = String(prev.name || s.name || '').trim();
-      const ageNum = Number(prev.age || s.age || 0);
-      const phone = cleanPhone(prev.phone || s.phone || '');
+      const name = String(s.name || prev.name || '').trim();
+      const ageNum = Number(s.age || prev.age || 0);
+      const phone = cleanPhone(s.phone || prev.phone || '');
+      const isMissingPerson = !name || !phone || !ageNum;
+      const prevWasBlank = !String(prev.name || '').trim() || /빈칸/.test(String(prev.status || '')) || (ageNum > 0 && Number(prev.age || 0) !== ageNum);
       const demo = enrichKbpiRespondentDemographics({
         seq: effSeq,
         finalId: finalId || String(effSeq),
@@ -2522,21 +2526,21 @@ export async function formatAndSyncKbpiAccountTab({
         gender,
         age: ageNum,
         ageGroup,
-        education: prev.education || s.education || '',
-        job: prev.job || s.job || '',
-        householdIncome: prev.householdIncome || s.householdIncome || '',
-        maritalStatus: prev.maritalStatus || s.maritalStatus || '',
-        familySize: prev.familySize || s.familySize || '',
-        childrenCount: prev.childrenCount || s.childrenCount || '',
+        education: s.education || (prevWasBlank ? '' : (prev.education || '')),
+        job: s.job || (prevWasBlank ? '' : (prev.job || '')),
+        householdIncome: s.householdIncome || (prevWasBlank ? '' : (prev.householdIncome || '')),
+        maritalStatus: s.maritalStatus || (prevWasBlank ? '' : (prev.maritalStatus || '')),
+        familySize: s.familySize || (prevWasBlank ? '' : (prev.familySize || '')),
+        childrenCount: s.childrenCount || (prevWasBlank ? '' : (prev.childrenCount || '')),
         surveyDistrict: s.surveyDistrict || prev.surveyDistrict || '',
         surveyDong: s.surveyDong || prev.surveyDong || ''
       });
       const gps = computeKbpiGps(region, finalId || String(effSeq), effSeq, tabName, demo.surveyDistrict);
-      const isMissingPerson = !name || !phone;
       const capiDone = String(s.capiStatus || '').trim() === '완료';
+      const prevStatusClean = (!isMissingPerson && /빈칸/.test(String(prev.status || ''))) ? '' : prev.status;
       const resolvedStatus = capiDone
         ? '완료'
-        : (prev.status || s.status || (isMissingPerson ? '빈칸(해당 연령 없음)' : '대기'));
+        : (s.status || prevStatusClean || (isMissingPerson ? '빈칸(해당 연령 없음)' : '대기'));
       let resolvedQuotaStatus = 'ready';
       if (resolvedStatus === '완료') resolvedQuotaStatus = 'completed';
       else if (/완료직전/.test(resolvedStatus)) resolvedQuotaStatus = 'pilot_done';
