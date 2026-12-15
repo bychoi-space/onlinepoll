@@ -429,10 +429,40 @@ function cleanSheetNumberLabel(val = '', suffix = '명', fivePlusLabel = '5명 �
   return s;
 }
 
+export function normalizeKoreanPhone(raw = '') {
+  const trimmed = String(raw || '').replace(/\s+/g, '').trim();
+  if (!trimmed) return '';
+  let d = trimmed.replace(/\D/g, '');
+  if (!d) return '';
+  if (d.length === 10 && d.startsWith('10')) d = `0${d}`;
+  if (/^02\d{7,8}$/.test(d)) {
+    return `02-${d.slice(2, d.length - 4)}-${d.slice(-4)}`;
+  }
+  if (/^(01[016789]|0[3-7]\d)\d{7,8}$/.test(d)) {
+    return `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`;
+  }
+  return trimmed;
+}
+
+function mixKbpiDemoSeed(baseNum, seq, effAge, salt) {
+  let h = (
+    Math.imul(Number(baseNum) || 1, 0x9e3779b1) ^
+    Math.imul(Number(seq) || 1, 0x85ebca6b) ^
+    Math.imul(Number(effAge) || 1, 0xc2b2ae35) ^
+    (Number(salt) || 0)
+  ) >>> 0;
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b) >>> 0;
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35) >>> 0;
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
 /**
  * 시트의 배경변인(학력·직업·가구소득·결혼여부·가족수·자녀수) 및 조사구·조사동을 연령·성별에 100% 정합되게 생성·검증·보정
  * - 이미 설문 완료(completed/완료) 또는 완료직전 대기(pilot_done)인 행은 실제 제출된 값 100% 보존
- * - 미진행 행에서 연령·성별·혼인상태와 모순되는 기존 값(예: 26세+ 대학생, 23세 남 대졸, 미혼 주부, 전문직 다인가구 저소득, 1인가구 대학생 고소득, 20대~30대초 다자녀 등)은 현실적인 값으로 자동 정합 보정
+ * - 미진행 행에서 연령·성별·혼인상태와 모순되는 기존 값(예: 26세+ 대학생, 20~24세 남 대졸, 27세 이하 전문직, 전문직 저소득, 50대 대졸 과밀 등)은 현실적인 값으로 자동 정합 보정
  */
 export function enrichKbpiRespondentDemographics(rawItem = {}) {
   const seq = Number(rawItem.seq || rawItem.index || 1);
@@ -446,19 +476,19 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
   const decadeMatch = rawAgeGroup.match(/(10|20|30|40|50|60|70)/);
 
   const baseNum = parseInt(finalId.replace(/\D/g, ''), 10) || seq;
-  const seedBase = Math.abs(baseNum * 41 + seq * 17);
+  const seedBase = mixKbpiDemoSeed(baseNum, seq, 37, 0x101);
   const effAge = parsedAge > 0
     ? parsedAge
     : (decadeMatch
       ? (Number(decadeMatch[1]) === 10 ? 17 + (seedBase % 3) : Number(decadeMatch[1]) + (seedBase % 10))
       : 35);
 
-  // 항목 간 모듈로 상관관계(예: 전문직=저소득 동시 당첨) 원천 차단을 위한 독립 소수 시드
-  const seedMar = Math.abs(baseNum * 43 + seq * 19 + effAge * 7);
-  const seedFam = Math.abs(baseNum * 59 + seq * 29 + effAge * 11);
-  const seedJob = Math.abs(baseNum * 73 + seq * 37 + effAge * 13);
-  const seedEdu = Math.abs(baseNum * 89 + seq * 47 + effAge * 17);
-  const seedInc = Math.abs(baseNum * 103 + seq * 53 + effAge * 23);
+  // 항목 간 모듈로 주기 쏠림(연속 동일 프로필) 원천 차단을 위한 독립 비트믹싱 해시 시드
+  const seedMar = mixKbpiDemoSeed(baseNum, seq, effAge, 0x21f1);
+  const seedFam = mixKbpiDemoSeed(baseNum, seq, effAge, 0x33a7);
+  const seedJob = mixKbpiDemoSeed(baseNum, seq, effAge, 0x45d9);
+  const seedEdu = mixKbpiDemoSeed(baseNum, seq, effAge, 0x57b3);
+  const seedInc = mixKbpiDemoSeed(baseNum, seq, effAge, 0x69e5);
 
   const qs = String(rawItem.quotaStatus || '').trim();
   const st = String(rawItem.status || '').trim();
@@ -518,27 +548,33 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
     };
   }
 
-  // 1) 결혼여부 (연령대별 현실 분포 + 비현실 값 자동 보정)
-  let maritalStatus = String(rawItem.maritalStatus || '').trim();
+  const forceRebalanceDemographics = Boolean(rawItem.forceRebalanceDemographics);
+
+  // 1) 결혼여부 (연령대별 현실 분포 + 50대 미혼 과밀 방지)
+  let maritalStatus = forceRebalanceDemographics ? '' : String(rawItem.maritalStatus || '').trim();
   if (effAge <= 27 && maritalStatus === '기혼') {
     maritalStatus = ''; // 만 27세 이하 기혼 자동 보정
+  } else if (effAge >= 50 && maritalStatus === '미혼' && (seedMar % 13 !== 0)) {
+    maritalStatus = ''; // 50대 미혼 과밀(연속 미혼 1인가구) 현실 보정
   }
   if (!maritalStatus) {
     if (effAge <= 27) {
       maritalStatus = '미혼';
     } else if (effAge <= 29) {
-      maritalStatus = ['미혼', '미혼', '미혼', '미혼', '미혼', '미혼', '기혼'][seedMar % 7];
+      maritalStatus = (seedMar % 8 === 0) ? '기혼' : '미혼';
     } else if (effAge <= 34) {
       maritalStatus = ['미혼', '기혼', '미혼', '기혼', '미혼'][seedMar % 5];
     } else if (effAge <= 39) {
       maritalStatus = ['기혼', '기혼', '기혼', '미혼', '기혼'][seedMar % 5];
+    } else if (effAge <= 49) {
+      maritalStatus = (seedMar % 8 === 0) ? '미혼' : '기혼';
     } else {
-      maritalStatus = ['기혼', '기혼', '기혼', '기혼', '기혼', '기혼', '미혼', '기혼'][seedMar % 8];
+      maritalStatus = (seedMar % 13 === 0) ? '미혼' : '기혼';
     }
   }
 
   // 2) 가족수 (연령·혼인상태 정합 검증 및 배정)
-  let familySize = cleanSheetNumberLabel(rawItem.familySize, '명', '5명 이상');
+  let familySize = forceRebalanceDemographics ? '' : cleanSheetNumberLabel(rawItem.familySize, '명', '5명 이상');
   const initFamNum = Number((familySize.match(/(\d+)/) || [])[1] || 0);
   if (familySize) {
     if (effAge <= 19 && initFamNum <= 2) familySize = ''; // 10대 1~2인 단독가구 보정
@@ -576,14 +612,14 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
       const late30MarriedPool = ['3명', '4명', '3명', '2명', '4명'];
       familySize = late30MarriedPool[seedFam % late30MarriedPool.length];
     } else {
-      const marriedFamPool = ['4명', '3명', '4명', '3명', '2명', '4명', '5명 이상'];
+      const marriedFamPool = ['4명', '3명', '4명', '3명', '2명', '4명', '3명', '5명 이상'];
       familySize = marriedFamPool[seedFam % marriedFamPool.length];
     }
   }
   const famNum = Number((familySize.match(/(\d+)/) || [])[1] || 4);
 
   // 3) 자녀수 (혼인상태·가족수·연령 완전 정합 보장)
-  let childrenCount = cleanSheetNumberLabel(rawItem.childrenCount, '명', '4명 이상');
+  let childrenCount = forceRebalanceDemographics ? '' : cleanSheetNumberLabel(rawItem.childrenCount, '명', '4명 이상');
   const initChNum = /해당사항/.test(childrenCount) ? 0 : Number((childrenCount.match(/(\d+)/) || [])[1] || 0);
   if (maritalStatus === '미혼' || maritalStatus === '비혼' || famNum <= 1) {
     childrenCount = '해당사항 없음';
@@ -597,7 +633,6 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
         childrenCount = '2명';
       }
     } else {
-      // 5명 이상
       if (!childrenCount || /해당사항/.test(childrenCount) || initChNum < 2 || initChNum > 3) {
         childrenCount = (seedFam % 2 === 0) ? '2명' : '3명';
       }
@@ -606,9 +641,9 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
     childrenCount = famNum >= 3 ? '1명' : '해당사항 없음';
   }
 
-  // 4) 직업 & 학력 (연령·성별·혼인상태 교차 정합 검증 및 보완)
-  let job = String(rawItem.job || '').trim();
-  let education = String(rawItem.education || '').trim();
+  // 4) 직업 & 학력 (20대 대학생 vs 대졸 연령별 세밀 분기 · 전문직 과밀 차단 · 50대 고졸이하 현실 비율 보장)
+  let job = forceRebalanceDemographics ? '' : String(rawItem.job || '').trim();
+  let education = forceRebalanceDemographics ? '' : String(rawItem.education || '').trim();
 
   if (effAge <= 19) {
     education = '고등학생';
@@ -618,90 +653,170 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
     if (/고등|중학/.test(job)) job = '';
     if (/고등|중학/.test(education)) education = '';
 
-    // 만 26세 이상은 대학생 배제 (직장인/사회인 전환)
+    // 만 26세 이상은 대학생 100% 배제 (직장인/사회인 전환)
     if (effAge >= 26) {
       if (/대학생/.test(job)) job = '';
       if (/대학생/.test(education)) education = '';
     }
-    // 만 20~22세(및 남성 만 23세)에 4년제 대졸/대학원 배제
-    if ((effAge <= 22 || (effAge === 23 && !isFemale)) && /대졸|대학원/.test(education)) {
+    // 만 20~22세 전원 및 만 23~24세 남성(군복무·복학 연령)에 4년제 대졸/대학원 100% 배제
+    if ((effAge <= 22 || (effAge <= 24 && !isFemale)) && /대졸|대학원/.test(education)) {
       education = '';
       if (/사무직|전문직|관리직|기술직/.test(job)) job = '';
     }
-    // 관리직은 만 36세 이상만 허용
-    if (effAge < 36 && /관리/.test(job)) {
+    // 만 29세 이하 20대에서 대학원 재학/졸업 과밀 배제
+    if (effAge <= 29 && /대학원/.test(education)) {
+      education = '';
+    }
+    // 전문직은 만 28세 이상만 허용 + 과밀 방지(약 8~10% 이내로 제한)
+    if (/전문직/.test(job) && (effAge < 28 || (seedJob % 9 !== 0))) {
+      job = '';
+      if (/대학원/.test(education)) education = '';
+    }
+    // 관리직은 만 38세 이상만 허용
+    if (effAge < 38 && /관리/.test(job)) {
       job = '';
     }
-    // 전업주부는 기혼 여성(2인 이상 가구)만 허용 (미혼 주부 / 남성 주부 원천 차단)
+    // 전업주부는 기혼 여성(2인 이상 가구, 만 28세 이상)만 허용
     if (/주부/.test(job) && (!isFemale || maritalStatus !== '기혼' || famNum < 2 || effAge < 28)) {
       job = '';
+    }
+    // 50대에서 사무직·전문직 과밀 시 현실 직종으로 리밸런싱
+    if (effAge >= 50 && /사무직/.test(job) && (seedJob % 3 !== 0)) {
+      job = '';
+      education = '';
+    }
+
+    // 만 23~25세에서 기존 시트에 일괄 사무직/기술직/판매직이 박혀 있어 대학생이 누락된 경우 연령별 현실 재학률로 보정
+    if (!/대학생/.test(job)) {
+      if ((effAge === 24 && !isFemale && (seedJob % 6 !== 0)) ||
+          (effAge === 23 && isFemale && (seedJob % 4 < 3)) ||
+          (effAge === 24 && isFemale && (seedJob % 2 === 0)) ||
+          (effAge === 25 && !isFemale && (seedJob % 5 < 3))) {
+        job = '대학생';
+        education = '대학생';
+      }
     }
 
     if (!job) {
       if (/대학생/.test(education)) {
         job = '대학생';
       } else if (effAge <= 22 || (effAge === 23 && !isFemale)) {
-        const early20JobPool = ['대학생', '대학생', '대학생', '대학생', '판매/서비스직'];
+        const early20JobPool = ['대학생', '대학생', '대학생', '대학생', '대학생', '판매/서비스직'];
         job = early20JobPool[seedJob % early20JobPool.length];
+      } else if (effAge === 24 && !isFemale) {
+        const m24JobPool = ['대학생', '대학생', '대학생', '대학생', '대학생', '판매/서비스직'];
+        job = m24JobPool[seedJob % m24JobPool.length];
       } else if (effAge === 23 && isFemale) {
-        const f23JobPool = ['대학생', '대학생', '사무직', '판매/서비스직'];
+        const f23JobPool = ['대학생', '대학생', '대학생', '사무직', '판매/서비스직'];
         job = f23JobPool[seedJob % f23JobPool.length];
-      } else if (effAge <= 25) {
-        const mid20Pool = isFemale
-          ? ['대학생', '사무직', '판매/서비스직', '사무직', '전문직']
-          : ['대학생', '대학생', '사무직', '기술직', '판매/서비스직'];
-        job = mid20Pool[seedJob % mid20Pool.length];
+      } else if (effAge === 24 && isFemale) {
+        const f24JobPool = ['대학생', '대학생', '대학생', '사무직', '사무직', '판매/서비스직'];
+        job = f24JobPool[seedJob % f24JobPool.length];
+      } else if (effAge === 25) {
+        const age25Pool = isFemale
+          ? ['대학생', '사무직', '사무직', '사무직', '판매/서비스직']
+          : ['대학생', '대학생', '대학생', '사무직', '기술직', '판매/서비스직'];
+        job = age25Pool[seedJob % age25Pool.length];
+      } else if (effAge <= 27) {
+        const age2627Pool = isFemale
+          ? ['사무직', '사무직', '판매/서비스직', '사무직', '기술직']
+          : ['사무직', '기술직', '사무직', '판매/서비스직', '기술직'];
+        job = age2627Pool[seedJob % age2627Pool.length];
       } else if (effAge <= 29) {
-        const late20Pool = isFemale
-          ? ['사무직', '판매/서비스직', '사무직', '전문직', '사무직', '기술직']
-          : ['사무직', '기술직', '사무직', '판매/서비스직', '전문직', '사무직'];
-        job = late20Pool[seedJob % late20Pool.length];
-      } else if (effAge <= 35) {
+        const age2829Pool = isFemale
+          ? ['사무직', '사무직', '판매/서비스직', '사무직', '기술직', '사무직', '판매/서비스직', '사무직', '전문직']
+          : ['사무직', '기술직', '사무직', '판매/서비스직', '기술직', '사무직', '기술직', '자영업', '전문직'];
+        job = age2829Pool[seedJob % age2829Pool.length];
+      } else if (effAge <= 37) {
         if (isFemale && maritalStatus === '기혼' && famNum >= 2) {
-          const f30MarriedPool = ['사무직', '주부', '판매/서비스직', '전문직', '사무직', '자영업'];
+          const f30MarriedPool = ['사무직', '주부', '판매/서비스직', '사무직', '자영업', '주부', '사무직', '판매/서비스직', '전문직'];
           job = f30MarriedPool[seedJob % f30MarriedPool.length];
         } else if (isFemale) {
-          const f30SinglePool = ['사무직', '판매/서비스직', '전문직', '사무직', '자영업', '사무직'];
+          const f30SinglePool = ['사무직', '판매/서비스직', '사무직', '자영업', '사무직', '기술직', '판매/서비스직', '사무직', '전문직'];
           job = f30SinglePool[seedJob % f30SinglePool.length];
         } else {
-          const m30Pool = ['사무직', '기술직', '자영업', '전문직', '사무직', '판매/서비스직', '기술직'];
+          const m30Pool = ['사무직', '기술직', '자영업', '사무직', '판매/서비스직', '기술직', '자영업', '사무직', '전문직'];
           job = m30Pool[seedJob % m30Pool.length];
         }
-      } else if (isFemale) {
-        if (maritalStatus === '기혼' && famNum >= 2) {
-          const poolAdultF = ['사무직', '주부', '판매/서비스직', '전문직', '주부', '자영업', '사무직'];
-          job = poolAdultF[seedJob % poolAdultF.length];
+      } else if (effAge <= 49) {
+        if (isFemale) {
+          if (maritalStatus === '기혼' && famNum >= 2) {
+            const f40MarriedPool = ['주부', '사무직', '판매/서비스직', '자영업', '주부', '사무직', '판매/서비스직', '자영업', '전문직'];
+            job = f40MarriedPool[seedJob % f40MarriedPool.length];
+          } else {
+            const f40SinglePool = ['사무직', '판매/서비스직', '자영업', '사무직', '판매/서비스직', '관리직', '자영업', '사무직', '전문직'];
+            job = f40SinglePool[seedJob % f40SinglePool.length];
+          }
         } else {
-          const poolSingleF = ['사무직', '판매/서비스직', '전문직', '자영업', '사무직', '관리직'];
-          job = poolSingleF[seedJob % poolSingleF.length];
+          const m40Pool = ['사무직', '자영업', '기술직', '관리직', '자영업', '사무직', '판매/서비스직', '기술직', '전문직'];
+          job = m40Pool[seedJob % m40Pool.length];
         }
       } else {
-        const poolAdultM = ['사무직', '자영업', '관리직', '기술직', '사무직', '전문직', '자영업', '판매/서비스직'];
-        job = poolAdultM[seedJob % poolAdultM.length];
+        // 만 50세 이상 (50대 현실 직종 분포)
+        if (isFemale) {
+          if (maritalStatus === '기혼' && famNum >= 2) {
+            const f50MarriedPool = ['주부', '주부', '판매/서비스직', '주부', '자영업', '사무직', '판매/서비스직', '주부', '자영업', '생산직', '사무직', '전문직'];
+            job = f50MarriedPool[seedJob % f50MarriedPool.length];
+          } else {
+            const f50SinglePool = ['판매/서비스직', '자영업', '사무직', '판매/서비스직', '자영업', '생산직', '판매/서비스직', '자영업', '전문직'];
+            job = f50SinglePool[seedJob % f50SinglePool.length];
+          }
+        } else {
+          const m50Pool = ['자영업', '기술직', '사무직', '자영업', '생산직', '판매/서비스직', '관리직', '기술직', '자영업', '생산직', '사무직', '전문직'];
+          job = m50Pool[seedJob % m50Pool.length];
+        }
       }
     }
 
-    // 직업-학력 상호 정합 보정
+    // 직업-학력 상호 정합 및 50대 대졸 과밀 보정
     if (/대학생/.test(job)) {
       education = '대학생';
     } else if (/대학생/.test(education)) {
       education = '';
     }
-    if ((/전문직|관리직/.test(job) || (/사무직/.test(job) && effAge <= 39)) && /고졸|중졸/.test(education)) {
+    if ((/전문직|관리직/.test(job) || (/사무직/.test(job) && effAge <= 44)) && /고졸|중졸/.test(education)) {
+      education = '';
+    }
+    if (/생산직/.test(job) && /대졸|대학원/.test(education)) {
+      education = '고졸 이하';
+    }
+    // 50대에서 기존 시트에 일괄 '대졸'이 과밀 기재된 경우 직종별 현실 학력비율로 재보정
+    if (effAge >= 50 && education === '대졸' && !/전문직|관리직/.test(job)) {
       education = '';
     }
 
     if (!education) {
-      if (effAge <= 22 || (effAge === 23 && !isFemale)) {
+      if (effAge <= 22 || (effAge <= 24 && !isFemale)) {
         education = '고졸 이하';
       } else if (/전문직/.test(job)) {
-        education = (effAge >= 28 && seedEdu % 3 === 0) ? '대학원 재학/졸업' : '대졸';
+        education = (effAge >= 32 && seedEdu % 4 === 0) ? '대학원 재학/졸업' : '대졸';
       } else if (/관리직/.test(job)) {
-        education = (seedEdu % 5 === 0) ? '대학원 재학/졸업' : '대졸';
-      } else if (/사무직|기술직/.test(job)) {
-        education = (effAge >= 48 && /기술직/.test(job) && seedEdu % 4 === 0) ? '고졸 이하' : '대졸';
+        education = (seedEdu % 6 === 0) ? '대학원 재학/졸업' : '대졸';
+      } else if (/생산직/.test(job)) {
+        education = '고졸 이하';
+      } else if (effAge >= 50) {
+        // 50대 직종별 현실 학력 (전체 50대 기준 고졸 이하 약 55%, 대졸 약 43%, 대학원 약 2%)
+        if (/사무직/.test(job)) {
+          education = (seedEdu % 3 === 0) ? '고졸 이하' : '대졸';
+        } else if (/판매|서비스/.test(job)) {
+          education = (seedEdu % 6 === 0) ? '대졸' : '고졸 이하';
+        } else if (/주부/.test(job)) {
+          education = (seedEdu % 3 === 0) ? '대졸' : '고졸 이하';
+        } else {
+          // 자영업 · 기술직 등
+          education = (seedEdu % 5 < 2) ? '대졸' : '고졸 이하';
+        }
+      } else if (/사무직/.test(job)) {
+        education = (effAge >= 45 && seedEdu % 5 === 0) ? '고졸 이하' : '대졸';
+      } else if (/기술직/.test(job)) {
+        education = (effAge >= 42 && seedEdu % 3 === 0) ? '고졸 이하' : '대졸';
+      } else if (/판매|서비스/.test(job)) {
+        const svcEduPool = effAge >= 40
+          ? ['고졸 이하', '고졸 이하', '대졸']
+          : ['대졸', '고졸 이하', '대졸'];
+        education = svcEduPool[seedEdu % svcEduPool.length];
       } else {
-        const eduPool = effAge >= 50
+        const eduPool = effAge >= 45
           ? ['대졸', '고졸 이하', '대졸', '고졸 이하', '대졸']
           : ['대졸', '대졸', '고졸 이하', '대졸'];
         education = eduPool[seedEdu % eduPool.length];
@@ -709,48 +824,61 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
     }
   }
 
-  // 5) 가구소득 (가족 전체 월평균 소득 — 1인가구 고소득 차단 및 다인가구 현실 분포 보정)
-  const forceRebalanceIncome = Boolean(rawItem.forceRebalanceIncome);
+  // 5) 가구소득 (전문직·관리직 현실 고소득 보장 + 일반 1인가구 고소득 차단 + 다인가구 현실 분포)
+  const forceRebalanceIncome = Boolean(rawItem.forceRebalanceIncome || forceRebalanceDemographics);
   let householdIncome = forceRebalanceIncome ? '' : String(rawItem.householdIncome || '').trim();
+  const isProOrMgr = /전문직|관리직/.test(job);
   const isEligibleFor800Plus =
-    maritalStatus === '기혼' &&
-    famNum >= 3 &&
-    effAge >= 38 &&
-    (/전문직|관리직/.test(job) || (famNum >= 4 && /사무직|기술직|자영업/.test(job) && (seedInc % 11 === 0)));
+    (isProOrMgr && famNum >= 2 && (maritalStatus === '기혼' || effAge >= 32)) ||
+    (maritalStatus === '기혼' && famNum >= 4 && effAge >= 40 && /사무직|기술직|자영업/.test(job) && (seedInc % 11 === 0));
 
   if (householdIncome) {
     if (famNum <= 1) {
-      if (/^(대학생|무직)$/.test(job) && !/200만원\s*미만/.test(householdIncome)) {
+      if (isProOrMgr) {
+        // 전문직·관리직 1인가구: 200만원대 이하 저소득 및 800만원 이상 배제 -> 400~599만원 / 600~799만원만 허용
+        if (/200|800/.test(householdIncome)) {
+          householdIncome = '';
+        }
+      } else if (/^(대학생|무직)$/.test(job) && !/200만원\s*미만/.test(householdIncome)) {
         householdIncome = ''; // 1인 대학생·무직 고소득 보정
       } else if (!/^(대학생|무직|판매\/서비스직|생산직)$/.test(job) && effAge >= 30 && /200만원\s*미만/.test(householdIncome)) {
         householdIncome = ''; // 30대+ 정규 직장인 1인가구 200만원 미만 보정
       } else if (/600|800/.test(householdIncome)) {
-        householdIncome = ''; // 1인가구 600만원 이상 전면 배제
+        householdIncome = ''; // 일반 비전문직 1인가구 600만원 이상 전면 배제
       } else if (/400~599/.test(householdIncome) && (effAge <= 29 || /판매|서비스|생산/.test(job))) {
         householdIncome = ''; // 20대 사회초년생 및 판매/서비스직 1인가구 400~599만원 하향 보정
-      } else if (/400~599/.test(householdIncome) && !/전문직|관리직/.test(job) && (seedInc % 4 !== 0)) {
-        householdIncome = ''; // 일반 1인가구 400~599만원 과밀 방지 (약 25% 이내로 제한)
+      } else if (/400~599/.test(householdIncome) && (seedInc % 4 !== 0)) {
+        householdIncome = ''; // 일반 1인가구 400~599만원 과밀 방지
+      }
+    } else if (isProOrMgr) {
+      // 전문직·관리직 다인가구(2인+): 200만원대 이하 저소득 원천 차단, 기혼 가구 및 35세+ 다인가구는 전원 600만원 이상 보장
+      if (/200/.test(householdIncome)) {
+        householdIncome = '';
+      } else if (/400~599/.test(householdIncome) && (maritalStatus === '기혼' || effAge >= 35)) {
+        householdIncome = '';
+      } else if (/400~599/.test(householdIncome) && (seedInc % 4 !== 0)) {
+        householdIncome = '';
       }
     } else {
       if (/800/.test(householdIncome) && !isEligibleFor800Plus) {
-        householdIncome = ''; // 미혼·학생·청년·2인가구·비전문직 등 비현실적 800만원 이상 하향 보정
-      } else if (/600~799/.test(householdIncome) && (famNum === 2 && !/전문직|관리직/.test(job) && (seedInc % 6 !== 0))) {
+        householdIncome = ''; // 비전문직 부적격 800만원 이상 하향 보정
+      } else if (/600~799/.test(householdIncome) && (famNum === 2 && (seedInc % 6 !== 0))) {
         householdIncome = ''; // 일반 2인가구 600~799만원 과밀 보정
       } else if (/600~799/.test(householdIncome) && (/고등학생|대학생|판매|서비스|생산|무직|주부/.test(job) && (seedInc % 5 !== 0))) {
         householdIncome = ''; // 학생가구·판매서비스직·외벌이주부 600~799만원 과밀 보정
-      } else if (/전문직|관리직/.test(job) && /200/.test(householdIncome)) {
-        householdIncome = ''; // 전문직·관리직 다인가구 저소득 보정
       }
     }
   }
 
   if (!householdIncome) {
     if (famNum <= 1) {
-      if (/^(대학생|무직)$/.test(job)) {
-        householdIncome = '200만원 미만';
-      } else if (/전문직|관리직/.test(job) && effAge >= 30) {
-        const inc1Pro = ['200~399만원', '400~599만원', '200~399만원', '400~599만원', '400~599만원'];
+      if (isProOrMgr) {
+        const inc1Pro = effAge >= 35
+          ? ['400~599만원', '600~799만원', '400~599만원', '600~799만원', '400~599만원']
+          : ['400~599만원', '400~599만원', '400~599만원', '600~799만원', '400~599만원'];
         householdIncome = inc1Pro[seedInc % inc1Pro.length];
+      } else if (/^(대학생|무직)$/.test(job)) {
+        householdIncome = '200만원 미만';
       } else if (effAge <= 29 || /판매|서비스|생산/.test(job)) {
         const inc1Young = ['200~399만원', '200~399만원', '200~399만원', '200~399만원', '200만원 미만'];
         householdIncome = inc1Young[seedInc % inc1Young.length];
@@ -758,12 +886,12 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
         const inc1Adult = ['200~399만원', '200~399만원', '200~399만원', '400~599만원'];
         householdIncome = inc1Adult[seedInc % inc1Adult.length];
       }
-    } else if (/전문직|관리직/.test(job)) {
-      if (maritalStatus === '기혼' && effAge >= 38 && famNum >= 3) {
-        const incProSenior = ['400~599만원', '600~799만원', '400~599만원', '800만원 이상', '600~799만원'];
+    } else if (isProOrMgr) {
+      if (maritalStatus === '기혼' || effAge >= 35) {
+        const incProSenior = ['600~799만원', '800만원 이상', '600~799만원', '800만원 이상', '600~799만원'];
         householdIncome = incProSenior[seedInc % incProSenior.length];
       } else {
-        const incProJunior = ['400~599만원', '600~799만원', '400~599만원', '400~599만원', '600~799만원'];
+        const incProJunior = ['600~799만원', '600~799만원', '800만원 이상', '600~799만원', '400~599만원'];
         householdIncome = incProJunior[seedInc % incProJunior.length];
       }
     } else if (famNum === 2) {
@@ -1490,6 +1618,7 @@ export function parseKbpiWorkbookAndMerge({
 
   let updatedCount = 0;
   const mergedList = [];
+  const seenActivePhonesInTab = new Set();
 
   for (let r = headerRowIdx + 1; r < rawRows.length; r++) {
     const row = rawRows[r];
@@ -1508,15 +1637,29 @@ export function parseKbpiWorkbookAndMerge({
     const ageNum = ageRaw !== '' && !isNaN(Number(ageRaw)) ? Number(ageRaw) : 0;
     const age = ageNum > 0 ? ageNum : '';
     const symbol = symbolCol >= 0 ? String(row[symbolCol] ?? '').trim() : String(prev.symbol || '').trim();
-    const phone = String(row[phoneCol] || '').replace(/\s+/g, '').trim();
+    const phone = normalizeKoreanPhone(row[phoneCol] || '');
+    const phoneDigits = phone.replace(/\D/g, '');
     const rawSheetStatus = String(row[statusCol] || '').trim();
     const rawFinalIdNum = Math.trunc(Number(row[finalIdCol] || 0));
     const finalId = String(rawFinalIdNum > 0 ? rawFinalIdNum : (prev?.finalId || '0'));
 
-    const isMissingPerson = (!name || !phone || !ageNum);
-    const sheetStatus = (!isMissingPerson && /빈칸|미할당|확인필요/.test(rawSheetStatus))
-      ? '대기'
-      : rawSheetStatus;
+    const prevRank = rankStatus(prev.quotaStatus, String(prev.status || ''));
+    const isAlreadyRegisteredInCapi = prevRank >= 2 || /완료|신상등록|스캔완료|문항4/.test(rawSheetStatus);
+    const isDuplicateUnscannedPhone = Boolean(
+      !isAlreadyRegisteredInCapi &&
+      phoneDigits.length >= 9 &&
+      seenActivePhonesInTab.has(phoneDigits)
+    );
+    if (phoneDigits.length >= 9 && (!isDuplicateUnscannedPhone)) {
+      seenActivePhonesInTab.add(phoneDigits);
+    }
+
+    const isMissingPerson = (!name || !phone || !ageNum || isDuplicateUnscannedPhone);
+    const sheetStatus = isDuplicateUnscannedPhone
+      ? '번호중복 제외(확인필요)'
+      : ((!isMissingPerson && /빈칸|미할당|확인필요/.test(rawSheetStatus))
+          ? '대기'
+          : rawSheetStatus);
 
     let sheetQuotaStatus = 'ready';
     if (sheetStatus === '완료') sheetQuotaStatus = 'completed';
@@ -1525,7 +1668,6 @@ export function parseKbpiWorkbookAndMerge({
     else if (/신상등록|스캔완료/.test(sheetStatus)) sheetQuotaStatus = 'scanned';
     else if (isMissingPerson) sheetQuotaStatus = 'excluded';
 
-    const prevRank = rankStatus(prev.quotaStatus, String(prev.status || ''));
     const sheetRank = rankStatus(sheetQuotaStatus, sheetStatus);
     const prevHasScannedCats = Array.isArray(prev.categoryConfigs) && prev.categoryConfigs.filter(c => c && c.categoryName).length >= 15;
     const isSheetRowUnscanned = !sheetStatus || /^(미할당|할당|대기)$/.test(sheetStatus) || /빈칸|확인필요/.test(rawSheetStatus);
@@ -2429,7 +2571,7 @@ export async function formatAndSyncKbpiAccountTab({
 
   const assignedItems = [];
   const spareRows = [];
-  const cleanPhone = (raw) => String(raw || '').replace(/\s+/g, '').trim();
+  const cleanPhone = (raw) => normalizeKoreanPhone(raw);
 
   if (headerRowIdx >= 0) {
     for (let r = headerRowIdx + 1; r < rawRows.length; r++) {

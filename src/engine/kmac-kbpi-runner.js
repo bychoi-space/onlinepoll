@@ -2824,7 +2824,16 @@ export async function runKmacKbpiSurvey({
 
           setField('[custom-save-name="AGE"], input[name="AGE"], input[placeholder*="숫자"]', rAge);
 
-          const parts = String(rPhone || '').split('-').map(s => s.trim()).filter(Boolean);
+          let parts = String(rPhone || '').split('-').map(s => s.trim()).filter(Boolean);
+          if (parts.length !== 3) {
+            let d = String(rPhone || '').replace(/\D/g, '');
+            if (d.length === 10 && d.startsWith('10')) d = `0${d}`;
+            if (/^02\d{7,8}$/.test(d)) {
+              parts = ['02', d.slice(2, d.length - 4), d.slice(-4)];
+            } else if (/^(01[016789]|0[3-7]\d)\d{7,8}$/.test(d)) {
+              parts = [d.slice(0, 3), d.slice(3, d.length - 4), d.slice(-4)];
+            }
+          }
           if (parts.length === 3) {
             if (/^01[016789]$/.test(parts[0])) {
               setField('[custom-save-name="MOBILE_1"]', parts[0]);
