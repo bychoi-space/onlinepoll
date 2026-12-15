@@ -83,6 +83,16 @@ export const ENERGY_TRANSPORT_PRIVATE_SURVEYOR_PROFILES = {
     seedBase: 671900,
     quotaJson: 'quota_energy_transport_private_a119.json',
     quotaXlsx: 'quota_energy_transport_private_a119.xlsx'
+  },
+  A117: {
+    surveyorId: 'A117',
+    surveyorName: '홍려원',
+    agencyCode: '1',
+    interviewerCode: '117',
+    cuId: '82a0e940-e9a2-4abc-b783-b968d6151c10',
+    seedBase: 681700,
+    quotaJson: 'quota_energy_transport_private_a117.json',
+    quotaXlsx: 'quota_energy_transport_private_a117.xlsx'
   }
 };
 
@@ -583,10 +593,28 @@ export const ASSIGNMENT_MATRIX_A119 = [
   { region: '경기', cellCode: 'TRUCK_EV', count: 2 }
 ];
 
+/**
+ * 홍려원 조사원(A117) 첨부 배정표 잔여 28건(원배정 32건 중 완료 X표시 4건[1행 픽업1·카고2 + 2행 픽업1] 제외 = 경기 28건: 승합 13 + 화물 15[밴형마감 3건 포함])
+ */
+export const ASSIGNMENT_MATRIX_A117 = [
+  { region: '경기', cellCode: 'VAN_15_UNDER', count: 11 },
+  { region: '경기', cellCode: 'VAN_16_35', count: 2 },
+  { region: '경기', cellCode: 'TRUCK_1T_CARGO', count: 2 },
+  { region: '경기', cellCode: 'TRUCK_1_3T_VAN', count: 3 },
+  { region: '경기', cellCode: 'TRUCK_1_3T_CARGO', count: 1 },
+  { region: '경기', cellCode: 'TRUCK_1_3T_DUMP', count: 1 },
+  { region: '경기', cellCode: 'TRUCK_3_5T_CARGO', count: 2 },
+  { region: '경기', cellCode: 'TRUCK_3_5T_VAN', count: 1 },
+  { region: '경기', cellCode: 'TRUCK_5_8T_DUMP', count: 1 },
+  { region: '경기', cellCode: 'TRUCK_8T_OVER_CARGO', count: 1 },
+  { region: '경기', cellCode: 'TRUCK_EV', count: 3 }
+];
+
 export function getAssignmentMatrixForSurveyor(surveyorId = 'A105') {
   const key = String(surveyorId || 'A105').trim().toUpperCase();
   if (key === 'A101') return ASSIGNMENT_MATRIX_A101;
   if (key === 'A119') return ASSIGNMENT_MATRIX_A119;
+  if (key === 'A117') return ASSIGNMENT_MATRIX_A117;
   return ASSIGNMENT_MATRIX;
 }
 
@@ -704,14 +732,19 @@ export function buildDefaultEnergyTransportPrivateQuota({
     priorExcluded = excludeItems;
   } else if (profile.surveyorId === 'A101') {
     priorExcluded = buildDefaultEnergyTransportPrivateQuota({ surveyorId: 'A105', surveyorName: '김정례' });
-  } else if (profile.surveyorId !== 'A105') {
+  } else if (profile.surveyorId === 'A119') {
     const p105 = buildDefaultEnergyTransportPrivateQuota({ surveyorId: 'A105', surveyorName: '김정례' });
     const p101 = buildDefaultEnergyTransportPrivateQuota({ surveyorId: 'A101', surveyorName: '강영미', excludeItems: p105 });
     priorExcluded = [...p105, ...p101];
+  } else if (profile.surveyorId !== 'A105') {
+    const p105 = buildDefaultEnergyTransportPrivateQuota({ surveyorId: 'A105', surveyorName: '김정례' });
+    const p101 = buildDefaultEnergyTransportPrivateQuota({ surveyorId: 'A101', surveyorName: '강영미', excludeItems: p105 });
+    const p119 = buildDefaultEnergyTransportPrivateQuota({ surveyorId: 'A119', surveyorName: '지연옥', excludeItems: [...p105, ...p101] });
+    priorExcluded = [...p105, ...p101, ...p119];
   }
   const usedState = createRespondentUsedState(priorExcluded);
   const matrix = getAssignmentMatrixForSurveyor(profile.surveyorId);
-  const accountOffset = profile.surveyorId === 'A119' ? 9 : (profile.surveyorId === 'A101' ? 5 : 0);
+  const accountOffset = profile.surveyorId === 'A117' ? 15 : (profile.surveyorId === 'A119' ? 9 : (profile.surveyorId === 'A101' ? 5 : 0));
   const sheetOverridesAll = loadEnergyTransportSheetOverrides();
   const sheetMap = new Map(
     ((sheetOverridesAll.private && sheetOverridesAll.private[profile.surveyorId]) || [])

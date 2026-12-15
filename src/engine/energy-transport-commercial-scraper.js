@@ -55,6 +55,13 @@ export const ENERGY_TRANSPORT_COMMERCIAL_SURVEYOR_PROFILES = {
     seedBase: 731900,
     quotaJson: 'quota_energy_transport_commercial_a119.json',
     quotaXlsx: 'quota_energy_transport_commercial_a119.xlsx'
+  },
+  A117: {
+    surveyorId: 'A117',
+    surveyorName: '홍려원',
+    seedBase: 741700,
+    quotaJson: 'quota_energy_transport_commercial_a117.json',
+    quotaXlsx: 'quota_energy_transport_commercial_a117.xlsx'
   }
 };
 
@@ -100,9 +107,18 @@ export const COMMERCIAL_ASSIGNMENT_MATRIX_A119 = [
   { region: '경기', sido: '경기도', sectorCode: 'FREIGHT', sectorLabel: '개인화물운송업', count: 4 }
 ];
 
+/**
+ * 홍려원 조사원(A117) 첨부 배정표 기준 영업용(개인) 14건 매트릭스 (경기 2줄: 택시 4+3=7, 화물 3+4=7)
+ */
+export const COMMERCIAL_ASSIGNMENT_MATRIX_A117 = [
+  { region: '경기', sido: '경기도', sectorCode: 'TAXI', sectorLabel: '개인택시운송업', count: 7 },
+  { region: '경기', sido: '경기도', sectorCode: 'FREIGHT', sectorLabel: '개인화물운송업', count: 7 }
+];
+
 export function getCommercialAssignmentMatrix(surveyorId = 'A105') {
   const key = String(surveyorId || 'A105').trim().toUpperCase();
   if (key === 'A119') return COMMERCIAL_ASSIGNMENT_MATRIX_A119;
+  if (key === 'A117') return COMMERCIAL_ASSIGNMENT_MATRIX_A117;
   return COMMERCIAL_ASSIGNMENT_MATRIX;
 }
 
@@ -457,20 +473,27 @@ export function buildDefaultEnergyTransportCommercialQuota({
 } = {}) {
   const profile = getCommercialSurveyorProfile(surveyorId, surveyorName);
   const resolvedName = surveyorName || profile.surveyorName;
-  const accountOffset = profile.surveyorId === 'A119' ? 13 : (profile.surveyorId === 'A101' ? 7 : 0);
+  const accountOffset = profile.surveyorId === 'A117' ? 19 : (profile.surveyorId === 'A119' ? 13 : (profile.surveyorId === 'A101' ? 7 : 0));
 
-  // 자가용 캠페인(A105 46건 + A101 46건 + A119 29건) 및 타 영업용 캠페인 성명/연락처와 100% 중복 차단
+  // 자가용 캠페인(A105·A101·A119·A117) 및 타 영업용 캠페인 성명/연락처와 100% 중복 차단
   const privateA105 = buildDefaultEnergyTransportPrivateQuota({ surveyorId: 'A105', surveyorName: '김정례' });
   const privateA101 = buildDefaultEnergyTransportPrivateQuota({
     surveyorId: 'A101',
     surveyorName: '강영미',
     excludeItems: privateA105
   });
-  const privateA119 = profile.surveyorId === 'A119'
+  const privateA119 = (profile.surveyorId === 'A119' || profile.surveyorId === 'A117')
     ? buildDefaultEnergyTransportPrivateQuota({
       surveyorId: 'A119',
       surveyorName: '지연옥',
       excludeItems: [...privateA105, ...privateA101]
+    })
+    : [];
+  const privateA117 = profile.surveyorId === 'A117'
+    ? buildDefaultEnergyTransportPrivateQuota({
+      surveyorId: 'A117',
+      surveyorName: '홍려원',
+      excludeItems: [...privateA105, ...privateA101, ...privateA119]
     })
     : [];
 
@@ -483,7 +506,7 @@ export function buildDefaultEnergyTransportCommercialQuota({
         excludeItems: [...privateA105, ...privateA101],
         quotasDir
       });
-    } else if (profile.surveyorId !== 'A105') {
+    } else if (profile.surveyorId === 'A119') {
       const c105 = buildDefaultEnergyTransportCommercialQuota({
         surveyorId: 'A105',
         surveyorName: '김정례',
@@ -497,13 +520,33 @@ export function buildDefaultEnergyTransportCommercialQuota({
         quotasDir
       });
       otherCommercial = [...c105, ...c101];
+    } else if (profile.surveyorId !== 'A105') {
+      const c105 = buildDefaultEnergyTransportCommercialQuota({
+        surveyorId: 'A105',
+        surveyorName: '김정례',
+        excludeItems: [...privateA105, ...privateA101],
+        quotasDir
+      });
+      const c101 = buildDefaultEnergyTransportCommercialQuota({
+        surveyorId: 'A101',
+        surveyorName: '강영미',
+        excludeItems: [...privateA105, ...privateA101, ...c105],
+        quotasDir
+      });
+      const c119 = buildDefaultEnergyTransportCommercialQuota({
+        surveyorId: 'A119',
+        surveyorName: '지연옥',
+        excludeItems: [...privateA105, ...privateA101, ...privateA119, ...c105, ...c101],
+        quotasDir
+      });
+      otherCommercial = [...c105, ...c101, ...c119];
     }
   }
 
   const sheetOverridesAll = loadEnergyTransportSheetOverrides();
   const sparePhones = (sheetOverridesAll.commercial?.A101_sparePhones || []).map(p => normalizeMobile010(p)).filter(Boolean);
 
-  const allPrior = [...privateA105, ...privateA101, ...privateA119, ...otherCommercial, ...(Array.isArray(excludeItems) ? excludeItems : [])];
+  const allPrior = [...privateA105, ...privateA101, ...privateA119, ...privateA117, ...otherCommercial, ...(Array.isArray(excludeItems) ? excludeItems : [])];
   const usedState = createRespondentUsedState(allPrior);
   const usedPhones = new Set([
     ...allPrior.map(r => normalizeMobile010(r.phone || r.ceoMobile || '')).filter(Boolean),

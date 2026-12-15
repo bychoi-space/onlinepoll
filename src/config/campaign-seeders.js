@@ -2274,6 +2274,14 @@ export function seedInitialCampaigns({
           file: 'quota_energy_transport_private_a119.json',
           regionDesc: '서울 12건 + 경기 17건',
           summary: '승합 12건 + 화물 17건'
+        },
+        {
+          id: 'camp_energy_transport_private_a117',
+          loginId: 'A117',
+          surveyorName: '홍려원',
+          file: 'quota_energy_transport_private_a117.json',
+          regionDesc: '경기 28건(유효 25건 + 밴형마감 GIFT이관 3건)',
+          summary: '승합 13건 + 화물 15건(이관3)'
         }
       ];
 
@@ -2387,6 +2395,13 @@ export function seedInitialCampaigns({
           surveyorName: '지연옥',
           file: 'quota_energy_transport_commercial_a119.json',
           regionDesc: '서울 8건(택시5·화물3) + 경기 7건(택시3·화물4)'
+        },
+        {
+          id: 'camp_energy_transport_commercial_a117',
+          loginId: 'A117',
+          surveyorName: '홍려원',
+          file: 'quota_energy_transport_commercial_a117.json',
+          regionDesc: '경기 17건(택시7·화물10[기본7+밴형마감이관3])'
         }
       ];
 

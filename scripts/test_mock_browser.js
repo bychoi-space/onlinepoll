@@ -1446,35 +1446,43 @@ if (!etpTbody.innerHTML.includes(etpRows[0].respondentName) || !etpBarEl.innerHT
 }
 console.log('✅ [추가 검증] 2026년 에너지총조사 수송부문(자가용·관용차 46건 · KEEI 5중 에너지수지 · 관용/개인 배분 · B07/B08 분산 · AGREE 99% 안전대기 · 모의 DOM) 100% 통과');
 
-// 4. 6대 수송부문 캠페인 전수(A105 46+27건[기본23+이관4] + A101 46+27건[기본23+이관4] + A119 29+15건) 및 영업용(S21756wrhm32) 모의 DOM 검증
+// 4. 8대 수송부문 캠페인 전수(A105 46+27건[기본23+이관4] + A101 46+27건[기본23+이관4] + A119 29+17건[기본15+이관2] + A117 28+17건[기본14+이관3]) 및 영업용(S21756wrhm32) 모의 DOM 검증
 const etpA101Rows = JSON.parse(fsMod.readFileSync('data/quotas/quota_energy_transport_private_a101.json', 'utf8')).data || [];
 const etpA119Rows = JSON.parse(fsMod.readFileSync('data/quotas/quota_energy_transport_private_a119.json', 'utf8')).data || [];
+const etpA117Rows = JSON.parse(fsMod.readFileSync('data/quotas/quota_energy_transport_private_a117.json', 'utf8')).data || [];
 const etcA105Rows = JSON.parse(fsMod.readFileSync('data/quotas/quota_energy_transport_commercial_a105.json', 'utf8')).data || [];
 const etcA101Rows = JSON.parse(fsMod.readFileSync('data/quotas/quota_energy_transport_commercial_a101.json', 'utf8')).data || [];
 const etcA119Rows = JSON.parse(fsMod.readFileSync('data/quotas/quota_energy_transport_commercial_a119.json', 'utf8')).data || [];
+const etcA117Rows = JSON.parse(fsMod.readFileSync('data/quotas/quota_energy_transport_commercial_a117.json', 'utf8')).data || [];
 
 if (
   etpA101Rows.length !== 46 ||
   etpA119Rows.length !== 29 ||
+  etpA117Rows.length !== 28 ||
+  etpA117Rows.filter(r => !r.transferredToGift).length !== 25 ||
+  etpA117Rows.filter(r => r.transferredToGift).length !== 3 ||
   etcA105Rows.length !== 27 ||
   etcA101Rows.length !== 27 ||
-  etcA119Rows.length !== 17
+  etcA119Rows.length !== 17 ||
+  etcA117Rows.length !== 17
 ) {
-  throw new Error(`6-campaign quota counts mismatch: privA101=${etpA101Rows.length}, privA119=${etpA119Rows.length}, commA105=${etcA105Rows.length}, commA101=${etcA101Rows.length}, commA119=${etcA119Rows.length}`);
+  throw new Error(`8-campaign quota counts mismatch: privA101=${etpA101Rows.length}, privA119=${etpA119Rows.length}, privA117=${etpA117Rows.length}, commA105=${etcA105Rows.length}, commA101=${etcA101Rows.length}, commA119=${etcA119Rows.length}, commA117=${etcA117Rows.length}`);
 }
 const baseEtcA105 = etcA105Rows.slice(0, 23);
 const baseEtcA101 = etcA101Rows.slice(0, 23);
 const baseEtcA119 = etcA119Rows.slice(0, 15);
-const all182BaseRows = [...etpRows, ...etpA101Rows, ...etpA119Rows, ...baseEtcA105, ...baseEtcA101, ...baseEtcA119];
-const all182Names = new Set(all182BaseRows.map(r => r.respondentName));
-const all182Phones = new Set(all182BaseRows.map(r => r.phone));
-if (all182Names.size !== 182 || all182Phones.size !== 182) {
-  throw new Error(`Respondent/Phone overlap detected across 182 base rows! uniqueNames=${all182Names.size}/182, uniquePhones=${all182Phones.size}/182`);
+const baseEtcA117 = etcA117Rows.slice(0, 14);
+const all224BaseRows = [...etpRows, ...etpA101Rows, ...etpA119Rows, ...etpA117Rows, ...baseEtcA105, ...baseEtcA101, ...baseEtcA119, ...baseEtcA117];
+const all224Names = new Set(all224BaseRows.map(r => r.respondentName));
+const all224Phones = new Set(all224BaseRows.map(r => r.phone));
+if (all224Names.size !== 224 || all224Phones.size !== 224) {
+  throw new Error(`Respondent/Phone overlap detected across 224 base rows! uniqueNames=${all224Names.size}/224, uniquePhones=${all224Phones.size}/224`);
 }
 for (const [label, rows, expS, expI, expG, expT, expF] of [
   ['A105 영업용(기본23)', baseEtcA105, 8, 8, 7, 12, 11],
   ['A101 영업용(기본23)', baseEtcA101, 8, 8, 7, 12, 11],
-  ['A119 영업용(전체17=기본15+이관2)', etcA119Rows, 9, 0, 8, 8, 9]
+  ['A119 영업용(전체17=기본15+이관2)', etcA119Rows, 9, 0, 8, 8, 9],
+  ['A117 영업용(전체17=기본14+이관3)', etcA117Rows, 0, 0, 17, 7, 10]
 ]) {
   const sCnt = rows.filter(r => r.region === '서울').length;
   const iCnt = rows.filter(r => r.region === '인천').length;
@@ -1492,7 +1500,7 @@ for (const [label, rows, expS, expI, expG, expT, expF] of [
   }
 }
 
-// A101(강영미, RE_2=101) 및 A119(지연옥, RE_2=119) 자가용 블루프린트 동적 조사원명 검증
+// A101(강영미, RE_2=101), A119(지연옥, RE_2=119), A117(홍려원, RE_2=117) 자가용 블루프린트 동적 조사원명 검증
 const etpPolA101 = etpBpMod.renderEnergyTransportBlueprint(
   { surveyType: 'energy_transport_private', blueprint: etpBlueprintJson, policy: { loginId: 'A101', loginPw: 'A101' } },
   {
@@ -1518,6 +1526,19 @@ const etpPolA119 = etpBpMod.renderEnergyTransportBlueprint(
 );
 if (etpPolA119.loginId !== 'A119' || !container.innerHTML.includes('지연옥') || !container.innerHTML.includes('RE_2=119')) {
   throw new Error('A119 dynamic surveyor rendering failed in renderEnergyTransportBlueprint');
+}
+const etpPolA117 = etpBpMod.renderEnergyTransportBlueprint(
+  { surveyType: 'energy_transport_private', blueprint: etpBlueprintJson, policy: { loginId: 'A117', loginPw: 'A117' } },
+  {
+    campId: 'camp_energy_transport_private_a117',
+    quotaDatabase: etpA117Rows,
+    blueprintStageGrid: container,
+    badgeMasterStatus: badgeEl,
+    btnSaveBaseline: saveBtnEl
+  }
+);
+if (etpPolA117.loginId !== 'A117' || !container.innerHTML.includes('홍려원') || !container.innerHTML.includes('RE_2=117')) {
+  throw new Error('A117 dynamic surveyor rendering failed in renderEnergyTransportBlueprint');
 }
 
 // 영업용 블루프린트 및 정책 수집 검증 (Rule 6 버튼 전수 확인)
