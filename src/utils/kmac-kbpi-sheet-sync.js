@@ -33,7 +33,8 @@ export const KBPI_KNOWN_ACCOUNT_TABS = [
   '6801000002586',
   '6703000004357',
   '6509000006982',
-  '5904000000069'
+  '5904000000069',
+  '6211000006994'
 ];
 export const KBPI_QUOTA_JSON_FILENAME = 'quota_kmac_kbpi_5911000005645.json';
 export const KBPI_QUOTA_XLSX_FILENAME = 'quota_kmac_kbpi_5911000005645.xlsx';
@@ -46,10 +47,12 @@ export const KBPI_GPS_BASES = {
   seoulYangcheon: { lat: 37.516987, lng: 126.866543, label: '서울 양천구청' },
   seoulGwangjin: { lat: 37.538484, lng: 127.082293, label: '서울 광진구청' },
   seoulEunpyeong: { lat: 37.602700, lng: 126.929117, label: '서울 은평구청' },
+  seoulSeodaemun: { lat: 37.579217, lng: 126.936666, label: '서울 서대문구청' },
   seoulGangdong: { lat: 37.530125, lng: 127.123762, label: '서울 강동구청' },
   incheon: { lat: 37.456256, lng: 126.705206, label: '인천광역시청' },
   incheonBupyeong: { lat: 37.507052, lng: 126.721852, label: '인천 부평구청' },
-  incheonSeogu: { lat: 37.545472, lng: 126.675972, label: '인천 서구청' }
+  incheonSeogu: { lat: 37.545472, lng: 126.675972, label: '인천 서구청' },
+  incheonYeonsu: { lat: 37.409444, lng: 126.678333, label: '인천 연수구청' }
 };
 
 // Survey 230 M_CHECK 공식 행정동 목록
@@ -103,6 +106,14 @@ export const KBPI_SEOUL_EUNPYEONG_DONGS = [
 
 export const KBPI_SEOUL_EUNPYEONG_4DONGS = ['녹번동', '응암1동', '불광1동', '역촌동'];
 
+export const KBPI_SEOUL_SEODAEMUN_DONGS = [
+  '충현동', '천연동', '북아현동', '신촌동', '연희동',
+  '홍제1동', '홍제2동', '홍제3동', '홍은1동', '홍은2동',
+  '남가좌1동', '남가좌2동', '북가좌1동', '북가좌2동'
+];
+
+export const KBPI_SEOUL_SEODAEMUN_4DONGS = ['연희동', '홍제1동', '홍은1동', '북가좌1동'];
+
 export const KBPI_SEOUL_GANGDONG_DONGS = [
   '강일동', '상일1동', '상일2동', '명일1동', '명일2동',
   '고덕1동', '고덕2동', '암사1동', '암사2동', '암사3동',
@@ -135,6 +146,14 @@ export const KBPI_INCHEON_SEOGU_DONGS = [
 
 export const KBPI_INCHEON_SEOGU_4DONGS = ['청라1동', '가정1동', '석남1동', '가좌1동'];
 
+export const KBPI_INCHEON_YEONSU_DONGS = [
+  '옥련1동', '옥련2동', '선학동', '연수1동', '연수2동', '연수3동',
+  '청학동', '동춘1동', '동춘2동', '동춘3동',
+  '송도1동', '송도2동', '송도3동', '송도4동', '송도5동'
+];
+
+export const KBPI_INCHEON_YEONSU_2DONGS = ['송도1동', '연수1동'];
+
 export const KBPI_DISTRICT_PROFILES = {
   '노원구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoul, dongs: KBPI_SEOUL_NOWON_DONGS },
   '구로구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulGuro, dongs: KBPI_SEOUL_GURO_DONGS },
@@ -143,10 +162,12 @@ export const KBPI_DISTRICT_PROFILES = {
   '양천구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulYangcheon, dongs: KBPI_SEOUL_YANGCHEON_DONGS },
   '광진구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulGwangjin, dongs: KBPI_SEOUL_GWANGJIN_DONGS },
   '은평구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulEunpyeong, dongs: KBPI_SEOUL_EUNPYEONG_DONGS },
+  '서대문구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulSeodaemun, dongs: KBPI_SEOUL_SEODAEMUN_DONGS },
   '강동구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulGangdong, dongs: KBPI_SEOUL_GANGDONG_DONGS },
   '남동구': { city: '인천', gpsBase: KBPI_GPS_BASES.incheon, dongs: KBPI_INCHEON_NAMDONG_DONGS },
   '부평구': { city: '인천', gpsBase: KBPI_GPS_BASES.incheonBupyeong, dongs: KBPI_INCHEON_BUPYEONG_DONGS },
-  '서구': { city: '인천', gpsBase: KBPI_GPS_BASES.incheonSeogu, dongs: KBPI_INCHEON_SEOGU_DONGS }
+  '서구': { city: '인천', gpsBase: KBPI_GPS_BASES.incheonSeogu, dongs: KBPI_INCHEON_SEOGU_DONGS },
+  '연수구': { city: '인천', gpsBase: KBPI_GPS_BASES.incheonYeonsu, dongs: KBPI_INCHEON_YEONSU_DONGS }
 };
 
 export const KBPI_SHORTHAND_DONG_MAP = {
@@ -159,10 +180,18 @@ export const KBPI_SHORTHAND_DONG_MAP = {
   '응암동': ['응암1동', '응암2동', '응암3동'],
   '불광동': ['불광1동', '불광2동'],
   '갈현동': ['갈현1동', '갈현2동'],
+  '홍제동': ['홍제1동', '홍제2동', '홍제3동'],
+  '홍은동': ['홍은1동', '홍은2동'],
+  '남가좌동': ['남가좌1동', '남가좌2동'],
+  '북가좌동': ['북가좌1동', '북가좌2동'],
   '청라동': ['청라1동', '청라2동', '청라3동'],
   '가정동': ['가정1동', '가정2동', '가정3동'],
   '석남동': ['석남1동', '석남2동', '석남3동'],
   '가좌동': ['가좌1동', '가좌2동', '가좌3동', '가좌4동'],
+  '송도동': ['송도1동', '송도2동', '송도3동', '송도4동', '송도5동'],
+  '연수동': ['연수1동', '연수2동', '연수3동'],
+  '옥련동': ['옥련1동', '옥련2동'],
+  '동춘동': ['동춘1동', '동춘2동', '동춘3동'],
   '부평동': ['부평1동', '부평2동', '부평3동', '부평4동', '부평5동', '부평6동'],
   '부개동': ['부개1동', '부개2동', '부개3동'],
   '간석동': ['간석1동', '간석2동', '간석3동', '간석4동']
@@ -252,6 +281,22 @@ export const KBPI_SEOUL_ACCOUNT_PROFILES = {
     lat: 37.602700,
     lng: 126.929117,
     dongs: KBPI_SEOUL_EUNPYEONG_4DONGS
+  },
+  '6211000006994': {
+    surveyorLabel: '편혜정',
+    district: '서대문구',
+    incheonDistrict: '연수구',
+    allowedSeoulDistricts: ['서대문구'],
+    allowedIncheonDistricts: ['연수구'],
+    preferredSeoulDongs: KBPI_SEOUL_SEODAEMUN_4DONGS,
+    preferredIncheonDongs: KBPI_INCHEON_YEONSU_2DONGS,
+    shortOffice: '서대문구청',
+    gpsLabel: '서울 서대문구청',
+    sheetGpsNote: 'gps 서울 서대문구청',
+    incheonGpsNote: 'gps 인천 연수구청',
+    lat: 37.579217,
+    lng: 126.936666,
+    dongs: KBPI_SEOUL_SEODAEMUN_4DONGS
   }
 };
 
@@ -313,6 +358,7 @@ export function computeKbpiDistrictDong(region = '서울', finalId = '1', seq = 
   const seqNum = Number(seq) || 1;
   const seed = Math.abs(fidNum * 53 + seqNum * 19);
   const pickDong = (dongs) => {
+    if (dongs.length === 2) return dongs[Math.abs(seqNum - 1) % 2];
     const idx = dongs.length === 4
       ? (Math.abs(fidNum * 31 + seqNum * 14) % 4)
       : (seed % dongs.length);

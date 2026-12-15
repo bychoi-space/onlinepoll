@@ -1858,7 +1858,7 @@ export function seedInitialCampaigns({
       console.warn('[CampaignSeeder] K-BPI 6703000004357 캠페인 시드 경고:', kbpi4Err.message);
     }
 
-    // [KMAC] 2027년 한국산업의브랜드파워(K-BPI) 조사 (6509000006982 · 이계숙 · 서울 광진구 120명 / 인천 서구 30명 총 150명) & (5904000000069 · 김영옥 · 서울 은평구 100명) 자동 시드
+    // [KMAC] 2027년 한국산업의브랜드파워(K-BPI) 조사 (6509000006982 · 이계숙 / 5904000000069 · 김영옥 / 6211000006994 · 편혜정) 자동 시드
     for (const extraKbpi of [
       {
         campId: 'camp_kmac_kbpi_6509000006982',
@@ -1875,6 +1875,14 @@ export function seedInitialCampaigns({
         gid: '23432168',
         title: '[KMAC] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 5904000000069 (김영옥 · 서울 은평구 100명)',
         desc: 'KMA Research CAPI(ID:230) · 면접원 김영옥 · 서울 은평구청(4개동) 미세분산 GPS · 품목별 구입경험 연동 · 성별·연령대 구분자 분할 배치'
+      },
+      {
+        campId: 'camp_kmac_kbpi_6211000006994',
+        file: 'quota_kmac_kbpi_6211000006994.json',
+        loginId: '6211000006994',
+        gid: '505480509',
+        title: '[KMAC] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 6211000006994 (편혜정 · 서울 서대문구 120 · 인천 연수구 30 / 총 150명)',
+        desc: 'KMA Research CAPI(ID:230) · 면접원 편혜정 · 서울 서대문구청(4개동) / 인천 연수구청(2개동) 미세분산 GPS · 품목별 구입경험 연동 · 성별·연령대 구분자 분할 배치'
       }
     ]) {
       try {
