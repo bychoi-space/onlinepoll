@@ -2351,7 +2351,7 @@ export function seedInitialCampaigns({
               const seqKey = Number(row.seq || row.index || (idx + 1));
               const fresh = freshBySeq.get(seqKey);
               const isUntouched = !row.uid && (!row.quotaStatus || row.quotaStatus === 'ready') && !row.customGuide;
-              if (fresh && isUntouched && (!row.exactEffB08 || row.sheetSyncedRev !== 3)) {
+              if (fresh && isUntouched && (!row.exactEffB08 || Number(row.sheetSyncedRev || 0) < Number(fresh.sheetSyncedRev || 3))) {
                 upgradedRows++;
                 return { ...fresh };
               }
@@ -2476,7 +2476,7 @@ export function seedInitialCampaigns({
               const seqKey = Number(row.seq || row.index || (idx + 1));
               const fresh = freshBySeq.get(seqKey);
               const isUntouched = (!row.quotaStatus || row.quotaStatus === 'ready') && !row.customGuide;
-              if (fresh && isUntouched && row.sheetSyncedRev !== 3) {
+              if (fresh && isUntouched && Number(row.sheetSyncedRev || 0) < Number(fresh.sheetSyncedRev || 3)) {
                 upgradedRows++;
                 return {
                   ...fresh,

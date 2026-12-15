@@ -373,17 +373,31 @@ export function registerCampaignRoutes({
       if (targetFiles.length > 0) {
         const campByUid = new Map();
         const campByBizNo = new Map();
+        const campBySeq = new Map();
         const campByName = new Map();
+        const nameCounts = new Map();
+        for (const c of quotaDatabase) {
+          if (!c || typeof c !== 'object') continue;
+          if (c.companyName) {
+            const nk = String(c.companyName);
+            nameCounts.set(nk, (nameCounts.get(nk) || 0) + 1);
+          }
+        }
         for (const c of quotaDatabase) {
           if (!c || typeof c !== 'object') continue;
           if (c.uid) campByUid.set(String(c.uid), c);
           if (c.bizNumber) campByBizNo.set(String(c.bizNumber), c);
-          if (c.companyName) campByName.set(String(c.companyName), c);
+          const seqNo = Number(c.seq || c.index || 0);
+          if (seqNo > 0) campBySeq.set(seqNo, c);
+          if (c.companyName && nameCounts.get(String(c.companyName)) === 1) {
+            campByName.set(String(c.companyName), c);
+          }
         }
 
         const syncKeys = [
-          'companyName', 'industry', 'bizNumber', 'ceoName', 'ceoGender', 'ceoAge',
+          'companyName', 'industry', 'bizNumber', 'ceoName', 'respondentName', 'ceoGender', 'ceoAge',
           'phone', 'openDate', 'address', 'handledItems', 'mainProducts',
+          'capiResid', 'uid', 'status', 'quotaStatus', 'progress',
           'slotUrl', 'surveyUrl', 'evalUrl', 'slotIndex', 'slotExtra', 'ranId', 'customGuide'
         ];
 
@@ -392,14 +406,18 @@ export function registerCampaignRoutes({
           const qContent = JSON.parse(fs.readFileSync(qPath, 'utf-8'));
           if (Array.isArray(qContent.data) && qContent.data.length > 0) {
             let matched = false;
+            const sameLengthSeqSync = qContent.data.length === quotaDatabase.length;
             const existingUidSet = new Set();
             const existingBizSet = new Set();
             const existingNameSet = new Set();
 
             for (const qItem of qContent.data) {
+              const qSeq = Number(qItem.seq || qItem.index || 0);
+              const seqCandidate = (sameLengthSeqSync && qSeq > 0) ? campBySeq.get(qSeq) : null;
               const matchedCampItem =
                 (qItem.uid && campByUid.get(String(qItem.uid))) ||
                 (qItem.bizNumber && campByBizNo.get(String(qItem.bizNumber))) ||
+                seqCandidate ||
                 (qItem.companyName && campByName.get(String(qItem.companyName))) ||
                 null;
 
