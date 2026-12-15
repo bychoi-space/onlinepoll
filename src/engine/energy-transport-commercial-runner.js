@@ -554,7 +554,11 @@ export async function runEnergyTransportCommercialSlot({
         const dept = sanitizeSp7Text(effectiveSlot.sq1Dept, effectiveSlot.sectorCode === 'TAXI' ? '개인택시' : '개별화물');
         const title = sanitizeSp7Text(effectiveSlot.sq1Title, '대표');
         const name = sanitizeSp7Text(effectiveSlot.respondentName, '');
-        const phone = String(effectiveSlot.phone || '').trim();
+        const rawPhone = String(effectiveSlot.phone || '').trim();
+        if (!rawPhone && !testMode) {
+          throw new Error(`#${effectiveSlot.seq || ''} (${effectiveSlot.respondentName || ''}) 전화번호 미입력 슬롯입니다. 시트에 전화번호를 입력한 후 동기화해 주세요.`);
+        }
+        const phone = rawPhone || '010-1234-5678';
         const email = String(effectiveSlot.email || '').trim();
 
         await page.evaluate(({ sqDept, sqTitle, sqName, sqPhone, sqEmail }) => {
@@ -605,7 +609,11 @@ export async function runEnergyTransportCommercialSlot({
         report('svyF003', '38%', `A1~A3 사업체 현황 입력 (${effectiveSlot.companyName} · A3=${effectiveSlot.a3Code})`);
         const compName = sanitizeSp7Text(effectiveSlot.companyName, `${effectiveSlot.respondentName}운수`);
         const ceoName = sanitizeSp7Text(effectiveSlot.respondentName, '');
-        const phone = String(effectiveSlot.phone || '').trim();
+        const rawPhone = String(effectiveSlot.phone || '').trim();
+        if (!rawPhone && !testMode) {
+          throw new Error(`#${effectiveSlot.seq || ''} (${effectiveSlot.respondentName || ''}) 전화번호 미입력 슬롯입니다. 시트에 전화번호를 입력한 후 동기화해 주세요.`);
+        }
+        const phone = rawPhone || '010-1234-5678';
         const a3Code = String(effectiveSlot.a3Code || (effectiveSlot.sectorCode === 'TAXI' ? '4' : '11'));
 
         await page.evaluate(({ company, ceo, tel, targetA3, etcLabel }) => {

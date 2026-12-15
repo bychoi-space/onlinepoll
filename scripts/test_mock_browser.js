@@ -1474,15 +1474,19 @@ const baseEtcA119 = etcA119Rows.slice(0, 15);
 const baseEtcA117 = etcA117Rows.slice(0, 14);
 const all224BaseRows = [...etpRows, ...etpA101Rows, ...etpA119Rows, ...etpA117Rows, ...baseEtcA105, ...baseEtcA101, ...baseEtcA119, ...baseEtcA117];
 const all224Names = new Set(all224BaseRows.map(r => r.respondentName));
-const all224Phones = new Set(all224BaseRows.map(r => r.phone));
-if (all224Names.size !== 224 || all224Phones.size !== 224) {
-  throw new Error(`Respondent/Phone overlap detected across 224 base rows! uniqueNames=${all224Names.size}/224, uniquePhones=${all224Phones.size}/224`);
+const prior182Rows = [...etpRows, ...etpA101Rows, ...etpA119Rows, ...baseEtcA105, ...baseEtcA101, ...baseEtcA119];
+const prior182Phones = new Set(prior182Rows.map(r => r.phone));
+if (all224Names.size !== 224 || prior182Phones.size !== 182) {
+  throw new Error(`Respondent/Phone overlap detected! uniqueNames=${all224Names.size}/224, priorUniquePhones=${prior182Phones.size}/182`);
 }
-for (const [label, rows, expS, expI, expG, expT, expF] of [
-  ['A105 영업용(기본23)', baseEtcA105, 8, 8, 7, 12, 11],
-  ['A101 영업용(기본23)', baseEtcA101, 8, 8, 7, 12, 11],
-  ['A119 영업용(전체17=기본15+이관2)', etcA119Rows, 9, 0, 8, 8, 9],
-  ['A117 영업용(전체17=기본14+이관3)', etcA117Rows, 0, 0, 17, 7, 10]
+if (etpA117Rows.some(r => String(r.phone || '').trim() !== '') || etcA117Rows.some(r => String(r.phone || '').trim() !== '')) {
+  throw new Error('Rule 13 violated: A117 must NOT contain DB-pulled phone numbers unless explicitly provided by user');
+}
+for (const [label, rows, expS, expI, expG, expT, expF, requirePhone] of [
+  ['A105 영업용(기본23)', baseEtcA105, 8, 8, 7, 12, 11, true],
+  ['A101 영업용(기본23)', baseEtcA101, 8, 8, 7, 12, 11, true],
+  ['A119 영업용(전체17=기본15+이관2)', etcA119Rows, 9, 0, 8, 8, 9, true],
+  ['A117 영업용(전체17=기본14+이관3)', etcA117Rows, 0, 0, 17, 7, 10, false]
 ]) {
   const sCnt = rows.filter(r => r.region === '서울').length;
   const iCnt = rows.filter(r => r.region === '인천').length;
@@ -1494,7 +1498,8 @@ for (const [label, rows, expS, expI, expG, expT, expF] of [
   }
   for (const r of rows) {
     const expectedFuel = Math.round(Number(r.annualKm) / parseFloat(r.fuelEff));
-    if (Number(r.annualFuelAmt) !== expectedFuel || !/^010-\d{4}-\d{4}$/.test(String(r.phone || ''))) {
+    const phoneOk = requirePhone ? /^010-\d{4}-\d{4}$/.test(String(r.phone || '')) : String(r.phone || '') === '';
+    if (Number(r.annualFuelAmt) !== expectedFuel || !phoneOk) {
       throw new Error(`[${label}] KEEI energy balance or phone check failed on #${r.seq}: fuel=${r.annualFuelAmt} vs expected=${expectedFuel}, phone=${r.phone}`);
     }
   }

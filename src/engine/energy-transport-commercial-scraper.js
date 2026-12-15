@@ -614,7 +614,8 @@ export function buildDefaultEnergyTransportCommercialQuota({
 
       const contact = pickContact();
       const finalName = (ov && ov.respondentName) ? String(ov.respondentName).trim() : contact.name;
-      const finalPhone = (ov && ov.phone) ? String(ov.phone).trim() : contact.phone;
+      // [대전제 13번] 사용자가 명시적으로 제공(ov.phone)하지 않은 전화번호는 기존 DB에서 절대 자동 채움하지 않고 빈칸 유지
+      const finalPhone = (ov && ov.phone) ? String(ov.phone).trim() : '';
       usedState.usedNames.add(finalName);
       if (finalPhone) usedPhones.add(normalizeMobile010(finalPhone));
       const isTaxi = cell.sectorCode === 'TAXI';

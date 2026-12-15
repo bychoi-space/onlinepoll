@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         [AutoSurvey] 2026 에너지총조사 수송(자가용·관용차 SNUM=6470) 반자동 입력기 (A105·A101·A119·A117)
 // @namespace    https://autosurvey.energy.transport.private.snum6470
-// @version      1.4.0
-// @description  [v1.4.0 A117 홍려원(유효25+이관3) 추가 & 마감 GIFT이관 자동스킵] g-smartdata.co.kr(SNUM=6470) [조사시작/오픈링크 참여] ➔ seolmoon.com 진입 시 A105·A101·A119·A117 확정 쿼터를 건당 약 2분으로 자동 입력·완료하고 마감(GIFT이관) 순번은 자동 건너뜁니다.
+// @version      1.4.1
+// @description  [v1.4.1 A117 홍려원(유효25+이관3) 추가 & 마감 GIFT이관 자동스킵] g-smartdata.co.kr(SNUM=6470) [조사시작/오픈링크 참여] ➔ seolmoon.com 진입 시 A105·A101·A119·A117 확정 쿼터를 건당 약 2분으로 자동 입력·완료하고 마감(GIFT이관) 순번은 자동 건너뜁니다.
 // @author       AutoSurvey AI
 // @match        *://seolmoon.com/*
 // @match        *://*.seolmoon.com/*
@@ -9187,7 +9187,7 @@
       "exactEffB08": "6.1",
       "rangeAfterRefuelB09": 270,
       "respondentName": "서명훈",
-      "phone": "010-5049-8149",
+      "phone": "",
       "companyName": "[경기] 승합 15인 이하 #1 (STARIA (US4) LPG (11인승))",
       "gender": "남",
       "genderCodeH03": "01",
@@ -9262,7 +9262,7 @@
       "exactEffB08": "9.7",
       "rangeAfterRefuelB09": 360,
       "respondentName": "황한기",
-      "phone": "010-3007-3225",
+      "phone": "",
       "companyName": "[경기] 승합 15인 이하 #2 (STARIA (US4) DSL (11인승))",
       "gender": "남",
       "genderCodeH03": "01",
@@ -9337,7 +9337,7 @@
       "exactEffB08": "9.7",
       "rangeAfterRefuelB09": 370,
       "respondentName": "오재석",
-      "phone": "010-9604-4527",
+      "phone": "",
       "companyName": "[경기] 승합 15인 이하 #3 (CARNIVAL (KA4) 2.2 DSL (11인승))",
       "gender": "남",
       "genderCodeH03": "01",
@@ -9412,7 +9412,7 @@
       "exactEffB08": "6.3",
       "rangeAfterRefuelB09": 280,
       "respondentName": "이순규",
-      "phone": "010-8983-2243",
+      "phone": "",
       "companyName": "[경기] 승합 15인 이하 #4 (STARIA (US4) LPG (11인승))",
       "gender": "남",
       "genderCodeH03": "01",
@@ -9487,7 +9487,7 @@
       "exactEffB08": "9.4",
       "rangeAfterRefuelB09": 380,
       "respondentName": "전장식",
-      "phone": "010-6649-5836",
+      "phone": "",
       "companyName": "[경기] 승합 15인 이하 #5 (STARIA (US4) DSL (11인승))",
       "gender": "남",
       "genderCodeH03": "01",
@@ -9562,7 +9562,7 @@
       "exactEffB08": "9.9",
       "rangeAfterRefuelB09": 390,
       "respondentName": "임정환",
-      "phone": "010-5911-5274",
+      "phone": "",
       "companyName": "[경기] 승합 15인 이하 #6 (CARNIVAL (KA4) 2.2 DSL (11인승))",
       "gender": "남",
       "genderCodeH03": "01",
@@ -9637,7 +9637,7 @@
       "exactEffB08": "6.0",
       "rangeAfterRefuelB09": 250,
       "respondentName": "한상완",
-      "phone": "010-9375-8619",
+      "phone": "",
       "companyName": "[경기] 승합 15인 이하 #7 (STARIA (US4) LPG (11인승))",
       "gender": "남",
       "genderCodeH03": "01",
@@ -9712,7 +9712,7 @@
       "exactEffB08": "9.8",
       "rangeAfterRefuelB09": 410,
       "respondentName": "조문환",
-      "phone": "010-5267-0904",
+      "phone": "",
       "companyName": "[경기] 승합 15인 이하 #8 (STARIA (US4) DSL (11인승))",
       "gender": "남",
       "genderCodeH03": "01",
@@ -9787,7 +9787,7 @@
       "exactEffB08": "9.8",
       "rangeAfterRefuelB09": 460,
       "respondentName": "박영국",
-      "phone": "010-5864-5172",
+      "phone": "",
       "companyName": "[경기] 승합 15인 이하 #9 (CARNIVAL (KA4) 2.2 DSL (11인승))",
       "gender": "남",
       "genderCodeH03": "01",
@@ -9862,7 +9862,7 @@
       "exactEffB08": "6.2",
       "rangeAfterRefuelB09": 260,
       "respondentName": "김기철",
-      "phone": "010-8602-1423",
+      "phone": "",
       "companyName": "[경기] 승합 15인 이하 #10 (STARIA (US4) LPG (11인승))",
       "gender": "남",
       "genderCodeH03": "01",
@@ -9937,7 +9937,7 @@
       "exactEffB08": "9.5",
       "rangeAfterRefuelB09": 390,
       "respondentName": "조정혁",
-      "phone": "010-5904-2851",
+      "phone": "",
       "companyName": "[경기] 승합 15인 이하 #11 (STARIA (US4) DSL (11인승))",
       "gender": "남",
       "genderCodeH03": "01",
@@ -10012,7 +10012,7 @@
       "exactEffB08": "6.0",
       "rangeAfterRefuelB09": 350,
       "respondentName": "이대천",
-      "phone": "010-5798-4731",
+      "phone": "",
       "companyName": "[경기] 승합 35인 이하 #1 (COUNTY (25인승))",
       "gender": "남",
       "genderCodeH03": "01",
@@ -10087,7 +10087,7 @@
       "exactEffB08": "5.9",
       "rangeAfterRefuelB09": 340,
       "respondentName": "곽창식",
-      "phone": "010-8814-7842",
+      "phone": "",
       "companyName": "[경기] 승합 35인 이하 #2 (COUNTY (25인승))",
       "gender": "남",
       "genderCodeH03": "01",
@@ -10162,7 +10162,7 @@
       "exactEffB08": "5.8",
       "rangeAfterRefuelB09": 230,
       "respondentName": "조용호",
-      "phone": "010-5964-4174",
+      "phone": "",
       "companyName": "[경기] 화물 1톤 이하 · 카고형/일반형 #1 (PORTER LPG)",
       "gender": "남",
       "genderCodeH03": "01",
@@ -10237,7 +10237,7 @@
       "exactEffB08": "8.2",
       "rangeAfterRefuelB09": 370,
       "respondentName": "김성일",
-      "phone": "010-3461-9363",
+      "phone": "",
       "companyName": "[경기] 화물 1톤 이하 · 카고형/일반형 #2 (BONGO 1T)",
       "gender": "남",
       "genderCodeH03": "01",
@@ -10312,7 +10312,7 @@
       "exactEffB08": "9.3",
       "rangeAfterRefuelB09": 370,
       "respondentName": "강성재",
-      "phone": "010-5412-6713",
+      "phone": "",
       "companyName": "[경기] 화물 1~3톤 미만 · 밴형 #1 (MASTER VAN S)",
       "gender": "남",
       "genderCodeH03": "01",
@@ -10387,7 +10387,7 @@
       "exactEffB08": "8.9",
       "rangeAfterRefuelB09": 350,
       "respondentName": "백일인",
-      "phone": "010-6453-4374",
+      "phone": "",
       "companyName": "[경기] 화물 1~3톤 미만 · 밴형 #2 (MASTER VAN L)",
       "gender": "남",
       "genderCodeH03": "01",
@@ -10462,7 +10462,7 @@
       "exactEffB08": "7.7",
       "rangeAfterRefuelB09": 330,
       "respondentName": "조민재",
-      "phone": "010-5142-0658",
+      "phone": "",
       "companyName": "[경기] 화물 1~3톤 미만 · 밴형 #3 (BONGO 1.2 / 1.4T)",
       "gender": "남",
       "genderCodeH03": "01",
@@ -10537,7 +10537,7 @@
       "exactEffB08": "6.4",
       "rangeAfterRefuelB09": 350,
       "respondentName": "전태성",
-      "phone": "010-7597-6716",
+      "phone": "",
       "companyName": "[경기] 화물 1~3톤 미만 · 카고형/일반형 #1 (2.5T MIGHTY)",
       "gender": "남",
       "genderCodeH03": "01",
@@ -10612,7 +10612,7 @@
       "exactEffB08": "6.1",
       "rangeAfterRefuelB09": 340,
       "respondentName": "권달우",
-      "phone": "010-9188-4754",
+      "phone": "",
       "companyName": "[경기] 화물 1~3톤 미만 · 덤프형 #1 (2.5T MIGHTY)",
       "gender": "남",
       "genderCodeH03": "01",
@@ -10687,7 +10687,7 @@
       "exactEffB08": "5.5",
       "rangeAfterRefuelB09": 410,
       "respondentName": "박양준",
-      "phone": "010-4812-6794",
+      "phone": "",
       "companyName": "[경기] 화물 3~5톤 미만 · 카고형/일반형 #1 (3.5T TRUCK)",
       "gender": "남",
       "genderCodeH03": "01",
@@ -10762,7 +10762,7 @@
       "exactEffB08": "5.1",
       "rangeAfterRefuelB09": 390,
       "respondentName": "정인준",
-      "phone": "010-6465-4106",
+      "phone": "",
       "companyName": "[경기] 화물 3~5톤 미만 · 카고형/일반형 #2 (4.5T CARGO)",
       "gender": "남",
       "genderCodeH03": "01",
@@ -10837,7 +10837,7 @@
       "exactEffB08": "5.4",
       "rangeAfterRefuelB09": 370,
       "respondentName": "명진호",
-      "phone": "010-8737-3718",
+      "phone": "",
       "companyName": "[경기] 화물 3~5톤 미만 · 밴형 #1 (3.5T TRUCK)",
       "gender": "남",
       "genderCodeH03": "01",
@@ -10912,7 +10912,7 @@
       "exactEffB08": "4.5",
       "rangeAfterRefuelB09": 390,
       "respondentName": "김창태",
-      "phone": "010-9115-6371",
+      "phone": "",
       "companyName": "[경기] 화물 5~8톤 미만 · 덤프형 #1 (5T TRUCK)",
       "gender": "남",
       "genderCodeH03": "01",
@@ -10987,7 +10987,7 @@
       "exactEffB08": "3.8",
       "rangeAfterRefuelB09": 440,
       "respondentName": "엄경섭",
-      "phone": "010-9240-1520",
+      "phone": "",
       "companyName": "[경기] 화물 8톤 이상 · 카고형/일반형 #1 (8.5T CARGO)",
       "gender": "남",
       "genderCodeH03": "01",
@@ -11062,7 +11062,7 @@
       "exactEffB08": "2.9",
       "rangeAfterRefuelB09": 120,
       "respondentName": "백현일",
-      "phone": "010-6238-3401",
+      "phone": "",
       "companyName": "[경기] 화물 전기트럭 #1 (PORTER EV)",
       "gender": "남",
       "genderCodeH03": "01",
@@ -11137,7 +11137,7 @@
       "exactEffB08": "2.7",
       "rangeAfterRefuelB09": 120,
       "respondentName": "김종석",
-      "phone": "010-6823-6135",
+      "phone": "",
       "companyName": "[경기] 화물 전기트럭 #2 (BONGO 1T EV)",
       "gender": "남",
       "genderCodeH03": "01",
@@ -11212,7 +11212,7 @@
       "exactEffB08": "2.9",
       "rangeAfterRefuelB09": 120,
       "respondentName": "손대현",
-      "phone": "010-3035-2747",
+      "phone": "",
       "companyName": "[경기] 화물 전기트럭 #3 (PORTER EV)",
       "gender": "남",
       "genderCodeH03": "01",
@@ -12081,36 +12081,39 @@
 
         if (isAgreeGiftPage) {
           const cleanPhone = String(slot.phone || '').replace(/\D/g, '');
-          if (/^010\d{8}$/.test(cleanPhone)) {
-            await selectQuestionRadio('GIFT01', '01');
-            await waitForCond(() => {
-              const g2 = document.querySelector('[question-name="GIFT02"]');
-              if (!g2) return false;
-              const st = window.getComputedStyle(g2);
-              return st.display !== 'none' && st.visibility !== 'hidden';
-            }, 8000);
+          const hasValidPhone = /^010\d{8}$/.test(cleanPhone);
 
+          await selectQuestionRadio('GIFT01', '01');
+          await waitForCond(() => {
             const g2 = document.querySelector('[question-name="GIFT02"]');
-            if (g2) {
-              const inps = Array.from(g2.querySelectorAll('input[type="text"], input[type="tel"], input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"])'))
-                .filter((el) => !el.disabled && el.offsetParent !== null);
-              inps.forEach((inp, idx) => {
-                const rowText = (inp.closest('tr')?.innerText || '').trim();
-                const isPhone = rowText.includes('연락처') || rowText.includes('휴대전화') || (inp.maxLength > 0 && inp.maxLength <= 13) || idx === 1;
-                const val = isPhone ? cleanPhone : slot.respondentName;
-                inp.value = val;
-                if (uw.$) uw.$(inp).val(val).trigger('input').trigger('keyup').trigger('change').trigger('blur');
-                else {
-                  inp.dispatchEvent(new Event('input', { bubbles: true }));
-                  inp.dispatchEvent(new Event('change', { bubbles: true }));
-                }
-              });
-            }
-          } else {
-            await selectQuestionRadio('GIFT01', '02');
+            if (!g2) return false;
+            const st = window.getComputedStyle(g2);
+            return st.display !== 'none' && st.visibility !== 'hidden';
+          }, 8000);
+
+          let emptyPhoneInput = null;
+          const g2 = document.querySelector('[question-name="GIFT02"]');
+          if (g2) {
+            const inps = Array.from(g2.querySelectorAll('input[type="text"], input[type="tel"], input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"])'))
+              .filter((el) => !el.disabled && el.offsetParent !== null);
+            inps.forEach((inp, idx) => {
+              const rowText = (inp.closest('tr')?.innerText || '').trim();
+              const isPhone = rowText.includes('연락처') || rowText.includes('휴대전화') || (inp.maxLength > 0 && inp.maxLength <= 13) || idx === 1;
+              if (isPhone && !hasValidPhone) {
+                emptyPhoneInput = inp;
+                return;
+              }
+              const val = isPhone ? cleanPhone : slot.respondentName;
+              inp.value = val;
+              if (uw.$) uw.$(inp).val(val).trigger('input').trigger('keyup').trigger('change').trigger('blur');
+              else {
+                inp.dispatchEvent(new Event('input', { bubbles: true }));
+                inp.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+            });
           }
 
-          if (stopBeforeComplete) {
+          if (!hasValidPhone || stopBeforeComplete) {
             const nextBtn = document.querySelector('#next');
             if (nextBtn && !nextBtn.dataset.asFinalHooked) {
               nextBtn.dataset.asFinalHooked = '1';
@@ -12118,8 +12121,16 @@
                 markCompletedAndAdvance(slot);
               });
             }
+            if (emptyPhoneInput) {
+              try { emptyPhoneInput.focus(); } catch (_) {}
+            }
             loopRunning = false;
-            setStatus('⏸ [99% 입력완료] 성함·연락처 기입 완료! 확인 후 하단 [다음]을 누르면 최종 완료됩니다.', '#fbbf24');
+            setStatus(
+              hasValidPhone
+                ? '⏸ [99% 입력완료] 성함·연락처 기입 완료! 확인 후 하단 [다음]을 누르면 최종 완료됩니다.'
+                : '⏸ [전화번호 미입력] 성함(' + slot.respondentName + ')까지 자동기입 완료! 연락처만 직접 입력 후 하단 [다음]을 누르면 완료됩니다.',
+              '#fbbf24'
+            );
             renderSurveyHud();
             return;
           }
