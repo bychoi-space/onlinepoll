@@ -1129,7 +1129,7 @@ export function registerCampaignRoutes({
           defaultPolicy: DEFAULT_NUAC_PEACE_POLICY,
           formUrl: NUAC_PEACE_FORM_URL
         },
-        googleSheetUrl: campaign.googleSheetUrl || NUAC_PEACE_SHEET_URL,
+        googleSheetUrl: campaign.googleSheetUrl !== undefined ? campaign.googleSheetUrl : NUAC_PEACE_SHEET_URL,
         formUrl: campaign.guidelineConfig?.surveyUrl || NUAC_PEACE_FORM_URL,
         campaignTitle: campaign.title,
         slotCount: (campaign.quotaDatabase || []).length,
@@ -2854,6 +2854,9 @@ export function registerCampaignRoutes({
       const campaign = CampaignStore.getCampaignById(req.params.id);
       if (!campaign || campaign.surveyType !== 'nuac_peace_interview') {
         return res.status(404).json({ error: '평화통일 100만 국민인터뷰 캠페인을 찾을 수 없습니다.' });
+      }
+      if (!String(campaign.googleSheetUrl || '').trim()) {
+        return res.status(400).json({ error: '엑셀 파일(남북설문.xlsx) 기반 캠페인은 구글 시트 동기화 대상이 아닙니다.' });
       }
       const syncCheck = checkCanSyncCampaign(campaign.id);
       if (!syncCheck.allowed) {

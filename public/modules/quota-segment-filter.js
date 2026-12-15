@@ -65,34 +65,47 @@ export function resolveSurveySegmentAxes(surveyType = '', db = []) {
   if (!Array.isArray(db) || db.length === 0) return [];
 
   if (surveyType === 'nuac_peace_interview') {
+    const totalCnt = db.length;
     return [
       {
         id: 'age_gender',
-        label: '연령대 × 성별 (권장 · 40대 남8·여7 / 50대 여17 / 60대 남8·여10)',
+        label: `연령대 × 성별 (권장 · 전체 ${totalCnt}건 분할)`,
         shortLabel: '연령×성별',
         extractor: (it) => `${it.ageGroup || '미지정'} · ${it.gender || it.genderRaw || '미지정'}`
       },
       {
+        id: 'batch_20',
+        label: `20건 단위 순번 분할 (01~20번 · 21~40번 … · 총 ${totalCnt}건)`,
+        shortLabel: '20건분할',
+        extractor: (it, idx) => {
+          const seq = Number(it.seq || it.index || (idx + 1));
+          const grp = Math.floor((seq - 1) / 20);
+          const start = grp * 20 + 1;
+          const end = Math.min(totalCnt, start + 19);
+          return `${String(start).padStart(2, '0')}~${String(end).padStart(2, '0')}번`;
+        }
+      },
+      {
         id: 'batch_10',
-        label: '10건 단위 순번 분할 (1~10번 · 11~20번 · 21~30번 · 31~40번 · 41~50번)',
+        label: `10건 단위 순번 분할 (01~10번 · 11~20번 … · 총 ${totalCnt}건)`,
         shortLabel: '10건분할',
         extractor: (it, idx) => {
           const seq = Number(it.seq || it.index || (idx + 1));
           const grp = Math.floor((seq - 1) / 10);
           const start = grp * 10 + 1;
-          const end = start + 9;
+          const end = Math.min(totalCnt, start + 9);
           return `${String(start).padStart(2, '0')}~${String(end).padStart(2, '0')}번`;
         }
       },
       {
         id: 'age_group',
-        label: '연령대별 (40대 15건 / 50대 17건 / 60대 18건)',
+        label: `연령대별 (20대~70대이상 · 총 ${totalCnt}건)`,
         shortLabel: '연령대별',
         extractor: (it) => String(it.ageGroup || '미지정')
       },
       {
         id: 'gender',
-        label: '성별 (남성 16건 / 여성 34건)',
+        label: `성별 (남성 / 여성 · 총 ${totalCnt}건)`,
         shortLabel: '성별',
         extractor: (it) => String(it.gender || it.genderRaw || '미지정')
       }

@@ -38,7 +38,7 @@ import {
   renderUniversalStep3SegmentPanel,
   resolveSurveySegmentAxes,
   isQuotaItemDone
-} from './modules/quota-segment-filter.js?v=20261210_nuac_v1';
+} from './modules/quota-segment-filter.js?v=20261215_nuac100_v1';
 import {
   PRESET_STANDARD,
   PRESET_GROWTH,
@@ -70,11 +70,11 @@ import {
   renderDisabilityQuotaTable,
   renderDigitalLiteracy6699QuotaTable,
   renderNuacPeaceInterviewTable
-} from './modules/quota-table-renderers.js?v=20261210_nuac_v1';
+} from './modules/quota-table-renderers.js?v=20261215_nuac100_v1';
 import { renderPublicLangBlueprint } from './modules/blueprint-public-lang.js?v=20261208_public_lang_v4';
 import { renderDisabilityBlueprint } from './modules/blueprint-disability.js?v=20261207_dis_v2';
 import { renderDigitalLiteracyBlueprint } from './modules/blueprint-digital-literacy.js?v=20261209_lit6699_v1';
-import { renderNuacPeaceBlueprint } from './modules/blueprint-nuac-peace.js?v=20261210_nuac_v1';
+import { renderNuacPeaceBlueprint } from './modules/blueprint-nuac-peace.js?v=20261215_nuac100_v1';
 import {
   createResilientSseMonitor,
   appendBoundedTerminalLog
@@ -446,8 +446,9 @@ async function initSurveyDetailPage() {
     const step2DescEl = document.querySelector('#section-master-blueprint .font-caption.text-dim');
     const quickJumpStep2Label = document.getElementById('quick-jump-step2-label');
     if (isNuacPeaceInterview) {
+      const nuacCnt = (camp.quotaDatabase || []).length;
       if (step2TitleEl) step2TitleEl.textContent = '평화통일 100만 국민인터뷰 (Google Forms) · 동의·간격·자문위원 실행 기준점';
-      if (step2DescEl) step2DescEl.textContent = '종이설문지 정리 원문 50건(질문 1·2·3)을 그대로 구글 폼에 자동 입력합니다. 개인정보 수집·이용 동의("예"), 건당 대기시간(1~2초), 권유 자문위원 정보 및 Dry-Run 안전대기 여부를 설정합니다.';
+      if (step2DescEl) step2DescEl.textContent = `설문 정리 원문 ${nuacCnt}건(질문 1·2·3)을 그대로 구글 폼에 자동 입력합니다. 개인정보 수집·이용 동의("예"), 건당 대기시간(1~2초), 권유 자문위원 정보 및 Dry-Run 안전대기 여부를 설정합니다.`;
       if (quickJumpStep2Label) quickJumpStep2Label.innerHTML = '<i class="fa-brands fa-google"></i> 구글 폼 입력 기준점';
     } else if (isDigitalLiteracy6699) {
       if (step2TitleEl) step2TitleEl.textContent = '2026년 제2차 성인디지털문해능력 예비조사 (SNUM=6699) · 연령대별 오답률·실습 선택 · QQ(99%) 안전대기 기준점';
@@ -528,7 +529,7 @@ async function initSurveyDetailPage() {
     const labelExecTargetMarket = document.getElementById('label-exec-target-market');
     if (labelExecTargetMarket) {
       labelExecTargetMarket.textContent = isNuacPeaceInterview
-        ? '[민주평통 Google Forms] 평화통일 100만 국민인터뷰 (서울 강북구 · 변현주 자문위원 50건)'
+        ? `[민주평통 Google Forms] ${camp.title || `평화통일 100만 국민인터뷰 (${(camp.quotaDatabase || []).length}건)`}`
         : isDigitalLiteracy6699
         ? '[SNUM=6699] 2026년 제2차 성인디지털문해능력 예비조사 (0201 작전1동 20명 · 0501 구월1동 20명)'
         : isMetrixDisability
@@ -564,7 +565,7 @@ async function initSurveyDetailPage() {
       const agriPol = camp.gallupAgriworkPolicy || camp.masterBaseline?.policy || {};
       const agriSafeWait = Boolean(agriPol.safetyGuard ?? (agriPol.submitComplete === false));
       badgeBlueprintStatus.innerHTML = isNuacPeaceInterview
-        ? '<i class="fa-brands fa-google"></i> 종이설문 원문 50건 · 동의 "예" · 건당 1~2초 · 서울 강북구 변현주'
+        ? `<i class="fa-brands fa-google"></i> 설문 원문 ${(camp.quotaDatabase || []).length}건 · 동의 "예" · 건당 1~2초 · 서울 강북구 변현주`
         : isDigitalLiteracy6699
         ? '<i class="fa-solid fa-tablet-screen-button"></i> 0201·0501 40명 · 연령대별 오답률·실습 선택 · QQ(99%) 안전대기'
         : isMetrixDisability
@@ -1483,31 +1484,37 @@ async function initSurveyDetailPage() {
       if (btnOpenCampaignAddMerchant) btnOpenCampaignAddMerchant.style.display = 'none';
       if (btnEnrichCampaign) btnEnrichCampaign.style.display = 'none';
 
+      const qList = camp.quotaDatabase || [];
+      const doneCnt = qList.filter(q => q.surveyCompleted || q.quotaStatus === 'completed' || /100%/.test(String(q.status || ''))).length;
+      const gsheetUrl = String(camp.googleSheetUrl || '').trim();
+
       const btnSyncKstat = document.getElementById('btn-sync-kstat-status');
       if (btnSyncKstat) {
-        btnSyncKstat.style.display = 'inline-flex';
-        btnSyncKstat.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> 구글 시트 원문 실시간 동기화';
         let btnExportAns = document.getElementById('btn-export-globalri-answers-top');
-        const gsheetUrl = camp.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1lzdEV1vurjaOq25simHguvJ8wDKyB0VZQak1F32uCx8/edit?gid=977682730#gid=977682730';
-        if (!btnExportAns && btnSyncKstat.parentElement) {
-          btnExportAns = document.createElement('a');
-          btnExportAns.id = 'btn-export-globalri-answers-top';
-          btnExportAns.className = 'btn-pill btn-pill-primary font-bold';
-          btnExportAns.style.textDecoration = 'none';
-          btnSyncKstat.parentElement.insertBefore(btnExportAns, btnSyncKstat.nextSibling);
-        }
-        if (btnExportAns) {
-          btnExportAns.href = gsheetUrl;
-          btnExportAns.target = '_blank';
-          btnExportAns.rel = 'noopener noreferrer';
-          btnExportAns.innerHTML = '<i class="fa-solid fa-table"></i> 50건 원문 구글 시트 열기';
-          btnExportAns.title = '종이설문지 정리 구글 시트(예상답변 탭)를 엽니다';
-          btnExportAns.style.display = 'inline-flex';
+        if (gsheetUrl) {
+          btnSyncKstat.style.display = 'inline-flex';
+          btnSyncKstat.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> 구글 시트 원문 실시간 동기화';
+          if (!btnExportAns && btnSyncKstat.parentElement) {
+            btnExportAns = document.createElement('a');
+            btnExportAns.id = 'btn-export-globalri-answers-top';
+            btnExportAns.className = 'btn-pill btn-pill-primary font-bold';
+            btnExportAns.style.textDecoration = 'none';
+            btnSyncKstat.parentElement.insertBefore(btnExportAns, btnSyncKstat.nextSibling);
+          }
+          if (btnExportAns) {
+            btnExportAns.href = gsheetUrl;
+            btnExportAns.target = '_blank';
+            btnExportAns.rel = 'noopener noreferrer';
+            btnExportAns.innerHTML = `<i class="fa-solid fa-table"></i> ${qList.length}건 원문 구글 시트 열기`;
+            btnExportAns.title = '원문 구글 시트(예상답변 탭)를 엽니다';
+            btnExportAns.style.display = 'inline-flex';
+          }
+        } else {
+          btnSyncKstat.style.display = 'none';
+          if (btnExportAns) btnExportAns.style.display = 'none';
         }
       }
 
-      const qList = camp.quotaDatabase || [];
-      const doneCnt = qList.filter(q => q.surveyCompleted || q.quotaStatus === 'completed' || /100%/.test(String(q.status || ''))).length;
       const kstatPill = document.getElementById('badge-kstat-account-pill');
       if (kstatPill) {
         kstatPill.innerHTML = `<i class="fa-brands fa-google text-primary-color"></i> <span>자문위원: <strong>서울 강북구 · 변현주</strong> · 전체 <strong>${qList.length}건</strong> (제출완료 ${doneCnt} · 잔여 ${Math.max(0, qList.length - doneCnt)})</span>`;
@@ -1525,7 +1532,7 @@ async function initSurveyDetailPage() {
       }
       const descBatch = document.getElementById('desc-batch-automation');
       if (descBatch) {
-        descBatch.textContent = `상단 구분자(연령대×성별 · 10건 단위 분할 · 연령대별 · 성별)로 나누어 종이설문지 50건 원문을 Google Forms에 순차 자동 입력합니다. 개인정보 동의 "${consentVal}", 건당 대기시간 ${gapMin}~${gapMax}초, 자문위원(${pol.advisorRegion || '서울'} ${pol.advisorCouncil || '강북구'} ${pol.advisorName || '변현주'}) 자동 기입을 지원합니다.`;
+        descBatch.textContent = `상단 구분자(연령대×성별 · 20건/10건 단위 분할 · 연령대별 · 성별)로 나누어 설문 원문 ${qList.length}건을 Google Forms에 순차 자동 입력합니다. 개인정보 동의 "${consentVal}", 건당 대기시간 ${gapMin}~${gapMax}초, 자문위원(${pol.advisorRegion || '서울'} ${pol.advisorCouncil || '강북구'} ${pol.advisorName || '변현주'}) 자동 기입을 지원합니다.`;
       }
       const safetyGuardToggle = document.querySelector('.safety-guard-toggle span');
       if (safetyGuardToggle) {
@@ -2692,7 +2699,7 @@ async function initSurveyDetailPage() {
       if (badgeBlueprintStatus) {
         if (isNuacPeaceInterview) {
           badgeBlueprintStatus.className = 'badge-status badge-blueprint ready';
-          badgeBlueprintStatus.innerHTML = '<i class="fa-brands fa-google text-success"></i> 종이설문 원문 50건 · 동의 "예" · 건당 1~2초 · 서울 강북구 변현주 활성';
+          badgeBlueprintStatus.innerHTML = `<i class="fa-brands fa-google text-success"></i> 설문 원문 ${quotaDb.length}건 · 동의 "예" · 건당 1~2초 · 서울 강북구 변현주 활성`;
         } else if (isDigitalLiteracy6699) {
           badgeBlueprintStatus.className = 'badge-status badge-blueprint ready';
           badgeBlueprintStatus.innerHTML = '<i class="fa-solid fa-tablet-screen-button text-success"></i> 작전1동(0201)·구월1동(0501) 40명 · 연령대별 오답률·실습 선택 · QQ(99%) 안전대기 활성';
@@ -3485,7 +3492,7 @@ async function initSurveyDetailPage() {
       if (isNuacPeaceInterview) {
         const maleCnt = fullDb.filter(i => i.gender === '남성' || i.genderRaw === '남').length;
         const femaleCnt = fullDb.filter(i => i.gender === '여성' || i.genderRaw === '여').length;
-        execSlotCountLabel.textContent = `서울 50건 · 남성 ${maleCnt}건 · 여성 ${femaleCnt}건 (Google Forms 원문 장착)`;
+        execSlotCountLabel.textContent = `서울 ${total}건 · 남성 ${maleCnt}건 · 여성 ${femaleCnt}건 (Google Forms 원문 장착)`;
       } else if (isDigitalLiteracy6699) {
         const jakjeonCnt = fullDb.filter(i => String(i.loginCode || '') === '0201').length;
         const guwolCnt = fullDb.filter(i => String(i.loginCode || '') === '0501').length;
@@ -3673,7 +3680,7 @@ async function initSurveyDetailPage() {
         },
         onTriggerBatchRun: (mode) => triggerBatchRun(mode || 'selected'),
         onRunSingle: (seq) => runSingleNuacPeaceQuota(seq),
-        onSyncSheet: (btnEl) => syncNuacPeaceSheetFromUi(btnEl)
+        onSyncSheet: String(currentCampaign?.googleSheetUrl || '').trim() ? (btnEl) => syncNuacPeaceSheetFromUi(btnEl) : null
       });
       updateButtonStates();
       return;

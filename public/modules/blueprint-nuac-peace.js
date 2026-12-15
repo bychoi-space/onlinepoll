@@ -36,7 +36,7 @@ export function renderNuacPeaceBlueprint(data, {
   const dryCnt = quotaDatabase.filter(r => !r.surveyCompleted && r.quotaStatus === 'pilot_done').length;
   const readyCnt = Math.max(0, quotaDatabase.length - doneCnt);
   const stages = Array.isArray(data?.blueprint?.stages) ? data.blueprint.stages : [];
-  const sheetUrl = data?.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1lzdEV1vurjaOq25simHguvJ8wDKyB0VZQak1F32uCx8/edit?gid=977682730#gid=977682730';
+  const sheetUrl = data?.googleSheetUrl !== undefined ? String(data.googleSheetUrl || '').trim() : '';
   const formUrl = data?.formUrl || 'https://docs.google.com/forms/d/e/1FAIpQLSfnbqrZJtyrEwcgCBctj095nYaZ3mD7AdhvF7eIDVdMVJpExw/viewform';
 
   if (blueprintStageGrid) {
@@ -49,12 +49,12 @@ export function renderNuacPeaceBlueprint(data, {
               평화통일 100만 국민인터뷰 실행 기준점 (민주평통 · Google Forms)
             </div>
             <div style="font-size:12.5px; color:#475569; margin-top:3px;">
-              종이설문지 정리 원문 <b>${quotaDatabase.length}건</b> (제출완료 ${doneCnt}건${dryCnt > 0 ? ` · Dry-Run ${dryCnt}건` : ''} · 잔여 ${readyCnt}건) · 자문위원: <b>${escapeHtml(policyState.advisorRegion)} ${escapeHtml(policyState.advisorCouncil)} ${escapeHtml(policyState.advisorName)}</b>
+              설문 원문 <b>${quotaDatabase.length}건</b> (제출완료 ${doneCnt}건${dryCnt > 0 ? ` · Dry-Run ${dryCnt}건` : ''} · 잔여 ${readyCnt}건) · 자문위원: <b>${escapeHtml(policyState.advisorRegion)} ${escapeHtml(policyState.advisorCouncil)} ${escapeHtml(policyState.advisorName)}</b>
             </div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <a href="${escapeHtml(formUrl)}" target="_blank" rel="noopener" class="btn-pill btn-pill-outline" style="font-size:12px; text-decoration:none;"><i class="fa-solid fa-up-right-from-square"></i> 구글 폼 열기</a>
-            <a href="${escapeHtml(sheetUrl)}" target="_blank" rel="noopener" class="btn-pill btn-pill-outline" style="font-size:12px; text-decoration:none;"><i class="fa-solid fa-table"></i> 원문 구글 시트 열기</a>
+            ${sheetUrl ? `<a href="${escapeHtml(sheetUrl)}" target="_blank" rel="noopener" class="btn-pill btn-pill-outline" style="font-size:12px; text-decoration:none;"><i class="fa-solid fa-table"></i> 원문 구글 시트 열기</a>` : ''}
           </div>
         </div>
 
@@ -62,7 +62,7 @@ export function renderNuacPeaceBlueprint(data, {
           <div>
             <label style="display:block; font-size:12px; font-weight:700; color:#1e293b; margin-bottom:4px;">3. 개인정보 수집·이용 동의</label>
             <select id="nuac-privacy-consent" class="form-input" style="width:100%; padding:5px 8px; font-size:13px;">
-              <option value="예" ${policyState.privacyConsent === '예' ? 'selected' : ''}>예 (권장 · 50건 전체 동의)</option>
+              <option value="예" ${policyState.privacyConsent === '예' ? 'selected' : ''}>예 (권장 · 전체 ${quotaDatabase.length}건 동의)</option>
               <option value="미선택" ${policyState.privacyConsent === '미선택' ? 'selected' : ''}>미선택 (비필수 건너뛰기)</option>
               <option value="아니오" ${policyState.privacyConsent === '아니오' ? 'selected' : ''}>아니오</option>
             </select>

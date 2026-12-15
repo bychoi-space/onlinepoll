@@ -3,7 +3,7 @@
  */
 import { escapeHtml } from './blueprint-utils.js';
 import { DEFAULT_GLOBALRI_AGE_POLICIES, resolveGlobalriAgeGroupKey } from './blueprint-globalri.js';
-import { resolveSurveySegmentAxes, computeSegmentStats, isQuotaItemDone, isQuotaItemExcluded } from './quota-segment-filter.js?v=20261210_nuac_v1';
+import { resolveSurveySegmentAxes, computeSegmentStats, isQuotaItemDone, isQuotaItemExcluded } from './quota-segment-filter.js?v=20261215_nuac100_v1';
 
 export const GALLUP_SIG_STYLES_LABELS = [
   '중장년 정자체 (각진획)',
@@ -4757,9 +4757,9 @@ export function renderNuacPeaceInterviewTable(db, {
             </select>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" id="btn-nuac-sync-sheet" class="btn-pill btn-pill-secondary" style="font-size:12.5px;" title="구글 시트 원문 최신 내용 동기화 (완료 상태 보존)">
+            ${typeof onSyncSheet === 'function' ? `<button type="button" id="btn-nuac-sync-sheet" class="btn-pill btn-pill-secondary" style="font-size:12.5px;" title="구글 시트 원문 최신 내용 동기화 (완료 상태 보존)">
               <i class="fa-solid fa-rotate"></i> 시트 원문 동기화
-            </button>
+            </button>` : ''}
             <button type="button" id="btn-nuac-top-batch-selected" class="btn-pill btn-pill-primary" style="font-size:12.5px;" ${actionableCnt === 0 ? 'disabled' : ''}>
               <i class="fa-solid fa-play"></i> 선택 구분자 실행 (${actionableCnt}건)
             </button>

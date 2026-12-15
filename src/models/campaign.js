@@ -560,7 +560,7 @@ export function createCampaign(data = {}) {
     } : {}),
     ...(isNuacPeaceInterview ? {
       quotaSourceFile: data.quotaSourceFile || 'quota_nuac_peace_interview_50.json',
-      googleSheetUrl: data.googleSheetUrl || 'https://docs.google.com/spreadsheets/d/1lzdEV1vurjaOq25simHguvJ8wDKyB0VZQak1F32uCx8/edit?gid=977682730#gid=977682730',
+      googleSheetUrl: data.googleSheetUrl !== undefined ? data.googleSheetUrl : 'https://docs.google.com/spreadsheets/d/1lzdEV1vurjaOq25simHguvJ8wDKyB0VZQak1F32uCx8/edit?gid=977682730#gid=977682730',
       nuacPeacePolicy: {
         stopBeforeComplete: false,
         privacyConsent: '예',
