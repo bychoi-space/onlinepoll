@@ -680,8 +680,11 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
     if (/주부/.test(job) && (!isFemale || maritalStatus !== '기혼' || famNum < 2 || effAge < 28)) {
       job = '';
     }
-    // 50대에서 사무직·전문직 과밀 시 현실 직종으로 리밸런싱
-    if (effAge >= 50 && /사무직/.test(job) && (seedJob % 3 !== 0)) {
+    // 25세 이상 전 연령대에서 기존 시트에 과밀 기재된 사무직·기술직을 현실 직종 분포로 리밸런싱
+    if (effAge >= 25 && /사무직/.test(job) && (seedJob % 5 >= 2)) {
+      job = '';
+      education = '';
+    } else if (effAge >= 25 && /기술직/.test(job) && (seedJob % 3 === 0)) {
       job = '';
       education = '';
     }
@@ -707,81 +710,81 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
         const m24JobPool = ['대학생', '대학생', '대학생', '대학생', '대학생', '판매/서비스직'];
         job = m24JobPool[seedJob % m24JobPool.length];
       } else if (effAge === 23 && isFemale) {
-        const f23JobPool = ['대학생', '대학생', '대학생', '사무직', '판매/서비스직'];
+        const f23JobPool = ['대학생', '대학생', '대학생', '판매/서비스직', '사무직'];
         job = f23JobPool[seedJob % f23JobPool.length];
       } else if (effAge === 24 && isFemale) {
-        const f24JobPool = ['대학생', '대학생', '대학생', '사무직', '사무직', '판매/서비스직'];
+        const f24JobPool = ['대학생', '대학생', '대학생', '판매/서비스직', '사무직', '판매/서비스직'];
         job = f24JobPool[seedJob % f24JobPool.length];
       } else if (effAge === 25) {
         const age25Pool = isFemale
-          ? ['대학생', '사무직', '사무직', '사무직', '판매/서비스직']
-          : ['대학생', '대학생', '대학생', '사무직', '기술직', '판매/서비스직'];
+          ? ['대학생', '사무직', '판매/서비스직', '사무직', '판매/서비스직']
+          : ['대학생', '대학생', '대학생', '판매/서비스직', '기술직', '생산직'];
         job = age25Pool[seedJob % age25Pool.length];
       } else if (effAge <= 27) {
         const age2627Pool = isFemale
-          ? ['사무직', '사무직', '판매/서비스직', '사무직', '기술직']
-          : ['사무직', '기술직', '사무직', '판매/서비스직', '기술직'];
+          ? ['사무직', '판매/서비스직', '판매/서비스직', '사무직', '기술직', '판매/서비스직']
+          : ['사무직', '기술직', '판매/서비스직', '생산직', '기술직', '판매/서비스직'];
         job = age2627Pool[seedJob % age2627Pool.length];
       } else if (effAge <= 29) {
         const age2829Pool = isFemale
-          ? ['사무직', '사무직', '판매/서비스직', '사무직', '기술직', '사무직', '판매/서비스직', '사무직', '전문직']
-          : ['사무직', '기술직', '사무직', '판매/서비스직', '기술직', '사무직', '기술직', '자영업', '전문직'];
+          ? ['사무직', '판매/서비스직', '사무직', '판매/서비스직', '자영업', '기술직', '판매/서비스직', '사무직', '전문직']
+          : ['사무직', '기술직', '판매/서비스직', '생산직', '기술직', '자영업', '판매/서비스직', '사무직', '전문직'];
         job = age2829Pool[seedJob % age2829Pool.length];
-      } else if (effAge <= 37) {
+      } else if (effAge <= 39) {
         if (isFemale && maritalStatus === '기혼' && famNum >= 2) {
-          const f30MarriedPool = ['사무직', '주부', '판매/서비스직', '사무직', '자영업', '주부', '사무직', '판매/서비스직', '전문직'];
+          const f30MarriedPool = ['주부', '사무직', '판매/서비스직', '주부', '자영업', '판매/서비스직', '사무직', '주부', '전문직'];
           job = f30MarriedPool[seedJob % f30MarriedPool.length];
         } else if (isFemale) {
-          const f30SinglePool = ['사무직', '판매/서비스직', '사무직', '자영업', '사무직', '기술직', '판매/서비스직', '사무직', '전문직'];
+          const f30SinglePool = ['사무직', '판매/서비스직', '자영업', '판매/서비스직', '사무직', '기술직', '판매/서비스직', '자영업', '전문직'];
           job = f30SinglePool[seedJob % f30SinglePool.length];
         } else {
-          const m30Pool = ['사무직', '기술직', '자영업', '사무직', '판매/서비스직', '기술직', '자영업', '사무직', '전문직'];
+          const m30Pool = ['사무직', '기술직', '자영업', '판매/서비스직', '생산직', '기술직', '자영업', '사무직', '전문직'];
           job = m30Pool[seedJob % m30Pool.length];
         }
       } else if (effAge <= 49) {
         if (isFemale) {
           if (maritalStatus === '기혼' && famNum >= 2) {
-            const f40MarriedPool = ['주부', '사무직', '판매/서비스직', '자영업', '주부', '사무직', '판매/서비스직', '자영업', '전문직'];
+            const f40MarriedPool = ['주부', '주부', '판매/서비스직', '자영업', '주부', '사무직', '판매/서비스직', '자영업', '생산직', '사무직', '전문직'];
             job = f40MarriedPool[seedJob % f40MarriedPool.length];
           } else {
-            const f40SinglePool = ['사무직', '판매/서비스직', '자영업', '사무직', '판매/서비스직', '관리직', '자영업', '사무직', '전문직'];
+            const f40SinglePool = ['판매/서비스직', '자영업', '사무직', '판매/서비스직', '자영업', '생산직', '관리직', '판매/서비스직', '사무직', '전문직'];
             job = f40SinglePool[seedJob % f40SinglePool.length];
           }
         } else {
-          const m40Pool = ['사무직', '자영업', '기술직', '관리직', '자영업', '사무직', '판매/서비스직', '기술직', '전문직'];
+          const m40Pool = ['자영업', '기술직', '사무직', '생산직', '자영업', '판매/서비스직', '관리직', '기술직', '자영업', '사무직', '전문직'];
           job = m40Pool[seedJob % m40Pool.length];
         }
       } else {
         // 만 50세 이상 (50대 현실 직종 분포)
         if (isFemale) {
           if (maritalStatus === '기혼' && famNum >= 2) {
-            const f50MarriedPool = ['주부', '주부', '판매/서비스직', '주부', '자영업', '사무직', '판매/서비스직', '주부', '자영업', '생산직', '사무직', '전문직'];
+            const f50MarriedPool = ['주부', '주부', '판매/서비스직', '주부', '자영업', '생산직', '판매/서비스직', '주부', '자영업', '생산직', '사무직', '전문직'];
             job = f50MarriedPool[seedJob % f50MarriedPool.length];
           } else {
-            const f50SinglePool = ['판매/서비스직', '자영업', '사무직', '판매/서비스직', '자영업', '생산직', '판매/서비스직', '자영업', '전문직'];
+            const f50SinglePool = ['판매/서비스직', '자영업', '생산직', '판매/서비스직', '자영업', '생산직', '판매/서비스직', '사무직', '전문직'];
             job = f50SinglePool[seedJob % f50SinglePool.length];
           }
         } else {
-          const m50Pool = ['자영업', '기술직', '사무직', '자영업', '생산직', '판매/서비스직', '관리직', '기술직', '자영업', '생산직', '사무직', '전문직'];
+          const m50Pool = ['자영업', '기술직', '생산직', '자영업', '생산직', '판매/서비스직', '관리직', '기술직', '자영업', '생산직', '사무직', '전문직'];
           job = m50Pool[seedJob % m50Pool.length];
         }
       }
     }
 
-    // 직업-학력 상호 정합 및 50대 대졸 과밀 보정
+    // 직업-학력 상호 정합 및 전 연령대(25~59세) 기존 시트 '대졸' 일괄 과밀 자동 리밸런싱
     if (/대학생/.test(job)) {
       education = '대학생';
     } else if (/대학생/.test(education)) {
       education = '';
     }
-    if ((/전문직|관리직/.test(job) || (/사무직/.test(job) && effAge <= 44)) && /고졸|중졸/.test(education)) {
+    if (/전문직|관리직/.test(job) && /고졸|중졸/.test(education)) {
       education = '';
     }
     if (/생산직/.test(job) && /대졸|대학원/.test(education)) {
       education = '고졸 이하';
     }
-    // 50대에서 기존 시트에 일괄 '대졸'이 과밀 기재된 경우 직종별 현실 학력비율로 재보정
-    if (effAge >= 50 && education === '대졸' && !/전문직|관리직/.test(job)) {
+    // 기존 시트 미완료 행에 일괄 기재된 '대졸'은 직종·연령별 현실 학력 분포로 재산출 (전문직·관리직 제외)
+    if (effAge >= 25 && education === '대졸' && !/전문직|관리직/.test(job)) {
       education = '';
     }
 
@@ -789,37 +792,46 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
       if (effAge <= 22 || (effAge <= 24 && !isFemale)) {
         education = '고졸 이하';
       } else if (/전문직/.test(job)) {
-        education = (effAge >= 32 && seedEdu % 4 === 0) ? '대학원 재학/졸업' : '대졸';
+        education = (effAge >= 32 && seedEdu % 5 === 0) ? '대학원 재학/졸업' : '대졸';
       } else if (/관리직/.test(job)) {
-        education = (seedEdu % 6 === 0) ? '대학원 재학/졸업' : '대졸';
+        education = (seedEdu % 7 === 0) ? '대학원 재학/졸업' : '대졸';
       } else if (/생산직/.test(job)) {
         education = '고졸 이하';
       } else if (effAge >= 50) {
-        // 50대 직종별 현실 학력 (전체 50대 기준 고졸 이하 약 55%, 대졸 약 43%, 대학원 약 2%)
+        // 50대: 고졸 이하 약 60~65%, 대졸 약 35~40%
         if (/사무직/.test(job)) {
-          education = (seedEdu % 3 === 0) ? '고졸 이하' : '대졸';
+          education = (seedEdu % 3 < 2) ? '대졸' : '고졸 이하';
         } else if (/판매|서비스/.test(job)) {
-          education = (seedEdu % 6 === 0) ? '대졸' : '고졸 이하';
+          education = (seedEdu % 4 === 0) ? '대졸' : '고졸 이하';
         } else if (/주부/.test(job)) {
           education = (seedEdu % 3 === 0) ? '대졸' : '고졸 이하';
         } else {
-          // 자영업 · 기술직 등
+          // 자영업 · 기술직
           education = (seedEdu % 5 < 2) ? '대졸' : '고졸 이하';
         }
-      } else if (/사무직/.test(job)) {
-        education = (effAge >= 45 && seedEdu % 5 === 0) ? '고졸 이하' : '대졸';
-      } else if (/기술직/.test(job)) {
-        education = (effAge >= 42 && seedEdu % 3 === 0) ? '고졸 이하' : '대졸';
-      } else if (/판매|서비스/.test(job)) {
-        const svcEduPool = effAge >= 40
-          ? ['고졸 이하', '고졸 이하', '대졸']
-          : ['대졸', '고졸 이하', '대졸'];
-        education = svcEduPool[seedEdu % svcEduPool.length];
+      } else if (effAge >= 40) {
+        // 40대: 대졸 약 52~56%, 고졸 이하 약 42~46%
+        if (/사무직/.test(job)) {
+          education = (seedEdu % 5 < 4) ? '대졸' : '고졸 이하';
+        } else if (/판매|서비스/.test(job)) {
+          education = (seedEdu % 3 === 0) ? '대졸' : '고졸 이하';
+        } else if (/주부|자영업|기술직/.test(job)) {
+          education = (seedEdu % 2 === 0) ? '대졸' : '고졸 이하';
+        } else {
+          education = (seedEdu % 2 === 0) ? '대졸' : '고졸 이하';
+        }
       } else {
-        const eduPool = effAge >= 45
-          ? ['대졸', '고졸 이하', '대졸', '고졸 이하', '대졸']
-          : ['대졸', '대졸', '고졸 이하', '대졸'];
-        education = eduPool[seedEdu % eduPool.length];
+        // 20대 중후반(25~29세) & 30대(30~39세): 대졸 약 60~65%, 고졸 이하 약 33~38%
+        if (/사무직/.test(job)) {
+          education = (seedEdu % 6 === 0) ? '고졸 이하' : '대졸';
+        } else if (/기술직/.test(job)) {
+          education = (seedEdu % 5 < 3) ? '대졸' : '고졸 이하';
+        } else if (/판매|서비스/.test(job)) {
+          education = (seedEdu % 3 === 0) ? '대졸' : '고졸 이하';
+        } else {
+          // 자영업 · 주부 등
+          education = (seedEdu % 5 < 3) ? '대졸' : '고졸 이하';
+        }
       }
     }
   }
