@@ -1326,6 +1326,9 @@ async function findAndStartRespondentSlot({
 
     const beforePagesCount = context.pages().length;
     const beforeUrl = listPage.url();
+    const isFreshStart =
+      /^(시작|조사\s*시작|설문\s*참여|참여하기)$/.test(String(matchInfo.btnText || '').trim()) ||
+      /\|\s*할당\s*\|/.test(String(matchInfo.rowText || ''));
 
     if (matchInfo.hasBtn) {
       emitLog(`[슬롯 매칭 완료] "${matchInfo.rowText}" ➔ [${matchInfo.btnText}] (${matchInfo.btnTag}) 클릭!`);
@@ -1345,7 +1348,7 @@ async function findAndStartRespondentSlot({
         await popupPage.waitForLoadState('domcontentloaded').catch(err => emitLog(`설문 팝업 로드 경고: ${err.message}`, 'warn'));
         await waitGetDataSurveyReady(popupPage, 15000);
         emitLog(`[설문 새 창 진입 완료] URL: ${popupPage.url()}`);
-        return { alreadyCompleted: false, page: popupPage };
+        return { alreadyCompleted: false, isFreshStart, page: popupPage };
       }
 
       // 만약 모달 확인창이 뜬 경우 승인 클릭 후 팝업 재확인
@@ -1371,7 +1374,7 @@ async function findAndStartRespondentSlot({
           await popupPage2.waitForLoadState('domcontentloaded').catch(err => emitLog(`설문 팝업 로드 경고: ${err.message}`, 'warn'));
           await waitGetDataSurveyReady(popupPage2, 15000);
           emitLog(`[설문 새 창 진입 완료] URL: ${popupPage2.url()}`);
-          return { alreadyCompleted: false, page: popupPage2 };
+          return { alreadyCompleted: false, isFreshStart, page: popupPage2 };
         }
       }
 
@@ -1379,11 +1382,11 @@ async function findAndStartRespondentSlot({
       if (currentPages.length > beforePagesCount) {
         const latestPg = currentPages[currentPages.length - 1];
         await waitGetDataSurveyReady(latestPg, 15000);
-        return { alreadyCompleted: false, page: latestPg };
+        return { alreadyCompleted: false, isFreshStart, page: latestPg };
       }
       if (listPage.url() !== beforeUrl) {
         await waitGetDataSurveyReady(listPage, 15000);
-        return { alreadyCompleted: false, page: listPage };
+        return { alreadyCompleted: false, isFreshStart, page: listPage };
       }
     }
 
@@ -1393,7 +1396,7 @@ async function findAndStartRespondentSlot({
       const directPage = await context.newPage();
       await directPage.goto(matchInfo.directSurveyUrl, { waitUntil: 'domcontentloaded', timeout: 25000 });
       await waitGetDataSurveyReady(directPage, 20000);
-      return { alreadyCompleted: false, page: directPage };
+      return { alreadyCompleted: false, isFreshStart, page: directPage };
     }
 
     return null;
@@ -2182,6 +2185,14 @@ export async function runKmacKbpiSurvey({
     if (surveyPage !== listPage) {
       openedSurveyTab = surveyPage;
     }
+    if (slotEntry.isFreshStart && categoryConfigs.length > 0) {
+      emitLog(
+        `[CAPI 초기(할당/시작) 상태 감지] #${seq} ${respondentName} (${uid}) — 기존 스캔/응답 캐시(${categoryConfigs.length}개 품목)를 비우고 신규 배정 품목 기준으로 재진행합니다.`,
+        'info',
+        'RESET_CACHE'
+      );
+      categoryConfigs.splice(0, categoryConfigs.length);
+    }
     // 응답자 탭 내부 navigator.geolocation 2중 보강 (공유 세션에서도 개별 좌표 보장)
     await surveyPage.evaluate(({ lat, lng }) => {
       const mockPos = {
@@ -2430,8 +2441,10 @@ export async function runKmacKbpiSurvey({
     let totalPacingInjectedMs = 0;
 
     const isResumingFromFinalGate = Boolean(
-      (slotData.quotaStatus === 'pilot_done' && !/문항4/.test(String(slotData.status || ''))) ||
-      /완료직전/.test(String(slotData.status || ''))
+      !slotEntry.isFreshStart && (
+        (slotData.quotaStatus === 'pilot_done' && !/문항4/.test(String(slotData.status || ''))) ||
+        /완료직전/.test(String(slotData.status || ''))
+      )
     );
     const rawTargetLoiMin = Number(policy.targetLoiMinutes ?? 7);
     const targetLoiMin = Number.isFinite(rawTargetLoiMin) ? Math.max(0, Math.min(25, rawTargetLoiMin)) : 7;
@@ -3156,7 +3169,7 @@ export async function runKmacKbpiSurvey({
             continue;
           }
         }
-        const keepPrevPilot = slotData.quotaStatus === 'pilot_done' && /완료직전/.test(String(slotData.status || ''));
+        const keepPrevPilot = !slotEntry.isFreshStart && slotData.quotaStatus === 'pilot_done' && /완료직전/.test(String(slotData.status || ''));
         const nextStatusLabel = keepPrevPilot ? slotData.status : '신상등록·스캔완료';
         const nextQuotaStatus = keepPrevPilot ? 'pilot_done' : 'scanned';
 
@@ -6227,6 +6240,66 @@ export async function scanKmacKbpiBrandsBatch({
       await lp.waitForTimeout(750);
     };
 
+    const collectFreshAssignedUids = async (lp) => {
+      const uids = new Set();
+      try {
+        await lp.evaluate(() => {
+          const selects = Array.from(document.querySelectorAll('select'));
+          for (const sel of selects) {
+            const opts = Array.from(sel.options || []);
+            const best = ['500', '300', '200', '100']
+              .map(v => opts.find(o => o.value === v || new RegExp(`^${v}(개|건|\\b)`).test((o.textContent || '').trim())))
+              .find(Boolean);
+            if (best && sel.value !== best.value) {
+              sel.value = best.value;
+              sel.dispatchEvent(new Event('change', { bubbles: true }));
+              return true;
+            }
+          }
+          return false;
+        }).catch(err => console.warn('[K-BPI 할당 UID 조회 페이지확장 경고]', err.message));
+        await lp.waitForTimeout(1200);
+
+        for (let pg = 1; pg <= 6; pg++) {
+          const snap = await lp.evaluate(({ targetNextPg }) => {
+            const freshList = [];
+            const trs = Array.from(document.querySelectorAll('table tbody tr')).filter(tr => !tr.closest('thead'));
+            for (const tr of trs) {
+              const txt = (tr.innerText || '').replace(/\s+/g, ' ').trim();
+              const uidMatch = txt.match(/Q\d{8,}/);
+              if (!uidMatch) continue;
+              const hasStartBtn = Array.from(tr.querySelectorAll('button, a, input[type="button"]'))
+                .some(b => /^(시작|조사\s*시작)$/.test((b.innerText || b.value || '').trim()));
+              const tds = Array.from(tr.querySelectorAll('td')).map(td => (td.innerText || '').trim());
+              if (hasStartBtn || tds.includes('할당')) {
+                freshList.push(uidMatch[0]);
+              }
+            }
+            document.querySelectorAll('[data-kbpi-fresh-pg]').forEach(el => el.removeAttribute('data-kbpi-fresh-pg'));
+            const nextBtn = Array.from(
+              document.querySelectorAll('nav button, nav a, ul li button, ul li a, .pagination button, .pagination a, .paging button, .paging a, button, a')
+            ).find(el => !el.closest('table') && el.offsetParent !== null && !el.disabled && (el.innerText || '').trim() === String(targetNextPg));
+            if (nextBtn) nextBtn.setAttribute('data-kbpi-fresh-pg', '1');
+            return { freshList, hasNext: Boolean(nextBtn) };
+          }, { targetNextPg: pg + 1 });
+
+          for (const u of (snap.freshList || [])) uids.add(u);
+          if (!snap.hasNext) break;
+          await lp.evaluate(() => {
+            const el = document.querySelector('[data-kbpi-fresh-pg="1"]');
+            if (el) el.click();
+          });
+          await lp.waitForTimeout(1100);
+        }
+        await resetListPageToFirst(lp);
+      } catch (scanUidErr) {
+        console.warn('[K-BPI 할당 슬롯 사전 조회 경고]', scanUidErr.message);
+      }
+      return uids;
+    };
+
+    const capiFreshAssignedUids = await collectFreshAssignedUids(sharedSession.listPage);
+
     for (let i = 0; i < targets.length; i++) {
       if (shouldStop()) {
         emitBatch('사용자에 의해 신상명세 등록 및 브랜드 스캔 배치가 안전하게 중지되었습니다.', 'warn', 'STOPPED');
@@ -6235,10 +6308,21 @@ export async function scanKmacKbpiBrandsBatch({
 
       const item = targets[i];
       const seq = Number(item.seq || item.index || (i + 1));
+      const itemUid = String(item.uid || '').trim();
+      const isCapiResetToFresh = Boolean(itemUid && capiFreshAssignedUids.has(itemUid));
+      if (isCapiResetToFresh && Array.isArray(item.categoryConfigs) && item.categoryConfigs.length > 0) {
+        emitBatch(
+          `[${i + 1}/${targets.length}] #${seq} ${item.name} (${itemUid}) — CAPI 삭제/초기화(할당·시작) 상태 감지 ➔ 기존 캐시 초기화 후 신상명세 재등록 & 브랜드 재스캔 진행`,
+          'info',
+          'CAPI_RESET_DETECTED',
+          { quotaIndex: seq, itemNumber: i + 1, totalItems: targets.length }
+        );
+        item.categoryConfigs = [];
+      }
       const existingCats = (item.categoryConfigs || []).filter(c => c && c.categoryName);
 
-      // 이미 15개 이상 전수 스캔 완료된 항목(예: #1 이상진 18개 스캔 + 99% 대기)은 불필요한 재진입 생략
-      if (existingCats.length >= 15 && !policy.forceRescanAll) {
+      // 이미 15개 이상 전수 스캔 완료된 항목(단, CAPI에서 삭제·초기화되어 '할당/시작' 상태인 슬롯은 제외!)은 불필요한 재진입 생략
+      if (existingCats.length >= 15 && !policy.forceRescanAll && !isCapiResetToFresh) {
         skippedAlreadyScannedCount++;
         emitBatch(
           `[${i + 1}/${targets.length}] #${seq} ${item.name} (${item.uid}) — 이미 ${existingCats.length}개 브랜드 스캔 완료 상태 보존`,
