@@ -27,6 +27,15 @@ export async function loginAndEnterKbpiCapiList({
   await page.waitForTimeout(1500);
 
   const fillLoginForm = async (targetPg) => {
+    const alreadyLoggedIn = await targetPg.evaluate(() => {
+      const txt = (document.body?.innerText || '');
+      return /CAPI로\s*이동/.test(txt) || /이용\s*가능한\s*시스템/.test(txt);
+    }).catch(() => false);
+    if (alreadyLoggedIn) {
+      emitLog(`[KMA 로그인] 기존 통합시스템 로그인 세션 유지 확인 (${targetPg.url()}) ➔ CAPI 이동 진행`);
+      return;
+    }
+
     const idSelector = 'input[type="text"], input[type="tel"], input[name*="id" i], input[placeholder*="아이디"], input:not([type="password"]):not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"])';
     const idInput = targetPg.locator(idSelector).first();
     const pwInput = targetPg.locator('input[type="password"]').first();
@@ -39,6 +48,10 @@ export async function loginAndEnterKbpiCapiList({
         text: (document.body?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 300),
         html: (document.body?.innerHTML || '').replace(/\s+/g, ' ').trim().slice(0, 300)
       })).catch(e => ({ err: e.message }));
+      if (/CAPI로\s*이동|이용\s*가능한\s*시스템/.test(String(diag?.text || ''))) {
+        emitLog(`[KMA 로그인] 통합시스템 대시보드 전환 확인 (${diag.url}) ➔ CAPI 이동 진행`);
+        return;
+      }
       throw new Error(`로그인 입력창 미노출 (HTTP ${httpStatus}) | 진단=${JSON.stringify(diag)} | 원인=${waitErr.message.split('\n')[0]}`);
     }
     await idInput.click();
@@ -189,6 +202,9 @@ export async function loginAndEnterKbpiCapiList({
   if (!slotListLoaded && !_isRetry) {
     emitLog(`[KMA CAPI] SSO 리다이렉트 지연 감지 (현재 URL: ${activePage.url()}) ➔ 새 탭에서 CAPI 로그인 자동 재시도...`, 'warn');
     const retryPage = await context.newPage();
+    if (activePage && activePage !== page && activePage !== retryPage) {
+      await activePage.close().catch(e => emitLog(`SSO 지연 탭 정리 경고: ${e.message}`, 'warn'));
+    }
     return loginAndEnterKbpiCapiList({
       context,
       page: retryPage,
