@@ -380,6 +380,37 @@ async function focusAnchorCellSafely(page, cellRef = 'A1') {
       return true;
     }
     logger.warn(`[GoogleSheetWriter] #t-name-box 이동 재시도 (${attempt + 1}/3): 목표=${targetRef}, 현재=${currentVal}`);
+
+    // 목표 셀이 숨김 열(Hidden Column) 내부에 있어 인접 가시 열로 스냅된 경우(예: K4 -> Q4, I5 -> R5) 자동으로 열 숨기기 해제 후 재시도
+    const targetCellMatch = targetRef.match(/^([A-Z]+)(\d+)$/);
+    const currCellMatch = currentVal.match(/^([A-Z]+)(\d+)$/);
+    if (attempt === 0 && targetCellMatch && currCellMatch && targetCellMatch[1] !== currCellMatch[1]) {
+      try {
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(100);
+        await nameBox.click({ timeout: 5000 });
+        await page.waitForTimeout(120);
+        await page.keyboard.press('Control+a');
+        await page.keyboard.press('Backspace');
+        await page.keyboard.type('A:Z', { delay: 20 });
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(350);
+        await page.keyboard.press('Shift+F10');
+        await page.waitForTimeout(400);
+        const unhideItem = page.locator('.goog-menuitem:visible')
+          .filter({ hasText: /열\s*숨기기\s*해제|Unhide\s*columns/i })
+          .first();
+        if ((await unhideItem.count()) > 0) {
+          await unhideItem.click({ timeout: 4000 });
+          logger.info(`[GoogleSheetWriter] 숨겨진 열 자동 해제 완료 (목표=${targetRef}, 스냅=${currentVal})`);
+          await page.waitForTimeout(600);
+        }
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(150);
+      } catch (unhideErr) {
+        logger.warn(`[GoogleSheetWriter] 숨겨진 열 해제 시도 경고: ${unhideErr.message}`);
+      }
+    }
   }
   return false;
 }
