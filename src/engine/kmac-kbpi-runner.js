@@ -31,6 +31,7 @@ import {
   loginAndEnterKbpiCapiList
 } from './kmac-kbpi-scraper.js';
 import { KBPI_230_CODEBOOK } from '../config/kbpi-230-codebook.js';
+import { formatKbpiSpokenUnaidedBrand } from '../config/kbpi-spoken-brand-normalizer.js';
 import {
   buildCategoryAdjectivePool100,
   extractKbpiAdjectiveStem,
@@ -3180,17 +3181,26 @@ export async function runKmacKbpiSurvey({
         };
       }
 
-      // [문항 1] 1-1 ~ 1-4 비보조 인지도 (대중 인지도 순 브랜드 입력 + 중복 브랜드 입력 100% 원천 차단 + 1-4 NOA 체크박스 지원)
+      // [문항 1] 1-1 ~ 1-4 비보조 인지도 (실제 소비자 구어체 브랜드명 입력 + 중복 브랜드 입력 100% 원천 차단 + 1-4 NOA 체크박스 지원)
       if (info.screenType === 'Q1_UNAIDED') {
         const catState = await getOrInitCategoryState(info.categoryName, info.industryKey, activeTarget);
         const primaryUnaided = Array.isArray(catState.unaidedBrands) ? catState.unaidedBrands : [];
         const candidatePool = Array.isArray(catState.allDistinctBrands) && catState.allDistinctBrands.length > 0
           ? catState.allDistinctBrands
           : primaryUnaided;
+        const spokenSeedBase = hashSeed(`${seq}_${uid}_${catState.industryKey || ''}_${catState.categoryName || ''}`);
+        const primaryPairs = primaryUnaided.map((b, idx) => ({
+          canonical: b,
+          spoken: formatKbpiSpokenUnaidedBrand(b, catState.categoryName, spokenSeedBase + idx * 13)
+        }));
+        const poolPairs = candidatePool.map((b, idx) => ({
+          canonical: b,
+          spoken: formatKbpiSpokenUnaidedBrand(b, catState.categoryName, spokenSeedBase + 101 + idx * 17)
+        }));
         const fill4th = (
           sameScreenStuckCount >= 2 ||
           (rng() * 100) < Number(policy.unaided4thBrandRate ?? 35)
-        ) && candidatePool.length >= 4;
+        ) && poolPairs.length >= 4;
 
         const q1Applied = await activeTarget.evaluate(async ({ primaryList, pool, use4th, isRetry }) => {
           const waitMs = (ms) => new Promise(res => setTimeout(res, ms));
@@ -3273,33 +3283,46 @@ export async function runKmacKbpiSurvey({
 
           const usedNorms = new Set();
           const usedRoots = new Set();
+          const registerPairUsed = (ck, sk, cr, sr) => {
+            if (ck) usedNorms.add(ck);
+            if (sk) usedNorms.add(sk);
+            if (cr) usedRoots.add(cr);
+            if (sr) usedRoots.add(sr);
+          };
           const pickNextUniqueBrand = () => {
-            // 0순위: 서버에서 대중 인지도 순 + 정밀 모브랜드 중복검증을 마친 primaryList 순서 그대로 소비
-            for (const cand of (Array.isArray(primaryList) ? primaryList : [])) {
-              const nk = normKey(cand);
-              if (!nk || usedNorms.has(nk)) continue;
-              usedNorms.add(nk);
-              const rk = rootKey(cand);
-              if (rk) usedRoots.add(rk);
-              return cand;
+            // 0순위: 서버에서 대중 인지도 순 + 정밀 모브랜드 중복검증을 마친 primaryList 순서 그대로 소비 (구어체 변환 후 동일명 충돌까지 차단)
+            for (const item of (Array.isArray(primaryList) ? primaryList : [])) {
+              const cand = item?.canonical || '';
+              const spk = item?.spoken || cand;
+              const ck = normKey(cand);
+              const sk = normKey(spk);
+              if (!ck || !sk || usedNorms.has(ck) || usedNorms.has(sk)) continue;
+              registerPairUsed(ck, sk, rootKey(cand), rootKey(spk));
+              return { canonical: cand, spoken: spk };
             }
             // 1순위 폴백: 정규화명 & 모브랜드 모두 미사용
-            for (const cand of pool) {
-              const nk = normKey(cand);
-              const rk = rootKey(cand);
-              if (!nk || usedNorms.has(nk) || (rk && usedRoots.has(rk))) continue;
-              usedNorms.add(nk);
-              if (rk) usedRoots.add(rk);
-              return cand;
+            for (const item of pool) {
+              const cand = item?.canonical || '';
+              const spk = item?.spoken || cand;
+              const ck = normKey(cand);
+              const sk = normKey(spk);
+              const cr = rootKey(cand);
+              const sr = rootKey(spk);
+              if (!ck || !sk || usedNorms.has(ck) || usedNorms.has(sk) || (cr && usedRoots.has(cr)) || (sr && usedRoots.has(sr))) continue;
+              registerPairUsed(ck, sk, cr, sr);
+              return { canonical: cand, spoken: spk };
             }
-            // 2순위 폴백: 정규화명 미사용 (절대 동일 브랜드 중복 불가)
-            for (const cand of pool) {
-              const nk = normKey(cand);
-              if (!nk || usedNorms.has(nk)) continue;
-              usedNorms.add(nk);
-              return cand;
+            // 2순위 폴백: 정규화명 미사용 (절대 동일 구어체 브랜드 중복 불가)
+            for (const item of pool) {
+              const cand = item?.canonical || '';
+              const spk = item?.spoken || cand;
+              const ck = normKey(cand);
+              const sk = normKey(spk);
+              if (!ck || !sk || usedNorms.has(ck) || usedNorms.has(sk)) continue;
+              registerPairUsed(ck, sk, '', '');
+              return { canonical: cand, spoken: spk };
             }
-            return '';
+            return null;
           };
 
           const entered = [];
@@ -3311,14 +3334,14 @@ export async function runKmacKbpiSurvey({
               const qn = `KBPI_Q1_${n}--${indKey}`;
               const noa = findNoaCheckbox(qn);
               let inp = findVisibleTextInput(qn);
-              const brandVal = pickNextUniqueBrand();
-              if (brandVal) {
+              const picked = pickNextUniqueBrand();
+              if (picked && picked.spoken) {
                 uncheckNoa(noa);
                 await waitMs(35);
                 if (!inp) inp = findVisibleTextInput(qn);
                 if (inp) {
-                  triggerVal(inp, brandVal);
-                  entered.push(brandVal);
+                  triggerVal(inp, picked.spoken);
+                  entered.push(picked);
                   await waitMs(80);
                   continue;
                 }
@@ -3326,29 +3349,29 @@ export async function runKmacKbpiSurvey({
               if (noa) {
                 if (inp) triggerVal(inp, '');
                 checkNoa(noa);
-                entered.push('없음(NOA)');
+                entered.push({ canonical: '', spoken: '없음(NOA)' });
               }
             }
 
             const qn4 = `KBPI_Q1_4--${indKey}`;
             const noa4 = findNoaCheckbox(qn4);
             let inp4 = findVisibleTextInput(qn4);
-            const brand4 = use4th ? pickNextUniqueBrand() : '';
-            if (brand4 && (inp4 || noa4)) {
+            const picked4 = use4th ? pickNextUniqueBrand() : null;
+            if (picked4 && picked4.spoken && (inp4 || noa4)) {
               uncheckNoa(noa4);
               await waitMs(45);
               if (!inp4) inp4 = findVisibleTextInput(qn4);
               if (inp4) {
-                triggerVal(inp4, brand4);
-                entered.push(brand4);
+                triggerVal(inp4, picked4.spoken);
+                entered.push(picked4);
               } else if (noa4) {
                 checkNoa(noa4);
-                entered.push('없음(NOA)');
+                entered.push({ canonical: '', spoken: '없음(NOA)' });
               }
             } else if (inp4 || noa4) {
               if (inp4 && inp4.value) triggerVal(inp4, '');
               checkNoa(noa4);
-              entered.push('없음(NOA)');
+              entered.push({ canonical: '', spoken: '없음(NOA)' });
             }
 
             // 단일 KBPI_Q1 컨테이너 내부에 복수 TEXT 컬럼이 배치된 변형 레이아웃 보완 (NOA 체크된 슬롯은 절대 건드리지 않음)
@@ -3363,13 +3386,13 @@ export async function runKmacKbpiSurvey({
               return true;
             });
             const maxFill = use4th ? 4 : 3;
-            let curFilled = entered.filter(v => v && v !== '없음(NOA)').length;
+            let curFilled = entered.filter(v => v && v.spoken && v.spoken !== '없음(NOA)').length;
             for (const exInp of extraQ1Inputs) {
               if (curFilled >= maxFill) break;
               if (String(exInp.value || '').trim()) continue;
-              const nextB = pickNextUniqueBrand();
-              if (nextB && triggerVal(exInp, nextB)) {
-                entered.push(nextB);
+              const nextP = pickNextUniqueBrand();
+              if (nextP && nextP.spoken && triggerVal(exInp, nextP.spoken)) {
+                entered.push(nextP);
                 curFilled++;
                 await waitMs(60);
               }
@@ -3381,49 +3404,53 @@ export async function runKmacKbpiSurvey({
           const textInputs = Array.from(document.querySelectorAll('input[type="text"], input:not([type])'))
             .filter(inp => inp.offsetParent !== null && !inp.readOnly && !inp.disabled);
           for (let i = 0; i < Math.min(3, textInputs.length); i++) {
-            const bVal = pickNextUniqueBrand();
-            if (bVal) {
-              triggerVal(textInputs[i], bVal);
-              entered.push(bVal);
+            const bPair = pickNextUniqueBrand();
+            if (bPair && bPair.spoken) {
+              triggerVal(textInputs[i], bPair.spoken);
+              entered.push(bPair);
               await waitMs(80);
             }
           }
-          const bVal4 = use4th ? pickNextUniqueBrand() : '';
-          if (bVal4 && textInputs[3]) {
-            triggerVal(textInputs[3], bVal4);
-            entered.push(bVal4);
+          const bPair4 = use4th ? pickNextUniqueBrand() : null;
+          if (bPair4 && bPair4.spoken && textInputs[3]) {
+            triggerVal(textInputs[3], bPair4.spoken);
+            entered.push(bPair4);
           } else {
             if (textInputs[3] && textInputs[3].value) triggerVal(textInputs[3], '');
             const noneCheckboxes = Array.from(document.querySelectorAll('input[type="checkbox"]'))
               .filter(cb => (cb.closest('label, div, td')?.innerText || '').trim().includes('없음') && !cb.disabled && (cb.offsetParent !== null || cb.closest('label, div')?.offsetParent !== null));
             const lastNoneCb = noneCheckboxes[noneCheckboxes.length - 1];
             checkNoa(lastNoneCb);
-            entered.push('없음(NOA)');
+            entered.push({ canonical: '', spoken: '없음(NOA)' });
           }
           return entered;
-        }, { primaryList: primaryUnaided, pool: candidatePool, use4th: fill4th, isRetry: sameScreenStuckCount > 0 });
+        }, { primaryList: primaryPairs, pool: poolPairs, use4th: fill4th, isRetry: sameScreenStuckCount > 0 });
 
-        const actualUnaided = (q1Applied || []).filter(b => b && b !== '없음(NOA)');
-        if (actualUnaided.length > 0) {
-          const firstBrand = actualUnaided[0];
+        const validUnaidedPairs = (q1Applied || []).filter(e => e && e.spoken && e.spoken !== '없음(NOA)');
+        if (validUnaidedPairs.length > 0) {
+          const actualCanonical = validUnaidedPairs.map(e => e.canonical || e.spoken);
+          const actualSpoken = validUnaidedPairs.map(e => e.spoken);
+          const firstBrand = actualCanonical[0];
           const firstAkey = typeof catState.lookupBrandAkey === 'function'
             ? catState.lookupBrandAkey(firstBrand)
             : resolveOfficialBrandAkey(catState.industryKey, catState.categoryName, firstBrand);
-          catState.unaidedBrands = actualUnaided;
+          catState.unaidedBrands = actualCanonical;
+          catState.unaidedSpokenBrands = actualSpoken;
           catState.firstRecalledBrand = firstBrand;
+          catState.firstRecalledSpoken = actualSpoken[0];
           catState.firstRecalledAkey = firstAkey;
           if (catState.purchaseExp !== '없음') {
             catState.q4SelectedBrand = firstBrand;
             catState.q4SelectedAkey = firstAkey;
           }
           if (categoryConfigs[catState.slotIndex]) {
-            categoryConfigs[catState.slotIndex].q1Brands = actualUnaided;
+            categoryConfigs[catState.slotIndex].q1Brands = actualSpoken;
             if (catState.purchaseExp !== '없음') {
               categoryConfigs[catState.slotIndex].topBrand = firstBrand;
             }
           }
         }
-        emitLog(`[${catState.categoryName} - 문항 1] 대중인지도 순 입력 통과 (최초상기="${catState.firstRecalledBrand || '-'}"${catState.firstRecalledAkey ? `[코드:${catState.firstRecalledAkey}]` : ''}) ➔ [${(q1Applied || []).map((v, i) => `1-${i + 1}="${v}"`).join(', ')}]`, 'info', 'Q1');
+        emitLog(`[${catState.categoryName} - 문항 1] 구어체 인지도 순 입력 통과 (최초상기="${catState.firstRecalledSpoken || catState.firstRecalledBrand || '-'}"${catState.firstRecalledAkey ? `[코드:${catState.firstRecalledAkey}]` : ''}) ➔ [${(q1Applied || []).map((v, i) => `1-${i + 1}="${v?.spoken || v}"`).join(', ')}]`, 'info', 'Q1');
 
         await surveyPage.waitForTimeout(550);
         await clickNextButton(activeTarget);

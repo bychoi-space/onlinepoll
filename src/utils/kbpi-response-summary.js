@@ -3,6 +3,7 @@
  * 실시간 응답 내역 요약 빌더 및 CAPI 서버 저장 응답(PREV_DATA) 읽기 전용 복원 유틸리티
  */
 import { KBPI_230_CODEBOOK } from '../config/kbpi-230-codebook.js';
+import { areKbpiBrandsColloquiallyEquivalent } from '../config/kbpi-spoken-brand-normalizer.js';
 import { extractKbpiAdjectiveStem } from '../config/kbpi-industry-adjectives.js';
 import {
   resolveKbpiZqAnswers,
@@ -429,7 +430,8 @@ export function evaluateKbpiSlotReviewNotes({
     const brNorm = normBrandCmp(br);
     const firstNorm = normBrandCmp(firstUnaided);
     const isMatched = br === firstUnaided ||
-      (brNorm && firstNorm && (brNorm === firstNorm || brNorm.includes(firstNorm) || firstNorm.includes(brNorm)));
+      (brNorm && firstNorm && (brNorm === firstNorm || brNorm.includes(firstNorm) || firstNorm.includes(brNorm))) ||
+      areKbpiBrandsColloquiallyEquivalent(br, firstUnaided, cat);
     if (!isMatched) {
       notes.push(`문4·5(${br}) ≠ 최초상기(${firstUnaided})`);
     }
