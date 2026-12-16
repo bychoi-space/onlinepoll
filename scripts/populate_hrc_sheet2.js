@@ -244,18 +244,18 @@ function sanitizeNoisySiteBuildingName(siteBName = '') {
   return s;
 }
 
-function inferBuildingTypeCode({ mainUse = '', areaScale = '', sigungu = '', buildingName = '' }) {
+export function inferBuildingTypeCode({ mainUse = '', areaScale = '', sigungu = '', buildingName = '' }) {
   const bName = String(buildingName || '');
   const sgg = String(sigungu || '');
   const isSmall = String(areaScale).includes('3,000-5,000');
-  const isLarge10k = /10,000|30,000|50,000/.test(String(areaScale));
-  const isLarge30k = /30,000|50,000/.test(String(areaScale));
+  const isLarge10k = /^(?:10,000|30,000|50,000)/.test(String(areaScale).trim());
+  const isLarge30k = /^(?:30,000|50,000)/.test(String(areaScale).trim());
   const isSongdo = sgg.includes('연수') && /송도|테크노|바이오|센트럴|아이타워|포스코|지타워|컨벤시아/.test(bName);
 
   if (mainUse.includes('근린생활')) {
     if (/(?:실내)?배드민턴장|실내체육관|다목적체육관|구민체육/.test(bName)) return 'PB';
-    if (/메디컬|의원|치과|병원|클리닉/.test(bName)) return 'MD';
-    if (/주민센터|행정복지|우체국|파출소|보건소|청사/.test(bName)) return 'PS';
+    if (/메디컬|의원|치과|병원|클리닉|크리닉/.test(bName)) return 'MD';
+    if (/주민센터|행정복지|우체국|파출소|소방서|경찰서|세무서|보건소|청사/.test(bName)) return 'PS';
     return isSmall ? 'G1' : 'G2';
   }
   if (mainUse.includes('판매')) {
@@ -291,9 +291,9 @@ function inferBuildingTypeCode({ mainUse = '', areaScale = '', sigungu = '', bui
   if (mainUse.includes('방송통신')) return 'TL';
   if (mainUse.includes('업무')) {
     if (isSongdo && isLarge10k) return 'SD';
-    if (/구청|시청|세무서|법원|검찰|경찰|공단|공사|청사|행정복지|주민센터/.test(bName)) return 'PS';
+    if (/구청|시청|세무서|법원|검찰|경찰|우체국|소방서|공단|공사|청사|행정복지|주민센터/.test(bName)) return 'PS';
     if (
-      /오피스텔|주상복합|아크로텔|효성해링턴|포레나|더샵|자이|푸르지오|롯데캐슬|오피앙|파르코|하이베라스|네스트죤|네스트존|로우폴리스|S클래스|아파트|프라임|M타운|메르디앙|캐슬|코쿠닝|늘푸른파크|샛별주택|쎄레니티|지젤시티|더웰가|더클래스|원더힐|리더스타운|네오빌|헤렌시티|그린힐|디아나|트라움|디베뉴스타|드림시티|큐브스테이트/.test(bName)
+      /오피스텔|주상복합|아크로텔|효성해링턴|포레나|더샵|자이|푸르지오|롯데캐슬|오피앙|파르코|하이베라스|네스트죤|네스트존|로우폴리스|S클래스|아파트|프라임|M타운|메르디앙|캐슬|코쿠닝|늘푸른파크|샛별주택|쎄레니티|지젤시티|더웰가|더클래스|원더힐|리더스타운|네오빌|헤렌시티|그린힐|디아나|트라움|디베뉴스타|드림시티|큐브스테이트|오벨리스크|센티움|두산위브|힐스테이트에코|송파\s*아이파크|헤븐시티|우정에쉐르|르보아|웰츠타워/.test(bName)
       && !/빌딩|센타|센터/.test(bName)
     ) {
       return 'OT';
@@ -317,7 +317,7 @@ function parseB11CodesForKw(b11Text = '') {
   return codes.length ? codes : ['4'];
 }
 
-async function buildBuildingRowGuide({
+export async function buildBuildingRowGuide({
   uid,
   buildingName,
   siteBuildingName,
@@ -344,12 +344,16 @@ async function buildBuildingRowGuide({
 
   const isIndoorGym = /(?:실내)?배드민턴장|실내체육관|다목적체육관/.test(effName);
   const isBankBranch = /국민은행|신한은행|농협은행|NH농협은행|우리은행|하나은행|기업은행/.test(effName);
-  const isParkingOnlyBldg = /^주차장$|^주차동$|주차전용/.test(rawBName);
+  const isParkingOnlyBldg = /^(?:주차장|주차동)$|주차장-\d+|주차전용/.test(rawBName);
+  const isWholesaleMarketCold = mainUse.includes('판매')
+    && /농수산물도매시장/.test(cleanSiteName)
+    && /청과|수산|축산|채소|판매동/.test(rawBName);
   const isUnivDorm = mainUse.includes('교육연구') && /기숙사|생활관/.test(effName);
   const isUnivLabOrMed = mainUse.includes('교육연구') && /과학관|진료지원|의학관|공학관|약학관|자연과학/.test(effName);
   const isPublicLibrary = mainUse.includes('교육연구') && /도서관/.test(effName) && !/대학교|대학원/.test(effName);
+  const isYouthCenter = mainUse.includes('교육연구') && /청소년수련관|청소년센터/.test(effName);
   const isPrivateEduCenter = mainUse.includes('교육연구') && typeCode === 'UN'
-    && !/대학교|대학원/.test(effName)
+    && !/대학교|대학원|청소년수련관|청소년센터/.test(effName)
     && String(areaScale).includes('5,000-10,000');
   const isSchoolCulturalHall = mainUse.includes('문화') && /외국어고|고등학교|중학교|초등학교/.test(effName);
   const isPublicMuseum = mainUse.includes('문화') && /공예역사관|현대공예관|박물관|미술관/.test(effName);
@@ -377,11 +381,17 @@ async function buildBuildingRowGuide({
     customSubtypeNote = '공립 박물관·전시동 항온항습/공조·비상발전기(T71=10) 및 태양광 확인';
   } else if (isParkingOnlyBldg) {
     t41 = '방재실';
-    c52 = '3.ESCO';
+    c52 = mainUse.includes('교육') ? '3.ESCO' : '없음 (참여 안함)';
     renew = '없음';
     gas = '사용하지 않는다';
     customKwScale = 0.36;
-    customSubtypeNote = '캠퍼스 주차·부속동 환기/조명 저부하 및 대학 캠퍼스 통합수전 여부 확인';
+    customSubtypeNote = mainUse.includes('교육')
+      ? '캠퍼스 주차·부속동 환기/조명 저부하 및 대학 캠퍼스 통합수전 여부 확인'
+      : '복합단지·전용 주차동 환기/조명 저부하 및 단지 통합수전 여부 확인';
+  } else if (isWholesaleMarketCold) {
+    t41 = '식음료시설, 판매시설, 냉동냉장시설, 방재실';
+    customKwScale = 1.08;
+    customSubtypeNote = '농수산물도매시장 경매·유통동 저온/냉동냉장 설비 및 단지 통합수전 확인';
   } else if (isUnivDorm) {
     a51 = '① 중앙+개별 모두 이용';
     t41 = '식음료시설, 세탁실, 방재실';
@@ -404,6 +414,12 @@ async function buildBuildingRowGuide({
     renew = '태양광';
     gas = '사용한다';
     customSubtypeNote = '공공 도서관 열람실 공조·신재생(태양광) 및 주중/주말 운영시간 확인';
+  } else if (isYouthCenter) {
+    t41 = '식음료시설, 방재실';
+    c52 = '4.신재생에너지 지원사업, 6.그린리모델링';
+    renew = '태양광';
+    gas = '사용한다';
+    customSubtypeNote = '구립 청소년수련관 체육·교육공간 공조 및 태양광·계약전력 확인';
   } else if (isPrivateEduCenter) {
     t41 = '식음료시설';
     c52 = '없음 (참여 안함)';
@@ -447,7 +463,7 @@ async function buildBuildingRowGuide({
   let practicalKw = contractKw;
   if (
     typeCode === 'OT'
-    || (['G1', 'G2'].includes(typeCode) && /공용부분만|개별계약|프라자|상가|오피스텔|타워|타운/.test(`${existingFieldNote} ${effName}`))
+    || (['G1', 'G2'].includes(typeCode) && /공용부분만|개별계약|프라자|상가|근린생활|오피스텔|타워|타운/.test(`${existingFieldNote} ${effName}`))
   ) {
     const ratio = 0.28 + hashUidUnit(uid, 59) * 0.14;
     practicalKw = snapToRealisticLowVoltageKw(contractKw * ratio, `${uid}:common`, 50);
@@ -477,7 +493,9 @@ async function buildBuildingRowGuide({
     } else if (typeCode === 'OT') {
       fieldNote = `${sq12Hint}천장고 ${ceilInfo.value}m · 오피스텔/주거복합 전체 추정 ${contractKw}kW(호실 개별계약 제외 관리실 공용부만 고지 시 약 ${practicalKw}kW)`;
     } else if (['G1', 'G2', 'MD'].includes(typeCode)) {
-      fieldNote = `${sq12Hint}천장고 ${ceilInfo.value}m · 상가/집합건물 전체 기준 전력·공조 확인(공용만 고지 시 약 ${practicalKw}kW)`;
+      fieldNote = practicalKw < contractKw
+        ? `${sq12Hint}천장고 ${ceilInfo.value}m · 상가/집합건물 전체 기준 전력·공조 확인(공용만 고지 시 약 ${practicalKw}kW)`
+        : `${sq12Hint}천장고 ${ceilInfo.value}m · 근생/클리닉 건물 전체 기준 한전 계약전력(${contractKw}kW 내외)·개별공조 확인`;
     } else if (['H1', 'H2', 'HB'].includes(typeCode)) {
       fieldNote = `${sq12Hint}천장고 ${ceilInfo.value}m · 의료시설 24시간 가동·급탕/난방 보일러 도시가스 확인`;
     } else if (['HT', 'HL'].includes(typeCode)) {
@@ -509,7 +527,7 @@ async function buildBuildingRowGuide({
 /**
  * 상업·공공 사업체(3xxxxx) 업종·규모 기반 Survey2 + 시트 공통 가이드 산출
  */
-function buildCommercialRowGuide({
+export function buildCommercialRowGuide({
   uid,
   companyName = '',
   industryHint = '',
@@ -521,6 +539,7 @@ function buildCommercialRowGuide({
   const u2 = hashUidUnit(uid, 43);
   const u3 = hashUidUnit(uid, 79);
   const nameAndInd = `${companyName} ${industryHint}`.trim();
+  const isSharedOffice = /공유\s*오피스|공유\d+|소호오피스|비즈니스센터/.test(String(detailAddress || ''));
 
   // 1) 종사자수(A4) 결정론 산출 (empScale 구간 100% 준수)
   let totalEmp = 4;
@@ -559,8 +578,10 @@ function buildCommercialRowGuide({
   const isActiveSportsFacility = !isGolfCourse && !isSportsAdminOffice && (
     /피트니스|헬스|스포애니|짐|GYM|골프|아카데미|스크린|볼링|당구|수영|테니스|매치포인트|선수촌|유도회관|체육산업|스포츠센터|탁구|배드민턴/i.test(companyName)
   );
+  const isEcommerceOffice = /하승|셀게이트|엑스큐션|엔씨커머스|커머스/.test(companyName);
+  const isWholesaleMarketStall = /농수산물도매시장/.test(siteBuildingName) && /녹색유통|금옥건해|청과|수산|건해|채소/.test(`${companyName} ${detailAddress}`) && !/조합|협회/.test(companyName);
 
-  if (/17\s*환경|정화|복원|하수|폐기물/.test(nameAndInd)) {
+  if (/17\s*환경|환경프러스|정화|복원|하수|폐기물/.test(nameAndInd)) {
     ksic2 = '39';
     ksicLabel = '환경 정화 및 복원업';
     repSpaceName = '사무실';
@@ -598,9 +619,13 @@ function buildCommercialRowGuide({
     ksicLabel = '사업시설 유지·관리 서비스업';
     repSpaceName = '사무실';
     expectedTypeCode = totalEmp >= 100 ? 'OF2' : 'OF1';
-  } else if (/23\s*사업지원|인력|용역|여행|렌트카|렌터카/.test(nameAndInd)) {
-    ksic2 = /렌트카|렌터카/.test(companyName) ? '76' : '75';
-    ksicLabel = /렌트카|렌터카/.test(companyName) ? '자동차 임대업(사무실)' : '사업지원 서비스업';
+  } else if (/23\s*사업지원|인력|용역|여행|투어|트립|렌트카|렌터카|카서비스/.test(nameAndInd)) {
+    const isCarRental = /렌트카|렌터카|카서비스/.test(companyName);
+    const isTravel = /여행|투어|트립/.test(companyName);
+    ksic2 = isCarRental ? '76' : '75';
+    ksicLabel = isCarRental
+      ? '자동차 임대·관리 서비스업(사무실)'
+      : (isTravel ? '여행사 및 기타 여행보조 서비스업(사무실)' : '사업지원 서비스업');
     repSpaceName = '사무실';
     expectedTypeCode = 'OF1';
   } else if (/29\s*스포츠|오락|체육|피트니스|헬스|볼링|당구|수영|스크린|테니스|매치포인트|선수촌|VR|PC방|피씨/i.test(nameAndInd)) {
@@ -620,7 +645,7 @@ function buildCommercialRowGuide({
     expectedTypeCode = 'G1';
     workDayCode = '3';
     closedDays = 4;
-  } else if (/장어|음식|식당|한우|갈비|강강술래|레스토랑|카페/.test(companyName)) {
+  } else if (/장어|음식|식당|한우|갈비|강강술래|레스토랑|카페|쉼플하우스|돈맛탱/.test(companyName)) {
     ksic2 = '56';
     const isCafe = /카페|커피/.test(companyName);
     ksicLabel = isCafe ? '음식점 및 주점업(카페)' : '음식점업(주방·조리실 취사 포함)';
@@ -661,11 +686,23 @@ function buildCommercialRowGuide({
     isBuildingManager = !/호/.test(detailAddress);
     repSpaceName = '보육실·교실';
     expectedTypeCode = 'G1';
-  } else if (/학원|교육/.test(companyName)) {
+  } else if (/학원|교육|도이컴퍼니/.test(companyName)) {
     ksic2 = '85';
-    ksicLabel = '교육 서비스업(학원·교육기관)';
-    repSpaceName = '강의실·사무실';
-    expectedTypeCode = 'G1';
+    ksicLabel = /도이컴퍼니/.test(companyName) ? '교육 서비스업(창업·진로교육 사무실)' : '교육 서비스업(학원·교육기관)';
+    repSpaceName = /도이컴퍼니/.test(companyName) ? '사무실' : '강의실·사무실';
+    expectedTypeCode = /도이컴퍼니/.test(companyName) ? 'OF1' : 'G1';
+  } else if (isEcommerceOffice) {
+    ksic2 = '47';
+    ksicLabel = '전자상거래 소매업(사무실)';
+    repSpaceName = '사무실';
+    expectedTypeCode = 'OF1';
+  } else if (isWholesaleMarketStall || /금옥건해|씨에프가구/.test(companyName)) {
+    ksic2 = '46';
+    ksicLabel = isWholesaleMarketStall ? '농수산물 도매업(도매시장 점포·사무실)' : '상품 전문 도매업(사무실)';
+    repSpaceName = isWholesaleMarketStall ? '도매 매장·사무실' : '사무실';
+    expectedTypeCode = isWholesaleMarketStall ? 'G1' : 'OF1';
+    workDayCode = isWholesaleMarketStall ? '3' : '1';
+    closedDays = isWholesaleMarketStall ? 4 : 8;
   } else if (/대리점|유통|마트/.test(companyName)) {
     ksic2 = /자동차/.test(companyName) ? '45' : '47';
     ksicLabel = /자동차/.test(companyName) ? '자동차 판매업(전시장)' : '소매·유통업(매장)';
@@ -681,6 +718,11 @@ function buildCommercialRowGuide({
     renew = '태양광';
     repSpaceName = '관리사무실';
     expectedTypeCode = 'PS';
+  } else if (/조합|상인회|번영회/.test(companyName)) {
+    ksic2 = '94';
+    ksicLabel = '산업·전문단체(조합 사무실)';
+    repSpaceName = '사무실';
+    expectedTypeCode = 'OF1';
   } else if (/교회|성당|사찰/.test(companyName)) {
     ksic2 = '94';
     ksicLabel = '종교단체(예배·사무실)';
@@ -688,7 +730,27 @@ function buildCommercialRowGuide({
     expectedTypeCode = 'G1';
     workDayCode = '3';
     closedDays = 4;
-  } else if (/전기|시스템|정보통신|랩|컴즈/.test(companyName)) {
+  } else if (/연구원|연구소/.test(companyName)) {
+    ksic2 = '70';
+    ksicLabel = '연구개발업(연구·사무실)';
+    repSpaceName = '연구·사무실';
+    expectedTypeCode = 'OF1';
+  } else if (/개발|홀딩스|부동산/.test(companyName)) {
+    ksic2 = '68';
+    ksicLabel = '부동산업(개발·관리 사무실)';
+    repSpaceName = '사무실';
+    expectedTypeCode = 'OF1';
+  } else if (/애드|광고|마케팅|컨설팅|크라우드팩토리/.test(companyName)) {
+    ksic2 = '71';
+    ksicLabel = '전문·광고·경영컨설팅 서비스업(사무실)';
+    repSpaceName = '사무실';
+    expectedTypeCode = 'OF1';
+  } else if (/엔터테인먼트/.test(companyName)) {
+    ksic2 = '90';
+    ksicLabel = '창작·예술 및 엔터테인먼트 서비스업(사무실)';
+    repSpaceName = '사무실';
+    expectedTypeCode = 'OF1';
+  } else if (/전기|시스템|정보통신|랩|컴즈|바이오|테크|이엔씨/.test(companyName)) {
     ksic2 = '72';
     ksicLabel = '전문·기술·엔지니어링 서비스업(사무실)';
     repSpaceName = '사무실';
@@ -700,7 +762,7 @@ function buildCommercialRowGuide({
     expectedTypeCode = 'OF1';
   }
 
-  // 3) 이용면적(A6, ㎡) 산출 — 업종별 실사용 공간 특성 반영
+  // 3) 이용면적(A6, ㎡) 산출 — 업종별·공유오피스 실사용 공간 특성 반영
   let baseAreaM2;
   if (isGolfCourse) {
     baseAreaM2 = Math.round(2800 + u2 * 4600); // 골프장 클럽하우스·관리동 연면적
@@ -708,6 +770,9 @@ function buildCommercialRowGuide({
     baseAreaM2 = Math.round(1450 + u2 * 2750); // 정수장·수도사업소 시설 면적
   } else if (ksic2 === '86') {
     baseAreaM2 = Math.round(Math.max(950, totalEmp * (26 + u2 * 14)));
+  } else if (isSharedOffice && totalEmp < 5) {
+    // 공유오피스·소호오피스 입주 호실: 22 ~ 38㎡ 현실 면적 적용
+    baseAreaM2 = Math.round(22 + u2 * 16);
   } else if (isOutreachWelfare) {
     // 방문요양·노인일자리 사회활동지원센터: 대다수 인원이 현장 파견이므로 행정·상담 사무실 실사용 면적 적용
     if (totalEmp >= 300) baseAreaM2 = Math.round(210 + u2 * 105); // 210 ~ 315㎡
@@ -785,7 +850,7 @@ function buildCommercialRowGuide({
   } else if (ksic2 === '95') {
     kwPerM2 = 0.14 + u3 * 0.04; // 3상 리프트·컴프레서
     minKwFloor = 20;
-  } else if (ksic2 === '47' || ksic2 === '45') {
+  } else if ((ksic2 === '47' || ksic2 === '45') && !isEcommerceOffice && !isSharedOffice) {
     kwPerM2 = 0.14 + u3 * 0.035;
     minKwFloor = 15;
   }
@@ -822,7 +887,7 @@ function buildCommercialRowGuide({
     b6Display: `코드 ${plan.b6Codes.join(',')} (사무·업무기기)`,
     elecDisplay: `예상 ${estContractKw}kW / 연 ${annualElecKwh.toLocaleString()}kWh (난방${plan.elecHeatPct}·냉방${plan.elecCoolPct}·조명${plan.elecLightPct}·동력${plan.elecPowerPct}·기타${plan.elecEtcPct}%)`,
     deptName: plan.departmentName,
-    // 건물·사업체 통합 시트 포맷(강영미-700193 / 노영미 700832 하단 표) 호환 필드
+    // 건물·사업체 통합 시트 포맷(강영미-700193 / 노영미 700832 / 700610 하단 표) 호환 필드
     a51Text,
     t41Text,
     b11Text,
@@ -834,7 +899,7 @@ function buildCommercialRowGuide({
   };
 }
 
-async function loadExistingHrcRegistry() {
+export async function loadExistingHrcRegistry() {
   const quotasDir = path.join(rootDir, 'data', 'quotas');
   const phonesMap = new Map(); // digits -> "source:uid"
   const namesByUid = new Map(); // name -> Set("source:uid")
@@ -939,7 +1004,8 @@ async function main() {
     { tab: '강영미-700193 ', acc: '700193', mode: 'dual_tables', defaultSido: '서울', gid: '0' },
     { tab: '노영미 700832', acc: '700832', mode: 'dual_tables', defaultSido: '인천', gid: '1088705694' },
     { tab: '최미자 700550', acc: '700550', mode: 'building_detail_14', defaultSido: '서울', gid: '1769594871', sortByMainUse: true },
-    { tab: '김재순 701495', acc: '701495', mode: 'building_detail_13', defaultSido: '경기', gid: '588300218', sortByMainUse: true }
+    { tab: '김재순 701495', acc: '701495', mode: 'building_detail_13', defaultSido: '경기', gid: '588300218', sortByMainUse: true },
+    { tab: '700610', acc: '700610', mode: 'dual_tables', defaultSido: '서울', gid: '356407413' }
   ];
 
   // TAPI 조회가 필요한 UID 수집 (캐시에 없는 항목만 조회)
@@ -1009,11 +1075,38 @@ async function main() {
     }
   }
 
-  // 1) 기존 모든 HRC 쿼터 DB + 마스터 시트1 성명을 usedNames에 선등록해 중복 배정 원천 차단
+  // 1) 기존 모든 쿼터 DB(전 설문) + 마스터 시트1 성명을 usedNames에 선등록해 신규 배정 시 타 조사 중복까지 원천 차단
   for (const prevName of existingNamesByUid.keys()) {
     usedPersonaState.usedNames.add(prevName);
   }
-  // 2) 시트2 내 현재 기입된 모든 성명/대표자명도 선등록
+  const allQuotasDir = path.join(rootDir, 'data', 'quotas');
+  if (fs.existsSync(allQuotasDir)) {
+    for (const qf of fs.readdirSync(allQuotasDir)) {
+      if (!qf.endsWith('.json')) continue;
+      try {
+        const qParsed = JSON.parse(fs.readFileSync(path.join(allQuotasDir, qf), 'utf-8'));
+        for (const qr of (qParsed.data || qParsed.items || [])) {
+          for (const k of ['contactName', 'giftSignerName', 'respondentName', 'ceoName', 'name', 'ownerName', 'signerName']) {
+            if (qr && isValidRespondentName(qr[k])) {
+              usedPersonaState.usedNames.add(String(qr[k]).trim());
+            }
+          }
+        }
+      } catch (_) {}
+    }
+  }
+  // 2) 시트2 내 현재 기입된 모든 성명/대표자명(타 탭 포함 전 탭)도 선등록
+  for (const sName of wb.SheetNames) {
+    const ws = wb.Sheets[sName];
+    if (!ws) continue;
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+    for (const r of rows) {
+      for (const cell of r) {
+        const s = String(cell || '').trim();
+        if (isValidRespondentName(s)) usedPersonaState.usedNames.add(s);
+      }
+    }
+  }
   for (const spec of tabSpecs) {
     const ws = wb.Sheets[spec.tab];
     if (!ws) continue;
@@ -1098,7 +1191,7 @@ async function main() {
       && digits !== String(fb.phone).replace(/\D/g, '')
     );
 
-    if (acc !== '700832' && (digits.length < 9 || shouldReplaceDup || (acc === '700193' && (exConflict || s2Conflict)))) {
+    if (!['700832', '700610'].includes(acc) && (digits.length < 9 || shouldReplaceDup || (acc === '700193' && (exConflict || s2Conflict)))) {
       const candidates = [
         ...(fb ? [fb] : []),
         ...((meta.capiPhones || []).map((p) => ({ phone: p, source: 'TAPI CAPI' })))
@@ -1154,7 +1247,9 @@ async function main() {
 
   const checkPhoneNote = (rawPhone, acc, uid) => {
     const d = String(rawPhone || '').replace(/\D/g, '');
-    if (d.length < 9) return '전화번호 미기입';
+    if (d.length < 9) {
+      return ['700832', '700610'].includes(acc) ? '' : '전화번호 미기입';
+    }
     const prevKey = existingPhonesMap.get(d);
     if (prevKey && !prevKey.endsWith(`:${uid}`)) {
       return `⚠️기존계정 번호중복(${prevKey})`;
@@ -1590,26 +1685,22 @@ async function main() {
         }
       }
     } else if (spec.mode === 'dual_tables') {
-      // 강영미-700193  및 노영미 700832 (상단 건물 표 + 하단 사업체 표)
-      const gjBldgRows = [];
-      const mvBldgRows = [];
-      let firstBldgR1 = null;
-
-      const fkCommRows = [];
-      const mzCommRows = [];
-      let commHeaderR1 = null;
-      let firstCommR1 = null;
+      // 강영미-700193 , 노영미 700832, 700610 (상단 건물 표 + 하단 사업체 표 + 선택적 하단 대체명단 표)
+      const bldgSegments = []; // [{ startR1, lastR1, gjRows, mvRows }]
+      const commSegments = []; // [{ startR1, lastR1, fkRows, mzRows }]
+      const commHeaderR1s = [];
 
       for (let r0 = range.s.r; r0 <= range.e.r; r0++) {
         const aTxt = cellVal(r0, 0);
         const cTxt = cellVal(r0, 2);
         if (aTxt === 'No' && cTxt === '사업체명') {
-          commHeaderR1 = r0 + 1;
+          commHeaderR1s.push(r0 + 1);
           continue;
         }
         const uid = cellVal(r0, 1);
+        const isReserveRow = /^예/.test(aTxt);
         if (/^8\d{5}$/.test(uid)) {
-          if (!firstBldgR1) firstBldgR1 = r0 + 1;
+          const r1 = r0 + 1;
           bldgCount++;
           const meta = tapiCache[`${spec.acc}:${uid}`] || {};
           const bName = cellVal(r0, 2);
@@ -1622,7 +1713,7 @@ async function main() {
           const name = resolveUniqueRespondentName({
             tab: spec.tab,
             acc: spec.acc,
-            r1: r0 + 1,
+            r1,
             uid,
             entity: bName || siteBName || uid,
             curName,
@@ -1630,21 +1721,26 @@ async function main() {
             minAge: 50,
             maxAge: 68
           });
-          const phRes = resolveRowPhone({
-            tab: spec.tab,
-            acc: spec.acc,
-            r0,
-            col0: 10,
-            uid,
-            entity: bName || siteBName || uid,
-            rawPhone: cellVal(r0, 10),
-            meta
-          });
-          if (phRes.backfilledCellAddr) {
-            phoneCellBlocks.push({ anchorCell: phRes.backfilledCellAddr, rows: [[phRes.phone]] });
+          let finalPhone = cellVal(r0, 10);
+          let phoneWarn = '';
+          if (!isReserveRow || finalPhone) {
+            const phRes = resolveRowPhone({
+              tab: spec.tab,
+              acc: spec.acc,
+              r0,
+              col0: 10,
+              uid,
+              entity: bName || siteBName || uid,
+              rawPhone: finalPhone,
+              meta
+            });
+            if (phRes.backfilledCellAddr) {
+              phoneCellBlocks.push({ anchorCell: phRes.backfilledCellAddr, rows: [[phRes.phone]] });
+            }
+            finalPhone = phRes.phone;
+            phoneWarn = checkPhoneNote(finalPhone, spec.acc, uid);
+            if (phoneWarn.startsWith('⚠️')) dupCount++;
           }
-          const phoneWarn = checkPhoneNote(phRes.phone, spec.acc, uid);
-          if (phoneWarn.startsWith('⚠️')) dupCount++;
           const existingV = cellVal(r0, 21)
             .replace(/^(?:(?:전화번호 미기입|⚠️[^·]+)\s*·\s*)+/, '')
             .trim();
@@ -1659,8 +1755,15 @@ async function main() {
             existingFieldNote: existingV
           });
 
-          gjBldgRows.push([road, jibun, siteBName, name]);
-          mvBldgRows.push([
+          let seg = bldgSegments[bldgSegments.length - 1];
+          if (!seg || seg.lastR1 + 1 !== r1) {
+            seg = { startR1: r1, lastR1: r1, gjRows: [], mvRows: [] };
+            bldgSegments.push(seg);
+          } else {
+            seg.lastR1 = r1;
+          }
+          seg.gjRows.push([road, jibun, siteBName, name]);
+          seg.mvRows.push([
             guide.a51,
             guide.t41,
             guide.b11,
@@ -1673,7 +1776,7 @@ async function main() {
             phoneWarn ? `${phoneWarn} · ${guide.fieldNote}` : guide.fieldNote
           ]);
         } else if (/^3\d{5}$/.test(uid)) {
-          if (!firstCommR1) firstCommR1 = r0 + 1;
+          const r1 = r0 + 1;
           commCount++;
           const meta = tapiCache[`${spec.acc}:${uid}`] || {};
           const compName = cellVal(r0, 2) || meta.companyName || '';
@@ -1687,7 +1790,7 @@ async function main() {
           const name = resolveUniqueRespondentName({
             tab: spec.tab,
             acc: spec.acc,
-            r1: r0 + 1,
+            r1,
             uid,
             entity: compName || uid,
             curName,
@@ -1696,21 +1799,26 @@ async function main() {
             minAge: 45,
             maxAge: 66
           });
-          const phRes = resolveRowPhone({
-            tab: spec.tab,
-            acc: spec.acc,
-            r0,
-            col0: 11,
-            uid,
-            entity: compName || uid,
-            rawPhone: cellVal(r0, 11),
-            meta
-          });
-          if (phRes.backfilledCellAddr) {
-            phoneCellBlocks.push({ anchorCell: phRes.backfilledCellAddr, rows: [[phRes.phone]] });
+          let finalPhone = cellVal(r0, 11);
+          let phoneWarn = '';
+          if (!isReserveRow || finalPhone) {
+            const phRes = resolveRowPhone({
+              tab: spec.tab,
+              acc: spec.acc,
+              r0,
+              col0: 11,
+              uid,
+              entity: compName || uid,
+              rawPhone: finalPhone,
+              meta
+            });
+            if (phRes.backfilledCellAddr) {
+              phoneCellBlocks.push({ anchorCell: phRes.backfilledCellAddr, rows: [[phRes.phone]] });
+            }
+            finalPhone = phRes.phone;
+            phoneWarn = checkPhoneNote(finalPhone, spec.acc, uid);
+            if (phoneWarn.startsWith('⚠️')) dupCount++;
           }
-          const phoneWarn = checkPhoneNote(phRes.phone, spec.acc, uid);
-          if (phoneWarn.startsWith('⚠️')) dupCount++;
 
           const sido = cellVal(r0, 15) || meta.sido || spec.defaultSido || '서울';
           const sigungu = cellVal(r0, 16) || meta.sigungu || extractSigunguFromAddr(road || jibun) || (spec.acc === '700193' ? '노원구' : '');
@@ -1724,8 +1832,15 @@ async function main() {
             siteBuildingName: siteBName
           });
 
-          fkCommRows.push([ceo, road, jibun, detail, siteBName, name]);
-          mzCommRows.push([
+          let seg = commSegments[commSegments.length - 1];
+          if (!seg || seg.lastR1 + 1 !== r1) {
+            seg = { startR1: r1, lastR1: r1, fkRows: [], mzRows: [] };
+            commSegments.push(seg);
+          } else {
+            seg.lastR1 = r1;
+          }
+          seg.fkRows.push([ceo, road, jibun, detail, siteBName, name]);
+          seg.mzRows.push([
             `${empScale} (${bizGuide.empDisplay})`,
             bizGuide.ksicDisplay,
             `${bizGuide.areaM2}㎡`,
@@ -1744,16 +1859,16 @@ async function main() {
         }
       }
 
-      if (firstBldgR1) {
-        blocks.push({ anchorCell: `G${firstBldgR1}`, rows: gjBldgRows });
-        blocks.push({ anchorCell: `M${firstBldgR1}`, rows: mvBldgRows });
+      for (const seg of bldgSegments) {
+        blocks.push({ anchorCell: `G${seg.startR1}`, rows: seg.gjRows });
+        blocks.push({ anchorCell: `M${seg.startR1}`, rows: seg.mvRows });
       }
-      if (commHeaderR1) {
-        blocks.push({ anchorCell: `Z${commHeaderR1}`, rows: [['Survey2 설문입력 요약(관리주체·영업·조명B4·연간전력D2)']] });
+      for (const hdrR1 of commHeaderR1s) {
+        blocks.push({ anchorCell: `Z${hdrR1}`, rows: [['Survey2 설문입력 요약(관리주체·영업·조명B4·연간전력D2)']] });
       }
-      if (firstCommR1) {
-        blocks.push({ anchorCell: `F${firstCommR1}`, rows: fkCommRows });
-        blocks.push({ anchorCell: `M${firstCommR1}`, rows: mzCommRows });
+      for (const seg of commSegments) {
+        blocks.push({ anchorCell: `F${seg.startR1}`, rows: seg.fkRows });
+        blocks.push({ anchorCell: `M${seg.startR1}`, rows: seg.mzRows });
       }
       if (phoneCellBlocks.length > 0) {
         blocks.push(...phoneCellBlocks);
@@ -1984,7 +2099,9 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error('❌ 실행 오류:', err.message);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  main().catch((err) => {
+    console.error('❌ 실행 오류:', err.message);
+    process.exit(1);
+  });
+}

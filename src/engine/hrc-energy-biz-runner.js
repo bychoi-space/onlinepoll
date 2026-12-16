@@ -454,10 +454,10 @@ export function buildCommercialSurveyPlan(slotData = {}) {
   const elecSeasonCurve = ksic2 === '36' && isBuildingManager
     ? [0.084, 0.079, 0.082, 0.080, 0.083, 0.086, 0.091, 0.092, 0.083, 0.080, 0.079, 0.081] // 정수장 연중 균등+하절기 소폭 상승
     : [0.097, 0.090, 0.074, 0.065, 0.067, 0.082, 0.105, 0.113, 0.080, 0.066, 0.072, 0.089];
-  const baseAnnualKwh = Math.max(2400, Math.round(areaM2 * annualKwhPerM2));
+  const baseAnnualKwh = Math.max(1800, Math.round(areaM2 * annualKwhPerM2));
   const monthlyElecKwh = elecSeasonCurve.map((w, mIdx) => {
     const mJitter = 0.94 + hashBizUnit(uidStr, 100 + mIdx) * 0.12;
-    return Math.max(120, Math.round(baseAnnualKwh * w * mJitter));
+    return Math.max(95, Math.round(baseAnnualKwh * w * mJitter));
   });
 
   // D2 전기 용도별 소비비중 (합계 100%, 업종 특성 반영 + UID 독립 해시로 3패턴 클론 제거)

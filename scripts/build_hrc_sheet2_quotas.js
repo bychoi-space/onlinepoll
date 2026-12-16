@@ -121,6 +121,19 @@ export const SHEET2_CAMPAIGN_SPECS = [
     requirePhone: false
   },
   {
+    campaignId: 'camp_hrc_energy_700610',
+    sheetName: '700610',
+    gid: '356407413',
+    accountId: '700610',
+    surveyorName: '700610',
+    sector: 'building',
+    mode: 'dual_tables',
+    defaultSido: '서울',
+    regionDesc: '서울 송파구 (건물 선정 35건 · 주용도별 정렬 · 구글시트2 연동)',
+    filePrefix: 'quota_hrc_energy_2025_700610_송파',
+    requirePhone: true
+  },
+  {
     campaignId: 'camp_hrc_energy_biz_701502',
     sheetName: '김윤아 701502',
     gid: '1885598085',
@@ -184,6 +197,19 @@ export const SHEET2_CAMPAIGN_SPECS = [
     regionDesc: '인천 (상업·공공 사업체 선정 3건 · 시트2 연락처 기입 시 즉시 동기화)',
     filePrefix: 'quota_hrc_energy_biz_2025_700832_노영미',
     requirePhone: false
+  },
+  {
+    campaignId: 'camp_hrc_energy_biz_700610',
+    sheetName: '700610',
+    gid: '356407413',
+    accountId: '700610',
+    surveyorName: '700610',
+    sector: 'commercial',
+    mode: 'dual_tables',
+    defaultSido: '서울',
+    regionDesc: '서울 송파구 (상업·공공 사업체 본표본 선정 15건 · 업종별 정렬 · 구글시트2 연동)',
+    filePrefix: 'quota_hrc_energy_biz_2025_700610_송파',
+    requirePhone: true
   }
 ];
 
@@ -592,14 +618,14 @@ function inferBuildingTypeCode({ mainUse = '', areaScale = '', sigungu = '', bui
   const bName = String(buildingName || '');
   const sgg = String(sigungu || '');
   const isSmall = String(areaScale).includes('3,000-5,000');
-  const isLarge10k = /10,000|30,000|50,000/.test(String(areaScale));
-  const isLarge30k = /30,000|50,000/.test(String(areaScale));
+  const isLarge10k = /^(?:10,000|30,000|50,000)/.test(String(areaScale).trim());
+  const isLarge30k = /^(?:30,000|50,000)/.test(String(areaScale).trim());
   const isSongdo = sgg.includes('연수') && /송도|테크노|바이오|센트럴|아이타워|포스코|지타워|컨벤시아/.test(bName);
 
   if (mainUse.includes('근린생활')) {
     if (/(?:실내)?배드민턴장|실내체육관|다목적체육관|구민체육/.test(bName)) return 'PB';
-    if (/메디컬|의원|치과|병원|클리닉/.test(bName)) return 'MD';
-    if (/주민센터|행정복지|우체국|파출소|보건소|청사/.test(bName)) return 'PS';
+    if (/메디컬|의원|치과|병원|클리닉|크리닉/.test(bName)) return 'MD';
+    if (/주민센터|행정복지|우체국|파출소|소방서|경찰서|세무서|보건소|청사/.test(bName)) return 'PS';
     return isSmall ? 'G1' : 'G2';
   }
   if (mainUse.includes('판매')) {
@@ -635,9 +661,9 @@ function inferBuildingTypeCode({ mainUse = '', areaScale = '', sigungu = '', bui
   if (mainUse.includes('방송통신')) return 'TL';
   if (mainUse.includes('업무')) {
     if (isSongdo && isLarge10k) return 'SD';
-    if (/구청|시청|세무서|법원|검찰|경찰|공단|공사|청사|행정복지|주민센터/.test(bName)) return 'PS';
+    if (/구청|시청|세무서|법원|검찰|경찰|우체국|소방서|공단|공사|청사|행정복지|주민센터/.test(bName)) return 'PS';
     if (
-      /오피스텔|주상복합|아크로텔|효성해링턴|포레나|더샵|자이|푸르지오|롯데캐슬|오피앙|파르코|하이베라스|네스트죤|네스트존|로우폴리스|S클래스|아파트|프라임|M타운|메르디앙|캐슬|코쿠닝|늘푸른파크|샛별주택|쎄레니티|지젤시티|더웰가|더클래스|원더힐|리더스타운|네오빌|헤렌시티|그린힐|디아나|트라움|디베뉴스타|드림시티|큐브스테이트/.test(bName)
+      /오피스텔|주상복합|아크로텔|효성해링턴|포레나|더샵|자이|푸르지오|롯데캐슬|오피앙|파르코|하이베라스|네스트죤|네스트존|로우폴리스|S클래스|아파트|프라임|M타운|메르디앙|캐슬|코쿠닝|늘푸른파크|샛별주택|쎄레니티|지젤시티|더웰가|더클래스|원더힐|리더스타운|네오빌|헤렌시티|그린힐|디아나|트라움|디베뉴스타|드림시티|큐브스테이트|오벨리스크|센티움|두산위브|힐스테이트에코|송파\s*아이파크|헤븐시티|우정에쉐르|르보아|웰츠타워/.test(bName)
       && !/빌딩|센타|센터/.test(bName)
     ) {
       return 'OT';
@@ -664,16 +690,17 @@ function mapCommercialSectorLabel(ksic2, companyName = '') {
   if (ksic2 === '39') return '환경 정화·복원업';
   if (ksic2 === '74') return '사업시설 유지·관리업';
   if (ksic2 === '75' || ksic2 === '76') return '사업지원·임대 서비스업';
-  if (ksic2 === '91') {
+  if (ksic2 === '68') return '부동산·개발·관리업';
+  if (ksic2 === '90' || ksic2 === '91') {
     if (/씨씨|CC|링스|체력단련|컨트리|PAVILION/i.test(companyName) && !/아카데미|스크린/.test(companyName)) {
       return '골프장 운영업';
     }
-    return '스포츠·오락 서비스업';
+    return '스포츠·문화·오락 서비스업';
   }
   if (ksic2 === '95') return '자동차·기계 수리업';
-  if (ksic2 === '85') return '교육·연구기관';
-  if (['84', '86', '87'].includes(ksic2)) return '공공·보건·사회복지';
-  if (ksic2 === '72') return '전문·기술·사무';
+  if (ksic2 === '85' || ksic2 === '70') return '교육·연구기관';
+  if (['84', '86', '87', '94'].includes(ksic2)) return '공공·보건·사회복지·단체';
+  if (ksic2 === '71' || ksic2 === '72') return '전문·기술·사무';
   return '음식점·도소매·기타';
 }
 
@@ -682,12 +709,14 @@ function buildCommercialQuotaProfile({
   companyName = '',
   industryHint = '',
   empScale = '',
-  detailAddress = ''
+  detailAddress = '',
+  siteBuildingName = ''
 }) {
   const u1 = hashUidUnit(uid, 17);
   const u2 = hashUidUnit(uid, 43);
   const u3 = hashUidUnit(uid, 79);
   const nameAndInd = `${companyName} ${industryHint}`.trim();
+  const isSharedOffice = /공유\s*오피스|공유\d+|소호오피스|비즈니스센터/.test(String(detailAddress || ''));
 
   let totalEmp = 4;
   const sc = String(empScale || '').trim();
@@ -724,8 +753,10 @@ function buildCommercialQuotaProfile({
   const isActiveSportsFacility = !isGolfCourse && !isSportsAdminOffice && (
     /피트니스|헬스|스포애니|짐|GYM|골프|아카데미|스크린|볼링|당구|수영|테니스|매치포인트|선수촌|유도회관|체육산업|스포츠센터|탁구|배드민턴/i.test(companyName)
   );
+  const isEcommerceOffice = /하승|셀게이트|엑스큐션|엔씨커머스|커머스/.test(companyName);
+  const isWholesaleMarketStall = /농수산물도매시장/.test(siteBuildingName) && /녹색유통|금옥건해|청과|수산|건해|채소/.test(`${companyName} ${detailAddress}`) && !/조합|협회/.test(companyName);
 
-  if (/17\s*환경|정화|복원|하수|폐기물/.test(nameAndInd)) {
+  if (/17\s*환경|환경프러스|정화|복원|하수|폐기물/.test(nameAndInd)) {
     ksic2 = '39';
     ksicLabel = '환경 정화 및 복원업';
     repSpaceName = '사무실';
@@ -763,9 +794,13 @@ function buildCommercialQuotaProfile({
     ksicLabel = '사업시설 유지·관리 서비스업';
     repSpaceName = '사무실';
     expectedTypeCode = totalEmp >= 100 ? 'OF2' : 'OF1';
-  } else if (/23\s*사업지원|인력|용역|여행|렌트카|렌터카/.test(nameAndInd)) {
-    ksic2 = /렌트카|렌터카/.test(companyName) ? '76' : '75';
-    ksicLabel = /렌트카|렌터카/.test(companyName) ? '자동차 임대업(사무실)' : '사업지원 서비스업';
+  } else if (/23\s*사업지원|인력|용역|여행|투어|트립|렌트카|렌터카|카서비스/.test(nameAndInd)) {
+    const isCarRental = /렌트카|렌터카|카서비스/.test(companyName);
+    const isTravel = /여행|투어|트립/.test(companyName);
+    ksic2 = isCarRental ? '76' : '75';
+    ksicLabel = isCarRental
+      ? '자동차 임대·관리 서비스업(사무실)'
+      : (isTravel ? '여행사 및 기타 여행보조 서비스업(사무실)' : '사업지원 서비스업');
     repSpaceName = '사무실';
     expectedTypeCode = 'OF1';
   } else if (/29\s*스포츠|오락|체육|피트니스|헬스|볼링|당구|수영|스크린|테니스|매치포인트|선수촌|VR|PC방|피씨/i.test(nameAndInd)) {
@@ -785,7 +820,7 @@ function buildCommercialQuotaProfile({
     expectedTypeCode = 'G1';
     workDayCode = '3';
     closedDays = 4;
-  } else if (/장어|음식|식당|한우|갈비|강강술래|레스토랑|카페/.test(companyName)) {
+  } else if (/장어|음식|식당|한우|갈비|강강술래|레스토랑|카페|쉼플하우스|돈맛탱/.test(companyName)) {
     ksic2 = '56';
     const isCafe = /카페|커피/.test(companyName);
     ksicLabel = isCafe ? '음식점 및 주점업(카페)' : '음식점업(주방·조리실 취사 포함)';
@@ -826,11 +861,23 @@ function buildCommercialQuotaProfile({
     isBuildingManager = !/호/.test(detailAddress);
     repSpaceName = '보육실·교실';
     expectedTypeCode = 'G1';
-  } else if (/학원|교육/.test(companyName)) {
+  } else if (/학원|교육|도이컴퍼니/.test(companyName)) {
     ksic2 = '85';
-    ksicLabel = '교육 서비스업(학원·교육기관)';
-    repSpaceName = '강의실·사무실';
-    expectedTypeCode = 'G1';
+    ksicLabel = /도이컴퍼니/.test(companyName) ? '교육 서비스업(창업·진로교육 사무실)' : '교육 서비스업(학원·교육기관)';
+    repSpaceName = /도이컴퍼니/.test(companyName) ? '사무실' : '강의실·사무실';
+    expectedTypeCode = /도이컴퍼니/.test(companyName) ? 'OF1' : 'G1';
+  } else if (isEcommerceOffice) {
+    ksic2 = '47';
+    ksicLabel = '전자상거래 소매업(사무실)';
+    repSpaceName = '사무실';
+    expectedTypeCode = 'OF1';
+  } else if (isWholesaleMarketStall || /금옥건해|씨에프가구/.test(companyName)) {
+    ksic2 = '46';
+    ksicLabel = isWholesaleMarketStall ? '농수산물 도매업(도매시장 점포·사무실)' : '상품 전문 도매업(사무실)';
+    repSpaceName = isWholesaleMarketStall ? '도매 매장·사무실' : '사무실';
+    expectedTypeCode = isWholesaleMarketStall ? 'G1' : 'OF1';
+    workDayCode = isWholesaleMarketStall ? '3' : '1';
+    closedDays = isWholesaleMarketStall ? 4 : 8;
   } else if (/대리점|유통|마트/.test(companyName)) {
     ksic2 = /자동차/.test(companyName) ? '45' : '47';
     ksicLabel = /자동차/.test(companyName) ? '자동차 판매업(전시장)' : '소매·유통업(매장)';
@@ -846,6 +893,11 @@ function buildCommercialQuotaProfile({
     renewableRaw = '태양광';
     repSpaceName = '관리사무실';
     expectedTypeCode = 'PS';
+  } else if (/조합|상인회|번영회/.test(companyName)) {
+    ksic2 = '94';
+    ksicLabel = '산업·전문단체(조합 사무실)';
+    repSpaceName = '사무실';
+    expectedTypeCode = 'OF1';
   } else if (/교회|성당|사찰/.test(companyName)) {
     ksic2 = '94';
     ksicLabel = '종교단체(예배·사무실)';
@@ -853,7 +905,27 @@ function buildCommercialQuotaProfile({
     expectedTypeCode = 'G1';
     workDayCode = '3';
     closedDays = 4;
-  } else if (/전기|시스템|정보통신|랩|컴즈/.test(companyName)) {
+  } else if (/연구원|연구소/.test(companyName)) {
+    ksic2 = '70';
+    ksicLabel = '연구개발업(연구·사무실)';
+    repSpaceName = '연구·사무실';
+    expectedTypeCode = 'OF1';
+  } else if (/개발|홀딩스|부동산/.test(companyName)) {
+    ksic2 = '68';
+    ksicLabel = '부동산업(개발·관리 사무실)';
+    repSpaceName = '사무실';
+    expectedTypeCode = 'OF1';
+  } else if (/애드|광고|마케팅|컨설팅|크라우드팩토리/.test(companyName)) {
+    ksic2 = '71';
+    ksicLabel = '전문·광고·경영컨설팅 서비스업(사무실)';
+    repSpaceName = '사무실';
+    expectedTypeCode = 'OF1';
+  } else if (/엔터테인먼트/.test(companyName)) {
+    ksic2 = '90';
+    ksicLabel = '창작·예술 및 엔터테인먼트 서비스업(사무실)';
+    repSpaceName = '사무실';
+    expectedTypeCode = 'OF1';
+  } else if (/전기|시스템|정보통신|랩|컴즈|바이오|테크|이엔씨/.test(companyName)) {
     ksic2 = '72';
     ksicLabel = '전문·기술·엔지니어링 서비스업(사무실)';
     repSpaceName = '사무실';
@@ -869,6 +941,7 @@ function buildCommercialQuotaProfile({
   if (isGolfCourse) baseAreaM2 = Math.round(2800 + u2 * 4600);
   else if (ksic2 === '36' && isBuildingManager) baseAreaM2 = Math.round(1450 + u2 * 2750);
   else if (ksic2 === '86') baseAreaM2 = Math.round(Math.max(950, totalEmp * (26 + u2 * 14)));
+  else if (isSharedOffice && totalEmp < 5) baseAreaM2 = Math.round(22 + u2 * 16);
   else if (isOutreachWelfare) {
     if (totalEmp >= 300) baseAreaM2 = Math.round(210 + u2 * 105);
     else if (totalEmp >= 50) baseAreaM2 = Math.round(84 + u2 * 64);
@@ -931,7 +1004,7 @@ function buildCommercialQuotaProfile({
   } else if (ksic2 === '95') {
     kwPerM2 = 0.14 + u3 * 0.04;
     minKwFloor = 20;
-  } else if (ksic2 === '47' || ksic2 === '45') {
+  } else if ((ksic2 === '47' || ksic2 === '45') && !isEcommerceOffice && !isSharedOffice) {
     kwPerM2 = 0.14 + u3 * 0.035;
     minKwFloor = 15;
   }
@@ -1247,8 +1320,9 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           sigungu = meta.sigungu || live?.sigungu || extractSigunguFromAddr(roadAddress) || extractSigunguFromAddr(jibunAddress);
         }
 
+        const isReserveRow = /^예/.test(cellVal(r0, 0));
         const phone = formatNormalizedPhone(rawPhone || prev.phone || '');
-        if (spec.requirePhone && !phone) continue;
+        if ((spec.requirePhone || isReserveRow) && !phone) continue;
 
         const sido = meta.sido || live?.sido || normalizeSidoShort(roadAddress) || normalizeSidoShort(jibunAddress) || spec.defaultSido || '서울';
         if (!sigungu) {
@@ -1584,8 +1658,9 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           sigungu = cellVal(r0, 16) || meta.sigungu || live?.sigungu || extractSigunguFromAddr(roadAddress || jibunAddress);
         }
 
+        const isReserveRow = /^예/.test(cellVal(r0, 0));
         const phone = formatNormalizedPhone(rawPhone || prev.phone || '');
-        if (spec.requirePhone && !phone) continue;
+        if ((spec.requirePhone || isReserveRow) && !phone) continue;
         if (!sigungu) sigungu = extractSigunguFromAddr(roadAddress || jibunAddress);
 
         const prof = buildCommercialQuotaProfile({
@@ -1593,7 +1668,8 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           companyName,
           industryHint,
           empScale,
-          detailAddress
+          detailAddress,
+          siteBuildingName
         });
 
         const livePct = live ? (parseInt(String(live.progress || '').replace(/\D/g, ''), 10) || 0) : 0;

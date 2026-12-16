@@ -217,6 +217,17 @@ export function seedInitialCampaigns({
         requirePhone: false,
         title: '2025년 기준 에너지총조사 [건물 · 시트2] - 700832 (노영미 / 선정 60건)',
         description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 시트2 인천 남동·미추홀·연수·서구 외 (선정 60건 · 연락처 확보분 우선 자동체크 및 시트2 실시간 동기화 지원)'
+      },
+      {
+        id: 'camp_hrc_energy_700610',
+        loginId: '700610',
+        surveyorName: '700610',
+        filePrefix: 'quota_hrc_energy_2025_700610_송파',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=356407413#gid=356407413',
+        requirePhone: true,
+        title: '2025년 기준 에너지총조사 [건물 · 시트2] - 700610 (서울 송파구 / 선정 35건)',
+        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 시트2 서울 송파구 (전수층 14 + 본표본 20 + 예비 1 = 선정 35건 · 주용도별 정렬 · 연락처 35건 완비 · 구글시트2 실시간 동기화 지원)'
       }
     ];
 
@@ -583,6 +594,16 @@ export function seedInitialCampaigns({
         googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1088705694#gid=1088705694',
         title: '2025년 기준 에너지총조사 [상업·공공 사업체 · 시트2] - 700832 (노영미 / 선정 3건)',
         description: '한국리서치 TAPI(2026-89-0342C · List2/Survey2) 상업·공공 사업체 부문 조사 · 시트2 인천 (선정 3건 · 구글시트2 연동)'
+      },
+      {
+        id: 'camp_hrc_energy_biz_700610',
+        loginId: '700610',
+        surveyorName: '700610',
+        filePrefix: 'quota_hrc_energy_biz_2025_700610_송파',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=356407413#gid=356407413',
+        title: '2025년 기준 에너지총조사 [상업·공공 사업체 · 시트2] - 700610 (서울 송파구 / 선정 15건)',
+        description: '한국리서치 TAPI(2026-89-0342C · List2/Survey2) 상업·공공 사업체 부문 조사 · 시트2 서울 송파구 본표본 전수 (선정 15건 · 업종별 정렬 · 구글시트2 연동)'
       }
     ];
 

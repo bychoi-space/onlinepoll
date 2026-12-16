@@ -1345,7 +1345,7 @@ export function renderHrcEnergyQuotaTable({
     ? '전체 용도'
     : Array.from(selectedHrcMainUses).join(', ');
   const gsheetUrl = googleSheetUrl || (
-    (/_s2$|_(?:701502|701498|701500|700832)$/.test(String(campId || '')))
+    (/_s2$|_(?:701502|701498|701500|700832|700610)$/.test(String(campId || '')))
       ? 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit'
       : 'https://docs.google.com/spreadsheets/d/1YW66qD-j8OHC7NyNWItVhmFDWBmt5jsOwSTOEr7wtm0/edit?gid=1994985141#gid=1994985141'
   );
