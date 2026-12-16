@@ -70,8 +70,8 @@ import {
   renderDisabilityQuotaTable,
   renderDigitalLiteracy6699QuotaTable,
   renderNuacPeaceInterviewTable
-} from './modules/quota-table-renderers.js?v=20261215_nuac100_v1';
-import { renderPublicLangBlueprint } from './modules/blueprint-public-lang.js?v=20261208_public_lang_v4';
+} from './modules/quota-table-renderers.js?v=20261216_public_lang_v6';
+import { renderPublicLangBlueprint } from './modules/blueprint-public-lang.js?v=20261216_public_lang_v6';
 import { renderDisabilityBlueprint } from './modules/blueprint-disability.js?v=20261207_dis_v2';
 import { renderDigitalLiteracyBlueprint } from './modules/blueprint-digital-literacy.js?v=20261209_lit6699_v1';
 import { renderNuacPeaceBlueprint } from './modules/blueprint-nuac-peace.js?v=20261215_nuac100_v1';
@@ -6310,12 +6310,14 @@ async function initSurveyDetailPage() {
       confirmMsg = `[2026년 장애인 재난안전 실태조사 (SNUM=666) - Playwright 자동 배치]\n📌 대상 ${targets.length}부(${targetNameList})에 대해 순차 자동화를 시작합니다.\n\n🛡️ 핵심 적용 규칙:\n1. 대상자별 고유 UID 링크 진입 ➔ QQ1(행정동 3단 드롭다운) ~ DQ2(010 실번호) ~ DDQ(면접원 최종확인) 전 237노드 자동 입력\n2. 센터 4부(상이군경·북부장애인복지관·노원IL센터), 대리응답 14부, 활동지원 23부, C3 비해당 혼합, E3/E4 모른다 위주, G19 1줄/없음 정합 반영\n3. 건당 약 ${durMin}~${durMax}초 자연 페이싱 + 다음 설문 시작 전 ${dlyMin}~${dlyMax}초 랜덤 대기\n4. ${safetyGuard ? '🛡️ DDQ(면접원 최종확인) 화면에서 완료 직전 안전 대기 (최종 제출 안 함)' : '✅ DDQ 최종 [완료] 제출까지 100% 완료 처리'}\n\n계속하시겠습니까?`;
     } else if (isPublicLangVulnerable) {
       const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} ${b.respondentName}(${b.segmentGroup})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}건` : '');
-      const durMin = Number(publicLangPolicyState?.targetDurationMinSec || currentCampaign?.publicLangPolicy?.targetDurationMinSec || 110);
-      const durMax = Number(publicLangPolicyState?.targetDurationMaxSec || currentCampaign?.publicLangPolicy?.targetDurationMaxSec || 135);
-      const dlyMin = Number(publicLangPolicyState?.interSurveyDelayMinSec ?? currentCampaign?.publicLangPolicy?.interSurveyDelayMinSec ?? 0);
-      const dlyMax = Number(publicLangPolicyState?.interSurveyDelayMaxSec ?? currentCampaign?.publicLangPolicy?.interSurveyDelayMaxSec ?? 0);
+      const durMin = Number(publicLangPolicyState?.targetDurationMinSec || currentCampaign?.publicLangPolicy?.targetDurationMinSec || 310);
+      const durMax = Number(publicLangPolicyState?.targetDurationMaxSec || currentCampaign?.publicLangPolicy?.targetDurationMaxSec || 410);
+      const dlyMin = Number(publicLangPolicyState?.interSurveyDelayMinSec ?? currentCampaign?.publicLangPolicy?.interSurveyDelayMinSec ?? 60);
+      const dlyMax = Number(publicLangPolicyState?.interSurveyDelayMaxSec ?? currentCampaign?.publicLangPolicy?.interSurveyDelayMaxSec ?? 120);
       const dlyLabel = dlyMax > 0 ? `${dlyMin}~${dlyMax}초 랜덤 대기` : '텀 없이 즉시 진행(0초)';
-      confirmMsg = `[2026 취약계층 공공언어 이해도 및 소통 환경 실태조사 - 인천 서구 SQ1=2]\n📌 대상 ${targets.length}건(${targetNameList})에 대해 순차 배치 자동화를 시작합니다.\n\n🛡️ 핵심 적용 규칙:\n1. 면접원 [${currentCampaign?.loginId || '6211'}] 로그인 ➔ 신규 resid 발급 ➔ SQ1=2(인천광역시 서구)\n2. 연령×학력×취약계층 이해도 지수 & Q5 50단어 5티어 어휘 난이도 배분 (일직선 차단 회피)\n3. 건당 약 2분(${durMin}~${durMax}초) 페이싱 + 다음 설문 ${dlyLabel}\n4. ${safetyGuard ? 'svyG025.asp(100%) DQ5 중복체크 통과 후 완료 직전 안전 대기' : '✅ DQ5 중복체크 통과 후 바로 최종 완료 제출(100%)'}\n\n계속하시겠습니까?`;
+      const isGuro = String(currentCampaign?.loginId || '') === '01023256668';
+      const regionTitle = isGuro ? '서울 구로구 SQ1=1' : '인천 서구 SQ1=2';
+      confirmMsg = `[2026 취약계층 공공언어 이해도 및 소통 환경 실태조사 - ${regionTitle}]\n📌 대상 ${targets.length}건(${targetNameList})에 대해 순차 배치 자동화를 시작합니다.\n\n🛡️ 핵심 적용 규칙:\n1. 면접원 [${currentCampaign?.loginId || '6211'}] 로그인 ➔ 신규 resid 발급 ➔ ${regionTitle}\n2. 연령×학력×취약계층 이해도 지수 & Q5 50단어 5티어 어휘 난이도 배분 (일직선 차단 회피)\n3. 건당 약 ${Math.round(durMin / 60)}~${Math.round(durMax / 60)}분(${durMin}~${durMax}초) 페이싱 + 다음 설문 ${dlyLabel}\n4. ${safetyGuard ? 'svyG025.asp(100%) DQ5 중복체크 통과 후 완료 직전 안전 대기' : '✅ DQ5 중복체크 통과 후 바로 최종 완료 제출(100%)'}\n\n계속하시겠습니까?`;
     } else if (isDaanalUnfairTrade) {
       const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} ${b.companyName}(${b.daanalList1Label})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}건` : '');
       const durSec = Number(daanalPolicyState?.targetDurationSec || currentCampaign?.daanalUnfairPolicy?.targetDurationSec || 300);

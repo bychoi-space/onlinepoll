@@ -4113,7 +4113,7 @@ export function renderPublicLangQuotaTable({
         : (isSafeWait
           ? '<span class="badge-status pilot">완료직전대기(025)</span>'
           : (isError
-            ? `<span class="badge-status error" title="${escapeHtml(String(item.error || '실행 오류'))}"><i class="fa-solid fa-triangle-exclamation"></i> 오류</span>`
+            ? `<span class="badge-status error" title="${escapeHtml(String(item.error || '실행 오류'))}"><i class="fa-solid fa-triangle-exclamation"></i> 오류</span>${item.error ? `<div style="font-size:11px; color:#dc2626; margin-top:4px; max-width:220px; line-height:1.35; word-break:break-word; text-align:left;">${escapeHtml(String(item.error).slice(0, 140))}</div>` : ''}`
             : (!hasPhone && !isPrior
               ? '<span class="badge-status" style="background:#fef3c7; color:#92400e;">번호입력대기</span>'
               : '<span class="badge-status ready">대기</span>'))));

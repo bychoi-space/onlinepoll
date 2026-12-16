@@ -442,7 +442,20 @@ export async function runPublicLangSurvey({
 
     const surveyEnteredAt = Date.now();
     const startUrl = `https://svybx.kr/?pid=${PUBLIC_LANG_PID}&grpid=CAPI&resid=${assignedResid}&fwid=${fwid}`;
-    await page.goto(startUrl, { waitUntil: 'networkidle', timeout: 30000 });
+    const hasFrmChk1 = /in1\.asp/i.test(page.url()) && await page.evaluate(() => typeof window.frmChk1 === 'function').catch((err) => {
+      emitLog(`⚠️ frmChk1 확인 중 오류: ${err.message}`, 'warn');
+      return false;
+    });
+    if (hasFrmChk1) {
+      await Promise.all([
+        page.waitForNavigation({ waitUntil: 'networkidle', timeout: 30000 }).catch((err) => {
+          emitLog(`⚠️ frmChk1 이동 대기 경고: ${err.message}`, 'warn');
+        }),
+        page.evaluate(() => window.frmChk1())
+      ]);
+    } else {
+      await page.goto(startUrl, { waitUntil: 'networkidle', timeout: 30000 });
+    }
     await page.waitForTimeout(800);
 
     let q5DifficultCount = 0;
@@ -899,7 +912,8 @@ export async function runPublicLangSurvey({
         completedOnFinalSubmit = true;
         break;
       } else {
-        throw new Error(`예상하지 못한 페이지 도달: ${pageName} (${curUrl})`);
+        const dlgText = dialogs.length > 0 ? ` [알림: ${dialogs.map(d => d.message).join(' / ')}]` : '';
+        throw new Error(`예상하지 못한 페이지 도달: ${pageName} (${curUrl})${dlgText}`);
       }
 
       if (pageDelayMs > 0) {
