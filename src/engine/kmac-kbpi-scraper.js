@@ -15,7 +15,8 @@ export async function loginAndEnterKbpiCapiList({
   page,
   loginId = KBPI_DEFAULT_LOGIN_ID,
   loginPw = KBPI_DEFAULT_LOGIN_ID,
-  emitLog = () => {}
+  emitLog = () => {},
+  _isRetry = false
 }) {
   emitLog(`[KMA 로그인] ${KMAC_ISURVEY_LOGIN_URL} 접속 중 (ID: ${loginId})...`);
   const gotoResp = await page.goto(KMAC_ISURVEY_LOGIN_URL, { waitUntil: 'load', timeout: 35000 }).catch(async (navErr) => {
@@ -167,8 +168,9 @@ export async function loginAndEnterKbpiCapiList({
     }
   }
 
-  // 5) 응답자 슬롯 테이블(최종id / 조사지역 / 시작 버튼) 렌더링 완료까지 최대 15초 대기
-  for (let waitIdx = 0; waitIdx < 25; waitIdx++) {
+  // 5) 응답자 슬롯 테이블(최종id / 조사지역 / 시작 버튼) 렌더링 완료까지 최대 18초 대기
+  let slotListLoaded = false;
+  for (let waitIdx = 0; waitIdx < 30; waitIdx++) {
     await activePage.waitForTimeout(600);
     const ready = await activePage.evaluate(() => {
       const txt = (document.body?.innerText || '');
@@ -177,9 +179,24 @@ export async function loginAndEnterKbpiCapiList({
       return { url: location.href, hasHeaders, rowCnt };
     }).catch(() => ({ url: '', hasHeaders: false, rowCnt: 0 }));
     if (ready.hasHeaders && ready.rowCnt > 0) {
+      slotListLoaded = true;
       emitLog(`[KMA CAPI] 슬롯 리스트 로드 완료 (URL: ${ready.url}, 감지 행 수: ${ready.rowCnt})`);
       break;
     }
+  }
+
+  // SSO 중간 URL(/Company/kmaCati/Sso/) 등에 멈춰 슬롯 리스트 진입에 실패한 경우 새 탭으로 1회 자동 재로그인 복구
+  if (!slotListLoaded && !_isRetry) {
+    emitLog(`[KMA CAPI] SSO 리다이렉트 지연 감지 (현재 URL: ${activePage.url()}) ➔ 새 탭에서 CAPI 로그인 자동 재시도...`, 'warn');
+    const retryPage = await context.newPage();
+    return loginAndEnterKbpiCapiList({
+      context,
+      page: retryPage,
+      loginId,
+      loginPw,
+      emitLog,
+      _isRetry: true
+    });
   }
 
   return activePage;

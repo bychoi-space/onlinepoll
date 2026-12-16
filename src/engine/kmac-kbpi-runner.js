@@ -6257,7 +6257,8 @@ export async function scanKmacKbpiBrandsBatch({
       if (!res.success && /슬롯을 찾을 수 없습니다|Target page, context or browser has been closed/i.test(String(res.error || ''))) {
         emitBatch(`[세션/페이지 복구 재시도] #${seq} ${item.name} 슬롯 재탐색 중...`, 'warn', 'RETRY');
         try {
-          if (/closed/i.test(String(res.error || ''))) {
+          const curListUrl = String(sharedSession?.listPage?.url?.() || '');
+          if (/closed|\/Sso\/|\/Login|sy\/login/i.test(String(res.error || '')) || /\/Sso\/|\/Login|sy\/login/i.test(curListUrl)) {
             await sharedSession.context.close().catch(e => console.warn(e.message));
             sharedSession = await createSharedSession();
           } else {
