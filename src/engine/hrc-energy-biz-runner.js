@@ -390,31 +390,48 @@ export function buildCommercialSurveyPlan(slotData = {}) {
   const maleTotal = maleRegular + maleOther;
 
   const ksic2 = String(slotData.ksic2 || '71').trim();
+  const isLodging = ksic2 === '55';
+  const isCampLodging = isLodging && /캠핑|글램핑|풀빌라|야영/.test(String(slotData.companyName || ''));
   const workMonths = Math.min(12, Math.max(1, Number(slotData.workMonths) || 12));
-  const closedDays = Math.min(25, Math.max(0, Number(slotData.closedDays ?? 8)));
-  const workDayCode = String(slotData.workDayCode || '1'); // '1': 주중만, '3': 주중+주말
-  const weekdayStart = Number(slotData.weekdayStart ?? 9);
-  const weekdayEnd = Number(slotData.weekdayEnd ?? 18);
-  const weekendStart = Number(slotData.weekendStart ?? 10);
-  const weekendEnd = Number(slotData.weekendEnd ?? 21);
+  const closedDays = Math.min(25, Math.max(0, Number(slotData.closedDays ?? (isLodging ? (isCampLodging ? 2 : 0) : 8))));
+  const workDayCode = String(slotData.workDayCode || (isLodging ? '3' : '1')); // '1': 주중만, '3': 주중+주말
+  const weekdayStart = Number(slotData.weekdayStart ?? (isLodging ? (isCampLodging ? 8 : 0) : 9));
+  const weekdayEnd = Number(slotData.weekdayEnd ?? (isLodging ? (isCampLodging ? 22 : 23) : 18));
+  const weekendStart = Number(slotData.weekendStart ?? (isLodging ? (isCampLodging ? 8 : 0) : 10));
+  const weekendEnd = Number(slotData.weekendEnd ?? (isLodging ? (isCampLodging ? 22 : 23) : 21));
 
   const heatingRatio = Number(slotData.heatingRatio) || randInt(80, 96, 21);
   const coolingRatio = Number(slotData.coolingRatio) || randInt(80, 96, 22);
 
   // B3 취사 및 D4 도시가스
   const useCooking = Boolean(slotData.useCooking);
-  const cookingGasDevices = Math.max(1, Number(slotData.cookingGasDevices) || 3);
+  const cookingGasDevices = Math.max(
+    1,
+    Number(slotData.cookingGasDevices) || (isLodging ? (totalEmp >= 200 ? 10 : (totalEmp >= 50 ? 6 : 4)) : 3)
+  );
   const useCityGas = Boolean(slotData.useCityGas || useCooking);
   const hasSolar = Boolean(slotData.hasSolar);
 
   // B4 대표공간 및 조명 (120㎡·LED 17개 고정 클론 원천 제거 -> 실사용 면적·비중과 100% 정합)
-  const repSpaceName = String(slotData.repSpaceName || '사무실').trim();
+  const repSpaceName = String(slotData.repSpaceName || (isLodging ? (isCampLodging ? '객실·글램핑동' : '객실') : '사무실')).trim();
   const repSpaceRatio = Math.min(
     95,
-    Math.max(50, Number(slotData.repSpaceRatio) || (areaM2 >= 1500 ? randInt(52, 74, 31) : randInt(64, 88, 31)))
+    Math.max(
+      50,
+      Number(slotData.repSpaceRatio)
+        || (isLodging
+          ? (totalEmp >= 50 ? randInt(62, 74, 31) : randInt(70, 84, 31))
+          : (areaM2 >= 1500 ? randInt(52, 74, 31) : randInt(64, 88, 31)))
+    )
   );
   let computedRepAvgM2;
-  if (areaM2 <= 800) {
+  if (isLodging && /객실/.test(repSpaceName)) {
+    // 숙박업 대표공간 '객실' 1실 평균 면적: 5성급/대형 32~46㎡, 중형 호텔 24~34㎡, 소형 모텔/스테이 19~28㎡, 글램핑/풀빌라 26~42㎡
+    if (isCampLodging) computedRepAvgM2 = randInt(26, 42, 32);
+    else if (totalEmp >= 50) computedRepAvgM2 = randInt(32, 46, 32);
+    else if (totalEmp >= 10) computedRepAvgM2 = randInt(24, 34, 32);
+    else computedRepAvgM2 = randInt(19, 28, 32);
+  } else if (areaM2 <= 800) {
     // 단일 사업장: 전체 면적 × 대표공간 비중(%)과 일치
     computedRepAvgM2 = Math.round(areaM2 * (repSpaceRatio / 100));
   } else {
@@ -426,7 +443,9 @@ export function buildCommercialSurveyPlan(slotData = {}) {
     15,
     Math.min(areaM2, Math.round(Number(slotData.repSpaceAvgM2) || computedRepAvgM2))
   );
-  const sqmPerLed = 5.6 + hashBizUnit(uidStr, 33) * 3.6; // 5.6 ~ 9.2㎡당 LED 1개
+  const sqmPerLed = (isLodging && /객실/.test(repSpaceName))
+    ? (4.2 + hashBizUnit(uidStr, 33) * 1.8) // 객실 1실당 LED 다운라이트·간접등 약 4~9개
+    : (5.6 + hashBizUnit(uidStr, 33) * 3.6); // 5.6 ~ 9.2㎡당 LED 1개
   const ledCount = Math.max(
     4,
     Math.min(500, Number(slotData.ledCount) || Math.max(4, Math.round(repSpaceAvgM2 / sqmPerLed)))
@@ -435,12 +454,17 @@ export function buildCommercialSurveyPlan(slotData = {}) {
   // B6 에너지다소비 기기 코드 목록
   const b6Codes = (Array.isArray(slotData.b6Codes) && slotData.b6Codes.length > 0)
     ? slotData.b6Codes.map(String)
-    : ['11', '12'];
+    : (isLodging
+      ? (totalEmp >= 50
+        ? ['11', '12', '13', '14', '22', '31', '33', '34']
+        : (totalEmp >= 10 ? ['11', '12', '13', '31', '33', '34'] : (isCampLodging ? ['11', '13', '31'] : ['11', '13', '33', '34'])))
+      : ['11', '12']);
 
   // D2 월별 일반전기 소비량 (kWh) — 업종별 현실 부하밀도 + UID별 연속 분산
   const densityJitter = 0.88 + hashBizUnit(uidStr, 41) * 0.26;
   let baseDensity = 104;
   if (ksic2 === '36') baseDensity = isBuildingManager ? 285 : 125; // 상수도 정수장(펌프 상시가동) vs 일반 용수사무실
+  else if (ksic2 === '55') baseDensity = totalEmp >= 200 ? 188 : (isCampLodging || /고우헌|언커먼/.test(String(slotData.companyName || '')) ? 136 : 168); // 숙박업(호텔·모텔·리조트·캠핑)
   else if (ksic2 === '56') baseDensity = 245; // 음식점·카페
   else if (ksic2 === '86') baseDensity = 200; // 요양병원·의료기관
   else if (ksic2 === '47' || ksic2 === '45') baseDensity = 172; // 판매·전시장·소매 매장
@@ -451,11 +475,13 @@ export function buildCommercialSurveyPlan(slotData = {}) {
   else if (ksic2 === '87') baseDensity = useCooking ? 138 : 98; // 입소요양원 vs 재가복지 사무실
   const annualKwhPerM2 = Number(slotData.annualKwhPerM2) || Math.round(baseDensity * densityJitter);
 
-  const elecSeasonCurve = ksic2 === '36' && isBuildingManager
+  const resolvedElecSeasonCurve = (ksic2 === '36' && isBuildingManager)
     ? [0.084, 0.079, 0.082, 0.080, 0.083, 0.086, 0.091, 0.092, 0.083, 0.080, 0.079, 0.081] // 정수장 연중 균등+하절기 소폭 상승
-    : [0.097, 0.090, 0.074, 0.065, 0.067, 0.082, 0.105, 0.113, 0.080, 0.066, 0.072, 0.089];
+    : (isLodging
+      ? [0.092, 0.086, 0.078, 0.071, 0.072, 0.083, 0.102, 0.109, 0.081, 0.071, 0.074, 0.081] // 숙박업 24시간 상시조명·급탕 + 동하절기 냉난방 피크
+      : [0.097, 0.090, 0.074, 0.065, 0.067, 0.082, 0.105, 0.113, 0.080, 0.066, 0.072, 0.089]);
   const baseAnnualKwh = Math.max(1800, Math.round(areaM2 * annualKwhPerM2));
-  const monthlyElecKwh = elecSeasonCurve.map((w, mIdx) => {
+  const monthlyElecKwh = resolvedElecSeasonCurve.map((w, mIdx) => {
     const mJitter = 0.94 + hashBizUnit(uidStr, 100 + mIdx) * 0.12;
     return Math.max(95, Math.round(baseAnnualKwh * w * mJitter));
   });
@@ -474,6 +500,20 @@ export function buildCommercialSurveyPlan(slotData = {}) {
     elecCoolPct = randInt(8, 12, 53);
     elecLightPct = randInt(7, 11, 54);
     elecEtcLabel = '제어·계측설비';
+  } else if (isLodging) {
+    // 숙박업: 난방/급탕 + 객실냉방 + 24시간 조명 + 엘리베이터·급배수펌프 동력 + 객실가전·세탁설비
+    if (areaM2 >= 2000) {
+      elecHeatPct = randInt(26, 33, 51);
+      elecCoolPct = randInt(23, 29, 52);
+      elecPowerPct = randInt(13, 19, 53);
+      elecLightPct = randInt(15, 20, 54);
+    } else {
+      elecHeatPct = randInt(32, 39, 51);
+      elecCoolPct = randInt(22, 28, 52);
+      elecPowerPct = randInt(7, 12, 53);
+      elecLightPct = randInt(15, 21, 54);
+    }
+    elecEtcLabel = '객실가전·세탁설비';
   } else if (ksic2 === '95') {
     // 자동차·기계 수리업: 리프트·컴프레서 동력 비중 반영
     elecPowerPct = randInt(24, 34, 51);
@@ -524,17 +564,19 @@ export function buildCommercialSurveyPlan(slotData = {}) {
   const gasSeasonCurve = [0.105, 0.098, 0.088, 0.078, 0.072, 0.068, 0.065, 0.065, 0.074, 0.084, 0.098, 0.105];
   const gasJitter = 0.88 + hashBizUnit(uidStr, 61) * 0.24;
   const baseAnnualGasNm3 = Number(slotData.annualGasNm3) || Math.round((
-    ksic2 === '56' ? 5600
-      : (ksic2 === '86' ? 11500
-        : (ksic2 === '91' ? 6800
-          : (areaM2 > 50000 ? areaM2 * 0.45 : 1650)))
+    isLodging
+      ? (totalEmp >= 200 ? 38500 : (totalEmp >= 50 ? 18500 : 8400))
+      : (ksic2 === '56' ? 5600
+        : (ksic2 === '86' ? 11500
+          : (ksic2 === '91' ? 6800
+            : (areaM2 > 50000 ? areaM2 * 0.45 : 1650))))
   ) * gasJitter);
   const monthlyGasNm3 = gasSeasonCurve.map((w, mIdx) => {
     const jitter = 0.94 + hashBizUnit(uidStr, 150 + mIdx) * 0.12;
     return Math.max(30, Math.round(baseAnnualGasNm3 * w * jitter));
   });
 
-  const departmentName = String(slotData.departmentName || '관리팀').trim();
+  const departmentName = String(slotData.departmentName || (isLodging && totalEmp >= 10 ? '시설관리팀' : '관리팀')).trim();
   const emailLocal = `biz${uidNum}`;
 
   return {

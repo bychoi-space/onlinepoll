@@ -122,10 +122,11 @@ export const SHEET2_CAMPAIGN_SPECS = [
   },
   {
     campaignId: 'camp_hrc_energy_700610',
-    sheetName: '700610',
+    sheetName: '700610-지연옥',
+    fallbackSheetName: '700610',
     gid: '356407413',
     accountId: '700610',
-    surveyorName: '700610',
+    surveyorName: '지연옥',
     sector: 'building',
     mode: 'dual_tables',
     defaultSido: '서울',
@@ -200,15 +201,42 @@ export const SHEET2_CAMPAIGN_SPECS = [
   },
   {
     campaignId: 'camp_hrc_energy_biz_700610',
-    sheetName: '700610',
+    sheetName: '700610-지연옥',
+    fallbackSheetName: '700610',
     gid: '356407413',
     accountId: '700610',
-    surveyorName: '700610',
+    surveyorName: '지연옥',
     sector: 'commercial',
     mode: 'dual_tables',
     defaultSido: '서울',
     regionDesc: '서울 송파구 (상업·공공 사업체 본표본 선정 15건 · 업종별 정렬 · 구글시트2 연동)',
     filePrefix: 'quota_hrc_energy_biz_2025_700610_송파',
+    requirePhone: true
+  },
+  {
+    campaignId: 'camp_hrc_energy_biz_701501_lodging',
+    sheetName: '701501 숙박',
+    gid: '1159243942',
+    accountId: '701501',
+    surveyorName: '이미숙',
+    sector: 'commercial',
+    mode: 'commercial_lodging',
+    defaultSido: '인천',
+    regionDesc: '인천 (상업·공공 숙박업 선정 7건 · 종사자규모별 구분 · 구글시트2 연동)',
+    filePrefix: 'quota_hrc_energy_lodging_2025_701501_이미숙',
+    requirePhone: true
+  },
+  {
+    campaignId: 'camp_hrc_energy_biz_701500_lodging',
+    sheetName: '701500 숙박',
+    gid: '1159243943',
+    accountId: '701500',
+    surveyorName: '지달순',
+    sector: 'commercial',
+    mode: 'commercial_lodging',
+    defaultSido: '경기',
+    regionDesc: '서울·경기 (상업·공공 숙박업 선정 27건 · 종사자규모별 구분 · 구글시트2 연동)',
+    filePrefix: 'quota_hrc_energy_lodging_2025_701500_지달순',
     requirePhone: true
   }
 ];
@@ -241,39 +269,35 @@ const AREA_SCALE_MID_M2 = {
   '50,000㎡ 초과': 60000
 };
 
-function httpRequest(urlStr, { method = 'GET', headers = {}, body = null, timeoutMs = 20000 } = {}) {
-  return new Promise((resolve, reject) => {
-    const u = new URL(urlStr);
-    const req = https.request(
-      {
-        hostname: u.hostname,
-        port: u.port || 443,
-        path: u.pathname + u.search,
+async function httpRequest(urlStr, { method = 'GET', headers = {}, body = null, timeoutMs = 8000 } = {}) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(urlStr, {
         method,
         headers: {
           'User-Agent': 'Mozilla/5.0',
-          Connection: 'close',
           ...headers
         },
-        timeout: timeoutMs
-      },
-      (res) => {
-        const chunks = [];
-        res.on('data', (d) => chunks.push(d));
-        res.on('end', () => {
-          resolve({
-            status: res.statusCode || 0,
-            headers: res.headers,
-            buffer: Buffer.concat(chunks)
-          });
-        });
-      }
-    );
-    req.on('timeout', () => req.destroy(new Error(`Timeout after ${timeoutMs}ms: ${urlStr}`)));
-    req.on('error', reject);
-    if (body) req.write(body);
-    req.end();
-  });
+        body: body || undefined,
+        redirect: 'manual',
+        signal: AbortSignal.timeout(Math.min(timeoutMs, 8000))
+      });
+      const setCookies = typeof res.headers.getSetCookie === 'function'
+        ? res.headers.getSetCookie()
+        : (res.headers.get('set-cookie') ? [res.headers.get('set-cookie')] : []);
+      const plainHeaders = Object.fromEntries(res.headers.entries());
+      if (setCookies.length > 0) plainHeaders['set-cookie'] = setCookies;
+      const buf = Buffer.from(await res.arrayBuffer());
+      return {
+        status: res.status,
+        headers: plainHeaders,
+        buffer: buf
+      };
+    } catch (err) {
+      if (attempt === 2) throw err;
+      await new Promise((r) => setTimeout(r, 400));
+    }
+  }
 }
 
 export async function downloadHrcSheet2Xlsx(destPath = '/tmp/hrc_sheet2_latest.xlsx') {
@@ -685,7 +709,8 @@ function buildFormattedAddress(sido, sigungu, roadAddress) {
   return `${sd} ${sgg} ${rd}`.trim();
 }
 
-function mapCommercialSectorLabel(ksic2, companyName = '') {
+function mapCommercialSectorLabel(ksic2, companyName = '', empScale = '') {
+  if (ksic2 === '55') return `숙박업 (${String(empScale || '5인 미만').trim()})`;
   if (ksic2 === '36') return '수도·정수사업';
   if (ksic2 === '39') return '환경 정화·복원업';
   if (ksic2 === '74') return '사업시설 유지·관리업';
@@ -721,7 +746,7 @@ function buildCommercialQuotaProfile({
   let totalEmp = 4;
   const sc = String(empScale || '').trim();
   if (sc.includes('500인 이상')) totalEmp = Math.round(520 + u1 * 340);
-  else if (sc.includes('200-499')) totalEmp = Math.round(215 + u1 * 180);
+  else if (sc.includes('200인 이상') || sc.includes('200-499')) totalEmp = Math.round(215 + u1 * 180);
   else if (sc.includes('100-499')) totalEmp = Math.round(115 + u1 * 145);
   else if (sc.includes('50-499')) totalEmp = Math.round(56 + u1 * 84);
   else if (sc.includes('50-199')) totalEmp = Math.round(54 + u1 * 76);
@@ -747,6 +772,9 @@ function buildCommercialQuotaProfile({
   let workDayCode = '1';
   let closedDays = 8;
 
+  const isLodgingBiz = /12\s*숙박|호텔|모텔|여관|여인숙|숙박|펜션|리조트|풀빌라|글램핑|캠핑|게스트하우스|무인텔|호스텔|수련원|유스호스텔|콘도|스테이|버틀러리|언커먼스테이지|파로티아/i.test(nameAndInd);
+  const isCampOrGlamping = isLodgingBiz && /캠핑|글램핑|풀빌라|야영/.test(companyName);
+  const isTenantLodging = isLodgingBiz && totalEmp < 50 && /\d+\s*(?:층|호)/.test(String(detailAddress || ''));
   const isGolfCourse = /33\s*골프장|씨씨|CC|링스|체력단련|컨트리|PAVILION/i.test(nameAndInd) && !/아카데미|스크린/.test(companyName);
   const isOutreachWelfare = /재가|방문|사회활동지원|자활/.test(companyName) && !/요양원|요양병원/.test(companyName);
   const isSportsAdminOffice = /협회|연맹/.test(companyName) && !/회관|선수촌|체육관|센터/.test(companyName);
@@ -756,7 +784,27 @@ function buildCommercialQuotaProfile({
   const isEcommerceOffice = /하승|셀게이트|엑스큐션|엔씨커머스|커머스/.test(companyName);
   const isWholesaleMarketStall = /농수산물도매시장/.test(siteBuildingName) && /녹색유통|금옥건해|청과|수산|건해|채소/.test(`${companyName} ${detailAddress}`) && !/조합|협회/.test(companyName);
 
-  if (/17\s*환경|환경프러스|정화|복원|하수|폐기물/.test(nameAndInd)) {
+  if (isLodgingBiz) {
+    ksic2 = '55';
+    useCooking = totalEmp >= 20 || (totalEmp >= 10 && !isTenantLodging);
+    cookingFacilityLabel = useCooking ? '조식당·구내식당 조리실' : '';
+    isBuildingManager = !isTenantLodging;
+    totalBuildings = (isCampOrGlamping || /리조트|수련원/.test(companyName)) ? 2 : 1;
+    repSpaceName = isCampOrGlamping ? '객실·글램핑동' : '객실';
+    ksicLabel = isCampOrGlamping
+      ? '숙박업(야영·글램핑·풀빌라)'
+      : (/수련원|연수원/.test(companyName)
+        ? '숙박업(휴양·교직원수련원)'
+        : (totalEmp >= 20 ? '숙박업(관광·비즈니스호텔 · 조식당 포함)' : (useCooking ? '숙박업(호텔 · 조식당 포함)' : '숙박업(일반호텔·모텔·레지던스)')));
+    b6Codes = totalEmp >= 50
+      ? ['11', '12', '13', '14', '22', '31', '33', '34']
+      : (totalEmp >= 10
+        ? ['11', '12', '13', '31', '33', '34']
+        : (isCampOrGlamping ? ['11', '13', '31'] : (u3 > 0.45 ? ['11', '13', '33', '34'] : ['11', '13', '31', '33'])));
+    expectedTypeCode = totalEmp >= 20 ? 'HL' : 'HT';
+    workDayCode = '3';
+    closedDays = isCampOrGlamping ? 2 : 0;
+  } else if (/17\s*환경|환경프러스|정화|복원|하수|폐기물/.test(nameAndInd)) {
     ksic2 = '39';
     ksicLabel = '환경 정화 및 복원업';
     repSpaceName = '사무실';
@@ -938,7 +986,21 @@ function buildCommercialQuotaProfile({
   }
 
   let baseAreaM2;
-  if (isGolfCourse) baseAreaM2 = Math.round(2800 + u2 * 4600);
+  if (ksic2 === '55') {
+    if (totalEmp >= 200) baseAreaM2 = Math.round(19500 + u2 * 18500);
+    else if (totalEmp >= 50) baseAreaM2 = Math.round(7400 + u2 * 5400);
+    else if (totalEmp >= 20) baseAreaM2 = Math.round(3400 + u2 * 2400);
+    else if (totalEmp >= 10) baseAreaM2 = isTenantLodging ? Math.round(880 + u2 * 460) : Math.round(1680 + u2 * 1150);
+    else if (totalEmp >= 5) baseAreaM2 = Math.round(920 + u2 * 640);
+    else if (isCampOrGlamping) baseAreaM2 = Math.round(215 + u2 * 165);
+    else if (isTenantLodging) {
+      baseAreaM2 = /,\s*\d+층|~|-/.test(String(detailAddress || ''))
+        ? Math.round(440 + u2 * 260)
+        : (/고우헌|언커먼/.test(companyName) ? Math.round(145 + u2 * 105) : Math.round(340 + u2 * 280));
+    } else {
+      baseAreaM2 = Math.round(540 + u2 * 520);
+    }
+  } else if (isGolfCourse) baseAreaM2 = Math.round(2800 + u2 * 4600);
   else if (ksic2 === '36' && isBuildingManager) baseAreaM2 = Math.round(1450 + u2 * 2750);
   else if (ksic2 === '86') baseAreaM2 = Math.round(Math.max(950, totalEmp * (26 + u2 * 14)));
   else if (isSharedOffice && totalEmp < 5) baseAreaM2 = Math.round(22 + u2 * 16);
@@ -965,9 +1027,16 @@ function buildCommercialQuotaProfile({
   else if (totalEmp >= 5) baseAreaM2 = Math.round(78 + u2 * 82);
   else baseAreaM2 = Math.round(48 + u2 * 67);
 
-  const cookingGasDevices = totalEmp >= 50 ? 5 : 3;
+  const weekdayStart = ksic2 === '55' ? (isCampOrGlamping ? 8 : 0) : 9;
+  const weekdayEnd = ksic2 === '55' ? (isCampOrGlamping ? 22 : 23) : 18;
+  const weekendStart = ksic2 === '55' ? (isCampOrGlamping ? 8 : 0) : 10;
+  const weekendEnd = ksic2 === '55' ? (isCampOrGlamping ? 22 : 23) : 21;
+  const cookingGasDevices = ksic2 === '55'
+    ? (totalEmp >= 200 ? 10 : (totalEmp >= 50 ? 6 : 4))
+    : (totalEmp >= 50 ? 5 : 3);
   const plan = buildCommercialSurveyPlan({
     uid,
+    companyName,
     isBuildingManager,
     totalBuildings,
     fullUseBuildings: isBuildingManager ? totalBuildings : 0,
@@ -978,20 +1047,28 @@ function buildCommercialQuotaProfile({
     workMonths: 12,
     closedDays,
     workDayCode,
+    weekdayStart,
+    weekdayEnd,
+    weekendStart,
+    weekendEnd,
     useCooking,
     cookingGasDevices,
     useCityGas: useCooking,
     repSpaceName,
     b6Codes,
-    departmentName: isBuildingManager ? '시설관리팀' : '관리팀'
+    departmentName: (isBuildingManager || (ksic2 === '55' && totalEmp >= 10)) ? '시설관리팀' : '관리팀'
   });
 
+  const annualElecKwh = plan.monthlyElecKwh.reduce((a, b) => a + b, 0);
   const annualGasNm3 = useCooking ? plan.monthlyGasNm3.reduce((a, b) => a + b, 0) : 0;
   let kwPerM2 = 0.11 + u3 * 0.025;
   let minKwFloor = 5;
   if (ksic2 === '36' && isBuildingManager) {
     kwPerM2 = 0.19 + u3 * 0.05;
     minKwFloor = 150;
+  } else if (ksic2 === '55') {
+    kwPerM2 = totalEmp >= 50 ? (0.125 + u3 * 0.03) : (0.115 + u3 * 0.03);
+    minKwFloor = totalEmp >= 200 ? 2000 : (totalEmp >= 50 ? 800 : (totalEmp >= 20 ? 350 : (totalEmp >= 10 ? 100 : (isCampOrGlamping ? 25 : 20))));
   } else if (ksic2 === '56') {
     kwPerM2 = 0.17 + u3 * 0.05;
     minKwFloor = 15;
@@ -1017,7 +1094,7 @@ function buildCommercialQuotaProfile({
   return {
     ksic2,
     ksicLabel,
-    mainUse: mapCommercialSectorLabel(ksic2, companyName),
+    mainUse: mapCommercialSectorLabel(ksic2, companyName, sc),
     isBuildingManager,
     totalBuildings: plan.totalBuildings,
     fullUseBuildings: plan.fullUseBuildings,
@@ -1039,7 +1116,15 @@ function buildCommercialQuotaProfile({
     useCityGas: useCooking,
     d21UseGas: useCooking ? '1' : '2',
     d21Raw: useCooking ? '사용한다' : '사용하지 않는다',
+    annualKwhPerM2: Math.max(40, Math.round(annualElecKwh / Math.max(1, plan.areaM2))),
+    annualElecKwh,
     annualGasNm3,
+    elecHeatPct: plan.elecHeatPct,
+    elecCoolPct: plan.elecCoolPct,
+    elecPowerPct: plan.elecPowerPct,
+    elecLightPct: plan.elecLightPct,
+    elecEtcPct: plan.elecEtcPct,
+    elecEtcLabel: plan.elecEtcLabel,
     repSpaceName: plan.repSpaceName,
     repSpaceAvgM2: plan.repSpaceAvgM2,
     repSpaceRatio: plan.repSpaceRatio,
@@ -1164,11 +1249,23 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
     if (!syncTapiStatus) return new Map();
     const listCode = sector === 'building' ? 'List4' : 'List2';
     const key = `${acc}:${listCode}`;
-    if (!listMapCache.has(key)) {
+    const existing = listMapCache.get(key);
+    const needsFetch = !existing || (
+      targetUidSet && targetUidSet.size > 0 && [...targetUidSet].some((u) => !existing.has(u))
+    );
+    if (needsFetch) {
+      const mergedTargets = targetUidSet
+        ? new Set([...(existing ? existing.keys() : []), ...targetUidSet])
+        : null;
       try {
-        listMapCache.set(key, await fetchTapiListMap(acc, listCode, targetUidSet));
+        const fetched = await fetchTapiListMap(acc, listCode, mergedTargets);
+        if (existing) {
+          for (const [k, v] of fetched.entries()) existing.set(k, v);
+        } else {
+          listMapCache.set(key, fetched);
+        }
       } catch (_) {
-        listMapCache.set(key, new Map());
+        if (!existing) listMapCache.set(key, new Map());
       }
     }
     return listMapCache.get(key);
@@ -1641,6 +1738,23 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
             detailAddress = meta.detailAddress || '';
             siteBuildingName = meta.siteBuildingName || '';
           }
+        } else if (spec.mode === 'commercial_lodging') {
+          // [701501 숙박] A:No B:UID C:사업체명 D:표본구분 E:종사자규모 F:시도 G:시군구 H:대표자 I:도로명주소 J:지번 K:상세주소 L:건물명 M:전화번호 N:최종접촉 O:메모 P:이름(응답자)
+          // [701500 숙박] A:No B:UID C:사업체명 D:표본구분 E:종사자규모 F:시도 G:시군구 H:대표자 I:도로명주소 J:지번 K:상세주소 L:건물명 M:전화번호 N:메모 O:이름(응답자)
+          const contactColIdx = spec.accountId === '701501' ? 15 : 14;
+          companyName = cellVal(r0, 2) || meta.companyName || live?.entityName || '';
+          sampleType = cellVal(r0, 3) || live?.sampleType || '본표본';
+          empScale = cellVal(r0, 4) || meta.empScale || live?.scaleLabel || '5인 미만';
+          sido = normalizeSidoShort(cellVal(r0, 5)) || meta.sido || live?.sido || spec.defaultSido || '서울';
+          sigungu = cellVal(r0, 6) || meta.sigungu || live?.sigungu || '';
+          tapiCeoName = cellVal(r0, 7) || meta.ceoName || '';
+          roadAddress = cellVal(r0, 8) || meta.roadAddress || '';
+          jibunAddress = cellVal(r0, 9) || meta.jibunAddress || '';
+          detailAddress = cellVal(r0, 10) || meta.detailAddress || '';
+          siteBuildingName = cellVal(r0, 11) || meta.siteBuildingName || '';
+          rawPhone = cellVal(r0, 12);
+          contactName = cellVal(r0, contactColIdx) || meta.contact1Name || '';
+          industryHint = '12 숙박업';
         } else {
           // dual_tables 하단 사업체 표: A:No B:UID C:사업체명 D:표본구분 E:종사자규모 F:대표자 G:도로명 H:지번 I:상세주소 J:사이트건물명 K:이름 L:전화번호
           companyName = cellVal(r0, 2) || meta.companyName || live?.entityName || '';
@@ -1743,7 +1857,15 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           useCityGas: prof.useCityGas,
           d21UseGas: prof.d21UseGas,
           d21Raw: prof.d21Raw,
+          annualKwhPerM2: prof.annualKwhPerM2,
+          annualElecKwh: prof.annualElecKwh,
           annualGasNm3: prof.annualGasNm3,
+          elecHeatPct: prof.elecHeatPct,
+          elecCoolPct: prof.elecCoolPct,
+          elecPowerPct: prof.elecPowerPct,
+          elecLightPct: prof.elecLightPct,
+          elecEtcPct: prof.elecEtcPct,
+          elecEtcLabel: prof.elecEtcLabel,
           repSpaceName: prof.repSpaceName,
           repSpaceAvgM2: prof.repSpaceAvgM2,
           repSpaceRatio: prof.repSpaceRatio,

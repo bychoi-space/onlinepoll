@@ -38,7 +38,7 @@ import {
   renderUniversalStep3SegmentPanel,
   resolveSurveySegmentAxes,
   isQuotaItemDone
-} from './modules/quota-segment-filter.js?v=20261215_nuac100_v1';
+} from './modules/quota-segment-filter.js?v=20261217_hrc_lodging_v1';
 import {
   PRESET_STANDARD,
   PRESET_GROWTH,
@@ -70,7 +70,7 @@ import {
   renderDisabilityQuotaTable,
   renderDigitalLiteracy6699QuotaTable,
   renderNuacPeaceInterviewTable
-} from './modules/quota-table-renderers.js?v=20261216_hrc_700610_v2';
+} from './modules/quota-table-renderers.js?v=20261217_hrc_lodging_v1';
 import { renderPublicLangBlueprint } from './modules/blueprint-public-lang.js?v=20261216_public_lang_v6';
 import { renderDisabilityBlueprint } from './modules/blueprint-disability.js?v=20261207_dis_v2';
 import { renderDigitalLiteracyBlueprint } from './modules/blueprint-digital-literacy.js?v=20261209_lit6699_v1';

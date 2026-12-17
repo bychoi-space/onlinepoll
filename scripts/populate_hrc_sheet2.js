@@ -545,16 +545,16 @@ export function buildCommercialRowGuide({
   let totalEmp = 4;
   const sc = String(empScale || '').trim();
   if (sc.includes('500인 이상')) totalEmp = Math.round(520 + u1 * 340);
-  else if (sc.includes('200-499')) totalEmp = Math.round(215 + u1 * 180);
+  else if (sc.includes('200인 이상') || sc.includes('200-499')) totalEmp = Math.round(220 + u1 * 165);
   else if (sc.includes('100-499')) totalEmp = Math.round(115 + u1 * 145);
   else if (sc.includes('50-499')) totalEmp = Math.round(56 + u1 * 84);
-  else if (sc.includes('50-199')) totalEmp = Math.round(54 + u1 * 76);
+  else if (sc.includes('50-199')) totalEmp = Math.round(58 + u1 * 74);
   else if (sc.includes('20-99')) totalEmp = Math.round(24 + u1 * 38);
-  else if (sc.includes('20-49')) totalEmp = Math.round(22 + u1 * 22);
+  else if (sc.includes('20-49')) totalEmp = Math.round(24 + u1 * 20);
   else if (sc.includes('10-99')) totalEmp = Math.round(16 + u1 * 36);
-  else if (sc.includes('10-19')) totalEmp = Math.round(11 + u1 * 8);
+  else if (sc.includes('10-19')) totalEmp = Math.round(11 + u1 * 7);
   else if (sc.includes('5-19')) totalEmp = Math.round(6 + u1 * 9);
-  else if (sc.includes('5-9')) totalEmp = Math.round(5 + u1 * 4);
+  else if (sc.includes('5-9')) totalEmp = Math.round(5 + u1 * 3);
   else totalEmp = Math.max(2, Math.round(2 + u1 * 2)); // 5인 미만 -> 2~4명
 
   // 2) 표준산업분류(A7: ksic2), 취사(B3)/도시가스(D4), 관리주체(SQ7), 대표공간(B4), 예상유형 결정
@@ -572,6 +572,9 @@ export function buildCommercialRowGuide({
   let workDayCode = '1'; // 1: 주중만, 3: 주중+주말
   let closedDays = 8;
 
+  const isLodgingBiz = /12\s*숙박|호텔|모텔|여관|여인숙|숙박|펜션|리조트|풀빌라|글램핑|캠핑|게스트하우스|무인텔|호스텔|수련원|유스호스텔|콘도|스테이|버틀러리|언커먼스테이지|파로티아/i.test(nameAndInd);
+  const isCampOrGlamping = isLodgingBiz && /캠핑|글램핑|풀빌라|야영/.test(companyName);
+  const isTenantLodging = isLodgingBiz && totalEmp < 50 && /\d+\s*(?:층|호)/.test(String(detailAddress || ''));
   const isGolfCourse = /33\s*골프장|씨씨|CC|링스|체력단련|컨트리|PAVILION/i.test(nameAndInd) && !/아카데미|스크린/.test(companyName);
   const isOutreachWelfare = /재가|방문|사회활동지원|자활/.test(companyName) && !/요양원|요양병원/.test(companyName);
   const isSportsAdminOffice = /협회|연맹/.test(companyName) && !/회관|선수촌|체육관|센터/.test(companyName);
@@ -581,7 +584,27 @@ export function buildCommercialRowGuide({
   const isEcommerceOffice = /하승|셀게이트|엑스큐션|엔씨커머스|커머스/.test(companyName);
   const isWholesaleMarketStall = /농수산물도매시장/.test(siteBuildingName) && /녹색유통|금옥건해|청과|수산|건해|채소/.test(`${companyName} ${detailAddress}`) && !/조합|협회/.test(companyName);
 
-  if (/17\s*환경|환경프러스|정화|복원|하수|폐기물/.test(nameAndInd)) {
+  if (isLodgingBiz) {
+    ksic2 = '55';
+    useCooking = totalEmp >= 20 || (totalEmp >= 10 && !isTenantLodging);
+    cookingFacilityLabel = useCooking ? '조식당·구내식당 조리실(취사함)' : '';
+    isBuildingManager = !isTenantLodging;
+    totalBuildings = (isCampOrGlamping || /리조트|수련원/.test(companyName)) ? 2 : 1;
+    repSpaceName = isCampOrGlamping ? '객실·글램핑동' : '객실';
+    ksicLabel = isCampOrGlamping
+      ? '숙박업(야영·글램핑·풀빌라)'
+      : (/수련원|연수원/.test(companyName)
+        ? '숙박업(휴양·교직원수련원)'
+        : (totalEmp >= 20 ? '숙박업(관광·비즈니스호텔 · 조식당 포함)' : (useCooking ? '숙박업(호텔 · 조식당 포함)' : '숙박업(일반호텔·모텔·레지던스)')));
+    b6Codes = totalEmp >= 50
+      ? ['11', '12', '13', '14', '22', '31', '33', '34']
+      : (totalEmp >= 10
+        ? ['11', '12', '13', '31', '33', '34']
+        : (isCampOrGlamping ? ['11', '13', '31'] : (u3 > 0.45 ? ['11', '13', '33', '34'] : ['11', '13', '31', '33'])));
+    expectedTypeCode = totalEmp >= 20 ? 'HL' : 'HT';
+    workDayCode = '3';
+    closedDays = isCampOrGlamping ? 2 : 0;
+  } else if (/17\s*환경|환경프러스|정화|복원|하수|폐기물/.test(nameAndInd)) {
     ksic2 = '39';
     ksicLabel = '환경 정화 및 복원업';
     repSpaceName = '사무실';
@@ -764,7 +787,21 @@ export function buildCommercialRowGuide({
 
   // 3) 이용면적(A6, ㎡) 산출 — 업종별·공유오피스 실사용 공간 특성 반영
   let baseAreaM2;
-  if (isGolfCourse) {
+  if (ksic2 === '55') {
+    if (totalEmp >= 200) baseAreaM2 = Math.round(19500 + u2 * 18500); // 5성급·대형 호텔 19,500~38,000㎡
+    else if (totalEmp >= 50) baseAreaM2 = Math.round(7400 + u2 * 5400); // 중대형 호텔·리조트 7,400~12,800㎡
+    else if (totalEmp >= 20) baseAreaM2 = Math.round(3400 + u2 * 2400); // 비즈니스호텔 3,400~5,800㎡
+    else if (totalEmp >= 10) baseAreaM2 = isTenantLodging ? Math.round(880 + u2 * 460) : Math.round(1680 + u2 * 1150);
+    else if (totalEmp >= 5) baseAreaM2 = Math.round(920 + u2 * 640); // 소형 관광호텔·모텔 920~1,560㎡
+    else if (isCampOrGlamping) baseAreaM2 = Math.round(215 + u2 * 165); // 캠핑·글램핑·풀빌라 실내 건축면적
+    else if (isTenantLodging) {
+      baseAreaM2 = /,\s*\d+층|~|-/.test(String(detailAddress || ''))
+        ? Math.round(440 + u2 * 260)
+        : (/고우헌|언커먼/.test(companyName) ? Math.round(145 + u2 * 105) : Math.round(340 + u2 * 280));
+    } else {
+      baseAreaM2 = Math.round(540 + u2 * 520); // 단독 모텔·소형호텔·여관 540~1,060㎡
+    }
+  } else if (isGolfCourse) {
     baseAreaM2 = Math.round(2800 + u2 * 4600); // 골프장 클럽하우스·관리동 연면적
   } else if (ksic2 === '36' && isBuildingManager) {
     baseAreaM2 = Math.round(1450 + u2 * 2750); // 정수장·수도사업소 시설 면적
@@ -809,8 +846,17 @@ export function buildCommercialRowGuide({
     baseAreaM2 = Math.round(48 + u2 * 67);
   }
 
+  const weekdayStart = ksic2 === '55' ? (isCampOrGlamping ? 8 : 0) : 9;
+  const weekdayEnd = ksic2 === '55' ? (isCampOrGlamping ? 22 : 23) : 18;
+  const weekendStart = ksic2 === '55' ? (isCampOrGlamping ? 8 : 0) : 10;
+  const weekendEnd = ksic2 === '55' ? (isCampOrGlamping ? 22 : 23) : 21;
+  const cookingGasDevices = ksic2 === '55'
+    ? (totalEmp >= 200 ? 10 : (totalEmp >= 50 ? 6 : 4))
+    : (totalEmp >= 50 ? 5 : 3);
+
   const plan = buildCommercialSurveyPlan({
     uid,
+    companyName,
     isBuildingManager,
     totalBuildings,
     fullUseBuildings: isBuildingManager ? totalBuildings : 0,
@@ -821,12 +867,16 @@ export function buildCommercialRowGuide({
     workMonths: 12,
     closedDays,
     workDayCode,
+    weekdayStart,
+    weekdayEnd,
+    weekendStart,
+    weekendEnd,
     useCooking,
-    cookingGasDevices: totalEmp >= 50 ? 5 : 3,
+    cookingGasDevices,
     useCityGas: useCooking,
     repSpaceName,
     b6Codes,
-    departmentName: isBuildingManager ? '시설관리팀' : '관리팀'
+    departmentName: (isBuildingManager || (ksic2 === '55' && totalEmp >= 10)) ? '시설관리팀' : '관리팀'
   });
 
   const annualElecKwh = plan.monthlyElecKwh.reduce((a, b) => a + b, 0);
@@ -838,6 +888,9 @@ export function buildCommercialRowGuide({
   if (ksic2 === '36' && isBuildingManager) {
     kwPerM2 = 0.19 + u3 * 0.05; // 정수장 고압 펌프 수변전
     minKwFloor = 150;
+  } else if (ksic2 === '55') {
+    kwPerM2 = totalEmp >= 50 ? (0.125 + u3 * 0.03) : (0.115 + u3 * 0.03);
+    minKwFloor = totalEmp >= 200 ? 2000 : (totalEmp >= 50 ? 800 : (totalEmp >= 20 ? 350 : (totalEmp >= 10 ? 100 : (isCampOrGlamping ? 25 : 20))));
   } else if (ksic2 === '56') {
     kwPerM2 = 0.17 + u3 * 0.05;
     minKwFloor = 15;
@@ -868,6 +921,10 @@ export function buildCommercialRowGuide({
     ? `사용한다 (${cookingFacilityLabel.replace(/\(취사함\)/, '').trim()} · 연 ${annualGasNm3.toLocaleString()}N㎥)`
     : '사용하지 않는다';
 
+  const hoursText = (plan.weekdayStart === 0 && plan.weekdayEnd === 23)
+    ? '24시간 연중상시(00~24시)'
+    : `${String(plan.weekdayStart).padStart(2, '0')}~${String(plan.weekdayEnd).padStart(2, '0')}/${String(plan.weekendStart).padStart(2, '0')}~${String(plan.weekendEnd).padStart(2, '0')}시`;
+
   return {
     ksic2,
     ksicDisplay: `A7:${ksic2} (${ksicLabel})`,
@@ -877,15 +934,17 @@ export function buildCommercialRowGuide({
     areaM2: plan.areaM2,
     empDisplay: `${plan.totalEmp}명 (상용 ${plan.regularEmp}명 / 남 ${plan.maleTotal}명)`,
     workDisplay: plan.workDayCode === '3'
-      ? `주중+주말 (월휴무 ${plan.closedDays}일 · 09~18/10~21시)`
+      ? `주중+주말 (월휴무 ${plan.closedDays}일 · ${hoursText})`
       : `주중만 (월휴무 ${plan.closedDays}일 · 09~18시)`,
     hvacDisplay: `개별난방(${plan.heatingRatio}%)·개별냉방(${plan.coolingRatio}%) EHP[전기31]`,
     cookingDisplay: useCooking
       ? `취사함 (${cookingFacilityLabel} · 도시가스 ${plan.cookingGasDevices}대 · 연 ${annualGasNm3.toLocaleString()}N㎥)`
       : '취사안함 (도시가스 미사용)',
-    repSpaceDisplay: `${plan.repSpaceName} (${plan.repSpaceAvgM2}㎡ · 비중 ${plan.repSpaceRatio}% · LED ${plan.ledCount}개)`,
-    b6Display: `코드 ${plan.b6Codes.join(',')} (사무·업무기기)`,
-    elecDisplay: `예상 ${estContractKw}kW / 연 ${annualElecKwh.toLocaleString()}kWh (난방${plan.elecHeatPct}·냉방${plan.elecCoolPct}·조명${plan.elecLightPct}·동력${plan.elecPowerPct}·기타${plan.elecEtcPct}%)`,
+    repSpaceDisplay: `${plan.repSpaceName} (1실평균 ${plan.repSpaceAvgM2}㎡ · 비중 ${plan.repSpaceRatio}% · LED ${plan.ledCount}개)`,
+    b6Display: ksic2 === '55'
+      ? `코드 ${plan.b6Codes.join(',')} (객실TV·세탁·냉장·PC)`
+      : `코드 ${plan.b6Codes.join(',')} (사무·업무기기)`,
+    elecDisplay: `예상 ${estContractKw}kW / 연 ${annualElecKwh.toLocaleString()}kWh (난방급탕${plan.elecHeatPct}·냉방${plan.elecCoolPct}·조명${plan.elecLightPct}·동력${plan.elecPowerPct}·기타${plan.elecEtcPct}%)`,
     deptName: plan.departmentName,
     // 건물·사업체 통합 시트 포맷(강영미-700193 / 노영미 700832 / 700610 하단 표) 호환 필드
     a51Text,
@@ -1005,7 +1064,7 @@ async function main() {
     { tab: '노영미 700832', acc: '700832', mode: 'dual_tables', defaultSido: '인천', gid: '1088705694' },
     { tab: '최미자 700550', acc: '700550', mode: 'building_detail_14', defaultSido: '서울', gid: '1769594871', sortByMainUse: true },
     { tab: '김재순 701495', acc: '701495', mode: 'building_detail_13', defaultSido: '경기', gid: '588300218', sortByMainUse: true },
-    { tab: '700610', acc: '700610', mode: 'dual_tables', defaultSido: '서울', gid: '356407413' }
+    { tab: '700610-지연옥', acc: '700610', mode: 'dual_tables', defaultSido: '서울', gid: '356407413' }
   ];
 
   // TAPI 조회가 필요한 UID 수집 (캐시에 없는 항목만 조회)

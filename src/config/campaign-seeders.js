@@ -221,12 +221,12 @@ export function seedInitialCampaigns({
       {
         id: 'camp_hrc_energy_700610',
         loginId: '700610',
-        surveyorName: '700610',
+        surveyorName: '지연옥',
         filePrefix: 'quota_hrc_energy_2025_700610_송파',
         googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
         googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=356407413#gid=356407413',
         requirePhone: true,
-        title: '2025년 기준 에너지총조사 [건물 · 시트2] - 700610 (서울 송파구 / 선정 35건)',
+        title: '2025년 기준 에너지총조사 [건물 · 시트2] - 700610 (지연옥 · 서울 송파구 / 선정 35건)',
         description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 시트2 서울 송파구 (전수층 14 + 본표본 20 + 예비 1 = 선정 35건 · 주용도별 정렬 · 연락처 35건 완비 · 구글시트2 실시간 동기화 지원)'
       }
     ];
@@ -598,12 +598,32 @@ export function seedInitialCampaigns({
       {
         id: 'camp_hrc_energy_biz_700610',
         loginId: '700610',
-        surveyorName: '700610',
+        surveyorName: '지연옥',
         filePrefix: 'quota_hrc_energy_biz_2025_700610_송파',
         googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
         googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=356407413#gid=356407413',
-        title: '2025년 기준 에너지총조사 [상업·공공 사업체 · 시트2] - 700610 (서울 송파구 / 선정 15건)',
+        title: '2025년 기준 에너지총조사 [상업·공공 사업체 · 시트2] - 700610 (지연옥 · 서울 송파구 / 선정 15건)',
         description: '한국리서치 TAPI(2026-89-0342C · List2/Survey2) 상업·공공 사업체 부문 조사 · 시트2 서울 송파구 본표본 전수 (선정 15건 · 업종별 정렬 · 구글시트2 연동)'
+      },
+      {
+        id: 'camp_hrc_energy_biz_701501_lodging',
+        loginId: '701501',
+        surveyorName: '이미숙',
+        filePrefix: 'quota_hrc_energy_lodging_2025_701501_이미숙',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1159243942#gid=1159243942',
+        title: '2025년 기준 에너지총조사 [상업·공공 숙박업 · 시트2] - 701501 (이미숙 / 인천 선정 7건)',
+        description: '한국리서치 TAPI(2026-89-0342C · List2/Survey2) 상업·공공 숙박업(KSIC 55) 조사 · 시트2 인천 (200인 이상 1 · 50-199인 1 · 10-19인 2 · 5인 미만 3 = 선정 7건 · 종사자규모 구분자 분할 배치)'
+      },
+      {
+        id: 'camp_hrc_energy_biz_701500_lodging',
+        loginId: '701500',
+        surveyorName: '지달순',
+        filePrefix: 'quota_hrc_energy_lodging_2025_701500_지달순',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1159243943#gid=1159243943',
+        title: '2025년 기준 에너지총조사 [상업·공공 숙박업 · 시트2] - 701500 (지달순 / 서울·경기 선정 27건)',
+        description: '한국리서치 TAPI(2026-89-0342C · List2/Survey2) 상업·공공 숙박업(KSIC 55) 조사 · 시트2 서울·경기 (200인 이상 2 · 50-199인 1 · 20-49인 2 · 10-19인 2 · 5-9인 3 · 5인 미만 17 = 선정 27건 · 종사자규모 구분자 분할 배치)'
       }
     ];
 

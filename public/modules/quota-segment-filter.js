@@ -514,6 +514,12 @@ export function resolveSurveySegmentAxes(surveyType = '', db = []) {
           label: '관리주체 · 취사여부별',
           shortLabel: '관리주체·취사',
           extractor: (it) => `${it.isBuildingManager ? '건물관리주체' : '호실입주업체'} · ${it.useCooking ? '취사(가스)' : '전기전용'}`
+        },
+        {
+          id: 'region_sido',
+          label: '시·도 / 시군구 지역별',
+          shortLabel: '지역(시·군·구)',
+          extractor: (it) => `${it.sido || '지역'} ${it.sigungu || ''}`.trim()
         }
       ];
     }

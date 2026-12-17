@@ -24,10 +24,11 @@ export const HRC_ACCOUNTS = {
   '701495': { loginId: '701495', loginPw: '701495', surveyorName: '김재순', filePrefix: 'quota_hrc_energy_2025_701495_김재순' },
   '701497': { loginId: '701497', loginPw: '701497', surveyorName: '정소영', filePrefix: 'quota_hrc_energy_2025_701497_정소영' },
   '700832': { loginId: '700832', loginPw: '700832', surveyorName: '노영미', filePrefix: 'quota_hrc_energy_2025_700832_노영미' },
-  '700610': { loginId: '700610', loginPw: '700610', surveyorName: '700610', filePrefix: 'quota_hrc_energy_2025_700610_송파' },
+  '700610': { loginId: '700610', loginPw: '700610', surveyorName: '지연옥', filePrefix: 'quota_hrc_energy_2025_700610_송파' },
   '701502': { loginId: '701502', loginPw: '701502', surveyorName: '김윤아', filePrefix: 'quota_hrc_energy_biz_2025_701502_김윤아' },
   '701498': { loginId: '701498', loginPw: '701498', surveyorName: '이신애', filePrefix: 'quota_hrc_energy_biz_2025_701498_이신애' },
-  '701500': { loginId: '701500', loginPw: '701500', surveyorName: '지달순', filePrefix: 'quota_hrc_energy_biz_2025_701500_지달순' }
+  '701500': { loginId: '701500', loginPw: '701500', surveyorName: '지달순', filePrefix: 'quota_hrc_energy_biz_2025_701500_지달순' },
+  '701501': { loginId: '701501', loginPw: '701501', surveyorName: '이미숙', filePrefix: 'quota_hrc_energy_lodging_2025_701501_이미숙' }
 };
 
 /**
