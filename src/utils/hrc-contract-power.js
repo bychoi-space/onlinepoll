@@ -86,8 +86,8 @@ export function resolveEffectiveGrossAreaM2({ uid, actualGrossAreaM2, estimatedG
 }
 
 export const KEPCO_HV_TRANSFORMER_BANKS_KW = [
-  100, 125, 150, 175, 200, 225, 250, 275, 300, 350, 400, 450, 500,
-  550, 600, 650, 700, 750, 800, 850, 900, 950, 1000,
+  100, 125, 150, 175, 200, 225, 250, 275, 300, 325, 350, 375, 400, 425, 450, 475, 500,
+  525, 550, 575, 600, 625, 650, 675, 700, 725, 750, 775, 800, 825, 850, 875, 900, 925, 950, 975, 1000,
   1050, 1100, 1150, 1200, 1250, 1300, 1350, 1400, 1500,
   1600, 1700, 1750, 1800, 1900, 2000,
   2100, 2200, 2250, 2400, 2500, 2600, 2750, 2800, 3000,
@@ -102,14 +102,14 @@ export const KEPCO_LV_STD_TIERS_KW = [
 
 /**
  * 한전 고압(100kW 이상) 실무 계약전력 스냅:
- * - 약 84%(및 1,200kW 이상 대형): 기본공급약관 제20조 제2항 변압기설비 기준 KS 표준 단일·2뱅크 용량(1kVA=1kW)
- * - 약 16%(1,200kW 미만 중소 고압): 기본공급약관 제19조 제2항·제20조 제1항 사용설비 환산 계약(5kW/1kW 단위 혼합)
+ * - 변압기설비 기준 KS 표준 단일·2뱅크(전등+동력) 용량(1kVA=1kW) + 중소형 고압(950kW 미만) 사용설비 환산 계약(5kW/1kW 단위) 혼합
  */
 export function snapToRealisticKepcoKw(rawKw, uid) {
   const val = Math.max(100, Number(rawKw) || 300);
   const modeRoll = hashUidUnit(uid, 37);
+  const bankThreshold = val < 950 ? 0.64 : 0.84;
 
-  if (val >= 1200 || modeRoll < 0.84) {
+  if (val >= 1200 || modeRoll < bankThreshold) {
     if (val > 15000) {
       return Math.round(val / 500) * 500;
     }
@@ -119,8 +119,9 @@ export function snapToRealisticKepcoKw(rawKw, uid) {
     );
   }
 
-  // 소수(약 16%) 사용설비 환산형 고압 계약: 5kW 단위(8%) + 1kW 단위(8%) 혼합
-  if (modeRoll < 0.92) {
+  // 중소 고압 사용설비 환산형 계약: 5kW 단위 + 1kW 단위 혼합
+  const fiveKwThreshold = val < 950 ? 0.86 : 0.92;
+  if (modeRoll < fiveKwThreshold) {
     return Math.max(105, Math.round(val / 5) * 5);
   }
   return Math.max(102, Math.round(val));

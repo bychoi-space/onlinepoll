@@ -135,6 +135,19 @@ export const SHEET2_CAMPAIGN_SPECS = [
     requirePhone: true
   },
   {
+    campaignId: 'camp_hrc_energy_700199',
+    sheetName: '700199',
+    gid: '1159243944',
+    accountId: '700199',
+    surveyorName: '700199',
+    sector: 'building',
+    mode: 'building_detail_13',
+    defaultSido: '인천',
+    regionDesc: '인천 서해구 (제1종·제2종근린생활시설 선정 26건 · 연락처 확보 21건 우선 실행 · 구글시트2 연동)',
+    filePrefix: 'quota_hrc_energy_2025_700199_인천서해',
+    requirePhone: false
+  },
+  {
     campaignId: 'camp_hrc_energy_biz_701502',
     sheetName: '김윤아 701502',
     gid: '1885598085',
@@ -648,7 +661,7 @@ function inferBuildingTypeCode({ mainUse = '', areaScale = '', sigungu = '', bui
 
   if (mainUse.includes('근린생활')) {
     if (/(?:실내)?배드민턴장|실내체육관|다목적체육관|구민체육/.test(bName)) return 'PB';
-    if (/메디컬|의원|치과|병원|클리닉|크리닉/.test(bName)) return 'MD';
+    if (/메디컬|메디피아|의원|치과|병원|클리닉|크리닉/.test(bName)) return 'MD';
     if (/주민센터|행정복지|우체국|파출소|소방서|경찰서|세무서|보건소|청사/.test(bName)) return 'PS';
     return isSmall ? 'G1' : 'G2';
   }

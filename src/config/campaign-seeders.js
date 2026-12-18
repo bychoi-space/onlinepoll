@@ -228,6 +228,17 @@ export function seedInitialCampaigns({
         requirePhone: true,
         title: '2025년 기준 에너지총조사 [건물 · 시트2] - 700610 (지연옥 · 서울 송파구 / 선정 35건)',
         description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 시트2 서울 송파구 (전수층 14 + 본표본 20 + 예비 1 = 선정 35건 · 주용도별 정렬 · 연락처 35건 완비 · 구글시트2 실시간 동기화 지원)'
+      },
+      {
+        id: 'camp_hrc_energy_700199',
+        loginId: '700199',
+        surveyorName: '700199',
+        filePrefix: 'quota_hrc_energy_2025_700199_인천서해',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1159243944#gid=1159243944',
+        requirePhone: false,
+        title: '2025년 기준 에너지총조사 [건물 · 시트2] - 700199 (인천 서해구 / 선정 26건 · 연락처 확보 21건)',
+        description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 시트2 인천 서해구 제1종·제2종근린생활시설 (본표본 12 + 예비표본 14 = 선정 26건 · 연락처 확보 21건 우선 자동체크 및 시트2 실시간 동기화 지원)'
       }
     ];
 

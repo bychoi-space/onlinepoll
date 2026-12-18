@@ -254,7 +254,7 @@ export function inferBuildingTypeCode({ mainUse = '', areaScale = '', sigungu = 
 
   if (mainUse.includes('근린생활')) {
     if (/(?:실내)?배드민턴장|실내체육관|다목적체육관|구민체육/.test(bName)) return 'PB';
-    if (/메디컬|의원|치과|병원|클리닉|크리닉/.test(bName)) return 'MD';
+    if (/메디컬|메디피아|의원|치과|병원|클리닉|크리닉/.test(bName)) return 'MD';
     if (/주민센터|행정복지|우체국|파출소|소방서|경찰서|세무서|보건소|청사/.test(bName)) return 'PS';
     return isSmall ? 'G1' : 'G2';
   }
@@ -344,7 +344,7 @@ export async function buildBuildingRowGuide({
 
   const isIndoorGym = /(?:실내)?배드민턴장|실내체육관|다목적체육관/.test(effName);
   const isBankBranch = /국민은행|신한은행|농협은행|NH농협은행|우리은행|하나은행|기업은행/.test(effName);
-  const isParkingOnlyBldg = /^(?:주차장|주차동)$|주차장-\d+|주차전용/.test(rawBName);
+  const isParkingOnlyBldg = /^(?:주차장|주차동)$|주차장-\d+|주차전용|\(지하주차장\)/.test(rawBName);
   const isWholesaleMarketCold = mainUse.includes('판매')
     && /농수산물도매시장/.test(cleanSiteName)
     && /청과|수산|축산|채소|판매동/.test(rawBName);
@@ -1064,7 +1064,8 @@ async function main() {
     { tab: '노영미 700832', acc: '700832', mode: 'dual_tables', defaultSido: '인천', gid: '1088705694' },
     { tab: '최미자 700550', acc: '700550', mode: 'building_detail_14', defaultSido: '서울', gid: '1769594871', sortByMainUse: true },
     { tab: '김재순 701495', acc: '701495', mode: 'building_detail_13', defaultSido: '경기', gid: '588300218', sortByMainUse: true },
-    { tab: '700610-지연옥', acc: '700610', mode: 'dual_tables', defaultSido: '서울', gid: '356407413' }
+    { tab: '700610-지연옥', acc: '700610', mode: 'dual_tables', defaultSido: '서울', gid: '356407413' },
+    { tab: '700199', acc: '700199', mode: 'building_detail_13', defaultSido: '인천', gid: '1159243944' }
   ];
 
   // TAPI 조회가 필요한 UID 수집 (캐시에 없는 항목만 조회)
