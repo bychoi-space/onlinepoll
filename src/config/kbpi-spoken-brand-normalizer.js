@@ -414,7 +414,53 @@ const DIRECT_COLLOQUIAL_BRAND_MAP = new Map([
   ['kt스카이라이프기가인터넷', ['스카이라이프', 'KT스카이라이프']],
   ['gspostbox편의점택배', ['GS편의점택배', '편의점택배']],
   ['상상플래닛상상유니브상상펀드ktg', ['상상유니브']],
-  ['아름人인신한카드', ['아름인']]
+  ['아름人인신한카드', ['아름인']],
+  ['갤럭시ai삼성가우스', ['갤럭시 AI', '삼성 갤럭시 AI']],
+  ['케이에프씨kfc', ['KFC']],
+  ['케이에프씨', ['KFC']],
+  ['엘지카드', ['LG카드']],
+  ['애플에어팟airpods', ['에어팟', '애플 에어팟']],
+  ['애플에어팟', ['에어팟', '애플 에어팟']],
+  ['삼성갤럭시버즈buds', ['갤럭시 버즈', '갤럭시버즈']],
+  ['삼성갤럭시버즈', ['갤럭시 버즈', '갤럭시버즈']],
+  ['삼성갤럭시워치', ['갤럭시워치', '삼성 갤럭시워치']],
+  ['갤럭시s', ['갤럭시', '갤럭시 S', '삼성 갤럭시']],
+  ['갤럭시z플립', ['갤럭시 플립', '갤럭시 Z플립']],
+  ['갤럭시z폴드', ['갤럭시 폴드', '갤럭시 Z폴드']],
+  ['현대아이오닉569', ['아이오닉5', '아이오닉', '현대 아이오닉']],
+  ['신영와코루비너스', ['비너스']],
+  ['한국와코루', ['와코루']],
+  ['byc비와이씨', ['BYC']],
+  ['try트라이', ['트라이']],
+  ['vicman빅맨', ['빅맨']],
+  ['8에잇세컨즈', ['에잇세컨즈']],
+  ['동원fb우유', ['동원우유', '덴마크우유']],
+  ['푸르밀후레쉬오리지널우유', ['푸르밀', '푸르밀 우유']],
+  ['simplus국내산1등급우유', ['심플러스 우유', '홈플러스 우유']],
+  ['제이웰푸드천연담아', ['천연담아']],
+  ['서울성모병원평생건강증진센터', ['서울성모병원']],
+  ['서울대학교병원헬스케어시스템강남센터', ['서울대병원 강남센터', '서울대병원']],
+  ['강남세브란스병원헬스체크업', ['강남세브란스병원']],
+  ['용인세브란스병원헬스체크업', ['용인세브란스병원']],
+  ['고려대학교안암병원건강증진센터', ['고려대안암병원']],
+  ['강동경희대학교병원건강증진센터', ['강동경희대병원']],
+  ['분당서울대학교병원건강증진센터', ['분당서울대병원']],
+  ['고려대학교구로병원건강증진센터', ['고대구로병원']],
+  ['중앙대학교병원건강증진센터', ['중앙대병원']],
+  ['건국대학교병원헬스케어센터', ['건국대병원']],
+  ['롯데면세점인천공항1터미널점', ['롯데면세점']],
+  ['롯데면세점인천공항2터미널점', ['롯데면세점']],
+  ['청호나이스환기청정기oa', ['청호나이스']],
+  ['lg전자프리미엄환기시스템', ['LG 환기시스템', 'LG전자']],
+  ['대성쎌틱s라인환기시스템', ['대성쎌틱']],
+  ['금호석유화학휴그린자동환기창pro', ['휴그린']],
+  ['위니아전자프라이어멀티오븐', ['위니아']],
+  ['lg시그니처가습공기청정기', ['LG 시그니처', 'LG 공기청정기']],
+  ['해밀턴비치스팀앤드라이', ['해밀턴비치']],
+  ['hd현대오일뱅크울트라카젠', ['현대오일뱅크']],
+  ['cjbyo코어질건강유산균', ['바이오코어']],
+  ['롯데letclick자동차보험앨리스자동차보험', ['롯데손해보험']],
+  ['캐롯퍼마일자동차보험', ['캐롯', '캐롯 퍼마일']]
 ]);
 
 /**
@@ -440,8 +486,15 @@ const AMBIGUOUS_STANDALONE_STEMS = new Set([
  * @returns {string} 실제 소비자가 주관식 칸에 입력하는 자연스러운 브랜드명
  */
 export function formatKbpiSpokenUnaidedBrand(rawBrand = '', categoryName = '', seed = 0) {
-  const raw = String(rawBrand || '').replace(/\s+/g, ' ').trim();
-  if (!raw || raw === '없음' || /^없음\s*\(/i.test(raw)) return raw;
+  const rawTrimmed = String(rawBrand || '').replace(/\s+/g, ' ').trim();
+  if (!rawTrimmed || rawTrimmed === '없음' || /^없음\s*\(/i.test(rawTrimmed)) return rawTrimmed;
+
+  // 0) CAPI 자동차 산업군 등의 보기 번호 접두사("10) 기아 쏘렌토", "9) 메르세데스-벤츠", "16 현대 그랜저" 등) 선행 제거
+  //    단, "2080치약", "8(에잇)세컨즈", "29CM", "3CE", "60계치킨", "11번가" 등 실제 숫자 고유브랜드는 100% 보존!
+  let raw = rawTrimmed.replace(/^\d{1,2}\s*[.)]\s+/, '').trim();
+  if (/^\d{1,2}\s+(현대|기아|제네시스|메르세데스|벤츠|BMW|아우디|폭스바겐|볼보|렉서스|토요타|혼다|테슬라|포르쉐|르노|쉐보레|KGM|랜드로버|지프|포드|폴스타|미니|푸조|캐딜락|링컨|닛산|쌍용)(?=$|[\s(\-·/])/i.test(raw)) {
+    raw = raw.replace(/^\d{1,2}\s+/, '').trim();
+  }
 
   const numSeed = Math.abs(Number(seed) || 0);
   const cKey = compactNorm(raw);
@@ -471,20 +524,26 @@ export function formatKbpiSpokenUnaidedBrand(rawBrand = '', categoryName = '', s
   // 4) 대괄호 부연 설명 제거 (예: "엠프로 프로바이오틱[hy(구. 한국야쿠르트)]" -> "엠프로 프로바이오틱")
   working = working.replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim();
 
-  // 5) 문장 중간/선두 영문+한글발음 괄호 인라인 치환
+  // 5) 문장 중간/선두 영문+한글발음 괄호 인라인 치환 (앞에 한글이 바로 붙은 '갤럭시AI(삼성 가우스)' 오치환 방지!)
   //    예: "삼성 BESPOKE(비스포크) 청소기" -> "삼성 비스포크 청소기", "Derma:B(더마비)" -> "더마비", "Z:IN(지인)" -> "지인"
-  working = working.replace(/([A-Za-z][A-Za-z0-9:.'&+\-_/ ]{1,24}?)\s*\(([가-힣][가-힣0-9\s\-]{0,10})\)/g, (full, engPart, korPart) => {
+  working = working.replace(/(^|[^가-힣A-Za-z0-9])([A-Za-z][A-Za-z0-9:.'&+\-_/ ]{1,24}?)\s*\(([가-힣][가-힣0-9\s\-]{0,10})\)/g, (full, lead, engPart, korPart) => {
     const cleanEng = engPart.trim();
     const cleanKor = korPart.trim();
     const upperEng = cleanEng.replace(/\s+/g, '').toUpperCase();
     if (/^구\.?\s*/.test(cleanKor)) return full;
-    if (COMPANY_OR_OWNER_PAREN_RE.test(cleanKor) && !cleanKor.includes('웨이브')) return cleanEng;
-    if (SHORT_UNIVERSAL_ACRONYMS.has(upperEng)) return cleanEng;
+    if (COMPANY_OR_OWNER_PAREN_RE.test(cleanKor) && !cleanKor.includes('웨이브')) return `${lead}${cleanEng}`;
+    if (SHORT_UNIVERSAL_ACRONYMS.has(upperEng)) return `${lead}${cleanEng}`;
     const makerPrefix = cleanEng.match(/^(LG|SK|KT|GS|CJ|KB|NH|DB|HD|LX)\s+[A-Za-z0-9:.'\-_]+$/i);
     if (makerPrefix) {
-      return `${makerPrefix[1].toUpperCase()} ${cleanKor}`;
+      return `${lead}${makerPrefix[1].toUpperCase()} ${cleanKor}`;
     }
-    return cleanKor;
+    return `${lead}${cleanKor}`;
+  });
+
+  // 5-B) 한글음차 + 유명 영문약자 괄호 (예: "케이에프씨(KFC)" -> "KFC")
+  working = working.replace(/([가-힣]{3,10})\s*\(([A-Z0-9&+]{2,5})\)/g, (full, _kor, acr) => {
+    if (SHORT_UNIVERSAL_ACRONYMS.has(acr.toUpperCase())) return acr.toUpperCase();
+    return full;
   });
 
   // 6) "(구. 옛이름)" 및 모든 잔여 괄호(중첩 괄호 포함) 완전 제거
@@ -519,8 +578,9 @@ export function formatKbpiSpokenUnaidedBrand(rawBrand = '', categoryName = '', s
     working = wordsAfterHalf.slice(0, -1).join(' ');
   }
 
-  // 9) 금융지주 영문 접두어 자연 생략 (예: BNK부산은행 -> 부산은행, JB전북은행 -> 전북은행, KB국민카드 -> 국민카드)
-  const finPrefixMatch = working.match(/^(BNK|DGB|JB|KB|NH|IBK|Sh|SC|KDB)\s*([가-힣]{2,}(?:은행|카드|체크카드|증권|캐피탈|생명|손해보험|화재|저축은행))$/i);
+  // 9) 금융지주 영문 접두어 자연 생략 — 반드시 실제 한글 고유 은행/기관명(부산, 경남, 대구, 전북, 광주, 제주, 국민, 농협, 기업, 수협, 제일, 산업)이 뒤따를 때만 생략!
+  //    ("NH투자증권" -> "투자증권", "KB라이프생명" -> "라이프생명", "KB손해보험" -> "손해보험" 오축약 원천 차단!)
+  const finPrefixMatch = working.match(/^(BNK|DGB|JB|KB|NH|IBK|Sh|SC|KDB)\s*((?:부산|경남|대구|전북|광주|제주|국민|농협|기업|수협|제일|산업)[가-힣]*(?:은행|카드|체크카드|증권|캐피탈|생명|손해보험|화재|저축은행))$/i);
   if (finPrefixMatch) {
     const coreFinName = finPrefixMatch[2].trim();
     if (numSeed % 4 !== 3) {
@@ -528,8 +588,8 @@ export function formatKbpiSpokenUnaidedBrand(rawBrand = '', categoryName = '', s
     }
   }
 
-  // 10) 법인·제약·건설사 접두어 + 고유 서브브랜드 분리 (예: "CJ제일제당 햇반" -> "햇반", "동아제약 오쏘몰" -> "오쏘몰", "현대건설 힐스테이트" -> "힐스테이트")
-  const corpPrefixMatch = working.match(/^(?:CJ제일제당|동원F&B|KGC인삼공사|한국인삼공사|종근당건강|대상웰라이프|풀무원건강생활|LG생활건강|동아제약|대웅제약|일동제약|동국제약|유한양행|한미약품|광동제약|GC녹십자|녹십자|해태제과|롯데웰푸드|샘표식품|삼화식품|팅크웨어|파인디지털|삼성물산|삼성건설|현대건설|GS건설|대우건설|롯데건설|포스코이앤씨|두산건설|동부건설|우미건설|호반건설|HDC현대산업개발)\s+(.{2,})$/i);
+  // 10) 법인·제약·건설사 접두어 + 고유 서브브랜드 분리 (예: "CJ제일제당 햇반" -> "햇반", "신영와코루 비너스" -> "비너스", "현대건설 힐스테이트" -> "힐스테이트")
+  const corpPrefixMatch = working.match(/^(?:CJ제일제당|동원F&B|KGC인삼공사|한국인삼공사|종근당건강|대상웰라이프|풀무원건강생활|LG생활건강|동아제약|대웅제약|일동제약|동국제약|유한양행|한미약품|광동제약|GC녹십자|녹십자|해태제과|롯데웰푸드|제이웰푸드|신영와코루|샘표식품|삼화식품|팅크웨어|파인디지털|삼성물산|삼성건설|현대건설|GS건설|대우건설|롯데건설|포스코이앤씨|두산건설|동부건설|우미건설|호반건설|HDC현대산업개발)\s+(.{2,})$/i);
   if (corpPrefixMatch) {
     const subBrand = corpPrefixMatch[1].trim();
     if (subBrand.length >= 2 && !/^(홍삼|우유|두유|김치|만두|식용유|참치)$/.test(subBrand)) {

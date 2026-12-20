@@ -150,7 +150,7 @@ const TEEN_UNFIT_CATEGORY_KEYWORDS = [
 ];
 
 const MALE_UNFIT_CATEGORY_KEYWORDS = [
-  '생리대', '여성청결제', '여성복', '여성정장', '여성언더웨어', '산부인과', '산후조리'
+  '생리대', '여성청결제', '여성복', '여성정장', '여성화장품', '여성유산균', '미용의료 플랫폼', '여성언더웨어', '산부인과', '산후조리'
 ];
 
 const FEMALE_UNFIT_CATEGORY_KEYWORDS = [
@@ -226,6 +226,8 @@ export function resolveSmartChannelPool(categoryName = '', policy = {}, baseDict
   const cleanCat = String(categoryName || '').replace(/브랜드$/g, '').trim();
   const customFoodChannels = String(policy.customFoodLivingChannels || '')
     .split(',')
+    .map(s => String(s || '').trim())
+    .filter(Boolean)
     .map(s => sanitizeKbpiChannelText(s))
     .filter(Boolean);
   const cleanList = (arr) => arr.map(sanitizeKbpiChannelText).filter(Boolean);
@@ -262,7 +264,10 @@ export function resolveSmartChannelPool(categoryName = '', policy = {}, baseDict
   if (/플랫폼|오픈마켓|소셜커머스|온라인쇼핑|숙박앱|부동산앱|포털|음원|웹툰/.test(cleanCat)) {
     return cleanList(['모바일 앱', '스마트폰 앱', '공식 홈페이지']);
   }
-  if (/초고속인터넷|IPTV|이동통신|알뜰폰/.test(cleanCat)) {
+  if (/알뜰폰/.test(cleanCat)) {
+    return cleanList(['공식 홈페이지', '편의점 유심 구매', '온라인 개통 신청', '모바일 앱']);
+  }
+  if (/초고속인터넷|IPTV|이동통신/.test(cleanCat)) {
     return cleanList(['통신사 대리점', '공식 홈페이지', '고객센터 신청', '모바일 앱']);
   }
 
@@ -360,7 +365,10 @@ export function resolveSmartChannelPool(categoryName = '', policy = {}, baseDict
   if (/요소수|블랙박스|자동차용품/.test(cleanCat)) {
     return cleanList(['쿠팡', '네이버쇼핑', '대형마트', '장착 전문점']);
   }
-  if (/승용차|SUV|전기자동차|자동차|수입차|모터사이클/.test(cleanCat)) {
+  if (/모터사이클/.test(cleanCat)) {
+    return cleanList(['공식 대리점', '오토바이 매장', '직영 전시장']);
+  }
+  if (/승용차|SUV|전기자동차|자동차|수입차/.test(cleanCat)) {
     return cleanList(['자동차 전시장', '공식 대리점', '직영 지점']);
   }
 
@@ -376,6 +384,9 @@ export function resolveSmartChannelPool(categoryName = '', policy = {}, baseDict
   }
   if (/방범보안/.test(cleanCat)) {
     return cleanList(['고객센터 신청', '공식 홈페이지', '대리점 상담']);
+  }
+  if (/환기청정기/.test(cleanCat)) {
+    return cleanList(['공식 대리점', '공식 홈페이지', '인테리어 대리점']);
   }
   if (/창호|벽지|리모델링|위생도기|바닥재|페인트|인테리어|부엌가구/.test(cleanCat)) {
     return cleanList(['인테리어 대리점', '공식 전시장', '인테리어 업체']);
@@ -394,7 +405,7 @@ export function resolveSmartChannelPool(categoryName = '', policy = {}, baseDict
   if (/사무용복합기|복합기|프린터/.test(cleanCat)) {
     return cleanList(['공식 대리점', '공식 온라인몰', '네이버쇼핑']);
   }
-  if (/의류관리기|의류건조기|뷰티케어가전|스마트워치|스마트폰|노트북|태블릿|이어폰|빔프로젝터|프로젝터|^TV$|냉장고|세탁기|에어컨|환기청정기|공기청정기|제습기|청소기|정수기|비데|처리기|식기세척기|전기레인지|인덕션|가스레인지|복합오븐|오븐|커피머신|밥솥|안마의자|척추의료기기|의료기기|가전/.test(cleanCat)) {
+  if (/의류관리기|의류건조기|뷰티케어가전|스마트워치|스마트폰|노트북|태블릿|이어폰|빔프로젝터|프로젝터|^TV$|냉장고|세탁기|에어컨|공기청정기|제습기|청소기|정수기|비데|처리기|식기세척기|전기레인지|인덕션|가스레인지|복합오븐|오븐|커피머신|밥솥|안마의자|척추의료기기|의료기기|가전/.test(cleanCat)) {
     return cleanList(['백화점 매장', '롯데하이마트', '브랜드 공식 스토어', '공식 온라인몰', '네이버 브랜드스토어']);
   }
   if (/침대|매트리스|가구/.test(cleanCat)) {
@@ -422,6 +433,9 @@ export function resolveSmartChannelPool(categoryName = '', policy = {}, baseDict
   if (/영화관/.test(cleanCat)) {
     return cleanList(['모바일 앱 예매', '현장 키오스크']);
   }
+  if (/패밀리레스토랑/.test(cleanCat)) {
+    return cleanList(['매장 방문', '네이버 예약', '전화 예약']);
+  }
   if (/베이커리|제과|제빵|커피전문점|카페|치킨|피자|패스트푸드|외식|레스토랑|아이스크림전문점/.test(cleanCat)) {
     return cleanList(['매장 방문', '배달의민족', '모바일 앱 주문']);
   }
@@ -437,7 +451,10 @@ export function resolveSmartChannelPool(categoryName = '', policy = {}, baseDict
     return cleanList(['백화점 매장', '직영 매장', '공식 온라인몰', '무신사']);
   }
 
-  // 16) 뷰티 · 화장품 · 더마코스메틱 · 아토피케어 · 샴푸
+  // 16) 뷰티 · 화장품 · 더마코스메틱 · 아토피케어 · 샴푸 · 구강용품
+  if (/치약|칫솔/.test(cleanCat)) {
+    return cleanList(['이마트', '쿠팡', '올리브영', '홈플러스', '편의점']);
+  }
   if (/화장품|코스메틱|아토피케어|뷰티|스킨케어|샴푸|바디|향수|염모제/.test(cleanCat)) {
     return cleanList(['올리브영', '백화점 매장', '공식 온라인몰', '쿠팡']);
   }
@@ -460,6 +477,9 @@ export function resolveSmartChannelPool(categoryName = '', policy = {}, baseDict
   }
   if (/농산물|축산물|수산물|냉장\/냉동육|참치액|식용유|자연조미료|장류|파스타소스|세탁세제|섬유유연제|화장지/.test(cleanCat)) {
     return cleanList(['이마트', '홈플러스', '롯데마트', '하나로마트', '쿠팡', '컬리']);
+  }
+  if (/아이스크림|에너지드링크|가공우유|탄산음료|생수/.test(cleanCat)) {
+    return cleanList(['편의점', '이마트', '쿠팡', '롯데마트', '홈플러스', '동네슈퍼']);
   }
 
   // 18) 일반 식음료 · 간편식 · 생활소비재 기본 풀
@@ -841,7 +861,7 @@ export async function resolveCategoryMeta(categoryName, policy = {}, industryKey
   const channels = resolveSmartChannelPool(cleanCat, policy, baseDict);
 
   // 산업군별로 항상 100개 이상의 다중 어투 맞춤형 연상 형용사 풀 보장 (중점 기호·오탈자 100% 자연화)
-  const useFreshSectorPool = /아파트|오피스텔|김치냉장고|척추의료기기|유모차|비즈니스캐주얼|모바일뱅킹|통합금융플랫폼|채용\s*플랫폼|부동산플랫폼|중고차플랫폼|숙박예약플랫폼|전자책|오디오북|미용의료\s*플랫폼|병원예약|비대면진료|홈플랫폼|중고거래플랫폼|비만치료제|탈모치료제|아토피케어|더마코스메틱|헤어&뷰티|샴푸|보일러|온수기|내비게이션|모빌리티|카셰어링|호텔|콘도\/리조트|리조트|항공|고속버스|여행사|테마파크|워터파크|영화관|휴게소/.test(cleanCat);
+  const useFreshSectorPool = /아파트|오피스텔|김치냉장고|척추의료기기|안마의자|밥솥|정수기|공기청정기|복합오븐|뷰티케어가전|음식물처리기|유모차|비즈니스캐주얼|모바일뱅킹|통합금융플랫폼|채용\s*플랫폼|부동산플랫폼|중고차플랫폼|숙박예약플랫폼|전자책|오디오북|미용의료\s*플랫폼|병원예약|비대면진료|홈플랫폼|중고거래플랫폼|비만치료제|탈모치료제|아토피케어|더마코스메틱|헤어&뷰티|샴푸|보일러|온수기|내비게이션|모빌리티|카셰어링|렌터카|주유소|휘발유|전기차\s*충전|호텔|콘도\/리조트|리조트|항공|고속버스|여행사|테마파크|워터파크|영화관|휴게소|시니어|숙취해소|소주|맥주|막걸리|전통주|세탁세제|섬유유연제|화장지|주방용품|밀폐용기|텀블러|알뜰폰|이동통신|초고속인터넷|IPTV/.test(cleanCat);
   const catAdjs = (!useFreshSectorPool && Array.isArray(matchedEntry?.adjectives))
     ? matchedEntry.adjectives.map(humanizeKbpiSubjectiveText).filter(Boolean)
     : [];
@@ -913,7 +933,7 @@ export function generateKbpiMatrixScores(rngOrOpts = Math.random, hasPurchaseExp
 
 /**
  * 해당 산업군에 대한 구입경험('있음' | '없음') 결정
- * 우선순위: 1) 시트 브랜드명 일치 설정 -> 2) 시트 슬롯 순번 설정 -> 3) 연령·성별 비적합 품목 안전 보정 -> 4) 기본 90:10 확률
+ * 우선순위: 0) ZQ 신상명세(10대/성별/무자녀/미혼대학생) 절대 불가 품목 안전 보정 -> 1) 시트 설정 -> 2) 목표 비중 확률
  */
 export function decideCategoryPurchaseExp({
   categoryName,
@@ -923,6 +943,9 @@ export function decideCategoryPurchaseExp({
   ageGroup = '',
   age = 30,
   gender = '',
+  maritalStatus = '',
+  childrenCount = '',
+  job = '',
   respondentAge,
   policy = {},
   rng = Math.random
@@ -931,6 +954,31 @@ export function decideCategoryPurchaseExp({
   const cleanKey = String(industryKey || '').trim();
   const effAge = respondentAge !== undefined ? Number(respondentAge) : Number(age);
   const cleanGender = String(gender || '').trim();
+  const isTeen = String(ageGroup || '').includes('10대') || (effAge > 0 && effAge <= 19);
+
+  // 0) 10대(미성년)·성별 전용·무자녀 유아/초중고 품목·미혼대학생 차량정비/시공 품목은 구버전 캐시보다 우선하여 100% '없음' 강제 보정!
+  if (isHardNoneForRespondent(categoryName, {
+    age: effAge,
+    ageGroup,
+    gender: cleanGender,
+    maritalStatus,
+    childrenCount,
+    job,
+    teenAutoNone: policy.teenAutoNoneUnfitCategories !== false
+  })) {
+    return '없음';
+  }
+  if (isTeen && policy.teenAutoNoneUnfitCategories !== false) {
+    if (TEEN_UNFIT_CATEGORY_KEYWORDS.some(kw => cleanCat.includes(kw))) {
+      return '없음';
+    }
+  }
+  if (cleanGender.startsWith('남') && MALE_UNFIT_CATEGORY_KEYWORDS.some(kw => cleanCat.includes(kw))) {
+    return '없음';
+  }
+  if (cleanGender.startsWith('여') && FEMALE_UNFIT_CATEGORY_KEYWORDS.some(kw => cleanCat.includes(kw))) {
+    return '없음';
+  }
 
   // 1-A) 고유 산업군 코드(industryKey) 정확 일치 설정 최우선 적용 (35 vs 36 등 동일명 코드 분리 보장)
   if (cleanKey) {
@@ -967,24 +1015,7 @@ export function decideCategoryPurchaseExp({
     return slotDirectCfg.purchaseExp;
   }
 
-  // 3) 10대(미성년) 응답자 및 성별 전용 품목 자동 '없음' 안전 보정
-  const isTeen = String(ageGroup || '').includes('10대') || (effAge > 0 && effAge <= 19);
-  if (isHardNoneForRespondent(categoryName, { age: effAge, ageGroup, gender: cleanGender, teenAutoNone: policy.teenAutoNoneUnfitCategories !== false })) {
-    return '없음';
-  }
-  if (isTeen && policy.teenAutoNoneUnfitCategories !== false) {
-    if (TEEN_UNFIT_CATEGORY_KEYWORDS.some(kw => cleanCat.includes(kw))) {
-      return '없음';
-    }
-  }
-  if (cleanGender.startsWith('남') && MALE_UNFIT_CATEGORY_KEYWORDS.some(kw => cleanCat.includes(kw))) {
-    return '없음';
-  }
-  if (cleanGender.startsWith('여') && FEMALE_UNFIT_CATEGORY_KEYWORDS.some(kw => cleanCat.includes(kw))) {
-    return '없음';
-  }
-
-  // 4) 품목별 일상 생활사용 빈도(및 구글 시트 [비중설정] 탭 오버라이드) 기반 '있음(있다)' 목표 비중 적용
+  // 3) 품목별 일상 생활사용 빈도(및 구글 시트 [비중설정] 탭 오버라이드) 기반 '있음(있다)' 목표 비중 적용
   const fallbackRate = Number(policy.purchaseYesRate ?? 75);
   const yesRate = getKbpiCategoryTargetYesRate(categoryName, fallbackRate, policy.categoryRateOverrides || null);
   if (yesRate >= 100) return '있음';
@@ -2366,6 +2397,9 @@ export async function runKmacKbpiSurvey({
           ageGroup,
           age,
           gender,
+          maritalStatus: demoEnriched.maritalStatus,
+          childrenCount: demoEnriched.childrenCount,
+          job: demoEnriched.job,
           policy,
           rng
         });
@@ -3318,25 +3352,36 @@ export async function runKmacKbpiSurvey({
           };
 
           const usedNorms = new Set();
+          const usedSpokenNorms = new Set();
           const usedRoots = new Set();
+          const hasSpokenSubstringOverlap = (sk) => {
+            if (!sk || sk.length < 2) return false;
+            for (const prev of usedSpokenNorms) {
+              if (prev.length >= 2 && (sk.includes(prev) || prev.includes(sk))) return true;
+            }
+            return false;
+          };
           const registerPairUsed = (ck, sk, cr, sr) => {
             if (ck) usedNorms.add(ck);
-            if (sk) usedNorms.add(sk);
+            if (sk) {
+              usedNorms.add(sk);
+              usedSpokenNorms.add(sk);
+            }
             if (cr) usedRoots.add(cr);
             if (sr) usedRoots.add(sr);
           };
           const pickNextUniqueBrand = () => {
-            // 0순위: 서버에서 대중 인지도 순 + 정밀 모브랜드 중복검증을 마친 primaryList 순서 그대로 소비 (구어체 변환 후 동일명 충돌까지 차단)
+            // 0순위: 서버에서 대중 인지도 순 + 정밀 모브랜드 중복검증을 마친 primaryList 순서 그대로 소비 (구어체 변환 후 동일명·부분포함 충돌까지 원천 차단)
             for (const item of (Array.isArray(primaryList) ? primaryList : [])) {
               const cand = item?.canonical || '';
               const spk = item?.spoken || cand;
               const ck = normKey(cand);
               const sk = normKey(spk);
-              if (!ck || !sk || usedNorms.has(ck) || usedNorms.has(sk)) continue;
+              if (!ck || !sk || usedNorms.has(ck) || usedNorms.has(sk) || hasSpokenSubstringOverlap(sk)) continue;
               registerPairUsed(ck, sk, rootKey(cand), rootKey(spk));
               return { canonical: cand, spoken: spk };
             }
-            // 1순위 폴백: 정규화명 & 모브랜드 모두 미사용
+            // 1순위 폴백: 정규화명 & 구어체 부분포함 & 모브랜드 모두 미사용
             for (const item of pool) {
               const cand = item?.canonical || '';
               const spk = item?.spoken || cand;
@@ -3344,17 +3389,17 @@ export async function runKmacKbpiSurvey({
               const sk = normKey(spk);
               const cr = rootKey(cand);
               const sr = rootKey(spk);
-              if (!ck || !sk || usedNorms.has(ck) || usedNorms.has(sk) || (cr && usedRoots.has(cr)) || (sr && usedRoots.has(sr))) continue;
+              if (!ck || !sk || usedNorms.has(ck) || usedNorms.has(sk) || hasSpokenSubstringOverlap(sk) || (cr && usedRoots.has(cr)) || (sr && usedRoots.has(sr))) continue;
               registerPairUsed(ck, sk, cr, sr);
               return { canonical: cand, spoken: spk };
             }
-            // 2순위 폴백: 정규화명 미사용 (절대 동일 구어체 브랜드 중복 불가)
+            // 2순위 폴백: 구어체 부분포함 및 정규화명 미사용 (절대 동일·유사 구어체 브랜드 중복 불가)
             for (const item of pool) {
               const cand = item?.canonical || '';
               const spk = item?.spoken || cand;
               const ck = normKey(cand);
               const sk = normKey(spk);
-              if (!ck || !sk || usedNorms.has(ck) || usedNorms.has(sk)) continue;
+              if (!ck || !sk || usedNorms.has(ck) || usedNorms.has(sk) || hasSpokenSubstringOverlap(sk)) continue;
               registerPairUsed(ck, sk, '', '');
               return { canonical: cand, spoken: spk };
             }
@@ -4241,7 +4286,9 @@ export async function runKmacKbpiSurvey({
             return false;
           };
 
-          const pickColBrandAdjective = (colIdx, fallbackAdj = '친숙하다') => {
+          const FIRST_HAND_USAGE_RE = /(써보|써봤|써본|쓰고\s*있|늘\s*쓰|계속\s*쓰|자주\s*쓰|오래\s*써|오랫동안\s*써|자주\s*씀|먹어보|먹어봤|오래\s*먹어|언제\s*먹어도|매일\s*마셔|늘\s*사|자주\s*사|사\s*먹|사\s*마시|재구매|애용|단골|자주\s*이용|늘\s*이용|오랫동안\s*이용|오랫동안\s*사용|오래\s*거래|오래\s*이용|자주\s*가|늘\s*찾|자주\s*찾|자주\s*신|오래\s*입|입어보|발라보|마셔보|타보|다녀보|챙겨\s*마심|쟁여|상비해\s*둠|상비약으로\s*둠|구비해\s*두|급여함|자주\s*켜|늘\s*켜|피워온)/;
+
+          const pickColBrandAdjective = (colIdx, fallbackAdj = '친숙하다', colHasExp = true) => {
             if (assignedAdjByCol[colIdx]) return assignedAdjByCol[colIdx];
             const brandRaw = String(headerBrandByCol[colIdx] || colBrandNames[colIdx] || '').trim();
             const brandNorm = normKey(brandRaw);
@@ -4269,11 +4316,18 @@ export async function runKmacKbpiSurvey({
               }
             }
 
-            const candidates = Array.from(new Set([
+            const safeFallbackAdj = (!colHasExp && FIRST_HAND_USAGE_RE.test(String(fallbackAdj || '')))
+              ? '인지도 높음'
+              : fallbackAdj;
+            const rawCandidates = Array.from(new Set([
               ...matchedBrandPool,
               ...(Array.isArray(categoryAdjs) ? categoryAdjs : []),
-              fallbackAdj
+              safeFallbackAdj
             ].map(s => String(s || '').trim()).filter(Boolean)));
+            const nonUsageFiltered = !colHasExp
+              ? rawCandidates.filter(w => !FIRST_HAND_USAGE_RE.test(w))
+              : rawCandidates;
+            const candidates = nonUsageFiltered.length > 0 ? nonUsageFiltered : ['인지도 높음', '대중적인', '친숙하다', '유명한'];
 
             const isFreshBoth = (w) => {
               const st = stemOf(w);
@@ -4292,7 +4346,7 @@ export async function runKmacKbpiSurvey({
               candidates.find(w => isFreshMatrixStem(w)) ||
               candidates.find(w => !usedMatrixAdjs.has(w)) ||
               candidates[0] ||
-              fallbackAdj;
+              safeFallbackAdj;
 
             usedMatrixAdjs.add(chosen);
             const chosenStem = stemOf(chosen);
@@ -4302,12 +4356,23 @@ export async function runKmacKbpiSurvey({
             return chosen;
           };
 
-          const pickColReasonText = (colIdx, isPositive, fallbackReason) => {
+          const pickColReasonText = (colIdx, isPositive, fallbackReason, colHasExp = true) => {
             if (assignedReasonByCol[colIdx]) return assignedReasonByCol[colIdx];
             const pool = isPositive
               ? (Array.isArray(posReasonPool) ? posReasonPool : [])
               : (Array.isArray(neuReasonPool) ? neuReasonPool : []);
-            const candidates = Array.from(new Set([...pool, fallbackReason].map(s => String(s || '').trim()).filter(Boolean)));
+            const safeFallbackReason = (!colHasExp && FIRST_HAND_USAGE_RE.test(String(fallbackReason || '')))
+              ? (isPositive ? '주변 평이 좋고 인지도가 높음' : '무난하고 평범한 편이라서')
+              : fallbackReason;
+            const rawCandidates = Array.from(new Set([...pool, safeFallbackReason].map(s => String(s || '').trim()).filter(Boolean)));
+            const nonUsageFiltered = !colHasExp
+              ? rawCandidates.filter(r => !FIRST_HAND_USAGE_RE.test(r))
+              : rawCandidates;
+            const candidates = nonUsageFiltered.length > 0
+              ? nonUsageFiltered
+              : (isPositive
+                  ? ['주변 평이 좋고 인지도가 높음', '대중적으로 잘 알려져 믿음직함', '후기와 평판이 꾸준히 좋은 편임']
+                  : ['무난하고 평범한 편이라서', '대체할 다른 브랜드도 많아서', '특별한 차별점은 잘 모르겠음']);
             const isFreshBothRsn = (r) => {
               const st = reasonStemOf(r);
               return !usedMatrixReasons.has(r) && !priorUsedRsnSet.has(r) && (!st || (!hasMatrixReasonOverlap(st) && !priorUsedRsnStemSet.has(st)));
@@ -4324,7 +4389,7 @@ export async function runKmacKbpiSurvey({
               candidates.find(r => isFreshRsnStem(r)) ||
               candidates.find(r => !usedMatrixReasons.has(r)) ||
               candidates[0] ||
-              fallbackReason;
+              safeFallbackReason;
 
             usedMatrixReasons.add(chosen);
             const rSt = reasonStemOf(chosen);
@@ -4437,10 +4502,10 @@ export async function runKmacKbpiSurvey({
                     if (isReasonWordRow) {
                       const prevRecScore = lastScoreByCol[safeCol] || 4;
                       const isPos = prevRecScore >= 4;
-                      const reasonText = pickColReasonText(safeCol, isPos, isPos ? plan.posReason : plan.neuReason);
+                      const reasonText = pickColReasonText(safeCol, isPos, isPos ? plan.posReason : plan.neuReason, Boolean(plan.hasPurchaseExp));
                       if (triggerInput(txtInp, reasonText)) filledTxt++;
                     } else if (isImageWordRow) {
-                      const adjText = pickColBrandAdjective(safeCol, plan.adjective);
+                      const adjText = pickColBrandAdjective(safeCol, plan.adjective, Boolean(plan.hasPurchaseExp));
                       if (triggerInput(txtInp, adjText)) filledTxt++;
                     } else if (isAttitudeRow11 && !plan.hasPurchaseExp) {
                       const cappedAtt = Math.min(3, Math.max(1, Number(plan.attitudeChoice || 2)));
@@ -4602,8 +4667,8 @@ export async function runKmacKbpiSurvey({
             const colGuess = idx % plans.length;
             const plan = getEffectivePlanForCol(colGuess);
             let val = /6-1|이유/.test(trTxt)
-              ? pickColReasonText(colGuess, true, plan.posReason)
-              : (/이미지|형용사|단어/.test(trTxt) ? pickColBrandAdjective(colGuess, plan.adjective) : plan.overallSatisfaction);
+              ? pickColReasonText(colGuess, Boolean(plan.hasPurchaseExp), plan.hasPurchaseExp ? plan.posReason : plan.neuReason, Boolean(plan.hasPurchaseExp))
+              : (/이미지|형용사|단어/.test(trTxt) ? pickColBrandAdjective(colGuess, plan.adjective, Boolean(plan.hasPurchaseExp)) : plan.overallSatisfaction);
             if (typeof val === 'string' && usedFallbackWords.has(val) && !/이미지|형용사|단어/.test(trTxt)) {
               val = `${val} 느낌`;
             }
@@ -4741,13 +4806,14 @@ export async function runKmacKbpiSurvey({
         }
 
         const firstTargetBrand = catState.firstRecalledBrand || catState.unaidedBrands?.[0] || catState.q4SelectedBrand || '';
+        const firstTargetSpoken = catState.firstRecalledSpoken || formatKbpiSpokenUnaidedBrand(firstTargetBrand, catState.categoryName) || firstTargetBrand;
         const firstTargetAkey = catState.firstRecalledAkey || catState.q4SelectedAkey || (
           typeof catState.lookupBrandAkey === 'function'
             ? catState.lookupBrandAkey(firstTargetBrand)
             : resolveOfficialBrandAkey(catState.industryKey, catState.categoryName, firstTargetBrand)
         );
 
-        const pickedQ4 = await activeTarget.evaluate(({ targetBrand, targetAkey, isNone, forceClick }) => {
+        const pickedQ4 = await activeTarget.evaluate(({ targetBrand, spokenTargetBrand, targetAkey, isNone, forceClick }) => {
           const normKey = (s) => String(s || '')
             .replace(/브랜드$/g, '')
             .replace(/[\s()[\]{}·•,./'"`’‘“”_-]+/g, '')
@@ -4824,7 +4890,7 @@ export async function runKmacKbpiSurvey({
               chosen.forLabel?.querySelector('input.input-etc') ||
               (/^ETC/i.test(chosen.akey) ? visQBox.querySelector('input.input-etc:not(:disabled)') : null);
             if (etcInp && !etcInp.disabled) {
-              const fillBrand = String(targetBrand || chosen.label || '').replace(/^기타.*$/, '').trim() || '주요 브랜드';
+              const fillBrand = String(spokenTargetBrand || targetBrand || chosen.label || '').replace(/^\d{1,2}\s*[.)]\s+/, '').replace(/^기타.*$/, '').trim() || '주요 브랜드';
               etcInp.focus();
               etcInp.value = fillBrand;
               etcInp.dispatchEvent(new Event('input', { bubbles: true }));
@@ -4845,6 +4911,7 @@ export async function runKmacKbpiSurvey({
           return { ok: false, label: '', akey: '' };
         }, {
           targetBrand: firstTargetBrand,
+          spokenTargetBrand: firstTargetSpoken,
           targetAkey: firstTargetAkey,
           isNone: catState.purchaseExp === '없음',
           forceClick: sameScreenStuckCount > 0
@@ -4976,12 +5043,13 @@ export async function runKmacKbpiSurvey({
       if (info.screenType === 'Q5_SAME_AS_Q4') {
         const catState = await getOrInitCategoryState(info.categoryName, info.industryKey, activeTarget);
         const firstPreferBrand = catState.firstRecalledBrand || catState.unaidedBrands?.[0] || catState.q4SelectedBrand || '';
+        const firstPreferSpoken = catState.firstRecalledSpoken || formatKbpiSpokenUnaidedBrand(firstPreferBrand, catState.categoryName) || firstPreferBrand;
         const firstPreferAkey = catState.q4SelectedAkey || catState.firstRecalledAkey || (
           typeof catState.lookupBrandAkey === 'function'
             ? catState.lookupBrandAkey(firstPreferBrand)
             : resolveOfficialBrandAkey(catState.industryKey, catState.categoryName, firstPreferBrand)
         );
-        const pickedQ5 = await activeTarget.evaluate(({ sameBrand, sameAkey, isNone, forceClick }) => {
+        const pickedQ5 = await activeTarget.evaluate(({ sameBrand, spokenPreferBrand, sameAkey, isNone, forceClick }) => {
           const normKey = (s) => String(s || '')
             .replace(/브랜드$/g, '')
             .replace(/[\s()[\]{}·•,./'"`’‘“”_-]+/g, '')
@@ -5048,7 +5116,7 @@ export async function runKmacKbpiSurvey({
               chosen.forLabel?.querySelector('input.input-etc') ||
               (/^ETC/i.test(chosen.akey) ? visQBox.querySelector('input.input-etc:not(:disabled)') : null);
             if (etcInp && !etcInp.disabled) {
-              const fillBrand = String(sameBrand || chosen.label || '').replace(/^기타.*$/, '').trim() || '주요 브랜드';
+              const fillBrand = String(spokenPreferBrand || sameBrand || chosen.label || '').replace(/^\d{1,2}\s*[.)]\s+/, '').replace(/^기타.*$/, '').trim() || '주요 브랜드';
               etcInp.focus();
               etcInp.value = fillBrand;
               etcInp.dispatchEvent(new Event('input', { bubbles: true }));
@@ -5064,6 +5132,7 @@ export async function runKmacKbpiSurvey({
           return '';
         }, {
           sameBrand: firstPreferBrand,
+          spokenPreferBrand: firstPreferSpoken,
           sameAkey: firstPreferAkey,
           isNone: catState.purchaseExp === '없음',
           forceClick: sameScreenStuckCount > 0

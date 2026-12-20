@@ -1630,7 +1630,32 @@ export function parseKbpiWorkbookAndMerge({
 
   let updatedCount = 0;
   const mergedList = [];
-  const seenActivePhonesInTab = new Set();
+
+  // 동일 계정 탭 내 중복 전화번호 우선순위 판별:
+  // 완료(rank 5)·완료직전(rank 4)·문항4대기(rank 3) 행이 최우선 소유권을 가지며,
+  // 미실행(대기/신상등록·스캔완료, rank <= 2) 행이 동일 전화번호를 공유하면 행 순서와 무관하게 '번호중복 제외(확인필요)'로 격리
+  const primaryWinnerSeqByPhone = new Map();
+  for (let r = headerRowIdx + 1; r < rawRows.length; r++) {
+    const row = rawRows[r];
+    if (!row || row[0] === '' || row[0] === null || row[0] === undefined) continue;
+    const seq = Number(row[0]);
+    if (!seq || isNaN(seq)) continue;
+    const rawUid = String(row[uidCol] || '').trim();
+    const prev = (rawUid && existingByUid.get(rawUid)) || existingBySeq.get(seq) || {};
+    const ph = normalizeKoreanPhone(row[phoneCol] || '').replace(/\D/g, '');
+    if (ph.length < 9) continue;
+    const stRaw = String(row[statusCol] || '').trim();
+    let sQs = 'ready';
+    if (stRaw === '완료') sQs = 'completed';
+    else if (/완료직전/.test(stRaw)) sQs = 'pilot_done';
+    else if (/문항4/.test(stRaw)) sQs = 'q4_wait';
+    else if (/신상등록|스캔완료/.test(stRaw)) sQs = 'scanned';
+    const effRank = Math.max(rankStatus(prev.quotaStatus, String(prev.status || '')), rankStatus(sQs, stRaw));
+    const curWin = primaryWinnerSeqByPhone.get(ph);
+    if (!curWin || effRank > curWin.rank) {
+      primaryWinnerSeqByPhone.set(ph, { seq, rank: effRank });
+    }
+  }
 
   for (let r = headerRowIdx + 1; r < rawRows.length; r++) {
     const row = rawRows[r];
@@ -1656,33 +1681,36 @@ export function parseKbpiWorkbookAndMerge({
     const finalId = String(rawFinalIdNum > 0 ? rawFinalIdNum : (prev?.finalId || '0'));
 
     const prevRank = rankStatus(prev.quotaStatus, String(prev.status || ''));
-    const isAlreadyRegisteredInCapi = prevRank >= 2 || /완료|신상등록|스캔완료|문항4/.test(rawSheetStatus);
-    const isDuplicateUnscannedPhone = Boolean(
-      !isAlreadyRegisteredInCapi &&
-      phoneDigits.length >= 9 &&
-      seenActivePhonesInTab.has(phoneDigits)
+    const sheetPrelimRank = rawSheetStatus === '완료'
+      ? 5
+      : (/완료직전/.test(rawSheetStatus) ? 4 : (/문항4/.test(rawSheetStatus) ? 3 : (/신상등록|스캔완료/.test(rawSheetStatus) ? 2 : 1)));
+    const effRowRank = Math.max(prevRank, sheetPrelimRank);
+    const phoneWinner = phoneDigits.length >= 9 ? primaryWinnerSeqByPhone.get(phoneDigits) : null;
+    // 미실행(rank <= 2: 대기 또는 신상등록·스캔완료) 행이 동일 탭 내 다른 활성/완료 행과 번호가 겹치면 번호중복 제외 처리
+    const isDuplicateUnexecutedPhone = Boolean(
+      effRowRank <= 2 &&
+      phoneWinner &&
+      phoneWinner.seq !== seq
     );
-    if (phoneDigits.length >= 9 && (!isDuplicateUnscannedPhone)) {
-      seenActivePhonesInTab.add(phoneDigits);
-    }
 
-    const isMissingPerson = (!name || !phone || !ageNum || isDuplicateUnscannedPhone);
-    const sheetStatus = isDuplicateUnscannedPhone
+    const isMissingPerson = (!name || !phone || !ageNum || isDuplicateUnexecutedPhone);
+    const prevHasScannedCats = Array.isArray(prev.categoryConfigs) && prev.categoryConfigs.filter(c => c && c.categoryName).length >= 15;
+    const sheetStatus = isDuplicateUnexecutedPhone
       ? '번호중복 제외(확인필요)'
       : ((!isMissingPerson && /빈칸|미할당|확인필요/.test(rawSheetStatus))
-          ? '대기'
+          ? (prevHasScannedCats ? '신상등록·스캔완료' : '대기')
           : rawSheetStatus);
 
     let sheetQuotaStatus = 'ready';
-    if (sheetStatus === '완료') sheetQuotaStatus = 'completed';
+    if (isDuplicateUnexecutedPhone) sheetQuotaStatus = 'excluded';
+    else if (sheetStatus === '완료') sheetQuotaStatus = 'completed';
     else if (/완료직전/.test(sheetStatus)) sheetQuotaStatus = 'pilot_done';
     else if (/문항4/.test(sheetStatus)) sheetQuotaStatus = 'q4_wait';
     else if (/신상등록|스캔완료/.test(sheetStatus)) sheetQuotaStatus = 'scanned';
     else if (isMissingPerson) sheetQuotaStatus = 'excluded';
 
     const sheetRank = rankStatus(sheetQuotaStatus, sheetStatus);
-    const prevHasScannedCats = Array.isArray(prev.categoryConfigs) && prev.categoryConfigs.filter(c => c && c.categoryName).length >= 15;
-    const isSheetRowUnscanned = !sheetStatus || /^(미할당|할당|대기)$/.test(sheetStatus) || /빈칸|확인필요/.test(rawSheetStatus);
+    const isSheetRowUnscanned = !isDuplicateUnexecutedPhone && (!sheetStatus || /^(미할당|할당|대기)$/.test(sheetStatus) || /빈칸|확인필요/.test(rawSheetStatus));
     const ignoreStaleSheetMetaAndBrands = (isSheetRowUnscanned && prevRank < 2) || (prevRank >= 5 && prevHasScannedCats);
     const prevWasBlankOrAgeChanged = prevRank < 2 && (
       !String(prev.name || '').trim() ||
@@ -1812,12 +1840,17 @@ export function parseKbpiWorkbookAndMerge({
 
     let resolvedQuotaStatus;
     let nextStatus;
-    if (isMissingPerson && sheetRank === 1 && prevRank === 1) {
+    if (isDuplicateUnexecutedPhone) {
+      resolvedQuotaStatus = 'excluded';
+      nextStatus = '번호중복 제외(확인필요)';
+    } else if (isMissingPerson && sheetRank === 1 && prevRank === 1) {
       resolvedQuotaStatus = 'excluded';
       nextStatus = (sheetStatus && !/^(대기|할당|미할당)$/.test(sheetStatus)) ? sheetStatus : '빈칸(해당 연령 없음)';
-    } else if (!isMissingPerson && prev.quotaStatus === 'excluded' && sheetRank === 1) {
-      resolvedQuotaStatus = 'ready';
-      nextStatus = (sheetStatus && !/빈칸|미할당/.test(sheetStatus)) ? sheetStatus : '대기';
+    } else if (!isMissingPerson && prev.quotaStatus === 'excluded' && sheetRank <= 2) {
+      resolvedQuotaStatus = prevHasScannedCats ? 'scanned' : 'ready';
+      nextStatus = prevHasScannedCats
+        ? '신상등록·스캔완료'
+        : ((sheetStatus && !/빈칸|미할당|확인필요/.test(sheetStatus)) ? sheetStatus : '대기');
     } else if (sheetRank > prevRank) {
       resolvedQuotaStatus = sheetQuotaStatus;
       nextStatus = sheetStatus;
@@ -2154,8 +2187,11 @@ export async function applyKbpiUsageRateSheetAcrossCampaigns({
         (Array.isArray(item.categoryConfigs) && item.categoryConfigs.some(c => Array.isArray(c?.q1Brands) && c.q1Brands.length > 0));
       if (refreshUnexecutedTopBrands && !isLockedExecuted && Array.isArray(item.categoryConfigs)) {
         item.categoryConfigs.forEach(cfg => {
-          if (cfg && cfg.categoryName && cfg.purchaseExp === '있음') {
-            cfg.topBrand = '';
+          if (cfg && cfg.categoryName) {
+            if (cfg.purchaseExp === '있음') {
+              cfg.topBrand = '';
+            }
+            cfg.channel = '';
           }
         });
       }

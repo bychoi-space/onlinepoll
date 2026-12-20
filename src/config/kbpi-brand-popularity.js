@@ -383,8 +383,16 @@ export const KBPI_PUBLIC_AWARENESS_BRANDS = {
   '브랜드치킨전문점': ['교촌치킨', 'BHC치킨', 'BBQ 치킨', '굽네치킨', '푸라닭', '60계치킨', '네네치킨']
 };
 
+function stripLeadingOptionNumber(raw = '') {
+  let s = String(raw || '').trim().replace(/^\d{1,2}\s*[.)]\s+/, '').trim();
+  if (/^\d{1,2}\s+(현대|기아|제네시스|메르세데스|벤츠|BMW|아우디|폭스바겐|볼보|렉서스|토요타|혼다|테슬라|포르쉐|르노|쉐보레|KGM|랜드로버|지프|포드|폴스타|미니|푸조|캐딜락|링컨|닛산|쌍용)(?=$|[\s(\-·/])/i.test(s)) {
+    s = s.replace(/^\d{1,2}\s+/, '').trim();
+  }
+  return s;
+}
+
 function normalizeBrandMatchKey(raw = '') {
-  return String(raw || '')
+  return stripLeadingOptionNumber(raw)
     .replace(/브랜드$/g, '')
     .replace(/[\s()[\]{}·•,./'"`’‘“”_-]+/g, '')
     .toLowerCase()
@@ -392,7 +400,7 @@ function normalizeBrandMatchKey(raw = '') {
 }
 
 export function isValidKbpiPurchasedBrandLabel(raw = '') {
-  const s = String(raw || '').trim();
+  const s = stripLeadingOptionNumber(raw);
   if (!s) return false;
   if (/^(있음|없음|예|아니오|o|x|yes|no|none|null|undefined|선택|-|\d+)$/i.test(s)) return false;
   if (KBPI_DEFUNCT_OR_OBSCURE_BRANDS.has(s)) return false;
@@ -400,7 +408,7 @@ export function isValidKbpiPurchasedBrandLabel(raw = '') {
 }
 
 export function extractAwarenessBrandRoot(raw = '') {
-  const clean = String(raw || '').trim();
+  const clean = stripLeadingOptionNumber(raw);
   if (!clean) return '';
   const withoutParens = clean.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim() || clean;
   const lower = withoutParens.toLowerCase();
@@ -411,6 +419,7 @@ export function extractAwarenessBrandRoot(raw = '') {
     [/^(매일우유|매일\b|상하목장)/, '매일'],
     [/^(남양유업|남양)/, '남양'],
     [/^(건국우유|건국)/, '건국'],
+    [/^(델몬트|롯데칠성\s*델몬트)/, '델몬트'],
     [/^(파스퇴르|롯데웰푸드|롯데칠성|롯데)/, '롯데'],
     [/^(연세우유|연세)/, '연세'],
     [/^(빙그레)/, '빙그레'],
@@ -418,6 +427,9 @@ export function extractAwarenessBrandRoot(raw = '') {
     [/^(종가|대상\s*종가집|대상웰라이프|청정원|대상\b)/, '대상종가'],
     [/^(베지밀|정식품)/, '베지밀'],
     [/^(삼육두유|삼육)/, '삼육'],
+    [/^(신영와코루|한국와코루|비너스|와코루)/, '와코루비너스'],
+    [/^(지도표|성경김)/, '성경김'],
+    [/^(더리얼|하림)/, '하림'],
     [/^(아이코스|iqos|필립모리스)/i, 'iqos'],
     [/^(lil\b|릴\b|kt&g)/i, 'lil'],
     [/^(glo\b|글로\b|bat\b)/i, 'glo'],
@@ -444,7 +456,6 @@ export function extractAwarenessBrandRoot(raw = '') {
     [/^(동원f&b|동원참치|동원샘물|동원)/i, '동원'],
     [/^(오뚜기)/, '오뚜기'],
     [/^(풀무원)/, '풀무원'],
-    [/^(하림)/, '하림'],
     [/^(경동나비엔|나비엔매직)/, '경동나비엔'],
     [/^(귀뚜라미)/, '귀뚜라미'],
     [/^(린나이)/, '린나이'],
@@ -551,7 +562,9 @@ export function rankKbpiBrandsByPublicAwareness(
 
   const isRegionalHospitalCat = cleanCat.includes('지역거점');
   const nonMetroHospitalRx = /영남대|동아대|부산대|울산대|전남대|충남대|경북대|조선대|계명대|파티마|동의대|대구한의대|동신대|원광대|대전대|청연/;
-  const femaleCentricRx = /스튜디오톰보이|미쏘|에블린|비너스|비비안|원더브라|와코루|솔브|섹시쿠키|샤빌|베리시|지그재그|에이블리|브랜디|퀸잇|이화여자대학교|구호|마인|타임|조이너스|데코|예츠/;
+  const strictFemaleOnlyBrandRx = /에블린|비너스|비비안|원더브라|와코루|솔브|섹시쿠키|샤빌|베리시|트라이엄프|르송|도로시와|감탄브라|엘레나|지노마스터|이너플로라|프로바이오틱스W|지노프레쉬|시크릿케어|여에스더\s*화이트|생유산균\s*이브|강남언니|바비톡|여신티켓/i;
+  const femaleCentricRx = /스튜디오톰보이|미쏘|지그재그|에이블리|브랜디|퀸잇|이화여자대학교|구호|마인|타임|조이너스|데코|예츠/;
+  const strictMaleOnlyBrandRx = /\bVICMAN\b|빅맨|제임스딘|스콜피오|제임스\s*캐슬러|우르오스|비오템\s*옴므|헤라\s*옴므|아이오페\s*맨|라네즈\s*옴므|랩시리즈|블루옴므|니베아\s*맨|포맨트|비레디/i;
   // 코드북 편집용 부연 표기('(구. ...)', 'OO(백미...)', 3중 슬래시 'A/B/C', 시리즈 병기 'X10, 20')는 깔끔한 공식 브랜드보다 후순위로 배치
   const verboseEditorialLabelRx = /\(\s*구\s*\.|\bOO\s*\(|(?:[^/]+\/){2,}|X10,\s*20/i;
 
@@ -571,8 +584,19 @@ export function rankKbpiBrandsByPublicAwareness(
       excludedFromRecall = true;
       rank += 1500;
     }
-    if (gen.startsWith('남') && femaleCentricRx.test(item.label) && !/언더웨어|여성/.test(cleanCat)) {
-      rank += 500;
+    if (gen.startsWith('남') && !/^여성/.test(cleanCat)) {
+      if (strictFemaleOnlyBrandRx.test(item.label)) {
+        excludedFromRecall = true;
+        rank += 2500;
+      } else if (femaleCentricRx.test(item.label)) {
+        rank += 600;
+      }
+    }
+    if (gen.startsWith('여') && !/^남성/.test(cleanCat)) {
+      if (strictMaleOnlyBrandRx.test(item.label)) {
+        excludedFromRecall = true;
+        rank += 2500;
+      }
     }
     if (excludedFromRecall) {
       rank += 5000;
@@ -582,19 +606,26 @@ export function rankKbpiBrandsByPublicAwareness(
 
   scored.sort((a, b) => (a.rank !== b.rank ? a.rank - b.rank : a.origIdx - b.origIdx));
 
-  // 모브랜드(root) 기준 중복 제거한 대표 대중 인지도 순 브랜드 추출 (미큐레이션 편집 부연표기 라벨만 후순위 배제)
+  // 모브랜드(root) + 부분문자열 기준 중복 제거한 대표 대중 인지도 순 브랜드 추출 (미큐레이션 편집 부연표기 라벨만 후순위 배제)
   const cleanAvailableCount = scored.filter(x => !x.excludedFromRecall && (!x.hasEditorialClutter || x.rank < 900)).length;
   const distinctMainstream = [];
   let curatedMainstreamCount = 0;
   const usedRoots = new Set();
   const usedNorms = new Set();
+  const hasNormSubstringOverlap = (n) => {
+    if (!n || n.length < 2) return false;
+    for (const prev of usedNorms) {
+      if (prev.length >= 2 && (n.includes(prev) || prev.includes(n))) return true;
+    }
+    return false;
+  };
 
   for (const item of scored) {
     if (item.excludedFromRecall) continue;
     if (item.hasEditorialClutter && item.rank >= 999 && cleanAvailableCount >= 4 && distinctMainstream.length < 4) continue;
     // 큐레이션이 존재하는 산업군(후보 4개 이상)에서는 큐레이션 등재 대중 브랜드만 상위 상기 풀에 우선 포함
     if (curated.length >= 4 && item.rank >= 999 && distinctMainstream.length >= 4) continue;
-    if (usedNorms.has(item.norm) || (item.root && usedRoots.has(item.root))) continue;
+    if (usedNorms.has(item.norm) || hasNormSubstringOverlap(item.norm) || (item.root && usedRoots.has(item.root))) continue;
     distinctMainstream.push(item.label);
     if (item.rank < 900) curatedMainstreamCount++;
     usedNorms.add(item.norm);
@@ -647,20 +678,26 @@ export function rankKbpiBrandsByPublicAwareness(
 /**
  * 산업군별 시장 집중도에 맞춘 1-1(최초상기) 후보 폭 및 자연 분산 가중치 산출
  * - 과자·아이스크림·라면·치킨·음료·화장품·의류·금융 등 다브랜드 소비재는 1위(예: 새우깡) 쏠림을 막고 상위 6~10개 대표 브랜드로 고르게 분산
- * - TV·세탁기·냉장고·이동통신·배달앱 등 실제 복점/과점 업종은 검증된 상위 2~3개 리더 안에서만 균형 배분 (영세·비주류 브랜드 유입 0%)
+ * - 스마트폰(갤럭시/아이폰)·밥솥(쿠쿠/쿠첸)·TV·세탁기·냉장고 등 실제 복점/과점 업종은 검증된 상위 2~3개 리더 안에서만 균형 배분 (샤오미 홍미노트 등 비주류 1-1 유입 0%)
  */
 function resolveTop1DistributionSpec(categoryName = '', poolLen = 3, curatedCount = 0) {
   const c = String(categoryName || '').replace(/브랜드$/g, '').trim();
   const effMain = curatedCount >= 2 ? Math.min(poolLen, curatedCount) : Math.min(poolLen, 4);
 
-  // 1) 대표 2강 복점 가전 (삼성/LG 외 영세 브랜드 최초상기 차단)
-  if (/^TV$|드럼세탁기|냉장고|에어컨|의류건조기/.test(c)) {
+  // 1) 대표 2강 복점 업종 (갤럭시/아이폰, 쿠쿠/쿠첸, 삼성/LG 대형가전 — 외산·영세 비주류 브랜드 1-1 최초상기 차단)
+  if (/^TV$|드럼세탁기|냉장고|에어컨|의류건조기|스마트폰|밥솥/.test(c)) {
     const depth = Math.min(2, effMain);
-    return { depth, weights: [53, 47].slice(0, depth) };
+    return { depth, weights: [54, 46].slice(0, depth) };
   }
 
-  // 2) 대표 3강 과점 업종 (통신 3사, 인터넷은행 3사, 배달앱 3사, 베이커리 빅3 등)
-  if (/김치냉장고|의류관리기|스마트폰|블루투스이어폰|스마트워치|이동통신|인터넷전문은행|배달앱|가상자산거래소|베이커리|위성방송/.test(c)) {
+  // 2-A) 양강 주도 + 3위 소수 업종 (에어팟/버즈, 애플워치/갤럭시워치, 대한항공/아시아나항공)
+  if (/블루투스이어폰|스마트워치|항공\(FSC\)/.test(c)) {
+    const depth = Math.min(3, effMain);
+    return { depth, weights: [48, 42, 10].slice(0, depth) };
+  }
+
+  // 2-B) 대표 3강 과점 업종 (통신 3사, 인터넷은행 3사, 배달앱 3사, 베이커리 빅3, 테마파크 빅3 등)
+  if (/김치냉장고|의류관리기|이동통신|인터넷전문은행|배달앱|가상자산거래소|베이커리|위성방송|테마파크|워터파크/.test(c)) {
     const depth = Math.min(3, effMain);
     return { depth, weights: [41, 35, 24].slice(0, depth) };
   }
@@ -696,6 +733,8 @@ export function selectKbpiAwarenessRecallBrands(
     preferredFirstBrand = ''
   } = {}
 ) {
+  const cleanCat = String(categoryName || '').replace(/브랜드$/g, '').trim();
+  const gen = String(gender || '').trim();
   const { rankedAll, rankedDistinctAll, mainstreamPool, curatedMainstreamCount } = rankKbpiBrandsByPublicAwareness(availableBrands, {
     categoryName,
     region,
@@ -743,10 +782,33 @@ export function selectKbpiAwarenessRecallBrands(
     weight: RANK_WEIGHTS[origRank] ?? 2
   }));
 
-  // 0) 구글 시트 '구입경험N'에 구입 브랜드명(preferredFirstBrand)이 명시된 경우 해당 공식 브랜드를 1-1 최초상기로 고정!
+  const isGenderConflictPref = (label = '') => {
+    if (gen.startsWith('남') && !/^여성/.test(cleanCat) && /에블린|비너스|비비안|원더브라|와코루|솔브|섹시쿠키|샤빌|베리시|트라이엄프|르송|도로시와|감탄브라|엘레나|지노마스터|이너플로라|프로바이오틱스W|지노프레쉬|시크릿케어|여에스더\s*화이트|생유산균\s*이브|강남언니|바비톡|여신티켓/i.test(label)) {
+      return true;
+    }
+    if (gen.startsWith('여') && !/^남성/.test(cleanCat) && /\bVICMAN\b|빅맨|제임스딘|스콜피오|제임스\s*캐슬러|우르오스|비오템\s*옴므|헤라\s*옴므|아이오페\s*맨|라네즈\s*옴므|랩시리즈|블루옴므|니베아\s*맨|포맨트|비레디/i.test(label)) {
+      return true;
+    }
+    return false;
+  };
+
+  const pruneRemainingAgainst = (pickedLabel = '') => {
+    const pNorm = normalizeBrandMatchKey(pickedLabel);
+    const pRoot = extractAwarenessBrandRoot(pickedLabel);
+    remaining = remaining.filter(item => {
+      const inorm = normalizeBrandMatchKey(item.brand);
+      const iroot = extractAwarenessBrandRoot(item.brand);
+      if (inorm === pNorm) return false;
+      if (pNorm.length >= 2 && inorm.length >= 2 && (inorm.includes(pNorm) || pNorm.includes(inorm))) return false;
+      if (pRoot && iroot === pRoot) return false;
+      return true;
+    });
+  };
+
+  // 0) 구글 시트 '구입경험N'에 구입 브랜드명(preferredFirstBrand)이 명시된 경우 해당 공식 브랜드를 1-1 최초상기로 고정! (단, 성별 역전 브랜드는 자동 배제)
   let firstPicked = null;
-  if (isValidKbpiPurchasedBrandLabel(preferredFirstBrand)) {
-    const prefTrim = String(preferredFirstBrand).trim();
+  if (isValidKbpiPurchasedBrandLabel(preferredFirstBrand) && !isGenderConflictPref(preferredFirstBrand)) {
+    const prefTrim = stripLeadingOptionNumber(preferredFirstBrand);
     const prefNorm = normalizeBrandMatchKey(prefTrim);
     const matchedLabel = rankedAll.find(b => b === prefTrim) ||
       rankedAll.find(b => normalizeBrandMatchKey(b) === prefNorm) ||
@@ -754,15 +816,9 @@ export function selectKbpiAwarenessRecallBrands(
         const bn = normalizeBrandMatchKey(b);
         return bn.length >= 2 && prefNorm.length >= 2 && (bn.includes(prefNorm) || prefNorm.includes(bn));
       });
-    if (matchedLabel) {
-      const matchedNorm = normalizeBrandMatchKey(matchedLabel);
-      const matchedRoot = extractAwarenessBrandRoot(matchedLabel);
+    if (matchedLabel && !isGenderConflictPref(matchedLabel)) {
       firstPicked = { brand: matchedLabel, origRank: -1, weight: 999 };
-      remaining = remaining.filter(item => {
-        const inorm = normalizeBrandMatchKey(item.brand);
-        const iroot = extractAwarenessBrandRoot(item.brand);
-        return inorm !== matchedNorm && (!matchedRoot || iroot !== matchedRoot);
-      });
+      pruneRemainingAgainst(matchedLabel);
     }
   }
 
@@ -775,10 +831,10 @@ export function selectKbpiAwarenessRecallBrands(
       top1Spec.weights.slice(0, firstCandidatesCount)
     );
     firstPicked = remaining[firstIdx];
-    remaining.splice(firstIdx, 1);
+    pruneRemainingAgainst(firstPicked.brand);
   }
 
-  // 2) 1-2, 1-3, 1-4 브랜드 선택: 남은 상위 대중 브랜드에서 비복원 가중 추출 (응답자마다 상기 순서도 자연스럽게 변주)
+  // 2) 1-2, 1-3, 1-4 브랜드 선택: 남은 상위 대중 브랜드에서 비복원 가중 추출 (부분문자열·어근 충돌 원천 차단)
   const targetFollowCount = Math.max(0, Math.min(4, Math.max(topPool.length, remaining.length + 1)) - 1);
   const followPicked = [];
   while (followPicked.length < targetFollowCount && remaining.length > 0) {
@@ -786,8 +842,9 @@ export function selectKbpiAwarenessRecallBrands(
       remaining,
       remaining.map(item => item.weight)
     );
-    followPicked.push(remaining[nextIdx]);
-    remaining.splice(nextIdx, 1);
+    const chosenItem = remaining[nextIdx];
+    followPicked.push(chosenItem);
+    pruneRemainingAgainst(chosenItem.brand);
   }
   if (rng() < 0.42) {
     followPicked.sort((a, b) => a.origRank - b.origRank);

@@ -339,7 +339,8 @@ const TEEN_HARD_NONE_KEYWORDS = [
 const MALE_HARD_NONE_CATEGORIES = new Set([
   '여성화장품',
   '여성정장구두',
-  '여성유산균(질건강유산균)'
+  '여성유산균(질건강유산균)',
+  '미용의료 플랫폼'
 ]);
 
 const FEMALE_HARD_NONE_CATEGORIES = new Set([
@@ -435,9 +436,9 @@ export function describeKbpiCategoryDemographicRule(categoryName = '') {
   if (/은퇴설계|시니어|프라이빗뱅킹|임플란트|척추의료/.test(cat)) {
     rules.push('50~60대 우선 배정');
   } else if (/스마트학습|초등교육|유아교육|어린이|유모차/.test(cat)) {
-    rules.push('유자녀 기혼 우선 배정');
+    rules.push('유자녀 기혼 전용');
   } else if (/학원|중고등교재|학생교복|문제\s*풀이/.test(cat) && !/외국어/.test(cat)) {
-    rules.push('10대 학생·학부모 우선 배정');
+    rules.push('10대 학생·유자녀 학부모 전용');
   } else if (/리셀|한정판|팬덤|e-Sports|가상자산|카셰어링/.test(cat)) {
     rules.push('10~30대 우선 배정');
   } else if (/페인트|창호|벽지|바닥재|욕실|아파트|식기세척기|음식물처리기/.test(cat)) {
@@ -447,13 +448,27 @@ export function describeKbpiCategoryDemographicRule(categoryName = '') {
 }
 
 /**
- * 특정 응답자(연령·성별)에게 물리적/법적으로 구입경험이 100% 불가한 품목인지 판정
+ * 특정 응답자(연령·성별·혼인·자녀·학생여부)에게 물리적/논리적으로 구입경험이 100% 불가한 품목인지 판정
+ * - ZQ1~ZQ5_2 통계 배경변인(미혼/자녀 해당사항 없음/대학생)과 앞선 구입경험 응답 간의 모순을 원천 차단
  */
-export function isHardNoneForRespondent(categoryName = '', { age = 30, ageGroup = '', gender = '', teenAutoNone = true } = {}) {
+export function isHardNoneForRespondent(
+  categoryName = '',
+  {
+    age = 30,
+    ceoAge,
+    ageGroup = '',
+    gender = '',
+    ceoGender = '',
+    maritalStatus = '',
+    childrenCount = '',
+    job = '',
+    teenAutoNone = true
+  } = {}
+) {
   const cleanCat = String(categoryName || '').trim();
   const stripped = cleanCat.replace(/브랜드$/g, '').trim();
-  const effAge = Number(age || 30);
-  const cleanGender = String(gender || '').trim();
+  const effAge = Number(age || ceoAge || 30);
+  const cleanGender = String(gender || ceoGender || '').trim();
   const isTeen = String(ageGroup || '').includes('10대') || (effAge > 0 && effAge <= 19);
 
   if (isTeen && teenAutoNone !== false) {
@@ -467,6 +482,28 @@ export function isHardNoneForRespondent(categoryName = '', { age = 30, ageGroup 
   if (cleanGender.startsWith('여') && (FEMALE_HARD_NONE_CATEGORIES.has(cleanCat) || FEMALE_HARD_NONE_CATEGORIES.has(stripped))) {
     return true;
   }
+
+  // 성인(20세+)인데 미혼/비혼이거나 자녀가 '해당사항 없음(0명)'으로 확정된 경우:
+  // 유모차·유아교육·초등교육·학생교복·중고등교재·스마트학습 '있음' 배정 원천 차단 (ZQ5·ZQ5_2와 100% 정합)
+  const marTrim = String(maritalStatus || '').trim();
+  const childTrim = String(childrenCount || '').trim();
+  const explicitlyChildless =
+    /^(미혼|비혼)$/.test(marTrim) ||
+    (childTrim !== '' && /해당\s*사항\s*없음|해당없음|없음|^0(?:\.0+)?$/.test(childTrim));
+  if (!isTeen && effAge >= 20 && explicitlyChildless) {
+    if (/유모차|유아교육|초등교육|학생교복|중고등교재|스마트학습/.test(cleanCat)) {
+      return true;
+    }
+  }
+
+  // 미혼 대학생(25세 이하)인 경우: 자동차 부품·정비 및 주거 시공·시니어·은퇴설계 품목 '있음' 원천 차단
+  const jobTrim = String(job || '').trim();
+  if (effAge <= 25 && /대학생/.test(jobTrim) && (!marTrim || /미혼|비혼/.test(marTrim))) {
+    if (/엔진오일|승용차타이어|타이어전문점|자동차배터리|요소수|자동차정비|보일러|창호재|벽지|가정용바닥재|친환경페인트|욕실리모델링|욕실위생도기|환기청정기|프리미엄아파트|임플란트|시니어|은퇴설계|프라이빗뱅킹/.test(cleanCat)) {
+      return true;
+    }
+  }
+
   return false;
 }
 
@@ -615,9 +652,14 @@ export function applyRealisticUsageRatesAcrossQuotaDb(
     return false;
   };
 
-  // 카테고리별 전체 출제 슬롯 수집
+  // 카테고리별 전체 출제 슬롯 수집 (번호중복 제외·빈칸 제외 행은 활성 모수에서 분리)
   const occurrencesByCat = new Map();
   quotaDb.forEach((row, rIdx) => {
+    const qs = String(row?.quotaStatus || '').trim();
+    const st = String(row?.status || '').trim();
+    if (qs === 'excluded' || /번호중복\s*제외|빈칸/.test(st)) {
+      return;
+    }
     const rowSeq = Number(row?.seq || row?.index || (rIdx + 1));
     const rowKey = `${row?.loginId || ''}_${row?.uid || rowSeq}`;
     const inTargetScope = !targetSeqSet || targetSeqSet.has(rowSeq);
