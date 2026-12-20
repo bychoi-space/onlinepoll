@@ -560,7 +560,7 @@ export function rankKbpiBrandsByPublicAwareness(
     let excludedFromRecall = KBPI_DEFUNCT_OR_OBSCURE_BRANDS.has(item.label);
     const hasEditorialClutter = verboseEditorialLabelRx.test(item.label);
 
-    if (hasEditorialClutter) {
+    if (hasEditorialClutter && rank >= 999) {
       rank += 45;
     }
     if (isMetro && METRO_EXCLUDED_REGIONAL_BRANDS.has(item.label)) {
@@ -582,19 +582,21 @@ export function rankKbpiBrandsByPublicAwareness(
 
   scored.sort((a, b) => (a.rank !== b.rank ? a.rank - b.rank : a.origIdx - b.origIdx));
 
-  // 모브랜드(root) 기준 중복 제거한 대표 대중 인지도 순 브랜드 추출 (깔끔한 공식 브랜드가 4개 이상이면 편집 부연표기 라벨은 상위 비보조 풀에서 후순위 배제)
-  const cleanAvailableCount = scored.filter(x => !x.excludedFromRecall && !x.hasEditorialClutter).length;
+  // 모브랜드(root) 기준 중복 제거한 대표 대중 인지도 순 브랜드 추출 (미큐레이션 편집 부연표기 라벨만 후순위 배제)
+  const cleanAvailableCount = scored.filter(x => !x.excludedFromRecall && (!x.hasEditorialClutter || x.rank < 900)).length;
   const distinctMainstream = [];
+  let curatedMainstreamCount = 0;
   const usedRoots = new Set();
   const usedNorms = new Set();
 
   for (const item of scored) {
     if (item.excludedFromRecall) continue;
-    if (item.hasEditorialClutter && cleanAvailableCount >= 4 && distinctMainstream.length < 4) continue;
-    // 큐레이션이 존재하는 산업군(후보 5개 이상)에서는 큐레이션 등재 대중 브랜드만 상위 상기 풀에 우선 포함
+    if (item.hasEditorialClutter && item.rank >= 999 && cleanAvailableCount >= 4 && distinctMainstream.length < 4) continue;
+    // 큐레이션이 존재하는 산업군(후보 4개 이상)에서는 큐레이션 등재 대중 브랜드만 상위 상기 풀에 우선 포함
     if (curated.length >= 4 && item.rank >= 999 && distinctMainstream.length >= 4) continue;
     if (usedNorms.has(item.norm) || (item.root && usedRoots.has(item.root))) continue;
     distinctMainstream.push(item.label);
+    if (item.rank < 900) curatedMainstreamCount++;
     usedNorms.add(item.norm);
     if (item.root) usedRoots.add(item.root);
   }
@@ -605,6 +607,7 @@ export function rankKbpiBrandsByPublicAwareness(
       if (distinctMainstream.length >= 4) break;
       if (item.excludedFromRecall || usedNorms.has(item.norm)) continue;
       distinctMainstream.push(item.label);
+      if (item.rank < 900) curatedMainstreamCount++;
       usedNorms.add(item.norm);
     }
   }
@@ -636,16 +639,51 @@ export function rankKbpiBrandsByPublicAwareness(
   return {
     rankedAll: scored.map(s => s.label),
     rankedDistinctAll,
-    mainstreamPool: distinctMainstream
+    mainstreamPool: distinctMainstream,
+    curatedMainstreamCount
   };
 }
 
 /**
+ * 산업군별 시장 집중도에 맞춘 1-1(최초상기) 후보 폭 및 자연 분산 가중치 산출
+ * - 과자·아이스크림·라면·치킨·음료·화장품·의류·금융 등 다브랜드 소비재는 1위(예: 새우깡) 쏠림을 막고 상위 6~10개 대표 브랜드로 고르게 분산
+ * - TV·세탁기·냉장고·이동통신·배달앱 등 실제 복점/과점 업종은 검증된 상위 2~3개 리더 안에서만 균형 배분 (영세·비주류 브랜드 유입 0%)
+ */
+function resolveTop1DistributionSpec(categoryName = '', poolLen = 3, curatedCount = 0) {
+  const c = String(categoryName || '').replace(/브랜드$/g, '').trim();
+  const effMain = curatedCount >= 2 ? Math.min(poolLen, curatedCount) : Math.min(poolLen, 4);
+
+  // 1) 대표 2강 복점 가전 (삼성/LG 외 영세 브랜드 최초상기 차단)
+  if (/^TV$|드럼세탁기|냉장고|에어컨|의류건조기/.test(c)) {
+    const depth = Math.min(2, effMain);
+    return { depth, weights: [53, 47].slice(0, depth) };
+  }
+
+  // 2) 대표 3강 과점 업종 (통신 3사, 인터넷은행 3사, 배달앱 3사, 베이커리 빅3 등)
+  if (/김치냉장고|의류관리기|스마트폰|블루투스이어폰|스마트워치|이동통신|인터넷전문은행|배달앱|가상자산거래소|베이커리|위성방송/.test(c)) {
+    const depth = Math.min(3, effMain);
+    return { depth, weights: [41, 35, 24].slice(0, depth) };
+  }
+
+  // 3) 다브랜드 일상 소비재 (과자, 아이스크림, 라면, 치킨, 음료, 주류, 유제품, 패션, 뷰티 등 — 상위 최대 9~10개 유명 브랜드 고른 분산)
+  if (/과자|아이스크림|국물라면|비빔\/볶음라면|치킨|피자|패스트푸드|커피전문점|패밀리레스토랑|맥주|소주|주스|탄산음료|우유|가공우유|요구르트|요거트|생수|두유|김치|냉동만두|즉석밥|참치캔|조미김|수산가공식품|농산물|축산물|수산물|운동화|캐주얼화|스포츠웨어|아웃도어|캐주얼웨어|비즈니스캐주얼|SPA|언더웨어|정장|스킨케어|색조화장품|여성화장품|남성화장품|향수|샴푸|탈모샴푸|치약|칫솔/.test(c)) {
+    const depth = Math.min(10, effMain);
+    return { depth, weights: [19, 16, 14, 12, 10, 8, 7, 6, 4, 4].slice(0, depth) };
+  }
+
+  // 4) 중다브랜드 금융·의약·건강·유통·호텔·병원·주거·생활용품 (상위 최대 6~7개 유명 브랜드 분산)
+  if (effMain >= 6) {
+    const depth = Math.min(7, effMain);
+    return { depth, weights: [24, 20, 17, 13, 10, 9, 7].slice(0, depth) };
+  }
+
+  // 5) 그 외 일반 산업군 (상위 최대 5개 대중 브랜드 내 완만한 분산)
+  const depth = Math.min(5, effMain);
+  return { depth, weights: [31, 25, 19, 14, 11].slice(0, depth) };
+}
+
+/**
  * [핵심] 문항 1(1-1~1-4) 비보조 상기를 위한 대중 인지도 가중치 추출기
- * - 1-1(최초상기 = 문항 4 최근구입 = 문항 5 향후선호): 반드시 대중 인지도 최상위 리더(Top 1~3, 가중치 155 : 65 : 16) 중에서만 선택!
- *   -> 베이커리는 파리바게뜨/뚜레쥬르(~93%), 배달앱은 배달의민족/쿠팡이츠/요기요(100%), TV는 삼성전자/LG전자(~96%) 보장
- * - 1-2 ~ 1-4: 남은 상위 대중 브랜드 풀(최대 상위 6개)에서 인지도 순 가중치(155 : 65 : 24 : 9 : 4 : 2)로 비복원 추출!
- *   -> 배민 ➔ 쿠팡이츠 ➔ 요기요, 파리바게뜨 ➔ 뚜레쥬르 ➔ 성심당 순의 자연스러운 대중 인지도 흐름 형성
  */
 export function selectKbpiAwarenessRecallBrands(
   availableBrands = [],
@@ -658,7 +696,7 @@ export function selectKbpiAwarenessRecallBrands(
     preferredFirstBrand = ''
   } = {}
 ) {
-  const { rankedAll, rankedDistinctAll, mainstreamPool } = rankKbpiBrandsByPublicAwareness(availableBrands, {
+  const { rankedAll, rankedDistinctAll, mainstreamPool, curatedMainstreamCount } = rankKbpiBrandsByPublicAwareness(availableBrands, {
     categoryName,
     region,
     gender
@@ -668,8 +706,11 @@ export function selectKbpiAwarenessRecallBrands(
     return { unaidedBrands: [], allDistinctBrands: [] };
   }
 
-  // 동일 응답자에게 완전히 동일한 품목명(예: NGO 복수 코드)이 재출제된 경우에만 이전에 1-1로 쓴 브랜드를 한 칸 뒤로 완만히 조정
-  let topPool = mainstreamPool.slice(0, Math.min(6, mainstreamPool.length));
+  const maxTopPoolSize = Math.min(
+    mainstreamPool.length,
+    Math.max(6, Math.min(10, curatedMainstreamCount || 6))
+  );
+  let topPool = mainstreamPool.slice(0, maxTopPoolSize);
   if (priorSameCategoryNorms && priorSameCategoryNorms.size > 0 && topPool.length >= 4) {
     const unusedInSameCat = topPool.filter(b => !priorSameCategoryNorms.has(normalizeBrandMatchKey(b)));
     const usedInSameCat = topPool.filter(b => priorSameCategoryNorms.has(normalizeBrandMatchKey(b)));
@@ -678,13 +719,12 @@ export function selectKbpiAwarenessRecallBrands(
     }
   }
 
-  const RANK_WEIGHTS = [220, 150, 42, 12, 4, 1];
-  const TOP1_WEIGHTS = [165, 75, 16];
+  const RANK_WEIGHTS = [24, 20, 17, 14, 11, 9, 7, 5, 4, 3];
 
   const pickWeightedIndex = (candidates, weights) => {
     let total = 0;
     const effWeights = candidates.map((_, idx) => {
-      const w = weights[idx] ?? 1;
+      const w = weights[idx] ?? 2;
       total += w;
       return w;
     });
@@ -700,7 +740,7 @@ export function selectKbpiAwarenessRecallBrands(
   let remaining = topPool.map((brand, origRank) => ({
     brand,
     origRank,
-    weight: RANK_WEIGHTS[origRank] ?? 1
+    weight: RANK_WEIGHTS[origRank] ?? 2
   }));
 
   // 0) 구글 시트 '구입경험N'에 구입 브랜드명(preferredFirstBrand)이 명시된 경우 해당 공식 브랜드를 1-1 최초상기로 고정!
@@ -726,18 +766,19 @@ export function selectKbpiAwarenessRecallBrands(
     }
   }
 
-  // 1) 1-1 최초상기 브랜드 선택: 시트 지정값이 없으면 상위 3개 리더(보기가 2개뿐이면 2개) 내에서만 가중 추출
+  // 1) 1-1 최초상기 브랜드 선택: 품목 특성에 맞춘 상위 대표 브랜드 풀에서 자연 분산 추출
   if (!firstPicked) {
-    const firstCandidatesCount = Math.min(3, remaining.length);
+    const top1Spec = resolveTop1DistributionSpec(categoryName, remaining.length, curatedMainstreamCount);
+    const firstCandidatesCount = Math.max(1, Math.min(top1Spec.depth, remaining.length));
     const firstIdx = pickWeightedIndex(
       remaining.slice(0, firstCandidatesCount),
-      TOP1_WEIGHTS.slice(0, firstCandidatesCount)
+      top1Spec.weights.slice(0, firstCandidatesCount)
     );
     firstPicked = remaining[firstIdx];
     remaining.splice(firstIdx, 1);
   }
 
-  // 2) 1-2, 1-3, 1-4 브랜드 선택: 남은 상위 대중 브랜드에서 인지도 가중치로 비복원 추출한 뒤 대중 인지도 순(origRank) 정렬!
+  // 2) 1-2, 1-3, 1-4 브랜드 선택: 남은 상위 대중 브랜드에서 비복원 가중 추출 (응답자마다 상기 순서도 자연스럽게 변주)
   const targetFollowCount = Math.max(0, Math.min(4, Math.max(topPool.length, remaining.length + 1)) - 1);
   const followPicked = [];
   while (followPicked.length < targetFollowCount && remaining.length > 0) {
@@ -748,7 +789,9 @@ export function selectKbpiAwarenessRecallBrands(
     followPicked.push(remaining[nextIdx]);
     remaining.splice(nextIdx, 1);
   }
-  followPicked.sort((a, b) => a.origRank - b.origRank);
+  if (rng() < 0.42) {
+    followPicked.sort((a, b) => a.origRank - b.origRank);
+  }
 
   const selectedUnaided = [firstPicked.brand, ...followPicked.map(x => x.brand)];
 

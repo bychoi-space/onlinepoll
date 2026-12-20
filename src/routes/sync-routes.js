@@ -1108,7 +1108,8 @@ export function registerSyncRoutes({
           sheetUrl: campaign.googleSheetUrl || KBPI_DEFAULT_SHEET_URL,
           baseOverrides: prevRateOverrides,
           quotasDir,
-          syncBackToGoogleSheet: true
+          syncBackToGoogleSheet: true,
+          refreshUnexecutedTopBrands: Boolean(req.body?.refreshUnexecutedTopBrands)
         });
         for (const upd of (applied.updatedCampaigns || [])) {
           const targetCamp = CampaignStore.getCampaignById(upd.campaignId);

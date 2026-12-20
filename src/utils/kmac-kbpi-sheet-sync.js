@@ -2094,7 +2094,8 @@ export async function applyKbpiUsageRateSheetAcrossCampaigns({
   rateTabName = KBPI_USAGE_RATE_TAB_NAME,
   baseOverrides = null,
   quotasDir = null,
-  syncBackToGoogleSheet = true
+  syncBackToGoogleSheet = true,
+  refreshUnexecutedTopBrands = false
 } = {}) {
   const exportUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/export?format=xlsx&ts=${Date.now()}`;
   const res = await fetch(exportUrl, { redirect: 'follow' });
@@ -2145,6 +2146,19 @@ export async function applyKbpiUsageRateSheetAcrossCampaigns({
   const syncedTabs = [];
   for (const [, entry] of mergedByCampId.entries()) {
     entry.quotaDatabase.forEach(item => {
+      const isLockedExecuted =
+        item.quotaStatus === 'completed' ||
+        item.quotaStatus === 'pilot_done' ||
+        item.status === '완료' ||
+        /완료직전/.test(String(item.status || '')) ||
+        (Array.isArray(item.categoryConfigs) && item.categoryConfigs.some(c => Array.isArray(c?.q1Brands) && c.q1Brands.length > 0));
+      if (refreshUnexecutedTopBrands && !isLockedExecuted && Array.isArray(item.categoryConfigs)) {
+        item.categoryConfigs.forEach(cfg => {
+          if (cfg && cfg.categoryName && cfg.purchaseExp === '있음') {
+            cfg.topBrand = '';
+          }
+        });
+      }
       item.categoryConfigs = normalizeCategoryConfigs(item.categoryConfigs || [], 20, item);
     });
     if (quotasDir && entry.quotaDatabase.length > 0) {
