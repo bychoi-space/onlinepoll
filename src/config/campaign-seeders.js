@@ -239,6 +239,28 @@ export function seedInitialCampaigns({
         requirePhone: false,
         title: '2025년 기준 에너지총조사 [건물 · 시트2] - 700199 (인천 서해구 / 선정 26건 · 연락처 확보 21건)',
         description: '한국리서치 TAPI(2026-89-0342C) 건물 부문 조사 · 시트2 인천 서해구 제1종·제2종근린생활시설 (본표본 12 + 예비표본 14 = 선정 26건 · 연락처 확보 21건 우선 자동체크 및 시트2 실시간 동기화 지원)'
+      },
+      {
+        id: 'camp_hrc_energy_701341',
+        loginId: '701341',
+        surveyorName: '박순애',
+        filePrefix: 'quota_hrc_energy_2025_701341_박순애',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=863622044#gid=863622044',
+        requirePhone: true,
+        hrcEnergyPolicy: {
+          preserveExistingInputs: true,
+          prioritizeSelectedOverReplacement: true,
+          pacingMode: 'human',
+          buildingTargetLoiMinutes: 8.5,
+          buildingMinLoiMinutes: 7.0,
+          buildingMaxLoiMinutes: 10.0,
+          commercialTargetLoiMinutes: 3.5,
+          interSurveyDelayMinSec: 10,
+          interSurveyDelayMaxSec: 24
+        },
+        title: '2025년 기준 에너지총조사 [건물 · 시트2] - 701341 (박순애 · 대구 달성/경북 고령·성주 / 선정 24건 · 7~10분 차등 페이싱)',
+        description: '에너지총조사.com 참여번호(HXX-8XX-XXX) 직결 건물 부문 조사 · 시트2 대구 달성군 20건 + 경북 고령·성주군 4건 (본표본 24건 · 연락처 24건 완비 · 설문별 7분~10분 차등 분산 페이싱 적용)'
       }
     ];
 
@@ -249,7 +271,8 @@ export function seedInitialCampaigns({
       'contractPowerKw', 'd21Raw', 'd21UseGas', 'estimatedGrossAreaM2', 'actualGrossAreaM2', 'guideFromSheet',
       'selectionType', 'cellPriority', 'cellKey', 'quotaCode1', 'quotaCode2',
       'giftSigned', 'giftBrand', 'giftValue', 'giftSignerName', 'giftSignerPhone', 'giftStyleLabel',
-      'ceilingHeightM', 'phoneDuplicateWarning'
+      'ceilingHeightM', 'phoneDuplicateWarning',
+      'participationCode', 'targetLoiSec', 'targetLoiMinutes', 'targetLoiLabel'
     ];
 
     let sheetGuideOverlay = {};
@@ -321,14 +344,15 @@ export function seedInitialCampaigns({
               }
             }
             const isDone = (['800715', '800164', '800173'].includes(uidStr) || item.status === '완료' || item.quotaStatus === 'completed');
+            const hasPartCode = Boolean(item.participationCode);
             return {
               ...item,
               index: item.index || idx + 1,
               seq: item.seq || idx + 1,
               companyName: item.buildingName || item.companyName || `건물_${uidStr}`,
               ceoName: item.contactName || item.giftSignerName || item.ceoName || '관리소장',
-              slotUrl: `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${uidStr}&page=1`,
-              surveyUrl: `https://tapi.hrcglobal.com/q260342/Survey4?pid=${uidStr}&page=1`,
+              slotUrl: hasPartCode ? 'https://rpssurvey.hrcglobal.com/?qn=q260344L' : `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${uidStr}&page=1`,
+              surveyUrl: hasPartCode ? 'https://rpssurvey.hrcglobal.com/?qn=q260344L' : `https://tapi.hrcglobal.com/q260342/Survey4?pid=${uidStr}&page=1`,
               status: isDone ? '완료' : (item.status || '대기'),
               quotaStatus: isDone ? 'completed' : (item.quotaStatus || 'ready'),
               progress: isDone ? '100%' : (item.progress || '0%')
@@ -392,6 +416,7 @@ export function seedInitialCampaigns({
           ...(spec.filePrefix ? { quotaFilePrefix: spec.filePrefix } : {}),
           ...(spec.googleSheetId ? { googleSheetId: spec.googleSheetId } : {}),
           ...(spec.googleSheetUrl ? { googleSheetUrl: spec.googleSheetUrl } : {}),
+          ...(spec.hrcEnergyPolicy ? { hrcEnergyPolicy: spec.hrcEnergyPolicy } : {}),
           quotaSourceFile,
           quotaDatabase: quotaDb
         });
@@ -439,6 +464,11 @@ export function seedInitialCampaigns({
                 target[gk] = qItem[gk];
                 needUpdate = true;
               }
+            }
+            if (qItem.slotUrl && target.slotUrl !== qItem.slotUrl) {
+              target.slotUrl = qItem.slotUrl;
+              target.surveyUrl = qItem.surveyUrl || qItem.slotUrl;
+              needUpdate = true;
             }
             for (const nonEmptyKey of ['contactName', 'phone', 'mainUse', 'areaScale', 'sido', 'sigungu', 'sampleType', 'memo']) {
               if (qItem[nonEmptyKey] && target[nonEmptyKey] !== qItem[nonEmptyKey]) {
@@ -508,10 +538,15 @@ export function seedInitialCampaigns({
         const nextStatus = (!existingCamp.manualCompleted && existingCamp.status === 'completed' && hasNewReadySelected)
           ? 'ready'
           : existingCamp.status;
+        const policyMissingRange = Boolean(
+          spec.hrcEnergyPolicy?.buildingMinLoiMinutes &&
+          existingCamp.hrcEnergyPolicy?.buildingMinLoiMinutes === undefined
+        );
         const metaChanged =
           existingCamp.title !== spec.title ||
           existingCamp.description !== spec.description ||
           nextStatus !== existingCamp.status ||
+          policyMissingRange ||
           (spec.googleSheetId && existingCamp.googleSheetId !== spec.googleSheetId) ||
           (spec.googleSheetUrl && existingCamp.googleSheetUrl !== spec.googleSheetUrl) ||
           (spec.filePrefix && existingCamp.quotaFilePrefix !== spec.filePrefix);
@@ -523,6 +558,7 @@ export function seedInitialCampaigns({
             ...(spec.filePrefix ? { quotaFilePrefix: spec.filePrefix } : {}),
             ...(spec.googleSheetId ? { googleSheetId: spec.googleSheetId } : {}),
             ...(spec.googleSheetUrl ? { googleSheetUrl: spec.googleSheetUrl } : {}),
+            ...(policyMissingRange ? { hrcEnergyPolicy: { ...(existingCamp.hrcEnergyPolicy || {}), ...spec.hrcEnergyPolicy } } : {}),
             quotaDatabase: existingCamp.quotaDatabase,
             quotaSourceFile: quotaSourceFile || existingCamp.quotaSourceFile
           });

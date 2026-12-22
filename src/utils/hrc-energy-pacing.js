@@ -102,6 +102,15 @@ export function createHrcDistributedPacer({
   const parsedMin = Number(rawConfiguredMin);
   const baseLoiMinutes = Number.isFinite(parsedMin) ? Math.max(0, Math.min(25, parsedMin)) : defaultMin;
 
+  const rawRangeMin = Number(isCommercial ? policy?.commercialMinLoiMinutes : policy?.buildingMinLoiMinutes);
+  const rawRangeMax = Number(isCommercial ? policy?.commercialMaxLoiMinutes : policy?.buildingMaxLoiMinutes);
+  const hasExplicitRange =
+    Number.isFinite(rawRangeMin) &&
+    Number.isFinite(rawRangeMax) &&
+    rawRangeMin > 0 &&
+    rawRangeMax > rawRangeMin &&
+    Math.abs(baseLoiMinutes - ((rawRangeMin + rawRangeMax) / 2)) <= 0.4;
+
   const parsedInitPct = typeof initPct === 'number'
     ? initPct
     : (parseInt(String(initPct || '0').replace(/\D/g, ''), 10) || 0);
@@ -114,6 +123,7 @@ export function createHrcDistributedPacer({
   );
 
   const rng = createSeededRng(hashUidSeed(`${uid}_${isCommercial ? 'biz' : 'bldg'}_${Date.now() % 9973}`));
+  const uidDetRng = createSeededRng(hashUidSeed(`slot_loi_${uid}_${slotData?.areaScale || ''}_${slotData?.mainUse || ''}`));
   const blendRand = () => 0.45 * rng() + 0.55 * Math.random();
 
   let targetTotalMs = 0;
@@ -122,14 +132,37 @@ export function createHrcDistributedPacer({
     if (parsedInitPct >= 15 && parsedInitPct < 85) {
       resumeScale = Math.max(0.35, Math.min(1, (96 - parsedInitPct) / 90));
     }
-    // 슬롯마다 ±14% (0.86 ~ 1.14배) 고유 목표 시간 분산 부여
-    const slotVariance = 0.86 + blendRand() * 0.28;
-    targetTotalMs = Math.round(baseLoiMinutes * 60 * 1000 * resumeScale * slotVariance);
+    if (hasExplicitRange) {
+      const minSec = Math.round(rawRangeMin * 60);
+      const maxSec = Math.round(rawRangeMax * 60);
+      const preAssignedSec = Number(slotData?.targetLoiSec);
+      let chosenSec;
+      if (Number.isFinite(preAssignedSec) && preAssignedSec >= minSec && preAssignedSec <= maxSec) {
+        const microJitter = Math.round((blendRand() - 0.5) * 14);
+        chosenSec = Math.max(minSec + 3, Math.min(maxSec - 3, preAssignedSec + microJitter));
+      } else {
+        // 건물 규모·가스/신재생 복잡도 가중 + UID 고유 시드 + 런타임 지터로 설문마다 서로 다른 시간 배정
+        const areaStr = String(slotData?.areaScale || '');
+        const complexityBias =
+          (/10,000|30,000|50,000/.test(areaStr) ? 0.14 : (/5,000/.test(areaStr) ? 0.05 : -0.06)) +
+          (String(slotData?.d21UseGas || '') === '1' ? 0.05 : -0.03) +
+          (Array.isArray(slotData?.t71Codes) && !slotData.t71Codes.includes('77') ? 0.04 : 0);
+        const rawUnit = Math.max(0.02, Math.min(0.98, 0.62 * uidDetRng() + 0.23 * blendRand() + 0.15 * 0.5 + complexityBias));
+        chosenSec = Math.round((minSec + 4) + rawUnit * Math.max(10, (maxSec - minSec - 8)));
+      }
+      targetTotalMs = Math.round(chosenSec * 1000 * resumeScale);
+    } else {
+      // 슬롯마다 ±14% (0.86 ~ 1.14배) 고유 목표 시간 분산 부여
+      const slotVariance = 0.86 + blendRand() * 0.28;
+      targetTotalMs = Math.round(baseLoiMinutes * 60 * 1000 * resumeScale * slotVariance);
+    }
   }
 
   const enabled = targetTotalMs > 0;
   const expectedTotalScreens = isCommercial ? 49 : 80;
   const expectedTotalWeight = isCommercial ? 44 : 74;
+  const baselineRefSec = isCommercial ? 210 : 330;
+  const maxDelayScale = enabled ? Math.max(1, Math.min(3.2, (targetTotalMs / 1000) / baselineRefSec)) : 1;
 
   let pacedScreenCount = 0;
   let completedWeightUnits = 0;
@@ -160,6 +193,7 @@ export function createHrcDistributedPacer({
       pacedCvSet.add(cleanCv);
 
       const { w, minMs, maxMs } = resolveHrcQuestionPacingSpec(cleanCv);
+      const scaledMaxMs = Math.round(maxMs * maxDelayScale);
       const elapsedMs = Date.now() - startedAtMs;
       const rawPct = parseInt(String(pctStr || '0').replace(/\D/g, ''), 10) || 0;
 
@@ -185,7 +219,7 @@ export function createHrcDistributedPacer({
       if (neededExtraMs > 0) {
         // 문항마다 0.72 ~ 1.32배 추가 랜덤 변동 부여
         const rawShareMs = neededExtraMs * (w / remWeight) * (0.72 + blendRand() * 0.60);
-        const dynamicCapMs = Math.min(maxMs, Math.max(minMs, Math.round(neededExtraMs + 900)));
+        const dynamicCapMs = Math.min(scaledMaxMs, Math.max(minMs, Math.round(neededExtraMs + 900)));
         delayMs = Math.round(Math.min(dynamicCapMs, Math.max(minMs, rawShareMs)));
       } else {
         delayMs = Math.round(90 + blendRand() * 190);
@@ -298,11 +332,20 @@ export function sanitizeHrcKoreanEnglishName(raw = '', fallback = '') {
     s = s.replace(pattern, rep);
   }
 
+  const romanMap = {
+    'Ⅰ': '1', 'Ⅱ': '2', 'Ⅲ': '3', 'Ⅳ': '4', 'Ⅴ': '5',
+    'Ⅵ': '6', 'Ⅶ': '7', 'Ⅷ': '8', 'Ⅸ': '9', 'Ⅹ': '10',
+    'ⅰ': '1', 'ⅱ': '2', 'ⅲ': '3', 'ⅳ': '4', 'ⅴ': '5'
+  };
   let mapped = '';
   for (const ch of s) {
-    mapped += Object.prototype.hasOwnProperty.call(HANJA_CHAR_TO_HANGUL, ch)
-      ? HANJA_CHAR_TO_HANGUL[ch]
-      : ch;
+    if (Object.prototype.hasOwnProperty.call(romanMap, ch)) {
+      mapped += romanMap[ch];
+    } else if (Object.prototype.hasOwnProperty.call(HANJA_CHAR_TO_HANGUL, ch)) {
+      mapped += HANJA_CHAR_TO_HANGUL[ch];
+    } else {
+      mapped += ch;
+    }
   }
 
   let cleaned = mapped

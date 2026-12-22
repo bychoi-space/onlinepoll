@@ -95,11 +95,21 @@ export function renderHrcEnergyBlueprint(data, {
   const pacingMode = String(pol.pacingMode || 'human').toLowerCase() === 'fast' ? 'fast' : 'human';
   const buildingLoi = Number.isFinite(Number(pol.buildingTargetLoiMinutes)) ? Number(pol.buildingTargetLoiMinutes) : 5.5;
   const commercialLoi = Number.isFinite(Number(pol.commercialTargetLoiMinutes)) ? Number(pol.commercialTargetLoiMinutes) : 3.5;
+  const bldgMinRange = Number(pol.buildingMinLoiMinutes);
+  const bldgMaxRange = Number(pol.buildingMaxLoiMinutes);
+  const hasBldgCustomRange =
+    !isCommercial &&
+    Number.isFinite(bldgMinRange) &&
+    Number.isFinite(bldgMaxRange) &&
+    bldgMaxRange > bldgMinRange &&
+    Math.abs(buildingLoi - ((bldgMinRange + bldgMaxRange) / 2)) <= 0.4;
   const delayMinSec = Number.isFinite(Number(pol.interSurveyDelayMinSec)) ? Number(pol.interSurveyDelayMinSec) : 8;
   const delayMaxSec = Number.isFinite(Number(pol.interSurveyDelayMaxSec)) ? Number(pol.interSurveyDelayMaxSec) : 18;
   const activeLoiLabel = pacingMode === 'fast'
     ? '고속 입력(0분)'
-    : `분산 페이싱 약 ${isCommercial ? commercialLoi : buildingLoi}분`;
+    : (hasBldgCustomRange
+      ? `건별 ${bldgMinRange}~${bldgMaxRange}분 차등 분산 페이싱`
+      : `분산 페이싱 약 ${isCommercial ? commercialLoi : buildingLoi}분`);
 
   const titleEl = document.querySelector('#section-master-blueprint .step-card-title');
   if (titleEl) {
@@ -141,14 +151,14 @@ export function renderHrcEnergyBlueprint(data, {
         <div class="form-group mb-0">
           <label class="figma-label font-bold" for="sel-hrc-pacing-mode">설문 입력 속도(분산 페이싱) 모드</label>
           <select id="sel-hrc-pacing-mode" class="figma-select w-full">
-            <option value="human" ${pacingMode !== 'fast' ? 'selected' : ''}>문항 난이도 가중 · 슬롯별 ±14% 랜덤 분산 페이싱 (권장)</option>
+            <option value="human" ${pacingMode !== 'fast' ? 'selected' : ''}>문항 난이도 가중 · 슬롯별 차등 랜덤 분산 페이싱 (권장)</option>
             <option value="fast" ${pacingMode === 'fast' ? 'selected' : ''}>고속 입력 모드 (추가 대기 없음 · 0분)</option>
           </select>
         </div>
         <div class="form-group mb-0">
           <label class="figma-label font-bold" for="num-hrc-building-loi">건물 부문(Survey4) 건당 목표 시간(분)</label>
           <input type="number" id="num-hrc-building-loi" class="figma-input w-full" min="0" max="25" step="0.5" value="${buildingLoi}" />
-          <div class="font-caption text-dim mt-4">기본 5.5분 (건별 약 4분 45초~6분 15초 자연 분산)</div>
+          <div class="font-caption text-dim mt-4">${hasBldgCustomRange ? `설문마다 서로 다르게 약 ${bldgMinRange}분~${bldgMaxRange}분 범위 차등 분산 (평균 ${buildingLoi}분)` : '기본 5.5분 (건별 약 4분 45초~6분 15초 자연 분산)'}</div>
         </div>
         <div class="form-group mb-0">
           <label class="figma-label font-bold" for="num-hrc-commercial-loi">상업·공공 사업체(Survey2) 건당 목표 시간(분)</label>
@@ -234,7 +244,7 @@ export function collectHrcEnergyPolicyFromDom(fallback = {}) {
     ? Math.max(minSec, Math.min(300, Number(dlyMaxEl.value)))
     : Math.max(minSec, Number(fallback.interSurveyDelayMaxSec ?? 18));
 
-  return {
+  const nextPol = {
     preserveExistingInputs: true,
     prioritizeSelectedOverReplacement: true,
     ...fallback,
@@ -244,6 +254,15 @@ export function collectHrcEnergyPolicyFromDom(fallback = {}) {
     interSurveyDelayMinSec: Number.isFinite(minSec) ? minSec : 8,
     interSurveyDelayMaxSec: Number.isFinite(maxSec) ? maxSec : 18
   };
+  if (
+    Number.isFinite(Number(nextPol.buildingMinLoiMinutes)) &&
+    Number.isFinite(Number(nextPol.buildingMaxLoiMinutes)) &&
+    Math.abs(nextPol.buildingTargetLoiMinutes - ((Number(nextPol.buildingMinLoiMinutes) + Number(nextPol.buildingMaxLoiMinutes)) / 2)) > 0.4
+  ) {
+    delete nextPol.buildingMinLoiMinutes;
+    delete nextPol.buildingMaxLoiMinutes;
+  }
+  return nextPol;
 }
 
 export function renderGallupReturnFarmBlueprint(data, {

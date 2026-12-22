@@ -898,11 +898,12 @@ export async function runHrcEnergySurvey(options = {}) {
         let buildingName = '';
         let roadAddress = '';
         let jibunAddress = '';
+        const cleanDash = (v) => (/^[-─—없음]+$/.test(String(v || '').trim()) ? '' : String(v || '').trim());
         for (const r of rows) {
-          if (r[0] === '건물명' || r[0] === '사업체명') buildingName = r[1] || '';
-          if (r[0] === '주소' && r[1] === '도로명') roadAddress = r[2] || '';
-          if (r[0] === '도로명') roadAddress = r[1] || '';
-          if (r[0] === '지번') jibunAddress = r[1] || '';
+          if (r[0] === '건물명' || r[0] === '사업체명') buildingName = cleanDash(r[1]);
+          if (r[0] === '주소' && r[1] === '도로명') roadAddress = cleanDash(r[2]);
+          if (r[0] === '도로명') roadAddress = cleanDash(r[1]);
+          if (r[0] === '지번') jibunAddress = cleanDash(r[1]);
         }
         return { cv, err, buildingName, roadAddress, jibunAddress };
       });
@@ -1722,7 +1723,10 @@ export async function runHrcEnergySurvey(options = {}) {
             return 'q1000: 1(조사원)';
           }
           if (cv === 'q1260') {
-            const cleanAddrLabel = (s) => String(s || '').replace(/^(?:도로명|지번)\s*주소\s*:\s*/i, '').trim();
+            const cleanAddrLabel = (s) => {
+              const cleaned = String(s || '').replace(/^(?:도로명|지번)\s*주소\s*:\s*/i, '').trim();
+              return /^[-─—없음]+$/.test(cleaned) ? '' : cleaned;
+            };
             const infoTxt = document.querySelector('.info_txt')?.innerText || '';
             const roadMatch = infoTxt.match(/도로명[ \t]*주소[ \t]*:[ \t]*([^\n\r]*)/);
             const jibunMatch = infoTxt.match(/지번[ \t]*주소[ \t]*:[ \t]*([^\n\r]*)/);
@@ -1781,21 +1785,37 @@ export async function runHrcEnergySurvey(options = {}) {
 
             if (!isQ1260ValidNow() && typeof window.openApiDivCallBack === 'function') {
               const combinedAddr = `${roadAddr} ${jibunAddr}`.trim();
-              const isSeoul = rawSido.includes('서울') || /\b서울/.test(combinedAddr);
-              const isIncheon = rawSido.includes('인천') || /\b인천/.test(combinedAddr);
-              const isGyeonggi = rawSido.includes('경기') || /\b경기/.test(combinedAddr);
-              const resolvedSiNm = isSeoul
-                ? '서울특별시'
-                : (isIncheon ? '인천광역시' : (isGyeonggi ? '경기도' : (rawSido || '서울특별시')));
+              const sidoSpecList = [
+                { re: /서울/, full: '서울특별시', sgg: '종로구', emd: '안국동', zip: '03060', adm: '1111014800' },
+                { re: /인천/, full: '인천광역시', sgg: '남동구', emd: '구월동', zip: '21556', adm: '2820010100' },
+                { re: /경기/, full: '경기도', sgg: '과천시', emd: '중앙동', zip: '13829', adm: '4129010500' },
+                { re: /대구/, full: '대구광역시', sgg: '달성군', emd: '현풍읍', zip: '43014', adm: '2771025600' },
+                { re: /경북|경상북/, full: '경상북도', sgg: '고령군', emd: '대가야읍', zip: '40138', adm: '4783025300' },
+                { re: /경남|경상남/, full: '경상남도', sgg: '김해시', emd: '내동', zip: '50924', adm: '4825010900' },
+                { re: /부산/, full: '부산광역시', sgg: '부산진구', emd: '부전동', zip: '47287', adm: '2623010300' },
+                { re: /광주/, full: '광주광역시', sgg: '서구', emd: '치평동', zip: '61945', adm: '2914012000' },
+                { re: /대전/, full: '대전광역시', sgg: '서구', emd: '둔산동', zip: '35242', adm: '3017011200' },
+                { re: /울산/, full: '울산광역시', sgg: '남구', emd: '달동', zip: '44675', adm: '3114010500' },
+                { re: /세종/, full: '세종특별자치시', sgg: '세종시', emd: '어진동', zip: '30103', adm: '3611011000' },
+                { re: /강원/, full: '강원특별자치도', sgg: '춘천시', emd: '중앙로1가', zip: '24265', adm: '5111010400' },
+                { re: /충북|충청북/, full: '충청북도', sgg: '청주시 상당구', emd: '북문로3가', zip: '28527', adm: '4311110900' },
+                { re: /충남|충청남/, full: '충청남도', sgg: '홍성군', emd: '홍북읍', zip: '32255', adm: '4480025600' },
+                { re: /전북|전라북/, full: '전북특별자치도', sgg: '전주시 완산구', emd: '효자동3가', zip: '54968', adm: '5211113100' },
+                { re: /전남|전라남/, full: '전라남도', sgg: '무안군', emd: '삼향읍', zip: '58564', adm: '4684033000' },
+                { re: /제주/, full: '제주특별자치도', sgg: '제주시', emd: '연동', zip: '63122', adm: '5011013700' }
+              ];
+              const matchedProv = sidoSpecList.find(p => p.re.test(rawSido) || p.re.test(combinedAddr)) || sidoSpecList[0];
+              const resolvedSiNm = matchedProv.full;
 
-              const sggMatch = combinedAddr.match(/(?:서울(?:특별시)?|인천(?:광역시)?|경기(?:도)?)\s+([가-힣]+(?:시\s+[가-힣]+구|시|구|군))/);
-              const resolvedSggNm = (sggMatch ? sggMatch[1] : rawSgg) || (isSeoul ? '종로구' : (isIncheon ? '남동구' : '과천시'));
+              const sggMatch = combinedAddr.match(/(?:서울(?:특별시)?|부산(?:광역시)?|대구(?:광역시)?|인천(?:광역시)?|광주(?:광역시)?|대전(?:광역시)?|울산(?:광역시)?|세종(?:특별자치시)?|경기(?:도)?|강원(?:특별자치도|도)?|충북|충청북도|충남|충청남도|전북(?:특별자치도)?|전라북도|전남|전라남도|경북|경상북도|경남|경상남도|제주(?:특별자치도)?)\s+([가-힣]+(?:시\s+[가-힣]+구|시|구|군))/);
+              const cleanedRawSgg = rawSgg.replace(/^(?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)\s+/, '').trim();
+              const resolvedSggNm = (sggMatch ? sggMatch[1] : cleanedRawSgg) || matchedProv.sgg;
 
               const emdMatch = combinedAddr.match(/([가-힣0-9]+(?:읍|면|동|가))\b/);
-              const resolvedEmdNm = emdMatch ? emdMatch[1] : (isSeoul ? '안국동' : (isIncheon ? '구월동' : '중앙동'));
+              const resolvedEmdNm = emdMatch ? emdMatch[1] : matchedProv.emd;
 
-              const resolvedZip = isSeoul ? '03060' : (isIncheon ? '21556' : '13829');
-              const resolvedAdmCd = isSeoul ? '1111014800' : (isIncheon ? '2820010100' : '4129010500');
+              const resolvedZip = matchedProv.zip;
+              const resolvedAdmCd = matchedProv.adm;
               const primaryAddr = roadAddr || jibunAddr || `${resolvedSiNm} ${resolvedSggNm} ${resolvedEmdNm}`;
               const finalJibun = jibunAddr || roadAddr || primaryAddr;
 

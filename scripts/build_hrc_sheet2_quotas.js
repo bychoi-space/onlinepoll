@@ -154,11 +154,13 @@ export const SHEET2_CAMPAIGN_SPECS = [
     accountId: '701341',
     surveyorName: '박순애',
     sector: 'building',
-    mode: 'building_detail_14',
-    defaultSido: '인천',
-    regionDesc: '701341 박순애 (지정 건물 24건 · 연락처 확보 24건 · 구글시트2 연동)',
+    mode: 'building_cawi_15',
+    defaultSido: '대구',
+    regionDesc: '대구 달성군 20건 · 경북 고령·성주군 4건 (지정 건물 본표본 24건 · 에너지총조사.com 참여번호 직결 · 설문별 7~10분 차등 분산 페이싱)',
     filePrefix: 'quota_hrc_energy_2025_701341_박순애',
-    requirePhone: true
+    requirePhone: true,
+    minLoiSec: 425,
+    maxLoiSec: 595
   },
   {
     campaignId: 'camp_hrc_energy_biz_701502',
@@ -386,15 +388,35 @@ async function loginTapiAccount(accountId) {
 
 function normalizeSidoShort(raw = '') {
   const s = String(raw || '').trim();
-  if (s.includes('서울')) return '서울';
-  if (s.includes('인천')) return '인천';
-  if (s.includes('경기')) return '경기';
-  return s;
+  if (!s) return '';
+  const map = [
+    [/^서울/, '서울'],
+    [/^부산/, '부산'],
+    [/^대구/, '대구'],
+    [/^인천/, '인천'],
+    [/^광주/, '광주'],
+    [/^대전/, '대전'],
+    [/^울산/, '울산'],
+    [/^세종/, '세종'],
+    [/^경기/, '경기'],
+    [/^강원/, '강원'],
+    [/^(?:충북|충청북도)/, '충북'],
+    [/^(?:충남|충청남도)/, '충남'],
+    [/^(?:전북|전라북도)/, '전북'],
+    [/^(?:전남|전라남도)/, '전남'],
+    [/^(?:경북|경상북도)/, '경북'],
+    [/^(?:경남|경상남도)/, '경남'],
+    [/^제주/, '제주']
+  ];
+  for (const [re, short] of map) {
+    if (re.test(s)) return short;
+  }
+  return '';
 }
 
 function extractSigunguFromAddr(addr = '') {
   const s = String(addr || '').trim();
-  const m = s.match(/^(?:서울특별시|서울|인천광역시|인천|경기도|경기)\s+([가-힣]+(?:시\s+[가-힣]+구|시|구|군))/);
+  const m = s.match(/^(?:서울(?:특별시)?|부산(?:광역시)?|대구(?:광역시)?|인천(?:광역시)?|광주(?:광역시)?|대전(?:광역시)?|울산(?:광역시)?|세종(?:특별자치시)?|경기(?:도)?|강원(?:특별자치도|도)?|충북|충청북도|충남|충청남도|전북(?:특별자치도)?|전라북도|전남|전라남도|경북|경상북도|경남|경상남도|제주(?:특별자치도)?)\s+([가-힣]+(?:시\s+[가-힣]+구|시|구|군))/);
   if (m) return m[1].trim();
   const bareMatch = s.match(/^([가-힣]{1,5}(?:시\s+[가-힣]{1,4}구|시|구|군))\s+/);
   if (bareMatch) return bareMatch[1].trim();
@@ -1431,6 +1453,7 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
         const meta = tapiCache[`${spec.accountId}:${uid}`] || {};
         const live = liveListMap.get(uid) || null;
 
+        let participationCode = '';
         let rawBuildingCell = '';
         let sampleType = '';
         let mainUse = '';
@@ -1453,7 +1476,38 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
         let sheetTypeCode = '';
         let sheetCeilCell = '';
 
-        if (spec.mode === 'building_compact_11') {
+        if (spec.mode === 'building_cawi_15') {
+          // 701341 박순애 (building_cawi_15): A:No B:UID C:참여번호 D:건물명 E:표본구분 F:주용도 G:면적규모 H:시군구 I:도로명 J:지번 K:상세주소 L:사이트건물명 M:이름 [선택:성별] N:전화번호 O:수기구분 P:a5-1..Z:포인트
+          participationCode = cellVal(r0, 2);
+          rawBuildingCell = cellVal(r0, 3);
+          sampleType = cellVal(r0, 4) || live?.sampleType || '본표본';
+          mainUse = cellVal(r0, 5) || meta.mainUse || '';
+          areaScale = cellVal(r0, 6) || meta.areaScale || '';
+          sigungu = cellVal(r0, 7) || meta.sigungu || '';
+          roadAddress = cellVal(r0, 8) || meta.roadAddress || '';
+          jibunAddress = cellVal(r0, 9) || meta.jibunAddress || '';
+          detailAddress = cellVal(r0, 10) || meta.detailAddress || '';
+          siteBuildingName = cellVal(r0, 11) || meta.siteBuildingName || live?.entityName || '';
+          contactName = cellVal(r0, 12) || meta.contact1Name || '';
+          // 성별 열이 M열 뒤에 삽입된 27열 레이아웃과 삭제된 26열 레이아웃 모두 자동 호환
+          const col13 = cellVal(r0, 13);
+          const hasGenderCol = /^(?:남|여|남성|여성)?$/.test(col13) && /\d{3,4}[-.\s]?\d{4}/.test(cellVal(r0, 14));
+          const phIdx = hasGenderCol ? 14 : 13;
+          const gOff = hasGenderCol ? 16 : 15;
+          rawPhone = cellVal(r0, phIdx);
+          const subMemo = cellVal(r0, phIdx + 1);
+          a51Cell = cellVal(r0, gOff);
+          t41Cell = cellVal(r0, gOff + 1);
+          b11Cell = cellVal(r0, gOff + 2);
+          c52Cell = cellVal(r0, gOff + 3);
+          renewCell = cellVal(r0, gOff + 4);
+          sheetKwCell = cellVal(r0, gOff + 5);
+          d21Cell = cellVal(r0, gOff + 6);
+          sheetTypeCode = cellVal(r0, gOff + 7);
+          sheetCeilCell = cellVal(r0, gOff + 9);
+          const pointNote = cellVal(r0, gOff + 10);
+          memo = [subMemo, pointNote].filter(Boolean).join(' · ');
+        } else if (spec.mode === 'building_compact_11') {
           // A:No B:UID C:건물명 D:표본구분 E:주용도 F:면적규모 G:시군구 H:도로명 I:지번 J:이름 K:전화번호 L:사이트건물명 M:a5-1 N:t41 O:b1-1 P:c5-2 Q:신재생 R:계약전력 S:도시가스 T:예상유형 U:실제kW V:천장고 W:포인트
           rawBuildingCell = cellVal(r0, 2);
           sampleType = cellVal(r0, 3) || live?.sampleType || '본표본';
@@ -1551,7 +1605,14 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
         const phone = formatNormalizedPhone(rawPhone || prev.phone || '');
         if ((spec.requirePhone || isReserveRow) && !phone) continue;
 
-        const sido = meta.sido || live?.sido || normalizeSidoShort(roadAddress) || normalizeSidoShort(jibunAddress) || spec.defaultSido || '서울';
+        if (/^[-─—없음]+$/.test(roadAddress)) roadAddress = '';
+        if (/^[-─—없음]+$/.test(jibunAddress)) jibunAddress = '';
+        if (/^[-─—없음]+$/.test(detailAddress)) detailAddress = '';
+
+        const sido = meta.sido || live?.sido || normalizeSidoShort(roadAddress) || normalizeSidoShort(jibunAddress) || normalizeSidoShort(sigungu) || spec.defaultSido || '서울';
+        if (sigungu) {
+          sigungu = sigungu.replace(/^(?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)\s+/, '').trim();
+        }
         if (!sigungu) {
           sigungu = extractSigunguFromAddr(roadAddress) || extractSigunguFromAddr(jibunAddress) || (spec.accountId === '700193' ? '노원구' : '');
         }
@@ -1645,12 +1706,15 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
 
         const seq = items.length + 1;
         const resolvedContact = contactName || prev.contactName || '';
+        const finalParticipationCode = String(participationCode || prev.participationCode || '').trim();
+        const hasPartCode = /^[A-Z]{3}-\d{3}-\d{3}$/i.test(finalParticipationCode);
 
         items.push({
           ...prev,
           index: seq,
           seq,
           uid,
+          ...(hasPartCode ? { participationCode: finalParticipationCode.toUpperCase() } : {}),
           selectionType: '선정',
           cellPriority: 1,
           cellKey,
@@ -1671,7 +1735,8 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           sigungu,
           roadAddress,
           jibunAddress,
-          address: buildFormattedAddress(sido, sigungu, roadAddress),
+          ...(detailAddress ? { detailAddress } : {}),
+          address: buildFormattedAddress(sido, sigungu, roadAddress || jibunAddress),
           handledItems: mainUse,
           mainProducts: areaScale,
           lastContactStatus: live?.lastContactStatus || prev.lastContactStatus || '',
@@ -1701,14 +1766,42 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           surveyorId: spec.accountId,
           surveyorAccount: spec.accountId,
           surveyorName: spec.surveyorName,
-          slotUrl: `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${uid}&page=1`,
-          surveyUrl: `https://tapi.hrcglobal.com/q260342/Survey4?pid=${uid}&page=1`,
+          slotUrl: hasPartCode ? 'https://rpssurvey.hrcglobal.com/?qn=q260344L' : `https://tapi.hrcglobal.com/q260342/AnswerInfo4?pid=${uid}&page=1`,
+          surveyUrl: hasPartCode ? 'https://rpssurvey.hrcglobal.com/?qn=q260344L' : `https://tapi.hrcglobal.com/q260342/Survey4?pid=${uid}&page=1`,
           siteStatus: isDone ? '완료' : (live?.siteStatus || prev.siteStatus || ''),
           ...(isDone ? { surveyCompleted: '완료' } : {}),
           ...(meta.giftSigned || prev.giftSigned ? { giftSigned: true } : {}),
           status: resolvedStatus,
           quotaStatus: resolvedQuotaStatus,
           progress: resolvedProgress
+        });
+      }
+
+      // 설문별 차등 목표 소요시간(예: 7분 05초 ~ 9분 55초) 층화·복잡도 배정 (전 슬롯 서로 다른 초 배정)
+      if (Number.isFinite(spec.minLoiSec) && Number.isFinite(spec.maxLoiSec) && items.length > 0) {
+        const minS = spec.minLoiSec;
+        const maxS = spec.maxLoiSec;
+        const span = Math.max(10, maxS - minS);
+        const scored = items.map((it, idx) => {
+          const complexity =
+            (/10,000|30,000/.test(String(it.areaScale || '')) ? 0.35 : (/5,000/.test(String(it.areaScale || '')) ? 0.16 : 0)) +
+            (it.d21UseGas === '1' ? 0.15 : 0) +
+            (Array.isArray(it.t71Codes) && !it.t71Codes.includes('77') ? 0.10 : 0) +
+            hashUidUnit(it.uid, 37) * 0.65;
+          return { idx, uid: it.uid, complexity };
+        }).sort((a, b) => a.complexity - b.complexity);
+
+        const usedSecs = new Set();
+        scored.forEach((entry, rankIdx) => {
+          const it = items[entry.idx];
+          const baseFrac = items.length === 1 ? 0.5 : (rankIdx + 0.18 + hashUidUnit(it.uid, 71) * 0.64) / items.length;
+          let sec = Math.round(minS + Math.max(0, Math.min(1, baseFrac)) * span);
+          while (usedSecs.has(sec) && sec < maxS) sec++;
+          while (usedSecs.has(sec) && sec > minS) sec--;
+          usedSecs.add(sec);
+          it.targetLoiSec = sec;
+          it.targetLoiMinutes = Number((sec / 60).toFixed(2));
+          it.targetLoiLabel = `${Math.floor(sec / 60)}분 ${String(sec % 60).padStart(2, '0')}초`;
         });
       }
 

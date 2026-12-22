@@ -15,7 +15,7 @@ import {
   collectHrcEnergyPolicyFromDom,
   renderGallupReturnFarmBlueprint,
   renderGallupAgriworkBlueprint
-} from './modules/blueprint-gallup-hrc-kona.js?v=20261210_hrc_pacing_v1';
+} from './modules/blueprint-gallup-hrc-kona.js?v=20261222_hrc_701341_v1';
 import {
   renderKmacKbpiBlueprint,
   refreshKbpiBrandScanGuidePanel,
@@ -70,7 +70,7 @@ import {
   renderDisabilityQuotaTable,
   renderDigitalLiteracy6699QuotaTable,
   renderNuacPeaceInterviewTable
-} from './modules/quota-table-renderers.js?v=20261222_hrc_700199_biz_v1';
+} from './modules/quota-table-renderers.js?v=20261222_hrc_701341_v1';
 import { renderPublicLangBlueprint } from './modules/blueprint-public-lang.js?v=20261216_public_lang_v6';
 import { renderDisabilityBlueprint } from './modules/blueprint-disability.js?v=20261207_dis_v2';
 import { renderDigitalLiteracyBlueprint } from './modules/blueprint-digital-literacy.js?v=20261209_lit6699_v1';
@@ -5615,7 +5615,7 @@ async function initSurveyDetailPage() {
                   : (isGlobalriLiteracy
                     ? '<i class="fa-solid fa-layer-group"></i> 나이대별(20대~70대+) 6개 그룹 가이드 저장 완료'
                     : (isHrcEnergy
-                      ? `<i class="fa-solid fa-shield-halved"></i> 구글시트 연동 · ${currentCampaign?.hrcEnergyPolicy?.pacingMode === 'fast' ? '고속 입력(0분)' : `분산 페이싱 약 ${currentCampaign?.energySector === 'commercial' ? (currentCampaign?.hrcEnergyPolicy?.commercialTargetLoiMinutes ?? 3.5) : (currentCampaign?.hrcEnergyPolicy?.buildingTargetLoiMinutes ?? 5.5)}분`} · 8종 서명 활성`
+                      ? `<i class="fa-solid fa-shield-halved"></i> 구글시트 연동 · ${currentCampaign?.hrcEnergyPolicy?.pacingMode === 'fast' ? '고속 입력(0분)' : (currentCampaign?.energySector !== 'commercial' && currentCampaign?.hrcEnergyPolicy?.buildingMinLoiMinutes && currentCampaign?.hrcEnergyPolicy?.buildingMaxLoiMinutes ? `건별 ${currentCampaign.hrcEnergyPolicy.buildingMinLoiMinutes}~${currentCampaign.hrcEnergyPolicy.buildingMaxLoiMinutes}분 차등 분산 페이싱` : `분산 페이싱 약 ${currentCampaign?.energySector === 'commercial' ? (currentCampaign?.hrcEnergyPolicy?.commercialTargetLoiMinutes ?? 3.5) : (currentCampaign?.hrcEnergyPolicy?.buildingTargetLoiMinutes ?? 5.5)}분`)} · 8종 서명 활성`
                       : (isKona
                         ? '<i class="fa-solid fa-camera"></i> 40문항 규칙 &amp; 제출 직전 캡처 활성'
                         : (isAssoc 

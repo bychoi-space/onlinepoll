@@ -1527,11 +1527,14 @@ export function renderHrcEnergyQuotaTable({
         </td>
         <td class="text-center font-mono font-bold">${seq}</td>
         <td class="text-center">${selBadge}</td>
-        <td class="text-center font-mono font-bold text-primary-color">${escapeHtml(uidStr)}</td>
+        <td class="text-center font-mono font-bold text-primary-color">
+          <div>${escapeHtml(uidStr)}</div>
+          ${item.participationCode ? `<div class="font-caption" style="color:#0284c7; font-weight:700;">${escapeHtml(item.participationCode)}</div>` : ''}
+        </td>
         <td class="text-center"><strong>${escapeHtml(item.sido || '')}</strong> ${escapeHtml(item.sigungu || '')}</td>
         <td>
           <strong>${escapeHtml(bName)}</strong>
-          <div class="font-caption text-dim">${isCommercialRow ? `대표자: <strong>${escapeHtml(item.tapiCeoName || item.contactName || '-')}</strong> · <strong>${escapeHtml(sq12Label)}</strong>` : `SQ12: <strong>${escapeHtml(sq12Label)}</strong>`}${item.expectedTypeCode ? ` · <span class="font-mono">${escapeHtml(item.expectedTypeCode)}</span>` : ''}</div>
+          <div class="font-caption text-dim">${isCommercialRow ? `대표자: <strong>${escapeHtml(item.tapiCeoName || item.contactName || '-')}</strong> · <strong>${escapeHtml(sq12Label)}</strong>` : `SQ12: <strong>${escapeHtml(sq12Label)}</strong>`}${item.expectedTypeCode ? ` · <span class="font-mono">${escapeHtml(item.expectedTypeCode)}</span>` : ''}${item.targetLoiLabel ? ` · <span style="color:#059669; font-weight:700;">⏱️ 목표 ${escapeHtml(item.targetLoiLabel)}</span>` : ''}</div>
           ${item.substitutedFromUid ? `<div class="font-caption text-warning">↳ UID ${escapeHtml(item.substitutedFromUid)} 대체 승계</div>` : ''}
         </td>
         <td><span class="quota-ind-badge">${escapeHtml(getHrcItemMainUse(item))}</span></td>
@@ -1545,8 +1548,8 @@ export function renderHrcEnergyQuotaTable({
           <div class="font-mono font-caption">${hasHrcPhone(item) ? escapeHtml(item.phone) : '<span style="color:#dc2626;font-weight:700;">연락처 미기입</span>'}</div>
         </td>
         <td class="text-center">
-          <a href="${escapeHtml(infoUrl)}" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-secondary btn-pill-small" title="한국리서치 TAPI 기본정보 페이지 열기">
-            <i class="fa-solid fa-arrow-up-right-from-square"></i> 기본정보
+          <a href="${escapeHtml(infoUrl)}" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-secondary btn-pill-small" title="${item.participationCode ? `에너지총조사.com 참여번호(${escapeHtml(item.participationCode)}) 입력창 열기` : '한국리서치 TAPI 기본정보 페이지 열기'}">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> ${item.participationCode ? '참여설문' : '기본정보'}
           </a>
         </td>
         <td class="text-center">${statusHtml}</td>
