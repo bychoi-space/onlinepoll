@@ -672,16 +672,20 @@ export async function syncHrcEnergyCampaignFromGoogleSheet({
       }
     }
 
-    // 변경된 연락처·이름이 있으면 TAPI(AnswerInfo 및 완료건 본설문 q90020_r1)에도 즉시 반영
+    // 변경된 연락처·이름이 있으면 TAPI(AnswerInfo 및 완료건 본설문 q90020_r1)에도 즉시 반영 (TAPI 오프라인/에너지총조사.com 전환 시에는 DB 동기화 성공 보존)
     let tapiSyncResult = { syncedCount: 0, results: [] };
     if (pushToTapi && changedContactItems.length > 0) {
-      tapiSyncResult = await pushChangedContactsToTapi({
-        loginId,
-        loginPw,
-        isCommercial,
-        targets: changedContactItems,
-        onProgress
-      });
+      try {
+        tapiSyncResult = await pushChangedContactsToTapi({
+          loginId,
+          loginPw,
+          isCommercial,
+          targets: changedContactItems,
+          onProgress
+        });
+      } catch (tapiErr) {
+        logger.warn(`[HRC 구글시트 동기화] TAPI 서버 미응답(에너지총조사.com 참여번호 모드 전환)으로 TAPI 직접 반영은 건너뛰고 DB 동기화를 완료합니다: ${tapiErr.message}`);
+      }
     }
 
     return {

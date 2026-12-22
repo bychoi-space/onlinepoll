@@ -48,6 +48,9 @@ export function parsePhoneParts(rawPhone) {
   if (digits.length === 9 && digits.startsWith('02')) {
     return ['02', digits.slice(2, 5), digits.slice(5, 9)];
   }
+  if (digits.length === 8 && /^[2-9]\d{7}$/.test(digits)) {
+    return ['010', digits.slice(0, 4), digits.slice(4, 8)];
+  }
   return ['', '', ''];
 }
 
@@ -847,9 +850,13 @@ export async function runHrcEnergySurvey(options = {}) {
       mainUse: slotData.mainUse || slotData.mainUsage || '',
       areaScale: slotData.areaScale || ''
     };
+    const rawParticipationCode = String(
+      options.participationCode || slotData.participationCode || slotData.joinCode || ''
+    ).trim().toUpperCase();
+    const codeParts = rawParticipationCode.match(/^([A-Z]{3})[-\s]?(\d{3})[-\s]?(\d{3})$/);
     let rpsUrl = String(options.directRpsUrl || slotData.rpsUrl || '').trim();
 
-    if (rpsUrl && rpsUrl.includes('rpssurvey.hrcglobal.com')) {
+    if (rpsUrl && rpsUrl.includes('rpssurvey.hrcglobal.com') && !rpsUrl.includes('qn=q260344L')) {
       onProgress({
         step: 'LOGIN',
         stepIndex: 1,
@@ -858,6 +865,60 @@ export async function runHrcEnergySurvey(options = {}) {
       });
       await page.goto(rpsUrl, { waitUntil: 'domcontentloaded', timeout: 25000 });
       await waitForRpsReady(page);
+    } else if (codeParts) {
+      const formattedCode = `${codeParts[1]}-${codeParts[2]}-${codeParts[3]}`;
+      const verifiedPhoneDigits = `${basicInfoState.tel1 || ''}${basicInfoState.tel2 || ''}${basicInfoState.tel3 || ''}`.replace(/\D/g, '');
+      const verifiedName = String(basicInfoState.contactName || '').trim();
+      if (!verifiedName || verifiedName === '관리소장' || verifiedName === '담당자' || verifiedPhoneDigits.length < 9) {
+        throw new Error(`[UID ${uid}] 응답자 성명("${verifiedName || '미입력'}") 또는 연락처("${verifiedPhoneDigits || '미입력'}")가 확인되지 않아 실행을 안전 중단합니다.`);
+      }
+      onProgress({
+        step: 'LOGIN',
+        stepIndex: 1,
+        totalSteps: 7,
+        message: `[UID ${uid}] 에너지총조사.com 참여번호(${formattedCode})로 건물 설문 접속 중...`
+      });
+      await page.goto('https://rpssurvey.hrcglobal.com/?qn=q260344L', { waitUntil: 'networkidle', timeout: 35000 });
+      await page.waitForSelector('#q10_op1', { timeout: 20000 });
+      await page.fill('#q10_op1', codeParts[1]);
+      await page.fill('#q10_op2', codeParts[2]);
+      await page.fill('#q10_op3', codeParts[3]);
+      await page.click('#fakeNext');
+      await page.waitForFunction(() => {
+        const cv = document.querySelector('#CurrentVariable')?.value || '';
+        const err = document.querySelector('#ErrorMessage')?.value || '';
+        return cv === 'q20' || Boolean(err);
+      }, { timeout: 20000 });
+      const q20Meta = await page.evaluate(() => {
+        const cv = document.querySelector('#CurrentVariable')?.value || '';
+        const err = document.querySelector('#ErrorMessage')?.value || '';
+        const rows = Array.from(document.querySelectorAll('.modern-info-table tr, table tr')).map(tr =>
+          Array.from(tr.querySelectorAll('th, td')).map(c => c.innerText.trim())
+        );
+        let buildingName = '';
+        let roadAddress = '';
+        let jibunAddress = '';
+        for (const r of rows) {
+          if (r[0] === '건물명' || r[0] === '사업체명') buildingName = r[1] || '';
+          if (r[0] === '주소' && r[1] === '도로명') roadAddress = r[2] || '';
+          if (r[0] === '도로명') roadAddress = r[1] || '';
+          if (r[0] === '지번') jibunAddress = r[1] || '';
+        }
+        return { cv, err, buildingName, roadAddress, jibunAddress };
+      });
+      if (q20Meta.err || q20Meta.cv !== 'q20') {
+        throw new Error(`[UID ${uid}] 참여번호(${formattedCode}) 인증 오류: ${q20Meta.err || `예상치 못한 화면(${q20Meta.cv})`}`);
+      }
+      if (!slotData.roadAddress && q20Meta.roadAddress) slotData.roadAddress = q20Meta.roadAddress;
+      if (!slotData.jibunAddress && q20Meta.jibunAddress) slotData.jibunAddress = q20Meta.jibunAddress;
+      await page.locator('button', { hasText: '다음' }).first().click({ timeout: 15000 });
+      await page.waitForFunction(() => {
+        const cv = document.querySelector('#CurrentVariable')?.value || '';
+        const txt = document.body?.innerText || '';
+        return (cv !== '' && cv !== 'q20') || (txt.includes('조사완료') && txt.includes('정상적으로 완료'));
+      }, { timeout: 30000 });
+      await waitForRpsReady(page);
+      rpsUrl = page.url();
     } else {
       // 1. TAPI 로그인
       onProgress({

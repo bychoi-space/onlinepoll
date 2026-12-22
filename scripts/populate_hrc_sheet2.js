@@ -214,6 +214,7 @@ function parseAnswerInfoHtml(html, sector) {
       if (k === '지번') out.jibunAddress = v;
       if (k === '상세주소') out.detailAddress = v;
       if (k === '건물명') out.siteBuildingName = v;
+      if (k === '표본구분' || k === '표본유형') out.sampleType = v;
     }
   }
   if (!out.sido) {
@@ -1065,7 +1066,8 @@ async function main() {
     { tab: '최미자 700550', acc: '700550', mode: 'building_detail_14', defaultSido: '서울', gid: '1769594871', sortByMainUse: true },
     { tab: '김재순 701495', acc: '701495', mode: 'building_detail_13', defaultSido: '경기', gid: '588300218', sortByMainUse: true },
     { tab: '700610-지연옥', acc: '700610', mode: 'dual_tables', defaultSido: '서울', gid: '356407413' },
-    { tab: '700199', acc: '700199', mode: 'building_detail_13', defaultSido: '인천', gid: '1159243944' }
+    { tab: '700199', acc: '700199', mode: 'building_detail_13', defaultSido: '인천', gid: '1159243944' },
+    { tab: '701341', acc: '701341', mode: 'building_detail_14', defaultSido: '인천', gid: '863622044', sortByMainUse: true }
   ];
 
   // TAPI 조회가 필요한 UID 수집 (캐시에 없는 항목만 조회)
@@ -1573,8 +1575,8 @@ async function main() {
           const rawNo = cellVal(r0, 0);
           const origNum = parseInt(rawNo.replace(/\D/g, ''), 10) || (parsed.length + 1);
           const meta = tapiCache[`${spec.acc}:${uid}`] || {};
-          const bName = cellVal(r0, 2);
-          const sampleType = cellVal(r0, 3) || '본표본';
+          const bName = cellVal(r0, 2) || meta.siteBuildingName || '';
+          const sampleType = cellVal(r0, 3) || meta.sampleType || '본표본';
           const mainUse = cellVal(r0, 4) || meta.mainUse || '';
           const areaScale = cellVal(r0, 5) || meta.areaScale || '';
           const sigungu = cellVal(r0, 6) || meta.sigungu || '';

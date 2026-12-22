@@ -635,6 +635,16 @@ export function seedInitialCampaigns({
         googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1159243943#gid=1159243943',
         title: '2025년 기준 에너지총조사 [상업·공공 숙박업 · 시트2] - 701500 (지달순 / 서울·경기 선정 27건)',
         description: '한국리서치 TAPI(2026-89-0342C · List2/Survey2) 상업·공공 숙박업(KSIC 55) 조사 · 시트2 서울·경기 (200인 이상 2 · 50-199인 1 · 20-49인 2 · 10-19인 2 · 5-9인 3 · 5인 미만 17 = 선정 27건 · 종사자규모 구분자 분할 배치)'
+      },
+      {
+        id: 'camp_hrc_energy_biz_700199',
+        loginId: '700199',
+        surveyorName: '최정자',
+        filePrefix: 'quota_hrc_energy_biz_2025_700199_인천서해',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=218151667#gid=218151667',
+        title: '2025년 기준 에너지총조사 [상업·공공 사업체 · 시트2] - 700199 (최정자 · 인천 서해구 / 선정 20건 · 에너지총조사.com)',
+        description: '에너지총조사.com 참여번호(XXX-000-000) 직결 상업·공공 사업체 부문 조사 · 시트2 인천 서해구 (본표본 10 + 예비표본 10 = 선정 20건 · 업종별 정렬 · 시트 M열 연락처 입력 후 구글시트➔DB 동기화 즉시 실행)'
       }
     ];
 
@@ -648,6 +658,7 @@ export function seedInitialCampaigns({
         const bList = (bContent.data || bContent.items || []).map((item, idx) => {
           const uidStr = String(item.uid || '').trim();
           const isDone = item.quotaStatus === 'completed' || item.status === '완료';
+          const hasPartCode = Boolean(item.participationCode);
           return {
             ...item,
             index: item.index || idx + 1,
@@ -656,8 +667,8 @@ export function seedInitialCampaigns({
             companyName: item.companyName || item.buildingName || `사업체_${uidStr}`,
             buildingName: item.companyName || item.buildingName || `사업체_${uidStr}`,
             ceoName: item.contactName || item.ceoName || '',
-            slotUrl: `https://tapi.hrcglobal.com/q260342/AnswerInfo2?pid=${uidStr}&page=1`,
-            surveyUrl: `https://tapi.hrcglobal.com/q260342/Survey2?pid=${uidStr}&page=1`,
+            slotUrl: hasPartCode ? 'https://rpssurvey.hrcglobal.com/?qn=q260344L' : `https://tapi.hrcglobal.com/q260342/AnswerInfo2?pid=${uidStr}&page=1`,
+            surveyUrl: hasPartCode ? 'https://rpssurvey.hrcglobal.com/?qn=q260344L' : `https://tapi.hrcglobal.com/q260342/Survey2?pid=${uidStr}&page=1`,
             status: isDone ? '완료' : (item.status || '대기'),
             quotaStatus: isDone ? 'completed' : (item.quotaStatus || 'ready'),
             progress: isDone ? '100%' : (item.progress || '0%')

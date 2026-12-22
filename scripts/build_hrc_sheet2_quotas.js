@@ -148,6 +148,19 @@ export const SHEET2_CAMPAIGN_SPECS = [
     requirePhone: false
   },
   {
+    campaignId: 'camp_hrc_energy_701341',
+    sheetName: '701341',
+    gid: '863622044',
+    accountId: '701341',
+    surveyorName: '박순애',
+    sector: 'building',
+    mode: 'building_detail_14',
+    defaultSido: '인천',
+    regionDesc: '701341 박순애 (지정 건물 24건 · 연락처 확보 24건 · 구글시트2 연동)',
+    filePrefix: 'quota_hrc_energy_2025_701341_박순애',
+    requirePhone: true
+  },
+  {
     campaignId: 'camp_hrc_energy_biz_701502',
     sheetName: '김윤아 701502',
     gid: '1885598085',
@@ -251,6 +264,19 @@ export const SHEET2_CAMPAIGN_SPECS = [
     regionDesc: '서울·경기 (상업·공공 숙박업 선정 27건 · 종사자규모별 구분 · 구글시트2 연동)',
     filePrefix: 'quota_hrc_energy_lodging_2025_701500_지달순',
     requirePhone: true
+  },
+  {
+    campaignId: 'camp_hrc_energy_biz_700199',
+    sheetName: '700199 상업공공',
+    gid: '218151667',
+    accountId: '700199',
+    surveyorName: '최정자',
+    sector: 'commercial',
+    mode: 'commercial_cawi_16',
+    defaultSido: '인천',
+    regionDesc: '인천 서해구 (상업·공공 선정 20건 · 본표본 10 + 예비표본 10 · 에너지총조사.com 참여번호 연동)',
+    filePrefix: 'quota_hrc_energy_biz_2025_700199_인천서해',
+    requirePhone: false
   }
 ];
 
@@ -381,6 +407,9 @@ function formatNormalizedPhone(raw = '') {
   if (!s) return '';
   const d = s.replace(/\D/g, '');
   if (d.length < 8) return '';
+  if (d.length === 8 && /^[2-9]\d{7}$/.test(d)) {
+    return `010-${d.slice(0, 4)}-${d.slice(4)}`;
+  }
   if (d.length === 12 && /^050\d/.test(d)) {
     return `${d.slice(0, 4)}-${d.slice(4, 8)}-${d.slice(8)}`;
   }
@@ -725,7 +754,14 @@ function buildFormattedAddress(sido, sigungu, roadAddress) {
 function mapCommercialSectorLabel(ksic2, companyName = '', empScale = '') {
   if (ksic2 === '55') return `숙박업 (${String(empScale || '5인 미만').trim()})`;
   if (ksic2 === '36') return '수도·정수사업';
+  if (ksic2 === '37') return '하수·폐수·분뇨 처리업';
+  if (ksic2 === '38') return '폐기물 수집·운반·처리업';
   if (ksic2 === '39') return '환경 정화·복원업';
+  if (ksic2 === '45') return '자동차·부품 판매업';
+  if (ksic2 === '46') return '도매·상품중개업';
+  if (ksic2 === '47') return '소매업(자동차 제외)';
+  if (ksic2 === '56') return '음식점 및 주점업';
+  if (ksic2 === '66') return '금융·보험 서비스업';
   if (ksic2 === '74') return '사업시설 유지·관리업';
   if (ksic2 === '75' || ksic2 === '76') return '사업지원·임대 서비스업';
   if (ksic2 === '68') return '부동산·개발·관리업';
@@ -794,7 +830,7 @@ function buildCommercialQuotaProfile({
   const isActiveSportsFacility = !isGolfCourse && !isSportsAdminOffice && (
     /피트니스|헬스|스포애니|짐|GYM|골프|아카데미|스크린|볼링|당구|수영|테니스|매치포인트|선수촌|유도회관|체육산업|스포츠센터|탁구|배드민턴/i.test(companyName)
   );
-  const isEcommerceOffice = /하승|셀게이트|엑스큐션|엔씨커머스|커머스/.test(companyName);
+  const isEcommerceOffice = /하승|셀게이트|엑스큐션|엔씨커머스|커머스/.test(companyName) && !/금융|보험/.test(industryHint);
   const isWholesaleMarketStall = /농수산물도매시장/.test(siteBuildingName) && /녹색유통|금옥건해|청과|수산|건해|채소/.test(`${companyName} ${detailAddress}`) && !/조합|협회/.test(companyName);
 
   if (isLodgingBiz) {
@@ -817,11 +853,92 @@ function buildCommercialQuotaProfile({
     expectedTypeCode = totalEmp >= 20 ? 'HL' : 'HT';
     workDayCode = '3';
     closedDays = isCampOrGlamping ? 2 : 0;
+  } else if (/하수|폐수|분뇨/.test(industryHint)) {
+    ksic2 = '37';
+    ksicLabel = '하수·폐수·분뇨 처리업';
+    repSpaceName = '처리·기계관리실';
+    b6Codes = ['11', '12', '22'];
+    expectedTypeCode = 'OF1';
+  } else if (/폐기물/.test(industryHint)) {
+    ksic2 = '38';
+    ksicLabel = '폐기물수집·운반·처리 및 원료재생업';
+    repSpaceName = '작업·사무실';
+    b6Codes = ['11', '12', '22'];
+    expectedTypeCode = 'OF1';
   } else if (/17\s*환경|환경프러스|정화|복원|하수|폐기물/.test(nameAndInd)) {
     ksic2 = '39';
     ksicLabel = '환경 정화 및 복원업';
     repSpaceName = '사무실';
     expectedTypeCode = 'OF1';
+  } else if (/자동차\s*및\s*부품\s*판매|자동차·부품판매/.test(industryHint)) {
+    ksic2 = '45';
+    ksicLabel = '자동차·부품판매업(매매상사·전시장)';
+    repSpaceName = '매장·사무실';
+    expectedTypeCode = 'G1';
+    workDayCode = '3';
+    closedDays = 4;
+  } else if (/도매\s*및\s*상품\s*중개|도매·상품중개/.test(industryHint)) {
+    ksic2 = '46';
+    const isMart = /마트/.test(companyName);
+    ksicLabel = isMart ? '도매·상품중개업(식자재·도매매장)' : '도매·상품중개업(사무·유통)';
+    repSpaceName = isMart ? '매장·보관실' : '사무·보관실';
+    b6Codes = isMart || /식품|프랭크/.test(companyName) ? ['11', '12', '33', '34'] : ['11', '12'];
+    expectedTypeCode = isMart ? 'G1' : 'OF1';
+    workDayCode = isMart ? '3' : '1';
+    closedDays = isMart ? 2 : 8;
+  } else if (/소매업/.test(industryHint)) {
+    ksic2 = '47';
+    ksicLabel = /셀프|주유/.test(companyName) ? '소매업(자동차 제외 · 주유소)' : '소매업(자동차 제외)';
+    repSpaceName = /셀프|주유/.test(companyName) ? '주유·관리사무실' : '매장·사무실';
+    expectedTypeCode = 'G1';
+    workDayCode = '3';
+    closedDays = /셀프|주유/.test(companyName) ? 0 : 4;
+  } else if (/음식점\s*및\s*주점/.test(industryHint)) {
+    ksic2 = '56';
+    const isCafe = /카페|커피/.test(companyName);
+    ksicLabel = isCafe ? '음식점 및 주점업(카페)' : '음식점 및 주점업(주방·조리실 포함)';
+    useCooking = !isCafe;
+    cookingFacilityLabel = useCooking ? '주방·조리실' : '';
+    repSpaceName = '홀·객석';
+    b6Codes = ['11', '31', '33', '34'];
+    expectedTypeCode = 'G1';
+    workDayCode = '3';
+    closedDays = 4;
+  } else if (/금융\s*및\s*보험/.test(industryHint)) {
+    ksic2 = '66';
+    ksicLabel = '금융·보험 관련 서비스업(사무실)';
+    repSpaceName = '사무실';
+    expectedTypeCode = 'OF1';
+  } else if (/연구개발업/.test(industryHint)) {
+    ksic2 = '70';
+    ksicLabel = '연구개발업(연구·사무실)';
+    repSpaceName = '연구·사무실';
+    expectedTypeCode = 'OF1';
+  } else if (/건축기술|엔지니어링/.test(industryHint)) {
+    ksic2 = '72';
+    ksicLabel = '건축기술·엔지니어링·기타 과학기술 서비스업';
+    repSpaceName = '설계·사무실';
+    expectedTypeCode = 'OF1';
+  } else if (/사업시설\s*관리|조경\s*서비스/.test(industryHint)) {
+    ksic2 = '74';
+    ksicLabel = '사업시설 관리·조경 서비스업(본사 사무실)';
+    repSpaceName = '사무실';
+    expectedTypeCode = totalEmp >= 100 ? 'OF2' : 'OF1';
+  } else if (/사회복지\s*서비스업/.test(industryHint) && /어린이집/.test(companyName)) {
+    ksic2 = '87';
+    ksicLabel = '사회복지 서비스업(어린이집 · 조리실 포함)';
+    useCooking = true;
+    cookingFacilityLabel = '보육시설 조리실';
+    repSpaceName = '보육실';
+    b6Codes = ['11', '31', '33'];
+    expectedTypeCode = 'G1';
+  } else if (/교육\s*서비스업/.test(industryHint)) {
+    ksic2 = '85';
+    ksicLabel = '교육 서비스업(교육·연습시설)';
+    repSpaceName = /풋볼|스포츠|축구/.test(companyName) ? '실내교육·연습장' : '강의실·사무실';
+    expectedTypeCode = 'G1';
+    workDayCode = /풋볼|스포츠|축구/.test(companyName) ? '3' : '1';
+    closedDays = /풋볼|스포츠|축구/.test(companyName) ? 4 : 8;
   } else if (isGolfCourse) {
     ksic2 = '91';
     ksicLabel = '골프장 운영업(클럽하우스 식당·조리실 포함)';
@@ -1720,8 +1837,28 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
         let jibunAddress = '';
         let detailAddress = '';
         let siteBuildingName = '';
+        let participationCode = '';
+        let sheetDept = '';
 
-        if (spec.mode === 'commercial_only') {
+        if (spec.mode === 'commercial_cawi_16') {
+          // [700199 상업공공] A:No B:UID C:사업체명 D:표본구분 E:종사자규모 F:시도 G:시군구 H:대표자 I:도로명주소 J:지번 K:상세주소 L:건물명 M:전화번호 N:참여번호 O:업종(쿼터1) P:이름(응답자) ... AA(26):응답부서(G)
+          if (/^예/.test(cellVal(r0, 0))) continue; // 선정된 상단 20개만 대시보드에 적재 ([대체명단] 제외)
+          companyName = cellVal(r0, 2) || meta.companyName || live?.entityName || '';
+          sampleType = cellVal(r0, 3) || live?.sampleType || '본표본';
+          empScale = cellVal(r0, 4) || meta.empScale || live?.scaleLabel || '5인 미만';
+          sido = normalizeSidoShort(cellVal(r0, 5)) || meta.sido || live?.sido || spec.defaultSido || '인천';
+          sigungu = cellVal(r0, 6) || meta.sigungu || live?.sigungu || '서해구';
+          tapiCeoName = cellVal(r0, 7) || meta.ceoName || '';
+          roadAddress = cellVal(r0, 8) || meta.roadAddress || '';
+          jibunAddress = cellVal(r0, 9) || meta.jibunAddress || '';
+          detailAddress = cellVal(r0, 10) || meta.detailAddress || '';
+          siteBuildingName = cellVal(r0, 11) || meta.siteBuildingName || '';
+          rawPhone = cellVal(r0, 12);
+          participationCode = cellVal(r0, 13);
+          industryHint = cellVal(r0, 14) || meta.tapiIndustry || '';
+          contactName = cellVal(r0, 15) || meta.contact1Name || '';
+          sheetDept = cellVal(r0, 26);
+        } else if (spec.mode === 'commercial_only') {
           const isLee701498 = spec.accountId === '701498';
           companyName = cellVal(r0, 2) || meta.companyName || live?.entityName || '';
           sampleType = cellVal(r0, 3) || live?.sampleType || '본표본';
@@ -1818,6 +1955,10 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
 
         const seq = items.length + 1;
         const resolvedContact = contactName || prev.contactName || tapiCeoName || '';
+        const isCeoRespondent = Boolean(tapiCeoName && resolvedContact && tapiCeoName.trim() === resolvedContact.trim());
+        const resolvedDepartmentName = isCeoRespondent
+          ? '대표자'
+          : ((sheetDept && sheetDept !== '대표자') ? sheetDept : prof.departmentName);
 
         items.push({
           ...prev,
@@ -1834,6 +1975,8 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           tapiCeoName: tapiCeoName || resolvedContact,
           ceoName: resolvedContact,
           contactName: resolvedContact,
+          isCeoRespondent,
+          respondentRole: isCeoRespondent ? '대표자' : '직원',
           phone,
           sampleType,
           empScale,
@@ -1884,7 +2027,7 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           repSpaceRatio: prof.repSpaceRatio,
           ledCount: prof.ledCount,
           b6Codes: prof.b6Codes,
-          departmentName: prof.departmentName,
+          departmentName: resolvedDepartmentName,
           a51Code: '3',
           b11Codes: ['4'],
           b11Raw: prof.b11Raw,
@@ -1898,8 +2041,13 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           surveyorId: spec.accountId,
           surveyorAccount: spec.accountId,
           surveyorName: spec.surveyorName,
-          slotUrl: `https://tapi.hrcglobal.com/q260342/AnswerInfo2?pid=${uid}&page=1`,
-          surveyUrl: `https://tapi.hrcglobal.com/q260342/Survey2?pid=${uid}&page=1`,
+          ...(participationCode || prev.participationCode ? { participationCode: participationCode || prev.participationCode } : {}),
+          slotUrl: (participationCode || prev.participationCode)
+            ? 'https://rpssurvey.hrcglobal.com/?qn=q260344L'
+            : `https://tapi.hrcglobal.com/q260342/AnswerInfo2?pid=${uid}&page=1`,
+          surveyUrl: (participationCode || prev.participationCode)
+            ? 'https://rpssurvey.hrcglobal.com/?qn=q260344L'
+            : `https://tapi.hrcglobal.com/q260342/Survey2?pid=${uid}&page=1`,
           siteStatus: isDone ? '완료' : (live?.siteStatus || prev.siteStatus || '진행전'),
           progress: resolvedProgress,
           lastContactStatus: live?.lastContactStatus || prev.lastContactStatus || '',

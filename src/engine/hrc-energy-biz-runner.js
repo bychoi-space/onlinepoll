@@ -464,6 +464,8 @@ export function buildCommercialSurveyPlan(slotData = {}) {
   const densityJitter = 0.88 + hashBizUnit(uidStr, 41) * 0.26;
   let baseDensity = 104;
   if (ksic2 === '36') baseDensity = isBuildingManager ? 285 : 125; // 상수도 정수장(펌프 상시가동) vs 일반 용수사무실
+  else if (ksic2 === '37') baseDensity = 195; // 하수·폐수·분뇨 처리업(펌프·폭기·처리설비)
+  else if (ksic2 === '38') baseDensity = 158; // 폐기물 수집운반·처리 및 원료재생업
   else if (ksic2 === '55') baseDensity = totalEmp >= 200 ? 188 : (isCampLodging || /고우헌|언커먼/.test(String(slotData.companyName || '')) ? 136 : 168); // 숙박업(호텔·모텔·리조트·캠핑)
   else if (ksic2 === '56') baseDensity = 245; // 음식점·카페
   else if (ksic2 === '86') baseDensity = 200; // 요양병원·의료기관
@@ -471,8 +473,10 @@ export function buildCommercialSurveyPlan(slotData = {}) {
   else if (ksic2 === '91') baseDensity = 148; // 피트니스·골프·실내체육시설
   else if (ksic2 === '95') baseDensity = 132; // 자동차·기계 수리·정비업
   else if (ksic2 === '90') baseDensity = 135; // 창작·독서실
+  else if (ksic2 === '70') baseDensity = 128; // 연구개발업(시험·연구장비)
+  else if (ksic2 === '72') baseDensity = 112; // 건축기술·엔지니어링·과학기술 서비스업
   else if (ksic2 === '85') baseDensity = 114; // 교육·유치원·학원
-  else if (ksic2 === '87') baseDensity = useCooking ? 138 : 98; // 입소요양원 vs 재가복지 사무실
+  else if (ksic2 === '87') baseDensity = useCooking ? 138 : 98; // 어린이집·입소요양원 vs 재가복지 사무실
   const annualKwhPerM2 = Number(slotData.annualKwhPerM2) || Math.round(baseDensity * densityJitter);
 
   const resolvedElecSeasonCurve = (ksic2 === '36' && isBuildingManager)
@@ -576,7 +580,16 @@ export function buildCommercialSurveyPlan(slotData = {}) {
     return Math.max(30, Math.round(baseAnnualGasNm3 * w * jitter));
   });
 
-  const departmentName = String(slotData.departmentName || (isLodging && totalEmp >= 10 ? '시설관리팀' : '관리팀')).trim();
+  const rawCeoForRole = String(slotData.tapiCeoName || '').trim();
+  const rawContactForRole = String(slotData.contactName || slotData.respondentName || '').trim();
+  const isCeoRespondent = Boolean(
+    slotData.isCeoRespondent === true ||
+    (rawCeoForRole && rawContactForRole && rawCeoForRole === rawContactForRole)
+  );
+  const rawDept = String(slotData.departmentName || '').trim();
+  const departmentName = isCeoRespondent
+    ? (rawDept || '대표자')
+    : ((rawDept && rawDept !== '대표자') ? rawDept : (isLodging && totalEmp >= 10 ? '시설관리팀' : '관리팀'));
   const emailLocal = `biz${uidNum}`;
 
   return {
@@ -672,123 +685,214 @@ export async function runHrcEnergyBizSurvey(options = {}) {
     });
 
     const respondentName = String(slotData.contactName || slotData.respondentName || slotData.ceoName || '').trim();
-    const rawPhoneDigits = String(slotData.phone || '').replace(/\D/g, '');
     const [p1, p2, p3] = parsePhoneParts(slotData.phone);
-    if (!respondentName || rawPhoneDigits.length < 9 || !p1 || !p2 || !p3) {
+    const parsedPhoneDigits = `${p1}${p2}${p3}`.replace(/\D/g, '');
+    if (!respondentName || parsedPhoneDigits.length < 9 || !p1 || !p2 || !p3) {
       throw new Error(`[UID ${uid}] 응답자 성명("${respondentName}") 또는 3칸 연락처("${slotData.phone || ''}") 형식이 유효하지 않아 중단합니다.`);
     }
     const bizPlan = buildCommercialSurveyPlan(slotData);
 
-    // 1. TAPI 로그인 및 AnswerInfo2 진입
-    onProgress({
-      step: 'LOGIN',
-      stepIndex: 1,
-      totalSteps: 8,
-      progress: 1,
-      message: `[UID ${uid}] TAPI 로그인(${loginId}) 및 사업체 [기본정보] 확인 중...`
-    });
+    const rawParticipationCode = String(
+      options.participationCode || slotData.participationCode || slotData.joinCode || ''
+    ).trim().toUpperCase();
+    const codeParts = rawParticipationCode.match(/^([A-Z]{3})[-\s]?(\d{3})[-\s]?(\d{3})$/);
+    let rpsUrl = String(options.directRpsUrl || slotData.rpsUrl || '').trim();
+    let basicInfoState = {
+      contactName: respondentName,
+      tel1: p1,
+      tel2: p2,
+      tel3: p3,
+      tapiCompanyName: slotData.companyName || '',
+      tapiCeoName: slotData.tapiCeoName || slotData.ceoName || respondentName,
+      roadAddress: slotData.roadAddress || '',
+      jibunAddress: slotData.jibunAddress || '',
+      detailAddress: slotData.detailAddress || ''
+    };
 
-    for (let loginAttempt = 1; loginAttempt <= 4; loginAttempt++) {
-      try {
-        await page.goto(`${HRC_BASE_URL}/Home/Login`, { waitUntil: 'domcontentloaded', timeout: 35000 });
-        break;
-      } catch (navErr) {
-        if (loginAttempt === 4) throw navErr;
-        await page.waitForTimeout(1500 * loginAttempt);
+    if (rpsUrl && rpsUrl.includes('rpssurvey.hrcglobal.com') && !rpsUrl.includes('qn=q260344L')) {
+      onProgress({
+        step: 'LOGIN',
+        stepIndex: 1,
+        totalSteps: 8,
+        progress: 1,
+        message: `[UID ${uid}] RPS 사업체 설문 URL 직접 접속 중...`
+      });
+      await page.goto(rpsUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await waitForRpsReady(page);
+      rpsUrl = page.url();
+    } else if (codeParts) {
+      // [에너지총조사.com 신규 진입 경로] https://rpssurvey.hrcglobal.com/?qn=q260344L + 참여번호(XXX-000-000)
+      const formattedCode = `${codeParts[1]}-${codeParts[2]}-${codeParts[3]}`;
+      onProgress({
+        step: 'LOGIN',
+        stepIndex: 1,
+        totalSteps: 8,
+        progress: 1,
+        message: `[UID ${uid}] 에너지총조사.com 참여번호(${formattedCode})로 본설문 접속 중...`
+      });
+      await page.goto('https://rpssurvey.hrcglobal.com/?qn=q260344L', { waitUntil: 'networkidle', timeout: 35000 });
+      await page.waitForSelector('#q10_op1', { timeout: 20000 });
+      await page.fill('#q10_op1', codeParts[1]);
+      await page.fill('#q10_op2', codeParts[2]);
+      await page.fill('#q10_op3', codeParts[3]);
+      await page.click('#fakeNext');
+      await page.waitForFunction(() => {
+        const cv = document.querySelector('#CurrentVariable')?.value || '';
+        const err = document.querySelector('#ErrorMessage')?.value || '';
+        return cv === 'q20' || Boolean(err);
+      }, { timeout: 20000 });
+
+      const q20Meta = await page.evaluate(() => {
+        const cv = document.querySelector('#CurrentVariable')?.value || '';
+        const err = document.querySelector('#ErrorMessage')?.value || '';
+        const rows = Array.from(document.querySelectorAll('.modern-info-table tr, table tr')).map(tr =>
+          Array.from(tr.querySelectorAll('th, td')).map(c => c.innerText.trim())
+        );
+        let companyName = '';
+        let roadAddress = '';
+        let jibunAddress = '';
+        let detailAddress = '';
+        for (const r of rows) {
+          if (r[0] === '사업체명') companyName = r[1] || '';
+          if (r[0] === '주소' && r[1] === '도로명') roadAddress = r[2] || '';
+          if (r[0] === '도로명') roadAddress = r[1] || '';
+          if (r[0] === '지번') jibunAddress = r[1] || '';
+          if (r[0] === '상세주소') detailAddress = r[1] || '';
+        }
+        return { cv, err, companyName, roadAddress, jibunAddress, detailAddress };
+      });
+
+      if (q20Meta.err || q20Meta.cv !== 'q20') {
+        throw new Error(`[UID ${uid}] 참여번호(${formattedCode}) 인증 오류: ${q20Meta.err || `예상치 못한 화면(${q20Meta.cv})`}`);
       }
+      if (q20Meta.companyName) basicInfoState.tapiCompanyName = q20Meta.companyName;
+      if (q20Meta.roadAddress && !basicInfoState.roadAddress) basicInfoState.roadAddress = q20Meta.roadAddress;
+      if (q20Meta.jibunAddress && !basicInfoState.jibunAddress) basicInfoState.jibunAddress = q20Meta.jibunAddress;
+      if (q20Meta.detailAddress && q20Meta.detailAddress !== '-' && !basicInfoState.detailAddress) {
+        basicInfoState.detailAddress = q20Meta.detailAddress;
+      }
+
+      logger.info(`[HRC 사업체 러너] UID=${uid} 에너지총조사.com 참여번호(${formattedCode}) 확인 완료 (${basicInfoState.tapiCompanyName} / ${basicInfoState.roadAddress})`);
+      await page.locator('button', { hasText: '다음' }).first().click({ timeout: 15000 });
+      await page.waitForFunction(() => {
+        const cv = document.querySelector('#CurrentVariable')?.value || '';
+        const txt = document.body?.innerText || '';
+        return (cv !== '' && cv !== 'q20') || (txt.includes('조사완료') && txt.includes('정상적으로 완료'));
+      }, { timeout: 30000 });
+      await waitForRpsReady(page);
+      rpsUrl = page.url();
+    } else {
+      // 1. 기존 TAPI 로그인 및 AnswerInfo2 진입
+      onProgress({
+        step: 'LOGIN',
+        stepIndex: 1,
+        totalSteps: 8,
+        progress: 1,
+        message: `[UID ${uid}] TAPI 로그인(${loginId}) 및 사업체 [기본정보] 확인 중...`
+      });
+
+      for (let loginAttempt = 1; loginAttempt <= 4; loginAttempt++) {
+        try {
+          await page.goto(`${HRC_BASE_URL}/Home/Login`, { waitUntil: 'domcontentloaded', timeout: 35000 });
+          break;
+        } catch (navErr) {
+          if (loginAttempt === 4) throw navErr;
+          await page.waitForTimeout(1500 * loginAttempt);
+        }
+      }
+
+      await page.fill('input[type="text"]', loginId);
+      await page.fill('input[type="password"]', loginPw);
+      await Promise.all([
+        page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 30000 }),
+        page.click('button[type="submit"], input[type="submit"]')
+      ]);
+
+      await page.waitForSelector('a[onclick*="2026-89-0342C"]', { timeout: 20000 });
+      await Promise.all([
+        page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 25000 }),
+        page.click('a[onclick*="2026-89-0342C"]')
+      ]);
+
+      const answerInfoUrl = `${HRC_BASE_URL}/q260342/AnswerInfo2?pid=${uid}&page=1`;
+      await page.goto(answerInfoUrl, { waitUntil: 'domcontentloaded', timeout: 25000 });
+      await page.waitForSelector('#survey', { timeout: 15000 });
+      await page.waitForTimeout(300);
+
+      // AnswerInfo2 연락처1에 시트 응답자 성명·휴대폰 등록 (기존 유선번호가 연락처1에 있으면 연락처2로 안전 백업)
+      basicInfoState = await page.evaluate(({ rName, p1, p2, p3 }) => {
+        const c1Pre = document.querySelector('#contact1TelPrefix');
+        const c1Mid = document.querySelector('#contact1Tel2');
+        const c1Last = document.querySelector('#contact1Tel3');
+        const c2Pre = document.querySelector('#contact2TelPrefix');
+        const c2Mid = document.querySelector('#contact2Tel2');
+        const c2Last = document.querySelector('#contact2Tel3');
+
+        const curP1 = (c1Pre?.value || '').trim();
+        const curP2 = (c1Mid?.value || '').trim();
+        const curP3 = (c1Last?.value || '').trim();
+        const curFull = `${curP1}-${curP2}-${curP3}`;
+        const nextFull = `${p1}-${p2}-${p3}`;
+
+        if (curP1 && curP1 !== 'NONE' && curP2 && curFull !== nextFull && c2Pre && c2Mid && c2Last && !c2Mid.value.trim()) {
+          c2Pre.value = curP1;
+          c2Pre.dispatchEvent(new Event('change', { bubbles: true }));
+          c2Mid.value = curP2;
+          c2Mid.dispatchEvent(new Event('input', { bubbles: true }));
+          c2Last.value = curP3;
+          c2Last.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+
+        const nameEl = document.querySelector('#contact1Name');
+        if (nameEl) {
+          nameEl.value = rName;
+          nameEl.dispatchEvent(new Event('input', { bubbles: true }));
+          nameEl.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        if (c1Pre) {
+          c1Pre.value = p1;
+          c1Pre.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        if (c1Mid) {
+          c1Mid.value = p2;
+          c1Mid.dispatchEvent(new Event('input', { bubbles: true }));
+          c1Mid.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        if (c1Last) {
+          c1Last.value = p3;
+          c1Last.dispatchEvent(new Event('input', { bubbles: true }));
+          c1Last.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+        const lines = document.body.innerText.split('\n').map(l => l.trim()).filter(Boolean);
+        const getField = (label) => {
+          const line = lines.find(l => l.startsWith(label + '\t') || l === label);
+          if (!line) return '';
+          return line.replace(new RegExp('^' + label + '\\s*'), '').trim();
+        };
+
+        return {
+          contactName: rName,
+          tel1: p1,
+          tel2: p2,
+          tel3: p3,
+          tapiCompanyName: getField('사업체명'),
+          tapiCeoName: getField('대표자명'),
+          roadAddress: getField('주소\t도로명') || getField('도로명'),
+          jibunAddress: getField('지번'),
+          detailAddress: getField('상세주소')
+        };
+      }, { rName: respondentName, p1, p2, p3 });
+
+      logger.info(`[HRC 사업체 러너] UID=${uid} (${slotData.companyName}) [기본정보] 저장 및 본설문 진입: 응답자=${respondentName} (${p1}-${p2}-${p3})`);
+
+      await Promise.all([
+        page.waitForURL(u => u.toString().includes('rpssurvey.hrcglobal.com'), { waitUntil: 'domcontentloaded', timeout: 35000 }),
+        page.click('#survey')
+      ]);
+      await waitForRpsReady(page);
+      rpsUrl = page.url();
     }
-
-    await page.fill('input[type="text"]', loginId);
-    await page.fill('input[type="password"]', loginPw);
-    await Promise.all([
-      page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 30000 }),
-      page.click('button[type="submit"], input[type="submit"]')
-    ]);
-
-    await page.waitForSelector('a[onclick*="2026-89-0342C"]', { timeout: 20000 });
-    await Promise.all([
-      page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 25000 }),
-      page.click('a[onclick*="2026-89-0342C"]')
-    ]);
-
-    const answerInfoUrl = `${HRC_BASE_URL}/q260342/AnswerInfo2?pid=${uid}&page=1`;
-    await page.goto(answerInfoUrl, { waitUntil: 'domcontentloaded', timeout: 25000 });
-    await page.waitForSelector('#survey', { timeout: 15000 });
-    await page.waitForTimeout(300);
-
-    // AnswerInfo2 연락처1에 시트 응답자 성명·휴대폰 등록 (기존 유선번호가 연락처1에 있으면 연락처2로 안전 백업)
-    const basicInfoState = await page.evaluate(({ rName, p1, p2, p3 }) => {
-      const c1Pre = document.querySelector('#contact1TelPrefix');
-      const c1Mid = document.querySelector('#contact1Tel2');
-      const c1Last = document.querySelector('#contact1Tel3');
-      const c2Pre = document.querySelector('#contact2TelPrefix');
-      const c2Mid = document.querySelector('#contact2Tel2');
-      const c2Last = document.querySelector('#contact2Tel3');
-
-      const curP1 = (c1Pre?.value || '').trim();
-      const curP2 = (c1Mid?.value || '').trim();
-      const curP3 = (c1Last?.value || '').trim();
-      const curFull = `${curP1}-${curP2}-${curP3}`;
-      const nextFull = `${p1}-${p2}-${p3}`;
-
-      if (curP1 && curP1 !== 'NONE' && curP2 && curFull !== nextFull && c2Pre && c2Mid && c2Last && !c2Mid.value.trim()) {
-        c2Pre.value = curP1;
-        c2Pre.dispatchEvent(new Event('change', { bubbles: true }));
-        c2Mid.value = curP2;
-        c2Mid.dispatchEvent(new Event('input', { bubbles: true }));
-        c2Last.value = curP3;
-        c2Last.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-
-      const nameEl = document.querySelector('#contact1Name');
-      if (nameEl) {
-        nameEl.value = rName;
-        nameEl.dispatchEvent(new Event('input', { bubbles: true }));
-        nameEl.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-      if (c1Pre) {
-        c1Pre.value = p1;
-        c1Pre.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-      if (c1Mid) {
-        c1Mid.value = p2;
-        c1Mid.dispatchEvent(new Event('input', { bubbles: true }));
-        c1Mid.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-      if (c1Last) {
-        c1Last.value = p3;
-        c1Last.dispatchEvent(new Event('input', { bubbles: true }));
-        c1Last.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-
-      const lines = document.body.innerText.split('\n').map(l => l.trim()).filter(Boolean);
-      const getField = (label) => {
-        const line = lines.find(l => l.startsWith(label + '\t') || l === label);
-        if (!line) return '';
-        return line.replace(new RegExp('^' + label + '\\s*'), '').trim();
-      };
-
-      return {
-        contactName: rName,
-        tel1: p1,
-        tel2: p2,
-        tel3: p3,
-        tapiCompanyName: getField('사업체명'),
-        tapiCeoName: getField('대표자명'),
-        roadAddress: getField('주소\t도로명') || getField('도로명'),
-        jibunAddress: getField('지번'),
-        detailAddress: getField('상세주소')
-      };
-    }, { rName: respondentName, p1, p2, p3 });
-
-    logger.info(`[HRC 사업체 러너] UID=${uid} (${slotData.companyName}) [기본정보] 저장 및 본설문 진입: 응답자=${respondentName} (${p1}-${p2}-${p3})`);
-
-    await Promise.all([
-      page.waitForURL(u => u.toString().includes('rpssurvey.hrcglobal.com'), { waitUntil: 'domcontentloaded', timeout: 35000 }),
-      page.click('#survey')
-    ]);
-    await waitForRpsReady(page);
-    const rpsUrl = page.url();
 
     // 처음 진입 시 이미 조사완료 상태인지 확인, 아니면 SQ 처음(isqpart)부터 전 문항 정합성 있게 진행
     const initialStep = await extractRpsStep(page);
