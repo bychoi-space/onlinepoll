@@ -527,6 +527,57 @@ export async function runEnergyTransportCommercialSlot({
       }
     };
 
+    let vehicleFuelSaved = false;
+    let rewoundForMissingVehicle = false;
+
+    const verifyOrRecoverVehicleRow = async (curPageLabel) => {
+      if (vehicleFuelSaved) return 'ok';
+      const checkRes = await page.evaluate(async ({ sector }) => {
+        const ridx = document.querySelector('#idx, input[name="idx"]')?.value || '';
+        if (!ridx) return { ok: false, reason: 'ridx 미발견' };
+        const grpQn = sector === 'FREIGHT' ? 'D1' : 'D3';
+        const fields = sector === 'FREIGHT' ? 'D1_1,D1_4,D1_5' : 'D3_1,D3_3,D3_4';
+        const body = new URLSearchParams({ action: 'list', ridx, grpQn, fields });
+        const resp = await fetch('pageUserScript_include_list_add_Exec.asp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+          body: body.toString(),
+          credentials: 'same-origin'
+        });
+        const json = await resp.json();
+        const rows = Array.isArray(json?.data) ? json.data : [];
+        const fuelKey = sector === 'FREIGHT' ? 'D1_4' : 'D3_3';
+        const validRows = rows.filter(r => r && r.onpage !== 'p' && String(r[fuelKey] || '').trim().length > 0);
+        return { ok: validRows.length >= 1, count: validRows.length, total: rows.length };
+      }, { sector: effectiveSlot.sectorCode || 'TAXI' });
+
+      if (checkRes?.ok) {
+        vehicleFuelSaved = true;
+        return 'ok';
+      }
+
+      if (!rewoundForMissingVehicle) {
+        rewoundForMissingVehicle = true;
+        const backed = await page.evaluate(() => {
+          if (typeof window.goPrevPage === 'function') {
+            window.goPrevPage('003');
+            return true;
+          }
+          return false;
+        });
+        if (backed) {
+          logger.warn(`[영업용 수송 D1/D3 누락 감지 -> svyF003 자동 복귀] ${curPageLabel} 진입 시 서버 저장 차량행 0건`);
+          await page.waitForTimeout(350);
+          await waitForSp7InteractivePage(page, 25000);
+          return 'rewound';
+        }
+      }
+
+      throw new Error(
+        `[D1/D3 차량·연료 데이터 누락 차단] ${curPageLabel} 시점에 서버(RepeatDataModuleBeta)에 저장된 차량·연료 완료 행이 0건입니다. 진행을 즉시 중단합니다.`
+      );
+    };
+
     while (!stoppedAtStep && stepGuard < 30) {
       stepGuard++;
       try {
@@ -614,9 +665,9 @@ export async function runEnergyTransportCommercialSlot({
           throw new Error(`#${effectiveSlot.seq || ''} (${effectiveSlot.respondentName || ''}) 전화번호 미입력 슬롯입니다. 시트에 전화번호를 입력한 후 동기화해 주세요.`);
         }
         const phone = rawPhone || '010-1234-5678';
-        const a3Code = String(effectiveSlot.a3Code || (effectiveSlot.sectorCode === 'TAXI' ? '4' : '11'));
+        const a3Code = String(effectiveSlot.a3Code || (effectiveSlot.sectorCode === 'TAXI' ? '4' : '10'));
 
-        await page.evaluate(({ company, ceo, tel, targetA3, etcLabel }) => {
+        const a3Result = await page.evaluate(({ company, ceo, tel, targetA3, sector, etcLabel }) => {
           const $ = window.$;
           const setField = (sel, val) => {
             const el = document.querySelector(sel);
@@ -649,21 +700,51 @@ export async function runEnergyTransportCommercialSlot({
             }
           }
 
-          // A3 사업형태: 체크박스(#objA3_x)가 있으면 체크, hidden input만 있으면 값 주입 + frmChkExecA3='N' 가드 설정
+          // A3 사업형태:
+          // 1) GIFT grpid=list 실전 화면: radio(#objA3_4 개인택시 / #objA3_10 개인 화물자동차 운송) — 화물(10·11)은 #objA3_10으로 매핑
+          // 2) 구형 다중 체크박스 화면: checkbox(#objA3_x)
+          // 3) grpid=test 화면: input[type="hidden"][name="A3"]만 존재 시 값 주입 + frmChkExecA3='N'
+          const fallbackA3 = sector === 'FREIGHT' ? '10' : '4';
+          const a3Radios = Array.from(document.querySelectorAll('input[type="radio"][name="A3"]'));
           const a3Checkboxes = Array.from(document.querySelectorAll('input[type="checkbox"][name="A3"]'));
-          if (a3Checkboxes.length > 0) {
-            a3Checkboxes.forEach(chk => {
-              if (chk.checked && String(chk.value) !== targetA3) chk.click();
-            });
-            const targetChk = document.querySelector(`#objA3_${targetA3}`)
-              || a3Checkboxes.find(c => String(c.value) === targetA3);
-            if (targetChk) {
-              if (!targetChk.checked) targetChk.click();
-              targetChk.checked = true;
+
+          if (a3Radios.length > 0) {
+            const targetRadio = document.querySelector(`input[type="radio"][name="A3"][value="${targetA3}"]`)
+              || document.querySelector(`input[type="radio"][name="A3"][value="${fallbackA3}"]`)
+              || a3Radios.find(r => String(r.value) === targetA3 || String(r.value) === fallbackA3);
+            if (!targetRadio) {
+              return { ok: false, mode: 'radio', reason: `A3 라디오 옵션 미발견 (target=${targetA3}, fallback=${fallbackA3})` };
             }
-          } else {
-            const hiddenA3 = document.querySelector('input[name="A3"]');
-            if (hiddenA3) hiddenA3.value = targetA3;
+            if (!targetRadio.checked) targetRadio.click();
+            targetRadio.checked = true;
+            if (typeof window.checkedtd === 'function' && typeof window.checkedcolor !== 'undefined') {
+              window.checkedtd('A3', window.checkedcolor, '#ffffff');
+            }
+            return { ok: Boolean(targetRadio.checked), mode: 'radio', value: String(targetRadio.value) };
+          }
+
+          if (a3Checkboxes.length > 0) {
+            const targetChk = document.querySelector(`#objA3_${targetA3}`)
+              || a3Checkboxes.find(c => String(c.value) === targetA3)
+              || document.querySelector(`#objA3_${fallbackA3}`)
+              || a3Checkboxes.find(c => String(c.value) === fallbackA3);
+            if (!targetChk) {
+              return { ok: false, mode: 'checkbox', reason: `A3 체크박스 옵션 미발견 (target=${targetA3}, fallback=${fallbackA3})` };
+            }
+            a3Checkboxes.forEach(chk => {
+              if (chk.checked && chk !== targetChk) chk.click();
+            });
+            if (!targetChk.checked) targetChk.click();
+            targetChk.checked = true;
+            if (typeof window.checkedtd === 'function' && typeof window.checkedcolor !== 'undefined') {
+              window.checkedtd('A3', window.checkedcolor, '#ffffff');
+            }
+            return { ok: Boolean(targetChk.checked), mode: 'checkbox', value: String(targetChk.value) };
+          }
+
+          const hiddenA3 = document.querySelector('input[type="hidden"][name="A3"]');
+          if (hiddenA3) {
+            hiddenA3.value = targetA3;
             const subName = `A3_${targetA3}`;
             let subHidden = document.querySelector(`input[name="${subName}"]`);
             if (!subHidden && document.frm) {
@@ -674,32 +755,85 @@ export async function runEnergyTransportCommercialSlot({
             }
             if (subHidden) subHidden.value = targetA3;
             window.frmChkExecA3 = 'N';
+            return { ok: true, mode: 'hidden', value: String(hiddenA3.value) };
           }
+
+          return { ok: false, mode: 'missing', reason: 'svyF003 화면에 A3 입력 요소(radio/checkbox/hidden)가 없습니다.' };
         }, {
           company: compName,
           ceo: ceoName,
           tel: phone,
           targetA3: a3Code,
+          sector: effectiveSlot.sectorCode || 'TAXI',
           etcLabel: effectiveSlot.a2EtcText || '개인사업자'
         });
+
+        if (!a3Result?.ok) {
+          throw new Error(`[svyF003 A3 선택 실패] ${a3Result?.reason || '알 수 없는 오류'}`);
+        }
 
         await paceInteractiveStep(false);
         await clickNextAndWaitNavigation(page, 'svyF003');
         continue;
       }
 
-      if (/svyF008\.asp/i.test(pageName) && effectiveSlot.sectorCode === 'FREIGHT') {
-        report('svyF008', '58%', `D1 영업용 화물차량 운행·연비·소비량 등록 (${effectiveSlot.annualKm.toLocaleString()}km)`);
-        await paceInteractiveStep(false);
-        await fillRepeatVehicleModule(page, effectiveSlot, 'FREIGHT');
-        continue;
+      if (/svyF008\.asp/i.test(pageName)) {
+        if (effectiveSlot.sectorCode === 'FREIGHT') {
+          report('svyF008', '58%', `D1 영업용 화물차량 운행·연비·소비량 등록 (${effectiveSlot.annualKm.toLocaleString()}km)`);
+          await paceInteractiveStep(false);
+          await fillRepeatVehicleModule(page, effectiveSlot, 'FREIGHT');
+          vehicleFuelSaved = true;
+          continue;
+        }
+        const hasD1Ui = await page.evaluate(() => Boolean(document.querySelector('#btnAddData')));
+        if (hasD1Ui) {
+          const backed = await page.evaluate(() => {
+            if (window.__ETP_SECTOR_REWOUND__) return false;
+            window.__ETP_SECTOR_REWOUND__ = true;
+            if (typeof window.goPrevPage === 'function') {
+              window.goPrevPage('002');
+              return true;
+            }
+            return false;
+          });
+          if (backed) {
+            await page.waitForTimeout(350);
+            await waitForSp7InteractivePage(page, 25000);
+            continue;
+          }
+        }
       }
 
       if (/svyF010\.asp/i.test(pageName)) {
-        report('svyF010', '58%', `D3 개인택시 운행·연비·소비량 등록 (${effectiveSlot.annualKm.toLocaleString()}km)`);
-        await paceInteractiveStep(false);
-        await fillRepeatVehicleModule(page, effectiveSlot, 'TAXI');
-        continue;
+        if (effectiveSlot.sectorCode !== 'FREIGHT') {
+          report('svyF010', '58%', `D3 개인택시 운행·연비·소비량 등록 (${effectiveSlot.annualKm.toLocaleString()}km)`);
+          await paceInteractiveStep(false);
+          await fillRepeatVehicleModule(page, effectiveSlot, 'TAXI');
+          vehicleFuelSaved = true;
+          continue;
+        }
+        const hasD3Ui = await page.evaluate(() => Boolean(document.querySelector('#btnAddData')));
+        if (hasD3Ui) {
+          const backed = await page.evaluate(() => {
+            if (window.__ETP_SECTOR_REWOUND__) return false;
+            window.__ETP_SECTOR_REWOUND__ = true;
+            if (typeof window.goPrevPage === 'function') {
+              window.goPrevPage('002');
+              return true;
+            }
+            return false;
+          });
+          if (backed) {
+            await page.waitForTimeout(350);
+            await waitForSp7InteractivePage(page, 25000);
+            continue;
+          }
+        }
+      }
+
+      if (/svyF01[1-7]\.asp/i.test(pageName)) {
+        const vStatus = await verifyOrRecoverVehicleRow(pageName);
+        if (vStatus === 'rewound') continue;
       }
 
       if (/svyF011\.asp/i.test(pageName)) {
@@ -727,9 +861,15 @@ export async function runEnergyTransportCommercialSlot({
       }
 
       if (/svyF014\.asp/i.test(pageName)) {
-        report('svyF014', '90%', 'E4 노후 경유 화물차 친환경 교체 지원 정책');
         await selectSp7Radio(page, 'E4', effectiveSlot.e4Code || '1');
-        await paceInteractiveStep(false);
+        await paceInteractiveStep(effectiveSlot.sectorCode === 'FREIGHT');
+        // 개인화물(FREIGHT)은 현재 svyF014(E4) 제출 시 E5~E7을 건너뛰고 즉시 Out.asp(100% 완료)로 직행하므로 여기서 안전 대기!
+        if (effectiveSlot.sectorCode === 'FREIGHT' && !allowFinalSubmit) {
+          stoppedAtStep = 'svyF014_SAFE_WAIT';
+          report('svyF014', '99%', '최종 제출 직전(E4 입력 완료 · Out.asp 직전 안전 대기)');
+          break;
+        }
+        report('svyF014', '90%', 'E4 노후 경유 화물차 친환경 교체 지원 정책');
         await clickNextAndWaitNavigation(page, 'svyF014');
         continue;
       }
@@ -737,7 +877,6 @@ export async function runEnergyTransportCommercialSlot({
       if (/svyF015\.asp/i.test(pageName)) {
         await selectSp7Radio(page, 'E5', effectiveSlot.e5Code || '1');
         await paceInteractiveStep(effectiveSlot.sectorCode === 'FREIGHT');
-        // 개인화물(FREIGHT)은 svyF015 제출 시 E6·E7을 건너뛰고 즉시 Out.asp(100% 완료)로 직행하므로 여기서 안전 대기!
         if (effectiveSlot.sectorCode === 'FREIGHT' && !allowFinalSubmit) {
           stoppedAtStep = 'svyF015_SAFE_WAIT';
           report('svyF015', '99%', '최종 제출 직전(E5 입력 완료 · Out.asp 직전 안전 대기)');
@@ -807,7 +946,7 @@ export async function runEnergyTransportCommercialSlot({
 
     const finalUrl = page.isClosed() ? entryUrl : page.url();
     const isCompleted = stoppedAtStep === 'OUT_COMPLETE';
-    const isSafeWait = stoppedAtStep === 'svyF015_SAFE_WAIT' || stoppedAtStep === 'svyF017_SAFE_WAIT';
+    const isSafeWait = stoppedAtStep === 'svyF014_SAFE_WAIT' || stoppedAtStep === 'svyF015_SAFE_WAIT' || stoppedAtStep === 'svyF017_SAFE_WAIT';
     const unexpectedAlerts = alerts.filter(a => !/이미\s*(설문에\s*)?(참여|응답|완료)|완료된\s*설문/.test(a));
 
     return {
