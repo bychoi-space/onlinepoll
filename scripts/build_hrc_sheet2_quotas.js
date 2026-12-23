@@ -163,6 +163,21 @@ export const SHEET2_CAMPAIGN_SPECS = [
     maxLoiSec: 595
   },
   {
+    campaignId: 'camp_hrc_energy_sheet8_bldg',
+    sheetName: '시트8',
+    gid: '2013420843',
+    accountId: '701495',
+    surveyorName: '송춘희·김재순',
+    sector: 'building',
+    mode: 'building_cawi_16',
+    defaultSido: '서울',
+    regionDesc: '서울·경기 고양 (선정 9건: 의료시설 4 + 업무시설 5 · 본표본 8 + 예비표본 1 · 에너지총조사.com 참여번호 직결 · 설문별 7~10분 차등 분산 페이싱)',
+    filePrefix: 'quota_hrc_energy_2025_sheet8_송춘희_김재순',
+    requirePhone: true,
+    minLoiSec: 425,
+    maxLoiSec: 595
+  },
+  {
     campaignId: 'camp_hrc_energy_biz_701502',
     sheetName: '김윤아 701502',
     gid: '1885598085',
@@ -766,7 +781,7 @@ function inferBuildingTypeCode({ mainUse = '', areaScale = '', sigungu = '', bui
     if (isSongdo && isLarge10k) return 'SD';
     if (/구청|시청|세무서|법원|검찰|경찰|우체국|소방서|공단|공사|청사|행정복지|주민센터/.test(bName)) return 'PS';
     if (
-      /오피스텔|주상복합|아크로텔|효성해링턴|포레나|더샵|자이|푸르지오|롯데캐슬|오피앙|파르코|하이베라스|네스트죤|네스트존|로우폴리스|S클래스|아파트|프라임|M타운|메르디앙|캐슬|코쿠닝|늘푸른파크|샛별주택|쎄레니티|지젤시티|더웰가|더클래스|원더힐|리더스타운|네오빌|헤렌시티|그린힐|디아나|트라움|디베뉴스타|드림시티|큐브스테이트|오벨리스크|센티움|두산위브|힐스테이트|금호어울림|송파\s*아이파크|헤븐시티|우정에쉐르|르보아|웰츠타워/.test(bName)
+      /오피스텔|주상복합|아크로텔|효성해링턴|포레나|더샵|자이|푸르지오|롯데캐슬|오피앙|파르코|하이베라스|네스트죤|네스트존|로우폴리스|S클래스|아파트|프라임|M타운|메르디앙|캐슬|코쿠닝|늘푸른파크|샛별주택|쎄레니티|지젤시티|더웰가|더클래스|원더힐|리더스타운|네오빌|헤렌시티|그린힐|디아나|트라움|디베뉴스타|드림시티|큐브스테이트|오벨리스크|센티움|두산위브|힐스테이트|금호어울림|우인아크리움|밀라트|송파\s*아이파크|헤븐시티|우정에쉐르|르보아|웰츠타워/.test(bName)
       && !/빌딩|센타|센터/.test(bName)
     ) {
       return 'OT';
@@ -1524,6 +1539,35 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           sheetCeilCell = cellVal(r0, gOff + 9);
           const pointNote = cellVal(r0, gOff + 10);
           memo = [subMemo, pointNote].filter(Boolean).join(' · ');
+        } else if (spec.mode === 'building_cawi_16') {
+          // [시트8 선정 9부 건물] A:No B:UID C:건물명 D:표본구분 E:면적규모 F:시도 G:시군구 H:이름(응답자) I:도로명주소 J:지번 K:상세주소 L:건물명(명부) M:전화번호 N:참여번호 O:주용도(쿼터1) P:원배정조사원 Q:a5-1..AA:포인트
+          if (/^예/.test(cellVal(r0, 0))) continue; // 하단 [예비 19부] (예1~예19) 제외, 상단 [선정 9부]만 적재
+          rawBuildingCell = cellVal(r0, 2);
+          sampleType = cellVal(r0, 3) || live?.sampleType || '본표본';
+          areaScale = cellVal(r0, 4) || meta.areaScale || '';
+          const sheetSido = normalizeSidoShort(cellVal(r0, 5));
+          const sheetSgg = cellVal(r0, 6);
+          sigungu = sheetSido && sheetSgg && !sheetSgg.startsWith(sheetSido) ? `${sheetSido} ${sheetSgg}` : (sheetSgg || meta.sigungu || '');
+          contactName = cellVal(r0, 7) || meta.contact1Name || '';
+          roadAddress = cellVal(r0, 8) || meta.roadAddress || '';
+          jibunAddress = cellVal(r0, 9) || meta.jibunAddress || '';
+          detailAddress = cellVal(r0, 10) || meta.detailAddress || '';
+          siteBuildingName = cellVal(r0, 11) || meta.siteBuildingName || live?.entityName || '';
+          rawPhone = cellVal(r0, 12);
+          participationCode = cellVal(r0, 13);
+          mainUse = cellVal(r0, 14) || meta.mainUse || '';
+          const origSurveyorMemo = cellVal(r0, 15);
+          a51Cell = cellVal(r0, 16);
+          t41Cell = cellVal(r0, 17);
+          b11Cell = cellVal(r0, 18);
+          c52Cell = cellVal(r0, 19);
+          renewCell = cellVal(r0, 20);
+          sheetKwCell = cellVal(r0, 21);
+          d21Cell = cellVal(r0, 22);
+          sheetTypeCode = cellVal(r0, 23);
+          sheetCeilCell = cellVal(r0, 25);
+          const pointNote = cellVal(r0, 26);
+          memo = [origSurveyorMemo, pointNote].filter(Boolean).join(' · ');
         } else if (spec.mode === 'building_compact_11') {
           // A:No B:UID C:건물명 D:표본구분 E:주용도 F:면적규모 G:시군구 H:도로명 I:지번 J:이름 K:전화번호 L:사이트건물명 M:a5-1 N:t41 O:b1-1 P:c5-2 Q:신재생 R:계약전력 S:도시가스 T:예상유형 U:실제kW V:천장고 W:포인트
           rawBuildingCell = cellVal(r0, 2);

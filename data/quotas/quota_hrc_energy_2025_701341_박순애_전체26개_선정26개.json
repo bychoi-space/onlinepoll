@@ -16,7 +16,7 @@
   "selectedCount": 26,
   "subCount": 0,
   "backupCount": 0,
-  "updatedAt": "2026-12-23T01:28:16.787Z",
+  "updatedAt": "2026-12-23T08:09:41.311Z",
   "cellQuotas": [
     {
       "cellKey": "대구_1006_1003",
@@ -2139,13 +2139,15 @@
       "surveyorName": "박순애",
       "slotUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
       "surveyUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
       "targetLoiSec": 525,
       "targetLoiMinutes": 8.75,
-      "targetLoiLabel": "8분 45초"
+      "targetLoiLabel": "8분 45초",
+      "surveyCompleted": "완료",
+      "completedAt": "2026-12-23T02:46:18.445Z"
     },
     {
       "index": 26,
@@ -2213,13 +2215,15 @@
       "surveyorName": "박순애",
       "slotUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
       "surveyUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
       "targetLoiSec": 565,
       "targetLoiMinutes": 9.42,
-      "targetLoiLabel": "9분 25초"
+      "targetLoiLabel": "9분 25초",
+      "surveyCompleted": "완료",
+      "completedAt": "2026-12-23T02:55:56.664Z"
     }
   ],
   "items": [
@@ -4150,13 +4154,15 @@
       "surveyorName": "박순애",
       "slotUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
       "surveyUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
       "targetLoiSec": 525,
       "targetLoiMinutes": 8.75,
-      "targetLoiLabel": "8분 45초"
+      "targetLoiLabel": "8분 45초",
+      "surveyCompleted": "완료",
+      "completedAt": "2026-12-23T02:46:18.445Z"
     },
     {
       "index": 26,
@@ -4224,13 +4230,15 @@
       "surveyorName": "박순애",
       "slotUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
       "surveyUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
-      "siteStatus": "",
-      "status": "대기",
-      "quotaStatus": "ready",
-      "progress": "0%",
+      "siteStatus": "완료",
+      "status": "완료",
+      "quotaStatus": "completed",
+      "progress": "100%",
       "targetLoiSec": 565,
       "targetLoiMinutes": 9.42,
-      "targetLoiLabel": "9분 25초"
+      "targetLoiLabel": "9분 25초",
+      "surveyCompleted": "완료",
+      "completedAt": "2026-12-23T02:55:56.664Z"
     }
   ]
 }

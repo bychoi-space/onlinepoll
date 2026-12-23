@@ -10,7 +10,7 @@
   "totalCount": 4,
   "selectedCount": 4,
   "createdAt": "2026-12-23T01:28:16.956Z",
-  "updatedAt": "2026-12-23T01:28:16.956Z",
+  "updatedAt": "2026-12-23T08:09:41.500Z",
   "data": [
     {
       "index": 1,
@@ -105,15 +105,17 @@
       "participationCode": "GEB-305-904",
       "slotUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
       "surveyUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
-      "siteStatus": "진행전",
-      "progress": "0%",
+      "siteStatus": "완료",
+      "progress": "100%",
       "lastContactStatus": "",
       "contactCount": "0",
-      "status": "대기",
-      "quotaStatus": "ready",
+      "status": "완료",
+      "quotaStatus": "completed",
       "targetLoiSec": 497,
       "targetLoiMinutes": 8.28,
-      "targetLoiLabel": "8분 17초"
+      "targetLoiLabel": "8분 17초",
+      "surveyCompleted": "완료",
+      "completedAt": "2026-12-23T02:43:20.630Z"
     },
     {
       "index": 2,
@@ -208,15 +210,17 @@
       "participationCode": "GGE-306-517",
       "slotUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
       "surveyUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
-      "siteStatus": "진행전",
-      "progress": "0%",
+      "siteStatus": "완료",
+      "progress": "100%",
       "lastContactStatus": "",
       "contactCount": "0",
-      "status": "대기",
-      "quotaStatus": "ready",
+      "status": "완료",
+      "quotaStatus": "completed",
       "targetLoiSec": 449,
       "targetLoiMinutes": 7.48,
-      "targetLoiLabel": "7분 29초"
+      "targetLoiLabel": "7분 29초",
+      "surveyCompleted": "완료",
+      "completedAt": "2026-12-23T02:49:17.788Z"
     },
     {
       "index": 3,
@@ -311,15 +315,17 @@
       "participationCode": "GDC-306-514",
       "slotUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
       "surveyUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
-      "siteStatus": "진행전",
-      "progress": "0%",
+      "siteStatus": "완료",
+      "progress": "100%",
       "lastContactStatus": "",
       "contactCount": "0",
-      "status": "대기",
-      "quotaStatus": "ready",
+      "status": "완료",
+      "quotaStatus": "completed",
       "targetLoiSec": 567,
       "targetLoiMinutes": 9.45,
-      "targetLoiLabel": "9분 27초"
+      "targetLoiLabel": "9분 27초",
+      "surveyCompleted": "완료",
+      "completedAt": "2026-12-23T03:26:50.676Z"
     },
     {
       "index": 4,
@@ -414,15 +420,17 @@
       "participationCode": "GEB-308-495",
       "slotUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
       "surveyUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
-      "siteStatus": "진행전",
-      "progress": "0%",
+      "siteStatus": "완료",
+      "progress": "100%",
       "lastContactStatus": "",
       "contactCount": "0",
-      "status": "대기",
-      "quotaStatus": "ready",
+      "status": "완료",
+      "quotaStatus": "completed",
       "targetLoiSec": 543,
       "targetLoiMinutes": 9.05,
-      "targetLoiLabel": "9분 03초"
+      "targetLoiLabel": "9분 03초",
+      "surveyCompleted": "완료",
+      "completedAt": "2026-12-23T03:33:46.449Z"
     }
   ],
   "items": [
@@ -519,15 +527,17 @@
       "participationCode": "GEB-305-904",
       "slotUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
       "surveyUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
-      "siteStatus": "진행전",
-      "progress": "0%",
+      "siteStatus": "완료",
+      "progress": "100%",
       "lastContactStatus": "",
       "contactCount": "0",
-      "status": "대기",
-      "quotaStatus": "ready",
+      "status": "완료",
+      "quotaStatus": "completed",
       "targetLoiSec": 497,
       "targetLoiMinutes": 8.28,
-      "targetLoiLabel": "8분 17초"
+      "targetLoiLabel": "8분 17초",
+      "surveyCompleted": "완료",
+      "completedAt": "2026-12-23T02:43:20.630Z"
     },
     {
       "index": 2,
@@ -622,15 +632,17 @@
       "participationCode": "GGE-306-517",
       "slotUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
       "surveyUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
-      "siteStatus": "진행전",
-      "progress": "0%",
+      "siteStatus": "완료",
+      "progress": "100%",
       "lastContactStatus": "",
       "contactCount": "0",
-      "status": "대기",
-      "quotaStatus": "ready",
+      "status": "완료",
+      "quotaStatus": "completed",
       "targetLoiSec": 449,
       "targetLoiMinutes": 7.48,
-      "targetLoiLabel": "7분 29초"
+      "targetLoiLabel": "7분 29초",
+      "surveyCompleted": "완료",
+      "completedAt": "2026-12-23T02:49:17.788Z"
     },
     {
       "index": 3,
@@ -725,15 +737,17 @@
       "participationCode": "GDC-306-514",
       "slotUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
       "surveyUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
-      "siteStatus": "진행전",
-      "progress": "0%",
+      "siteStatus": "완료",
+      "progress": "100%",
       "lastContactStatus": "",
       "contactCount": "0",
-      "status": "대기",
-      "quotaStatus": "ready",
+      "status": "완료",
+      "quotaStatus": "completed",
       "targetLoiSec": 567,
       "targetLoiMinutes": 9.45,
-      "targetLoiLabel": "9분 27초"
+      "targetLoiLabel": "9분 27초",
+      "surveyCompleted": "완료",
+      "completedAt": "2026-12-23T03:26:50.676Z"
     },
     {
       "index": 4,
@@ -828,15 +842,17 @@
       "participationCode": "GEB-308-495",
       "slotUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
       "surveyUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
-      "siteStatus": "진행전",
-      "progress": "0%",
+      "siteStatus": "완료",
+      "progress": "100%",
       "lastContactStatus": "",
       "contactCount": "0",
-      "status": "대기",
-      "quotaStatus": "ready",
+      "status": "완료",
+      "quotaStatus": "completed",
       "targetLoiSec": 543,
       "targetLoiMinutes": 9.05,
-      "targetLoiLabel": "9분 03초"
+      "targetLoiLabel": "9분 03초",
+      "surveyCompleted": "완료",
+      "completedAt": "2026-12-23T03:33:46.449Z"
     }
   ]
 }

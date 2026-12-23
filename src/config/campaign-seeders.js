@@ -261,6 +261,28 @@ export function seedInitialCampaigns({
         },
         title: '2025년 기준 에너지총조사 [건물 · 시트2] - 701341 (박순애 · 대구 달성/경북 고령·성주 / 선정 26건 · 7~10분 차등 페이싱)',
         description: '에너지총조사.com 참여번호(HXX-8XX-XXX) 직결 건물 부문 조사 · 시트2 대구 달성군 22건 + 경북 고령·성주군 4건 (본표본 26건 · 연락처 26건 완비 · 설문별 7분~10분 차등 분산 페이싱 적용)'
+      },
+      {
+        id: 'camp_hrc_energy_sheet8_bldg',
+        loginId: '701495',
+        surveyorName: '송춘희·김재순',
+        filePrefix: 'quota_hrc_energy_2025_sheet8_송춘희_김재순',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=2013420843#gid=2013420843',
+        requirePhone: true,
+        hrcEnergyPolicy: {
+          preserveExistingInputs: true,
+          prioritizeSelectedOverReplacement: true,
+          pacingMode: 'human',
+          buildingTargetLoiMinutes: 8.5,
+          buildingMinLoiMinutes: 7.0,
+          buildingMaxLoiMinutes: 10.0,
+          commercialTargetLoiMinutes: 8.5,
+          interSurveyDelayMinSec: 10,
+          interSurveyDelayMaxSec: 24
+        },
+        title: '2025년 기준 에너지총조사 [건물 · 시트8] - 송춘희·김재순(701495) 선정 9건 (의료 4 · 업무 5 · 7~10분 차등 페이싱)',
+        description: '에너지총조사.com 참여번호(HXX-8XX-XXX) 직결 건물 부문 조사 · 시트2 [시트8] 서울·고양 일산동구 선정 9건 (의료시설 4 + 업무시설 5 · 본표본 8 + 예비표본 1 · 설문별 7분~10분 차등 분산 페이싱 적용)'
       }
     ];
 
