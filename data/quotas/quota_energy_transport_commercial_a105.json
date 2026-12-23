@@ -135,8 +135,8 @@
       "e1Code": "5",
       "e2Ranks": [
         "1",
-        "2",
-        "4"
+        "4",
+        "6"
       ],
       "e3Ranks": [
         "3",
@@ -144,10 +144,10 @@
       ],
       "e4Code": "",
       "e5Code": "1",
-      "e6Code": "2",
+      "e6Code": "1",
       "e7_1": "3",
-      "e7_2": "3",
-      "e7_3": "3",
+      "e7_2": "6",
+      "e7_3": "6",
       "sourceDb": "quota_hrc_energy_2025_701493_김정례_전체409개_선정117개.json",
       "sheetSyncedRev": 3,
       "capiResid": "CAPI_e6PpaHmudGnuw",
@@ -220,15 +220,15 @@
       "avgKmPerVehicle": 55000,
       "annualTransportAmt": 5500,
       "transportUnitLabel": "인",
-      "e1Code": "4",
+      "e1Code": "3",
       "e2Ranks": [
-        "1",
         "2",
-        "4"
+        "1",
+        "6"
       ],
       "e3Ranks": [
-        "5",
-        "6"
+        "6",
+        "5"
       ],
       "e4Code": "",
       "e5Code": "3",
@@ -308,22 +308,22 @@
       "avgKmPerVehicle": 54500,
       "annualTransportAmt": 5250,
       "transportUnitLabel": "인",
-      "e1Code": "3",
+      "e1Code": "4",
       "e2Ranks": [
         "1",
-        "2",
-        "4"
+        "8",
+        "2"
       ],
       "e3Ranks": [
-        "3",
-        "5"
+        "4",
+        "6"
       ],
       "e4Code": "",
       "e5Code": "1",
       "e6Code": "1",
       "e7_1": "3",
-      "e7_2": "6",
-      "e7_3": "6",
+      "e7_2": "2",
+      "e7_3": "2",
       "sourceDb": "quota_hrc_energy_2025_701493_김정례_전체409개_선정117개.json",
       "sheetSyncedRev": 3,
       "capiResid": "CAPI_Jy4VqWvVFcpcT",
@@ -398,20 +398,20 @@
       "transportUnitLabel": "인",
       "e1Code": "1",
       "e2Ranks": [
-        "1",
+        "4",
         "2",
-        "4"
+        "1"
       ],
       "e3Ranks": [
         "5",
-        "6"
+        "3"
       ],
       "e4Code": "",
       "e5Code": "3",
       "e6Code": "2",
       "e7_1": "1",
-      "e7_2": "3",
-      "e7_3": "3",
+      "e7_2": "6",
+      "e7_3": "6",
       "sourceDb": "quota_hrc_energy_2025_701493_김정례_전체409개_선정117개.json",
       "sheetSyncedRev": 3,
       "capiResid": "CAPI_t2ger8ovq6UDJ",
@@ -484,19 +484,19 @@
       "avgKmPerVehicle": 60000,
       "annualTransportAmt": 6250,
       "transportUnitLabel": "인",
-      "e1Code": "4",
+      "e1Code": "2",
       "e2Ranks": [
         "1",
-        "2",
-        "4"
+        "6",
+        "2"
       ],
       "e3Ranks": [
-        "3",
-        "5"
+        "6",
+        "4"
       ],
       "e4Code": "",
       "e5Code": "1",
-      "e6Code": "2",
+      "e6Code": "1",
       "e7_1": "4",
       "e7_2": "3",
       "e7_3": "3",
@@ -575,8 +575,8 @@
       "transportUnitLabel": "톤",
       "e1Code": "4",
       "e2Ranks": [
-        "1",
         "4",
+        "1",
         "2"
       ],
       "e3Ranks": [
@@ -665,14 +665,14 @@
       "e1Code": "1",
       "e2Ranks": [
         "1",
-        "4",
-        "2"
+        "2",
+        "8"
       ],
       "e3Ranks": [
-        "5",
-        "6"
+        "6",
+        "5"
       ],
-      "e4Code": "3",
+      "e4Code": "2",
       "e5Code": "1",
       "e6Code": "",
       "e7_1": "",
@@ -751,15 +751,15 @@
       "avgKmPerVehicle": 54500,
       "annualTransportAmt": 580,
       "transportUnitLabel": "톤",
-      "e1Code": "4",
+      "e1Code": "6",
       "e2Ranks": [
+        "9",
         "1",
-        "4",
-        "2"
+        "4"
       ],
       "e3Ranks": [
-        "4",
-        "6"
+        "3",
+        "5"
       ],
       "e4Code": "1",
       "e5Code": "3",
@@ -846,15 +846,15 @@
         "4"
       ],
       "e3Ranks": [
-        "5",
+        "3",
         "6"
       ],
       "e4Code": "",
       "e5Code": "3",
       "e6Code": "1",
       "e7_1": "3",
-      "e7_2": "6",
-      "e7_3": "6",
+      "e7_2": "4",
+      "e7_3": "4",
       "sourceDb": "quota_hrc_energy_2025_701493_김정례_전체409개_선정117개.json",
       "sheetSyncedRev": 3,
       "capiResid": "CAPI_B1UZePq7n2dxv",
@@ -930,19 +930,19 @@
       "e1Code": "4",
       "e2Ranks": [
         "1",
-        "2",
-        "4"
+        "4",
+        "6"
       ],
       "e3Ranks": [
-        "3",
-        "5"
+        "5",
+        "4"
       ],
       "e4Code": "",
       "e5Code": "1",
       "e6Code": "2",
       "e7_1": "3",
-      "e7_2": "3",
-      "e7_3": "3",
+      "e7_2": "6",
+      "e7_3": "6",
       "sourceDb": "quota_hrc_energy_2025_701493_김정례_전체409개_선정117개.json",
       "sheetSyncedRev": 3,
       "capiResid": "CAPI_D8APjanD1rLyf",
@@ -1017,9 +1017,9 @@
       "transportUnitLabel": "인",
       "e1Code": "1",
       "e2Ranks": [
-        "1",
         "2",
-        "4"
+        "1",
+        "6"
       ],
       "e3Ranks": [
         "5",
@@ -1029,8 +1029,8 @@
       "e5Code": "3",
       "e6Code": "2",
       "e7_1": "1",
-      "e7_2": "3",
-      "e7_3": "3",
+      "e7_2": "2",
+      "e7_3": "2",
       "sourceDb": "quota_hrc_energy_2025_701493_김정례_전체409개_선정117개.json",
       "sheetSyncedRev": 3,
       "capiResid": "CAPI_oJsb4NGQakz5C",
@@ -1106,8 +1106,8 @@
       "e1Code": "5",
       "e2Ranks": [
         "1",
-        "2",
-        "4"
+        "8",
+        "2"
       ],
       "e3Ranks": [
         "3",
@@ -1115,10 +1115,10 @@
       ],
       "e4Code": "",
       "e5Code": "1",
-      "e6Code": "1",
+      "e6Code": "2",
       "e7_1": "3",
-      "e7_2": "6",
-      "e7_3": "6",
+      "e7_2": "3",
+      "e7_3": "3",
       "sourceDb": "quota_hrc_energy_2025_701493_김정례_전체409개_선정117개.json",
       "sheetSyncedRev": 3,
       "capiResid": "CAPI_nKbtOwE3sKPOo",
@@ -1192,17 +1192,17 @@
       "avgKmPerVehicle": 49500,
       "annualTransportAmt": 1140,
       "transportUnitLabel": "톤",
-      "e1Code": "3",
+      "e1Code": "4",
       "e2Ranks": [
+        "5",
         "1",
-        "4",
-        "2"
+        "4"
       ],
       "e3Ranks": [
-        "5",
-        "6"
+        "6",
+        "3"
       ],
-      "e4Code": "1",
+      "e4Code": "4",
       "e5Code": "1",
       "e6Code": "",
       "e7_1": "",
@@ -1284,12 +1284,12 @@
       "e1Code": "5",
       "e2Ranks": [
         "1",
-        "4",
-        "2"
+        "6",
+        "4"
       ],
       "e3Ranks": [
-        "4",
-        "6"
+        "5",
+        "4"
       ],
       "e4Code": "2",
       "e5Code": "3",
@@ -1370,15 +1370,15 @@
       "avgKmPerVehicle": 44500,
       "annualTransportAmt": 300,
       "transportUnitLabel": "톤",
-      "e1Code": "4",
+      "e1Code": "2",
       "e2Ranks": [
         "1",
-        "4",
-        "2"
+        "3",
+        "4"
       ],
       "e3Ranks": [
-        "5",
-        "6"
+        "1",
+        "5"
       ],
       "e4Code": "3",
       "e5Code": "1",
@@ -1463,10 +1463,10 @@
       "e2Ranks": [
         "1",
         "4",
-        "2"
+        "5"
       ],
       "e3Ranks": [
-        "4",
+        "3",
         "6"
       ],
       "e4Code": "1",
@@ -1549,18 +1549,18 @@
       "transportUnitLabel": "인",
       "e1Code": "4",
       "e2Ranks": [
-        "1",
+        "4",
         "2",
-        "4"
+        "1"
       ],
       "e3Ranks": [
-        "5",
-        "6"
+        "6",
+        "5"
       ],
       "e4Code": "",
       "e5Code": "3",
       "e6Code": "2",
-      "e7_1": "3",
+      "e7_1": "2",
       "e7_2": "3",
       "e7_3": "3",
       "sourceDb": "quota_hrc_energy_2025_700189_김정례_전체25개_선정15개.json",
@@ -1638,19 +1638,19 @@
       "e1Code": "5",
       "e2Ranks": [
         "1",
-        "2",
-        "4"
+        "6",
+        "2"
       ],
       "e3Ranks": [
-        "3",
-        "5"
+        "4",
+        "6"
       ],
       "e4Code": "",
       "e5Code": "1",
-      "e6Code": "2",
+      "e6Code": "1",
       "e7_1": "4",
-      "e7_2": "3",
-      "e7_3": "3",
+      "e7_2": "6",
+      "e7_3": "6",
       "sourceDb": "quota_hrc_energy_2025_700189_김정례_전체25개_선정15개.json",
       "sheetSyncedRev": 3,
       "capiResid": "CAPI_41imXMKGG9iB4",
@@ -1731,14 +1731,14 @@
       ],
       "e3Ranks": [
         "5",
-        "6"
+        "3"
       ],
       "e4Code": "",
       "e5Code": "3",
       "e6Code": "2",
       "e7_1": "1",
-      "e7_2": "6",
-      "e7_3": "6",
+      "e7_2": "3",
+      "e7_3": "3",
       "sourceDb": "quota_hrc_energy_biz_2025_700189_김정례_전체15개.json",
       "sheetSyncedRev": 3,
       "capiResid": "CAPI_NSiEMO06AIsV8",
@@ -1812,17 +1812,17 @@
       "avgKmPerVehicle": 53500,
       "annualTransportAmt": 700,
       "transportUnitLabel": "톤",
-      "e1Code": "4",
+      "e1Code": "5",
       "e2Ranks": [
-        "1",
         "4",
+        "1",
         "2"
       ],
       "e3Ranks": [
-        "5",
-        "6"
+        "6",
+        "4"
       ],
-      "e4Code": "1",
+      "e4Code": "2",
       "e5Code": "1",
       "e6Code": "",
       "e7_1": "",
@@ -1904,14 +1904,14 @@
       "e1Code": "3",
       "e2Ranks": [
         "1",
-        "4",
-        "2"
+        "2",
+        "8"
       ],
       "e3Ranks": [
-        "4",
+        "5",
         "6"
       ],
-      "e4Code": "2",
+      "e4Code": "3",
       "e5Code": "3",
       "e6Code": "",
       "e7_1": "",
@@ -1992,15 +1992,15 @@
       "transportUnitLabel": "톤",
       "e1Code": "5",
       "e2Ranks": [
-        "1",
+        "2",
         "4",
-        "2"
+        "1"
       ],
       "e3Ranks": [
-        "5",
+        "4",
         "6"
       ],
-      "e4Code": "3",
+      "e4Code": "1",
       "e5Code": "1",
       "e6Code": "",
       "e7_1": "",
@@ -2081,15 +2081,15 @@
       "transportUnitLabel": "톤",
       "e1Code": "4",
       "e2Ranks": [
+        "5",
         "1",
-        "4",
-        "2"
+        "4"
       ],
       "e3Ranks": [
-        "4",
-        "6"
+        "6",
+        "5"
       ],
-      "e4Code": "1",
+      "e4Code": "2",
       "e5Code": "3",
       "e6Code": "",
       "e7_1": "",
@@ -2169,17 +2169,17 @@
       "avgKmPerVehicle": 51000,
       "annualTransportAmt": 630,
       "transportUnitLabel": "톤",
-      "e1Code": "4",
+      "e1Code": "3",
       "e2Ranks": [
         "1",
-        "2",
+        "6",
         "4"
       ],
       "e3Ranks": [
-        "5",
-        "6"
+        "3",
+        "5"
       ],
-      "e4Code": "1",
+      "e4Code": "3",
       "e5Code": "1",
       "e6Code": "",
       "e7_1": "",
@@ -2242,15 +2242,15 @@
       "avgKmPerVehicle": 52500,
       "annualTransportAmt": 650,
       "transportUnitLabel": "톤",
-      "e1Code": "4",
+      "e1Code": "6",
       "e2Ranks": [
-        "1",
-        "2",
-        "4"
+        "9",
+        "4",
+        "2"
       ],
       "e3Ranks": [
-        "5",
-        "6"
+        "6",
+        "3"
       ],
       "e4Code": "1",
       "e5Code": "1",
@@ -2318,14 +2318,14 @@
       "e1Code": "4",
       "e2Ranks": [
         "1",
-        "2",
-        "4"
+        "4",
+        "5"
       ],
       "e3Ranks": [
         "5",
-        "6"
+        "4"
       ],
-      "e4Code": "1",
+      "e4Code": "4",
       "e5Code": "1",
       "e6Code": "",
       "e7_1": "",
@@ -2387,17 +2387,17 @@
       "avgKmPerVehicle": 47000,
       "annualTransportAmt": 670,
       "transportUnitLabel": "톤",
-      "e1Code": "4",
+      "e1Code": "5",
       "e2Ranks": [
+        "4",
         "1",
-        "2",
-        "4"
+        "2"
       ],
       "e3Ranks": [
-        "5",
-        "6"
+        "1",
+        "5"
       ],
-      "e4Code": "1",
+      "e4Code": "2",
       "e5Code": "1",
       "e6Code": "",
       "e7_1": "",
