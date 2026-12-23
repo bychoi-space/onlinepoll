@@ -39,12 +39,14 @@ export function resolveRuntimeCommercialSlot(slot = {}, policy = {}) {
   const s = { ...slot };
   const p = policy && typeof policy === 'object' ? policy : {};
   const seq = Number(s.seq || s.index || 1);
+  const forceOverride = Boolean(p.forcePolicyOverride);
 
   const kmScalePct = Number(p.kmScalePct) || 100;
   const effScalePct = Number(p.effScalePct) || 100;
 
-  // 택시 전기 비중 오버라이드 (기본 25%)
-  if (s.sectorCode === 'TAXI' && p.taxiEvSharePct !== undefined && p.taxiEvSharePct !== '') {
+  // 택시 전기 비중 오버라이드 (슬롯에 고유 연료·차종이 미지정되었거나 forcePolicyOverride=true일 때만 적용하여 쿼터 원본 보존)
+  const hasExplicitFuelSpec = Boolean(s.fuelLabel || s.d3_3 || s.d1_4);
+  if (s.sectorCode === 'TAXI' && (forceOverride || !hasExplicitFuelSpec) && p.taxiEvSharePct !== undefined && p.taxiEvSharePct !== '') {
     const evPct = Math.min(100, Math.max(0, Number(p.taxiEvSharePct)));
     const wantEv = ((seq * 29) % 100) < evPct;
     if (wantEv && s.d3_3 !== '5') {
@@ -69,39 +71,48 @@ export function resolveRuntimeCommercialSlot(slot = {}, policy = {}) {
     }
   }
 
-  const balanced = computeCommercialEnergyBalance({
-    sectorCode: s.sectorCode || 'TAXI',
-    annualKm: Number(s.annualKm) || (s.sectorCode === 'TAXI' ? 54000 : 45000),
-    fuelEff: Number(s.fuelEff) || (s.sectorCode === 'TAXI' ? 8.1 : 7.8),
-    tonRange: [Number(s.annualTransportAmt || 300), Number(s.annualTransportAmt || 300)],
-    kmScalePct,
-    effScalePct,
-    seq
-  });
+  // 주행·연비 배율이 100%이고 쿼터에 이미 정합 산출된 연간소비량이 있으면 원본 그대로 보존
+  if (kmScalePct !== 100 || effScalePct !== 100 || !s.annualKm || !s.fuelEff || !s.annualFuelAmt) {
+    const balanced = computeCommercialEnergyBalance({
+      sectorCode: s.sectorCode || 'TAXI',
+      annualKm: Number(s.annualKm) || (s.sectorCode === 'TAXI' ? 54000 : 45000),
+      fuelEff: Number(s.fuelEff) || (s.sectorCode === 'TAXI' ? 8.1 : 7.8),
+      tonRange: [Number(s.annualTransportAmt || 300), Number(s.annualTransportAmt || 300)],
+      kmScalePct,
+      effScalePct,
+      seq
+    });
 
-  s.annualKm = balanced.annualKm;
-  s.fuelEff = balanced.fuelEff;
-  s.annualFuelAmt = balanced.annualFuelAmt;
-  s.avgKmPerVehicle = balanced.avgKmPerVehicle;
-  s.annualTransportAmt = balanced.annualTransportAmt;
+    s.annualKm = balanced.annualKm;
+    s.fuelEff = balanced.fuelEff;
+    s.annualFuelAmt = balanced.annualFuelAmt;
+    s.avgKmPerVehicle = balanced.avgKmPerVehicle;
+    s.annualTransportAmt = balanced.annualTransportAmt;
+  } else {
+    s.annualKm = Number(s.annualKm);
+    s.annualFuelAmt = Number(s.annualFuelAmt);
+    s.avgKmPerVehicle = Number(s.avgKmPerVehicle || s.annualKm);
+    s.annualTransportAmt = Number(s.annualTransportAmt);
+  }
 
-  if (p.e1DefaultPolicy && p.e1DefaultPolicy !== 'AUTO' && s.d3_3 !== '5' && s.d1_4 !== '5') {
+  // 슬롯별 다변화된 객관식 응답(E1~E7) 보존: 슬롯 값이 비어 있거나 forcePolicyOverride=true일 때만 정책 기본값 적용
+  if ((forceOverride || !s.e1Code) && p.e1DefaultPolicy && p.e1DefaultPolicy !== 'AUTO' && s.d3_3 !== '5' && s.d1_4 !== '5') {
     s.e1Code = String(p.e1DefaultPolicy);
   }
-  if (p.e3PrimaryPair && typeof p.e3PrimaryPair === 'string' && p.e3PrimaryPair.includes(',')) {
+  if ((forceOverride || !Array.isArray(s.e3Ranks) || s.e3Ranks.length < 2) && p.e3PrimaryPair && typeof p.e3PrimaryPair === 'string' && p.e3PrimaryPair.includes(',')) {
     const parts = p.e3PrimaryPair.split(',').map(v => v.trim()).filter(Boolean);
     if (parts.length >= 2) s.e3Ranks = parts.slice(0, 2);
   }
-  if (p.e4FreightPolicy && s.sectorCode === 'FREIGHT') {
+  if ((forceOverride || !s.e4Code) && p.e4FreightPolicy && s.sectorCode === 'FREIGHT') {
     s.e4Code = String(p.e4FreightPolicy);
   }
-  if (p.e5HydrogenPolicy) {
+  if ((forceOverride || !s.e5Code) && p.e5HydrogenPolicy) {
     s.e5Code = String(p.e5HydrogenPolicy);
   }
-  if (p.e6TaxiTechPolicy && s.sectorCode === 'TAXI' && s.d3_3 !== '5') {
+  if ((forceOverride || !s.e6Code) && p.e6TaxiTechPolicy && s.sectorCode === 'TAXI' && s.d3_3 !== '5') {
     s.e6Code = String(p.e6TaxiTechPolicy);
   }
-  if (p.e7TireGradePolicy && s.sectorCode === 'TAXI') {
+  if ((forceOverride || !s.e7_2 || !s.e7_3) && p.e7TireGradePolicy && s.sectorCode === 'TAXI') {
     s.e7_2 = String(p.e7TireGradePolicy);
     s.e7_3 = String(p.e7TireGradePolicy);
   }
@@ -131,7 +142,7 @@ async function waitForSp7InteractivePage(page, timeoutMs = 30000) {
     try {
       const state = await page.evaluate(() => {
         const href = window.location.href || '';
-        if (/Out\.asp/i.test(href) || (/redirect\.asp/i.test(href) && /[?&]st=/i.test(href))) {
+        if (/Out\.asp|gateout\.asp/i.test(href) || (/(redirect\.asp|globalri\.it)/i.test(href) && /[?&]st=/i.test(href))) {
           return { settled: true, promptError: '' };
         }
         const onloadAttr = String(document.body?.getAttribute('onload') || '');
@@ -232,7 +243,28 @@ async function selectSp7OrderRanks(page, qName, rankValues = []) {
 }
 
 async function fillRepeatVehicleModule(page, slot, mode = 'TAXI') {
-  // 이미 저장된 완료 행이 있는지 확인
+  // 재진입/초기화 링크에 이전 미완성·잔존 차량 행(.btnDelete)이 있으면 먼저 정리 후 현 슬롯 차량·연료를 정확히 새로 등록
+  for (let delGuard = 0; delGuard < 4; delGuard++) {
+    const hasDel = await page.evaluate(() => {
+      const btn = document.querySelector('.btnDelete');
+      if (btn) {
+        btn.click();
+        return true;
+      }
+      return false;
+    });
+    if (!hasDel) break;
+    await page.waitForSelector('.jqibuttons button', { state: 'visible', timeout: 5000 }).catch(e => logger.debug?.(e.message));
+    await page.evaluate(() => {
+      const btns = Array.from(document.querySelectorAll('.jqibuttons button'));
+      const yesBtn = btns.find(b => b.innerText.trim() === '예' || b.innerText.includes('확인')) || btns[0];
+      if (yesBtn) yesBtn.click();
+    });
+    await page.waitForTimeout(450);
+    await dismissImpromptuIfPresent(page);
+    await page.waitForTimeout(250);
+  }
+
   const existingCnt = await page.evaluate(() => Number(document.querySelector('#objCntComplete')?.value || 0));
   if (existingCnt < 1) {
     await page.waitForSelector('#btnAddData', { state: 'visible', timeout: 15000 });
@@ -489,9 +521,9 @@ export async function runEnergyTransportCommercialSlot({
     const surveyStartedAt = Date.now();
     const rawTargetSec = testMode
       ? Math.max(0, Number(policy?.testDurationSec || 0))
-      : Math.max(0, Number(policy?.targetDurationSec ?? 120));
-    const jitterSec = rawTargetSec >= 30
-      ? ((((Number(effectiveSlot.seq) || 1) % 5) - 2) * 3 + Math.floor(Math.random() * 7))
+      : Math.max(0, Number(policy?.targetDurationSec ?? 175));
+    const jitterSec = rawTargetSec >= 60
+      ? ((((Number(effectiveSlot.seq) || 1) % 5) - 2) * 3 + Math.floor(Math.random() * 9))
       : 0;
     const targetTotalMs = rawTargetSec > 0 ? Math.max(8000, (rawTargetSec + jitterSec) * 1000) : 0;
 
@@ -500,12 +532,20 @@ export async function runEnergyTransportCommercialSlot({
       if (targetTotalMs <= 0) return;
       const elapsedMs = Date.now() - surveyStartedAt;
       const remainingMs = targetTotalMs - elapsedMs;
-      if (remainingMs <= 600) return;
-      const estTotalPages = effectiveSlot.sectorCode === 'FREIGHT' ? 8 : 9;
-      const baseDelay = Math.max(800, (remainingMs / Math.max(1, estTotalPages - interactiveCount + 1)) - 1200);
-      const delayMs = isFinalStep
-        ? Math.min(45000, Math.max(1000, remainingMs - 1200))
-        : Math.min(18000, Math.max(800, Math.round(baseDelay * (0.85 + Math.random() * 0.3))));
+      if (isFinalStep) {
+        if (remainingMs > 0) {
+          await page.waitForTimeout(Math.max(1500, remainingMs + 1500));
+        }
+        return;
+      }
+      if (remainingMs <= 1200) return;
+      const visitsF012 = String(effectiveSlot.e1Code) === '5' || String(effectiveSlot.e1Code) === '6';
+      const estTotalPages = effectiveSlot.sectorCode === 'FREIGHT'
+        ? (visitsF012 ? 8 : 7)
+        : (visitsF012 ? 9 : 8);
+      const stepsLeft = Math.max(2, estTotalPages - interactiveCount + 1);
+      const baseDelay = Math.max(2200, (remainingMs / stepsLeft) - 1000);
+      const delayMs = Math.min(32000, Math.max(1500, Math.round(baseDelay * (0.88 + Math.random() * 0.24))));
       await page.waitForTimeout(delayMs);
     };
 
@@ -530,8 +570,8 @@ export async function runEnergyTransportCommercialSlot({
     let vehicleFuelSaved = false;
     let rewoundForMissingVehicle = false;
 
-    const verifyOrRecoverVehicleRow = async (curPageLabel) => {
-      if (vehicleFuelSaved) return 'ok';
+    const verifyOrRecoverVehicleRow = async (curPageLabel, forceLiveQuery = false) => {
+      if (vehicleFuelSaved && !forceLiveQuery) return 'ok';
       const checkRes = await page.evaluate(async ({ sector }) => {
         const ridx = document.querySelector('#idx, input[name="idx"]')?.value || '';
         if (!ridx) return { ok: false, reason: 'ridx 미발견' };
@@ -556,6 +596,7 @@ export async function runEnergyTransportCommercialSlot({
         return 'ok';
       }
 
+      vehicleFuelSaved = false;
       if (!rewoundForMissingVehicle) {
         rewoundForMissingVehicle = true;
         const backed = await page.evaluate(() => {
@@ -582,13 +623,13 @@ export async function runEnergyTransportCommercialSlot({
       stepGuard++;
       try {
         const curUrl = page.url();
-        const pageMatch = curUrl.match(/(svyF\d{3}\.asp|Out\.asp|redirect\.asp)/i);
+        const pageMatch = curUrl.match(/(svyF\d{3}\.asp|Out\.asp|gateout\.asp|redirect\.asp)/i);
         const pageName = pageMatch ? pageMatch[1] : path.basename(new URL(curUrl).pathname);
         if (visitedSteps[visitedSteps.length - 1] !== pageName) {
           visitedSteps.push(pageName);
         }
 
-      if (/Out\.asp/i.test(pageName) || (/redirect\.asp/i.test(pageName) && /[?&]st=c\b/i.test(curUrl)) || isAlreadyDoneAlert()) {
+      if (/Out\.asp|gateout\.asp/i.test(pageName) || (/(redirect\.asp|globalri\.it)/i.test(curUrl) && /[?&]st=c\b/i.test(curUrl)) || isAlreadyDoneAlert()) {
         stoppedAtStep = 'OUT_COMPLETE';
         break;
       }
@@ -861,6 +902,10 @@ export async function runEnergyTransportCommercialSlot({
       }
 
       if (/svyF014\.asp/i.test(pageName)) {
+        if (effectiveSlot.sectorCode === 'FREIGHT') {
+          const finalV = await verifyOrRecoverVehicleRow(pageName, true);
+          if (finalV === 'rewound') continue;
+        }
         await selectSp7Radio(page, 'E4', effectiveSlot.e4Code || '1');
         await paceInteractiveStep(effectiveSlot.sectorCode === 'FREIGHT');
         // 개인화물(FREIGHT)은 현재 svyF014(E4) 제출 시 E5~E7을 건너뛰고 즉시 Out.asp(100% 완료)로 직행하므로 여기서 안전 대기!
@@ -869,7 +914,7 @@ export async function runEnergyTransportCommercialSlot({
           report('svyF014', '99%', '최종 제출 직전(E4 입력 완료 · Out.asp 직전 안전 대기)');
           break;
         }
-        report('svyF014', '90%', 'E4 노후 경유 화물차 친환경 교체 지원 정책');
+        report('svyF014', '96%', 'E4 노후 경유 화물차 친환경 교체 지원 정책 (최종 제출)');
         await clickNextAndWaitNavigation(page, 'svyF014');
         continue;
       }
@@ -896,6 +941,8 @@ export async function runEnergyTransportCommercialSlot({
       }
 
       if (/svyF017\.asp/i.test(pageName)) {
+        const finalV = await verifyOrRecoverVehicleRow(pageName, true);
+        if (finalV === 'rewound') continue;
         await selectSp7Radio(page, 'E7_1', effectiveSlot.e7_1 || '3');
         await selectSp7Radio(page, 'E7_2', effectiveSlot.e7_2 || '3');
         await selectSp7Radio(page, 'E7_3', effectiveSlot.e7_3 || '3');
@@ -906,6 +953,7 @@ export async function runEnergyTransportCommercialSlot({
           report('svyF017', '99%', '최종 제출 직전(E7 입력 완료 · Out.asp 직전 안전 대기)');
           break;
         }
+        report('svyF017', '98%', 'E7 효율등급 입력 및 연료DB 최종검증 완료 (최종 제출)');
         await clickNextAndWaitNavigation(page, 'svyF017');
         continue;
       }

@@ -1482,6 +1482,10 @@ export function registerExecutionRoutes({
       ? ((req.body.safetyGuard !== undefined)
           ? Boolean(req.body.safetyGuard)
           : ((effectivePolicy.stopBeforeComplete !== undefined) ? Boolean(effectivePolicy.stopBeforeComplete) : false))
+      : isEnergyTransportCommercial
+      ? ((req.body.safetyGuard !== undefined)
+          ? Boolean(req.body.safetyGuard)
+          : ((effectivePolicy.stopBeforeComplete !== undefined) ? Boolean(effectivePolicy.stopBeforeComplete) : true))
       : Boolean(safetyGuard);
 
     const skipCompletedSlots = (effectivePolicy.skipCompletedSlots !== false);
@@ -1518,7 +1522,7 @@ export function registerExecutionRoutes({
       if (selectedIndexSet) {
         if (!selectedIndexSet.has(idx)) return false;
         if (isItemStrictlyCompleted(b)) return false;
-        if (((isRelimForestry && effectiveSafetyGuard) || isEnergyTransportPrivate || isEnergyTransportCommercial || ((isPublicLangVulnerable || isMetrixDisability || isDigitalLiteracy6699 || isNuacPeaceInterview) && effectiveSafetyGuard)) && (b.quotaStatus === 'pilot_done' || String(b.status || '').includes('99%') || String(b.status || '').includes('완료직전'))) return false;
+        if (((isRelimForestry && effectiveSafetyGuard) || isEnergyTransportPrivate || (isEnergyTransportCommercial && effectiveSafetyGuard) || ((isPublicLangVulnerable || isMetrixDisability || isDigitalLiteracy6699 || isNuacPeaceInterview) && effectiveSafetyGuard)) && (b.quotaStatus === 'pilot_done' || String(b.status || '').includes('99%') || String(b.status || '').includes('완료직전'))) return false;
         if (isKmacKbpi && effectiveSafetyGuard && ((b.quotaStatus === 'pilot_done' && !/문항4/.test(String(b.status || ''))) || /완료직전/.test(String(b.status || '')))) return false;
         return true;
       }
@@ -1532,7 +1536,7 @@ export function registerExecutionRoutes({
         return false;
       }
       if (isItemStrictlyCompleted(b)) return false;
-      if ((isPublicLangVulnerable || isEnergyTransportPrivate || isEnergyTransportCommercial || isGallupReturnFarm || isMetrixSeoul || ((isNuacPeaceInterview || isDigitalLiteracy6699 || isMetrixDisability || isRelimForestry) && effectiveSafetyGuard)) && (b.quotaStatus === 'pilot_done' || String(b.status || '').includes('동의서대기') || String(b.status || '').includes('완료직전'))) return false;
+      if ((isPublicLangVulnerable || isEnergyTransportPrivate || (isEnergyTransportCommercial && effectiveSafetyGuard) || isGallupReturnFarm || isMetrixSeoul || ((isNuacPeaceInterview || isDigitalLiteracy6699 || isMetrixDisability || isRelimForestry) && effectiveSafetyGuard)) && (b.quotaStatus === 'pilot_done' || String(b.status || '').includes('동의서대기') || String(b.status || '').includes('완료직전'))) return false;
       // 영업용 수송(개인택시·개인화물) 전체 배치 시 CAPI URL이 바인딩된 슬롯만 실행 대상으로 추출
       if (isEnergyTransportCommercial && !selectedIndexSet && !b.slotUrl && !b.surveyUrl) {
         return false;

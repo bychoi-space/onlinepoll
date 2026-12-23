@@ -30,7 +30,7 @@ import {
   collectEnergyTransportPolicyFromDom,
   renderEnergyTransportCommercialBlueprint,
   collectEnergyTransportCommercialPolicyFromDom
-} from './modules/blueprint-energy-transport.js?v=20261215_etp_v6';
+} from './modules/blueprint-energy-transport.js?v=20261223_etp_v7';
 import {
   renderDaanalUnfairBlueprint
 } from './modules/blueprint-daanal-unfair.js?v=20261204_sys_v6';
@@ -5039,7 +5039,11 @@ async function initSurveyDetailPage() {
           blueprintStageGrid,
           badgeMasterStatus,
           btnSaveBaseline,
-          onOpenBindCapiModal: () => openBindCommercialCapiModal(null)
+          onOpenBindCapiModal: () => openBindCommercialCapiModal(null),
+          onToggleSafetyGuard: (nextGuard) => {
+            if (checkSafetyGuard) checkSafetyGuard.checked = Boolean(nextGuard);
+            updateButtonStates();
+          }
         });
         return;
       }
@@ -6254,8 +6258,8 @@ async function initSurveyDetailPage() {
         targets = segCheckedRows.map(r => r.item);
         selectedTargetIndices = segCheckedRows.map(r => r.seq);
       } else {
-        targets = isKona
-          ? quotaDb.filter(b => b.quotaStatus !== 'completed' && b.status !== '완료')
+        targets = (isKona || isEnergyTransportCommercial)
+          ? quotaDb.filter(b => (b.index || b.seq) >= startIdx && b.quotaStatus !== 'completed' && !String(b.status || '').includes('완료(100%)') && b.status !== '완료')
           : quotaDb.filter(b => (b.index || b.seq) >= startIdx);
       }
     }
@@ -6271,6 +6275,9 @@ async function initSurveyDetailPage() {
     }
 
     let surveyUrl = targets[0]?.slotUrl || targets[0]?.surveyUrl || targets[0]?.householdUrl || (inputSurveyUrl?.value || '').trim() || (isNuacPeaceInterview ? 'https://docs.google.com/forms/d/e/1FAIpQLSfnbqrZJtyrEwcgCBctj095nYaZ3mD7AdhvF7eIDVdMVJpExw/viewform' : (isDigitalLiteracy6699 ? 'https://g-smartdata.co.kr/Custom/6699/household/admin.html' : (isMetrixDisability ? `https://survey.metrix.co.kr/?ACCESS_KEY=9bd8c5d7fb6341259b9f&grpid=&UID=${encodeURIComponent(String(targets[0]?.uid || '1181'))}` : (isPublicLangVulnerable ? 'https://svybx.kr/sp7/S21617bz2928/in.asp' : (isDaanalUnfairTrade ? 'https://www.daanal.com/login/login.aspx' : (isEnergyTransportCommercial ? 'https://gift.globalri.it/project/pt-project' : (isEnergyTransportPrivate ? 'https://g-smartdata.co.kr/Contact/Login/?SNUM=6470' : (isGallupAgriwork ? 'https://agriwork.gallup.co.kr/survey/login.asp' : (isKmacKbpi ? 'https://isurvey.kmaresearch.co.kr/sy/login' : (isMetrixSeoul ? 'https://metrix.svybx.kr/sp7/S21401by41s3/mlist.asp' : (isGallupReturnFarm ? 'https://rs.gallup.co.kr/webApp/response/ResponseIdStart_20263603.asp?p_vr_no=317729C6AC&p_intrvw_id=076_000009&p_intrvw_nm=%EB%B0%B1%EC%98%81%EC%9E%90&p_rspns_mthd=P&p_mode=W' : (isGlobalriLiteracy ? 'https://gift.globalri.it/login' : (isHrcEnergy ? 'https://tapi.hrcglobal.com/Home/Login' : 'https://voting.konachain.co.kr/s-a/IADHBGDHCEFBJQCL')))))))))))));
+    if (isEnergyTransportCommercial) {
+      etcPolicyState = collectEnergyTransportCommercialPolicyFromDom(etcPolicyState || currentCampaign?.energyTransportCommercialPolicy || {});
+    }
     const safetyGuard = isNuacPeaceInterview
       ? (nuacPeacePolicyState?.stopBeforeComplete !== undefined ? Boolean(nuacPeacePolicyState.stopBeforeComplete) : (checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : false))
       : isDigitalLiteracy6699
@@ -6281,7 +6288,9 @@ async function initSurveyDetailPage() {
       ? (publicLangPolicyState?.stopBeforeComplete !== undefined ? Boolean(publicLangPolicyState.stopBeforeComplete) : (checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : true))
       : isDaanalUnfairTrade
       ? (daanalPolicyState?.stopBeforeComplete !== undefined ? Boolean(daanalPolicyState.stopBeforeComplete) : (checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : false))
-      : ((isMetrixSeoul || isEnergyTransportPrivate || isEnergyTransportCommercial) ? true : (checkSafetyGuard ? checkSafetyGuard.checked : true));
+      : isEnergyTransportCommercial
+      ? (checkSafetyGuard ? Boolean(checkSafetyGuard.checked) : (etcPolicyState?.stopBeforeComplete !== undefined ? Boolean(etcPolicyState.stopBeforeComplete) : true))
+      : ((isMetrixSeoul || isEnergyTransportPrivate) ? true : (checkSafetyGuard ? checkSafetyGuard.checked : true));
     
     let confirmMsg;
     let hrcUseBreakdownText = '';
@@ -6323,8 +6332,9 @@ async function initSurveyDetailPage() {
       const durSec = Number(daanalPolicyState?.targetDurationSec || currentCampaign?.daanalUnfairPolicy?.targetDurationSec || 300);
       confirmMsg = `[2026년 소상공인 불공정거래 실태조사 - Daanal 자동 배치]\n📌 대상 ${targets.length}건(${targetNameList})에 대해 순차 배치 자동화를 시작합니다.\n\n🛡️ 핵심 적용 규칙:\n1. 계정 [${currentCampaign?.loginId || '강영미'}] 독립 세션 로그인 및 신규 list_no 발번\n2. 경기도 구리·의정부·남양주 GPS 연동 및 시트2 010 연락처·15자 이내 주관식 정합 응답\n3. 건당 약 ${Math.round(durSec / 60)}분(${durSec}초 내외 자연 편차) 페이싱 적용\n4. ${safetyGuard ? 'End 화면 완료 직전 안전 대기' : '✅ 100% 최종 완료 제출(list_state=15) 및 실시간 쿼터 반영'}\n\n계속하시겠습니까?`;
     } else if (isEnergyTransportCommercial) {
-      const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} [${b.region}] ${b.companyName}(${b.capiResid || 'CAPI'})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}건` : '');
-      confirmMsg = `[2026년 에너지총조사 수송부문(영업용 개인택시·화물 S21756wrhm32) - 구분자별 99% 안전 배치]\n📌 CAPI 바인딩된 선택 표본 ${targets.length}건(${targetNameList})에 대해 순차 배치 자동화를 시작합니다.\n\n🛡️ 핵심 안전 규칙:\n1. 바인딩된 고유 CAPI_... URL로 개별 진입 및 신규 슬롯 A3 hidden 공백 자동 보정\n2. RepeatDataModuleBeta(D3 택시 / D1 화물) 등록 및 연간소비량 == 연간주행거리 ÷ 평균연비 100% 정합\n3. Out.asp 진입 직전 마지막 문항(택시 svyF017 E7 / 화물 svyF015 E5)까지 입력 후 99% 안전 대기 (최종 제출 안 함)\n\n계속하시겠습니까?`;
+      const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} [${b.region}] ${b.respondentName}(${b.fuelLabel})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}건` : '');
+      const durSec = Number(etcPolicyState?.targetDurationSec || currentCampaign?.energyTransportCommercialPolicy?.targetDurationSec || 175);
+      confirmMsg = `[2026년 에너지총조사 수송부문(영업용 개인택시·화물 S21756wrhm32) - 자동 배치]\n📌 미완료 대상 ${targets.length}건(${targetNameList})에 대해 순차 배치 자동화를 시작합니다. (기완료 건 자동 제외)\n\n🛡️ 핵심 적용 규칙:\n1. 바인딩된 고유 CAPI_... URL 접속 ➔ A3 라디오(#objA3_4/#objA3_10) 및 SQ1 성명·전화번호 정합 입력\n2. [+ 데이터 추가](D3 택시 / D1 화물) 연료·주행·연비 저장 및 서버 DB 저장 완료 이중 검증\n3. 슬롯별 다변화 객관식(E1~E7, 연속 중복 0건) 원본 그대로 적용 + 건당 약 ${durSec}초(~3분) 안전 페이싱\n4. ${safetyGuard ? '🛑 Out.asp 직전 마지막 문항(화물 E4 / 택시 E7)에서 99% 안전 대기' : '✅ 100% 최종 완료(Out.asp) 제출까지 자동 진행'}\n\n계속하시겠습니까?`;
     } else if (isEnergyTransportPrivate) {
       const targetNameList = targets.slice(0, 8).map(b => `#${b.index || b.seq} [${b.region}] ${b.cellLabel}(${b.respondentName})`).join(', ') + (targets.length > 8 ? ` 외 ${targets.length - 8}건` : '');
       confirmMsg = `[2026년 에너지총조사 수송부문(자가용·관용차 SNUM=6470) - 구분자별 99% 안전 배치]\n📌 선택된 차량 표본 ${targets.length}건(${targetNameList})에 대해 순차 배치 자동화를 시작합니다.\n\n🛡️ 핵심 안전 규칙:\n1. ${currentCampaign?.loginId || 'A105'}(${currentCampaign?.surveyorName || '김정례'}) 오픈링크 참여로 고유 UID 발번 및 Contact 리스트 자동 등록\n2. TABLES[12] 공인 차종 LID(A03_2 2단 DEPTH) 및 차량제원·주행거리·연비 상관 제약식 100% 검증\n3. I04까지 전 문항 서버 저장 직후 AGREE/GIFT01 화면에서 99% 안전 대기 (최종 제출 안 함)\n\n계속하시겠습니까?`;
@@ -6452,7 +6462,8 @@ async function initSurveyDetailPage() {
           safetyGuard,
           onlySelected: true,
           autoFallbackToSub: true,
-          targetIndices: selectedTargetIndices
+          targetIndices: selectedTargetIndices,
+          ...(isEnergyTransportCommercial && etcPolicyState?.targetDurationSec ? { targetDurationSec: Number(etcPolicyState.targetDurationSec) } : {})
         })
       });
 
@@ -7101,6 +7112,12 @@ async function initSurveyDetailPage() {
         disabilityPolicyState.stopBeforeComplete = nextGuard;
         const step2Cb = document.getElementById('dis-stop-before-complete');
         if (step2Cb) step2Cb.checked = nextGuard;
+      } else if (currentCampaign?.surveyType === 'energy_transport_commercial') {
+        const nextGuard = Boolean(checkSafetyGuard.checked);
+        if (!etcPolicyState) etcPolicyState = {};
+        etcPolicyState.stopBeforeComplete = nextGuard;
+        const selMode = document.getElementById('sel-etc-submit-mode');
+        if (selMode) selMode.value = nextGuard ? 'safe_wait' : 'complete_100';
       }
       updateButtonStates();
     });

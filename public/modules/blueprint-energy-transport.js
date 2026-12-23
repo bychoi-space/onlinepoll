@@ -236,6 +236,8 @@ export function renderEnergyTransportBlueprint(data = {}, {
 export function collectEnergyTransportCommercialPolicyFromDom(prevPolicy = {}) {
   const loginIdEl = document.getElementById('inp-etc-login-id');
   const loginPwEl = document.getElementById('inp-etc-login-pw');
+  const submitModeEl = document.getElementById('sel-etc-submit-mode');
+  const durationEl = document.getElementById('inp-etc-target-duration-sec');
   const taxiEvEl = document.getElementById('inp-etc-taxi-ev-pct');
   const kmScaleEl = document.getElementById('inp-etc-km-scale-pct');
   const effScaleEl = document.getElementById('inp-etc-eff-scale-pct');
@@ -255,10 +257,17 @@ export function collectEnergyTransportCommercialPolicyFromDom(prevPolicy = {}) {
   const rawEff = (effScaleEl && String(effScaleEl.value).trim() !== '')
     ? Number(effScaleEl.value)
     : Number(prevPolicy.effScalePct ?? 100);
+  const rawDur = (durationEl && String(durationEl.value).trim() !== '')
+    ? Number(durationEl.value)
+    : Number(prevPolicy.targetDurationSec ?? 175);
+  const stopBeforeComplete = (submitModeEl && (submitModeEl.value === 'safe_wait' || submitModeEl.value === 'complete_100'))
+    ? submitModeEl.value === 'safe_wait'
+    : (prevPolicy.stopBeforeComplete !== undefined ? Boolean(prevPolicy.stopBeforeComplete) : true);
 
   return {
     ...prevPolicy,
-    stopBeforeComplete: true,
+    stopBeforeComplete,
+    targetDurationSec: Math.min(420, Math.max(60, Number.isFinite(rawDur) ? rawDur : 175)),
     loginId: loginIdEl ? String(loginIdEl.value || prevPolicy.loginId || 'A105').trim() : (prevPolicy.loginId || 'A105'),
     loginPw: loginPwEl ? String(loginPwEl.value || prevPolicy.loginPw || 'A105').trim() : (prevPolicy.loginPw || 'A105'),
     taxiEvSharePct: Math.min(60, Math.max(0, Number.isFinite(rawEv) ? rawEv : 25)),
@@ -279,7 +288,8 @@ export function renderEnergyTransportCommercialBlueprint(data = {}, {
   blueprintStageGrid,
   badgeMasterStatus,
   btnSaveBaseline,
-  onOpenBindCapiModal = null
+  onOpenBindCapiModal = null,
+  onToggleSafetyGuard = null
 } = {}) {
   if (!blueprintStageGrid) return data.policy || {};
 
@@ -289,11 +299,12 @@ export function renderEnergyTransportCommercialBlueprint(data = {}, {
     showTemplatePicker: false,
     showLegend: false,
     stepTitle: '2026년 에너지총조사 수송부문(영업용 개인택시·화물) KEEI 기준점',
-    stepSubtitle: 'GIFT CAPI 슬롯 연동 · 택시/화물 에너지 소비 정합성 및 완료 직전(99%) 안전대기 가이드를 관리합니다.'
+    stepSubtitle: 'GIFT CAPI 슬롯 연동 · A3 라디오 · D1/D3 차량·연료 DB 검증 · 다변화 객관식(E1~E7) · 약 3분 페이싱을 관리합니다.'
   });
 
   const policy = {
     stopBeforeComplete: true,
+    targetDurationSec: 175,
     loginId: 'A105',
     loginPw: 'A105',
     taxiEvSharePct: 25,
@@ -307,6 +318,10 @@ export function renderEnergyTransportCommercialBlueprint(data = {}, {
     e7TireGradePolicy: '3',
     ...(data.policy || {})
   };
+
+  if (typeof onToggleSafetyGuard === 'function') {
+    onToggleSafetyGuard(Boolean(policy.stopBeforeComplete));
+  }
 
   const surveyorIdUpper = String(policy.loginId || 'A105').trim().toUpperCase();
   const surveyorName = surveyorIdUpper === 'A101' ? '강영미' : (surveyorIdUpper === 'A119' ? '지연옥' : (surveyorIdUpper === 'A117' ? '홍려원' : '김정례'));
@@ -322,10 +337,16 @@ export function renderEnergyTransportCommercialBlueprint(data = {}, {
   const wait99Cnt = quotaDatabase.filter(q => q.quotaStatus === 'pilot_done' || String(q.status || '').includes('99%')).length;
   const doneCnt = quotaDatabase.filter(q => q.quotaStatus === 'completed' || String(q.status || '').includes('완료(100%)')).length;
 
-  if (badgeMasterStatus) {
-    badgeMasterStatus.className = 'badge-status badge-blueprint ready';
-    badgeMasterStatus.innerHTML = '<i class="fa-solid fa-taxi text-success"></i> 실측DB 무중복 성명·010 · KEEI 에너지수지(소비량=주행÷연비) 100% 일치 · Out.asp 직전(99%) 안전대기 활성';
-  }
+  const updateMasterBadge = () => {
+    if (!badgeMasterStatus) return;
+    badgeMasterStatus.className = policy.stopBeforeComplete
+      ? 'badge-status badge-blueprint pilot'
+      : 'badge-status badge-blueprint completed';
+    badgeMasterStatus.innerHTML = policy.stopBeforeComplete
+      ? '<i class="fa-solid fa-taxi text-warning"></i> A3 라디오 · D1/D3 연료DB 검증 · 객관식 무중복 분산 · Out.asp 직전(99%) 안전대기'
+      : '<i class="fa-solid fa-taxi text-success"></i> A3 라디오 · D1/D3 연료DB 검증 · 객관식 무중복 분산 · 100% 최종 완료(Out.asp) 제출 활성';
+  };
+  updateMasterBadge();
   if (btnSaveBaseline) {
     btnSaveBaseline.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> 에너지총조사(수송·영업용) 오토서베이 가이드 저장';
   }
@@ -369,6 +390,17 @@ export function renderEnergyTransportCommercialBlueprint(data = {}, {
         <div>
           <label class="font-caption font-bold" style="display:block; margin-bottom:4px;">면접원 비밀번호</label>
           <input type="text" id="inp-etc-login-pw" class="figma-input" style="width:100%;" value="${escapeHtml(policy.loginPw)}" />
+        </div>
+        <div>
+          <label class="font-caption font-bold" style="display:block; margin-bottom:4px;">배치 완료 모드 (제출 vs 안전대기)</label>
+          <select id="sel-etc-submit-mode" class="figma-input" style="width:100%;">
+            <option value="complete_100" ${!policy.stopBeforeComplete ? 'selected' : ''}>✅ 100% 최종 완료 제출 (Out.asp 완료)</option>
+            <option value="safe_wait" ${policy.stopBeforeComplete ? 'selected' : ''}>🛑 99% 완료 직전(E4/E7) 안전 대기</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-caption font-bold" style="display:block; margin-bottom:4px;">건당 목표 체류시간 (초, 권장 175초 ≈ 3분)</label>
+          <input type="number" id="inp-etc-target-duration-sec" class="figma-input" min="60" max="420" step="5" style="width:100%;" value="${escapeHtml(String(policy.targetDurationSec ?? 175))}" />
         </div>
         <div>
           <label class="font-caption font-bold" style="display:block; margin-bottom:4px;">개인택시 전기차 비중 (%, 0~60)</label>
@@ -498,6 +530,17 @@ export function renderEnergyTransportCommercialBlueprint(data = {}, {
       </div>
     `).join('')}
   `;
+
+  const selSubmitMode = document.getElementById('sel-etc-submit-mode');
+  if (selSubmitMode) {
+    selSubmitMode.addEventListener('change', () => {
+      policy.stopBeforeComplete = selSubmitMode.value === 'safe_wait';
+      updateMasterBadge();
+      if (typeof onToggleSafetyGuard === 'function') {
+        onToggleSafetyGuard(Boolean(policy.stopBeforeComplete));
+      }
+    });
+  }
 
   const bindBtn = document.getElementById('btn-etc-bp-bind-capi');
   if (bindBtn && typeof onOpenBindCapiModal === 'function') {
