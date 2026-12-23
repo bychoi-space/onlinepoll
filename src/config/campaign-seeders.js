@@ -259,8 +259,8 @@ export function seedInitialCampaigns({
           interSurveyDelayMinSec: 10,
           interSurveyDelayMaxSec: 24
         },
-        title: '2025년 기준 에너지총조사 [건물 · 시트2] - 701341 (박순애 · 대구 달성/경북 고령·성주 / 선정 24건 · 7~10분 차등 페이싱)',
-        description: '에너지총조사.com 참여번호(HXX-8XX-XXX) 직결 건물 부문 조사 · 시트2 대구 달성군 20건 + 경북 고령·성주군 4건 (본표본 24건 · 연락처 24건 완비 · 설문별 7분~10분 차등 분산 페이싱 적용)'
+        title: '2025년 기준 에너지총조사 [건물 · 시트2] - 701341 (박순애 · 대구 달성/경북 고령·성주 / 선정 26건 · 7~10분 차등 페이싱)',
+        description: '에너지총조사.com 참여번호(HXX-8XX-XXX) 직결 건물 부문 조사 · 시트2 대구 달성군 22건 + 경북 고령·성주군 4건 (본표본 26건 · 연락처 26건 완비 · 설문별 7분~10분 차등 분산 페이싱 적용)'
       }
     ];
 
@@ -681,6 +681,27 @@ export function seedInitialCampaigns({
         googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=218151667#gid=218151667',
         title: '2025년 기준 에너지총조사 [상업·공공 사업체 · 시트2] - 700199 (최정자 · 인천 서해구 / 선정 20건 · 에너지총조사.com)',
         description: '에너지총조사.com 참여번호(XXX-000-000) 직결 상업·공공 사업체 부문 조사 · 시트2 인천 서해구 (본표본 10 + 예비표본 10 = 선정 20건 · 업종별 정렬 · 시트 M열 연락처 입력 후 구글시트➔DB 동기화 즉시 실행)'
+      },
+      {
+        id: 'camp_hrc_energy_biz_sheet8',
+        loginId: 'sheet8',
+        surveyorName: '시트8(추가4부)',
+        filePrefix: 'quota_hrc_energy_biz_2025_sheet8_상업공공',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=2013420843#gid=2013420843',
+        hrcEnergyPolicy: {
+          preserveExistingInputs: true,
+          prioritizeSelectedOverReplacement: true,
+          pacingMode: 'human',
+          buildingTargetLoiMinutes: 8.5,
+          commercialTargetLoiMinutes: 8.5,
+          commercialMinLoiMinutes: 7.0,
+          commercialMaxLoiMinutes: 10.0,
+          interSurveyDelayMinSec: 10,
+          interSurveyDelayMaxSec: 24
+        },
+        title: '2025년 기준 에너지총조사 [상업·공공 사업체 · 시트8] - 추가 4건 (수도1 · 환경정화2 · 시설관리1 · 7~10분 차등 페이싱)',
+        description: '에너지총조사.com 참여번호(GXX-30X-XXX) 직결 상업·공공 사업체 부문 조사 · 시트2 [시트8] (고양시상수도사업본부 · 인광이에스 · 대일이앤씨 · 삼우안전관리 총 4건 · 설문별 7분~10분 차등 분산 페이싱 적용)'
       }
     ];
 
@@ -727,6 +748,7 @@ export function seedInitialCampaigns({
             ...(bSpec.filePrefix ? { quotaFilePrefix: bSpec.filePrefix } : {}),
             ...(bSpec.googleSheetId ? { googleSheetId: bSpec.googleSheetId } : {}),
             ...(bSpec.googleSheetUrl ? { googleSheetUrl: bSpec.googleSheetUrl } : {}),
+            ...(bSpec.hrcEnergyPolicy ? { hrcEnergyPolicy: bSpec.hrcEnergyPolicy } : {}),
             quotaSourceFile: bFile,
             quotaDatabase: bList
           });

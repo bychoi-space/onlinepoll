@@ -1110,7 +1110,15 @@ export async function runHrcEnergyBizSurvey(options = {}) {
           const detailTarget = (slotData.detailAddress || basicInfoState.detailAddress || '1층').trim();
 
           if ((!op9 || !op9.value.trim()) && document.formAPIDiv && typeof window.searchDivButton === 'function') {
-            const searchQueries = [roadTarget, jibunTarget].filter(Boolean);
+            const legacyIncheon = (s) => /^인천(?:광역시)?\s+(?:검단구|서해구)\s+/.test(s)
+              ? s.replace(/^인천(광역시)?\s+(?:검단구|서해구)\s+/, '인천$1 서구 ')
+              : '';
+            const searchQueries = Array.from(new Set([
+              roadTarget,
+              jibunTarget,
+              legacyIncheon(roadTarget),
+              legacyIncheon(jibunTarget)
+            ].filter(Boolean)));
             for (const q of searchQueries) {
               document.formAPIDiv.keyword.value = q;
               window.searchDivButton();

@@ -1750,7 +1750,16 @@ export async function runHrcEnergySurvey(options = {}) {
             }
 
             const parentLotJibun = jibunAddr ? jibunAddr.replace(/(\s(?:산\s*)?\d+)-\d+\s*$/, '$1').trim() : '';
-            const searchCandidates = Array.from(new Set([roadAddr, jibunAddr, parentLotJibun].filter(Boolean)));
+            const legacyIncheon = (s) => /^인천(?:광역시)?\s+(?:검단구|서해구)\s+/.test(s)
+              ? s.replace(/^인천(광역시)?\s+(?:검단구|서해구)\s+/, '인천$1 서구 ')
+              : '';
+            const searchCandidates = Array.from(new Set([
+              roadAddr,
+              jibunAddr,
+              parentLotJibun,
+              legacyIncheon(roadAddr),
+              legacyIncheon(jibunAddr)
+            ].filter(Boolean)));
 
             const isQ1260ValidNow = () => {
               const cur9 = (document.querySelector('#q1260_op9')?.value || '').trim();

@@ -156,7 +156,7 @@ export const SHEET2_CAMPAIGN_SPECS = [
     sector: 'building',
     mode: 'building_cawi_15',
     defaultSido: '대구',
-    regionDesc: '대구 달성군 20건 · 경북 고령·성주군 4건 (지정 건물 본표본 24건 · 에너지총조사.com 참여번호 직결 · 설문별 7~10분 차등 분산 페이싱)',
+    regionDesc: '대구 달성군 22건 · 경북 고령·성주군 4건 (지정 건물 본표본 26건 · 에너지총조사.com 참여번호 직결 · 설문별 7~10분 차등 분산 페이싱)',
     filePrefix: 'quota_hrc_energy_2025_701341_박순애',
     requirePhone: true,
     minLoiSec: 425,
@@ -279,6 +279,21 @@ export const SHEET2_CAMPAIGN_SPECS = [
     regionDesc: '인천 서해구 (상업·공공 선정 20건 · 본표본 10 + 예비표본 10 · 에너지총조사.com 참여번호 연동)',
     filePrefix: 'quota_hrc_energy_biz_2025_700199_인천서해',
     requirePhone: false
+  },
+  {
+    campaignId: 'camp_hrc_energy_biz_sheet8',
+    sheetName: '시트8',
+    gid: '2013420843',
+    accountId: 'sheet8',
+    surveyorName: '시트8(추가4부)',
+    sector: 'commercial',
+    mode: 'commercial_cawi_16',
+    defaultSido: '서울',
+    regionDesc: '서울·경기·인천 (수도사업 1 · 환경 정화 및 복원업 2 · 사업시설 관리 및 조경 1 = 추가 선정 4건 · 에너지총조사.com 참여번호 직결 · 설문별 7~10분 차등 분산 페이싱)',
+    filePrefix: 'quota_hrc_energy_biz_2025_sheet8_상업공공',
+    requirePhone: true,
+    minLoiSec: 425,
+    maxLoiSec: 595
   }
 ];
 
@@ -751,7 +766,7 @@ function inferBuildingTypeCode({ mainUse = '', areaScale = '', sigungu = '', bui
     if (isSongdo && isLarge10k) return 'SD';
     if (/구청|시청|세무서|법원|검찰|경찰|우체국|소방서|공단|공사|청사|행정복지|주민센터/.test(bName)) return 'PS';
     if (
-      /오피스텔|주상복합|아크로텔|효성해링턴|포레나|더샵|자이|푸르지오|롯데캐슬|오피앙|파르코|하이베라스|네스트죤|네스트존|로우폴리스|S클래스|아파트|프라임|M타운|메르디앙|캐슬|코쿠닝|늘푸른파크|샛별주택|쎄레니티|지젤시티|더웰가|더클래스|원더힐|리더스타운|네오빌|헤렌시티|그린힐|디아나|트라움|디베뉴스타|드림시티|큐브스테이트|오벨리스크|센티움|두산위브|힐스테이트에코|송파\s*아이파크|헤븐시티|우정에쉐르|르보아|웰츠타워/.test(bName)
+      /오피스텔|주상복합|아크로텔|효성해링턴|포레나|더샵|자이|푸르지오|롯데캐슬|오피앙|파르코|하이베라스|네스트죤|네스트존|로우폴리스|S클래스|아파트|프라임|M타운|메르디앙|캐슬|코쿠닝|늘푸른파크|샛별주택|쎄레니티|지젤시티|더웰가|더클래스|원더힐|리더스타운|네오빌|헤렌시티|그린힐|디아나|트라움|디베뉴스타|드림시티|큐브스테이트|오벨리스크|센티움|두산위브|힐스테이트|금호어울림|송파\s*아이파크|헤븐시티|우정에쉐르|르보아|웰츠타워/.test(bName)
       && !/빌딩|센타|센터/.test(bName)
     ) {
       return 'OT';
@@ -819,8 +834,10 @@ function buildCommercialQuotaProfile({
   if (sc.includes('500인 이상')) totalEmp = Math.round(520 + u1 * 340);
   else if (sc.includes('200인 이상') || sc.includes('200-499')) totalEmp = Math.round(215 + u1 * 180);
   else if (sc.includes('100-499')) totalEmp = Math.round(115 + u1 * 145);
+  else if (sc.includes('100-199')) totalEmp = Math.round(110 + u1 * 75);
   else if (sc.includes('50-499')) totalEmp = Math.round(56 + u1 * 84);
   else if (sc.includes('50-199')) totalEmp = Math.round(54 + u1 * 76);
+  else if (sc.includes('50-99')) totalEmp = Math.round(54 + u1 * 38);
   else if (sc.includes('20-99')) totalEmp = Math.round(24 + u1 * 38);
   else if (sc.includes('20-49')) totalEmp = Math.round(22 + u1 * 22);
   else if (sc.includes('10-99')) totalEmp = Math.round(16 + u1 * 36);
@@ -2149,6 +2166,32 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           ...(meta.giftSigned || prev.giftSigned ? { giftSigned: true } : {}),
           status: resolvedStatus,
           quotaStatus: resolvedQuotaStatus
+        });
+      }
+
+      if (Number.isFinite(spec.minLoiSec) && Number.isFinite(spec.maxLoiSec) && items.length > 0) {
+        const minS = spec.minLoiSec;
+        const maxS = spec.maxLoiSec;
+        const span = Math.max(10, maxS - minS);
+        const scored = items.map((it, idx) => {
+          const complexity =
+            (Number(it.totalEmp) >= 100 ? 0.28 : (Number(it.totalEmp) >= 50 ? 0.16 : 0)) +
+            (it.useCityGas ? 0.18 : 0) +
+            hashUidUnit(it.uid, 37) * 0.65;
+          return { idx, uid: it.uid, complexity };
+        }).sort((a, b) => a.complexity - b.complexity);
+
+        const usedSecs = new Set();
+        scored.forEach((entry, rankIdx) => {
+          const it = items[entry.idx];
+          const baseFrac = items.length === 1 ? 0.5 : (rankIdx + 0.18 + hashUidUnit(it.uid, 71) * 0.64) / items.length;
+          let sec = Math.round(minS + Math.max(0, Math.min(1, baseFrac)) * span);
+          while (usedSecs.has(sec) && sec < maxS) sec++;
+          while (usedSecs.has(sec) && sec > minS) sec--;
+          usedSecs.add(sec);
+          it.targetLoiSec = sec;
+          it.targetLoiMinutes = Number((sec / 60).toFixed(2));
+          it.targetLoiLabel = `${Math.floor(sec / 60)}분 ${String(sec % 60).padStart(2, '0')}초`;
         });
       }
 
