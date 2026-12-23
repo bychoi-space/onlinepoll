@@ -577,6 +577,15 @@ export function formatKbpiSpokenUnaidedBrand(rawBrand = '', categoryName = '', s
   if (wordsAfterHalf.length >= 3 && wordsAfterHalf[0] === wordsAfterHalf[wordsAfterHalf.length - 1]) {
     working = wordsAfterHalf.slice(0, -1).join(' ');
   }
+  const prefixWords = working.split(/\s+/).filter(Boolean);
+  if (
+    prefixWords.length >= 2 &&
+    prefixWords[0].length >= 2 &&
+    prefixWords[1].length > prefixWords[0].length &&
+    prefixWords[1].toLowerCase().startsWith(prefixWords[0].toLowerCase())
+  ) {
+    working = prefixWords.slice(1).join(' ');
+  }
 
   // 9) 금융지주 영문 접두어 자연 생략 — 반드시 실제 한글 고유 은행/기관명(부산, 경남, 대구, 전북, 광주, 제주, 국민, 농협, 기업, 수협, 제일, 산업)이 뒤따를 때만 생략!
   //    ("NH투자증권" -> "투자증권", "KB라이프생명" -> "라이프생명", "KB손해보험" -> "손해보험" 오축약 원천 차단!)

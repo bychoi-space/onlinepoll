@@ -1861,6 +1861,11 @@ export function parseKbpiWorkbookAndMerge({
       resolvedQuotaStatus = sheetQuotaStatus !== 'ready' ? sheetQuotaStatus : (prev.quotaStatus || 'ready');
       nextStatus = (sheetStatus && !/^미할당$/.test(sheetStatus)) ? sheetStatus : (prev.status || '대기');
     }
+    if (/완료직전/.test(String(nextStatus || ''))) {
+      resolvedQuotaStatus = 'pilot_done';
+    } else if (String(nextStatus || '').trim() === '완료') {
+      resolvedQuotaStatus = 'completed';
+    }
 
     mergedList.push({
       ...prev,

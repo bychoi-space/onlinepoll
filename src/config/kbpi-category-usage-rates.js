@@ -462,6 +462,7 @@ export function isHardNoneForRespondent(
     maritalStatus = '',
     childrenCount = '',
     job = '',
+    householdIncome = '',
     teenAutoNone = true
   } = {}
 ) {
@@ -483,8 +484,8 @@ export function isHardNoneForRespondent(
     return true;
   }
 
-  // 성인(20세+)인데 미혼/비혼이거나 자녀가 '해당사항 없음(0명)'으로 확정된 경우:
-  // 유모차·유아교육·초등교육·학생교복·중고등교재·스마트학습 '있음' 배정 원천 차단 (ZQ5·ZQ5_2와 100% 정합)
+  // 1) 성인(20세+)인데 미혼/비혼이거나 자녀가 '해당사항 없음(0명)'으로 확정된 경우:
+  //    유모차·유아교육·초등교육·학생교복·중고등교재·스마트학습 '있음' 배정 원천 차단 (ZQ5·ZQ5_2와 100% 정합)
   const marTrim = String(maritalStatus || '').trim();
   const childTrim = String(childrenCount || '').trim();
   const explicitlyChildless =
@@ -496,7 +497,41 @@ export function isHardNoneForRespondent(
     }
   }
 
-  // 미혼 대학생(25세 이하)인 경우: 자동차 부품·정비 및 주거 시공·시니어·은퇴설계 품목 '있음' 원천 차단
+  // 2) 부모 연령 ↔ 자녀 학령기 물리적 정합성 (리체크 원천 차단):
+  //    - 20~36세 성인 또는 55세+ 성인: 중고등교재·학생교복·입시학원('학원') '있음' 배제 (10대 본인 또는 37~54세 유자녀 학부모만 허용)
+  //    - 48세+ 성인: 프리미엄 유모차·유아교육서비스 '있음' 배제 (28~47세 유자녀 가구만 허용)
+  //    - 20~31세 성인 또는 53세+ 성인: 초등교육서비스·스마트학습 '있음' 배제 (32~52세 유자녀 가구 및 10대만 허용)
+  if (!isTeen && effAge >= 20) {
+    if ((effAge <= 36 || effAge >= 55) && (/학생교복|중고등교재/.test(cleanCat) || cleanCat === '학원' || stripped === '학원')) {
+      return true;
+    }
+    if (effAge >= 48 && /유모차|유아교육/.test(cleanCat)) {
+      return true;
+    }
+    if ((effAge <= 31 || effAge >= 53) && /초등교육|스마트학습/.test(cleanCat)) {
+      return true;
+    }
+  }
+
+  // 3) 연령·가구소득 ↔ 고자산/럭셔리 품목(프리미엄 승용차·수입승용차·프라이빗뱅킹·프리미엄아파트) 정합성:
+  //    만 29세 이하 사회초년생 또는 월 가구소득 400만원 미만(200만원 미만 / 200~399만원)은 100% '없음' 처리
+  const incTrim = String(householdIncome || '').trim();
+  const isLowOrLowerMidIncome = incTrim !== '' && /200\s*만?\s*원?\s*미만|200\s*[~-]\s*399/.test(incTrim);
+  if (/프리미엄\s*승용차|수입승용차|프라이빗뱅킹|프리미엄아파트/.test(cleanCat)) {
+    if (effAge <= 29 || isLowOrLowerMidIncome) {
+      return true;
+    }
+  }
+
+  // 4) 연령 ↔ 시니어·은퇴설계·고령의료 품목 정합성:
+  if (effAge <= 39 && /시니어케어|시니어리빙|은퇴설계/.test(cleanCat)) {
+    return true;
+  }
+  if (effAge <= 34 && /임플란트|척추의료|환자영양식/.test(cleanCat)) {
+    return true;
+  }
+
+  // 5) 미혼 대학생(25세 이하)인 경우: 자동차 부품·정비 및 주거 시공·시니어·은퇴설계 품목 '있음' 원천 차단
   const jobTrim = String(job || '').trim();
   if (effAge <= 25 && /대학생/.test(jobTrim) && (!marTrim || /미혼|비혼/.test(marTrim))) {
     if (/엔진오일|승용차타이어|타이어전문점|자동차배터리|요소수|자동차정비|보일러|창호재|벽지|가정용바닥재|친환경페인트|욕실리모델링|욕실위생도기|환기청정기|프리미엄아파트|임플란트|시니어|은퇴설계|프라이빗뱅킹/.test(cleanCat)) {
@@ -522,7 +557,7 @@ function hashDeterministicFloat(seedStr = '') {
 }
 
 /**
- * 응답자 인구통계(연령·성별·결혼·자녀·직업)와 품목 간 현실 이용 친화도 점수(0~100) 산출
+ * 응답자 인구통계(연령·성별·결혼·자녀·직업·소득)와 품목 간 현실 이용 친화도 점수(0~100) 산출
  * - 부분 사용비율(예: 5%, 10%, 20%, 45%) 할당 시 실제 그 품목을 가장 쓸 법한 계층이 우선 '있음'으로 배정되도록 보정
  */
 export function scoreRespondentCategoryAffinity(categoryName = '', respondent = {}) {
@@ -541,21 +576,30 @@ export function scoreRespondentCategoryAffinity(categoryName = '', respondent = 
   const childStr = String(respondent.childrenCount || '').trim();
   const hasChildren = isMarried && childStr && !/없음|^0/.test(childStr);
   const job = String(respondent.job || '').trim();
+  const income = String(respondent.householdIncome || '').trim();
   const uid = String(respondent.uid || respondent.seq || '');
 
   // 기본 결정론적 지터 (0 ~ 35점)
   let score = 50 + hashDeterministicFloat(`affinity_${uid}_${respondent.seq}_${cat}`) * 35;
 
+  // 0) 프리미엄 승용차·수입승용차·프라이빗뱅킹·프리미엄아파트 -> 고소득(600~799 / 800만원 이상) 및 전문·관리·자영업 중장년 최우선
+  if (/프리미엄\s*승용차|수입승용차|프라이빗뱅킹|프리미엄아파트/.test(cat)) {
+    if (/800/.test(income)) score += 45;
+    else if (/600\s*[~-]\s*799/.test(income)) score += 30;
+    if (/전문직|관리직|자영업/.test(job)) score += 18;
+    if (age >= 38) score += 15;
+  }
+
   // 1) 학원·교재·교복·AI문제풀이 -> 10대 학생 및 유자녀 40대 학부모 최우선
   if (/학원|중고등교재|학생교복|문제\s*풀이/.test(cat) && !/외국어/.test(cat)) {
     if (isTeen) score += 45;
-    else if (hasChildren && age >= 38 && age <= 52) score += 28;
+    else if (hasChildren && age >= 39 && age <= 52) score += 32;
     else score -= 25;
   }
 
   // 2) 스마트학습·초등교육·유아교육·유모차·비대면진료(똑닥) -> 유자녀 30~40대 기혼 가구 최우선
   if (/스마트학습|초등교육|유아교육|유모차|비대면진료/.test(cat)) {
-    if (hasChildren && age >= 30 && age <= 48) score += 40;
+    if (hasChildren && age >= 32 && age <= 46) score += 40;
     else if (isTeen && /스마트학습/.test(cat)) score += 25;
     else if (!isMarried) score -= 30;
   }

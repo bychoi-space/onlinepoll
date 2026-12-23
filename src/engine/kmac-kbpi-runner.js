@@ -37,7 +37,8 @@ import {
   extractKbpiAdjectiveStem,
   detectKbpiAdjectiveTone,
   varyKbpiAdjectiveTone,
-  humanizeKbpiSubjectiveText
+  humanizeKbpiSubjectiveText,
+  sanitizeKbpiAdjectiveText
 } from '../config/kbpi-industry-adjectives.js';
 import {
   buildCategoryReasonPools,
@@ -278,7 +279,7 @@ export function resolveSmartChannelPool(categoryName = '', policy = {}, baseDict
 
   // 5) 미용실(헤어&뷰티샵) — 화장품 '뷰티'보다 반드시 선행 매칭!
   if (/헤어&뷰티/.test(cleanCat)) {
-    return cleanList(['매장 방문', '네이버 예약', '전화 예약']);
+    return cleanList(['네이버 예약 방문', '전화 예약 방문', '동네 매장 직접 방문']);
   }
 
   // 6) 유통매장 · TV홈쇼핑 · 전자전문점 ('TV홈쇼핑'이 가전 'TV'보다 반드시 선행 매칭!)
@@ -286,10 +287,19 @@ export function resolveSmartChannelPool(categoryName = '', policy = {}, baseDict
     return cleanList(['모바일 앱 주문', 'TV 방송 보고 앱 주문', '전화 주문']);
   }
   if (/전자전문점/.test(cleanCat)) {
-    return cleanList(['매장 방문', '직영 매장', '공식 온라인몰']);
+    return cleanList(['직영 매장', '오프라인 매장', '공식 온라인몰']);
   }
-  if (/백화점|대형할인점|면세점|편의점|슈퍼마켓|아울렛|복합쇼핑몰|창고형할인매장|드럭스토어|헬스앤뷰티/.test(cleanCat)) {
-    return cleanList(['매장 방문', '직접 방문', '모바일 앱']);
+  if (/편의점/.test(cleanCat)) {
+    return cleanList(['집 근처 매장', '동네 매장', '오프라인 매장']);
+  }
+  if (/면세점/.test(cleanCat)) {
+    return cleanList(['인터넷 면세점 앱', '공항 면세점 매장', '시내 면세점 매장']);
+  }
+  if (/백화점|복합쇼핑몰|아울렛/.test(cleanCat)) {
+    return cleanList(['오프라인 매장', '직접 방문', '공식 온라인몰']);
+  }
+  if (/대형할인점|슈퍼마켓|창고형할인매장|드럭스토어|헬스앤뷰티/.test(cleanCat)) {
+    return cleanList(['오프라인 매장', '모바일 앱 배송', '동네 매장']);
   }
 
   // 7) 교육 · 학습지 · 학원 · 교재 · 문구
@@ -429,15 +439,27 @@ export function resolveSmartChannelPool(categoryName = '', policy = {}, baseDict
     return cleanList(['편의점 택배', '모바일 앱 예약', '온라인 쇼핑몰']);
   }
 
-  // 14) 영화관 · 외식 · 카페 · 베이커리
+  // 14) 영화관 · 외식 · 카페 · 베이커리 · 치킨 · 패스트푸드
   if (/영화관/.test(cleanCat)) {
     return cleanList(['모바일 앱 예매', '현장 키오스크']);
   }
   if (/패밀리레스토랑/.test(cleanCat)) {
-    return cleanList(['매장 방문', '네이버 예약', '전화 예약']);
+    return cleanList(['오프라인 매장', '네이버 예약', '전화 예약']);
   }
-  if (/베이커리|제과|제빵|커피전문점|카페|치킨|피자|패스트푸드|외식|레스토랑|아이스크림전문점/.test(cleanCat)) {
-    return cleanList(['매장 방문', '배달의민족', '모바일 앱 주문']);
+  if (/치킨|피자/.test(cleanCat)) {
+    return cleanList(['배달의민족', '쿠팡이츠', '전화 포장 주문', '요기요', '매장 포장']);
+  }
+  if (/커피전문점|카페/.test(cleanCat)) {
+    return cleanList(['매장 테이크아웃', '오프라인 매장', '모바일 앱 주문', '키오스크 주문']);
+  }
+  if (/베이커리|제과|제빵/.test(cleanCat)) {
+    return cleanList(['동네 매장', '오프라인 매장', '배달의민족']);
+  }
+  if (/패스트푸드/.test(cleanCat)) {
+    return cleanList(['매장 키오스크', '배달의민족', '드라이브스루', '오프라인 매장']);
+  }
+  if (/외식|레스토랑|아이스크림전문점/.test(cleanCat)) {
+    return cleanList(['오프라인 매장', '배달의민족', '포장 주문']);
   }
 
   // 15) 패션 · 의류 · 교복 · 주얼리 · 침구
@@ -860,20 +882,29 @@ export async function resolveCategoryMeta(categoryName, policy = {}, industryKey
 
   const channels = resolveSmartChannelPool(cleanCat, policy, baseDict);
 
-  // 산업군별로 항상 100개 이상의 다중 어투 맞춤형 연상 형용사 풀 보장 (중점 기호·오탈자 100% 자연화)
+  // 산업군별로 항상 100개 이상의 다중 어투 맞춤형 연상 형용사 풀 보장 (중점 기호·이유어미·피동기본형 100% 자연화)
   const useFreshSectorPool = /아파트|오피스텔|김치냉장고|척추의료기기|안마의자|밥솥|정수기|공기청정기|복합오븐|뷰티케어가전|음식물처리기|유모차|비즈니스캐주얼|모바일뱅킹|통합금융플랫폼|채용\s*플랫폼|부동산플랫폼|중고차플랫폼|숙박예약플랫폼|전자책|오디오북|미용의료\s*플랫폼|병원예약|비대면진료|홈플랫폼|중고거래플랫폼|비만치료제|탈모치료제|아토피케어|더마코스메틱|헤어&뷰티|샴푸|보일러|온수기|내비게이션|모빌리티|카셰어링|렌터카|주유소|휘발유|전기차\s*충전|호텔|콘도\/리조트|리조트|항공|고속버스|여행사|테마파크|워터파크|영화관|휴게소|시니어|숙취해소|소주|맥주|막걸리|전통주|세탁세제|섬유유연제|화장지|주방용품|밀폐용기|텀블러|알뜰폰|이동통신|초고속인터넷|IPTV/.test(cleanCat);
   const catAdjs = (!useFreshSectorPool && Array.isArray(matchedEntry?.adjectives))
-    ? matchedEntry.adjectives.map(humanizeKbpiSubjectiveText).filter(Boolean)
+    ? matchedEntry.adjectives.map(sanitizeKbpiAdjectiveText).filter(Boolean)
     : [];
-  const adjectives = catAdjs.length >= 95
+  const adjectives = (catAdjs.length >= 95
     ? Array.from(new Set(catAdjs))
-    : buildCategoryAdjectivePool100(cleanCat, catAdjs, 105);
+    : buildCategoryAdjectivePool100(cleanCat, catAdjs, 105)).map(sanitizeKbpiAdjectiveText).filter(Boolean);
+
+  const sanitizedBrandAdjs = {};
+  if (baseDict.brandAdjectives && typeof baseDict.brandAdjectives === 'object') {
+    for (const [bk, arr] of Object.entries(baseDict.brandAdjectives)) {
+      if (Array.isArray(arr)) {
+        sanitizedBrandAdjs[bk] = Array.from(new Set(arr.map(sanitizeKbpiAdjectiveText).filter(Boolean)));
+      }
+    }
+  }
 
   return {
     categoryName: cleanCat,
     brands,
     adjectives,
-    brandAdjectives: baseDict.brandAdjectives || {},
+    brandAdjectives: sanitizedBrandAdjs,
     channels
   };
 }
@@ -933,7 +964,7 @@ export function generateKbpiMatrixScores(rngOrOpts = Math.random, hasPurchaseExp
 
 /**
  * 해당 산업군에 대한 구입경험('있음' | '없음') 결정
- * 우선순위: 0) ZQ 신상명세(10대/성별/무자녀/미혼대학생) 절대 불가 품목 안전 보정 -> 1) 시트 설정 -> 2) 목표 비중 확률
+ * 우선순위: 0) ZQ 신상명세(10대/성별/무자녀/학령/소득/미혼대학생) 절대 불가 품목 안전 보정 -> 1) 시트 설정 -> 2) 목표 비중 확률
  */
 export function decideCategoryPurchaseExp({
   categoryName,
@@ -946,6 +977,7 @@ export function decideCategoryPurchaseExp({
   maritalStatus = '',
   childrenCount = '',
   job = '',
+  householdIncome = '',
   respondentAge,
   policy = {},
   rng = Math.random
@@ -956,7 +988,7 @@ export function decideCategoryPurchaseExp({
   const cleanGender = String(gender || '').trim();
   const isTeen = String(ageGroup || '').includes('10대') || (effAge > 0 && effAge <= 19);
 
-  // 0) 10대(미성년)·성별 전용·무자녀 유아/초중고 품목·미혼대학생 차량정비/시공 품목은 구버전 캐시보다 우선하여 100% '없음' 강제 보정!
+  // 0) 10대(미성년)·성별 전용·무자녀/부모연령 학령기·저소득 럭셔리·미혼대학생 차량정비/시공 품목은 구버전 캐시보다 우선하여 100% '없음' 강제 보정!
   if (isHardNoneForRespondent(categoryName, {
     age: effAge,
     ageGroup,
@@ -964,6 +996,7 @@ export function decideCategoryPurchaseExp({
     maritalStatus,
     childrenCount,
     job,
+    householdIncome,
     teenAutoNone: policy.teenAutoNoneUnfitCategories !== false
   })) {
     return '없음';
@@ -2400,6 +2433,7 @@ export async function runKmacKbpiSurvey({
           maritalStatus: demoEnriched.maritalStatus,
           childrenCount: demoEnriched.childrenCount,
           job: demoEnriched.job,
+          householdIncome: demoEnriched.householdIncome,
           policy,
           rng
         });
@@ -2431,21 +2465,30 @@ export async function runKmacKbpiSurvey({
           usedFirstBrandsByCategoryName.get(cleanCat).add(normalizeKbpiBrandKey(unaidedTargetBrands[0]));
         }
 
-        // 응답자 고유 시드 기반 다중 어투 변주 결합 (응답자 간 동일 문구·어투 반복 방지)
+        // 응답자 고유 시드 기반 다중 어투 변주 결합 (응답자 간 동일 문구·어투 반복 방지 + 이유어미·피동기본형 정제)
         const baseShuffledAdjs = shuffleWithRng(meta.adjectives, rng);
         const respondentToneSeed = hashSeed(`${seq}_${uid}_${cleanIndKey}_${cleanCat}_${catIdx}`);
         const shuffledAdjs = Array.from(new Set(
-          baseShuffledAdjs.map((w, idx) => (idx % 2 === 0 ? varyKbpiAdjectiveTone(w, respondentToneSeed + idx * 5) : w))
-            .concat(baseShuffledAdjs)
+          baseShuffledAdjs.map((w, idx) => sanitizeKbpiAdjectiveText(idx % 2 === 0 ? varyKbpiAdjectiveTone(w, respondentToneSeed + idx * 5) : w))
+            .concat(baseShuffledAdjs.map(sanitizeKbpiAdjectiveText))
+            .filter(Boolean)
         ));
-        const shuffledChannels = Array.from(new Set(shuffleWithRng(meta.channels, rng)));
+        const firstRecalledBrand = unaidedTargetBrands[0] || '';
+        const firstRecalledAkey = lookupBrandAkey(firstRecalledBrand);
+
+        let effectiveChannels = meta.channels;
+        if (/탈모치료제/.test(cleanCat)) {
+          const isRxAlopecia = /프로페시아|프로스카|아보다트|모나드|두타모아|피나테드/.test(firstRecalledBrand);
+          effectiveChannels = isRxAlopecia
+            ? ['병원 처방 후 약국', '의원 진료 후 약국']
+            : ['동네 약국', '약국', '집 근처 약국'];
+        }
+        const shuffledChannels = Array.from(new Set(shuffleWithRng(effectiveChannels, rng)));
         const domainReasonPools = buildCategoryReasonPools(cleanCat);
         const shuffledPosReasons = Array.from(new Set(shuffleWithRng(domainReasonPools.positive, rng)));
         const shuffledNeuReasons = Array.from(new Set(shuffleWithRng(domainReasonPools.neutral, rng)));
 
         const aiSearched = (rng() * 100) >= Number(policy.q6NoRate ?? 80);
-        const firstRecalledBrand = unaidedTargetBrands[0] || '';
-        const firstRecalledAkey = lookupBrandAkey(firstRecalledBrand);
 
         while (categoryConfigs.length <= targetCfgIdx) {
           categoryConfigs.push({ slot: categoryConfigs.length + 1, categoryName: '', purchaseExp: '' });
