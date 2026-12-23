@@ -171,7 +171,7 @@ export const SHEET2_CAMPAIGN_SPECS = [
     sector: 'building',
     mode: 'building_cawi_16',
     defaultSido: '서울',
-    regionDesc: '서울·경기 (선정 9건[의료4·업무5] + 예비 미입력 18건[문화및집회10·방송통신8] = 총 27건 · 에너지총조사.com 참여번호 직결 · 설문별 7~10분 차등 분산 페이싱)',
+    regionDesc: '서울·경기 (선정 9건[의료4·업무5] + 예비 미입력 19건[문화및집회10·방송통신9] = 총 28건 · 에너지총조사.com 참여번호 직결 · 설문별 7~10분 차등 분산 페이싱)',
     filePrefix: 'quota_hrc_energy_2025_sheet8_송춘희_김재순',
     requirePhone: true,
     minLoiSec: 425,

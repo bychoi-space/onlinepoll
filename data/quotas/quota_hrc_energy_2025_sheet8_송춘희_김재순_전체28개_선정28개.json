@@ -1,5 +1,5 @@
 {
-  "title": "2025년 기준 에너지총조사 [건물] - 701495 (송춘희·김재순 · 시트2 선정 27건)",
+  "title": "2025년 기준 에너지총조사 [건물] - 701495 (송춘희·김재순 · 시트2 선정 28건)",
   "type": "HRC_ENERGY_BUILDING",
   "surveyType": "hrc_energy",
   "googleSheetId": "1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w",
@@ -10,13 +10,13 @@
   "accountId": "701495",
   "surveyorName": "송춘희·김재순",
   "marketName": "에너지총조사_건물_시트2_701495_송춘희·김재순",
-  "regionDesc": "서울·경기 (선정 9건[의료4·업무5] + 예비 미입력 18건[문화및집회10·방송통신8] = 총 27건 · 에너지총조사.com 참여번호 직결 · 설문별 7~10분 차등 분산 페이싱)",
-  "count": 27,
-  "totalCount": 27,
-  "selectedCount": 27,
+  "regionDesc": "서울·경기 (선정 9건[의료4·업무5] + 예비 미입력 19건[문화및집회10·방송통신9] = 총 28건 · 에너지총조사.com 참여번호 직결 · 설문별 7~10분 차등 분산 페이싱)",
+  "count": 28,
+  "totalCount": 28,
+  "selectedCount": 28,
   "subCount": 0,
   "backupCount": 0,
-  "updatedAt": "2026-12-23T08:44:43.474Z",
+  "updatedAt": "2026-12-23T09:30:44.370Z",
   "cellQuotas": [
     {
       "cellKey": "서울_1005_1004",
@@ -139,6 +139,18 @@
       "diff": 0
     },
     {
+      "cellKey": "경기_1009_1002",
+      "sido": "경기",
+      "quotaCode1": "1009",
+      "mainUse": "방송통신시설",
+      "quotaCode2": "1002",
+      "areaScale": "5,000-10,000㎡",
+      "targetQuota": 3,
+      "selectedCount": 3,
+      "sampleCount": 3,
+      "diff": 0
+    },
+    {
       "cellKey": "경기_1009_1001",
       "sido": "경기",
       "quotaCode1": "1009",
@@ -160,18 +172,6 @@
       "targetQuota": 4,
       "selectedCount": 4,
       "sampleCount": 4,
-      "diff": 0
-    },
-    {
-      "cellKey": "경기_1009_1002",
-      "sido": "경기",
-      "quotaCode1": "1009",
-      "mainUse": "방송통신시설",
-      "quotaCode2": "1002",
-      "areaScale": "5,000-10,000㎡",
-      "targetQuota": 2,
-      "selectedCount": 2,
-      "sampleCount": 2,
       "diff": 0
     }
   ],
@@ -252,9 +252,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 498,
-      "targetLoiMinutes": 8.3,
-      "targetLoiLabel": "8분 18초"
+      "targetLoiSec": 496,
+      "targetLoiMinutes": 8.27,
+      "targetLoiLabel": "8분 16초"
     },
     {
       "index": 2,
@@ -329,9 +329,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 571,
-      "targetLoiMinutes": 9.52,
-      "targetLoiLabel": "9분 31초"
+      "targetLoiSec": 572,
+      "targetLoiMinutes": 9.53,
+      "targetLoiLabel": "9분 32초"
     },
     {
       "index": 3,
@@ -405,9 +405,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 533,
-      "targetLoiMinutes": 8.88,
-      "targetLoiLabel": "8분 53초"
+      "targetLoiSec": 536,
+      "targetLoiMinutes": 8.93,
+      "targetLoiLabel": "8분 56초"
     },
     {
       "index": 4,
@@ -479,9 +479,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 449,
-      "targetLoiMinutes": 7.48,
-      "targetLoiLabel": "7분 29초"
+      "targetLoiSec": 448,
+      "targetLoiMinutes": 7.47,
+      "targetLoiLabel": "7분 28초"
     },
     {
       "index": 5,
@@ -553,9 +553,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 524,
-      "targetLoiMinutes": 8.73,
-      "targetLoiLabel": "8분 44초"
+      "targetLoiSec": 527,
+      "targetLoiMinutes": 8.78,
+      "targetLoiLabel": "8분 47초"
     },
     {
       "index": 6,
@@ -629,9 +629,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 530,
-      "targetLoiMinutes": 8.83,
-      "targetLoiLabel": "8분 50초"
+      "targetLoiSec": 532,
+      "targetLoiMinutes": 8.87,
+      "targetLoiLabel": "8분 52초"
     },
     {
       "index": 7,
@@ -703,9 +703,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 505,
-      "targetLoiMinutes": 8.42,
-      "targetLoiLabel": "8분 25초"
+      "targetLoiSec": 502,
+      "targetLoiMinutes": 8.37,
+      "targetLoiLabel": "8분 22초"
     },
     {
       "index": 8,
@@ -852,9 +852,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 472,
-      "targetLoiMinutes": 7.87,
-      "targetLoiLabel": "7분 52초"
+      "targetLoiSec": 470,
+      "targetLoiMinutes": 7.83,
+      "targetLoiLabel": "7분 50초"
     },
     {
       "index": 10,
@@ -930,9 +930,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 461,
-      "targetLoiMinutes": 7.68,
-      "targetLoiLabel": "7분 41초"
+      "targetLoiSec": 460,
+      "targetLoiMinutes": 7.67,
+      "targetLoiLabel": "7분 40초"
     },
     {
       "index": 11,
@@ -1084,9 +1084,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 468,
-      "targetLoiMinutes": 7.8,
-      "targetLoiLabel": "7분 48초"
+      "targetLoiSec": 466,
+      "targetLoiMinutes": 7.77,
+      "targetLoiLabel": "7분 46초"
     },
     {
       "index": 13,
@@ -1158,9 +1158,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 516,
-      "targetLoiMinutes": 8.6,
-      "targetLoiLabel": "8분 36초"
+      "targetLoiSec": 518,
+      "targetLoiMinutes": 8.63,
+      "targetLoiLabel": "8분 38초"
     },
     {
       "index": 14,
@@ -1307,9 +1307,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 486,
-      "targetLoiMinutes": 8.1,
-      "targetLoiLabel": "8분 06초"
+      "targetLoiSec": 483,
+      "targetLoiMinutes": 8.05,
+      "targetLoiLabel": "8분 03초"
     },
     {
       "index": 16,
@@ -1383,9 +1383,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 565,
-      "targetLoiMinutes": 9.42,
-      "targetLoiLabel": "9분 25초"
+      "targetLoiSec": 566,
+      "targetLoiMinutes": 9.43,
+      "targetLoiLabel": "9분 26초"
     },
     {
       "index": 17,
@@ -1457,9 +1457,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 552,
-      "targetLoiMinutes": 9.2,
-      "targetLoiLabel": "9분 12초"
+      "targetLoiSec": 554,
+      "targetLoiMinutes": 9.23,
+      "targetLoiLabel": "9분 14초"
     },
     {
       "index": 18,
@@ -1611,13 +1611,88 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 477,
-      "targetLoiMinutes": 7.95,
-      "targetLoiLabel": "7분 57초"
+      "targetLoiSec": 475,
+      "targetLoiMinutes": 7.92,
+      "targetLoiLabel": "7분 55초"
     },
     {
       "index": 20,
       "seq": 20,
+      "uid": "843016",
+      "participationCode": "HGI-843-016",
+      "selectionType": "선정",
+      "cellPriority": 1,
+      "cellKey": "경기_1009_1002",
+      "companyName": "KT안중빌딩",
+      "buildingName": "KT안중빌딩",
+      "sq12BuildingName": "없음",
+      "siteBuildingName": "KT안중빌딩",
+      "ceoName": "최영길",
+      "contactName": "최영길",
+      "phone": "010-5736-2059",
+      "sampleType": "본표본",
+      "industry": "방송통신시설",
+      "mainUse": "방송통신시설",
+      "areaScale": "5,000-10,000㎡",
+      "estimatedGrossAreaM2": 7500,
+      "ceilingHeightM": "3.4",
+      "sido": "경기",
+      "sigungu": "평택시",
+      "roadAddress": "경기 평택시 안중읍 안현로 398",
+      "jibunAddress": "경기 평택시 안중읍 안중리 445-15",
+      "address": "경기 평택시 안중읍 안현로 398",
+      "handledItems": "방송통신시설",
+      "mainProducts": "5,000-10,000㎡",
+      "lastContactStatus": "",
+      "contactCount": "0",
+      "quotaCode1": "1009",
+      "quotaCode2": "1002",
+      "memo": "정경란 700372 · [미입력 확인] 천장고 3.4m · KT안중빌딩(평택 안중읍 통신국사) · 통신교환기·항온항습 상시전력 확인",
+      "expectedTypeCode": "TL",
+      "expectedTypeDesc": "방송통신시설",
+      "isPublicOrSchool": false,
+      "a51Raw": "③ 개별방식",
+      "a51Code": "3",
+      "t41Raw": "방재실, 전산실, 서버실",
+      "t41Codes": [
+        "10",
+        "11",
+        "12"
+      ],
+      "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31]",
+      "b11Codes": [
+        "4"
+      ],
+      "hotWaterOnlyBoiler": false,
+      "c52Raw": "7.DR",
+      "c52Codes": [
+        "7"
+      ],
+      "zebCheckAfter2020": false,
+      "renewableRaw": "없음",
+      "t71Codes": [
+        "10"
+      ],
+      "contractPowerKw": 1500,
+      "d21Raw": "사용하지 않는다",
+      "d21UseGas": "2",
+      "guideFromSheet": true,
+      "surveyorId": "701495",
+      "surveyorAccount": "701495",
+      "surveyorName": "송춘희·김재순",
+      "slotUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
+      "surveyUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
+      "siteStatus": "",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "targetLoiSec": 515,
+      "targetLoiMinutes": 8.58,
+      "targetLoiLabel": "8분 35초"
+    },
+    {
+      "index": 21,
+      "seq": 21,
       "uid": "843006",
       "participationCode": "HCA-843-006",
       "selectionType": "선정",
@@ -1685,13 +1760,13 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 490,
-      "targetLoiMinutes": 8.17,
-      "targetLoiLabel": "8분 10초"
+      "targetLoiSec": 488,
+      "targetLoiMinutes": 8.13,
+      "targetLoiLabel": "8분 08초"
     },
     {
-      "index": 21,
-      "seq": 21,
+      "index": 22,
+      "seq": 22,
       "uid": "842993",
       "participationCode": "HFJ-842-993",
       "selectionType": "선정",
@@ -1764,8 +1839,8 @@
       "targetLoiLabel": "7분 08초"
     },
     {
-      "index": 22,
-      "seq": 22,
+      "index": 23,
+      "seq": 23,
       "uid": "811256",
       "participationCode": "HAI-811-256",
       "selectionType": "선정",
@@ -1834,13 +1909,13 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 511,
-      "targetLoiMinutes": 8.52,
-      "targetLoiLabel": "8분 31초"
+      "targetLoiSec": 508,
+      "targetLoiMinutes": 8.47,
+      "targetLoiLabel": "8분 28초"
     },
     {
-      "index": 23,
-      "seq": 23,
+      "index": 24,
+      "seq": 24,
       "uid": "811255",
       "participationCode": "HAJ-811-255",
       "selectionType": "선정",
@@ -1914,8 +1989,8 @@
       "targetLoiLabel": "9분 38초"
     },
     {
-      "index": 24,
-      "seq": 24,
+      "index": 25,
+      "seq": 25,
       "uid": "811253",
       "participationCode": "HFE-811-253",
       "selectionType": "선정",
@@ -1984,13 +2059,13 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 549,
-      "targetLoiMinutes": 9.15,
-      "targetLoiLabel": "9분 09초"
+      "targetLoiSec": 550,
+      "targetLoiMinutes": 9.17,
+      "targetLoiLabel": "9분 10초"
     },
     {
-      "index": 25,
-      "seq": 25,
+      "index": 26,
+      "seq": 26,
       "uid": "811250",
       "participationCode": "HDF-811-250",
       "selectionType": "선정",
@@ -2060,13 +2135,13 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 540,
-      "targetLoiMinutes": 9,
-      "targetLoiLabel": "9분 00초"
+      "targetLoiSec": 542,
+      "targetLoiMinutes": 9.03,
+      "targetLoiLabel": "9분 02초"
     },
     {
-      "index": 26,
-      "seq": 26,
+      "index": 27,
+      "seq": 27,
       "uid": "843053",
       "participationCode": "HDA-843-053",
       "selectionType": "선정",
@@ -2135,13 +2210,13 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 455,
-      "targetLoiMinutes": 7.58,
-      "targetLoiLabel": "7분 35초"
+      "targetLoiSec": 454,
+      "targetLoiMinutes": 7.57,
+      "targetLoiLabel": "7분 34초"
     },
     {
-      "index": 27,
-      "seq": 27,
+      "index": 28,
+      "seq": 28,
       "uid": "843009",
       "participationCode": "HFJ-843-009",
       "selectionType": "선정",
@@ -2210,9 +2285,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 559,
-      "targetLoiMinutes": 9.32,
-      "targetLoiLabel": "9분 19초"
+      "targetLoiSec": 560,
+      "targetLoiMinutes": 9.33,
+      "targetLoiLabel": "9분 20초"
     }
   ],
   "items": [
@@ -2292,9 +2367,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 498,
-      "targetLoiMinutes": 8.3,
-      "targetLoiLabel": "8분 18초"
+      "targetLoiSec": 496,
+      "targetLoiMinutes": 8.27,
+      "targetLoiLabel": "8분 16초"
     },
     {
       "index": 2,
@@ -2369,9 +2444,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 571,
-      "targetLoiMinutes": 9.52,
-      "targetLoiLabel": "9분 31초"
+      "targetLoiSec": 572,
+      "targetLoiMinutes": 9.53,
+      "targetLoiLabel": "9분 32초"
     },
     {
       "index": 3,
@@ -2445,9 +2520,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 533,
-      "targetLoiMinutes": 8.88,
-      "targetLoiLabel": "8분 53초"
+      "targetLoiSec": 536,
+      "targetLoiMinutes": 8.93,
+      "targetLoiLabel": "8분 56초"
     },
     {
       "index": 4,
@@ -2519,9 +2594,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 449,
-      "targetLoiMinutes": 7.48,
-      "targetLoiLabel": "7분 29초"
+      "targetLoiSec": 448,
+      "targetLoiMinutes": 7.47,
+      "targetLoiLabel": "7분 28초"
     },
     {
       "index": 5,
@@ -2593,9 +2668,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 524,
-      "targetLoiMinutes": 8.73,
-      "targetLoiLabel": "8분 44초"
+      "targetLoiSec": 527,
+      "targetLoiMinutes": 8.78,
+      "targetLoiLabel": "8분 47초"
     },
     {
       "index": 6,
@@ -2669,9 +2744,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 530,
-      "targetLoiMinutes": 8.83,
-      "targetLoiLabel": "8분 50초"
+      "targetLoiSec": 532,
+      "targetLoiMinutes": 8.87,
+      "targetLoiLabel": "8분 52초"
     },
     {
       "index": 7,
@@ -2743,9 +2818,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 505,
-      "targetLoiMinutes": 8.42,
-      "targetLoiLabel": "8분 25초"
+      "targetLoiSec": 502,
+      "targetLoiMinutes": 8.37,
+      "targetLoiLabel": "8분 22초"
     },
     {
       "index": 8,
@@ -2892,9 +2967,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 472,
-      "targetLoiMinutes": 7.87,
-      "targetLoiLabel": "7분 52초"
+      "targetLoiSec": 470,
+      "targetLoiMinutes": 7.83,
+      "targetLoiLabel": "7분 50초"
     },
     {
       "index": 10,
@@ -2970,9 +3045,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 461,
-      "targetLoiMinutes": 7.68,
-      "targetLoiLabel": "7분 41초"
+      "targetLoiSec": 460,
+      "targetLoiMinutes": 7.67,
+      "targetLoiLabel": "7분 40초"
     },
     {
       "index": 11,
@@ -3124,9 +3199,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 468,
-      "targetLoiMinutes": 7.8,
-      "targetLoiLabel": "7분 48초"
+      "targetLoiSec": 466,
+      "targetLoiMinutes": 7.77,
+      "targetLoiLabel": "7분 46초"
     },
     {
       "index": 13,
@@ -3198,9 +3273,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 516,
-      "targetLoiMinutes": 8.6,
-      "targetLoiLabel": "8분 36초"
+      "targetLoiSec": 518,
+      "targetLoiMinutes": 8.63,
+      "targetLoiLabel": "8분 38초"
     },
     {
       "index": 14,
@@ -3347,9 +3422,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 486,
-      "targetLoiMinutes": 8.1,
-      "targetLoiLabel": "8분 06초"
+      "targetLoiSec": 483,
+      "targetLoiMinutes": 8.05,
+      "targetLoiLabel": "8분 03초"
     },
     {
       "index": 16,
@@ -3423,9 +3498,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 565,
-      "targetLoiMinutes": 9.42,
-      "targetLoiLabel": "9분 25초"
+      "targetLoiSec": 566,
+      "targetLoiMinutes": 9.43,
+      "targetLoiLabel": "9분 26초"
     },
     {
       "index": 17,
@@ -3497,9 +3572,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 552,
-      "targetLoiMinutes": 9.2,
-      "targetLoiLabel": "9분 12초"
+      "targetLoiSec": 554,
+      "targetLoiMinutes": 9.23,
+      "targetLoiLabel": "9분 14초"
     },
     {
       "index": 18,
@@ -3651,13 +3726,88 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 477,
-      "targetLoiMinutes": 7.95,
-      "targetLoiLabel": "7분 57초"
+      "targetLoiSec": 475,
+      "targetLoiMinutes": 7.92,
+      "targetLoiLabel": "7분 55초"
     },
     {
       "index": 20,
       "seq": 20,
+      "uid": "843016",
+      "participationCode": "HGI-843-016",
+      "selectionType": "선정",
+      "cellPriority": 1,
+      "cellKey": "경기_1009_1002",
+      "companyName": "KT안중빌딩",
+      "buildingName": "KT안중빌딩",
+      "sq12BuildingName": "없음",
+      "siteBuildingName": "KT안중빌딩",
+      "ceoName": "최영길",
+      "contactName": "최영길",
+      "phone": "010-5736-2059",
+      "sampleType": "본표본",
+      "industry": "방송통신시설",
+      "mainUse": "방송통신시설",
+      "areaScale": "5,000-10,000㎡",
+      "estimatedGrossAreaM2": 7500,
+      "ceilingHeightM": "3.4",
+      "sido": "경기",
+      "sigungu": "평택시",
+      "roadAddress": "경기 평택시 안중읍 안현로 398",
+      "jibunAddress": "경기 평택시 안중읍 안중리 445-15",
+      "address": "경기 평택시 안중읍 안현로 398",
+      "handledItems": "방송통신시설",
+      "mainProducts": "5,000-10,000㎡",
+      "lastContactStatus": "",
+      "contactCount": "0",
+      "quotaCode1": "1009",
+      "quotaCode2": "1002",
+      "memo": "정경란 700372 · [미입력 확인] 천장고 3.4m · KT안중빌딩(평택 안중읍 통신국사) · 통신교환기·항온항습 상시전력 확인",
+      "expectedTypeCode": "TL",
+      "expectedTypeDesc": "방송통신시설",
+      "isPublicOrSchool": false,
+      "a51Raw": "③ 개별방식",
+      "a51Code": "3",
+      "t41Raw": "방재실, 전산실, 서버실",
+      "t41Codes": [
+        "10",
+        "11",
+        "12"
+      ],
+      "b11Raw": "냉난방 개별 4.시스템에어컨(EHP)[전기31]",
+      "b11Codes": [
+        "4"
+      ],
+      "hotWaterOnlyBoiler": false,
+      "c52Raw": "7.DR",
+      "c52Codes": [
+        "7"
+      ],
+      "zebCheckAfter2020": false,
+      "renewableRaw": "없음",
+      "t71Codes": [
+        "10"
+      ],
+      "contractPowerKw": 1500,
+      "d21Raw": "사용하지 않는다",
+      "d21UseGas": "2",
+      "guideFromSheet": true,
+      "surveyorId": "701495",
+      "surveyorAccount": "701495",
+      "surveyorName": "송춘희·김재순",
+      "slotUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
+      "surveyUrl": "https://rpssurvey.hrcglobal.com/?qn=q260344L",
+      "siteStatus": "",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "targetLoiSec": 515,
+      "targetLoiMinutes": 8.58,
+      "targetLoiLabel": "8분 35초"
+    },
+    {
+      "index": 21,
+      "seq": 21,
       "uid": "843006",
       "participationCode": "HCA-843-006",
       "selectionType": "선정",
@@ -3725,13 +3875,13 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 490,
-      "targetLoiMinutes": 8.17,
-      "targetLoiLabel": "8분 10초"
+      "targetLoiSec": 488,
+      "targetLoiMinutes": 8.13,
+      "targetLoiLabel": "8분 08초"
     },
     {
-      "index": 21,
-      "seq": 21,
+      "index": 22,
+      "seq": 22,
       "uid": "842993",
       "participationCode": "HFJ-842-993",
       "selectionType": "선정",
@@ -3804,8 +3954,8 @@
       "targetLoiLabel": "7분 08초"
     },
     {
-      "index": 22,
-      "seq": 22,
+      "index": 23,
+      "seq": 23,
       "uid": "811256",
       "participationCode": "HAI-811-256",
       "selectionType": "선정",
@@ -3874,13 +4024,13 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 511,
-      "targetLoiMinutes": 8.52,
-      "targetLoiLabel": "8분 31초"
+      "targetLoiSec": 508,
+      "targetLoiMinutes": 8.47,
+      "targetLoiLabel": "8분 28초"
     },
     {
-      "index": 23,
-      "seq": 23,
+      "index": 24,
+      "seq": 24,
       "uid": "811255",
       "participationCode": "HAJ-811-255",
       "selectionType": "선정",
@@ -3954,8 +4104,8 @@
       "targetLoiLabel": "9분 38초"
     },
     {
-      "index": 24,
-      "seq": 24,
+      "index": 25,
+      "seq": 25,
       "uid": "811253",
       "participationCode": "HFE-811-253",
       "selectionType": "선정",
@@ -4024,13 +4174,13 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 549,
-      "targetLoiMinutes": 9.15,
-      "targetLoiLabel": "9분 09초"
+      "targetLoiSec": 550,
+      "targetLoiMinutes": 9.17,
+      "targetLoiLabel": "9분 10초"
     },
     {
-      "index": 25,
-      "seq": 25,
+      "index": 26,
+      "seq": 26,
       "uid": "811250",
       "participationCode": "HDF-811-250",
       "selectionType": "선정",
@@ -4100,13 +4250,13 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 540,
-      "targetLoiMinutes": 9,
-      "targetLoiLabel": "9분 00초"
+      "targetLoiSec": 542,
+      "targetLoiMinutes": 9.03,
+      "targetLoiLabel": "9분 02초"
     },
     {
-      "index": 26,
-      "seq": 26,
+      "index": 27,
+      "seq": 27,
       "uid": "843053",
       "participationCode": "HDA-843-053",
       "selectionType": "선정",
@@ -4175,13 +4325,13 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 455,
-      "targetLoiMinutes": 7.58,
-      "targetLoiLabel": "7분 35초"
+      "targetLoiSec": 454,
+      "targetLoiMinutes": 7.57,
+      "targetLoiLabel": "7분 34초"
     },
     {
-      "index": 27,
-      "seq": 27,
+      "index": 28,
+      "seq": 28,
       "uid": "843009",
       "participationCode": "HFJ-843-009",
       "selectionType": "선정",
@@ -4250,9 +4400,9 @@
       "status": "대기",
       "quotaStatus": "ready",
       "progress": "0%",
-      "targetLoiSec": 559,
-      "targetLoiMinutes": 9.32,
-      "targetLoiLabel": "9분 19초"
+      "targetLoiSec": 560,
+      "targetLoiMinutes": 9.33,
+      "targetLoiLabel": "9분 20초"
     }
   ]
 }
