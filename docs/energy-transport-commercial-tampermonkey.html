@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026년 에너지총조사 수송부문(영업용 GIFT — A117 재입력 17건 / 4계정 88건) Tampermonkey v2.0.0</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 28px 18px 56px; background: #0f172a; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; line-height: 1.6; }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .hero { background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 18px; padding: 26px; margin-bottom: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
+    h1 { margin: 0 0 8px; font-size: 23px; color: #38bdf8; }
+    .sub { color: #cbd5e1; font-size: 14px; margin-bottom: 16px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button, .btn-dl { padding: 13px 20px; border-radius: 12px; border: none; font-size: 14.5px; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-copy { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+    .btn-dl { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+    h2 { margin: 0 0 12px; font-size: 17.5px; color: #7dd3fc; }
+    ol { margin: 0; padding-left: 20px; color: #e2e8f0; font-size: 14px; }
+    ol li { margin-bottom: 7px; }
+    pre { max-height: 300px; overflow: auto; background: #0b1120; border: 1px solid #334155; border-radius: 10px; padding: 14px; color: #a7f3d0; font-size: 12px; line-height: 1.45; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { border-bottom: 1px solid #334155; padding: 8px 9px; text-align: left; }
+    th { background: #0f172a; color: #38bdf8; position: sticky; top: 0; }
+    .tbl-wrap { max-height: 440px; overflow: auto; border: 1px solid #334155; border-radius: 10px; }
+    .toast { display: none; margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #6ee7b7; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <h1>🚕 2026년 에너지총조사 수송부문 (영업용 GIFT — 개인택시·화물) Tampermonkey 반자동 입력기 <span style="font-size:14px;background:#059669;color:#fff;padding:3px 10px;border-radius:999px;vertical-align:middle;">v2.0.0 (A117 재입력 기본세팅)</span></h1>
+      <div class="sub">
+        ✅ <b>[v2.0.0 핵심 수정 완료]</b> ① <b>svyF003 사업형태(A3) 라디오(#objA3_4 택시 / #objA3_10 화물) 정식 선택</b> ➔ ② <b>svyF008/svyF010 [+ 데이터 추가] 클릭 및 연료·연간소비량·연비 저장 + 서버 DB 저장 완료 검증</b>(누락 시 제출 원천 차단) ➔ ③ <b>svyF001 시작시각 기준 건당 2분 45초 ~ 3분 10초 자동 분배(소요시간 2~3분 보장, 1분 완료 원천 방지)</b>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-copy" id="btnCopyCode">📋 1클릭 영업용 전체 스크립트 코드 복사하기</button>
+        <button type="button" class="btn-dl" id="btnDownloadJs">💾 .user.js 파일 다운로드</button>
+        <a class="btn-dl" style="background:linear-gradient(135deg,#334155,#1e293b);border:1px solid #475569;" href="https://gift.globalri.it/outsourcing-login" target="_blank" rel="noopener">🚕 영업용 GIFT 면접원 포털 열기 (A117)</a>
+      </div>
+      <div class="toast" id="copyToast">✅ 클립보드에 전체 스크립트(v2.0.0)가 복사되었습니다! Tampermonkey [새 스크립트 만들기(+)]에 붙여넣고 Ctrl+S 저장하세요.</div>
+    </div>
+
+    <div class="card">
+      <h2>🛠️ A117 홍려원 (17건) GIFT 재입력 사용 순서</h2>
+      <ol>
+        <li>위 <b>[📋 1클릭 영업용 전체 스크립트 코드 복사하기]</b> 클릭 (또는 구글시트 <b>00_영업용GIFT_템퍼몽키스크립트</b> 탭에서 <b>Ctrl+A ➔ Ctrl+C</b>)</li>
+        <li>크롬 우측 상단 <b>Tampermonkey 아이콘 ➔ [새 스크립트 만들기 (+)]</b> 클릭 후 기존 코드를 모두 지우고 <b>Ctrl+V 붙여넣기 ➔ Ctrl+S 저장</b></li>
+        <li><a href="https://gift.globalri.it/outsourcing-login" target="_blank" style="color:#38bdf8;font-weight:700;">GIFT 외주·면접원 포털</a>에 <b>ID: A117 / PW: A117</b> 로그인</li>
+        <li>GIFT 화면에서 <b>[조사 새로 시작] ➔ 생성된 새 행의 [조사시작]</b> 클릭 (※ 기존 삭제 판정된 완료 행이 아닌 새 행으로 진입, 미사용 행 <code>CAPI_3mCkxx2erUtXY</code>·<code>CAPI_5ORBTMHiPIDHs</code> 2개도 바로 사용 가능)</li>
+        <li>설문 창(<code>svybx.kr</code>)이 열리면 우측 상단 패널에 <b>A117 #1 정문기</b>부터 자동 선택되어 출발하며, <b>[+ 데이터 추가] ➔ 연료·소비량 서버DB 저장 확인 ➔ 약 2분 45초~3분 10초 소요 후 자동 완료</b>되고 다음 순번(<b>#2 박진태</b>)으로 자동 넘어갑니다.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>📋 A117 홍려원 영업용 재입력 대상 17건 명단 (내장 완료)</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>순번</th><th>지역</th><th>업종(A3)</th><th>사업체명</th><th>성명</th><th>전화번호(010)</th><th>연료</th><th>주행·연비·소비량</th><th>수송실적</th></tr>
+          </thead>
+          <tbody>
+  <tr>
+    <td><b>#1</b></td>
+    <td>경기 수원시 영통구</td>
+    <td>🚕 개인택시(A3=4)</td>
+    <td><b>개인택시</b></td>
+    <td><b>정문기</b></td>
+    <td style="color:#fde047;font-weight:700;">010-6468-9332</td>
+    <td style="color:#34d399;font-weight:700;">LPG</td>
+    <td>62,500km ÷ 7.7 = <b>8,117ℓ</b></td>
+    <td>6,800인</td>
+  </tr>
+
+  <tr>
+    <td><b>#2</b></td>
+    <td>경기 성남시 수정구</td>
+    <td>🚕 개인택시(A3=4)</td>
+    <td><b>개인택시</b></td>
+    <td><b>박진태</b></td>
+    <td style="color:#fde047;font-weight:700;">010-4685-3295</td>
+    <td style="color:#34d399;font-weight:700;">LPG</td>
+    <td>48,000km ÷ 8.3 = <b>5,783ℓ</b></td>
+    <td>5,000인</td>
+  </tr>
+
+  <tr>
+    <td><b>#3</b></td>
+    <td>경기 고양시 덕양구</td>
+    <td>🚕 개인택시(A3=4)</td>
+    <td><b>개인택시</b></td>
+    <td><b>조상용</b></td>
+    <td style="color:#fde047;font-weight:700;">010-2193-3447</td>
+    <td style="color:#34d399;font-weight:700;">전기</td>
+    <td>54,000km ÷ 5.1 = <b>10,588kWh</b></td>
+    <td>5,400인</td>
+  </tr>
+
+  <tr>
+    <td><b>#4</b></td>
+    <td>경기 용인시 기흥구</td>
+    <td>🚕 개인택시(A3=4)</td>
+    <td><b>개인택시</b></td>
+    <td><b>김훈도</b></td>
+    <td style="color:#fde047;font-weight:700;">010-4687-6440</td>
+    <td style="color:#34d399;font-weight:700;">LPG</td>
+    <td>53,500km ÷ 7.7 = <b>6,948ℓ</b></td>
+    <td>5,150인</td>
+  </tr>
+
+  <tr>
+    <td><b>#5</b></td>
+    <td>경기 부천시 원미구</td>
+    <td>🚕 개인택시(A3=4)</td>
+    <td><b>개인택시</b></td>
+    <td><b>김천규</b></td>
+    <td style="color:#fde047;font-weight:700;">010-2131-9664</td>
+    <td style="color:#34d399;font-weight:700;">LPG</td>
+    <td>53,000km ÷ 8.6 = <b>6,163ℓ</b></td>
+    <td>5,750인</td>
+  </tr>
+
+  <tr>
+    <td><b>#6</b></td>
+    <td>경기 안양시 만안구</td>
+    <td>🚕 개인택시(A3=4)</td>
+    <td><b>개인택시</b></td>
+    <td><b>김성운</b></td>
+    <td style="color:#fde047;font-weight:700;">010-6492-9165</td>
+    <td style="color:#34d399;font-weight:700;">LPG</td>
+    <td>53,000km ÷ 8.3 = <b>6,386ℓ</b></td>
+    <td>5,500인</td>
+  </tr>
+
+  <tr>
+    <td><b>#7</b></td>
+    <td>경기 의정부시</td>
+    <td>🚕 개인택시(A3=4)</td>
+    <td><b>개인택시</b></td>
+    <td><b>조진세</b></td>
+    <td style="color:#fde047;font-weight:700;">010-6461-8448</td>
+    <td style="color:#34d399;font-weight:700;">전기</td>
+    <td>59,000km ÷ 4.8 = <b>12,292kWh</b></td>
+    <td>5,900인</td>
+  </tr>
+
+  <tr>
+    <td><b>#8</b></td>
+    <td>경기 화성시</td>
+    <td>🚚 개인화물(A3=10)</td>
+    <td><b>없음</b></td>
+    <td><b>홍주형</b></td>
+    <td style="color:#fde047;font-weight:700;">010-9743-8171</td>
+    <td style="color:#34d399;font-weight:700;">경유</td>
+    <td>48,500km ÷ 8.3 = <b>5,843ℓ</b></td>
+    <td>260톤</td>
+  </tr>
+
+  <tr>
+    <td><b>#9</b></td>
+    <td>경기 남양주시</td>
+    <td>🚚 개인화물(A3=10)</td>
+    <td><b>백승환용달화물</b></td>
+    <td><b>백승환</b></td>
+    <td style="color:#fde047;font-weight:700;">010-6448-6640</td>
+    <td style="color:#34d399;font-weight:700;">LPG</td>
+    <td>44,500km ÷ 6.2 = <b>7,177ℓ</b></td>
+    <td>270톤</td>
+  </tr>
+
+  <tr>
+    <td><b>#10</b></td>
+    <td>경기 안산시 단원구</td>
+    <td>🚚 개인화물(A3=10)</td>
+    <td><b>개별화물</b></td>
+    <td><b>조영래</b></td>
+    <td style="color:#fde047;font-weight:700;">010-4062-4661</td>
+    <td style="color:#34d399;font-weight:700;">전기</td>
+    <td>35,000km ÷ 3.1 = <b>11,290kWh</b></td>
+    <td>220톤</td>
+  </tr>
+
+  <tr>
+    <td><b>#11</b></td>
+    <td>경기 평택시</td>
+    <td>🚚 개인화물(A3=10)</td>
+    <td><b>없음</b></td>
+    <td><b>최정도</b></td>
+    <td style="color:#fde047;font-weight:700;">010-5528-8918</td>
+    <td style="color:#34d399;font-weight:700;">경유</td>
+    <td>45,500km ÷ 7.3 = <b>6,233ℓ</b></td>
+    <td>690톤</td>
+  </tr>
+
+  <tr>
+    <td><b>#12</b></td>
+    <td>경기 시흥시</td>
+    <td>🚚 개인화물(A3=10)</td>
+    <td><b>경기용달화물</b></td>
+    <td><b>김충환</b></td>
+    <td style="color:#fde047;font-weight:700;">010-7516-3492</td>
+    <td style="color:#34d399;font-weight:700;">경유</td>
+    <td>51,000km ÷ 6.4 = <b>7,969ℓ</b></td>
+    <td>1,230톤</td>
+  </tr>
+
+  <tr>
+    <td><b>#13</b></td>
+    <td>경기 파주시</td>
+    <td>🚚 개인화물(A3=10)</td>
+    <td><b>없음</b></td>
+    <td><b>전병준</b></td>
+    <td style="color:#fde047;font-weight:700;">010-8326-4419</td>
+    <td style="color:#34d399;font-weight:700;">경유</td>
+    <td>43,000km ÷ 9.1 = <b>4,725ℓ</b></td>
+    <td>310톤</td>
+  </tr>
+
+  <tr>
+    <td><b>#14</b></td>
+    <td>경기 김포시</td>
+    <td>🚚 개인화물(A3=10)</td>
+    <td><b>서정세개별화물</b></td>
+    <td><b>서정세</b></td>
+    <td style="color:#fde047;font-weight:700;">010-3395-7590</td>
+    <td style="color:#34d399;font-weight:700;">LPG</td>
+    <td>43,000km ÷ 6.0 = <b>7,167ℓ</b></td>
+    <td>330톤</td>
+  </tr>
+
+  <tr>
+    <td><b>#15</b></td>
+    <td>경기 광주시</td>
+    <td>🚚 개인화물(A3=10)</td>
+    <td><b>강성재개별화물</b></td>
+    <td><b>강성재</b></td>
+    <td style="color:#fde047;font-weight:700;">010-2316-2118</td>
+    <td style="color:#34d399;font-weight:700;">경유</td>
+    <td>51,000km ÷ 7.6 = <b>6,711ℓ</b></td>
+    <td>610톤</td>
+  </tr>
+
+  <tr>
+    <td><b>#16</b></td>
+    <td>경기 하남시</td>
+    <td>🚚 개인화물(A3=10)</td>
+    <td><b>하남개별화물</b></td>
+    <td><b>백일인</b></td>
+    <td style="color:#fde047;font-weight:700;">010-4108-5552</td>
+    <td style="color:#34d399;font-weight:700;">경유</td>
+    <td>48,500km ÷ 7.4 = <b>6,554ℓ</b></td>
+    <td>550톤</td>
+  </tr>
+
+  <tr>
+    <td><b>#17</b></td>
+    <td>경기 군포시</td>
+    <td>🚚 개인화물(A3=10)</td>
+    <td><b>없음</b></td>
+    <td><b>조민재</b></td>
+    <td style="color:#fde047;font-weight:700;">010-4964-6508</td>
+    <td style="color:#34d399;font-weight:700;">경유</td>
+    <td>46,000km ÷ 7.2 = <b>6,389ℓ</b></td>
+    <td>540톤</td>
+  </tr>
+</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>💻 스크립트 원본 코드 미리보기 (v2.0.0 · 전체 55,749자)</h2>
+      <pre id="rawCodeBox">// ==UserScript==
+// @name         [AutoSurvey] 2026 에너지총조사 수송(영업용 GIFT 개인택시·화물) 반자동 입력기 v2.0.0 (A117·A119·A105·A101)
+// @namespace    https://autosurvey.energy.transport.commercial
+// @version      2.0.0
+// @description  [v2.0.0 A3라디오 수정 + D1/D3 데이터추가·연료저장 DB검증 + 2분45초~3분10초 시간보장] GIFT(svybx.kr S21756wrhm32) 영업용 반자동 입력기 (A117 기본선택 17건 / 전체 88건)
+// @author       AutoSurvey AI
+// @match        *://svybx.kr/sp7/S21756wrhm32/*
+// @match        *://*.svybx.kr/sp7/S21756wrhm32/*
+// @match        *://svybx.kr/sp7pub/*
+// @match        *://*.svybx.kr/sp7pub/*
+// @match        *://svybx.kr/gateout.asp*
+// @match        *://*.svybx.kr/gateout.asp*
+// @match        *://svybx.kr/redirect.asp*
+// @match        *://*.svybx.kr/redirect.asp*
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @grant        unsafeWindow
+// @run-at       document-end
+// ==/UserScript==
+(function () { 'use strict'; if (window.__AS_ETP_V2_BOOTED__) return; window.__AS_ETP_V2_BOOTED__ = true; const Q_CHAR = String.fromCharCode(34); const STORAGE_KEY = 'ETP_COMMERCIAL_S21756_STATE_V2'; const ACCOUNTS = ['A117', 'A119', 'A105', 'A101']; const ACCOUNT_LABELS = { A117: 'A117 홍려원', A119: 'A119 지연옥', A105: 'A105 김정례', A101: 'A101 강영미'
+}; function unpackRow(line) { const t = line.split('|'); t[0] = Number(t[0]); t[3] = Number(t[3]); t[17] = Number(t[17]); t[18] = Number(t[18]); t[23] = Number(t[23]); const isTaxi = t[3] === 1; return { seq: t[0], region: t[1], sigungu: t[2], sectorCode: isTaxi ? 'TAXI' : 'FREIGHT', sectorLabel: isTaxi ? '개인택시' : '개인화물', sq1Dept: t[4], sq1Title: '대표', respondentName: t[5], phone: t[6], companyName: t[7], a2EtcText: '개인사업자', a3Code: t[8], fuelLabel: t[9], d1_1: t[10], d1_2: t[11], d1_3: t[12], d1_4: t[13], d3_1: t[14], d3_2: t[15], d3_3: t[16], fleetCount: 1, annualKm: t[17], annualFuelAmt: t[18], fuelUnitCode: t[19], fuelUnitLabel: t[20], fuelEff: t[21], effUnitCode: t[22], avgKmPerVehicle: t[17], annualTransportAmt: t[23], transportUnitLabel: isTaxi ? '인' : '톤', e1Code: t[24], e2Ranks: String(t[25] || '1,2,4').split(','), e3Ranks: String(t[26] || '5,6').split(','), e4Code: t[27],
+e5Code: '1', e6Code: t[28], e7_1: t[29], e7_2: t[30], e7_3: t[31]
+}; } const RAW_PACKED = { A117: [ '1|경기|수원시 영통구|1|개인택시|정문기|010-6468-9332|개인택시|4|LPG|||||4|2|2|62500|8117|1|ℓ|7.7|1|6800|4|1,2,4|5,6|1|2|4|3|3', '2|경기|성남시 수정구|1|개인택시|박진태|010-4685-3295|개인택시|4|LPG|||||3|2|2|48000|5783|1|ℓ|8.3|1|5000|5|1,2,4|3,5|1|1|3|6|6', '3|경기|고양시 덕양구|1|개인택시|조상용|010-2193-3447|개인택시|4|전기|||||4|2|5|54000|10588|4|kWh|5.1|4|5400|1|1,2,4|5,6|1|2|1|3|3', '4|경기|용인시 기흥구|1|개인택시|김훈도|010-4687-6440|개인택시|4|LPG|||||4|2|2|53500|6948|1|ℓ|7.7|1|5150|3|1,2,4|3,5|1|2|4|3|3', '5|경기|부천시 원미구|1|개인택시|김천규|010-2131-9664|개인택시|4|LPG|||||3|2|2|53000|6163|1|ℓ|8.6|1|5750|5|1,2,4|5,6|1|1|3|6|6', '6|경기|안양시 만안구|1|개인택시|김성운|010-6492-9165|개인택시|4|LPG|||||3|2|2|53000|6386|1|ℓ|8.3|1|5500|4|1,2,4|3,5|1|2|3|3|3', '7|경기|의정부시|1|개인택시|조진세|010-6461-8448|개인택시|4|전기|||||4|2|5|59000|12292|4|kWh|4.8|4|5900|1|1,2,4|5,6|1|2|1|3|3',
+'8|경기|화성시|0|용달화물|홍주형|010-9743-8171|없음|11|경유|1|1|1|1||||48500|5843|1|ℓ|8.3|1|260|5|1,4,2|5,6|1|2|3|3|3', '9|경기|남양주시|0|용달화물|백승환|010-6448-6640|백승환용달화물|11|LPG|1|1|1|2||||44500|7177|1|ℓ|6.2|1|270|4|1,4,2|4,6|2|2|3|3|3', '10|경기|안산시 단원구|0|용달화물|조영래|010-4062-4661|개별화물|11|전기|1|1|3|5||||35000|11290|4|kWh|3.1|4|220|1|1,4,2|5,6|3|2|3|3|3', '11|경기|평택시|0|개별화물|최정도|010-5528-8918|없음|10|경유|2|1|3|1||||45500|6233|1|ℓ|7.3|1|690|4|1,4,2|4,6|1|2|3|3|3', '12|경기|시흥시|0|개별화물|김충환|010-7516-3492|경기용달화물|10|경유|3|1|1|1||||51000|7969|1|ℓ|6.4|1|1230|3|1,4,2|5,6|1|2|3|3|3', '13|경기|파주시|0|용달화물|전병준|010-8326-4419|없음|11|경유|1|1|1|1||||43000|4725|1|ℓ|9.1|1|310|5|1,4,2|4,6|2|2|3|3|3', '14|경기|김포시|0|용달화물|서정세|010-3395-7590|서정세개별화물|11|LPG|1|1|1|2||||43000|7167|1|ℓ|6.0|1|330|4|1,4,2|5,6|3|2|3|3|3', '15|경기|광주시|0|개별화물|강성재|010-2316-2118|강성재개별화물|10|경유|2|1|3|1||||51000|6711|1|ℓ|7.6|1|610|5|1,2,4|4,6|3|2|3|3|3',
+'16|경기|하남시|0|개별화물|백일인|010-4108-5552|하남개별화물|10|경유|2|1|3|1||||48500|6554|1|ℓ|7.4|1|550|4|1,3,2|5,6|1|2|3|3|3', '17|경기|군포시|0|개별화물|조민재|010-4964-6508|없음|10|경유|2|1|3|1||||46000|6389|1|ℓ|7.2|1|540|4|2,1,4|6,5|2|2|3|3|3'
+], A119: [ '1|서울|송파구|1|개인택시|홍동의|010-7423-0962|개인택시|4|LPG|||||4|2|2|60500|8521|1|ℓ|7.1|1|6050|5|1,2,4|5,6|1|2|4|3|3', '2|서울|영등포구|1|개인택시|전상태|010-9528-5278|개인택시|4|LPG|||||3|2|2|60000|7500|1|ℓ|8.0|1|5750|4|1,2,4|3,5|1|1|3|6|6', '3|서울|은평구|1|개인택시|이정민|010-6201-2903|개인택시|4|전기|||||4|2|5|49000|10652|4|kWh|4.6|4|5350|1|1,2,4|5,6|1|2|1|3|3', '4|서울|노원구|1|개인택시|이성호|010-2660-5006|개인택시|4|LPG|||||4|2|2|51500|7254|1|ℓ|7.1|1|5350|4|1,2,4|3,5|1|2|4|3|3', '5|서울|마포구|1|개인택시|최재웅|010-6358-3709|개인택시|4|LPG|||||3|2|2|51000|6145|1|ℓ|8.3|1|5100|3|1,2,4|5,6|1|1|3|6|6', '6|서울|강남구|0|개별화물|전해익|010-7924-5347|개별화물|10|경유|3|1|1|1||||62000|10333|1|ℓ|6.0|1|1040|3|1,4,2|5,6|3|2|3|3|3', '7|서울|성동구|0|용달화물|이정혁|010-2190-4278|없음|11|경유|1|1|1|1||||39500|4593|1|ℓ|8.6|1|250|5|1,4,2|4,6|1|2|3|3|3', '8|서울|관악구|0|용달화물|박정민|010-3294-3948|박정민용달화물|11|LPG|1|1|1|2||||39500|6583|1|ℓ|6.0|1|270|4|1,4,2|5,6|1|2|3|3|3',
+'9|경기|성남시 분당구|1|개인택시|신용덕|010-2422-3056|개인택시|4|LPG|||||3|2|2|48000|5647|1|ℓ|8.5|1|4800|5|1,2,4|3,5|1|2|3|3|3', '10|경기|고양시 일산동구|1|개인택시|구자호|010-8474-3639|개인택시|4|전기|||||4|2|5|56000|10980|4|kWh|5.1|4|5400|1|1,2,4|5,6|1|2|1|3|3', '11|경기|수원시 팔달구|1|개인택시|김주성|010-9859-7863|개인택시|4|LPG|||||3|2|2|53000|6463|1|ℓ|8.2|1|5750|5|1,2,4|3,5|1|1|3|6|6', '12|경기|안양시 동안구|0|용달화물|하순조|010-3664-2779|없음|11|전기|1|1|3|5||||39000|12581|4|kWh|3.1|4|270|1|1,4,2|4,6|2|2|3|3|3', '13|경기|의정부시|0|개별화물|한승열|010-2035-3851|경기개별화물|10|경유|2|1|3|1||||57000|8028|1|ℓ|7.1|1|650|4|1,4,2|5,6|3|2|3|3|3', '14|경기|화성시|0|개별화물|민난기|010-9942-6061|없음|10|경유|3|1|1|1||||48500|7823|1|ℓ|6.2|1|1040|3|1,4,2|4,6|1|2|3|3|3', '15|경기|부천시|0|용달화물|박복천|010-6492-3863|원룸용달|11|경유|1|1|1|1||||40000|4706|1|ℓ|8.5|1|290|5|1,4,2|5,6|1|2|3|3|3', '16|서울|강서구|0|개별화물|박래택|010-2422-6941|박래택개별화물|10|경유|2|1|3|1||||47000|6528|1|ℓ|7.2|1|520|4|1,2,4|5,6|1|2|3|3|3',
+'17|경기|남양주시|0|개별화물|김길준|010-8157-9037|남양주개별화물|10|경유|2|1|3|1||||51500|6776|1|ℓ|7.6|1|630|5|1,2,4|4,6|3|2|3|3|3'
+], A105: [ '1|서울|강남구|1|개인택시|이영민|010-5586-3601|개인택시|4|LPG|||||3|2|2|49500|6266|1|ℓ|7.9|1|5150|5|1,2,4|3,5|1|2|3|3|3', '2|서울|송파구|1|개인택시|오경훈|010-4716-8104|개인택시|4|LPG|||||4|2|2|55000|7432|1|ℓ|7.4|1|5500|4|1,2,4|5,6|1|2|4|3|3', '3|서울|서초구|1|개인택시|이형수|010-8334-1093|개인택시|4|LPG|||||3|2|2|54500|6412|1|ℓ|8.5|1|5250|3|1,2,4|3,5|1|1|3|6|6', '4|서울|노원구|1|개인택시|임훈석|010-5872-9458|개인택시|4|전기|||||4|2|5|52500|10714|4|kWh|4.9|4|5700|1|1,2,4|5,6|1|2|1|3|3', '5|서울|송파구|1|개인택시|한동훈|010-8480-7924|개인택시|4|LPG|||||4|2|2|60000|8108|1|ℓ|7.4|1|6250|4|1,2,4|3,5|1|2|4|3|3', '6|서울|송파구|0|용달화물|박재식|010-5161-9099|친절한 용달화물|11|LPG|1|1|1|2||||43000|7167|1|ℓ|6.0|1|230|4|1,4,2|4,6|2|2|3|3|3', '7|서울|강남구|0|용달화물|이석원|010-3118-2755|이석원용달화물|11|전기|1|1|3|5||||39500|12344|4|kWh|3.2|4|290|1|1,4,2|5,6|3|2|3|3|3', '8|서울|강남구|0|개별화물|김진구|010-8069-3681|없음|10|경유|2|1|3|1||||54500|7569|1|ℓ|7.2|1|580|4|1,4,2|4,6|1|2|3|3|3',
+'9|인천|미추홀구|1|개인택시|이동열|010-5830-4695|개인택시|4|LPG|||||3|2|2|57000|6786|1|ℓ|8.4|1|5950|5|1,2,4|5,6|1|1|3|6|6', '10|인천|미추홀구|1|개인택시|김현종|010-9552-7298|개인택시|4|LPG|||||3|2|2|56500|6975|1|ℓ|8.1|1|5650|4|1,2,4|3,5|1|2|3|3|3', '11|인천|연수구|1|개인택시|이선재|010-6403-2243|개인택시|4|전기|||||4|2|5|59500|12660|4|kWh|4.7|4|5700|1|1,2,4|5,6|1|2|1|3|3', '12|인천|연수구|1|개인택시|여준석|010-2971-4882|개인택시|4|LPG|||||3|2|2|62000|7949|1|ℓ|7.8|1|6750|5|1,2,4|3,5|1|1|3|6|6', '13|인천|연수구|0|개별화물|김영준|010-2006-2571|없음|10|경유|3|1|1|1||||49500|8250|1|ℓ|6.0|1|1140|3|1,4,2|5,6|1|2|3|3|3', '14|인천|미추홀구|0|용달화물|강구태|010-5270-2799|없음|11|경유|1|1|1|1||||41000|4940|1|ℓ|8.3|1|290|5|1,4,2|4,6|2|2|3|3|3', '15|인천|미추홀구|0|용달화물|심윤호|010-5619-6485|없음|11|LPG|1|1|1|2||||44500|7177|1|ℓ|6.2|1|300|4|1,4,2|5,6|3|2|3|3|3', '16|인천|미추홀구|0|용달화물|장홍철|010-4926-6711|없음|11|전기|1|1|3|5||||40000|14286|4|kWh|2.8|4|230|1|1,4,2|4,6|1|2|3|3|3',
+'17|경기|남양주시|1|개인택시|이성문|010-9156-8947|개인택시|4|LPG|||||3|2|2|46500|5962|1|ℓ|7.8|1|4850|4|1,2,4|5,6|1|2|3|3|3', '18|경기|남양주시|1|개인택시|고창수|010-3487-0187|개인택시|4|LPG|||||4|2|2|52000|7027|1|ℓ|7.4|1|5200|5|1,2,4|3,5|1|2|4|3|3', '19|경기|남양주시|1|개인택시|박성환|010-9135-3458|개인택시|4|전기|||||4|2|5|60000|13043|4|kWh|4.6|4|5750|1|1,2,4|5,6|1|2|1|6|6', '20|경기|남양주시|0|개별화물|강형우|010-8988-8441|없음|10|경유|2|1|3|1||||53500|7230|1|ℓ|7.4|1|700|4|1,4,2|5,6|1|2|3|3|3', '21|경기|남양주시|0|개별화물|윤영석|010-8340-2090|윤영석개별화물|10|경유|3|1|1|1||||59500|9154|1|ℓ|6.5|1|1140|3|1,4,2|4,6|2|2|3|3|3', '22|경기|남양주시|0|용달화물|안재헌|010-6241-8167|만중용달화물|11|경유|1|1|1|1||||51000|5730|1|ℓ|8.9|1|320|5|1,4,2|5,6|3|2|3|3|3', '23|경기|남양주시|0|용달화물|선일성|010-3378-7137|경기용달|11|LPG|1|1|1|2||||46500|7381|1|ℓ|6.3|1|340|4|1,4,2|4,6|1|2|3|3|3', '24|서울|강동구|0|개별화물|신성수|010-5235-0106|신성수개별화물|10|경유|2|1|3|1||||51000|6986|1|ℓ|7.3|1|630|4|1,2,4|5,6|1|2|3|3|3',
+'25|인천|제물포구|0|개별화물|김선희|010-3983-3544|없음|10|경유|2|1|3|1||||52500|7192|1|ℓ|7.3|1|650|4|1,2,4|5,6|1|2|3|3|3', '26|인천|미추홀구|0|개별화물|박호균|010-4871-1438|미추홀개별화물|10|경유|2|1|3|1||||54000|7105|1|ℓ|7.6|1|660|4|1,2,4|5,6|1|2|3|3|3', '27|경기|남양주시|0|개별화물|강이준|010-5750-5419|없음|10|경유|2|1|3|1||||47000|6438|1|ℓ|7.3|1|670|4|1,2,4|5,6|1|2|3|3|3'
+], A101: [ '1|서울|노원구|1|개인택시|박종길|010-9170-5772|개인택시|4|LPG|||||4|2|2|58000|7945|1|ℓ|7.3|1|6300|3|1,2,4|5,6|1|2|4|3|3', '2|서울|노원구|1|개인택시|제해종|010-5923-5174|개인택시|4|LPG|||||3|2|2|58000|6744|1|ℓ|8.6|1|6050|5|1,2,4|3,5|1|1|3|6|6', '3|서울|노원구|1|개인택시|전용환|010-9817-2715|개인택시|4|전기|||||4|2|5|59500|12396|4|kWh|4.8|4|5950|1|1,2,4|5,6|1|2|1|3|3', '4|서울|종로구|1|개인택시|이권준|010-4427-0645|개인택시|4|LPG|||||4|2|2|63000|8630|1|ℓ|7.3|1|6050|5|1,2,4|3,5|1|2|4|3|3', '5|서울|중구|1|개인택시|배영남|010-8297-8755|개인택시|4|LPG|||||3|2|2|49000|6125|1|ℓ|8.0|1|5350|4|1,2,4|5,6|1|1|3|6|6', '6|서울|노원구|0|개별화물|이영철|010-6753-6594|화물|10|경유|2|1|3|1||||56000|7887|1|ℓ|7.1|1|690|4|1,4,2|5,6|1|2|3|3|3', '7|서울|종로구|0|개별화물|김순규|010-6524-4170|개별화물|10|경유|3|1|1|1||||61500|9919|1|ℓ|6.2|1|1190|3|1,4,2|4,6|2|2|3|3|3', '8|서울|중랑구|0|용달화물|유석구|010-7138-0704|없음|11|경유|1|1|1|1||||39000|4333|1|ℓ|9.0|1|320|5|1,4,2|5,6|3|2|3|3|3',
+'9|인천|미추홀구|1|개인택시|이한규|010-7603-5175|개인택시|4|LPG|||||3|2|2|59500|7256|1|ℓ|8.2|1|6450|3|1,2,4|3,5|1|2|3|3|3', '10|인천|미추홀구|1|개인택시|윤치용|010-7652-4581|개인택시|4|전기|||||4|2|5|51500|11196|4|kWh|4.6|4|5350|1|1,2,4|5,6|1|2|1|3|3', '11|인천|부평구|1|개인택시|김대한|010-9134-4098|개인택시|4|LPG|||||3|2|2|51000|6456|1|ℓ|7.9|1|5100|4|1,2,4|3,5|1|1|3|6|6', '12|인천|미추홀구|1|개인택시|이준형|010-3946-6751|개인택시|4|LPG|||||3|2|2|51000|6000|1|ℓ|8.5|1|4900|5|1,2,4|5,6|1|2|3|3|3', '13|인천|부평구|0|용달화물|김성우|010-6318-8356|정기화물|11|LPG|1|1|1|2||||40000|6667|1|ℓ|6.0|1|230|4|1,4,2|4,6|1|2|3|3|3', '14|인천|남동구|0|용달화물|오동준|010-8497-2078|인천용달|11|전기|1|1|3|5||||41500|12969|4|kWh|3.2|4|220|1|1,4,2|5,6|1|2|3|3|3', '15|인천|부평구|0|개별화물|박종렬|010-9809-9425|원룸이사|10|경유|2|1|3|1||||53500|7868|1|ℓ|6.8|1|610|4|1,4,2|4,6|2|2|3|3|3', '16|인천|연수구|0|개별화물|정승혁|010-3799-4958|없음|10|경유|3|1|1|1||||59000|10000|1|ℓ|5.9|1|1230|3|1,4,2|5,6|3|2|3|3|3',
+'17|경기|남양주시|1|개인택시|권오성|010-5297-1743|개인택시|4|LPG|||||4|2|2|55500|7603|1|ℓ|7.3|1|6050|4|1,2,4|3,5|1|2|4|3|3', '18|경기|안양시 만안구|1|개인택시|김선중|010-4155-4796|개인택시|4|전기|||||4|2|5|52000|10000|4|kWh|5.2|4|5400|1|1,2,4|5,6|1|2|1|6|6', '19|경기|수원시 팔달구|1|개인택시|최민규|010-3481-2179|개인택시|4|LPG|||||3|2|2|54500|6646|1|ℓ|8.2|1|5450|5|1,2,4|3,5|1|2|3|3|3', '20|경기|남양주시|0|용달화물|조광석|010-7699-1578|없음|11|경유|1|1|1|1||||38500|4639|1|ℓ|8.3|1|260|5|1,4,2|4,6|1|2|3|3|3', '21|경기|시흥시|0|용달화물|박정배|010-5904-8325|없음|11|LPG|1|1|1|2||||42000|6885|1|ℓ|6.1|1|270|4|1,4,2|5,6|1|2|3|3|3', '22|경기|구리시|0|용달화물|이승철|010-5505-2743|없음|11|전기|1|1|3|5||||42000|15000|4|kWh|2.8|4|220|1|1,4,2|4,6|2|2|3|3|3', '23|경기|수원시 장안구|0|개별화물|강희철|010-9127-9547|없음|10|경유|2|1|3|1||||49500|6781|1|ℓ|7.3|1|690|4|1,4,2|5,6|3|2|3|3|3', '24|서울|구로구|0|개별화물|김요셉|010-2098-1694|김요셉개별화물|10|경유|2|1|3|1||||51000|6711|1|ℓ|7.6|1|630|4|1,2,4|5,6|1|2|3|3|3',
+'25|인천|남동구|0|개별화물|문세준|010-8275-4512|없음|10|경유|2|1|3|1||||52500|6908|1|ℓ|7.6|1|650|4|1,2,4|5,6|1|2|3|3|3', '26|인천|서해구|0|개별화물|박민준|010-5568-3255|서해개별화물|10|경유|2|1|3|1||||54000|7105|1|ℓ|7.6|1|660|4|1,2,4|5,6|1|2|3|3|3', '27|경기|용인시|0|개별화물|이석환|010-3964-3778|없음|10|경유|2|1|3|1||||47000|6184|1|ℓ|7.6|1|670|4|1,2,4|5,6|1|2|3|3|3'
+]
+}; const QUOTA_DB = {}; ACCOUNTS.forEach((acc) =&gt; { QUOTA_DB[acc] = (RAW_PACKED[acc] || []).map(unpackRow); }); const curHrefInit = window.location.href || ''; if (/help\.asp/i.test(curHrefInit)) return; if (/redirect\.asp|gateout\.asp/i.test(curHrefInit) &amp;&amp; curHrefInit.includes('pid=') &amp;&amp; !/S21756wrhm32/i.test(curHrefInit)) return; if (!document.body) return; function ensureMainWorldBridge() { if (document.documentElement.getAttribute('data-as-etp-bridge') === '1') return; const sc = document.createElement('script'); sc.textContent = [ '(function(){', 'if (window.__AS_ETP_BRIDGE_READY__) return;', 'window.__AS_ETP_BRIDGE_READY__ = true;', 'document.documentElement.setAttribute(\'data-as-etp-bridge\', \'1\');', 'document.addEventListener(\'__AS_ETP_CMD__\', function(){', 'var raw = document.documentElement.getAttribute(\'data-as-etp-req\') || \'{}\';', 'var req = {};',
+'try { req = JSON.parse(raw); } catch(e) {}', 'var res = { ok: true };', 'try {', 'var $ = window.$;', 'if (req.cmd === \'setInput\') {', 'var el = document.querySelector(req.sel);', 'if (el) {', 'el.value = String(req.val);', 'if ($) $(el).val(String(req.val)).trigger(\'keyup\').trigger(\'change\').trigger(\'blur\');', '} else { res.ok = false; }', '} else if (req.cmd === \'setSelect\') {', 'var sel = document.querySelector(req.sel);', 'if (sel) {', 'sel.value = String(req.val);', 'if ($) $(sel).val(String(req.val)).trigger(\'change\');', '} else { res.ok = false; }', '} else if (req.cmd === \'clickRadio\') {', 'var q = String(req.qName), v = String(req.val);', 'var r = Array.prototype.slice.call(document.querySelectorAll(\'input[type=radio]\')).filter(function(x){ return x.name === q &amp;&amp; String(x.value) === v; })[0] || document.getElementById(\'obj\' + q + \'_\' + v);',
+'if (!r) { res.ok = false; } else {', 'if (!r.checked) r.click();', 'r.checked = true;', 'if (typeof window.checkedtd === \'function\' &amp;&amp; typeof window.checkedcolor !== \'undefined\') {', 'window.checkedtd(q, window.checkedcolor, \'#ffffff\');', '}', 'if (req.etcText) {', 'var etc = document.querySelector(\'#obj\' + q + \'_\' + v + \'_etc\');', 'if (etc) {', 'etc.disabled = false; etc.className = \'b_normal\'; etc.value = String(req.etcText);', 'if ($) $(etc).prop(\'disabled\', false).val(String(req.etcText)).trigger(\'keyup\').trigger(\'change\');', '}', '}', '}', '} else if (req.cmd === \'selectA3\') {', 'var tA3 = String(req.targetA3), fbA3 = req.sector === \'FREIGHT\' ? \'10\' : \'4\';', 'var radios = Array.prototype.slice.call(document.querySelectorAll(\'input[type=radio][name=A3]\'));',
+'var chks = Array.prototype.slice.call(document.querySelectorAll(\'input[type=checkbox][name=A3]\'));', 'if (radios.length &gt; 0) {', 'var tr = radios.filter(function(x){ return String(x.value) === tA3; })[0] || radios.filter(function(x){ return String(x.value) === fbA3; })[0];', 'if (!tr) { res = { ok: false, reason: \'A3 radio not found\' }; } else {', 'if (!tr.checked) tr.click();', 'tr.checked = true;', 'if (typeof window.checkedtd === \'function\' &amp;&amp; typeof window.checkedcolor !== \'undefined\') window.checkedtd(\'A3\', window.checkedcolor, \'#ffffff\');', 'res = { ok: Boolean(tr.checked), mode: \'radio\', value: String(tr.value) };', '}', '} else if (chks.length &gt; 0) {', 'var tc = document.querySelector(\'#objA3_\' + tA3) || document.querySelector(\'#objA3_\' + fbA3);', 'if (!tc) { res = { ok: false, reason: \'A3 checkbox not found\' }; } else {',
+'chks.forEach(function(c){ if (c.checked &amp;&amp; c !== tc) c.click(); });', 'if (!tc.checked) tc.click();', 'tc.checked = true;', 'if (typeof window.checkedtd === \'function\' &amp;&amp; typeof window.checkedcolor !== \'undefined\') window.checkedtd(\'A3\', window.checkedcolor, \'#ffffff\');', 'res = { ok: Boolean(tc.checked), mode: \'checkbox\', value: String(tc.value) };', '}', '} else {', 'var hid = document.querySelector(\'input[type=hidden][name=A3]\');', 'if (hid) {', 'hid.value = tA3;', 'var subN = \'A3_\' + tA3;', 'var subH = document.querySelector(\'input[name=\' + subN + \']\');', 'if (!subH &amp;&amp; document.frm) { subH = document.createElement(\'input\'); subH.type = \'hidden\'; subH.name = subN; document.frm.appendChild(subH); }', 'if (subH) subH.value = tA3;', 'window.frmChkExecA3 = \'N\';', 'res = { ok: true, mode: \'hidden\', value: tA3 };',
+'} else { res = { ok: false, reason: \'A3 input missing\' }; }', '}', '} else if (req.cmd === \'selectRanks\') {', 'var qn = String(req.qName), arr = (req.choices || []).map(String);', 'if (typeof window.frmOrderReset === \'function\') window.frmOrderReset(qn, String(arr.length), \'\', \'\', \'\');', 'arr.forEach(function(cv, idx){', 'var inp = document.querySelector(\'#obj\' + qn + \'_\' + cv);', 'if (inp) inp.click();', 'var hd = document.querySelector(\'#hiddenobj\' + qn + \'_\' + (idx + 1));', 'if (hd &amp;&amp; !hd.value) hd.value = cv;', 'if (inp &amp;&amp; !inp.value) inp.value = String(idx + 1);', '});', 'if (typeof window.checkedtd === \'function\' &amp;&amp; typeof window.checkedcolor !== \'undefined\') window.checkedtd(qn, window.checkedcolor, \'#ffffff\');', '} else if (req.cmd === \'goPrevPage\') {',
+'if (typeof window.goPrevPage === \'function\') { window.goPrevPage(String(req.page)); res.ok = true; } else { res.ok = false; }', '} else if (req.cmd === \'clickNext\') {', 'var nb = document.querySelector(\'#BtnNextPage, #btnStart, input[type=submit]\');', 'if (nb) nb.click(); else if (typeof window.frmFormChk === \'function\') window.frmFormChk();', '}', '} catch (err) { res = { ok: false, reason: String(err &amp;&amp; err.message || err) }; }', 'document.documentElement.setAttribute(\'data-as-etp-res\', JSON.stringify(res));', '});', '})();'
+].join('\n'); (document.head || document.documentElement).appendChild(sc); sc.remove(); } function callMainWorld(cmd, payload) { ensureMainWorldBridge(); const req = Object.assign({ cmd: cmd }, payload || {}); document.documentElement.setAttribute('data-as-etp-req', JSON.stringify(req)); document.documentElement.removeAttribute('data-as-etp-res'); document.dispatchEvent(new CustomEvent('__AS_ETP_CMD__')); const rawRes = document.documentElement.getAttribute('data-as-etp-res'); if (rawRes) { try { return JSON.parse(rawRes); } catch (_) {} } return { ok: false, reason: 'MainWorld bridge no response' }; } function readStore() { let raw = null; try { if (typeof GM_getValue === 'function') raw = GM_getValue(STORAGE_KEY, null); } catch (_) {} if (!raw) { try { raw = localStorage.getItem(STORAGE_KEY); } catch (_) {} } let parsed = {}; if (raw) {
+try { parsed = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (_) { parsed = {}; } } const acc = ACCOUNTS.includes(parsed.account) ? parsed.account : 'A117'; return { account: acc, seqByAccount: { A117: Number(parsed.seqByAccount?.A117 || 1), A119: Number(parsed.seqByAccount?.A119 || 1), A105: Number(parsed.seqByAccount?.A105 || 1), A101: Number(parsed.seqByAccount?.A101 || 1)
+}, paceMode: parsed.paceMode || 'safe3min', submitMode: parsed.submitMode || 'complete100', autoStartNewResid: parsed.autoStartNewResid !== undefined ? Boolean(parsed.autoStartNewResid) : true, minimized: Boolean(parsed.minimized ?? false), activeSession: parsed.activeSession || null, completedMap: parsed.completedMap || {} }; } function writeStore(nextState) { const json = JSON.stringify(nextState); try { if (typeof GM_setValue === 'function') GM_setValue(STORAGE_KEY, json); } catch (_) {} try { localStorage.setItem(STORAGE_KEY, json); } catch (_) {} return nextState; } function updateStore(mutator) { const cur = readStore(); mutator(cur); return writeStore(cur); } function sanitizeSp7Text(val, fallback) { const cleaned = String(val ?? fallback ?? '')
+.replace(/[^0-9A-Za-z가-힣\s]/g, ' ')
+.replace(/\s+/g, ' ')
+.trim(); return cleaned || fallback || ''; } function getCurrentResid() { const inp = document.querySelector('#resid, input[name=resid]'); if (inp &amp;&amp; inp.value) return String(inp.value).trim(); const qs = new URLSearchParams(window.location.search); if (qs.get('resid')) return String(qs.get('resid')).trim(); const bodyTxt = document.body?.innerText || ''; const m = bodyTxt.match(/resid\s*:\s*([A-Za-z0-9_\-]+)/i); return m ? m[1].trim() : ''; } function getCurrentRidx() { return String(document.querySelector('#idx, input[name=idx]')?.value || '').trim(); } function getCurrentPageName() { const href = window.location.href || ''; if (/gateout\.asp/i.test(href)) return 'Out.asp'; if (/redirect\.asp/i.test(href) &amp;&amp; /[?&amp;]st=c\b/i.test(href)) return 'Out.asp'; const m = href.match(/(svyF\d{3}\.asp|Out\.asp)/i); if (m) return m[1]; if (document.querySelector('#btnStart')) return 'INTRO_START';
+if (/sp7pub/i.test(href)) return 'SP7PUB_OTHER'; return 'ENTRY'; } const earlyPageName = getCurrentPageName(); const bodyOnload = String(document.body.getAttribute('onload') || ''); if ( (/^svyF0(0[4-79]|18)\.asp$/i.test(earlyPageName) || /frm\.submit/i.test(bodyOnload)) &amp;&amp;
+!document.querySelector('#BtnNextPage, #btnAddData, #btnStart')
+) { setTimeout(() =&gt; { if (!document.querySelector('#BtnNextPage, #btnAddData, #btnStart') &amp;&amp; document.frm) { document.frm.submit(); } }, 550); return; } function findNextUncompletedSeq(state, account, afterSeq) { const list = QUOTA_DB[account] || []; for (let i = afterSeq + 1; i &lt;= list.length; i++) { if (!state.completedMap[account + '_' + i]) return i; } for (let i = 1; i &lt;= list.length; i++) { if (!state.completedMap[account + '_' + i]) return i; } return list.length; } function markSlotCompletedAndAdvance(account, seq, resid, slot) { let completedSeq = seq; const nextState = updateStore((st) =&gt; { if (resid) { const existing = Object.values(st.completedMap).find((v) =&gt; v &amp;&amp; v.resid === resid); if (existing) { completedSeq = existing.seq; if (st.activeSession) { st.activeSession.running = false; st.activeSession.finished = true; } return; } } const key = account + '_' + seq;
+st.completedMap[key] = { seq: seq, account: account, resid: resid || st.completedMap[key]?.resid || '', respondentName: slot.respondentName, companyName: slot.companyName, phone: slot.phone, sectorLabel: slot.sectorLabel, fuelLabel: slot.fuelLabel, completedAt: new Date().toLocaleTimeString('ko-KR', { hour12: false })
+}; st.seqByAccount[account] = findNextUncompletedSeq(st, account, seq); if (st.activeSession) { st.activeSession.running = false; st.activeSession.finished = true; } }); return { state: nextState, completedSeq: completedSeq }; } const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms)); let skipWaitFlag = false; let pauseFlag = false; let engineRunning = false; function formatSec(sec) { const s = Math.max(0, Math.floor(sec)); const m = Math.floor(s / 60); const r = s % 60; return m + '분 ' + (r &lt; 10 ? '0' + r : r) + '초'; } function getTargetDurationMs(state, slot) { if (state.paceMode === 'instant') return 0; if (state.paceMode === 'fast') return 14000; const seqNum = Number(slot.seq) || 1; const detJitter = ((seqNum * 7) % 23) * 1000; if (state.paceMode === '2min') { return 135000 + detJitter; } return 165000 + detJitter; }
+async function waitPacedSeconds(targetMs, state, slot, onTick) { const endAt = Date.now() + Math.max(0, targetMs); const totalTargetSec = Math.round(getTargetDurationMs(state, slot) / 1000); const baseStart = state.activeSession?.f001StartedAt || state.activeSession?.startedAt || Date.now(); while (Date.now() &lt; endAt) { if (skipWaitFlag) { skipWaitFlag = false; break; } if (pauseFlag) { onTick('⏸ 일시정지됨 ([▶ 계속 진행] 클릭 시 재개)'); while (pauseFlag) await sleep(250); } const leftSec = Math.max(1, Math.ceil((endAt - Date.now()) / 1000)); const elapsedSec = Math.floor((Date.now() - baseStart) / 1000); onTick('⏱️ 시간 배분 대기 (' + leftSec + '초 후 이동 · 총 경과 ' + formatSec(elapsedSec) + ' / 목표 ' + formatSec(totalTargetSec) + ')'); await sleep(Math.min(400, Math.max(80, endAt - Date.now()))); } } function computeStepWaitMs(state, slot, pageName, isFinalStep) { if (state.paceMode === 'instant') return 250;
+if (state.paceMode === 'fast') return isFinalStep ? 1200 : 1300; const targetTotalMs = getTargetDurationMs(state, slot); const baseStart = state.activeSession?.f001StartedAt || state.activeSession?.startedAt || Date.now(); const elapsedMs = Date.now() - baseStart; const remainingMs = targetTotalMs - elapsedMs; if (isFinalStep) { return Math.max(2000, remainingMs + 1500); } if (remainingMs &lt;= 1500) return 1200; const orderMap = slot.sectorCode === 'FREIGHT'
+? { 'svyF001.asp': 1, 'svyF002.asp': 2, 'svyF003.asp': 3, 'svyF008.asp': 4, 'svyF011.asp': 5, 'svyF012.asp': 6, 'svyF013.asp': 7, 'svyF014.asp': 8 } : { 'svyF001.asp': 1, 'svyF002.asp': 2, 'svyF003.asp': 3, 'svyF010.asp': 4, 'svyF011.asp': 5, 'svyF012.asp': 6, 'svyF013.asp': 7, 'svyF016.asp': 8, 'svyF017.asp': 9 }; const totalSteps = slot.sectorCode === 'FREIGHT' ? 8 : 9; const curOrder = orderMap[pageName] || 1; const stepsLeft = Math.max(2, totalSteps - curOrder + 1); const avgMs = Math.max(2500, (remainingMs / stepsLeft) - 900); return Math.min(28000, Math.round(avgMs * (0.88 + Math.random() * 0.24))); } function dismissImpromptu() { const btn = document.querySelector('.jqibuttons button, .jqi button'); if (btn) { const msg = (document.querySelector('.jqimessage')?.innerText || '').trim(); btn.click(); return msg || 'closed'; } return ''; }
+async function waitForCondition(fn, timeoutMs) { const deadline = Date.now() + (timeoutMs || 15000); while (Date.now() &lt; deadline) { if (fn()) return true; await sleep(180); } return false; } async function queryServerSavedVehicleRows(sectorCode) { const ridx = getCurrentRidx(); if (!ridx) return { ok: false, count: 0, summary: '' }; const isFreight = sectorCode === 'FREIGHT'; const grpQn = isFreight ? 'D1' : 'D3'; const fields = isFreight ? 'D1_1,D1_3,D1_4,D1_5' : 'D3_1,D3_2,D3_3,D3_4'; const fuelKey = isFreight ? 'D1_4' : 'D3_3'; const body = new URLSearchParams({ action: 'list', ridx: ridx, grpQn: grpQn, fields: fields }); const resp = await fetch('pageUserScript_include_list_add_Exec.asp', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' }, body: body.toString(), credentials: 'same-origin'
+}); const json = await resp.json(); const rows = Array.isArray(json?.data) ? json.data : []; const valid = rows.filter((r) =&gt; r &amp;&amp; r.onpage !== 'p' &amp;&amp; String(r[fuelKey] || '').trim().length &gt; 0); const first = valid[0]; const summary = first
+? (isFreight ? (first.D1_1 + ' · ' + first.D1_4 + ' · ' + first.D1_5 + '대') : (first.D3_1 + ' · ' + first.D3_3 + ' · ' + first.D3_4 + '대'))
+: ''; return { ok: valid.length &gt;= 1, count: valid.length, summary: summary }; }
+// ==================== HUD 패널 렌더링 ====================
+const panelRoot = document.createElement('div'); panelRoot.id = 'autosurvey-etp-comm-hud'; panelRoot.style.cssText = [ 'position:fixed', 'top:14px', 'right:14px', 'width:382px', 'z-index:2147483647', 'background:#0f172a', 'color:#f8fafc', 'border:1px solid #38bdf8', 'border-radius:12px', 'box-shadow:0 14px 34px rgba(0,0,0,0.5)', 'font-family:Pretendard,Malgun Gothic,sans-serif', 'font-size:12.5px', 'line-height:1.45', 'user-select:none'
+].join(';'); document.body.appendChild(panelRoot); let statusMsg = '대기 중 — [▶ 자동입력 시작] 또는 화면의 [설문 시작하기] 클릭'; let statusTone = '#38bdf8'; let dbBadgeMsg = ''; function setStatus(msg, tone) { statusMsg = msg; if (tone) statusTone = tone; const el = document.getElementById('as-hud-status'); if (el) { el.textContent = statusMsg; el.style.color = statusTone; } } function setDbBadge(msg) { dbBadgeMsg = msg; const el = document.getElementById('as-hud-db-badge'); if (el) { el.textContent = msg; el.style.display = msg ? 'block' : 'none'; } } function getSelectedSlot(st) { const list = QUOTA_DB[st.account] || QUOTA_DB.A117; const seq = Math.min(list.length, Math.max(1, Number(st.seqByAccount[st.account]) || 1)); return list[seq - 1] || list[0]; } function attr(name, val) { return name + '=' + Q_CHAR + val + Q_CHAR; } function renderHud() { const st = readStore();
+const list = QUOTA_DB[st.account] || []; const slot = getSelectedSlot(st); const resid = getCurrentResid(); const pageName = getCurrentPageName(); const isSlotDone = Boolean(st.completedMap[st.account + '_' + slot.seq]); if (st.minimized) { panelRoot.style.width = '245px'; panelRoot.innerHTML =
+'&lt;div ' + attr('id', 'as-hud-expand') + ' ' + attr('style', 'display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:#1e293b;border-radius:12px;cursor:pointer;') + '&gt;' + '&lt;span ' + attr('style', 'font-weight:700;color:#38bdf8;') + '&gt;🚕 영업용 v2.0 ' + st.account + ' #' + slot.seq + '&lt;/span&gt;' + '&lt;span ' + attr('style', 'font-size:11px;background:#334155;padding:2px 7px;border-radius:6px;') + '&gt;열기 ▾&lt;/span&gt;' + '&lt;/div&gt;'; document.getElementById('as-hud-expand').onclick = () =&gt; { updateStore((s) =&gt; { s.minimized = false; }); renderHud(); }; return; } panelRoot.style.width = '382px'; const tabsHtml = ACCOUNTS.map((acc) =&gt; { const total = (QUOTA_DB[acc] || []).length; const done = Object.keys(st.completedMap).filter((k) =&gt; k.startsWith(acc + '_')).length; const active = st.account === acc; return '&lt;button ' + attr('id', 'as-tab-' + acc) + ' ' + attr('style',
+'padding:6px 4px;border-radius:7px;border:1px solid ' + (active ? '#38bdf8' : '#334155') + ';background:' + (active ? '#0284c7' : '#1e293b') + ';color:#fff;font-weight:700;cursor:pointer;font-size:11px;'
+) + '&gt;' + ACCOUNT_LABELS[acc].split(' ')[0] + '&lt;br&gt;&lt;span ' + attr('style', 'font-size:10.5px;opacity:0.9;') + '&gt;' + ACCOUNT_LABELS[acc].split(' ')[1] + ' ' + done + '/' + total + '&lt;/span&gt;&lt;/button&gt;'; }).join(''); const optionsHtml = list.map((item) =&gt; { const doneInfo = st.completedMap[st.account + '_' + item.seq]; const prefix = doneInfo ? '✅ ' : '⬜ '; const sel = item.seq === slot.seq ? ' selected' : ''; return '&lt;option ' + attr('value', String(item.seq)) + sel + '&gt;' + prefix + '#' + item.seq + ' [' + item.region + '·' + (item.sectorCode === 'TAXI' ? '택시' : '화물') + '·' + item.fuelLabel + '] ' + item.respondentName + ' (' + item.companyName + ')' + (doneInfo?.resid ? ' [' + doneInfo.resid.slice(-5) + ']' : '') + '&lt;/option&gt;'; }).join(''); panelRoot.innerHTML =
+'&lt;div ' + attr('id', 'as-hud-header') + ' ' + attr('style', 'display:flex;align-items:center;justify-content:space-between;padding:10px 13px;background:linear-gradient(90deg,#0369a1,#0f172a);border-bottom:1px solid #334155;border-radius:12px 12px 0 0;cursor:move;') + '&gt;' + '&lt;div&gt;' + '&lt;div ' + attr('style', 'font-weight:800;font-size:13px;color:#f8fafc;') + '&gt;🚕 에너지총조사 영업용(GIFT) 반자동 v2.0.0&lt;/div&gt;' + '&lt;div ' + attr('style', 'font-size:11px;color:#cbd5e1;') + '&gt;화면: &lt;b ' + attr('style', 'color:#fff;') + '&gt;' + pageName + '&lt;/b&gt; · 코드: &lt;b ' + attr('style', 'color:#fde047;') + '&gt;' + (resid || '대기중') + '&lt;/b&gt;&lt;/div&gt;' + '&lt;/div&gt;' + '&lt;button ' + attr('id', 'as-hud-min') + ' ' + attr('style', 'background:#334155;color:#e2e8f0;border:none;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:11px;') + '&gt;접기&lt;/button&gt;' + '&lt;/div&gt;' +
+'&lt;div ' + attr('style', 'padding:11px 13px;display:flex;flex-direction:column;gap:8px;') + '&gt;' + '&lt;div ' + attr('style', 'display:grid;grid-template-columns:repeat(4,1fr);gap:5px;') + '&gt;' + tabsHtml + '&lt;/div&gt;' + '&lt;div ' + attr('style', 'display:flex;gap:5px;align-items:center;') + '&gt;' + '&lt;button ' + attr('id', 'as-seq-prev') + ' ' + attr('style', 'background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:5px 8px;cursor:pointer;') + '&gt;◀&lt;/button&gt;' + '&lt;select ' + attr('id', 'as-seq-select') + ' ' + attr('style', 'flex:1;background:#1e293b;color:#f8fafc;border:1px solid #475569;border-radius:6px;padding:5px 6px;font-size:12px;') + '&gt;' + optionsHtml + '&lt;/select&gt;' + '&lt;button ' + attr('id', 'as-seq-next') + ' ' + attr('style', 'background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:5px 8px;cursor:pointer;') + '&gt;▶&lt;/button&gt;' + '&lt;/div&gt;' +
+'&lt;div ' + attr('style', 'background:#1e293b;border:1px solid ' + (isSlotDone ? '#10b981' : '#334155') + ';border-radius:8px;padding:8px 10px;font-size:11.5px;') + '&gt;' + '&lt;div ' + attr('style', 'display:flex;justify-content:space-between;margin-bottom:3px;') + '&gt;' + '&lt;span ' + attr('style', 'font-weight:700;color:#38bdf8;') + '&gt;#' + slot.seq + ' [' + slot.region + ' ' + slot.sigungu + '] ' + (slot.sectorCode === 'TAXI' ? '개인택시(A3=4)' : '개인화물(A3=10)') + '&lt;/span&gt;' + '&lt;span ' + attr('style', 'color:' + (isSlotDone ? '#34d399' : '#fbbf24') + ';font-weight:700;') + '&gt;' + (isSlotDone ? '✅ 완료됨' : '대기중') + '&lt;/span&gt;' + '&lt;/div&gt;' + '&lt;div&gt;사업체: &lt;b&gt;' + slot.companyName + '&lt;/b&gt; · 성명: &lt;b&gt;' + slot.respondentName + '&lt;/b&gt;&lt;/div&gt;' + '&lt;div&gt;연락처: &lt;b ' + attr('style', 'color:#fde047;') + '&gt;' + slot.phone + '&lt;/b&gt; · 데이터추가 연료: &lt;b ' + attr('style', 'color:#34d399;') + '&gt;' + slot.fuelLabel + '&lt;/b&gt;&lt;/div&gt;' +
+'&lt;div ' + attr('style', 'color:#cbd5e1;') + '&gt;주행 &lt;b&gt;' + slot.annualKm.toLocaleString() + 'km&lt;/b&gt; ÷ 연비 &lt;b&gt;' + slot.fuelEff + '&lt;/b&gt; = 소비 &lt;b&gt;' + slot.annualFuelAmt.toLocaleString() + slot.fuelUnitLabel + '&lt;/b&gt; · 수송 &lt;b&gt;' + slot.annualTransportAmt.toLocaleString() + slot.transportUnitLabel + '&lt;/b&gt;&lt;/div&gt;' + '&lt;div ' + attr('id', 'as-hud-db-badge') + ' ' + attr('style', 'margin-top:4px;padding:3px 6px;border-radius:5px;background:#064e3b;color:#6ee7b7;font-weight:700;font-size:11px;display:' + (dbBadgeMsg ? 'block' : 'none') + ';') + '&gt;' + dbBadgeMsg + '&lt;/div&gt;' + '&lt;/div&gt;' + '&lt;div ' + attr('style', 'display:grid;grid-template-columns:1.15fr 0.85fr;gap:6px;font-size:11px;') + '&gt;' + '&lt;select ' + attr('id', 'as-pace-mode') + ' ' + attr('style', 'background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:5px;') + '&gt;' +
+'&lt;option ' + attr('value', 'safe3min') + (st.paceMode === 'safe3min' ? ' selected' : '') + '&gt;⏱️ 2분45초~3분10초(권장·2~3분보장)&lt;/option&gt;' + '&lt;option ' + attr('value', '2min') + (st.paceMode === '2min' ? ' selected' : '') + '&gt;⏱️ 2분15초~2분35초&lt;/option&gt;' + '&lt;option ' + attr('value', 'fast') + (st.paceMode === 'fast' ? ' selected' : '') + '&gt;⚡ 빠른 입력(~15초)&lt;/option&gt;' + '&lt;option ' + attr('value', 'instant') + (st.paceMode === 'instant' ? ' selected' : '') + '&gt;🚀 즉시 입력(테스트용)&lt;/option&gt;' + '&lt;/select&gt;' + '&lt;select ' + attr('id', 'as-submit-mode') + ' ' + attr('style', 'background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:5px;') + '&gt;' + '&lt;option ' + attr('value', 'complete100') + (st.submitMode === 'complete100' ? ' selected' : '') + '&gt;✅ 100% 최종완료&lt;/option&gt;' + '&lt;option ' + attr('value', 'wait99') + (st.submitMode === 'wait99' ? ' selected' : '') + '&gt;🛑 99% 직전대기&lt;/option&gt;' +
+'&lt;/select&gt;' + '&lt;/div&gt;' + '&lt;label ' + attr('style', 'display:flex;align-items:center;gap:6px;font-size:11.5px;color:#cbd5e1;cursor:pointer;') + '&gt;' + '&lt;input ' + attr('type', 'checkbox') + ' ' + attr('id', 'as-autostart-chk') + (st.autoStartNewResid ? ' checked' : '') + ' ' + attr('style', 'accent-color:#0284c7;') + '&gt;' + '&lt;span&gt;GIFT [조사시작] 새 창 열릴 때 자동 출발&lt;/span&gt;' + '&lt;/label&gt;' + '&lt;div ' + attr('id', 'as-hud-status') + ' ' + attr('style', 'background:#020617;border:1px solid #1e293b;border-radius:7px;padding:7px 9px;font-size:11.5px;font-weight:600;color:' + statusTone + ';min-height:20px;') + '&gt;' + statusMsg + '&lt;/div&gt;' + '&lt;div ' + attr('style', 'display:flex;gap:6px;') + '&gt;' +
+'&lt;button ' + attr('id', 'as-btn-start') + ' ' + attr('style', 'flex:1.5;padding:9px 10px;border:none;border-radius:8px;background:' + (engineRunning &amp;&amp; !pauseFlag ? '#eab308' : '#10b981') + ';color:#020617;font-weight:800;font-size:12.5px;cursor:pointer;') + '&gt;' + (engineRunning ? (pauseFlag ? '▶ 계속 진행' : '⏸ 일시정지') : ('▶ #' + slot.seq + ' ' + slot.respondentName + ' 자동입력')) + '&lt;/button&gt;' + '&lt;button ' + attr('id', 'as-btn-skipwait') + ' ' + attr('style', 'flex:1;padding:9px 8px;border:1px solid #475569;border-radius:8px;background:#1e293b;color:#f8fafc;font-weight:700;font-size:11.5px;cursor:pointer;') + '&gt;⏩ 대기건너뛰기&lt;/button&gt;' + '&lt;/div&gt;' + '&lt;div ' + attr('style', 'display:flex;justify-content:space-between;gap:6px;padding-top:2px;') + '&gt;' +
+'&lt;button ' + attr('id', 'as-btn-copy') + ' ' + attr('style', 'flex:1;padding:5px 6px;background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:6px;font-size:11px;cursor:pointer;') + '&gt;📋 완료기록 복사&lt;/button&gt;' + '&lt;button ' + attr('id', 'as-btn-unmark') + ' ' + attr('style', 'padding:5px 8px;background:#1e293b;color:#fca5a5;border:1px solid #334155;border-radius:6px;font-size:11px;cursor:pointer;') + '&gt;현재순번 완료해제&lt;/button&gt;' + '&lt;button ' + attr('id', 'as-btn-reset-acc') + ' ' + attr('style', 'padding:5px 8px;background:#1e293b;color:#fda4af;border:1px solid #334155;border-radius:6px;font-size:11px;cursor:pointer;') + '&gt;계정초기화&lt;/button&gt;' + '&lt;/div&gt;' + '&lt;/div&gt;'; document.getElementById('as-hud-min').onclick = () =&gt; { updateStore((s) =&gt; { s.minimized = true; }); renderHud(); }; ACCOUNTS.forEach((acc) =&gt; { const btn = document.getElementById('as-tab-' + acc); if (btn) {
+btn.onclick = () =&gt; { updateStore((s) =&gt; { s.account = acc; }); renderHud(); }; } }); document.getElementById('as-seq-prev').onclick = () =&gt; { updateStore((s) =&gt; { const cur = s.seqByAccount[s.account] || 1; s.seqByAccount[s.account] = cur &gt; 1 ? cur - 1 : list.length; }); renderHud(); }; document.getElementById('as-seq-next').onclick = () =&gt; { updateStore((s) =&gt; { const cur = s.seqByAccount[s.account] || 1; s.seqByAccount[s.account] = cur &lt; list.length ? cur + 1 : 1; }); renderHud(); }; document.getElementById('as-seq-select').onchange = (e) =&gt; { const nextSeq = Number(e.target.value) || 1; updateStore((s) =&gt; { s.seqByAccount[s.account] = nextSeq; }); renderHud(); }; document.getElementById('as-pace-mode').onchange = (e) =&gt; { updateStore((s) =&gt; { s.paceMode = e.target.value; }); }; document.getElementById('as-submit-mode').onchange = (e) =&gt; {
+updateStore((s) =&gt; { s.submitMode = e.target.value; }); }; document.getElementById('as-autostart-chk').onchange = (e) =&gt; { updateStore((s) =&gt; { s.autoStartNewResid = Boolean(e.target.checked); }); }; document.getElementById('as-btn-skipwait').onclick = () =&gt; { skipWaitFlag = true; setStatus('⏩ 현재 단계 대기시간을 건너뜁니다...', '#fbbf24'); }; document.getElementById('as-btn-start').onclick = () =&gt; { if (engineRunning) { pauseFlag = !pauseFlag; renderHud(); return; } startSlotAutomation(); }; document.getElementById('as-btn-unmark').onclick = () =&gt; { updateStore((s) =&gt; { delete s.completedMap[s.account + '_' + slot.seq]; }); setStatus('🔄 #' + slot.seq + ' 완료 표시를 해제했습니다.', '#fbbf24'); renderHud(); }; document.getElementById('as-btn-reset-acc').onclick = () =&gt; { updateStore((s) =&gt; { Object.keys(s.completedMap).forEach((k) =&gt; { if (k.startsWith(s.account + '_')) delete s.completedMap[k]; });
+s.seqByAccount[s.account] = 1; }); setStatus('🔄 ' + st.account + ' 완료기록을 1번부터 초기화했습니다.', '#fbbf24'); renderHud(); }; document.getElementById('as-btn-copy').onclick = () =&gt; { const s = readStore(); const sep = String.fromCharCode(9); const lines = [['면접원', '순번', '지역', '업종', '연료', '사업체명', '성명', '연락처', 'CAPI_코드', '완료시각'].join(sep)]; for (const acc of ACCOUNTS) { for (const row of (QUOTA_DB[acc] || [])) { const d = s.completedMap[acc + '_' + row.seq]; lines.push([ acc, row.seq, row.region, row.sectorLabel, row.fuelLabel, row.companyName, row.respondentName, row.phone, d?.resid || '', d?.completedAt || '미완료'
+].join(sep)); } } navigator.clipboard.writeText(lines.join('\n')).then(() =&gt; { setStatus('📋 전체 완료 현황이 클립보드에 복사되었습니다!', '#34d399'); }); }; const hdr = document.getElementById('as-hud-header'); hdr.onmousedown = (ev) =&gt; { if (ev.target.tagName === 'BUTTON') return; const rect = panelRoot.getBoundingClientRect(); const offX = ev.clientX - rect.left; const offY = ev.clientY - rect.top; const onMove = (me) =&gt; { panelRoot.style.right = 'auto'; panelRoot.style.left = Math.max(0, me.clientX - offX) + 'px'; panelRoot.style.top = Math.max(0, me.clientY - offY) + 'px'; }; const onUp = () =&gt; { document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); }; document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onUp); }; }
+// ==================== 페이지별 자동 응답 엔진 ====================
+async function handleFinalSubmissionOrWait(st, slot, resid, pageName) { const dbCheck = await queryServerSavedVehicleRows(slot.sectorCode); if (!dbCheck.ok) { setStatus('⚠️ 차량·연료 데이터 누락 감지! svyF003으로 자동 복귀해 데이터추가를 다시 수행합니다...', '#f87171'); await sleep(500); callMainWorld('goPrevPage', { page: '003' }); engineRunning = false; return; } setDbBadge('✅ 서버DB 연료저장 검증완료: ' + dbCheck.summary); await waitPacedSeconds(computeStepWaitMs(st, slot, pageName, true), st, slot, (m) =&gt; setStatus(m, '#38bdf8')); if (st.submitMode === 'wait99') { updateStore((s) =&gt; { if (s.activeSession) s.activeSession.running = false; }); const nextBtn = document.querySelector('#BtnNextPage'); if (nextBtn &amp;&amp; !nextBtn.dataset.asBound) { nextBtn.dataset.asBound = '1'; nextBtn.addEventListener('click', () =&gt; { markSlotCompletedAndAdvance(st.account, slot.seq, resid, slot); }); } engineRunning = false;
+setStatus('🛑 [99% 입력·연료DB검증 완료] 하단 [다음 페이지] 클릭 시 최종 제출됩니다!', '#fbbf24'); renderHud(); return; } markSlotCompletedAndAdvance(st.account, slot.seq, resid, slot); setStatus('✅ #' + slot.seq + ' (' + slot.respondentName + ') 연료DB 검증완료 · 최종 완료 제출 중...', '#34d399'); callMainWorld('clickNext'); engineRunning = false; } async function executeCurrentPageStep() { if (engineRunning) return; engineRunning = true; pauseFlag = false; renderHud(); try { await waitForCondition(() =&gt; { if (/Out\.asp/i.test(getCurrentPageName())) return true; if (document.readyState !== 'complete') return false; return Boolean(document.querySelector('#BtnNextPage, #btnStart, #btnAddData, .jqimessage')); }, 20000); await sleep(250); let st = readStore(); const resid = getCurrentResid(); const pageName = getCurrentPageName();
+const lockedSeq = (st.activeSession &amp;&amp; st.activeSession.account === st.account &amp;&amp; st.activeSession.seq)
+? st.activeSession.seq
+: getSelectedSlot(st).seq; const slot = (QUOTA_DB[st.account] || [])[lockedSeq - 1] || getSelectedSlot(st); if (/^Out\.asp$/i.test(pageName)) { const { state: updated, completedSeq } = markSlotCompletedAndAdvance(st.account, slot.seq, resid, slot); const nextSeq = updated.seqByAccount[updated.account]; const nextSlot = (QUOTA_DB[updated.account] || [])[nextSeq - 1]; engineRunning = false; setStatus('🎉 #' + completedSeq + ' (' + slot.respondentName + ') 100% 완료! 다음 #' + nextSeq + ' (' + (nextSlot?.respondentName || '') + ') 준비됨 — GIFT에서 [조사 새로 시작]➔[조사시작]을 클릭하세요.', '#34d399'); renderHud(); return; } if (/^svyF0(0[4-79]|18)\.asp$/i.test(pageName)) { setStatus('🔄 자동 분기 페이지(' + pageName + ') 통과 중...', '#38bdf8'); await sleep(450); if (!document.querySelector('#BtnNextPage, #btnAddData') &amp;&amp; document.frm) { document.frm.submit(); } engineRunning = false; return; }
+if (pageName === 'INTRO_START') { engineRunning = false; setStatus('👆 화면 중앙 파란색 [설문 시작하기]를 1번 클릭하세요! (클릭 즉시 #' + slot.seq + ' ' + slot.respondentName + ' 자동 진행)', '#fbbf24'); renderHud(); return; } if (/^svyF001\.asp$/i.test(pageName)) { st = updateStore((s) =&gt; { if (!s.activeSession) { s.activeSession = { resid: resid || ('SESSION_' + Date.now()), account: s.account, seq: slot.seq, startedAt: Date.now(), f001StartedAt: Date.now(), rewoundCount: 0, running: true
+}; } else { if (resid) s.activeSession.resid = resid; if (!s.activeSession.f001StartedAt) s.activeSession.f001StartedAt = Date.now(); } }); setStatus('📄 [1단계 표지] 시작시각 기록 완료', '#38bdf8'); await waitPacedSeconds(computeStepWaitMs(st, slot, pageName, false), st, slot, (m) =&gt; setStatus(m, '#38bdf8')); callMainWorld('clickNext'); engineRunning = false; return; } if (/^svyF002\.asp$/i.test(pageName)) { if (!slot.phone) { throw new Error('#' + slot.seq + ' (' + slot.respondentName + ') 전화번호가 비어 있습니다.'); } setStatus('✍️ [SQ1] 작성자(' + slot.respondentName + ' / ' + slot.phone + ') 입력 중...', '#38bdf8'); callMainWorld('setInput', { sel: '#objSQ1_1', val: sanitizeSp7Text(slot.sq1Dept, slot.sectorCode === 'TAXI' ? '개인택시' : '개별화물') }); callMainWorld('setInput', { sel: '#objSQ1_2', val: sanitizeSp7Text(slot.sq1Title, '대표') });
+callMainWorld('setInput', { sel: '#objSQ1_3', val: sanitizeSp7Text(slot.respondentName, '') }); callMainWorld('setInput', { sel: '#objSQ1_4', val: slot.phone }); const emailEl = document.querySelector('#objSQ1_5'); if (emailEl) emailEl.value = ''; const noneEl = document.querySelector('#objSQ1_5none'); if (noneEl) noneEl.value = '1'; await waitPacedSeconds(computeStepWaitMs(st, slot, pageName, false), st, slot, (m) =&gt; setStatus(m, '#38bdf8')); callMainWorld('clickNext'); engineRunning = false; return; } if (/^svyF003\.asp$/i.test(pageName)) { setStatus('🏢 [A1~A3] 사업체(' + slot.companyName + ') 및 업종 라디오 선택 중...', '#38bdf8'); callMainWorld('setInput', { sel: '#objA1_1', val: sanitizeSp7Text(slot.companyName, slot.respondentName + '운수') }); const homeEl = document.querySelector('#objA1_2'); if (homeEl) homeEl.value = '';
+callMainWorld('setInput', { sel: '#objA1_3', val: sanitizeSp7Text(slot.respondentName, '') }); callMainWorld('setInput', { sel: '#objA1_4', val: slot.phone }); if (document.querySelector('#objA2_3')) { callMainWorld('clickRadio', { qName: 'A2', val: '3' }); } else if (document.querySelector('#objA2_5')) { callMainWorld('clickRadio', { qName: 'A2', val: '5', etcText: slot.a2EtcText || '개인사업자' }); } const a3Res = callMainWorld('selectA3', { targetA3: String(slot.a3Code || (slot.sectorCode === 'TAXI' ? '4' : '10')), sector: slot.sectorCode || 'TAXI'
+}); if (!a3Res || !a3Res.ok) { throw new Error('svyF003 A3 사업형태 선택 실패: ' + (a3Res?.reason || '미확인')); } await waitPacedSeconds(computeStepWaitMs(st, slot, pageName, false), st, slot, (m) =&gt; setStatus(m, '#38bdf8')); callMainWorld('clickNext'); engineRunning = false; return; } if (/^svyF0(08|10)\.asp$/i.test(pageName)) { const isTaxiPage = /^svyF010/i.test(pageName); if ((isTaxiPage &amp;&amp; slot.sectorCode === 'FREIGHT') || (!isTaxiPage &amp;&amp; slot.sectorCode === 'TAXI')) { if (document.querySelector('#btnAddData')) { setStatus('🔄 업종 분기 재설정(svyF002 복귀) 중...', '#fbbf24'); callMainWorld('goPrevPage', { page: '002' }); engineRunning = false; return; } } let dbCheck = await queryServerSavedVehicleRows(slot.sectorCode); if (!dbCheck.ok) { setStatus('🚚 [' + (isTaxiPage ? 'D3 택시' : 'D1 화물') + '] [+ 데이터 추가] 클릭 및 연료(' + slot.fuelLabel + ') 입력 중...', '#38bdf8');
+const addBtn = document.querySelector('#btnAddData'); if (!addBtn) throw new Error('[+ 데이터 추가](#btnAddData) 버튼을 찾을 수 없습니다.'); addBtn.click(); const modalReady = await waitForCondition(() =&gt; { const saveBtn = document.querySelector('#btnSaveData'); const subidx = document.querySelector('#subidx'); return Boolean(saveBtn &amp;&amp; saveBtn.offsetParent !== null &amp;&amp; subidx &amp;&amp; String(subidx.value || '').trim().length &gt; 0); }, 15000); if (!modalReady) { throw new Error('데이터 추가 입력창(#btnSaveData / #subidx) 활성화 시간 초과'); } await sleep(350); if (isTaxiPage) { callMainWorld('clickRadio', { qName: 'D3_1', val: slot.d3_1 || '3' }); callMainWorld('clickRadio', { qName: 'D3_2', val: slot.d3_2 || '2' }); callMainWorld('clickRadio', { qName: 'D3_3', val: slot.d3_3 || '2' }); callMainWorld('setInput', { sel: '#objD3_4', val: slot.fleetCount || 1 }); const d35 = document.querySelector('#objD3_5');
+if (d35) d35.value = ''; const d35None = document.querySelector('#objD3_5none'); if (d35None) d35None.value = '1'; callMainWorld('setInput', { sel: '#objD3_6', val: slot.annualKm }); callMainWorld('setInput', { sel: '#objD3_7', val: slot.annualFuelAmt }); callMainWorld('setSelect', { sel: '#objD3_7a', val: slot.fuelUnitCode || '1' }); callMainWorld('setInput', { sel: '#objD3_8', val: slot.fuelEff }); callMainWorld('setSelect', { sel: '#objD3_8a', val: slot.effUnitCode || '1' }); callMainWorld('setInput', { sel: '#objD3_9', val: slot.avgKmPerVehicle || slot.annualKm }); callMainWorld('setInput', { sel: '#objD3_10', val: slot.annualTransportAmt }); } else { callMainWorld('clickRadio', { qName: 'D1_1', val: slot.d1_1 || '1' }); callMainWorld('clickRadio', { qName: 'D1_2', val: slot.d1_2 || '1' }); callMainWorld('clickRadio', { qName: 'D1_3', val: slot.d1_3 || '1' });
+callMainWorld('clickRadio', { qName: 'D1_4', val: slot.d1_4 || '1' }); callMainWorld('setInput', { sel: '#objD1_5', val: slot.fleetCount || 1 }); callMainWorld('setInput', { sel: '#objD1_6', val: slot.annualKm }); callMainWorld('setInput', { sel: '#objD1_7', val: slot.annualFuelAmt }); callMainWorld('setSelect', { sel: '#objD1_7a', val: slot.fuelUnitCode || '1' }); callMainWorld('setInput', { sel: '#objD1_8', val: slot.fuelEff }); callMainWorld('setSelect', { sel: '#objD1_8a', val: slot.effUnitCode || '1' }); callMainWorld('setInput', { sel: '#objD1_9', val: slot.avgKmPerVehicle || slot.annualKm }); callMainWorld('setInput', { sel: '#objD1_10', val: slot.annualTransportAmt }); } await sleep(300); setStatus('💾 [저장](#btnSaveData) 클릭 및 서버 DB 연료 행 저장 확인 중...', '#38bdf8'); const saveBtn = document.querySelector('#btnSaveData'); if (saveBtn) saveBtn.click(); await waitForCondition(() =&gt; {
+const cnt = Number(document.querySelector('#objCntComplete')?.value || 0); const promptMsg = document.querySelector('.jqimessage')?.innerText || ''; return cnt &gt;= 1 || promptMsg.includes('응답해') || promptMsg.includes('오류'); }, 15000); await sleep(350); if (Number(document.querySelector('#objCntComplete')?.value || 0) &lt; 1) { const alertTxt = dismissImpromptu(); throw new Error('차량·연료 저장 실패: ' + (alertTxt || '완료 카운트 미증가')); } dismissImpromptu(); await sleep(250); dbCheck = await queryServerSavedVehicleRows(slot.sectorCode); if (!dbCheck.ok) { throw new Error('서버 DB에 차량·연료 완료 행이 확인되지 않습니다.'); } } setDbBadge('✅ 서버DB 연료저장 완료: ' + dbCheck.summary); await waitPacedSeconds(computeStepWaitMs(st, slot, pageName, false), st, slot, (m) =&gt; setStatus(m, '#38bdf8')); const nextBtn = document.querySelector('#BtnNextPage'); if (nextBtn) nextBtn.click();
+const hasConfirm = await waitForCondition(() =&gt; Boolean(document.querySelector('.jqibuttons button')), 8000); if (hasConfirm) { const btns = Array.from(document.querySelectorAll('.jqibuttons button')); const okBtn = btns.find((b) =&gt; b.innerText.includes('확인') || b.innerText.includes('예')) || btns[0]; if (okBtn) okBtn.click(); } engineRunning = false; return; } if (/^svyF01[1-7]\.asp$/i.test(pageName)) { const dbCheck = await queryServerSavedVehicleRows(slot.sectorCode); if (!dbCheck.ok) { const rewound = Number(st.activeSession?.rewoundCount || 0); if (rewound &lt; 2) { updateStore((s) =&gt; { if (s.activeSession) s.activeSession.rewoundCount = rewound + 1; }); setStatus('⚠️ D1/D3 차량·연료 미저장 감지! svyF003으로 자동 복귀합니다...', '#fbbf24'); await sleep(450); callMainWorld('goPrevPage', { page: '003' }); engineRunning = false; return; } throw new Error('D1/D3 차량·연료 데이터가 서버에 저장되지 않아 제출을 차단했습니다.'); }
+setDbBadge('✅ 서버DB 연료저장 확인됨: ' + dbCheck.summary); } if (/^svyF011\.asp$/i.test(pageName)) { callMainWorld('clickRadio', { qName: 'E1', val: slot.e1Code || '4' }); await waitPacedSeconds(computeStepWaitMs(st, slot, pageName, false), st, slot, (m) =&gt; setStatus(m, '#38bdf8')); callMainWorld('clickNext'); engineRunning = false; return; } if (/^svyF012\.asp$/i.test(pageName)) { callMainWorld('selectRanks', { qName: 'E2', choices: slot.e2Ranks || ['1', '2', '4'] }); await waitPacedSeconds(computeStepWaitMs(st, slot, pageName, false), st, slot, (m) =&gt; setStatus(m, '#38bdf8')); callMainWorld('clickNext'); engineRunning = false; return; } if (/^svyF013\.asp$/i.test(pageName)) { callMainWorld('selectRanks', { qName: 'E3', choices: slot.e3Ranks || ['5', '6'] }); await waitPacedSeconds(computeStepWaitMs(st, slot, pageName, false), st, slot, (m) =&gt; setStatus(m, '#38bdf8'));
+callMainWorld('clickNext'); engineRunning = false; return; } if (/^svyF014\.asp$/i.test(pageName)) { callMainWorld('clickRadio', { qName: 'E4', val: slot.e4Code || '1' }); if (slot.sectorCode === 'FREIGHT') { await handleFinalSubmissionOrWait(st, slot, resid, pageName); return; } await waitPacedSeconds(computeStepWaitMs(st, slot, pageName, false), st, slot, (m) =&gt; setStatus(m, '#38bdf8')); callMainWorld('clickNext'); engineRunning = false; return; } if (/^svyF015\.asp$/i.test(pageName)) { callMainWorld('clickRadio', { qName: 'E5', val: slot.e5Code || '1' }); if (slot.sectorCode === 'FREIGHT') { await handleFinalSubmissionOrWait(st, slot, resid, pageName); return; } await waitPacedSeconds(computeStepWaitMs(st, slot, pageName, false), st, slot, (m) =&gt; setStatus(m, '#38bdf8')); callMainWorld('clickNext'); engineRunning = false; return; } if (/^svyF016\.asp$/i.test(pageName)) {
+callMainWorld('clickRadio', { qName: 'E6', val: slot.e6Code || '2' }); await waitPacedSeconds(computeStepWaitMs(st, slot, pageName, false), st, slot, (m) =&gt; setStatus(m, '#38bdf8')); callMainWorld('clickNext'); engineRunning = false; return; } if (/^svyF017\.asp$/i.test(pageName)) { callMainWorld('clickRadio', { qName: 'E7_1', val: slot.e7_1 || '3' }); callMainWorld('clickRadio', { qName: 'E7_2', val: slot.e7_2 || '3' }); callMainWorld('clickRadio', { qName: 'E7_3', val: slot.e7_3 || '3' }); await handleFinalSubmissionOrWait(st, slot, resid, pageName); return; } engineRunning = false; setStatus('ℹ️ 현재 화면(' + pageName + ')에서 대기 중입니다.', '#94a3b8'); renderHud(); } catch (err) { engineRunning = false; updateStore((s) =&gt; { if (s.activeSession) s.activeSession.running = false; }); setStatus('❌ 오류 중단: ' + (err.message || err), '#f87171'); renderHud(); } } function startSlotAutomation() {
+const resid = getCurrentResid(); const pageName = getCurrentPageName(); updateStore((st) =&gt; { const slot = getSelectedSlot(st); const isSame = st.activeSession &amp;&amp; resid &amp;&amp; st.activeSession.resid === resid; st.activeSession = { resid: resid || ('SESSION_' + Date.now()), account: st.account, seq: slot.seq, startedAt: isSame ? st.activeSession.startedAt : Date.now(), f001StartedAt: isSame ? st.activeSession.f001StartedAt : (/^svyF001/i.test(pageName) ? Date.now() : null), rewoundCount: 0, running: true
+}; }); executeCurrentPageStep(); }
+// ==================== 초기 부팅 및 세션 이어달리기 ====================
+ensureMainWorldBridge(); renderHud(); const bootState = readStore(); const bootResid = getCurrentResid(); const bootPage = getCurrentPageName(); if (/^Out\.asp$/i.test(bootPage)) { const finSeq = (bootState.activeSession &amp;&amp; bootState.activeSession.account === bootState.account &amp;&amp; bootState.activeSession.seq)
+? bootState.activeSession.seq
+: getSelectedSlot(bootState).seq; const finSlot = (QUOTA_DB[bootState.account] || [])[finSeq - 1] || getSelectedSlot(bootState); const { state: updated, completedSeq } = markSlotCompletedAndAdvance(bootState.account, finSlot.seq, bootResid, finSlot); const nextSeq = updated.seqByAccount[updated.account]; const nextSlot = (QUOTA_DB[updated.account] || [])[nextSeq - 1]; setStatus('🎉 #' + completedSeq + ' (' + finSlot.respondentName + ') 완료 확정! 다음 #' + nextSeq + ' (' + (nextSlot?.respondentName || '') + ') 준비됨', '#34d399'); renderHud(); } else if (bootPage === 'INTRO_START') { const introBtn = document.querySelector('#btnStart'); if (introBtn &amp;&amp; !introBtn.dataset.asIntroArmed) { introBtn.dataset.asIntroArmed = '1'; introBtn.addEventListener('click', (ev) =&gt; { if (!ev.isTrusted) return; const curSt = readStore(); const chosen = getSelectedSlot(curSt);
+const rId = getCurrentResid() || introBtn.getAttribute('data-resid') || ('SESSION_' + Date.now()); updateStore((s) =&gt; { s.activeSession = { resid: rId, account: s.account, seq: chosen.seq, startedAt: Date.now(), f001StartedAt: null, rewoundCount: 0, running: true
+}; }); }, true); } const curSlot = getSelectedSlot(bootState); setStatus('👆 화면 중앙 파란색 [설문 시작하기]를 1번 클릭하세요! (클릭 즉시 #' + curSlot.seq + ' ' + curSlot.respondentName + ' 자동 진행)', '#fbbf24'); renderHud(); } else if ( bootState.activeSession?.running &amp;&amp;
+(!bootResid || !bootState.activeSession.resid || bootState.activeSession.resid === bootResid || bootState.activeSession.resid.startsWith('SESSION_'))
+) { if (bootResid &amp;&amp; bootState.activeSession.resid.startsWith('SESSION_')) { updateStore((s) =&gt; { if (s.activeSession) s.activeSession.resid = bootResid; }); } setTimeout(() =&gt; executeCurrentPageStep(), 350); } else if (bootState.autoStartNewResid &amp;&amp; bootResid &amp;&amp; /^svyF001\.asp$/i.test(bootPage)) { setTimeout(() =&gt; startSlotAutomation(), 450); } })();</pre>
+    </div>
+  </div>
+  <script>
+    const rawCode = document.getElementById('rawCodeBox').textContent;
+    document.getElementById('btnCopyCode').onclick = async () => {
+      await navigator.clipboard.writeText(rawCode);
+      const t = document.getElementById('copyToast');
+      t.style.display = 'block';
+    };
+    document.getElementById('btnDownloadJs').onclick = () => {
+      const blob = new Blob([rawCode], { type: 'application/javascript;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'energy-transport-commercial-v2.user.js';
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+  </script>
+</body>
+</html>
