@@ -171,7 +171,7 @@ export const SHEET2_CAMPAIGN_SPECS = [
     sector: 'building',
     mode: 'building_cawi_16',
     defaultSido: '서울',
-    regionDesc: '서울·경기 고양 (선정 9건: 의료시설 4 + 업무시설 5 · 본표본 8 + 예비표본 1 · 에너지총조사.com 참여번호 직결 · 설문별 7~10분 차등 분산 페이싱)',
+    regionDesc: '서울·경기 (선정 9건[의료4·업무5] + 예비 미입력 18건[문화및집회10·방송통신8] = 총 27건 · 에너지총조사.com 참여번호 직결 · 설문별 7~10분 차등 분산 페이싱)',
     filePrefix: 'quota_hrc_energy_2025_sheet8_송춘희_김재순',
     requirePhone: true,
     minLoiSec: 425,
@@ -1540,8 +1540,8 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           const pointNote = cellVal(r0, gOff + 10);
           memo = [subMemo, pointNote].filter(Boolean).join(' · ');
         } else if (spec.mode === 'building_cawi_16') {
-          // [시트8 선정 9부 건물] A:No B:UID C:건물명 D:표본구분 E:면적규모 F:시도 G:시군구 H:이름(응답자) I:도로명주소 J:지번 K:상세주소 L:건물명(명부) M:전화번호 N:참여번호 O:주용도(쿼터1) P:원배정조사원 Q:a5-1..AA:포인트
-          if (/^예/.test(cellVal(r0, 0))) continue; // 하단 [예비 19부] (예1~예19) 제외, 상단 [선정 9부]만 적재
+          // [시트8 건물] 상단 [선정 9부] + 하단 [예비 미입력 18부] 통합 적재 (기완료/제외 행 자동 스킵)
+          if (/기완료|제외/.test(cellVal(r0, 0)) || /기완료|제외/.test(cellVal(r0, 7)) || /기완료|제외/.test(cellVal(r0, 16))) continue;
           rawBuildingCell = cellVal(r0, 2);
           sampleType = cellVal(r0, 3) || live?.sampleType || '본표본';
           areaScale = cellVal(r0, 4) || meta.areaScale || '';
@@ -1549,8 +1549,8 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           const sheetSgg = cellVal(r0, 6);
           sigungu = sheetSido && sheetSgg && !sheetSgg.startsWith(sheetSido) ? `${sheetSido} ${sheetSgg}` : (sheetSgg || meta.sigungu || '');
           contactName = cellVal(r0, 7) || meta.contact1Name || '';
-          roadAddress = cellVal(r0, 8) || meta.roadAddress || '';
-          jibunAddress = cellVal(r0, 9) || meta.jibunAddress || '';
+          roadAddress = cellVal(r0, 8).replace(/\(\s*(?:지번|도로명)\s*\)/g, '').trim() || meta.roadAddress || '';
+          jibunAddress = cellVal(r0, 9).replace(/\(\s*(?:지번|도로명)\s*\)/g, '').trim() || meta.jibunAddress || '';
           detailAddress = cellVal(r0, 10) || meta.detailAddress || '';
           siteBuildingName = cellVal(r0, 11) || meta.siteBuildingName || live?.entityName || '';
           rawPhone = cellVal(r0, 12);

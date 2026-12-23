@@ -716,14 +716,18 @@ export async function resolveHrcBuildingCeilingHeightM({
   }
 
   const isCultural = mainUse.includes('문화') || quotaCode1 === '1003';
+  const customCeil = String(policy.ceilingHeightM || slotData.ceilingHeightM || '').replace(/m$/i, '').trim();
   if (!isCultural) {
-    const customCeil = String(policy.ceilingHeightM || slotData.ceilingHeightM || '').replace(/m$/i, '').trim();
     if (customCeil && customCeil !== '2.8' && !isNaN(parseFloat(customCeil)) && parseFloat(customCeil) >= 2.5) {
       return { value: Number(parseFloat(customCeil)).toFixed(1), source: '건물별 지정 천장고', isCultural: false };
     }
     const generalPool = ['2.6', '2.7', '2.8', '2.9', '3.0'];
     const picked = generalPool[uidNum % generalPool.length];
     return { value: picked, source: '일반건물 가이드(2.6~3.0m)', isCultural: false };
+  }
+
+  if (customCeil && !isNaN(parseFloat(customCeil)) && parseFloat(customCeil) > 3.0) {
+    return { value: Number(parseFloat(customCeil)).toFixed(1), source: '시트 지정 문화시설 천장고(>3.0m)', isCultural: true };
   }
 
   if (/공예역사관|현대공예관|공예박물관/.test(bldgName)) {
@@ -1724,7 +1728,10 @@ export async function runHrcEnergySurvey(options = {}) {
           }
           if (cv === 'q1260') {
             const cleanAddrLabel = (s) => {
-              const cleaned = String(s || '').replace(/^(?:도로명|지번)\s*주소\s*:\s*/i, '').trim();
+              const cleaned = String(s || '')
+                .replace(/^(?:도로명|지번)\s*주소\s*:\s*/i, '')
+                .replace(/\(\s*(?:지번|도로명)\s*\)/g, '')
+                .trim();
               return /^[-─—없음]+$/.test(cleaned) ? '' : cleaned;
             };
             const infoTxt = document.querySelector('.info_txt')?.innerText || '';
