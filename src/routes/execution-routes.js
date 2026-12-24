@@ -3932,6 +3932,11 @@ export function registerExecutionRoutes({
                 if (itemRes.surveyDong) item.surveyDong = itemRes.surveyDong;
                 item.scannedAt = new Date().toISOString();
               }
+            } else if (itemRes?.excluded) {
+              item.quotaStatus = 'excluded';
+              item.status = itemRes.statusLabel || '번호중복 제외(확인필요)';
+              item.lastScanError = itemRes?.error || '번호중복 사전 차단';
+              logger.warn(`🛡️ [K-BPI 번호중복 사전 차단 #${item.seq || item.index}] ${item.name} (${item.uid}): ${item.lastScanError}`);
             } else {
               item.quotaStatus = 'error';
               item.lastScanError = itemRes?.error || '신상등록/스캔 실패';

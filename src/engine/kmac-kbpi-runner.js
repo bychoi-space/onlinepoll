@@ -17,6 +17,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { launchChromium } from '../utils/chromium-launcher.js';
 import { writeJsonAtomicSync } from '../utils/atomic-file.js';
+import { getAllCampaigns } from '../models/campaign.js';
 import {
   KBPI_DEFAULT_LOGIN_ID,
   resolveKbpiSeoulProfile,
@@ -24,7 +25,8 @@ import {
   computeKbpiGps,
   computeKbpiDistrictDong,
   enrichKbpiRespondentDemographics,
-  normalizeCategoryConfigs
+  normalizeCategoryConfigs,
+  normalizeKoreanPhone
 } from '../utils/kmac-kbpi-sheet-sync.js';
 import {
   KMAC_ISURVEY_LOGIN_URL,
@@ -2083,7 +2085,7 @@ export async function runKmacKbpiSurvey({
   const ageGroup = String(slotData.ageGroup || '20대').trim();
   const age = Number(slotData.age || slotData.ceoAge || 25);
   const respondentName = String(slotData.name || slotData.ceoName || '').trim();
-  const phone = String(slotData.phone || '').trim();
+  const phone = normalizeKoreanPhone(slotData.phone || '');
 
   const demoEnriched = enrichKbpiRespondentDemographics({
     ...slotData,
@@ -2113,6 +2115,78 @@ export async function runKmacKbpiSurvey({
       onProgress({ step, message, level });
     }
   };
+
+  // [대전제 #13] 신상명세 등록·설문 실행 전 동일 계정 및 타 K-BPI 계정 전화번호 중복 100% 사전 차단 게이트
+  const selfStatus = String(slotData.status || '').trim();
+  const selfQs = String(slotData.quotaStatus || '').trim();
+  const isSelfAlreadyExecuted =
+    selfQs === 'completed' ||
+    selfStatus === '완료' ||
+    selfQs === 'pilot_done' ||
+    /완료직전/.test(selfStatus);
+  const phoneDigits = phone.replace(/\D/g, '');
+  if (!isSelfAlreadyExecuted && phoneDigits.length >= 9) {
+    const rankRow = (q = {}) => {
+      const qs = String(q.quotaStatus || '').trim();
+      const st = String(q.status || '').trim();
+      if (qs === 'completed' || st === '완료') return 5;
+      if ((qs === 'pilot_done' && !/문항4/.test(st)) || /완료직전/.test(st)) return 4;
+      if (qs === 'q4_wait' || /문항4/.test(st)) return 3;
+      if (qs === 'scanned' || /신상등록|스캔완료/.test(st)) return 2;
+      return 1;
+    };
+    const selfRank = rankRow(slotData);
+    const currentCampId = String(campaign?.id || '').trim();
+    const allKbpiCamps = [];
+    if (campaign && Array.isArray(campaign.quotaDatabase)) {
+      allKbpiCamps.push(campaign);
+    }
+    try {
+      for (const c of (getAllCampaigns() || [])) {
+        if (!c || c.surveyType !== 'kmac_kbpi' || !Array.isArray(c.quotaDatabase)) continue;
+        if (currentCampId && String(c.id).trim() === currentCampId) continue;
+        allKbpiCamps.push(c);
+      }
+    } catch (storeErr) {
+      // ignore store lookup failure in isolated unit tests
+    }
+
+    let dupOwnerDesc = '';
+    for (const c of allKbpiCamps) {
+      const isSameCamp = !currentCampId || String(c.id || '').trim() === currentCampId;
+      for (const other of (c.quotaDatabase || [])) {
+        if (!other) continue;
+        const otherSeq = Number(other.seq || other.index || 0);
+        const otherUid = String(other.uid || '').trim();
+        if (isSameCamp && ((uid && otherUid === uid) || otherSeq === seq)) continue;
+        const otherPh = normalizeKoreanPhone(other.phone || '').replace(/\D/g, '');
+        if (!otherPh || otherPh !== phoneDigits) continue;
+        const otherRank = rankRow(other);
+        if (!isSameCamp || otherRank > selfRank || (otherRank === selfRank && otherSeq < seq)) {
+          dupOwnerDesc = `${c.loginId || c.id}#${otherSeq} ${other.name || ''} (${other.status || other.quotaStatus || '활성'})`;
+          break;
+        }
+      }
+      if (dupOwnerDesc) break;
+    }
+
+    if (dupOwnerDesc) {
+      const dupMsg = `[전화번호 중복 사전 차단] #${seq} ${respondentName}(${phone}) — 기존 등록/배정 슬롯 [${dupOwnerDesc}]과 연락처가 중복되어 CAPI 진입을 원천 차단했습니다.`;
+      emitLog(dupMsg, 'warn', 'DUP_PHONE_BLOCKED');
+      return {
+        success: false,
+        excluded: true,
+        duplicatePhoneBlocked: true,
+        error: dupMsg,
+        statusLabel: '번호중복 제외(확인필요)',
+        quotaStatus: 'excluded',
+        categoryConfigs,
+        gps,
+        surveyDistrict,
+        surveyDong
+      };
+    }
+  }
 
   const effectiveProxy = policy.proxyServer || process.env.KBPI_PROXY_SERVER || '';
   let browser = null;

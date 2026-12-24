@@ -1657,6 +1657,33 @@ export function parseKbpiWorkbookAndMerge({
   let updatedCount = 0;
   const mergedList = [];
 
+  // 타 조사원 계정 탭 전체 전화번호 수집 (동일 설문 타 계정과의 교차 중복 원천 차단)
+  const crossAccountPhoneOwner = new Map();
+  for (const otherTab of (wb.SheetNames || [])) {
+    if (otherTab === tabName || !/^\d{8,}$/.test(String(otherTab).trim())) continue;
+    const otherWs = wb.Sheets[otherTab];
+    if (!otherWs) continue;
+    const otherRows = XLSX.utils.sheet_to_json(otherWs, { header: 1, defval: '' });
+    const oHdrIdx = otherRows.findIndex(
+      arr => Array.isArray(arr) && arr.join('|').includes('순번') && arr.join('|').includes('전화번호')
+    );
+    if (oHdrIdx < 0) continue;
+    const oHdr = (otherRows[oHdrIdx] || []).map(h => String(h || '').trim());
+    const oSymIdx = oHdr.findIndex((h, idx) => idx <= 12 && /^기호$/.test(h));
+    const oPhIdx = (() => {
+      const idx = oHdr.findIndex((h, i) => i <= 14 && /^전화번호$/.test(h));
+      return idx >= 0 ? idx : (6 + (oSymIdx >= 0 ? 1 : 0));
+    })();
+    for (let r = oHdrIdx + 1; r < otherRows.length; r++) {
+      const oRow = otherRows[r];
+      if (!oRow || oRow[0] === '' || oRow[0] === null || oRow[0] === undefined || isNaN(Number(oRow[0]))) continue;
+      const oPh = normalizeKoreanPhone(oRow[oPhIdx] || '').replace(/\D/g, '');
+      if (oPh.length >= 9 && !crossAccountPhoneOwner.has(oPh)) {
+        crossAccountPhoneOwner.set(oPh, `${otherTab}#${oRow[0]}`);
+      }
+    }
+  }
+
   // 동일 계정 탭 내 중복 전화번호 우선순위 판별:
   // 완료(rank 5)·완료직전(rank 4)·문항4대기(rank 3) 행이 최우선 소유권을 가지며,
   // 미실행(대기/신상등록·스캔완료, rank <= 2) 행이 동일 전화번호를 공유하면 행 순서와 무관하게 '번호중복 제외(확인필요)'로 격리
@@ -1712,11 +1739,11 @@ export function parseKbpiWorkbookAndMerge({
       : (/완료직전/.test(rawSheetStatus) ? 4 : (/문항4/.test(rawSheetStatus) ? 3 : (/신상등록|스캔완료/.test(rawSheetStatus) ? 2 : 1)));
     const effRowRank = Math.max(prevRank, sheetPrelimRank);
     const phoneWinner = phoneDigits.length >= 9 ? primaryWinnerSeqByPhone.get(phoneDigits) : null;
-    // 미실행(rank <= 2: 대기 또는 신상등록·스캔완료) 행이 동일 탭 내 다른 활성/완료 행과 번호가 겹치면 번호중복 제외 처리
+    const crossOwner = phoneDigits.length >= 9 ? crossAccountPhoneOwner.get(phoneDigits) : null;
+    // 미실행(rank <= 2: 대기 또는 신상등록·스캔완료) 행이 동일 탭 또는 타 계정 탭의 행과 번호가 겹치면 번호중복 제외 처리
     const isDuplicateUnexecutedPhone = Boolean(
       effRowRank <= 2 &&
-      phoneWinner &&
-      phoneWinner.seq !== seq
+      ((phoneWinner && phoneWinner.seq !== seq) || crossOwner)
     );
 
     const isMissingPerson = (!name || !phone || !ageNum || isDuplicateUnexecutedPhone);
