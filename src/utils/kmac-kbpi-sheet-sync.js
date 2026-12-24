@@ -441,6 +441,7 @@ export function normalizeKoreanPhone(raw = '') {
   if (!trimmed) return '';
   let d = trimmed.replace(/\D/g, '');
   if (!d) return '';
+  if (d.length === 8 && /^[2-9]\d{7}$/.test(d)) d = `010${d}`;
   if (d.length === 10 && d.startsWith('10')) d = `0${d}`;
   if (/^02\d{7,8}$/.test(d)) {
     return `02-${d.slice(2, d.length - 4)}-${d.slice(-4)}`;
@@ -1719,7 +1720,15 @@ export function parseKbpiWorkbookAndMerge({
     );
 
     const isMissingPerson = (!name || !phone || !ageNum || isDuplicateUnexecutedPhone);
-    const prevHasScannedCats = Array.isArray(prev.categoryConfigs) && prev.categoryConfigs.filter(c => c && c.categoryName).length >= 15;
+    const isPhoneChangedOnUnexecuted = Boolean(
+      prevRank <= 2 &&
+      phone &&
+      prev.phone &&
+      normalizeKoreanPhone(prev.phone) !== phone
+    );
+    const prevHasScannedCats = !isPhoneChangedOnUnexecuted &&
+      Array.isArray(prev.categoryConfigs) &&
+      prev.categoryConfigs.filter(c => c && c.categoryName).length >= 15;
     const sheetStatus = isDuplicateUnexecutedPhone
       ? '번호중복 제외(확인필요)'
       : ((!isMissingPerson && /빈칸|미할당|확인필요/.test(rawSheetStatus))
@@ -1739,7 +1748,7 @@ export function parseKbpiWorkbookAndMerge({
     const ignoreStaleSheetMetaAndBrands = (isSheetRowUnscanned && prevRank < 2) || (prevRank >= 5 && prevHasScannedCats);
     const prevWasBlankOrAgeChanged = prevRank < 2 && (
       !String(prev.name || '').trim() ||
-      prev.quotaStatus === 'excluded' ||
+      /빈칸/.test(String(prev.status || '')) ||
       (ageNum > 0 && Number(prev.age || 0) !== ageNum)
     );
 
@@ -1800,13 +1809,13 @@ export function parseKbpiWorkbookAndMerge({
     const maxSlot = Math.max(20, slotCols.length, Array.isArray(prev.categoryConfigs) ? prev.categoryConfigs.length : 0);
     const respMeta = { seq, uid, region, gender };
     const prevConfigs = normalizeCategoryConfigs(
-      (isSheetRowUnscanned && prevRank < 2) ? [] : (prev.categoryConfigs || []),
+      ((isSheetRowUnscanned && prevRank < 2) || isPhoneChangedOnUnexecuted) ? [] : (prev.categoryConfigs || []),
       maxSlot,
       respMeta
     );
     const sameCatUsedMap = new Map();
 
-    if (!ignoreStaleSheetMetaAndBrands) {
+    if (!ignoreStaleSheetMetaAndBrands && !isPhoneChangedOnUnexecuted) {
       for (const sc of slotCols) {
         const idx = sc.slot - 1;
         const sheetBrand = String(row[sc.brandCol] || '').trim();
@@ -1871,7 +1880,7 @@ export function parseKbpiWorkbookAndMerge({
     } else if (isMissingPerson && sheetRank === 1 && prevRank === 1) {
       resolvedQuotaStatus = 'excluded';
       nextStatus = (sheetStatus && !/^(대기|할당|미할당)$/.test(sheetStatus)) ? sheetStatus : '빈칸(해당 연령 없음)';
-    } else if (!isMissingPerson && prev.quotaStatus === 'excluded' && sheetRank <= 2) {
+    } else if (!isMissingPerson && (prev.quotaStatus === 'excluded' || isPhoneChangedOnUnexecuted) && sheetRank <= 2) {
       resolvedQuotaStatus = prevHasScannedCats ? 'scanned' : 'ready';
       nextStatus = prevHasScannedCats
         ? '신상등록·스캔완료'
