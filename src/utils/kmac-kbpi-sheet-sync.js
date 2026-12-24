@@ -286,13 +286,18 @@ export const KBPI_SEOUL_ACCOUNT_PROFILES = {
     surveyorLabel: '편혜정',
     district: '서대문구',
     incheonDistrict: '연수구',
-    allowedSeoulDistricts: ['서대문구'],
+    allowedSeoulDistricts: ['서대문구', '은평구'],
     allowedIncheonDistricts: ['연수구'],
     preferredSeoulDongs: KBPI_SEOUL_SEODAEMUN_4DONGS,
+    preferredDongsByDistrict: {
+      서대문구: KBPI_SEOUL_SEODAEMUN_4DONGS,
+      은평구: KBPI_SEOUL_EUNPYEONG_4DONGS,
+      연수구: KBPI_INCHEON_YEONSU_2DONGS
+    },
     preferredIncheonDongs: KBPI_INCHEON_YEONSU_2DONGS,
-    shortOffice: '서대문구청',
+    shortOffice: '서대문·은평구청',
     gpsLabel: '서울 서대문구청',
-    sheetGpsNote: 'gps 서울 서대문구청',
+    sheetGpsNote: 'gps 서울 서대문구청·은평구청',
     incheonGpsNote: 'gps 인천 연수구청',
     lat: 37.579217,
     lng: 126.936666,
@@ -380,9 +385,11 @@ export function computeKbpiDistrictDong(region = '서울', finalId = '1', seq = 
     };
   }
   const dist = (prefProf && prefProf.city === '서울') ? pref : seoulProf.district;
-  const dongs = (dist === seoulProf.district && Array.isArray(seoulProf.preferredSeoulDongs) && seoulProf.preferredSeoulDongs.length > 0)
-    ? seoulProf.preferredSeoulDongs
-    : (KBPI_DISTRICT_PROFILES[dist]?.dongs || seoulProf.dongs);
+  const dongs = (seoulProf.preferredDongsByDistrict && Array.isArray(seoulProf.preferredDongsByDistrict[dist]) && seoulProf.preferredDongsByDistrict[dist].length > 0)
+    ? seoulProf.preferredDongsByDistrict[dist]
+    : ((dist === seoulProf.district && Array.isArray(seoulProf.preferredSeoulDongs) && seoulProf.preferredSeoulDongs.length > 0)
+        ? seoulProf.preferredSeoulDongs
+        : (KBPI_DISTRICT_PROFILES[dist]?.dongs || seoulProf.dongs));
   return {
     cityCode: '1',
     surveyDistrict: dist,
@@ -516,8 +523,26 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
     (seoulProf.allowAnyCityDistrict ? rawDistCity === '서울' : !allowedIncheonDists.includes(rawDist))
   );
   const surveyDistrict = (!rawDist || isSeoulMismatch || isIncheonMismatch) ? defDist.surveyDistrict : rawDist;
-  const preferredDongPool = isIncheonRegion ? seoulProf.preferredIncheonDongs : seoulProf.preferredSeoulDongs;
-  const normalizedRawDong = normalizeKbpiAdminDong(surveyDistrict, rawDong, seedBase);
+  const distSpecificDef = (surveyDistrict !== defDist.surveyDistrict)
+    ? computeKbpiDistrictDong(region, finalId, seq, loginId, surveyDistrict)
+    : defDist;
+  const preferredDongPool = (seoulProf.preferredDongsByDistrict && Array.isArray(seoulProf.preferredDongsByDistrict[surveyDistrict]))
+    ? seoulProf.preferredDongsByDistrict[surveyDistrict]
+    : (isIncheonRegion
+        ? (surveyDistrict === seoulProf.incheonDistrict ? seoulProf.preferredIncheonDongs : null)
+        : (surveyDistrict === seoulProf.district ? seoulProf.preferredSeoulDongs : null));
+  let normalizedRawDong = normalizeKbpiAdminDong(surveyDistrict, rawDong, seedBase);
+  if (rawDong && Array.isArray(preferredDongPool) && preferredDongPool.length > 0 && !preferredDongPool.includes(normalizedRawDong)) {
+    const stem = rawDong.replace(/[0-9·.본]+동$|동$/, '');
+    if (stem.length >= 1) {
+      const poolMatches = preferredDongPool.filter(
+        d => d.startsWith(stem) && /^(\d+|본|[0-9·.]+)?동$/.test(d.slice(stem.length))
+      );
+      if (poolMatches.length > 0) {
+        normalizedRawDong = poolMatches[Math.abs(Number(seedBase) || 1) % poolMatches.length];
+      }
+    }
+  }
   const isOutsidePreferred4Dongs = Boolean(
     !isCompletedLocked &&
     Array.isArray(preferredDongPool) &&
@@ -525,9 +550,9 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
     (!normalizedRawDong || !preferredDongPool.includes(normalizedRawDong))
   );
   const surveyDong = isCompletedLocked
-    ? (rawDong || defDist.surveyDong)
+    ? (rawDong || distSpecificDef.surveyDong)
     : ((isSeoulMismatch || isIncheonMismatch || isOutsidePreferred4Dongs)
-        ? defDist.surveyDong
+        ? distSpecificDef.surveyDong
         : normalizedRawDong);
 
   if (isCompletedLocked) {
