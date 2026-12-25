@@ -309,6 +309,36 @@ export const SHEET2_CAMPAIGN_SPECS = [
     requirePhone: true,
     minLoiSec: 425,
     maxLoiSec: 595
+  },
+  {
+    campaignId: 'camp_hrc_energy_biz_songchunhee_1',
+    sheetName: '송춘희 상업1(73부)',
+    gid: '2002635009',
+    accountId: 'songchunhee_1',
+    surveyorName: '송춘희(상업1·73부)',
+    sector: 'commercial',
+    mode: 'commercial_cawi_16',
+    defaultSido: '서울',
+    regionDesc: '서울·경기 (병렬배치 1 — 출판업 30 · 영상·오디오 20 · 금융업 20 · 환경정화 3 = 선정 73건 · 에너지총조사.com 참여번호 직결 · 설문별 7~10분 차등 분산 페이싱)',
+    filePrefix: 'quota_hrc_energy_biz_2025_songchunhee_1_상업73부',
+    requirePhone: true,
+    minLoiSec: 425,
+    maxLoiSec: 595
+  },
+  {
+    campaignId: 'camp_hrc_energy_biz_songchunhee_2',
+    sheetName: '송춘희 상업2(80부)',
+    gid: '1547066249',
+    accountId: 'songchunhee_2',
+    surveyorName: '송춘희(상업2·80부)',
+    sector: 'commercial',
+    mode: 'commercial_cawi_16',
+    defaultSido: '서울',
+    regionDesc: '서울·경기 (병렬배치 2 — 컴퓨터프로그래밍·SI 30 · 정보서비스업 30 · 금융·보험서비스업 20 = 선정 80건 · 에너지총조사.com 참여번호 직결 · 설문별 7~10분 차등 분산 페이싱)',
+    filePrefix: 'quota_hrc_energy_biz_2025_songchunhee_2_상업80부',
+    requirePhone: true,
+    minLoiSec: 425,
+    maxLoiSec: 595
   }
 ];
 
@@ -813,6 +843,11 @@ function mapCommercialSectorLabel(ksic2, companyName = '', empScale = '') {
   if (ksic2 === '46') return '도매·상품중개업';
   if (ksic2 === '47') return '소매업(자동차 제외)';
   if (ksic2 === '56') return '음식점 및 주점업';
+  if (ksic2 === '58') return '출판업';
+  if (ksic2 === '59') return '영상·오디오 제작·배급업';
+  if (ksic2 === '62') return '컴퓨터 프로그래밍·SI';
+  if (ksic2 === '63') return '정보서비스업';
+  if (ksic2 === '64') return '금융업';
   if (ksic2 === '66') return '금융·보험 서비스업';
   if (ksic2 === '74') return '사업시설 유지·관리업';
   if (ksic2 === '75' || ksic2 === '76') return '사업지원·임대 서비스업';
@@ -830,17 +865,19 @@ function mapCommercialSectorLabel(ksic2, companyName = '', empScale = '') {
   return '음식점·도소매·기타';
 }
 
-function buildCommercialQuotaProfile({
+export function buildCommercialQuotaProfile({
   uid,
   companyName = '',
   industryHint = '',
   empScale = '',
   detailAddress = '',
-  siteBuildingName = ''
+  siteBuildingName = '',
+  respondentGender = ''
 }) {
   const u1 = hashUidUnit(uid, 17);
   const u2 = hashUidUnit(uid, 43);
   const u3 = hashUidUnit(uid, 79);
+  const u4 = hashUidUnit(uid, 97);
   const nameAndInd = `${companyName} ${industryHint}`.trim();
   const isSharedOffice = /공유\s*오피스|공유\d+|소호오피스|비즈니스센터/.test(String(detailAddress || ''));
 
@@ -868,23 +905,26 @@ function buildCommercialQuotaProfile({
   let isBuildingManager = false;
   let totalBuildings = 1;
   let repSpaceName = '사무실';
-  let b6Codes = ['11', '12'];
+  let b6Codes = null;
   let expectedTypeCode = 'OF1';
   let c52Raw = '없음 (참여 안함)';
   let renewableRaw = '없음';
   let workDayCode = '1';
-  let closedDays = 8;
+  let closedDays = u4 < 0.68 ? 8 : 9;
 
-  const isLodgingBiz = /12\s*숙박|호텔|모텔|여관|여인숙|숙박|펜션|리조트|풀빌라|글램핑|캠핑|게스트하우스|무인텔|호스텔|수련원|유스호스텔|콘도|스테이|버틀러리|언커먼스테이지|파로티아/i.test(nameAndInd);
+  const hasExplicitNonLodgingHint = Boolean(industryHint) && !/숙박/.test(industryHint) && (
+    /출판|영상|오디오|프로그래밍|시스템\s*통합|정보서비스|금융|보험|환경|하수|폐수|폐기물|자동차|도매|소매|음식점|연구개발|건축기술|엔지니어링|사업시설|사회복지|교육|수도|수리/.test(industryHint)
+  );
+  const isLodgingBiz = !hasExplicitNonLodgingHint && /12\s*숙박|호텔|모텔|여관|여인숙|숙박|펜션|리조트|풀빌라|글램핑|캠핑|게스트하우스|무인텔|호스텔|수련원|유스호스텔|콘도|스테이|버틀러리|언커먼스테이지|파로티아/i.test(nameAndInd);
   const isCampOrGlamping = isLodgingBiz && /캠핑|글램핑|풀빌라|야영/.test(companyName);
   const isTenantLodging = isLodgingBiz && totalEmp < 50 && /\d+\s*(?:층|호)/.test(String(detailAddress || ''));
-  const isGolfCourse = /33\s*골프장|씨씨|CC|링스|체력단련|컨트리|PAVILION/i.test(nameAndInd) && !/아카데미|스크린/.test(companyName);
+  const isGolfCourse = !hasExplicitNonLodgingHint && /33\s*골프장|씨씨|CC|링스|체력단련|컨트리|PAVILION/i.test(nameAndInd) && !/아카데미|스크린/.test(companyName);
   const isOutreachWelfare = /재가|방문|사회활동지원|자활/.test(companyName) && !/요양원|요양병원/.test(companyName);
   const isSportsAdminOffice = /협회|연맹/.test(companyName) && !/회관|선수촌|체육관|센터/.test(companyName);
-  const isActiveSportsFacility = !isGolfCourse && !isSportsAdminOffice && (
+  const isActiveSportsFacility = !hasExplicitNonLodgingHint && !isGolfCourse && !isSportsAdminOffice && (
     /피트니스|헬스|스포애니|짐|GYM|골프|아카데미|스크린|볼링|당구|수영|테니스|매치포인트|선수촌|유도회관|체육산업|스포츠센터|탁구|배드민턴/i.test(companyName)
   );
-  const isEcommerceOffice = /하승|셀게이트|엑스큐션|엔씨커머스|커머스/.test(companyName) && !/금융|보험/.test(industryHint);
+  const isEcommerceOffice = /하승|셀게이트|엑스큐션|엔씨커머스|커머스/.test(companyName) && !/금융|보험|정보서비스|출판|프로그래밍/.test(industryHint);
   const isWholesaleMarketStall = /농수산물도매시장/.test(siteBuildingName) && /녹색유통|금옥건해|청과|수산|건해|채소/.test(`${companyName} ${detailAddress}`) && !/조합|협회/.test(companyName);
 
   if (isLodgingBiz) {
@@ -893,7 +933,7 @@ function buildCommercialQuotaProfile({
     cookingFacilityLabel = useCooking ? '조식당·구내식당 조리실' : '';
     isBuildingManager = !isTenantLodging;
     totalBuildings = (isCampOrGlamping || /리조트|수련원/.test(companyName)) ? 2 : 1;
-    repSpaceName = isCampOrGlamping ? '객실·글램핑동' : '객실';
+    repSpaceName = isCampOrGlamping ? '객실' : '객실';
     ksicLabel = isCampOrGlamping
       ? '숙박업(야영·글램핑·풀빌라)'
       : (/수련원|연수원/.test(companyName)
@@ -910,20 +950,59 @@ function buildCommercialQuotaProfile({
   } else if (/하수|폐수|분뇨/.test(industryHint)) {
     ksic2 = '37';
     ksicLabel = '하수·폐수·분뇨 처리업';
-    repSpaceName = '처리·기계관리실';
+    repSpaceName = '기계관리실';
     b6Codes = ['11', '12', '22'];
     expectedTypeCode = 'OF1';
   } else if (/폐기물/.test(industryHint)) {
     ksic2 = '38';
     ksicLabel = '폐기물수집·운반·처리 및 원료재생업';
-    repSpaceName = '작업·사무실';
+    repSpaceName = '사무실';
     b6Codes = ['11', '12', '22'];
     expectedTypeCode = 'OF1';
-  } else if (/17\s*환경|환경프러스|정화|복원|하수|폐기물/.test(nameAndInd)) {
+  } else if (/환경\s*정화|17\s*환경|환경프러스|정화\s*및\s*복원/.test(nameAndInd)) {
     ksic2 = '39';
     ksicLabel = '환경 정화 및 복원업';
     repSpaceName = '사무실';
     expectedTypeCode = 'OF1';
+  } else if (/출판업/.test(industryHint)) {
+    ksic2 = '58';
+    const isMediaPub = /신문|뉴스|매거진|북|도서|출판/.test(companyName);
+    ksicLabel = isMediaPub
+      ? '출판업(서적·신문·잡지 출판 사무실)'
+      : '출판업(소프트웨어·게임 개발 및 공급)';
+    repSpaceName = isMediaPub
+      ? (u3 < 0.65 ? '사무실' : '편집실')
+      : (/게임|스튜디오|소프트|솔루션|코드|모빌/.test(companyName) && u3 >= 0.6 ? '개발실' : '사무실');
+    expectedTypeCode = totalEmp >= 100 ? 'OF2' : 'OF1';
+  } else if (/영상[·ㆍ\s]*오디오\s*기록물/.test(industryHint)) {
+    ksic2 = '59';
+    ksicLabel = '영상·오디오 기록물 제작·배급업';
+    if (/하나님의교회|교회/.test(companyName)) {
+      repSpaceName = '제작실';
+      workDayCode = '3';
+      closedDays = 4;
+    } else if (/스튜디오|에프엑스|IOFX/.test(companyName)) {
+      repSpaceName = u3 < 0.45 ? '스튜디오' : (u3 < 0.8 ? '편집실' : '사무실');
+    } else {
+      repSpaceName = u3 < 0.5 ? '사무실' : (u3 < 0.82 ? '편집실' : '제작실');
+    }
+    expectedTypeCode = totalEmp >= 100 ? 'OF2' : 'OF1';
+  } else if (/컴퓨터\s*프로그래밍|시스템\s*통합/.test(industryHint)) {
+    ksic2 = '62';
+    ksicLabel = '컴퓨터 프로그래밍, 시스템 통합·관리업';
+    repSpaceName = u3 < 0.68 ? '사무실' : (u3 < 0.88 ? '개발실' : '업무공간');
+    expectedTypeCode = totalEmp >= 100 ? 'OF2' : 'OF1';
+  } else if (/정보서비스업/.test(industryHint)) {
+    ksic2 = '63';
+    ksicLabel = '정보서비스업(데이터·포털·플랫폼 사무실)';
+    repSpaceName = u3 < 0.78 ? '사무실' : '업무공간';
+    expectedTypeCode = totalEmp >= 100 ? 'OF2' : 'OF1';
+  } else if (/^금융업$/.test(String(industryHint || '').trim())) {
+    ksic2 = '64';
+    const isBranch = /은행|신용협동조합|신협|새마을금고|금고|농협|수협/.test(companyName);
+    ksicLabel = isBranch ? '금융업(은행·저축기관 영업점)' : '금융업(신탁·투자·여신 사무실)';
+    repSpaceName = isBranch ? (u3 < 0.55 ? '영업장' : '사무실') : '사무실';
+    expectedTypeCode = totalEmp >= 100 ? 'OF2' : 'OF1';
   } else if (/자동차\s*및\s*부품\s*판매|자동차·부품판매/.test(industryHint)) {
     ksic2 = '45';
     ksicLabel = '자동차·부품판매업(매매상사·전시장)';
@@ -962,7 +1041,7 @@ function buildCommercialQuotaProfile({
     ksic2 = '66';
     ksicLabel = '금융·보험 관련 서비스업(사무실)';
     repSpaceName = '사무실';
-    expectedTypeCode = 'OF1';
+    expectedTypeCode = totalEmp >= 100 ? 'OF2' : 'OF1';
   } else if (/연구개발업/.test(industryHint)) {
     ksic2 = '70';
     ksicLabel = '연구개발업(연구·사무실)';
@@ -1202,31 +1281,93 @@ function buildCommercialQuotaProfile({
     else if (totalEmp >= 10) baseAreaM2 = Math.round(260 + u2 * 210);
     else if (totalEmp >= 5) baseAreaM2 = Math.round(185 + u2 * 135);
     else baseAreaM2 = Math.round(145 + u2 * 125);
-  } else if (totalEmp >= 300) {
-    baseAreaM2 = /74|75/.test(ksic2) ? Math.round(320 + u2 * 380) : Math.round(2400 + u2 * 3600);
-  } else if (totalEmp >= 50) {
-    baseAreaM2 = /74|75/.test(ksic2) ? Math.round(165 + u2 * 185) : Math.round(420 + u2 * 880);
-  } else if (totalEmp >= 20) baseAreaM2 = Math.round(180 + u2 * 240);
-  else if (totalEmp >= 10) baseAreaM2 = Math.round(125 + u2 * 155);
-  else if (totalEmp >= 5) baseAreaM2 = Math.round(78 + u2 * 82);
-  else baseAreaM2 = Math.round(48 + u2 * 67);
+  } else if (/74|75/.test(ksic2) && totalEmp >= 50) {
+    baseAreaM2 = totalEmp >= 300 ? Math.round(320 + u2 * 380) : Math.round(165 + u2 * 185);
+  } else {
+    const det = String(detailAddress || '').trim();
+    const isMultiFloor = /\d+\s*[~,-]\s*\d+\s*층|\d+층\s*,\s*\d+층|(?:,\d+){2,}\s*층/.test(det);
+    const isSingleSuiteOnly = /\d+\s*호$/.test(det) && !/[~,-]/.test(det);
+    if (totalEmp >= 200) {
+      if (isMultiFloor || /전체/.test(det)) {
+        baseAreaM2 = Math.round(totalEmp * (8.6 + u2 * 3.8)); // 다층·전층 사용: 약 2,000 ~ 4,200㎡
+      } else if (isSingleSuiteOnly) {
+        baseAreaM2 = Math.min(1680, Math.round(totalEmp * (5.8 + u2 * 2.2))); // 지식산업센터 단일 호실 본사(파견인력 포함)
+      } else {
+        baseAreaM2 = Math.min(2480, Math.round(totalEmp * (6.8 + u2 * 2.8))); // 단일 1개층 전체: 1,500 ~ 2,480㎡
+      }
+    } else if (totalEmp >= 100) {
+      if (isMultiFloor) {
+        baseAreaM2 = Math.round(totalEmp * (9.2 + u2 * 3.6));
+      } else if (isSingleSuiteOnly) {
+        baseAreaM2 = Math.min(1180, Math.round(totalEmp * (6.2 + u2 * 2.4)));
+      } else {
+        baseAreaM2 = Math.round(totalEmp * (7.6 + u2 * 3.4));
+      }
+    } else if (totalEmp >= 50) {
+      baseAreaM2 = Math.round(totalEmp * (8.2 + u2 * 4.2));
+    } else if (totalEmp >= 20) {
+      baseAreaM2 = Math.round(totalEmp * (8.5 + u2 * 4.6));
+    } else if (totalEmp >= 10) {
+      baseAreaM2 = Math.round(totalEmp * (9.0 + u2 * 5.0));
+    } else if (totalEmp >= 5) {
+      baseAreaM2 = Math.round(64 + u2 * 68);
+    } else {
+      baseAreaM2 = Math.round(42 + u2 * 46);
+    }
+  }
 
-  const weekdayStart = ksic2 === '55' ? (isCampOrGlamping ? 8 : 0) : 9;
-  const weekdayEnd = ksic2 === '55' ? (isCampOrGlamping ? 22 : 23) : 18;
+  // 상용근로자 vs 비상용(계약·임시·프리랜서 등) 자연 분화
+  const empMixSeed = hashUidUnit(uid, 109);
+  let regularEmp = totalEmp;
+  if (totalEmp >= 50 && empMixSeed >= 0.62) {
+    regularEmp = totalEmp - Math.max(2, Math.min(12, Math.round(totalEmp * (0.03 + (empMixSeed - 0.62) * 0.12))));
+  } else if (totalEmp >= 15 && empMixSeed >= 0.68) {
+    regularEmp = totalEmp - Math.max(1, Math.min(4, Math.round(1 + (empMixSeed - 0.68) * 9)));
+  } else if (totalEmp >= 6 && ['58', '59', '62', '63', '66'].includes(ksic2) && empMixSeed >= 0.78) {
+    regularEmp = totalEmp - 1;
+  }
+
+  // 업종별 평일 운영시간 자연 분화
+  const hrSeed = hashUidUnit(uid, 127);
+  let weekdayStart = 9;
+  let weekdayEnd = 18;
+  if (ksic2 === '55') {
+    weekdayStart = isCampOrGlamping ? 8 : 0;
+    weekdayEnd = isCampOrGlamping ? 22 : 23;
+  } else if (ksic2 === '59') {
+    if (hrSeed < 0.42) { weekdayStart = 9; weekdayEnd = 18; }
+    else if (hrSeed < 0.78) { weekdayStart = 10; weekdayEnd = 19; }
+    else { weekdayStart = 10; weekdayEnd = 20; }
+  } else if (['58', '62', '63'].includes(ksic2)) {
+    if (hrSeed < 0.58) { weekdayStart = 9; weekdayEnd = 18; }
+    else if (hrSeed < 0.84) { weekdayStart = 10; weekdayEnd = 19; }
+    else { weekdayStart = 9; weekdayEnd = 19; }
+  } else if (ksic2 === '64') {
+    const isBranch = /은행|신용협동조합|신협|새마을금고|금고|농협|수협/.test(companyName);
+    if (isBranch && hrSeed >= 0.55) { weekdayStart = 9; weekdayEnd = 17; }
+    else if (!isBranch && hrSeed >= 0.82) { weekdayStart = 9; weekdayEnd = 19; }
+  } else if (ksic2 === '66' && hrSeed >= 0.80) {
+    weekdayStart = 9;
+    weekdayEnd = 19;
+  }
+
   const weekendStart = ksic2 === '55' ? (isCampOrGlamping ? 8 : 0) : 10;
-  const weekendEnd = ksic2 === '55' ? (isCampOrGlamping ? 22 : 23) : 21;
+  const weekendEnd = ksic2 === '55' ? (isCampOrGlamping ? 22 : 23) : (workDayCode === '3' ? 18 : 21);
   const cookingGasDevices = ksic2 === '55'
     ? (totalEmp >= 200 ? 10 : (totalEmp >= 50 ? 6 : 4))
     : (totalEmp >= 50 ? 5 : 3);
   const plan = buildCommercialSurveyPlan({
     uid,
     companyName,
+    siteBuildingName,
+    detailAddress,
+    respondentGender,
     isBuildingManager,
     totalBuildings,
     fullUseBuildings: isBuildingManager ? totalBuildings : 0,
     areaM2: baseAreaM2,
     totalEmp,
-    regularEmp: totalEmp,
+    regularEmp,
     ksic2,
     workMonths: 12,
     closedDays,
@@ -1285,8 +1426,10 @@ function buildCommercialQuotaProfile({
     areaM2: plan.areaM2,
     totalEmp: plan.totalEmp,
     regularEmp: plan.regularEmp,
+    otherEmp: plan.otherEmp,
     maleRegular: plan.maleRegular,
     maleOther: plan.maleOther,
+    maleTotal: plan.maleTotal,
     workMonths: plan.workMonths,
     closedDays: plan.closedDays,
     workDayCode: plan.workDayCode,
@@ -1294,6 +1437,8 @@ function buildCommercialQuotaProfile({
     weekdayEnd: plan.weekdayEnd,
     weekendStart: plan.weekendStart,
     weekendEnd: plan.weekendEnd,
+    heatingRatio: plan.heatingRatio,
+    coolingRatio: plan.coolingRatio,
     useCooking,
     cookingFacilityLabel,
     cookingGasDevices: useCooking ? plan.cookingGasDevices : 0,
@@ -1313,6 +1458,8 @@ function buildCommercialQuotaProfile({
     repSpaceAvgM2: plan.repSpaceAvgM2,
     repSpaceRatio: plan.repSpaceRatio,
     ledCount: plan.ledCount,
+    fluorescentCount: plan.fluorescentCount,
+    halogenCount: plan.halogenCount,
     b6Codes: plan.b6Codes,
     departmentName: plan.departmentName,
     b11Raw: useCooking
@@ -1384,6 +1531,7 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
   if (refreshAnswerInfo) {
     const toFetch = [];
     for (const spec of activeSpecs) {
+      if (!/^\d{6}$/.test(String(spec.accountId || ''))) continue;
       const ws = wb.Sheets[spec.sheetName] || (spec.fallbackSheetName ? wb.Sheets[spec.fallbackSheetName] : null);
       if (!ws || !ws['!ref']) continue;
       const range = XLSX.utils.decode_range(ws['!ref']);
@@ -1430,7 +1578,7 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
 
   const listMapCache = new Map();
   const getLiveListMap = async (acc, sector, targetUidSet = null) => {
-    if (!syncTapiStatus) return new Map();
+    if (!syncTapiStatus || !/^\d{6}$/.test(String(acc || ''))) return new Map();
     const listCode = sector === 'building' ? 'List4' : 'List2';
     const key = `${acc}:${listCode}`;
     const existing = listMapCache.get(key);
@@ -2081,13 +2229,26 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
         if ((spec.requirePhone || isReserveRow) && !phone) continue;
         if (!sigungu) sigungu = extractSigunguFromAddr(roadAddress || jibunAddress);
 
+        const resolvedContact = contactName || prev.contactName || tapiCeoName || '';
+        const isCeoRespondent = Boolean(
+          sheetDept === '대표자' ||
+          (tapiCeoName && resolvedContact && (
+            tapiCeoName.trim() === resolvedContact.trim() ||
+            tapiCeoName.split(',')[0].trim() === resolvedContact.trim()
+          ))
+        );
+        const inferredGender = resolvedContact
+          ? (/[희숙자영미선정연진아경혜란애옥분순림]$/.test(resolvedContact.trim()) ? '여' : '남')
+          : '';
+
         const prof = buildCommercialQuotaProfile({
           uid,
           companyName,
           industryHint,
           empScale,
           detailAddress,
-          siteBuildingName
+          siteBuildingName,
+          respondentGender: prev.respondentGender || inferredGender
         });
 
         const livePct = live ? (parseInt(String(live.progress || '').replace(/\D/g, ''), 10) || 0) : 0;
@@ -2108,8 +2269,6 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
         const resolvedQuotaStatus = isDone ? 'completed' : 'ready';
 
         const seq = items.length + 1;
-        const resolvedContact = contactName || prev.contactName || tapiCeoName || '';
-        const isCeoRespondent = Boolean(tapiCeoName && resolvedContact && tapiCeoName.trim() === resolvedContact.trim());
         const resolvedDepartmentName = isCeoRespondent
           ? '대표자'
           : ((sheetDept && sheetDept !== '대표자') ? sheetDept : prof.departmentName);
@@ -2129,6 +2288,7 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           tapiCeoName: tapiCeoName || resolvedContact,
           ceoName: resolvedContact,
           contactName: resolvedContact,
+          respondentGender: prev.respondentGender || inferredGender,
           isCeoRespondent,
           respondentRole: isCeoRespondent ? '대표자' : '직원',
           phone,
@@ -2152,8 +2312,10 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           estimatedGrossAreaM2: prof.areaM2,
           totalEmp: prof.totalEmp,
           regularEmp: prof.regularEmp,
+          otherEmp: prof.otherEmp,
           maleRegular: prof.maleRegular,
           maleOther: prof.maleOther,
+          maleTotal: prof.maleTotal,
           workMonths: prof.workMonths,
           closedDays: prof.closedDays,
           workDayCode: prof.workDayCode,
@@ -2161,6 +2323,8 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           weekdayEnd: prof.weekdayEnd,
           weekendStart: prof.weekendStart,
           weekendEnd: prof.weekendEnd,
+          heatingRatio: prof.heatingRatio,
+          coolingRatio: prof.coolingRatio,
           useCooking: prof.useCooking,
           cookingFacilityLabel: prof.cookingFacilityLabel,
           cookingGasDevices: prof.cookingGasDevices,
@@ -2180,6 +2344,8 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           repSpaceAvgM2: prof.repSpaceAvgM2,
           repSpaceRatio: prof.repSpaceRatio,
           ledCount: prof.ledCount,
+          fluorescentCount: prof.fluorescentCount,
+          halogenCount: prof.halogenCount,
           b6Codes: prof.b6Codes,
           departmentName: resolvedDepartmentName,
           a51Code: '3',

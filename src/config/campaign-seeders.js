@@ -724,6 +724,48 @@ export function seedInitialCampaigns({
         },
         title: '2025년 기준 에너지총조사 [상업·공공 사업체 · 시트8] - 추가 4건 (수도1 · 환경정화2 · 시설관리1 · 7~10분 차등 페이싱)',
         description: '에너지총조사.com 참여번호(GXX-30X-XXX) 직결 상업·공공 사업체 부문 조사 · 시트2 [시트8] (고양시상수도사업본부 · 인광이에스 · 대일이앤씨 · 삼우안전관리 총 4건 · 설문별 7분~10분 차등 분산 페이싱 적용)'
+      },
+      {
+        id: 'camp_hrc_energy_biz_songchunhee_1',
+        loginId: 'songchunhee_1',
+        surveyorName: '송춘희(상업1·73부)',
+        filePrefix: 'quota_hrc_energy_biz_2025_songchunhee_1_상업73부',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=2002635009#gid=2002635009',
+        hrcEnergyPolicy: {
+          preserveExistingInputs: true,
+          prioritizeSelectedOverReplacement: true,
+          pacingMode: 'human',
+          buildingTargetLoiMinutes: 8.5,
+          commercialTargetLoiMinutes: 8.5,
+          commercialMinLoiMinutes: 7.0,
+          commercialMaxLoiMinutes: 10.0,
+          interSurveyDelayMinSec: 10,
+          interSurveyDelayMaxSec: 24
+        },
+        title: '2025년 기준 에너지총조사 [상업·공공 사업체 · 병렬1] - 송춘희 추가 73건 (출판 30 · 영상 20 · 금융 20 · 환경 3 · 7~10분 차등 페이싱)',
+        description: '에너지총조사.com 참여번호(GXX-3XX-XXX) 직결 상업·공공 사업체 부문 조사 · 시트2 [송춘희 상업1(73부)] (출판업 30 · 영상·오디오 20 · 금융업 20 · 환경정화 3 = 선정 73건 · 병렬배치 1그룹 · 7~10분 차등 분산 페이싱)'
+      },
+      {
+        id: 'camp_hrc_energy_biz_songchunhee_2',
+        loginId: 'songchunhee_2',
+        surveyorName: '송춘희(상업2·80부)',
+        filePrefix: 'quota_hrc_energy_biz_2025_songchunhee_2_상업80부',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=1547066249#gid=1547066249',
+        hrcEnergyPolicy: {
+          preserveExistingInputs: true,
+          prioritizeSelectedOverReplacement: true,
+          pacingMode: 'human',
+          buildingTargetLoiMinutes: 8.5,
+          commercialTargetLoiMinutes: 8.5,
+          commercialMinLoiMinutes: 7.0,
+          commercialMaxLoiMinutes: 10.0,
+          interSurveyDelayMinSec: 10,
+          interSurveyDelayMaxSec: 24
+        },
+        title: '2025년 기준 에너지총조사 [상업·공공 사업체 · 병렬2] - 송춘희 추가 80건 (컴퓨터SI 30 · 정보서비스 30 · 금융보험서비스 20 · 7~10분 차등 페이싱)',
+        description: '에너지총조사.com 참여번호(GXX-3XX-XXX) 직결 상업·공공 사업체 부문 조사 · 시트2 [송춘희 상업2(80부)] (컴퓨터프로그래밍·SI 30 · 정보서비스업 30 · 금융·보험서비스업 20 = 선정 80건 · 병렬배치 2그룹 · 7~10분 차등 분산 페이싱)'
       }
     ];
 

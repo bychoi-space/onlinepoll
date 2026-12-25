@@ -384,8 +384,13 @@ export function buildCommercialSurveyPlan(slotData = {}) {
   const totalEmp = Math.max(1, Number(slotData.totalEmp) || 4);
   const regularEmp = Math.min(totalEmp, Math.max(0, Number(slotData.regularEmp ?? totalEmp)));
   const otherEmp = Math.max(0, totalEmp - regularEmp);
-  const maleRatio = 0.46 + hashBizUnit(uidStr, 11) * 0.22;
-  const maleRegular = Math.min(regularEmp, Math.max(0, Number(slotData.maleRegular ?? Math.round(regularEmp * maleRatio))));
+  const maleRatio = 0.44 + hashBizUnit(uidStr, 11) * 0.24;
+  let maleRegular = Math.min(regularEmp, Math.max(0, Number(slotData.maleRegular ?? Math.round(regularEmp * maleRatio))));
+  const respGender = String(slotData.respondentGender || '').trim();
+  if (regularEmp >= 1) {
+    if (respGender.startsWith('남') && maleRegular < 1) maleRegular = 1;
+    if (respGender.startsWith('여') && maleRegular >= regularEmp) maleRegular = Math.max(0, regularEmp - 1);
+  }
   const maleOther = Math.min(otherEmp, Math.max(0, Number(slotData.maleOther ?? Math.round(otherEmp * 0.5))));
   const maleTotal = maleRegular + maleOther;
 
@@ -443,22 +448,96 @@ export function buildCommercialSurveyPlan(slotData = {}) {
     15,
     Math.min(areaM2, Math.round(Number(slotData.repSpaceAvgM2) || computedRepAvgM2))
   );
-  const sqmPerLed = (isLodging && /객실/.test(repSpaceName))
-    ? (4.2 + hashBizUnit(uidStr, 33) * 1.8) // 객실 1실당 LED 다운라이트·간접등 약 4~9개
-    : (5.6 + hashBizUnit(uidStr, 33) * 3.6); // 5.6 ~ 9.2㎡당 LED 1개
+  const sqmPerFixture = (isLodging && /객실/.test(repSpaceName))
+    ? (4.2 + hashBizUnit(uidStr, 33) * 1.8) // 객실 1실당 조명 약 4~9개
+    : (5.6 + hashBizUnit(uidStr, 33) * 3.6); // 5.6 ~ 9.2㎡당 등기구 1개
+  const totalFixtures = Math.max(4, Math.min(500, Math.round(repSpaceAvgM2 / sqmPerFixture)));
+
+  const bldgHint = `${String(slotData.siteBuildingName || slotData.buildingName || '')} ${String(slotData.detailAddress || '')} ${String(slotData.companyName || '')}`;
+  const isModernTower = /테크노|디지털|타워|센터|밸리|플레이스|스퀘어|플라자|포레나|위워크|아르테온|헤센|비즈|U1|KCP/i.test(bldgHint);
+  const isSpotLightEligible = ksic2 === '59'
+    || /스튜디오|영상|프로덕션|필름|미디어|은행|금고|신협|증권|전시|매장/.test(bldgHint);
+  const lightMixSeed = hashBizUnit(uidStr, 35);
+
+  let defaultFluorescent = 0;
+  let defaultHalogen = 0;
+  let defaultLed = totalFixtures;
+
+  if (isSpotLightEligible && lightMixSeed >= 0.76) {
+    // 영상·스튜디오·창구/영업장 일부: LED 주력 + 할로겐(스팟·촬영조명 2~6개) 혼용
+    defaultHalogen = Math.min(6, Math.max(2, 2 * randInt(1, 3, 36)));
+    if (!isModernTower && totalFixtures >= 12 && hashBizUnit(uidStr, 37) >= 0.55) {
+      defaultFluorescent = 2 * randInt(1, 2, 38);
+    }
+    defaultLed = Math.max(3, totalFixtures - defaultFluorescent - Math.floor(defaultHalogen / 2));
+  } else if (
+    (!isModernTower && totalEmp < 100 && lightMixSeed < 0.42)
+    || (isModernTower && totalEmp < 30 && lightMixSeed < 0.14)
+  ) {
+    // 일반 중소 빌딩·소규모 호실 약 25%: LED 주력 + 형광등(보조실·창고·기존 등기구 짝수 2~14개) 혼용
+    const rawFl = Math.max(2, Math.round(totalFixtures * (0.18 + hashBizUnit(uidStr, 37) * 0.16)));
+    defaultFluorescent = Math.min(16, Math.max(2, Math.round(rawFl / 2) * 2));
+    if (defaultFluorescent >= totalFixtures - 1) {
+      defaultFluorescent = Math.max(2, Math.floor((totalFixtures - 2) / 2) * 2);
+    }
+    defaultLed = Math.max(2, totalFixtures - defaultFluorescent);
+  }
+
+  const fluorescentCount = slotData.fluorescentCount !== undefined && slotData.fluorescentCount !== null
+    ? Math.max(0, Number(slotData.fluorescentCount) || 0)
+    : defaultFluorescent;
+  const halogenCount = slotData.halogenCount !== undefined && slotData.halogenCount !== null
+    ? Math.max(0, Number(slotData.halogenCount) || 0)
+    : defaultHalogen;
   const ledCount = Math.max(
-    4,
-    Math.min(500, Number(slotData.ledCount) || Math.max(4, Math.round(repSpaceAvgM2 / sqmPerLed)))
+    2,
+    Math.min(500, Number(slotData.ledCount) || defaultLed)
   );
 
-  // B6 에너지다소비 기기 코드 목록
+  // B6 에너지다소비 기기 코드 목록 (서버실 없음[B5-1=2]과 정합하도록 21 서버용컴퓨터는 제외하고 규모·업종별 자연 분화)
+  let defaultB6 = ['11', '12'];
+  if (isLodging) {
+    defaultB6 = totalEmp >= 50
+      ? ['11', '12', '13', '14', '22', '31', '33', '34']
+      : (totalEmp >= 10 ? ['11', '12', '13', '31', '33', '34'] : (isCampLodging ? ['11', '13', '31'] : ['11', '13', '33', '34']));
+  } else {
+    const b6Seed = hashBizUnit(uidStr, 39);
+    const isVideoSector = ksic2 === '59';
+    if (totalEmp < 5) {
+      if (isVideoSector) defaultB6 = b6Seed < 0.5 ? ['11', '23'] : ['11', '12', '23'];
+      else defaultB6 = b6Seed < 0.45 ? ['11'] : ['11', '12'];
+    } else if (totalEmp < 10) {
+      if (isVideoSector) defaultB6 = b6Seed < 0.5 ? ['11', '12', '23'] : ['11', '12', '13', '23'];
+      else if (b6Seed < 0.52) defaultB6 = ['11', '12'];
+      else if (b6Seed < 0.78) defaultB6 = ['11', '12', '13'];
+      else defaultB6 = ['11', '12', '14'];
+    } else if (totalEmp < 20) {
+      if (isVideoSector) defaultB6 = b6Seed < 0.5 ? ['11', '12', '13', '23'] : ['11', '12', '14', '22', '23'];
+      else if (b6Seed < 0.34) defaultB6 = ['11', '12'];
+      else if (b6Seed < 0.62) defaultB6 = ['11', '12', '13'];
+      else if (b6Seed < 0.84) defaultB6 = ['11', '12', '14'];
+      else defaultB6 = ['11', '12', '22'];
+    } else if (totalEmp < 50) {
+      if (isVideoSector) defaultB6 = ['11', '12', '13', '14', '23'];
+      else if (b6Seed < 0.30) defaultB6 = ['11', '12', '13'];
+      else if (b6Seed < 0.58) defaultB6 = ['11', '12', '14'];
+      else if (b6Seed < 0.82) defaultB6 = ['11', '12', '13', '22'];
+      else defaultB6 = ['11', '12', '13', '14', '22'];
+    } else {
+      if (isVideoSector) {
+        defaultB6 = ['11', '12', '13', '14', '22', '23'];
+      } else if (totalEmp >= 100 && b6Seed >= 0.65) {
+        defaultB6 = ['11', '12', '13', '14', '22', '24'];
+      } else if (b6Seed < 0.35) {
+        defaultB6 = ['11', '12', '13', '22'];
+      } else {
+        defaultB6 = ['11', '12', '13', '14', '22'];
+      }
+    }
+  }
   const b6Codes = (Array.isArray(slotData.b6Codes) && slotData.b6Codes.length > 0)
     ? slotData.b6Codes.map(String)
-    : (isLodging
-      ? (totalEmp >= 50
-        ? ['11', '12', '13', '14', '22', '31', '33', '34']
-        : (totalEmp >= 10 ? ['11', '12', '13', '31', '33', '34'] : (isCampLodging ? ['11', '13', '31'] : ['11', '13', '33', '34'])))
-      : ['11', '12']);
+    : defaultB6;
 
   // D2 월별 일반전기 소비량 (kWh) — 업종별 현실 부하밀도 + UID별 연속 분산
   const densityJitter = 0.88 + hashBizUnit(uidStr, 41) * 0.26;
@@ -466,8 +545,15 @@ export function buildCommercialSurveyPlan(slotData = {}) {
   if (ksic2 === '36') baseDensity = isBuildingManager ? 285 : 125; // 상수도 정수장(펌프 상시가동) vs 일반 용수사무실
   else if (ksic2 === '37') baseDensity = 195; // 하수·폐수·분뇨 처리업(펌프·폭기·처리설비)
   else if (ksic2 === '38') baseDensity = 158; // 폐기물 수집운반·처리 및 원료재생업
+  else if (ksic2 === '39') baseDensity = 118; // 환경 정화 및 복원업
   else if (ksic2 === '55') baseDensity = totalEmp >= 200 ? 188 : (isCampLodging || /고우헌|언커먼/.test(String(slotData.companyName || '')) ? 136 : 168); // 숙박업(호텔·모텔·리조트·캠핑)
   else if (ksic2 === '56') baseDensity = 245; // 음식점·카페
+  else if (ksic2 === '58') baseDensity = 116; // 출판업(서적·SW·게임 개발·공급)
+  else if (ksic2 === '59') baseDensity = 134; // 영상·오디오 기록물 제작 및 배급업(편집·스튜디오 장비)
+  else if (ksic2 === '62') baseDensity = 126; // 컴퓨터 프로그래밍, 시스템 통합 및 관리업
+  else if (ksic2 === '63') baseDensity = 124; // 정보서비스업(데이터·포털·호스팅·플랫폼)
+  else if (ksic2 === '64') baseDensity = /은행|신용협동조합|신협|금고|농협|수협/.test(String(slotData.companyName || '')) ? 128 : 112; // 금융업(영업점·사무실)
+  else if (ksic2 === '66') baseDensity = 108; // 금융 및 보험 관련 서비스업
   else if (ksic2 === '86') baseDensity = 200; // 요양병원·의료기관
   else if (ksic2 === '47' || ksic2 === '45') baseDensity = 172; // 판매·전시장·소매 매장
   else if (ksic2 === '91') baseDensity = 148; // 피트니스·골프·실내체육시설
@@ -550,12 +636,37 @@ export function buildCommercialSurveyPlan(slotData = {}) {
     elecLightPct = randInt(22, 29, 53);
     elecPowerPct = randInt(6, 11, 54);
     elecEtcLabel = '매장기기';
+  } else if (ksic2 === '59') {
+    elecHeatPct = randInt(22, 29, 51);
+    elecCoolPct = randInt(24, 31, 52);
+    elecLightPct = randInt(16, 22, 53);
+    elecPowerPct = randInt(5, 10, 54);
+    const videoLabels = ['영상 편집장비', '편집 및 사무기기', '촬영 및 편집장비', '음향 편집장비', '제작 장비 및 PC'];
+    elecEtcLabel = videoLabels[randInt(0, videoLabels.length - 1, 56)];
+  } else if (ksic2 === '62' || ksic2 === '63' || ksic2 === '58') {
+    elecHeatPct = randInt(23, 31, 51);
+    elecCoolPct = randInt(24, 31, 52);
+    elecLightPct = randInt(15, 21, 53);
+    elecPowerPct = randInt(5, 10, 54);
+    const itLabels = ['PC 및 사무기기', '컴퓨터 등 사무기기', '사무용 전산기기', '전산 및 사무기기', '사무기기', 'OA 및 전산장비'];
+    elecEtcLabel = itLabels[randInt(0, itLabels.length - 1, 56)];
+  } else if (ksic2 === '64' || ksic2 === '66') {
+    elecHeatPct = randInt(26, 34, 51);
+    elecCoolPct = randInt(24, 31, 52);
+    elecLightPct = randInt(17, 23, 53);
+    elecPowerPct = randInt(5, 11, 54);
+    const finLabels = ['사무기기', 'PC 및 사무기기', '전산 및 사무기기', 'OA기기', '컴퓨터 및 사무용기기'];
+    elecEtcLabel = finLabels[randInt(0, finLabels.length - 1, 56)];
   } else {
     elecHeatPct = randInt(27, 36, 51);
     elecCoolPct = randInt(23, 31, 52);
     elecLightPct = randInt(16, 24, 53);
     elecPowerPct = randInt(5, 12, 54);
-    elecEtcLabel = '사무기기';
+    const officeLabels = ['사무기기', 'PC 및 사무기기', 'OA기기', '컴퓨터 등 사무기기'];
+    elecEtcLabel = officeLabels[randInt(0, officeLabels.length - 1, 56)];
+  }
+  if (slotData.elecEtcLabel && String(slotData.elecEtcLabel).trim()) {
+    elecEtcLabel = String(slotData.elecEtcLabel).trim();
   }
   let elecEtcPct = 100 - (elecHeatPct + elecCoolPct + elecPowerPct + elecLightPct);
   if (elecEtcPct < 5) {
@@ -590,7 +701,7 @@ export function buildCommercialSurveyPlan(slotData = {}) {
   const departmentName = isCeoRespondent
     ? (rawDept || '대표자')
     : ((rawDept && rawDept !== '대표자') ? rawDept : (isLodging && totalEmp >= 10 ? '시설관리팀' : '관리팀'));
-  const emailLocal = `biz${uidNum}`;
+  const emailLocal = slotData.respondentEmailMode === 'uid_based' ? `biz${uidNum}` : '9999999';
 
   return {
     isBuildingManager,
@@ -601,6 +712,7 @@ export function buildCommercialSurveyPlan(slotData = {}) {
     regularEmp,
     otherEmp,
     maleRegular,
+    maleOther,
     maleTotal,
     ksic2,
     workMonths,
@@ -620,6 +732,8 @@ export function buildCommercialSurveyPlan(slotData = {}) {
     repSpaceAvgM2,
     repSpaceRatio,
     ledCount,
+    fluorescentCount,
+    halogenCount,
     b6Codes,
     monthlyElecKwh,
     elecHeatPct,
@@ -1355,9 +1469,9 @@ export async function runHrcEnergyBizSurvey(options = {}) {
         }
         if (cv === 'q1770') {
           setVal(document.querySelector('#OpenList_q1770_op1_'), bizPlan.ledCount);
-          setVal(document.querySelector('#OpenList_q1770_op2_'), '0');
-          setVal(document.querySelector('#OpenList_q1770_op3_'), '0');
-          return `q1770: LED=${bizPlan.ledCount}개`;
+          setVal(document.querySelector('#OpenList_q1770_op2_'), bizPlan.fluorescentCount || 0);
+          setVal(document.querySelector('#OpenList_q1770_op3_'), bizPlan.halogenCount || 0);
+          return `q1770: LED=${bizPlan.ledCount}개, 형광등=${bizPlan.fluorescentCount || 0}개, 할로겐=${bizPlan.halogenCount || 0}개`;
         }
         if (cv === 'q1780') {
           clk(document.querySelector('#q1780_2')); // 2: 스마트LED 보유 안함
