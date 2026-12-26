@@ -1324,7 +1324,7 @@ async function findAndStartRespondentSlot({
           directSurveyUrl = '';
         }
 
-        // 완료 상태 먼저 확인 (상태 코드 COMPLETE 또는 완료 텍스트 + 시작 버튼 없음)
+        // 완료 상태 먼저 확인 (상태 코드 COMPLETE 또는 완료 텍스트 — 2순위 Y좌표 탐색 시 인접 아랫행 버튼 오클릭 원천 차단!)
         const compCode = String(rowObj.COMPLETE || '').toUpperCase();
 
         // 1순위: 동일 행(rowEl) 내부의 실제 <button> / <a> / <input> 요소만 탐색 (span/div 상태셀 배제!)
@@ -1338,12 +1338,16 @@ async function findAndStartRespondentSlot({
           realRowControls[0] ||
           null;
 
-        // 2순위: 우측 고정 열 분리 테이블 구조인 경우 tbody 내 실제 <button>/<a>만 Y좌표 정렬 매칭
+        if (!matchedBtn && (compCode === 'COMPLETE' || cells.includes('COMPLETE') || cells.includes('완료'))) {
+          return { found: true, hasBtn: false, alreadyDone: true, rowText: fullText.slice(0, 160) };
+        }
+
+        // 2순위: 우측 고정 열 분리 테이블 구조인 경우 tbody 내 실제 <button>/<a>만 동일 행 Y좌표(0.35행 이내) 정렬 매칭
         if (!matchedBtn) {
           rowEl.scrollIntoView({ block: 'center', inline: 'nearest' });
           const rowRect = rowEl.getBoundingClientRect();
           const rowMidY = rowRect.top + rowRect.height / 2;
-          const tolerance = Math.max(20, rowRect.height * 0.65);
+          const tolerance = Math.max(8, rowRect.height * 0.35);
           const tbodyBtns = Array.from(
             document.querySelectorAll('table tbody button, table tbody a, .fixed-right button, [role="gridcell"] button')
           ).filter(el => {
@@ -1374,7 +1378,7 @@ async function findAndStartRespondentSlot({
           };
         }
 
-        if (compCode === 'COMPLETE' || cells.includes('COMPLETE') || cells.includes('완료') || (/\b완료\b/.test(fullText) && !directSurveyUrl)) {
+        if (/\b완료\b/.test(fullText) && !directSurveyUrl) {
           return { found: true, hasBtn: false, alreadyDone: true, rowText: fullText.slice(0, 160) };
         }
 

@@ -2748,25 +2748,31 @@ export function registerExecutionRoutes({
           : (isRelimForestry
             ? latestQuotaDb.filter(b => b.effectiveRole === '선정(유효)' || b.effectiveRole === '예비(선정대체)')
             : latestQuotaDb);
-        const allQuotasFinished = checkPool.length > 0 && checkPool.every(b =>
-          b.isClosedBiz ||
-          b.quotaStatus === 'excluded' ||
-          String(b.status || '').includes('인원초과') ||
-          b.quotaStatus === 'completed' ||
-          b.quotaStatus === 'pilot_done' ||
-          b.status === '완료' ||
-          b.status === '조사완료' ||
-          b.substitutedByUid ||
-          String(b.quotaStatus || '').includes('98%') ||
-          String(b.quotaStatus || '').includes('99%') ||
-          String(b.status || '').includes('98%') ||
-          String(b.status || '').includes('99%')
-        );
+        const allQuotasFinished = checkPool.length > 0 && checkPool.every(b => {
+          const qs = String(b.quotaStatus || '').trim();
+          const st = String(b.status || '').trim();
+          if (qs === 'pilot_done' || /완료직전|검증대기|동의서대기|98%|99%/.test(st) || /98%|99%/.test(qs)) {
+            return false;
+          }
+          return (
+            b.isClosedBiz ||
+            qs === 'excluded' ||
+            st.includes('인원초과') ||
+            qs === 'completed' ||
+            st === '완료' ||
+            st === '조사완료' ||
+            b.surveyCompleted === true ||
+            Boolean(b.substitutedByUid)
+          );
+        });
         const nextCampaignStatus = allQuotasFinished ? 'completed' : 'ready';
 
         finishCampaignTask(campaign.id);
         clearCampaignStoppedFlag(campaign.id);
-        CampaignStore.updateCampaign(campaign.id, { status: nextCampaignStatus });
+        CampaignStore.updateCampaign(campaign.id, {
+          status: nextCampaignStatus,
+          ...(nextCampaignStatus !== 'completed' ? { completedAt: null } : {})
+        });
         if (haltedByBlock) {
           logger.warn(`🛑 [선택 배치 일시중단] 캠페인 "${campaign.title}" 배치 진행 중 문항 검증 막힘이 감지되어 안전하게 중단되었습니다. (원인 확인 후 재가동 가능)`);
           logger.broadcast({

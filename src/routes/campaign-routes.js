@@ -92,12 +92,33 @@ export function registerCampaignRoutes({
       });
     });
 
+    const hasPendingPreCompletionQuotas = (camp) => {
+      if (!camp || camp.manualCompleted || !Array.isArray(camp.quotaDatabase) || camp.quotaDatabase.length === 0) {
+        return false;
+      }
+      const pool = camp.surveyType === 'hrc_energy'
+        ? camp.quotaDatabase.filter(b => b && b.selectionType === '선정')
+        : (camp.surveyType === 'relim_forestry'
+          ? camp.quotaDatabase.filter(b => b && (b.effectiveRole === '선정(유효)' || b.effectiveRole === '예비(선정대체)'))
+          : camp.quotaDatabase);
+      return pool.some(b => {
+        if (!b || b.isClosedBiz || b.substitutedByUid) return false;
+        const qs = String(b.quotaStatus || '').trim();
+        const st = String(b.status || '').trim();
+        if (qs === 'excluded' || st.includes('인원초과')) return false;
+        return qs === 'pilot_done' || /완료직전|검증대기|동의서대기|98%|99%/.test(st) || /98%|99%/.test(qs);
+      });
+    };
+
     const campaigns = CampaignStore.withDeferredFlush(() =>
       CampaignStore.getAllCampaigns().map(camp => {
         const liveTask = activeMap.get(camp.id) || null;
         if (!liveTask && camp.status === 'running') {
           CampaignStore.updateCampaign(camp.id, { status: 'ready' });
           camp = { ...camp, status: 'ready' };
+        } else if (!liveTask && camp.status === 'completed' && hasPendingPreCompletionQuotas(camp)) {
+          CampaignStore.updateCampaign(camp.id, { status: 'ready', completedAt: null });
+          camp = { ...camp, status: 'ready', completedAt: null };
         }
         if (includeFullQuota) {
           return {
@@ -145,13 +166,28 @@ export function registerCampaignRoutes({
           }
         });
       }
-      if (fixedStaleRunning || campaign.status === 'running') {
-        const nextStatus = (campaign.status === 'running') ? 'ready' : campaign.status;
+      const prematureCompleted =
+        campaign.status === 'completed' &&
+        !campaign.manualCompleted &&
+        Array.isArray(campaign.quotaDatabase) &&
+        campaign.quotaDatabase.some(b => {
+          if (!b || b.isClosedBiz || b.substitutedByUid) return false;
+          if (campaign.surveyType === 'hrc_energy' && b.selectionType !== '선정') return false;
+          if (campaign.surveyType === 'relim_forestry' && b.effectiveRole !== '선정(유효)' && b.effectiveRole !== '예비(선정대체)') return false;
+          const qs = String(b.quotaStatus || '').trim();
+          const st = String(b.status || '').trim();
+          if (qs === 'excluded' || st.includes('인원초과')) return false;
+          return qs === 'pilot_done' || /완료직전|검증대기|동의서대기|98%|99%/.test(st) || /98%|99%/.test(qs);
+        });
+      if (fixedStaleRunning || campaign.status === 'running' || prematureCompleted) {
+        const nextStatus = (campaign.status === 'running' || prematureCompleted) ? 'ready' : campaign.status;
         CampaignStore.updateCampaign(campaign.id, {
           quotaDatabase: campaign.quotaDatabase,
-          status: nextStatus
+          status: nextStatus,
+          ...(prematureCompleted ? { completedAt: null } : {})
         });
         campaign.status = nextStatus;
+        if (prematureCompleted) campaign.completedAt = null;
       }
     }
 
