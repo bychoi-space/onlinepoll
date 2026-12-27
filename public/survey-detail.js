@@ -56,6 +56,7 @@ import {
   renderHrcStep3MainUsePanel,
   getHrcItemMainUse,
   isHrcItemDone,
+  isHrcItemExcluded,
   hasHrcPhone,
   renderKonaQuotaTable,
   renderMetrixQuotaTable,
@@ -70,7 +71,7 @@ import {
   renderDisabilityQuotaTable,
   renderDigitalLiteracy6699QuotaTable,
   renderNuacPeaceInterviewTable
-} from './modules/quota-table-renderers.js?v=20261222_hrc_701341_v1';
+} from './modules/quota-table-renderers.js?v=20261227_hrc_dup_gate_v1';
 import { renderPublicLangBlueprint } from './modules/blueprint-public-lang.js?v=20261216_public_lang_v6';
 import { renderDisabilityBlueprint } from './modules/blueprint-disability.js?v=20261207_dis_v2';
 import { renderDigitalLiteracyBlueprint } from './modules/blueprint-digital-literacy.js?v=20261209_lit6699_v1';
@@ -4066,7 +4067,7 @@ async function initSurveyDetailPage() {
         const hasMixedPhones = fullDb.some(it => it?.selectionType === '선정' && !hasHrcPhone(it));
         fullDb.forEach((item, idx) => {
           const seq = Number(item.index || item.seq || (idx + 1));
-          if (!isHrcItemDone(item) && item.selectionType === '선정' && (!hasMixedPhones || hasHrcPhone(item))) {
+          if (!isHrcItemDone(item) && !isHrcItemExcluded(item) && item.selectionType === '선정' && (!hasMixedPhones || hasHrcPhone(item))) {
             checkedHrcSeqs.add(seq);
           }
         });
@@ -5835,9 +5836,9 @@ async function initSurveyDetailPage() {
                       || quotaDb.find(b => b.quotaStatus !== 'completed' && b.status !== '조사완료')
                       || quotaDb[0])
                     : (isHrcEnergy
-                      ? (quotaDb.find((b, idx) => checkedHrcSeqs.has(Number(b.index || b.seq || (idx + 1))) && !isHrcItemDone(b))
-                        || quotaDb.find(b => b.selectionType === '선정' && !isHrcItemDone(b))
-                        || quotaDb.find(b => !isHrcItemDone(b))
+                      ? (quotaDb.find((b, idx) => checkedHrcSeqs.has(Number(b.index || b.seq || (idx + 1))) && !isHrcItemDone(b) && !isHrcItemExcluded(b))
+                        || quotaDb.find(b => b.selectionType === '선정' && !isHrcItemDone(b) && !isHrcItemExcluded(b))
+                        || quotaDb.find(b => !isHrcItemDone(b) && !isHrcItemExcluded(b))
                         || quotaDb[0])
                       : ((isKona || isGlobalriLiteracy)
                         ? (quotaDb.find(b => b.quotaStatus !== 'completed' && b.status !== '완료') || quotaDb[0])
@@ -6236,9 +6237,9 @@ async function initSurveyDetailPage() {
     } else if (isHrcEnergy) {
       const indexedActive = quotaDb
         .map((b, idx) => ({ item: b, seq: Number(b.index || b.seq || (idx + 1)) }))
-        .filter(r => !isHrcItemDone(r.item));
+        .filter(r => !isHrcItemDone(r.item) && !isHrcItemExcluded(r.item));
       if (indexedActive.length === 0) {
-        alert('실행할 미완료 건물 쿼터가 없습니다. (모든 대상 설문이 이미 완료되었습니다)');
+        alert('실행 가능한 미완료 건물 쿼터가 없습니다. (완료되었거나 번호중복 제외 상태입니다)');
         return;
       }
       const checkedRows = indexedActive.filter(r => checkedHrcSeqs.has(r.seq));

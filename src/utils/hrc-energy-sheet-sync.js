@@ -551,7 +551,8 @@ export async function syncHrcEnergyCampaignFromGoogleSheet({
       const importedItems = importedJson.data || importedJson.items || [];
       const runtimeMap = new Map((campaign.quotaDatabase || []).map(q => [String(q.uid || '').trim(), q]));
       nextQuotaDb = importedItems.map((it, idx) => {
-        const rt = runtimeMap.get(String(it.uid || '').trim()) || {};
+        const rt = { ...(runtimeMap.get(String(it.uid || '').trim()) || {}) };
+        delete rt.phoneDuplicateWarning;
         const isDone =
           it.quotaStatus === 'completed' ||
           rt.quotaStatus === 'completed' ||
@@ -564,8 +565,8 @@ export async function syncHrcEnergyCampaignFromGoogleSheet({
           index: idx + 1,
           seq: it.seq || idx + 1,
           phone: formattedPhone,
-          status: isDone ? '완료' : (it.status || rt.status || '대기'),
-          quotaStatus: isDone ? 'completed' : (it.quotaStatus || rt.quotaStatus || 'ready'),
+          status: isDone ? '완료' : (it.status || '대기'),
+          quotaStatus: isDone ? 'completed' : (it.quotaStatus || 'ready'),
           progress: isDone ? '100%' : (it.progress || rt.progress || '0%'),
           capturedSteps: Array.isArray(rt.capturedSteps) && rt.capturedSteps.length > 0 ? rt.capturedSteps : (it.capturedSteps || []),
           giftSigned: Boolean(it.giftSigned || rt.giftSigned),
@@ -632,6 +633,65 @@ export async function syncHrcEnergyCampaignFromGoogleSheet({
       }
     }
 
+    // [Zero-Duplicate Phone Gate] 실시간 런타임 타 캠페인(allCampaigns) 및 동일 캠페인 내 중복 전화번호 미실행 행 전수 격리
+    if (Array.isArray(nextQuotaDb) && nextQuotaDb.length > 0) {
+      const runtimeCrossOwners = new Map();
+      const ownUidSet = new Set(nextQuotaDb.map(it => String(it?.uid || '').trim()));
+      for (const otherCamp of (allCampaigns || [])) {
+        if (!otherCamp || otherCamp.surveyType !== 'hrc_energy' || otherCamp.id === campaign.id) continue;
+        for (const row of (otherCamp.quotaDatabase || [])) {
+          const rUid = String(row?.uid || '').trim();
+          if (!rUid || ownUidSet.has(rUid)) continue;
+          const digits = normalizePhoneDigits(row?.phone);
+          if (digits.length < 8) continue;
+          const isRowActive =
+            row.quotaStatus !== 'excluded' && (
+              row.selectionType === '선정' ||
+              row.quotaStatus === 'completed' ||
+              row.status === '완료' ||
+              (row.progress && row.progress !== '0%')
+            );
+          if (!isRowActive) continue;
+          if (!runtimeCrossOwners.has(digits)) {
+            const oAcc = otherCamp.loginId || row.surveyorId || '';
+            const oName = otherCamp.surveyorName || row.surveyorName || '';
+            const eName = row.buildingName || row.companyName || rUid;
+            runtimeCrossOwners.set(digits, `${oAcc}${oName ? `(${oName})` : ''} [${rUid}] ${eName}`);
+          }
+        }
+      }
+
+      const internalWinner = new Map();
+      for (const it of nextQuotaDb) {
+        const digits = normalizePhoneDigits(it.phone);
+        if (digits.length < 8) continue;
+        const isDone = it.quotaStatus === 'completed' || it.status === '완료';
+        const cur = internalWinner.get(digits);
+        if (!cur || (!cur.isDone && isDone)) {
+          internalWinner.set(digits, { seq: it.seq, name: it.buildingName || it.companyName, isDone });
+        }
+      }
+
+      for (const it of nextQuotaDb) {
+        const isDone = it.quotaStatus === 'completed' || it.status === '완료';
+        if (isDone) continue;
+        const digits = normalizePhoneDigits(it.phone);
+        if (digits.length < 8) continue;
+        const crossOwner = runtimeCrossOwners.get(digits);
+        const intWin = internalWinner.get(digits);
+        const isIntDup = intWin && intWin.seq !== it.seq;
+        if (crossOwner || isIntDup) {
+          it.quotaStatus = 'excluded';
+          it.status = '번호중복 제외(확인필요)';
+          it.phoneDuplicateWarning = it.phoneDuplicateWarning || (
+            crossOwner
+              ? `기존 조사 중복: ${crossOwner}`
+              : `동일 탭 #${intWin.seq}(${intWin.name}) 중복`
+          );
+        }
+      }
+    }
+
     // 변경 감지 (이름/전화번호 변경 건 및 신규 추가 건)
     const changedContactItems = [];
     const changeDetails = [];
@@ -672,15 +732,16 @@ export async function syncHrcEnergyCampaignFromGoogleSheet({
       }
     }
 
-    // 변경된 연락처·이름이 있으면 TAPI(AnswerInfo 및 완료건 본설문 q90020_r1)에도 즉시 반영 (TAPI 오프라인/에너지총조사.com 전환 시에는 DB 동기화 성공 보존)
+    // 변경된 연락처·이름이 있으면 TAPI에도 반영 (에너지총조사.com 참여번호 직결 캠페인 또는 비숫자 loginId는 TAPI 호출 생략)
     let tapiSyncResult = { syncedCount: 0, results: [] };
-    if (pushToTapi && changedContactItems.length > 0) {
+    const isTapiEligible = /^\d{6}$/.test(loginId) && changedContactItems.some(it => !it.participationCode);
+    if (pushToTapi && changedContactItems.length > 0 && isTapiEligible) {
       try {
         tapiSyncResult = await pushChangedContactsToTapi({
           loginId,
           loginPw,
           isCommercial,
-          targets: changedContactItems,
+          targets: changedContactItems.filter(it => !it.participationCode),
           onProgress
         });
       } catch (tapiErr) {

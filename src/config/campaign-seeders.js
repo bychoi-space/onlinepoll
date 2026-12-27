@@ -283,6 +283,28 @@ export function seedInitialCampaigns({
         },
         title: '2025년 기준 에너지총조사 [건물 · 시트8] - 송춘희·김재순 외 통합 28건 (의료 4 · 업무 5 · 문화및집회 10 · 방송통신 9 · 7~10분 차등 페이싱)',
         description: '에너지총조사.com 참여번호(HXX-8XX-XXX) 직결 건물 부문 조사 · 시트2 [시트8] 선정 9건(의료4·업무5) + 예비 미입력 19건(문화및집회10·방송통신9 · 예11 843016 교체 반영) = 총 28건 (본표본 17 + 예비표본 11 · 설문별 7분~10분 차등 분산 페이싱 적용)'
+      },
+      {
+        id: 'camp_hrc_energy_kangyoungmi_15',
+        loginId: 'kangyoungmi_15',
+        surveyorName: '강영미',
+        filePrefix: 'quota_hrc_energy_2025_kangyoungmi_15_건물추가15부',
+        googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
+        googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=2050883013#gid=2050883013',
+        requirePhone: false,
+        hrcEnergyPolicy: {
+          preserveExistingInputs: true,
+          prioritizeSelectedOverReplacement: true,
+          pacingMode: 'human',
+          buildingTargetLoiMinutes: 8.5,
+          buildingMinLoiMinutes: 7.0,
+          buildingMaxLoiMinutes: 10.0,
+          commercialTargetLoiMinutes: 8.5,
+          interSurveyDelayMinSec: 10,
+          interSurveyDelayMaxSec: 24
+        },
+        title: '2025년 기준 에너지총조사 [건물 · 시트2] - 강영미 추가 15건 (서울 8 · 경기 고양 7 · 일반 상업건물 · 7~10분 차등 페이싱)',
+        description: '에너지총조사.com 참여번호(HXX-8XX-XXX) 직결 건물 부문 조사 · 시트2 [강영미 건물추가(15부)] 서울 8건(강서2·강동4·관악2) + 경기 고양시 덕양구 7건 = 일반 상업건물 선정 15건 (7~10분 차등 분산 페이싱 · 번호중복 사전 격리 및 [시트➔DB 반영] 원클릭 동기화 지원)'
       }
     ];
 
@@ -545,6 +567,18 @@ export function seedInitialCampaigns({
               target.progress = '100%';
               target.surveyCompleted = '완료';
               needUpdate = true;
+            } else if (target.quotaStatus !== 'completed' && target.status !== '완료') {
+              if (qItem.quotaStatus === 'excluded' && (target.quotaStatus !== 'excluded' || target.status !== qItem.status)) {
+                target.quotaStatus = 'excluded';
+                target.status = qItem.status || '번호중복 제외(확인필요)';
+                target.phoneDuplicateWarning = qItem.phoneDuplicateWarning || '';
+                needUpdate = true;
+              } else if (qItem.quotaStatus === 'ready' && target.quotaStatus === 'excluded') {
+                target.quotaStatus = 'ready';
+                target.status = '대기';
+                delete target.phoneDuplicateWarning;
+                needUpdate = true;
+              }
             }
           }
           if (needUpdate) {

@@ -2824,8 +2824,11 @@ export function registerExecutionRoutes({
     }
 
     if (targetBiz.isClosedBiz || String(targetBiz.bizStatus || '').includes('폐업') || targetBiz.quotaStatus === 'excluded') {
+      const isPhoneDup = /번호중복/.test(String(targetBiz.status || '')) || Boolean(targetBiz.phoneDuplicateWarning);
       return res.status(400).json({
-        error: `[폐업 제외 대상] "${targetBiz.companyName}" (사업자번호: ${targetBiz.bizNumber || '-'})는 폐업 제외 대상이므로 설문 입력을 진행할 수 없습니다.`
+        error: isPhoneDup
+          ? `[중복 전화번호 제외 대상] "${targetBiz.buildingName || targetBiz.companyName}" (${targetBiz.phone || '-'})는 기존 조사와 전화번호가 중복되어 사전 격리되었습니다. 구글 시트에서 번호를 수정한 뒤 [시트➔DB 반영]을 눌러주세요.`
+          : `[폐업/제외 대상] "${targetBiz.companyName || targetBiz.buildingName}" (사업자번호: ${targetBiz.bizNumber || '-'})는 제외 대상이므로 설문 입력을 진행할 수 없습니다.`
       });
     }
 

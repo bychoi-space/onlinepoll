@@ -1209,6 +1209,10 @@ export function isHrcItemDone(item) {
   return item?.quotaStatus === 'completed' || item?.status === '완료' || Boolean(item?.substitutedByUid);
 }
 
+export function isHrcItemExcluded(item) {
+  return item?.quotaStatus === 'excluded' || /번호중복/.test(String(item?.status || ''));
+}
+
 export function hasHrcPhone(item) {
   return String(item?.phone || '').replace(/\D/g, '').length >= 8;
 }
@@ -1225,6 +1229,7 @@ export function computeHrcMainUseStats(db = []) {
         total: 0,
         selTotal: 0,
         selDone: 0,
+        selExcluded: 0,
         selPending: 0,
         selPhonePending: 0,
         allPending: 0,
@@ -1235,17 +1240,19 @@ export function computeHrcMainUseStats(db = []) {
     }
     const st = statsMap.get(useName);
     const done = isHrcItemDone(item);
+    const excluded = isHrcItemExcluded(item);
     const isSel = (item.selectionType === '선정');
     const phoneOk = !hasMixedPhoneRows || hasHrcPhone(item);
     st.total++;
     st.allSeqs.push(seq);
-    if (!done) {
+    if (!done && !excluded) {
       st.allPending++;
       st.allPendingSeqs.push(seq);
     }
     if (isSel) {
       st.selTotal++;
       if (done) st.selDone++;
+      else if (excluded) st.selExcluded++;
       else {
         st.selPending++;
         if (phoneOk) st.selPhonePending++;
@@ -1316,7 +1323,8 @@ export function renderHrcEnergyQuotaTable({
     item,
     seq: Number(item.index || item.seq || (idx + 1)),
     useName: getHrcItemMainUse(item),
-    done: isHrcItemDone(item)
+    done: isHrcItemDone(item),
+    excluded: isHrcItemExcluded(item)
   }));
 
   // 캠페인 변경 등으로 존재하지 않는 주용도가 남아있으면 정리
@@ -1331,21 +1339,21 @@ export function renderHrcEnergyQuotaTable({
     : indexedDb.filter(r => selectedHrcMainUses.has(r.useName));
 
   const selectedItems = indexedDb.filter(r => r.item.selectionType === '선정');
-  const selectedUncompleted = selectedItems.filter(r => !r.done);
-  const selectedDone = selectedItems.length - selectedUncompleted.length;
+  const selectedDone = selectedItems.filter(r => r.done).length;
+  const selectedUncompleted = selectedItems.filter(r => !r.done && !r.excluded);
 
   const hasMixedPhoneRows = indexedDb.some(r => r.item?.selectionType === '선정' && !hasHrcPhone(r.item));
-  const visibleSelUncompleted = visibleIndexed.filter(r => r.item.selectionType === '선정' && !r.done);
+  const visibleSelUncompleted = visibleIndexed.filter(r => r.item.selectionType === '선정' && !r.done && !r.excluded);
   const visibleSelPhoneReady = visibleSelUncompleted.filter(r => hasHrcPhone(r.item));
-  const visibleSelAll = visibleIndexed.filter(r => r.item.selectionType === '선정');
-  const visibleUncompletedAll = visibleIndexed.filter(r => !r.done);
+  const visibleSelAll = visibleIndexed.filter(r => r.item.selectionType === '선정' && !r.excluded);
+  const visibleUncompletedAll = visibleIndexed.filter(r => !r.done && !r.excluded);
 
-  const actionableCheckedCount = indexedDb.filter(r => !r.done && checkedHrcSeqs.has(r.seq)).length;
+  const actionableCheckedCount = indexedDb.filter(r => !r.done && !r.excluded && checkedHrcSeqs.has(r.seq)).length;
   const activeUseSummaryLabel = isAllUsesMode
     ? '전체 용도'
     : Array.from(selectedHrcMainUses).join(', ');
   const gsheetUrl = googleSheetUrl || (
-    (/_s2$|_lodging$|_(?:701502|701498|701500|701501|700832|700610|700199|701341)$/.test(String(campId || '')))
+    (/_s2$|_lodging$|_(?:701502|701498|701500|701501|700832|700610|700199|701341|kangyoungmi_15)$/.test(String(campId || '')))
       ? 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit'
       : 'https://docs.google.com/spreadsheets/d/1YW66qD-j8OHC7NyNWItVhmFDWBmt5jsOwSTOEr7wtm0/edit?gid=1994985141#gid=1994985141'
   );
@@ -1369,16 +1377,16 @@ export function renderHrcEnergyQuotaTable({
           </button>
           ${useStats.map(st => {
             const isAct = selectedHrcMainUses.has(st.useName);
-            const allDone = (st.selTotal > 0 ? st.selPending === 0 : st.allPending === 0);
+            const allDone = (st.selTotal > 0 ? (st.selPending === 0 && st.selExcluded === 0) : st.allPending === 0);
             const badgeText = allDone
               ? `완료 ${st.selDone}/${st.selTotal}`
-              : `선정잔여 ${st.selPending}/${st.selTotal}`;
+              : `선정잔여 ${st.selPending}/${st.selTotal}${st.selExcluded > 0 ? ` (중복제외 ${st.selExcluded})` : ''}`;
             return `
               <button
                 type="button"
                 class="hrc-use-chip ${isAct ? 'is-active' : ''} ${allDone ? 'is-all-done' : ''}"
                 data-hrc-use="${escapeHtml(st.useName)}"
-                title="${escapeHtml(st.useName)} (전체 ${st.total}건 · 선정 ${st.selTotal}건 중 미완료 ${st.selPending}건) — 클릭 시 해당 용도 선택/복수선택 및 자동 체크"
+                title="${escapeHtml(st.useName)} (전체 ${st.total}건 · 선정 ${st.selTotal}건 중 실행가능 ${st.selPending}건${st.selExcluded > 0 ? ` · 번호중복 제외 ${st.selExcluded}건` : ''}) — 클릭 시 해당 용도 선택/복수선택 및 자동 체크"
               >
                 ${isAct ? '<i class="fa-solid fa-check"></i>' : (allDone ? '<i class="fa-solid fa-circle-check"></i>' : '')}
                 <span>${escapeHtml(st.useName)}</span>
@@ -1431,7 +1439,7 @@ export function renderHrcEnergyQuotaTable({
             type="button"
             id="btn-hrc-sync-gsheet"
             class="btn-pill btn-pill-secondary btn-pill-small font-bold"
-            title="구글 시트에서 수정한 이름·전화번호·가이드를 캠페인 DB 및 TAPI 서버에 즉시 반영하고 중복 연락처를 검사합니다"
+            title="구글 시트에서 수정한 이름·전화번호·가이드를 캠페인 DB에 즉시 반영하고 중복 연락처를 재검사합니다"
           >
             <i class="fa-solid fa-arrows-rotate text-primary-color"></i> 시트➔DB 반영
           </button>
@@ -1443,17 +1451,20 @@ export function renderHrcEnergyQuotaTable({
     `;
   }
 
-  quotaTableBody.innerHTML = visibleIndexed.map(({ item, seq }) => {
-    const isChecked = checkedHrcSeqs.has(seq);
+  quotaTableBody.innerHTML = visibleIndexed.map(({ item, seq, excluded }) => {
+    const isChecked = !excluded && checkedHrcSeqs.has(seq);
     const st = item.quotaStatus || item.status || 'ready';
     const prog = item.progress || (st === 'completed' || st === '완료' ? '100%' : '0%');
     let statusHtml = `<span class="badge-status ready">대기 (${escapeHtml(prog)})</span>`;
 
     if (st === '완료' || st === 'completed') {
-      const giftTag = item.giftSigned !== false
+      const showGiftTag = Boolean(item.giftSigned) || (!item.participationCode && item.giftSigned !== false);
+      const giftTag = showGiftTag
         ? `<div style="margin-top:3px;"><span class="badge-tag-tunable" style="padding:1px 6px;font-size:10.5px;" title="${escapeHtml(item.giftStyleLabel || '신세계상품권 5,000원 · 응답자 성명 8종 필체 서명 완료')}"><i class="fa-solid fa-signature"></i> 신세계 5천원 서명완료</span></div>`
         : '';
       statusHtml = `<span class="badge-status success"><i class="fa-solid fa-check-double"></i> 100% 조사완료</span>${giftTag}`;
+    } else if (excluded) {
+      statusHtml = `<span class="badge-status error" title="${escapeHtml(item.phoneDuplicateWarning || '기존 에너지총조사 전화번호 중복 — 시트에서 번호 수정 후 [시트➔DB 반영]을 눌러주세요')}"><i class="fa-solid fa-ban"></i> 번호중복 제외(확인필요)</span>`;
     } else if (st === '진행중' || st === 'running') {
       statusHtml = `<span class="badge-status running"><i class="fa-solid fa-spinner fa-spin"></i> 진행중 (${escapeHtml(prog)})</span>`;
     } else if (st === 'pilot_done') {
@@ -1521,9 +1532,9 @@ export function renderHrcEnergyQuotaTable({
          </div>`;
 
     return `
-      <tr data-row-idx="${seq}" class="${isChecked ? 'globalri-row-checked' : ''}" style="${isSel ? '' : 'opacity: 0.86;'}">
+      <tr data-row-idx="${seq}" class="${isChecked ? 'globalri-row-checked' : ''}" style="${excluded ? 'background:#fef2f2; opacity:0.82;' : (isSel ? '' : 'opacity: 0.86;')}">
         <td class="text-center">
-          <input type="checkbox" class="cb-hrc-quota-row" data-seq="${seq}" data-uid="${escapeHtml(uidStr)}" ${isChecked ? 'checked' : ''} style="width: 17px; height: 17px; cursor: pointer; accent-color: #2563eb;" />
+          <input type="checkbox" class="cb-hrc-quota-row" data-seq="${seq}" data-uid="${escapeHtml(uidStr)}" ${isChecked ? 'checked' : ''} ${excluded ? 'disabled' : ''} style="width: 17px; height: 17px; cursor: ${excluded ? 'not-allowed' : 'pointer'}; accent-color: #2563eb;" />
         </td>
         <td class="text-center font-mono font-bold">${seq}</td>
         <td class="text-center">${selBadge}</td>
@@ -1546,6 +1557,7 @@ export function renderHrcEnergyQuotaTable({
         <td class="text-center">
           <div><strong>${escapeHtml(item.contactName || item.ceoName || '-')}</strong></div>
           <div class="font-mono font-caption">${hasHrcPhone(item) ? escapeHtml(item.phone) : '<span style="color:#dc2626;font-weight:700;">연락처 미기입</span>'}</div>
+          ${item.phoneDuplicateWarning ? `<div class="font-caption" style="color:#dc2626; font-weight:700; margin-top:2px;">⚠️ ${escapeHtml(item.phoneDuplicateWarning)}</div>` : ''}
         </td>
         <td class="text-center">
           <a href="${escapeHtml(infoUrl)}" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-secondary btn-pill-small" title="${item.participationCode ? `에너지총조사.com 참여번호(${escapeHtml(item.participationCode)}) 입력창 열기` : '한국리서치 TAPI 기본정보 페이지 열기'}">
@@ -1563,19 +1575,19 @@ export function renderHrcEnergyQuotaTable({
       ? indexedDb
       : indexedDb.filter(r => selectedHrcMainUses.has(r.useName));
     targetRows.forEach(r => {
-      if (r.item.selectionType === '선정' && !r.done && (!hasMixedPhoneRows || hasHrcPhone(r.item))) {
+      if (r.item.selectionType === '선정' && !r.done && !r.excluded && (!hasMixedPhoneRows || hasHrcPhone(r.item))) {
         checkedHrcSeqs.add(r.seq);
       }
     });
   };
 
   const cbAll = document.getElementById('cb-hrc-check-all');
-  const visibleSeqs = visibleIndexed.map(r => r.seq);
+  const visibleSelectableSeqs = visibleIndexed.filter(r => !r.excluded).map(r => r.seq);
   if (cbAll) {
-    cbAll.checked = visibleSeqs.length > 0 && visibleSeqs.every(s => checkedHrcSeqs.has(s));
+    cbAll.checked = visibleSelectableSeqs.length > 0 && visibleSelectableSeqs.every(s => checkedHrcSeqs.has(s));
     cbAll.onchange = () => {
-      if (cbAll.checked) visibleSeqs.forEach(s => checkedHrcSeqs.add(s));
-      else visibleSeqs.forEach(s => checkedHrcSeqs.delete(s));
+      if (cbAll.checked) visibleSelectableSeqs.forEach(s => checkedHrcSeqs.add(s));
+      else visibleSelectableSeqs.forEach(s => checkedHrcSeqs.delete(s));
       if (typeof onReRender === 'function') onReRender(db);
       if (typeof onSelectionChange === 'function') onSelectionChange();
     };
@@ -1589,9 +1601,9 @@ export function renderHrcEnergyQuotaTable({
       const tr = cb.closest('tr');
       if (tr) tr.classList.toggle('row-focused', cb.checked);
       if (cbAll) {
-        cbAll.checked = visibleSeqs.length > 0 && visibleSeqs.every(s => checkedHrcSeqs.has(s));
+        cbAll.checked = visibleSelectableSeqs.length > 0 && visibleSelectableSeqs.every(s => checkedHrcSeqs.has(s));
       }
-      const nextCnt = visibleIndexed.filter(r => !isHrcItemDone(r.item) && checkedHrcSeqs.has(r.seq)).length;
+      const nextCnt = visibleIndexed.filter(r => !r.done && !r.excluded && checkedHrcSeqs.has(r.seq)).length;
       const topBtn = document.getElementById('btn-hrc-top-batch-run');
       if (topBtn) {
         topBtn.dataset.hasTargets = nextCnt > 0 ? '1' : '0';
@@ -1628,6 +1640,7 @@ export function renderHrcEnergyQuotaTable({
         const mode = btn.getAttribute('data-quick-check');
         checkedHrcSeqs.clear();
         visibleIndexed.forEach(r => {
+          if (r.excluded) return;
           if (mode === 'visible_sel_phone_ready' && r.item.selectionType === '선정' && !r.done && hasHrcPhone(r.item)) checkedHrcSeqs.add(r.seq);
           else if (mode === 'visible_sel_uncompleted' && r.item.selectionType === '선정' && !r.done) checkedHrcSeqs.add(r.seq);
           else if (mode === 'visible_sel_all' && r.item.selectionType === '선정') checkedHrcSeqs.add(r.seq);
@@ -1672,11 +1685,12 @@ export function renderHrcStep3MainUsePanel({
     item,
     seq: Number(item.index || item.seq || (idx + 1)),
     useName: getHrcItemMainUse(item),
-    done: isHrcItemDone(item)
+    done: isHrcItemDone(item),
+    excluded: isHrcItemExcluded(item)
   }));
 
   const isAllUsesMode = (selectedHrcMainUses.size === 0);
-  const actionableCheckedCount = indexedDb.filter(r => !r.done && checkedHrcSeqs.has(r.seq)).length;
+  const actionableCheckedCount = indexedDb.filter(r => !r.done && !r.excluded && checkedHrcSeqs.has(r.seq)).length;
 
   panelEl.innerHTML = `
     <div class="hrc-step3-use-panel">
@@ -1707,7 +1721,7 @@ export function renderHrcStep3MainUsePanel({
         ${useStats.map(st => {
           const isSelected = selectedHrcMainUses.has(st.useName);
           const runCount = hasMixedPhoneRows ? st.selPhonePending : (st.selPending > 0 ? st.selPending : 0);
-          const isDoneUse = (st.selTotal > 0 && st.selPending === 0);
+          const isDoneUse = (st.selTotal > 0 && st.selPending === 0 && st.selExcluded === 0);
           return `
             <div class="hrc-step3-use-card ${isSelected ? 'is-selected' : ''} ${isDoneUse ? 'is-done' : ''}" data-step3-use="${escapeHtml(st.useName)}">
               <div class="hrc-step3-use-card-top">
@@ -1723,7 +1737,7 @@ export function renderHrcStep3MainUsePanel({
                 </span>
                 ${isDoneUse
                   ? `<span class="badge-status success font-bold" style="padding:2px 7px; font-size:11px;"><i class="fa-solid fa-check"></i> 완료</span>`
-                  : `<span class="badge-status ready font-bold" style="padding:2px 7px; font-size:11px; color:#1d4ed8;">선정잔여 ${st.selPending}건</span>`}
+                  : `<span class="badge-status ready font-bold" style="padding:2px 7px; font-size:11px; color:#1d4ed8;">선정잔여 ${st.selPending}건${st.selExcluded > 0 ? ` (중복제외 ${st.selExcluded})` : ''}</span>`}
               </div>
               <div class="hrc-step3-use-meta">
                 <span>선정 완료 <strong>${st.selDone}/${st.selTotal}건</strong></span>
@@ -1735,10 +1749,10 @@ export function renderHrcStep3MainUsePanel({
                 data-run-single-use="${escapeHtml(st.useName)}"
                 data-has-targets="${runCount > 0 ? '1' : '0'}"
                 ${runCount === 0 ? 'disabled' : ''}
-                title="${runCount > 0 ? `${st.useName}의 실행 가능 선정 쿼터 ${runCount}건만 단독으로 배치 자동화를 시작합니다` : (isDoneUse ? `${st.useName}의 선정 쿼터가 모두 완료되었습니다` : '연락처가 확보된 미완료 건이 없습니다')}"
+                title="${runCount > 0 ? `${st.useName}의 실행 가능 선정 쿼터 ${runCount}건만 단독으로 배치 자동화를 시작합니다` : (isDoneUse ? `${st.useName}의 선정 쿼터가 모두 완료되었습니다` : '번호중복 또는 연락처 미기입 확인이 필요합니다')}"
               >
                 <i class="fa-solid ${runCount > 0 ? 'fa-bolt' : (isDoneUse ? 'fa-check-double' : 'fa-phone-slash')}"></i>
-                ${runCount > 0 ? `이 용도만 바로 배치 (${runCount}건)` : (isDoneUse ? `선정 쿼터 완료 (${st.selDone}/${st.selTotal})` : '연락처 기입 대기 (0건)')}
+                ${runCount > 0 ? `이 용도만 바로 배치 (${runCount}건)` : (isDoneUse ? `선정 쿼터 완료 (${st.selDone}/${st.selTotal})` : '중복번호/연락처 확인 필요 (0건)')}
               </button>
             </div>
           `;
@@ -1753,7 +1767,7 @@ export function renderHrcStep3MainUsePanel({
       ? indexedDb
       : indexedDb.filter(r => selectedHrcMainUses.has(r.useName));
     targetRows.forEach(r => {
-      if (r.item.selectionType === '선정' && !r.done && (!hasMixedPhoneRows || hasHrcPhone(r.item))) {
+      if (r.item.selectionType === '선정' && !r.done && !r.excluded && (!hasMixedPhoneRows || hasHrcPhone(r.item))) {
         checkedHrcSeqs.add(r.seq);
       }
     });
@@ -1783,7 +1797,7 @@ export function renderHrcStep3MainUsePanel({
       selectedHrcMainUses.add(useName);
       checkedHrcSeqs.clear();
       indexedDb.forEach(r => {
-        if (r.useName === useName && r.item.selectionType === '선정' && !r.done && (!hasMixedPhoneRows || hasHrcPhone(r.item))) {
+        if (r.useName === useName && r.item.selectionType === '선정' && !r.done && !r.excluded && (!hasMixedPhoneRows || hasHrcPhone(r.item))) {
           checkedHrcSeqs.add(r.seq);
         }
       });

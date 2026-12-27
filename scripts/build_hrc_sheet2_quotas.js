@@ -178,6 +178,21 @@ export const SHEET2_CAMPAIGN_SPECS = [
     maxLoiSec: 595
   },
   {
+    campaignId: 'camp_hrc_energy_kangyoungmi_15',
+    sheetName: '강영미 건물추가(15부)',
+    gid: '2050883013',
+    accountId: 'kangyoungmi_15',
+    surveyorName: '강영미',
+    sector: 'building',
+    mode: 'building_cawi_15',
+    defaultSido: '서울',
+    regionDesc: '서울 8건(강서·강동·관악) · 경기 고양시 덕양구 7건 (일반 상업건물 선정 15건 · 에너지총조사.com 참여번호 직결 · 설문별 7~10분 차등 분산 페이싱)',
+    filePrefix: 'quota_hrc_energy_2025_kangyoungmi_15_건물추가15부',
+    requirePhone: false,
+    minLoiSec: 425,
+    maxLoiSec: 595
+  },
+  {
     campaignId: 'camp_hrc_energy_biz_701502',
     sheetName: '김윤아 701502',
     gid: '1885598085',
@@ -1906,9 +1921,10 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
         const resolvedProgress = isDone
           ? '100%'
           : ((live && live.progress && live.progress !== '0%') ? live.progress : (prev.progress || '0%'));
+        const prevNonExcludedStatus = (prev.status && !/번호중복/.test(String(prev.status))) ? prev.status : '대기';
         const resolvedStatus = isDone
           ? '완료'
-          : (livePct > 0 ? `진행중(${livePct}%)` : (prev.status || '대기'));
+          : (livePct > 0 ? `진행중(${livePct}%)` : prevNonExcludedStatus);
         const resolvedQuotaStatus = isDone
           ? 'completed'
           : ((resolvedProgress !== '0%' && prev.quotaStatus === 'in_progress') ? 'in_progress' : 'ready');
@@ -1917,9 +1933,11 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
         const resolvedContact = contactName || prev.contactName || '';
         const finalParticipationCode = String(participationCode || prev.participationCode || '').trim();
         const hasPartCode = /^[A-Z]{3}-\d{3}-\d{3}$/i.test(finalParticipationCode);
+        const cleanPrev = { ...prev };
+        delete cleanPrev.phoneDuplicateWarning;
 
         items.push({
-          ...prev,
+          ...cleanPrev,
           index: seq,
           seq,
           uid,
@@ -1984,6 +2002,68 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
           quotaStatus: resolvedQuotaStatus,
           progress: resolvedProgress
         });
+      }
+
+      // [Zero-Duplicate Phone Gate — AGENTS.md 대전제 #13] 동일 시트 내 중복 및 타 계정/시트 교차 중복 전화번호 사전 격리
+      if (quotasDir && fs.existsSync(quotasDir) && items.length > 0) {
+        const crossPhoneOwners = new Map();
+        const currentUidSet = new Set(items.map(it => String(it.uid || '').trim()));
+        for (const qf of fs.readdirSync(quotasDir)) {
+          if (!qf.startsWith('quota_hrc_energy') || !qf.endsWith('.json')) continue;
+          if (spec.filePrefix && qf.startsWith(spec.filePrefix)) continue;
+          try {
+            const qRaw = JSON.parse(fs.readFileSync(path.join(quotasDir, qf), 'utf-8'));
+            const qList = qRaw.data || qRaw.items || [];
+            for (const row of qList) {
+              const rUid = String(row?.uid || '').trim();
+              if (!rUid || currentUidSet.has(rUid)) continue;
+              const digits = String(row?.phone || '').replace(/\D/g, '');
+              if (digits.length < 8) continue;
+              const isRowActive =
+                row.quotaStatus !== 'excluded' && (
+                  row.selectionType === '선정' ||
+                  row.quotaStatus === 'completed' ||
+                  row.status === '완료' ||
+                  (row.progress && row.progress !== '0%')
+                );
+              if (!isRowActive) continue;
+              if (!crossPhoneOwners.has(digits)) {
+                const ownerAcc = qRaw.loginId || row.surveyorId || '';
+                const ownerName = qRaw.surveyorName || row.surveyorName || '';
+                const entName = row.buildingName || row.companyName || rUid;
+                crossPhoneOwners.set(digits, `${ownerAcc}${ownerName ? `(${ownerName})` : ''} [${rUid}] ${entName}`);
+              }
+            }
+          } catch (_) {}
+        }
+
+        const internalWinnerByPhone = new Map();
+        for (const it of items) {
+          const digits = String(it.phone || '').replace(/\D/g, '');
+          if (digits.length < 8) continue;
+          const isCompleted = it.quotaStatus === 'completed' || it.status === '완료';
+          const cur = internalWinnerByPhone.get(digits);
+          if (!cur || (!cur.isCompleted && isCompleted)) {
+            internalWinnerByPhone.set(digits, { seq: it.seq, uid: it.uid, name: it.buildingName || it.companyName, isCompleted });
+          }
+        }
+
+        for (const it of items) {
+          const isCompleted = it.quotaStatus === 'completed' || it.status === '완료';
+          if (isCompleted) continue;
+          const digits = String(it.phone || '').replace(/\D/g, '');
+          if (digits.length < 8) continue;
+          const crossOwner = crossPhoneOwners.get(digits);
+          const intWinner = internalWinnerByPhone.get(digits);
+          const isIntDup = intWinner && intWinner.seq !== it.seq;
+          if (crossOwner || isIntDup) {
+            it.quotaStatus = 'excluded';
+            it.status = '번호중복 제외(확인필요)';
+            it.phoneDuplicateWarning = crossOwner
+              ? `기존 조사 중복: ${crossOwner}`
+              : `동일 탭 #${intWinner.seq}(${intWinner.name}) 중복`;
+          }
+        }
       }
 
       // 설문별 차등 목표 소요시간(예: 7분 05초 ~ 9분 55초) 층화·복잡도 배정 (전 슬롯 서로 다른 초 배정)
