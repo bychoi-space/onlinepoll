@@ -34,7 +34,8 @@ export const KBPI_KNOWN_ACCOUNT_TABS = [
   '6703000004357',
   '6509000006982',
   '5904000000069',
-  '6211000006994'
+  '6211000006994',
+  '6701000000235'
 ];
 export const KBPI_QUOTA_JSON_FILENAME = 'quota_kmac_kbpi_5911000005645.json';
 export const KBPI_QUOTA_XLSX_FILENAME = 'quota_kmac_kbpi_5911000005645.xlsx';
@@ -49,6 +50,22 @@ export const KBPI_GPS_BASES = {
   seoulEunpyeong: { lat: 37.602700, lng: 126.929117, label: '서울 은평구청' },
   seoulSeodaemun: { lat: 37.579217, lng: 126.936666, label: '서울 서대문구청' },
   seoulGangdong: { lat: 37.530125, lng: 127.123762, label: '서울 강동구청' },
+  seoulGangnam: { lat: 37.517236, lng: 127.047325, label: '서울 강남구청' },
+  seoulGwanak: { lat: 37.478406, lng: 126.951613, label: '서울 관악구청' },
+  seoulSeocho: { lat: 37.483712, lng: 127.032411, label: '서울 서초구청' },
+  seoulSeongdong: { lat: 37.563341, lng: 127.037102, label: '서울 성동구청' },
+  seoulDongjak: { lat: 37.512402, lng: 126.939252, label: '서울 동작구청' },
+  seoulMapo: { lat: 37.566324, lng: 126.901491, label: '서울 마포구청' },
+  seoulYeongdeungpo: { lat: 37.526371, lng: 126.896228, label: '서울 영등포구청' },
+  seoulDongdaemun: { lat: 37.574368, lng: 127.039590, label: '서울 동대문구청' },
+  seoulSeongbuk: { lat: 37.589400, lng: 127.016749, label: '서울 성북구청' },
+  seoulJungnang: { lat: 37.606560, lng: 127.092724, label: '서울 중랑구청' },
+  seoulGangbuk: { lat: 37.639610, lng: 127.025657, label: '서울 강북구청' },
+  seoulDobong: { lat: 37.668773, lng: 127.047071, label: '서울 도봉구청' },
+  seoulJongno: { lat: 37.573025, lng: 126.978988, label: '서울 종로구청' },
+  seoulJung: { lat: 37.564098, lng: 126.997940, label: '서울 중구청' },
+  seoulYongsan: { lat: 37.532600, lng: 126.990500, label: '서울 용산구청' },
+  seoulGeumcheon: { lat: 37.456872, lng: 126.895412, label: '서울 금천구청' },
   incheon: { lat: 37.456256, lng: 126.705206, label: '인천광역시청' },
   incheonBupyeong: { lat: 37.507052, lng: 126.721852, label: '인천 부평구청' },
   incheonSeogu: { lat: 37.545472, lng: 126.675972, label: '인천 서구청' },
@@ -164,6 +181,22 @@ export const KBPI_DISTRICT_PROFILES = {
   '은평구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulEunpyeong, dongs: KBPI_SEOUL_EUNPYEONG_DONGS },
   '서대문구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulSeodaemun, dongs: KBPI_SEOUL_SEODAEMUN_DONGS },
   '강동구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulGangdong, dongs: KBPI_SEOUL_GANGDONG_DONGS },
+  '강남구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulGangnam, dongs: ['역삼1동', '삼성1동', '대치1동', '논현1동'] },
+  '관악구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulGwanak, dongs: ['봉천동', '신림동', '낙성대동', '청룡동'] },
+  '서초구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulSeocho, dongs: ['서초1동', '반포1동', '방배1동', '양재1동'] },
+  '성동구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulSeongdong, dongs: ['왕십리도선동', '행당1동', '성수1가1동', '금호1가동'] },
+  '동작구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulDongjak, dongs: ['노량진1동', '상도1동', '흑석동', '사당1동'] },
+  '마포구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulMapo, dongs: ['공덕동', '서교동', '망원1동', '성산1동'] },
+  '영등포구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulYeongdeungpo, dongs: ['영등포본동', '여의동', '당산1동', '문래동'] },
+  '동대문구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulDongdaemun, dongs: ['용신동', '제기동', '전농1동', '장안1동'] },
+  '성북구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulSeongbuk, dongs: ['성북동', '돈암1동', '안암동', '길음1동'] },
+  '중랑구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulJungnang, dongs: ['면목본동', '상봉1동', '중화1동', '묵1동'] },
+  '강북구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulGangbuk, dongs: ['미아동', '번1동', '수유1동', '우이동'] },
+  '도봉구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulDobong, dongs: ['쌍문1동', '방학1동', '창1동', '도봉1동'] },
+  '종로구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulJongno, dongs: ['청운효자동', '종로1·2·3·4가동', '혜화동', '창신1동'] },
+  '중구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulJung, dongs: ['소공동', '명동', '필동', '신당동'] },
+  '용산구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulYongsan, dongs: ['후암동', '청파동', '원효로1동', '한남동'] },
+  '금천구': { city: '서울', gpsBase: KBPI_GPS_BASES.seoulGeumcheon, dongs: ['가산동', '독산1동', '시흥1동', '독산2동'] },
   '남동구': { city: '인천', gpsBase: KBPI_GPS_BASES.incheon, dongs: KBPI_INCHEON_NAMDONG_DONGS },
   '부평구': { city: '인천', gpsBase: KBPI_GPS_BASES.incheonBupyeong, dongs: KBPI_INCHEON_BUPYEONG_DONGS },
   '서구': { city: '인천', gpsBase: KBPI_GPS_BASES.incheonSeogu, dongs: KBPI_INCHEON_SEOGU_DONGS },
@@ -302,6 +335,71 @@ export const KBPI_SEOUL_ACCOUNT_PROFILES = {
     lat: 37.579217,
     lng: 126.936666,
     dongs: KBPI_SEOUL_SEODAEMUN_4DONGS
+  },
+  '6701000000235': {
+    surveyorLabel: '정원미',
+    district: '관악구',
+    incheonDistrict: '남동구',
+    allowAnyCityDistrict: true,
+    shortOffice: '서울 조사구(CAPI 기준)',
+    gpsLabel: '서울 관악구청',
+    sheetGpsNote: 'gps 서울(CAPI 위치확인 통과)',
+    incheonGpsNote: '',
+    lat: 37.478406,
+    lng: 126.951613,
+    dongs: ['봉천동', '신림동', '낙성대동', '청룡동'],
+    capiExternalPhoneOwners: {
+      '01088510216': '6701000000235#1 김명훈(완료)',
+      '01079205721': '6701000000235#2 한상준(완료)',
+      '01057636314': '6701000000235#3 이건상(완료)',
+      '01041160562': '6701000000235#4 성준규(완료)',
+      '01082538192': '6701000000235#5 장동준(완료)',
+      '01053596517': '6701000000235#6 이인섭(완료)',
+      '01084869236': '6701000000235#7 강희중(완료)',
+      '01058913259': '6701000000235#8 김호영(완료)',
+      '01068052561': '6701000000235#9 윤석태(완료)',
+      '01030183823': '6701000000235#10 조석남(완료)',
+      '028730986': '6701000000235#11 손미아(완료)',
+      '01067507246': '6701000000235#12 박주희(완료)',
+      '01095094610': '6701000000235#13 이아영(완료)',
+      '0245909420': '6701000000235#14 박미소(완료)',
+      '028718064': '6701000000235#15 이화영(완료)',
+      '024510211': '6701000000235#16 한은진(완료)',
+      '01030253080': '6701000000235#17 조세정(완료)',
+      '01041091532': '6701000000235#18 배지현(완료)',
+      '01081582612': '6701000000235#19 서정희(완료)',
+      '0245919950': '6701000000235#20 권수희(완료)',
+      '0326575484': '6701000000235#51 김정훈(완료)',
+      '01080675418': '6701000000235#52 강병운(완료)',
+      '01031087946': '6701000000235#53 김동훈(완료)',
+      '01090533123': '6701000000235#54 이환길(완료)',
+      '01081296289': '6701000000235#55 원종훈(완료)',
+      '01051022836': '6701000000235#56 최창호(완료)',
+      '01068036923': '6701000000235#57 윤병수(완료)',
+      '01039548417': '6701000000235#58 이경규(완료)',
+      '01058144783': '6701000000235#59 박선용(완료)',
+      '01084535924': '6701000000235#60 한태현(완료)',
+      '01043585984': '6701000000235#61 유연택(진행중)',
+      '01080616145': '6701000000235#62 노한열(진행중)',
+      '01031207961': '6701000000235#63 문용현(진행중)',
+      '01040766514': '6701000000235#64 김종수(진행중)',
+      '01083485140': '6701000000235#65 함형택(진행중)',
+      '03187663519': '6701000000235#66 신지혜(완료)',
+      '01079054393': '6701000000235#67 김지영(완료)',
+      '01024497437': '6701000000235#68 유나경(완료)',
+      '01089534134': '6701000000235#69 임혜담(완료)',
+      '01079806420': '6701000000235#70 서희라(완료)',
+      '01031204704': '6701000000235#71 김보영(완료)',
+      '01082936326': '6701000000235#72 최나현(완료)',
+      '01081456812': '6701000000235#73 정현주(완료)',
+      '01042607406': '6701000000235#74 정선아(완료)',
+      '01054851404': '6701000000235#75 고은하(완료)',
+      '01084987406': '6701000000235#76 이현영(진행중)',
+      '01086898714': '6701000000235#77 이선애(진행중)',
+      '01057294972': '6701000000235#78 안상희(진행중)',
+      '01032691291': '6701000000235#79 박선주(진행중)',
+      '01074337892': '6701000000235#80 김영미(진행중)'
+    }
   }
 };
 
@@ -1657,8 +1755,14 @@ export function parseKbpiWorkbookAndMerge({
   let updatedCount = 0;
   const mergedList = [];
 
-  // 타 조사원 계정 탭 전체 전화번호 수집 (동일 설문 타 계정과의 교차 중복 원천 차단)
+  // 타 조사원 계정 탭 전체 전화번호 + 동일 계정 내 비대상(기완료·타페이지) CAPI 등록 번호 수집
   const crossAccountPhoneOwner = new Map();
+  const extOwners = resolveKbpiSeoulProfile(tabName)?.capiExternalPhoneOwners || {};
+  for (const [extPh, extDesc] of Object.entries(extOwners)) {
+    if (extPh && extPh.length >= 9) {
+      crossAccountPhoneOwner.set(extPh, extDesc);
+    }
+  }
   for (const otherTab of (wb.SheetNames || [])) {
     if (otherTab === tabName || !/^\d{8,}$/.test(String(otherTab).trim())) continue;
     const otherWs = wb.Sheets[otherTab];
@@ -2820,6 +2924,36 @@ export async function formatAndSyncKbpiAccountTab({
     const existingByUid = new Map(assignedItems.map(it => [String(it.uid || '').trim(), it]));
     const existingBySeq = new Map(assignedItems.map(it => [Number(it.seq), it]));
     const rebuilt = [];
+    const extPhoneOwners = resolveKbpiSeoulProfile(tabName)?.capiExternalPhoneOwners || {};
+    const setupCrossPhones = new Map();
+    for (const [ep, ed] of Object.entries(extPhoneOwners)) {
+      if (ep && ep.length >= 9) setupCrossPhones.set(ep, ed);
+    }
+    for (const otherTab of (wb.SheetNames || [])) {
+      if (otherTab === tabName || !/^\d{8,}$/.test(String(otherTab).trim())) continue;
+      const otherWs = wb.Sheets[otherTab];
+      if (!otherWs) continue;
+      const otherRows = XLSX.utils.sheet_to_json(otherWs, { header: 1, defval: '' });
+      const oHdrIdx = otherRows.findIndex(
+        arr => Array.isArray(arr) && arr.join('|').includes('순번') && arr.join('|').includes('전화번호')
+      );
+      if (oHdrIdx < 0) continue;
+      const oHdr = (otherRows[oHdrIdx] || []).map(h => String(h || '').trim());
+      const oSymIdx = oHdr.findIndex((h, i) => i <= 12 && /^기호$/.test(h));
+      const oPhIdx = (() => {
+        const i = oHdr.findIndex((h, col) => col <= 14 && /^전화번호$/.test(h));
+        return i >= 0 ? i : (6 + (oSymIdx >= 0 ? 1 : 0));
+      })();
+      for (let r = oHdrIdx + 1; r < otherRows.length; r++) {
+        const oRow = otherRows[r];
+        if (!oRow || oRow[0] === '' || isNaN(Number(oRow[0]))) continue;
+        const oPh = cleanPhone(oRow[oPhIdx] || '').replace(/\D/g, '');
+        if (oPh.length >= 9 && !setupCrossPhones.has(oPh)) {
+          setupCrossPhones.set(oPh, `${otherTab}#${oRow[0]}`);
+        }
+      }
+    }
+    const seenSetupPhones = new Set();
 
     scrapedCapiRows.forEach((s, idx) => {
       const effSeq = Number(s.seqNo) || (idx + 1);
@@ -2832,7 +2966,11 @@ export async function formatAndSyncKbpiAccountTab({
       const name = String(s.name || prev.name || '').trim();
       const ageNum = Number(s.age || prev.age || 0);
       const phone = cleanPhone(s.phone || prev.phone || '');
-      const isMissingPerson = !name || !phone || !ageNum;
+      const phDigits = phone.replace(/\D/g, '');
+      const capiDone = String(s.capiStatus || '').trim() === '완료';
+      const isDupPhone = !capiDone && phDigits.length >= 9 && (setupCrossPhones.has(phDigits) || seenSetupPhones.has(phDigits));
+      if (phDigits.length >= 9 && !isDupPhone) seenSetupPhones.add(phDigits);
+      const isMissingPerson = !name || !phone || !ageNum || isDupPhone;
       const prevWasBlank = !String(prev.name || '').trim() || /빈칸/.test(String(prev.status || '')) || (ageNum > 0 && Number(prev.age || 0) !== ageNum);
       const demo = enrichKbpiRespondentDemographics({
         seq: effSeq,
@@ -2852,11 +2990,12 @@ export async function formatAndSyncKbpiAccountTab({
         surveyDong: s.surveyDong || prev.surveyDong || ''
       });
       const gps = computeKbpiGps(region, finalId || String(effSeq), effSeq, tabName, demo.surveyDistrict);
-      const capiDone = String(s.capiStatus || '').trim() === '완료';
       const prevStatusClean = (!isMissingPerson && /빈칸/.test(String(prev.status || ''))) ? '' : prev.status;
       const resolvedStatus = capiDone
         ? '완료'
-        : (s.status || prevStatusClean || (isMissingPerson ? '빈칸(해당 연령 없음)' : '대기'));
+        : (isDupPhone
+            ? '번호중복 제외(확인필요)'
+            : (s.status || prevStatusClean || (isMissingPerson ? '빈칸(해당 연령 없음)' : '대기')));
       let resolvedQuotaStatus = 'ready';
       if (resolvedStatus === '완료') resolvedQuotaStatus = 'completed';
       else if (/완료직전/.test(resolvedStatus)) resolvedQuotaStatus = 'pilot_done';

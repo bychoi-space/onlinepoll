@@ -301,9 +301,11 @@ export async function scrapeKmacKbpiSlots({
         const nameIdx = colIdx(/^응답자명$/);
         const tel1Idx = colIdx(/^연락처1$/);
         const tel2Idx = colIdx(/^연락처2$/);
+        const inputGenIdx = genIdx >= 0 ? colIdx(/^성별$/, genIdx + 1) : -1;
         const inputAgeIdx = ageGrpIdx >= 0 ? colIdx(/^연령$/, ageGrpIdx + 1) : -1;
         const uidIdx = colIdx(/^고유번호$/);
         const statusIdx = colIdx(/^상태$/);
+        const curStepIdx = colIdx(/최종\s*응답|응답\s*문항/);
 
         const rawRows = slotTable
           ? Array.from(slotTable.querySelectorAll('tbody tr'))
@@ -332,15 +334,26 @@ export async function scrapeKmacKbpiSlots({
             rowObj['최종id'] ?? rowObj['최종ID'] ?? rowObj.FINAL_ID ?? (fidIdx >= 0 ? tds[fidIdx] : '') ?? ''
           ).trim();
           const region = String(rowObj['조사지역'] || rowObj['지역'] || (regIdx >= 0 ? tds[regIdx] : '') || '').trim();
-          const gender = String(rowObj['성별'] || (genIdx >= 0 ? tds[genIdx] : '') || '').trim();
-          const ageGroup = String(rowObj['연령'] || rowObj['연령대'] || (ageGrpIdx >= 0 ? tds[ageGrpIdx] : '') || '').trim();
+          const quotaGender = String(rowObj['성별'] || (genIdx >= 0 ? tds[genIdx] : '') || '').trim();
+          const quotaAgeGroup = String(rowObj['연령'] || rowObj['연령대'] || (ageGrpIdx >= 0 ? tds[ageGrpIdx] : '') || '').trim();
+          const rawInputGender = String(inputGenIdx >= 0 ? (tds[inputGenIdx] || '') : '').trim();
+          const enteredGender = (rawInputGender && rawInputGender !== '-') ? rawInputGender : '';
           const name = String(rowObj['이름'] || rowObj['응답자명'] || (nameIdx >= 0 ? tds[nameIdx] : '') || '').trim();
-          const age = String(rowObj['나이'] || (inputAgeIdx >= 0 ? tds[inputAgeIdx] : '') || '').trim();
+          const rawAge = String(rowObj['나이'] || (inputAgeIdx >= 0 ? tds[inputAgeIdx] : '') || '').trim();
+          const age = rawAge === '-' ? '' : rawAge;
+          const ageNum = Number(age);
+          const gender = enteredGender || quotaGender;
+          const ageGroup = (Number.isFinite(ageNum) && ageNum >= 10)
+            ? `${Math.min(50, Math.floor(ageNum / 10) * 10)}대`
+            : quotaAgeGroup;
+          const t1 = tel1Idx >= 0 ? String(tds[tel1Idx] || '').trim() : '';
+          const t2 = tel2Idx >= 0 ? String(tds[tel2Idx] || '').trim() : '';
           const phone = String(
             rowObj['전화번호'] || rowObj['연락처'] ||
-            (tel1Idx >= 0 && tds[tel1Idx] ? tds[tel1Idx] : (tel2Idx >= 0 ? tds[tel2Idx] : '')) || ''
+            ((t1 && t1 !== '010' && t1 !== '-') ? t1 : (t2 && t2 !== '-' ? t2 : '')) || ''
           ).trim();
           const capiStatus = String(rowObj.COMPLETE || (statusIdx >= 0 ? tds[statusIdx] : '') || '').trim();
+          const currentStep = String(curStepIdx >= 0 ? (tds[curStepIdx] || '') : '').trim();
           const startBtn = tr.querySelector('button, a');
 
           if (uid || finalId || Object.keys(rowObj).length > 0 || tds.length >= 6) {
@@ -351,10 +364,14 @@ export async function scrapeKmacKbpiSlots({
               region,
               gender,
               ageGroup,
+              quotaGender,
+              quotaAgeGroup,
+              enteredGender,
               name: name === '-' ? '' : name,
-              age: age === '-' ? '' : age,
-              phone: phone === '-' ? '' : phone,
+              age,
+              phone: (phone === '-' || phone === '010') ? '' : phone,
               capiStatus,
+              currentStep,
               rawObj: rowObj,
               cells: tds,
               actionText: startBtn ? (startBtn.innerText || '').trim() : '',

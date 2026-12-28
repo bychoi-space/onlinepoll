@@ -970,6 +970,16 @@ export async function fetchReadOnlyKbpiCapiAnswers({
           if (zv) zq[zk] = zv;
         }
 
+        const mCheckRaw = rawDump.M_CHECK || null;
+        const gp1Raw = rawDump.GP1 || null;
+        const workerDupRaw = rawDump.WOKERD_DUP || null;
+        if (mCheckRaw && typeof mCheckRaw === 'object') {
+          const mcDist = String(mCheckRaw.ZQ2 || mCheckRaw.CUSTOM_ZQ2 || '').trim();
+          const mcDong = String(mCheckRaw.ZQ3 || mCheckRaw.CUSTOM_ZQ3 || '').trim();
+          if (mcDist && /[가-힣]+구$/.test(mcDist)) item.surveyDistrict = mcDist;
+          if (mcDong && /[가-힣0-9·.]+동$/.test(mcDong)) item.surveyDong = mcDong;
+        }
+
         // 로컬 categoryConfigs 결측 필드(예: #2 이휘진 슬롯 2~20) 및 문12 형용사 안전 보강
           const updatedConfigs = normalizeCategoryConfigs(item.categoryConfigs || [], 20, item);
           updatedConfigs.forEach((cfg) => {
@@ -1006,12 +1016,25 @@ export async function fetchReadOnlyKbpiCapiAnswers({
         item.categoryConfigs = updatedConfigs;
         item.capiSavedAnswers = {
           syncedAt: new Date().toISOString(),
+          mCheck: mCheckRaw,
+          gp1: gp1Raw,
+          workerDup: workerDupRaw,
+          industryOrder: orderStr,
           categories,
           dq1Labels,
           zq
         };
 
-        syncedResults.push({ seq: item.seq, uid, ok: true, categoryCount: Object.keys(categories).length });
+        syncedResults.push({
+          seq: item.seq,
+          uid,
+          ok: true,
+          categoryCount: Object.keys(categories).length,
+          mCheck: mCheckRaw,
+          gp1: gp1Raw,
+          workerDup: workerDupRaw,
+          industryOrder: orderStr
+        });
       } catch (slotErr) {
         if (openedTab) {
           await openedTab.close().catch(e => console.warn('[K-BPI ReadOnly 예외 탭 닫기 경고]', e.message));

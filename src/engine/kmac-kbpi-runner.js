@@ -2102,8 +2102,8 @@ export async function runKmacKbpiSurvey({
     ageGroup
   });
   const distInfo = computeKbpiDistrictDong(region, finalId, seq, loginId);
-  const surveyDistrict = String(demoEnriched.surveyDistrict || distInfo.surveyDistrict).trim();
-  const surveyDong = String(demoEnriched.surveyDong || distInfo.surveyDong).trim();
+  let surveyDistrict = String(demoEnriched.surveyDistrict || distInfo.surveyDistrict).trim();
+  let surveyDong = String(demoEnriched.surveyDong || distInfo.surveyDong).trim();
   const cityCode = distInfo.cityCode;
 
   const expectedGpsLabel = resolveKbpiExpectedGpsLabel(region, loginId, surveyDistrict);
@@ -2155,23 +2155,29 @@ export async function runKmacKbpiSurvey({
       // ignore store lookup failure in isolated unit tests
     }
 
-    let dupOwnerDesc = '';
-    for (const c of allKbpiCamps) {
-      const isSameCamp = !currentCampId || String(c.id || '').trim() === currentCampId;
-      for (const other of (c.quotaDatabase || [])) {
-        if (!other) continue;
-        const otherSeq = Number(other.seq || other.index || 0);
-        const otherUid = String(other.uid || '').trim();
-        if (isSameCamp && ((uid && otherUid === uid) || otherSeq === seq)) continue;
-        const otherPh = normalizeKoreanPhone(other.phone || '').replace(/\D/g, '');
-        if (!otherPh || otherPh !== phoneDigits) continue;
-        const otherRank = rankRow(other);
-        if (!isSameCamp || otherRank > selfRank || (otherRank === selfRank && otherSeq < seq)) {
-          dupOwnerDesc = `${c.loginId || c.id}#${otherSeq} ${other.name || ''} (${other.status || other.quotaStatus || '활성'})`;
-          break;
+    const extPhoneOwners = {
+      ...(resolveKbpiSeoulProfile(loginId)?.capiExternalPhoneOwners || {}),
+      ...(policy?.capiCompletedPhoneOwners || {})
+    };
+    let dupOwnerDesc = extPhoneOwners[phoneDigits] || '';
+    if (!dupOwnerDesc) {
+      for (const c of allKbpiCamps) {
+        const isSameCamp = !currentCampId || String(c.id || '').trim() === currentCampId;
+        for (const other of (c.quotaDatabase || [])) {
+          if (!other) continue;
+          const otherSeq = Number(other.seq || other.index || 0);
+          const otherUid = String(other.uid || '').trim();
+          if (isSameCamp && ((uid && otherUid === uid) || otherSeq === seq)) continue;
+          const otherPh = normalizeKoreanPhone(other.phone || '').replace(/\D/g, '');
+          if (!otherPh || otherPh !== phoneDigits) continue;
+          const otherRank = rankRow(other);
+          if (!isSameCamp || otherRank > selfRank || (otherRank === selfRank && otherSeq < seq)) {
+            dupOwnerDesc = `${c.loginId || c.id}#${otherSeq} ${other.name || ''} (${other.status || other.quotaStatus || '활성'})`;
+            break;
+          }
         }
+        if (dupOwnerDesc) break;
       }
-      if (dupOwnerDesc) break;
     }
 
     if (dupOwnerDesc) {
@@ -2952,20 +2958,35 @@ export async function runKmacKbpiSurvey({
         continue;
       }
 
-      // [GP1] 현재 위치 확인
+      // [GP1] 현재 위치 확인 (이미 CAPI에 좌표가 저장된 경우 기존 좌표 보존 후 바로 다음 진행)
       if (info.screenType === 'GP1') {
-        emitLog(`[GP1 위치 확인] ${gps.baseLabel} 기준 GPS(${gps.latitude}, ${gps.longitude}) 주입 및 [위치 확인] 클릭...`, 'info', 'GP1');
-        const locBtn = activeTarget.locator('button:has-text("위치 확인"), a:has-text("위치 확인"), input[value*="위치 확인"], :text-is("위치 확인")').first();
-        if ((await locBtn.count()) > 0) {
-          await locBtn.click();
-          for (let gWait = 0; gWait < 12; gWait++) {
-            await surveyPage.waitForTimeout(350);
-            const hasCoords = await activeTarget.evaluate(() => {
-              const txt = document.body?.innerText || '';
-              if (/위도\s*:\s*3\d\./.test(txt) || /37\.\d{3,}/.test(txt)) return true;
-              return Array.from(document.querySelectorAll('[question-name="GP1"] input')).some(inp => /37\.\d+/.test(inp.value || ''));
-            }).catch(() => false);
-            if (hasCoords) break;
+        const alreadyHasCoords = await activeTarget.evaluate(() => {
+          const txt = document.body?.innerText || '';
+          if (/위도\s*:\s*3\d\./.test(txt) || /37\.\d{3,}/.test(txt)) return true;
+          return Array.from(document.querySelectorAll('[question-name="GP1"] input')).some(inp => /37\.\d+/.test(inp.value || ''));
+        }).catch(err => {
+          console.warn('[GP1 기존 좌표 확인 경고]', err.message);
+          return false;
+        });
+        if (alreadyHasCoords) {
+          emitLog('[GP1 위치 확인] 기존 CAPI 위치확인 좌표 저장 상태 감지 ➔ 기존 좌표 보존 후 [다음] 진행...', 'info', 'GP1');
+        } else {
+          emitLog(`[GP1 위치 확인] ${gps.baseLabel} 기준 GPS(${gps.latitude}, ${gps.longitude}) 주입 및 [위치 확인] 클릭...`, 'info', 'GP1');
+          const locBtn = activeTarget.locator('button:has-text("위치 확인"), a:has-text("위치 확인"), input[value*="위치 확인"], :text-is("위치 확인")').first();
+          if ((await locBtn.count()) > 0) {
+            await locBtn.click();
+            for (let gWait = 0; gWait < 12; gWait++) {
+              await surveyPage.waitForTimeout(350);
+              const hasCoords = await activeTarget.evaluate(() => {
+                const txt = document.body?.innerText || '';
+                if (/위도\s*:\s*3\d\./.test(txt) || /37\.\d{3,}/.test(txt)) return true;
+                return Array.from(document.querySelectorAll('[question-name="GP1"] input')).some(inp => /37\.\d+/.test(inp.value || ''));
+              }).catch(err => {
+                console.warn('[GP1 좌표 대기 경고]', err.message);
+                return false;
+              });
+              if (hasCoords) break;
+            }
           }
         }
         await clickNextButton(activeTarget);
@@ -3178,12 +3199,26 @@ export async function runKmacKbpiSurvey({
         continue;
       }
 
-      // [M_CHECK + INDUSTRY_ORDER] 조사지역·조사구·조사동 선택 및 배정 브랜드 할당 대기
+      // [M_CHECK + INDUSTRY_ORDER] 조사지역·조사구·조사동 선택 및 배정 브랜드 할당 대기 (CAPI에 이미 선택된 구/동이 있으면 보존)
       if (info.screenType === 'M_CHECK_REGION') {
-        emitLog(`[조사지역 입력] 지역=${region}(코드:${cityCode}) · 조사구=${surveyDistrict} · 조사동=${surveyDong} 선택 및 브랜드 할당 대기...`, 'info', 'M_CHECK');
-        await activeTarget.evaluate(async ({ cCode, sDist, sDong, dSeed }) => {
+        const mCheckApplied = await activeTarget.evaluate(async ({ cCode, sDist, sDong, dSeed }) => {
           const waitMs = (ms) => new Promise(res => setTimeout(res, ms));
           const box = document.querySelector('[question-name="M_CHECK"]') || document;
+          const preDistSel = box.querySelector('select[custom-save-name="ZQ2"]');
+          const preDongSel = box.querySelector('select[custom-save-name="ZQ3"]');
+          const preDistOpt = preDistSel ? preDistSel.options[preDistSel.selectedIndex] : null;
+          const preDongOpt = preDongSel ? preDongSel.options[preDongSel.selectedIndex] : null;
+          const existingDist = (preDistSel && preDistSel.value !== '' && preDistOpt && !/선택/.test(preDistOpt.text))
+            ? (preDistOpt.text.trim() || preDistSel.value)
+            : '';
+          const existingDong = (preDongSel && preDongSel.value !== '' && preDongOpt && !/선택/.test(preDongOpt.text))
+            ? (preDongOpt.text.trim() || preDongSel.value)
+            : '';
+
+          if (existingDist && existingDong) {
+            return { preserved: true, actualDist: existingDist, actualDong: existingDong };
+          }
+
           const cityRadio = box.querySelector(`input[custom-save-name="ZQ1"][value="${cCode}"]`);
           if (cityRadio) {
             if (!cityRadio.checked) cityRadio.click();
@@ -3194,19 +3229,22 @@ export async function runKmacKbpiSurvey({
           await waitMs(180);
 
           const distSel = box.querySelector('select[custom-save-name="ZQ2"]');
-          if (distSel && !distSel.disabled) {
+          let actualDist = existingDist;
+          if (distSel && !distSel.disabled && !existingDist) {
             const distOpt = Array.from(distSel.options).find(o => o.value === sDist || o.text.trim() === sDist) ||
-              Array.from(distSel.options).find(o => o.value !== '');
+              Array.from(distSel.options).find(o => o.value !== '' && !/선택/.test(o.text));
             if (distOpt) {
               distSel.value = distOpt.value;
               distSel.dispatchEvent(new Event('change', { bubbles: true }));
               if (typeof window.$ !== 'undefined') window.$(distSel).val(distOpt.value).trigger('change');
+              actualDist = distOpt.text.trim() || distOpt.value;
             }
           }
           await waitMs(180);
 
           const dongSel = box.querySelector('select[custom-save-name="ZQ3"]');
-          if (dongSel && !dongSel.disabled) {
+          let actualDong = existingDong;
+          if (dongSel && !dongSel.disabled && !existingDong) {
             const normDong = (v) => String(v || '').replace(/\s+/g, '').replace(/제(\d+)/g, '$1').trim();
             const wantNorm = normDong(sDong);
             const stemPrefix = wantNorm.replace(/(\d+|[·.])?동$/, '');
@@ -3222,9 +3260,24 @@ export async function runKmacKbpiSurvey({
               dongSel.value = dongOpt.value;
               dongSel.dispatchEvent(new Event('change', { bubbles: true }));
               if (typeof window.$ !== 'undefined') window.$(dongSel).val(dongOpt.value).trigger('change');
+              actualDong = dongOpt.text.trim() || dongOpt.value;
             }
           }
-        }, { cCode: cityCode, sDist: surveyDistrict, sDong: surveyDong, dSeed: seq });
+          return { preserved: false, actualDist, actualDong };
+        }, { cCode: cityCode, sDist: surveyDistrict, sDong: surveyDong, dSeed: seq }).catch(err => {
+          console.warn('[M_CHECK 지역 선택 경고]', err.message);
+          return { preserved: false, actualDist: '', actualDong: '' };
+        });
+
+        if (mCheckApplied.actualDist) surveyDistrict = mCheckApplied.actualDist;
+        if (mCheckApplied.actualDong) surveyDong = mCheckApplied.actualDong;
+        emitLog(
+          mCheckApplied.preserved
+            ? `[조사지역 보존] 기존 CAPI 저장 지역(${region} ${surveyDistrict} ${surveyDong}) 그대로 보존 및 브랜드 할당 확인...`
+            : `[조사지역 입력] 지역=${region}(코드:${cityCode}) · 조사구=${surveyDistrict} · 조사동=${surveyDong} 선택 및 브랜드 할당 대기...`,
+          'info',
+          'M_CHECK'
+        );
 
         // INDUSTRY_ORDER(/Custom/230/KbpiContext) 비동기 할당 완료(ready === true)까지 최대 15초 대기
         const waitIndustryOrderReady = async () => {
@@ -3285,6 +3338,7 @@ export async function runKmacKbpiSurvey({
             return altOpt.text.trim() || altOpt.value;
           }).catch(() => '');
           if (retriedDong) {
+            surveyDong = retriedDong;
             emitLog(`[중복 출제품목 재할당 시도] 동일 품목명 중복 배정 감지 ➔ 조사동 "${retriedDong}"으로 KbpiContext 재요청...`, 'info', 'M_CHECK_DEDUP');
             await surveyPage.waitForTimeout(350);
             await waitIndustryOrderReady();
@@ -3333,6 +3387,32 @@ export async function runKmacKbpiSurvey({
       // M_CHECK 통과 직후 Q1_UNAIDED(또는 이미 진행 중인 슬롯의 현재 화면)에서 배정된 전 품목(18~20개)을 추출하고 즉시 안전 정지!
       if (stopAtStep === 'SCAN_BRANDS') {
         await syncAssignedIndustriesOnce(activeTarget);
+        const savedRegionMeta = await activeTarget.evaluate(() => {
+          const merged = Object.assign({}, window.A?.PREV_DATA || {}, window.AO || {});
+          const mc = merged.M_CHECK || {};
+          let dist = String(mc.ZQ2 || mc.CUSTOM_ZQ2 || '').trim();
+          let dong = String(mc.ZQ3 || mc.CUSTOM_ZQ3 || '').trim();
+          const vals = Object.values(mc).map(v => String(v || '').trim()).filter(Boolean);
+          if (!/[가-힣]+구$/.test(dist)) {
+            const foundDist = vals.find(v => /[가-힣]+구$/.test(v));
+            if (foundDist) dist = foundDist;
+          }
+          if (!/[가-힣0-9·.]+동$/.test(dong)) {
+            const foundDong = vals.find(v => /[가-힣0-9·.]+동$/.test(v));
+            if (foundDong) dong = foundDong;
+          }
+          return { dist, dong };
+        }).catch(err => {
+          console.warn('[SCAN_BRANDS M_CHECK 조회 경고]', err.message);
+          return { dist: '', dong: '' };
+        });
+        if (savedRegionMeta.dist && /[가-힣]+구$/.test(savedRegionMeta.dist)) {
+          surveyDistrict = savedRegionMeta.dist;
+        }
+        if (savedRegionMeta.dong && /[가-힣0-9·.]+동$/.test(savedRegionMeta.dong)) {
+          surveyDong = savedRegionMeta.dong;
+        }
+
         const scannedItems = categoryConfigs.filter(c => c && c.categoryName);
         if (scannedItems.length === 0 && info.categoryName) {
           await getOrInitCategoryState(info.categoryName, info.industryKey, activeTarget);
@@ -3368,7 +3448,8 @@ export async function runKmacKbpiSurvey({
           categoryConfigs,
           gps,
           surveyDistrict,
-          surveyDong
+          surveyDong,
+          capiVerifiedDistrict: Boolean(savedRegionMeta.dist && /[가-힣]+구$/.test(savedRegionMeta.dist))
         };
       }
 
@@ -6541,6 +6622,9 @@ export async function scanKmacKbpiBrandsBatch({
     };
 
     const capiFreshAssignedUids = await collectFreshAssignedUids(sharedSession.listPage);
+    const accProf = resolveKbpiSeoulProfile(loginId);
+    let learnedSessionDistrict = '';
+    const learnedSessionDongs = [];
 
     for (let i = 0; i < targets.length; i++) {
       if (shouldStop()) {
@@ -6549,6 +6633,14 @@ export async function scanKmacKbpiBrandsBatch({
       }
 
       const item = targets[i];
+      if (accProf?.allowAnyCityDistrict && learnedSessionDistrict && !String(item.region || '').includes('인천')) {
+        item.surveyDistrict = learnedSessionDistrict;
+        if (learnedSessionDongs.length > 0) {
+          item.surveyDong = learnedSessionDongs[i % learnedSessionDongs.length];
+        } else {
+          item.surveyDong = '';
+        }
+      }
       const seq = Number(item.seq || item.index || (i + 1));
       const itemUid = String(item.uid || '').trim();
       const isCapiResetToFresh = Boolean(itemUid && capiFreshAssignedUids.has(itemUid));
@@ -6639,6 +6731,15 @@ export async function scanKmacKbpiBrandsBatch({
 
       if (res.success) {
         scannedSuccessCount++;
+        if (res.capiVerifiedDistrict && res.surveyDistrict && /[가-힣]+구$/.test(res.surveyDistrict)) {
+          if (!learnedSessionDistrict) {
+            learnedSessionDistrict = res.surveyDistrict;
+            emitBatch(`[CAPI 실측 조사구 학습] #${seq} ${item.name} 기존 저장 조사구 "${learnedSessionDistrict}" 감지 ➔ 동일 계정 후속 슬롯 기본 조사구로 적용`, 'info', 'LEARN_DIST');
+          }
+          if (res.surveyDong && !learnedSessionDongs.includes(res.surveyDong) && learnedSessionDongs.length < 4) {
+            learnedSessionDongs.push(res.surveyDong);
+          }
+        }
       } else {
         failCount++;
       }
