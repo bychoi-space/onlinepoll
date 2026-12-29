@@ -8,6 +8,7 @@ import path from 'path';
 import * as XLSX from 'xlsx';
 import { launchChromium } from './chromium-launcher.js';
 import { writeJsonAtomicSync, writeBufferAtomicSync } from './atomic-file.js';
+import { resolveQuotaReadPath } from '../services/quota-storage.js';
 import { parsePhoneParts } from '../engine/hrc-energy-runner.js';
 import { importHrcEnergyQuotas, ACCOUNT_SHEETS } from '../../scripts/import_hrc_energy_quotas.js';
 import {
@@ -202,9 +203,10 @@ function mergeCommercialSheetRows({ wb, loginId, existingQuotaDb, quotasDir }) {
     const targetJsonName = matchedFiles[0] || `quota_hrc_energy_biz_2025_${loginId}_전체${merged.length}개.json`;
     savedJsonFile = targetJsonName;
     const jsonPath = path.join(quotasDir, targetJsonName);
+    const readJsonPath = resolveQuotaReadPath(targetJsonName, quotasDir) || jsonPath;
     let prevJsonMeta = {};
-    if (fs.existsSync(jsonPath)) {
-      try { prevJsonMeta = JSON.parse(fs.readFileSync(jsonPath, 'utf-8')); } catch (_) {}
+    if (fs.existsSync(readJsonPath)) {
+      try { prevJsonMeta = JSON.parse(fs.readFileSync(readJsonPath, 'utf-8')); } catch (_) {}
     }
     const nextPayload = {
       ...prevJsonMeta,
@@ -547,7 +549,8 @@ export async function syncHrcEnergyCampaignFromGoogleSheet({
         throw new Error(`시트2에서 캠페인(${campaign.id}) 데이터를 파싱하지 못했습니다.`);
       }
       nextQuotaSourceFile = summary.jsonFile;
-      const importedJson = JSON.parse(fs.readFileSync(path.join(quotasDir, summary.jsonFile), 'utf-8'));
+      const resolvedSheet2JsonPath = resolveQuotaReadPath(summary.jsonFile, quotasDir) || path.join(quotasDir, summary.jsonFile);
+      const importedJson = JSON.parse(fs.readFileSync(resolvedSheet2JsonPath, 'utf-8'));
       const importedItems = importedJson.data || importedJson.items || [];
       const runtimeMap = new Map((campaign.quotaDatabase || []).map(q => [String(q.uid || '').trim(), q]));
       nextQuotaDb = importedItems.map((it, idx) => {
@@ -602,7 +605,8 @@ export async function syncHrcEnergyCampaignFromGoogleSheet({
           throw new Error(`조사원 ${loginId} 시트 데이터를 파싱하지 못했습니다.`);
         }
         nextQuotaSourceFile = summary.jsonFile;
-        const importedJson = JSON.parse(fs.readFileSync(path.join(quotasDir, summary.jsonFile), 'utf-8'));
+        const resolvedMasterJsonPath = resolveQuotaReadPath(summary.jsonFile, quotasDir) || path.join(quotasDir, summary.jsonFile);
+        const importedJson = JSON.parse(fs.readFileSync(resolvedMasterJsonPath, 'utf-8'));
         const importedItems = importedJson.data || importedJson.items || [];
 
         // 캠페인 메모리에 있던 런타임 완료/스크린샷/서명 상세 필드 보존 병합 및 전화번호 하이픈 정규화

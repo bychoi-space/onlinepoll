@@ -2008,33 +2008,40 @@ export async function importHrcSheet2Quotas(xlsxPath, options = {}) {
       if (quotasDir && fs.existsSync(quotasDir) && items.length > 0) {
         const crossPhoneOwners = new Map();
         const currentUidSet = new Set(items.map(it => String(it.uid || '').trim()));
-        for (const qf of fs.readdirSync(quotasDir)) {
-          if (!qf.startsWith('quota_hrc_energy') || !qf.endsWith('.json')) continue;
-          if (spec.filePrefix && qf.startsWith(spec.filePrefix)) continue;
-          try {
-            const qRaw = JSON.parse(fs.readFileSync(path.join(quotasDir, qf), 'utf-8'));
-            const qList = qRaw.data || qRaw.items || [];
-            for (const row of qList) {
-              const rUid = String(row?.uid || '').trim();
-              if (!rUid || currentUidSet.has(rUid)) continue;
-              const digits = String(row?.phone || '').replace(/\D/g, '');
-              if (digits.length < 8) continue;
-              const isRowActive =
-                row.quotaStatus !== 'excluded' && (
-                  row.selectionType === '선정' ||
-                  row.quotaStatus === 'completed' ||
-                  row.status === '완료' ||
-                  (row.progress && row.progress !== '0%')
-                );
-              if (!isRowActive) continue;
-              if (!crossPhoneOwners.has(digits)) {
-                const ownerAcc = qRaw.loginId || row.surveyorId || '';
-                const ownerName = qRaw.surveyorName || row.surveyorName || '';
-                const entName = row.buildingName || row.companyName || rUid;
-                crossPhoneOwners.set(digits, `${ownerAcc}${ownerName ? `(${ownerName})` : ''} [${rUid}] ${entName}`);
+        const runtimeQuotasDir = path.join(path.dirname(quotasDir), 'runtime', 'quotas');
+        const seenQuotaFiles = new Set();
+        for (const qDir of [runtimeQuotasDir, quotasDir]) {
+          if (!fs.existsSync(qDir)) continue;
+          for (const qf of fs.readdirSync(qDir)) {
+            if (!qf.startsWith('quota_hrc_energy') || !qf.endsWith('.json')) continue;
+            if (spec.filePrefix && qf.startsWith(spec.filePrefix)) continue;
+            if (seenQuotaFiles.has(qf)) continue;
+            seenQuotaFiles.add(qf);
+            try {
+              const qRaw = JSON.parse(fs.readFileSync(path.join(qDir, qf), 'utf-8'));
+              const qList = qRaw.data || qRaw.items || [];
+              for (const row of qList) {
+                const rUid = String(row?.uid || '').trim();
+                if (!rUid || currentUidSet.has(rUid)) continue;
+                const digits = String(row?.phone || '').replace(/\D/g, '');
+                if (digits.length < 8) continue;
+                const isRowActive =
+                  row.quotaStatus !== 'excluded' && (
+                    row.selectionType === '선정' ||
+                    row.quotaStatus === 'completed' ||
+                    row.status === '완료' ||
+                    (row.progress && row.progress !== '0%')
+                  );
+                if (!isRowActive) continue;
+                if (!crossPhoneOwners.has(digits)) {
+                  const ownerAcc = qRaw.loginId || row.surveyorId || '';
+                  const ownerName = qRaw.surveyorName || row.surveyorName || '';
+                  const entName = row.buildingName || row.companyName || rUid;
+                  crossPhoneOwners.set(digits, `${ownerAcc}${ownerName ? `(${ownerName})` : ''} [${rUid}] ${entName}`);
+                }
               }
-            }
-          } catch (_) {}
+            } catch (_) {}
+          }
         }
 
         const internalWinnerByPhone = new Map();

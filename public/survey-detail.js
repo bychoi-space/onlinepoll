@@ -2262,23 +2262,29 @@ async function initSurveyDetailPage() {
 
   async function syncHrcGoogleSheet() {
     if (!currentCampaign?.id) return;
-    const mode = await showSelectModal({
-      title: '구글 스프레드시트 ➔ DB 동기화 (에너지총조사)',
-      message: '구글 시트(에너지총조사_건물_업체선정리스트)에서 수정한 이름·전화번호·가이드 및 신규 번호 확보 건을 불러옵니다.\n반영 범위를 선택해 주세요:',
-      options: [
-        {
-          value: 'db_and_tapi',
-          label: '(권장) 캠페인 DB 업데이트 + 변경된 이름·연락처를 TAPI(기본정보·완료건 응답자)에도 동시 반영'
-        },
-        {
-          value: 'db_only',
-          label: '캠페인 DB 및 쿼터 파일만 빠르게 업데이트 (한국리서치 TAPI 서버 미접속)'
-        }
-      ],
-      confirmText: '동기화 실행',
-      cancelText: '취소'
-    });
-    if (!mode) return;
+    const isCawiDirect = !/^\d{6}$/.test(String(currentCampaign.loginId || '').trim()) ||
+      (Array.isArray(currentCampaign.quotaDatabase) && currentCampaign.quotaDatabase.length > 0 && currentCampaign.quotaDatabase.every(q => Boolean(q?.participationCode)));
+
+    let mode = 'db_only';
+    if (!isCawiDirect) {
+      mode = await showSelectModal({
+        title: '구글 스프레드시트 ➔ DB 동기화 (에너지총조사)',
+        message: '구글 시트(에너지총조사_건물_업체선정리스트)에서 수정한 이름·전화번호·가이드 및 신규 번호 확보 건을 불러옵니다.\n반영 범위를 선택해 주세요:',
+        options: [
+          {
+            value: 'db_and_tapi',
+            label: '(권장) 캠페인 DB 업데이트 + 변경된 이름·연락처를 TAPI(기본정보·완료건 응답자)에도 동시 반영'
+          },
+          {
+            value: 'db_only',
+            label: '캠페인 DB 및 쿼터 파일만 빠르게 업데이트 (한국리서치 TAPI 서버 미접속)'
+          }
+        ],
+        confirmText: '동기화 실행',
+        cancelText: '취소'
+      });
+      if (!mode) return;
+    }
 
     const pushToTapi = mode === 'db_and_tapi';
     const topBtn = document.getElementById('btn-sync-hrc-gsheet-top');
