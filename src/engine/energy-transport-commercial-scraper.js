@@ -640,13 +640,28 @@ export function buildDefaultEnergyTransportCommercialQuota({
         const isEv = tpl.d3_3 === '5';
         const e1Code = isEv
           ? '1'
-          : (['4', '5', '4', '3', '5'][(taxiCounter + accountOffset) % 5]);
-        const e2Ranks = ['1', '2', '4']; // 초기구입비용 부담, 충전인프라 부족, 주행거리·충전시간 한계
-        const e3Ranks = (taxiCounter + accountOffset) % 2 === 0 ? ['5', '6'] : ['3', '5'];
-        const e5Code = (taxiCounter + accountOffset) % 2 === 0 ? '3' : '1';
-        const e6Code = isEv ? '2' : ((taxiCounter + accountOffset) % 3 === 0 ? '1' : '2');
-        const e7_2 = (taxiCounter + accountOffset) % 3 === 0 ? '6' : '3';
-        const e7_3 = e7_2;
+          : (['4', '5', '4', '3', '5', '2'][(taxiCounter + accountOffset) % 6]);
+        const e2Pool = [
+          ['1', '2', '4'],
+          ['1', '4', '2'],
+          ['2', '1', '4'],
+          ['1', '6', '2'],
+          ['1', '4', '6'],
+          ['4', '1', '2']
+        ];
+        const e2Ranks = e2Pool[(taxiCounter + accountOffset) % e2Pool.length];
+        const e3Pool = [
+          ['5', '6'], ['3', '5'], ['6', '5'], ['3', '6'], ['5', '4'], ['6', '4']
+        ];
+        const e3Ranks = e3Pool[(taxiCounter + accountOffset) % e3Pool.length];
+        // E5 수소 보급 필요 정책: 1(구매보조금 확대 ~42%), 3(충전소 인프라 확충 ~36%), 2(연료보조금 확대 ~22%)
+        const e5TaxiPool = ['1', '3', '2', '1', '3', '1', '2', '3', '1'];
+        const e5Code = e5TaxiPool[(taxiCounter + accountOffset * 3) % e5TaxiPool.length];
+        const e6Code = isEv ? '2' : (['2', '1', '2', '1', '3'][(taxiCounter + accountOffset) % 5]);
+        const tirePairs = [
+          ['3', '3'], ['6', '6'], ['2', '2'], ['3', '4'], ['2', '3'], ['4', '4'], ['3', '3']
+        ];
+        const [e7_2, e7_3] = tirePairs[(taxiCounter + accountOffset * 2) % tirePairs.length];
         const finalCompName = (ov && ov.companyName) ? String(ov.companyName).trim() : '개인택시';
 
         rows.push({
@@ -728,11 +743,23 @@ export function buildDefaultEnergyTransportCommercialQuota({
         const isEv = tpl.d1_4 === '5';
         const e1Code = isEv
           ? '1'
-          : (['5', '4', '5', '4', '3'][(freightCounter + accountOffset) % 5]);
-        const e2Ranks = ['1', '4', '2']; // 초기구입비용 부담, 주행거리·충전시간 한계, 충전인프라 부족
-        const e3Ranks = (freightCounter + accountOffset) % 2 === 0 ? ['5', '6'] : ['4', '6'];
-        const e4Code = ['1', '2', '3', '1'][(freightCounter + accountOffset) % 4];
-        const e5Code = (freightCounter + accountOffset) % 2 === 0 ? '1' : '3';
+          : (['5', '4', '5', '4', '3', '2'][(freightCounter + accountOffset) % 6]);
+        const e2FreightPool = [
+          ['1', '4', '2'],
+          ['1', '2', '4'],
+          ['4', '1', '2'],
+          ['1', '4', '6'],
+          ['1', '6', '4'],
+          ['2', '4', '1']
+        ];
+        const e2Ranks = e2FreightPool[(freightCounter + accountOffset) % e2FreightPool.length];
+        const e3FreightPool = [
+          ['5', '6'], ['4', '6'], ['6', '4'], ['5', '4'], ['6', '5'], ['3', '6']
+        ];
+        const e3Ranks = e3FreightPool[(freightCounter + accountOffset) % e3FreightPool.length];
+        const e4Code = ['1', '2', '3', '1', '2', '4', '3'][(freightCounter + accountOffset) % 7];
+        const e5FreightPool = ['1', '3', '2', '1', '3', '2', '1', '3', '1'];
+        const e5Code = e5FreightPool[(freightCounter + accountOffset * 3) % e5FreightPool.length];
         const finalCompName = (ov && ov.companyName) ? String(ov.companyName).trim() : `${finalName}${tpl.orgPrefix}`;
 
         rows.push({

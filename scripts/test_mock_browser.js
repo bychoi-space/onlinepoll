@@ -1955,3 +1955,52 @@ console.log('✅ [추가 검증] 4대 수송부문 캠페인 전수(A105·A101 �
   }
   console.log('✅ [추가 검증] 2027년 K-BPI v3.5 품목 특징별 맞춤 추천이유(250개 전 산업군 · 비식품 맛표현 0% 완전격리 · 8종 다중어투 · 특수진단 연동) 100% 통과');
 }
+
+// 2025/2026 에너지총조사(건물·상업공공) 점수척도(C5-1 7점 인지도)·전기소비비중(D1-7/D2)·외피/가동월 분산 및 정합성 검증
+{
+  const { buildHrcBuildingScaleAndSharePlan } = await import('../src/engine/hrc-energy-runner.js');
+  const { buildCommercialSurveyPlan } = await import('../src/engine/hrc-energy-biz-runner.js');
+  const vectors = new Set();
+  const scoreSet = new Set();
+  const heatShareSet = new Set();
+  for (let i = 0; i < 60; i++) {
+    const uid = String(807200 + i);
+    const c52Codes = i % 5 === 0 ? ['4'] : (i % 7 === 0 ? ['1', '6'] : ['9']);
+    const plan = buildHrcBuildingScaleAndSharePlan({
+      uid,
+      mainUse: i % 3 === 0 ? '업무시설' : (i % 3 === 1 ? '숙박시설' : '의료시설'),
+      expectedTypeCode: i % 4 === 0 ? 'OT' : 'OF1',
+      actualGrossAreaM2: 3500 + i * 450,
+      completionYear: 2005 + (i % 18),
+      c52Codes
+    });
+    if (plan.c51Scores.length !== 7 || new Set(plan.c51Scores).size < 3) {
+      throw new Error(`HRC building C5-1 straightline/length failure on uid=${uid}: ${plan.c51Scores.join('-')}`);
+    }
+    for (const code of c52Codes) {
+      if (code !== '9' && Number(plan.c51Scores[Number(code) - 1]) < 6) {
+        throw new Error(`HRC building C5-1/C5-2 mismatch on uid=${uid}, code=${code}: score=${plan.c51Scores[Number(code) - 1]}`);
+      }
+    }
+    vectors.add(plan.c51Scores.join('-'));
+    plan.c51Scores.forEach(s => scoreSet.add(s));
+    heatShareSet.add(plan.elecHeatingBasePct);
+  }
+  if (vectors.size < 40 || scoreSet.size < 6 || heatShareSet.size < 6) {
+    throw new Error(`HRC building scale/share diversity insufficient: vectors=${vectors.size}, scores=${scoreSet.size}, heatShares=${heatShareSet.size}`);
+  }
+  const bizHours = new Set();
+  for (let j = 0; j < 25; j++) {
+    const bp = buildCommercialSurveyPlan({ uid: String(310500 + j), ksic2: j % 2 === 0 ? '47' : '71', areaM2: 140 + j * 15 });
+    const totalPct = bp.elecHeatPct + bp.elecCoolPct + bp.elecPowerPct + bp.elecLightPct + bp.elecEtcPct;
+    if (totalPct !== 100) {
+      throw new Error(`HRC commercial elec share sum !== 100 (${totalPct})`);
+    }
+    bizHours.add(`${bp.closedDays}:${bp.weekdayStart}-${bp.weekdayEnd}`);
+  }
+  if (bizHours.size < 5) {
+    throw new Error(`HRC commercial operating schedule diversity insufficient: ${bizHours.size}`);
+  }
+  console.log('✅ [추가 검증] 에너지총조사(건물 C5-1 7점 척도/D1-7 비중 · 상업공공 전기비중/영업일정) 다변화 및 교차 정합성 100% 통과');
+}
+

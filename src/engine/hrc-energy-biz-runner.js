@@ -373,6 +373,7 @@ export function buildCommercialSurveyPlan(slotData = {}) {
   const uidStr = String(slotData.uid || '300602').trim();
   const uidNum = parseInt(uidStr.replace(/\D/g, ''), 10) || 300602;
   const randInt = (min, max, salt) => min + Math.floor(hashBizUnit(uidStr, salt) * (max - min + 1));
+  const randChoice = (arr, salt) => arr[randInt(0, arr.length - 1, salt)];
 
   const isBuildingManager = Boolean(slotData.isBuildingManager);
   const totalBuildings = Math.max(1, Number(slotData.totalBuildings) || 1);
@@ -398,12 +399,22 @@ export function buildCommercialSurveyPlan(slotData = {}) {
   const isLodging = ksic2 === '55';
   const isCampLodging = isLodging && /캠핑|글램핑|풀빌라|야영/.test(String(slotData.companyName || ''));
   const workMonths = Math.min(12, Math.max(1, Number(slotData.workMonths) || 12));
-  const closedDays = Math.min(25, Math.max(0, Number(slotData.closedDays ?? (isLodging ? (isCampLodging ? 2 : 0) : 8))));
-  const workDayCode = String(slotData.workDayCode || (isLodging ? '3' : '1')); // '1': 주중만, '3': 주중+주말
-  const weekdayStart = Number(slotData.weekdayStart ?? (isLodging ? (isCampLodging ? 8 : 0) : 9));
-  const weekdayEnd = Number(slotData.weekdayEnd ?? (isLodging ? (isCampLodging ? 22 : 23) : 18));
-  const weekendStart = Number(slotData.weekendStart ?? (isLodging ? (isCampLodging ? 8 : 0) : 10));
-  const weekendEnd = Number(slotData.weekendEnd ?? (isLodging ? (isCampLodging ? 22 : 23) : 21));
+  const isRetailOrService = ['45', '47', '56', '86', '90', '91', '95'].includes(ksic2);
+  const defaultClosedDays = isLodging
+    ? (isCampLodging ? randInt(1, 3, 18) : 0)
+    : (isRetailOrService ? randInt(4, 8, 18) : randChoice([8, 8, 9, 9, 10], 18));
+  const closedDays = Math.min(25, Math.max(0, Number(slotData.closedDays ?? defaultClosedDays)));
+  const workDayCode = String(slotData.workDayCode || (isLodging || (isRetailOrService && defaultClosedDays <= 6) ? '3' : '1')); // '1': 주중만, '3': 주중+주말
+  const defaultWeekdayStart = isLodging
+    ? (isCampLodging ? 8 : 0)
+    : (isRetailOrService ? randChoice([8, 9, 9, 10], 19) : randChoice([8, 9, 9, 9, 10], 19));
+  const defaultWeekdayEnd = isLodging
+    ? (isCampLodging ? 22 : 23)
+    : (isRetailOrService ? randChoice([18, 19, 20, 21], 20) : randChoice([18, 18, 18, 19, 19], 20));
+  const weekdayStart = Number(slotData.weekdayStart ?? defaultWeekdayStart);
+  const weekdayEnd = Number(slotData.weekdayEnd ?? defaultWeekdayEnd);
+  const weekendStart = Number(slotData.weekendStart ?? (isLodging ? (isCampLodging ? 8 : 0) : randChoice([9, 10, 10], 23)));
+  const weekendEnd = Number(slotData.weekendEnd ?? (isLodging ? (isCampLodging ? 22 : 23) : randChoice([18, 19, 20, 21], 24)));
 
   const heatingRatio = Number(slotData.heatingRatio) || randInt(80, 96, 21);
   const coolingRatio = Number(slotData.coolingRatio) || randInt(80, 96, 22);

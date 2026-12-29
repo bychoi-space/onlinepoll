@@ -769,6 +769,163 @@ export async function resolveHrcBuildingCeilingHeightM({
   return { value: Number(estVal).toFixed(1), source: '문화시설 유형·규모별 추정치(>3.0m)', isCultural: true };
 }
 
+function hashHrcBuildingUnit(uid, salt = 0) {
+  const str = `${String(uid || '800001').trim()}::hrc_bldg::${salt}`;
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ((h >>> 0) % 100000) / 100000;
+}
+
+function hashHrcBuildingInt(uid, min, max, salt = 0) {
+  if (max <= min) return min;
+  return min + Math.floor(hashHrcBuildingUnit(uid, salt) * (max - min + 1));
+}
+
+/**
+ * 건물별 척도형(C5-1 7점 인지도 척도)·구성비(D1-7)·외피비율(A1-5/A1-6)·가동월(A5-5)·기기조합(C3-1/C4-1)
+ * 현실 분포 및 교차 정합성 산출 헬퍼 (고정 지그재그·직선응답·동일 상수 클론 원천 차단)
+ */
+export function buildHrcBuildingScaleAndSharePlan(slotData = {}, options = {}) {
+  const uid = String(slotData.uid || slotData.UID || '800001').trim();
+  const mainUse = String(slotData.mainUse || slotData.mainUsage || options.mainUse || '').trim();
+  const typeCode = String(slotData.expectedTypeCode || options.expectedTypeCode || '').trim();
+  const areaScale = String(slotData.areaScale || options.areaScale || '').trim();
+  const grossAreaM2 = Number(options.grossAreaM2 || slotData.actualGrossAreaM2 || slotData.estimatedGrossAreaM2)
+    || (areaScale.includes('50,000') ? 60000
+      : (areaScale.includes('30,000') ? 38000
+        : (areaScale.includes('10,000') ? 16000
+          : (areaScale.includes('5,000') ? 7500 : 4000))));
+  const completionYear = Number(options.completionYear || slotData.completionYear || 2008) || 2008;
+  const isPublicOrSchool = Boolean(
+    options.isPublicOrSchool ??
+    slotData.isPublicOrSchool ??
+    (/공공|교육|학교|관공서|도서관|청사/.test(mainUse) || ['SC', 'UN', 'PB', 'PS'].includes(typeCode))
+  );
+
+  const rawC52 = Array.isArray(options.activeC52Codes || slotData.c52Codes)
+    ? (options.activeC52Codes || slotData.c52Codes).map(String).filter(c => c && c !== '9')
+    : [];
+  if (slotData.zebCheckAfter2020 && completionYear >= 2020 && !rawC52.includes('2')) {
+    rawC52.push('2');
+  }
+  const activeC52Set = new Set(rawC52);
+
+  // 1) C5-1 (q8000): 7개 효율개선사업 인지도 (1:전혀 모름 ~ 4:보통 ~ 7:매우 잘 알고 있음)
+  // 사업별 현장 인지도 기저값: 1(효율등급)·4(신재생지원)·6(그린리모델링)은 높고, 2(ZEB)·3(ESCO)·5(EERS)·7(DR)은 낮음
+  const programPriors = [
+    3.8, // 1: 건축물 에너지효율등급 인증제도
+    completionYear >= 2019 ? 3.8 : 2.4, // 2: 제로에너지건축물(ZEB) 인증제도
+    2.9, // 3: 에너지절약전문기업(ESCO) 투자사업
+    4.1, // 4: 신재생에너지 보급·지원사업
+    2.1, // 5: 에너지공급자 효율향상의무화제도(EERS)
+    3.6, // 6: 그린리모델링 지원사업
+    2.6  // 7: 수요반응(DR) 제도
+  ];
+  const scaleBonus = (grossAreaM2 >= 30000 ? 0.85 : (grossAreaM2 >= 10000 ? 0.45 : 0))
+    + (isPublicOrSchool ? 0.45 : 0);
+  const respondentShift = (hashHrcBuildingUnit(uid, 11) - 0.5) * 2.2; // -1.1 ~ +1.1 개인별 정책 관심도 편차
+
+  const numericScores = programPriors.map((prior, idx) => {
+    const r = idx + 1;
+    if (activeC52Set.has(String(r))) {
+      return hashHrcBuildingUnit(uid, 100 + r) < 0.58 ? 6 : 7;
+    }
+    const itemJitter = (hashHrcBuildingUnit(uid, 30 + r * 7) - 0.5) * 2.2; // -1.1 ~ +1.1
+    const raw = prior + scaleBonus + respondentShift + itemJitter;
+    const maxNonPart = (prior >= 3.5 || grossAreaM2 >= 10000 || isPublicOrSchool) ? 6 : 5;
+    return Math.max(1, Math.min(maxNonPart, Math.round(raw)));
+  });
+
+  // 직선응답(1종류) 또는 단순 2점 교차 방지: 비참여 문항 내에서 최소 3종 이상 서로 다른 척도값 보장
+  if (new Set(numericScores).size < 3) {
+    const highIdx = activeC52Set.has('4') ? 0 : 3; // 4번(신재생) 또는 1번(효율등급)
+    const lowIdx = activeC52Set.has('5') ? 6 : 4;  // 5번(EERS) 또는 7번(DR)
+    if (!activeC52Set.has(String(highIdx + 1))) {
+      numericScores[highIdx] = Math.min(5, numericScores[highIdx] + 1);
+    }
+    if (!activeC52Set.has(String(lowIdx + 1))) {
+      numericScores[lowIdx] = Math.max(1, numericScores[lowIdx] - 1);
+    }
+    if (new Set(numericScores).size < 3 && !activeC52Set.has('2')) {
+      numericScores[1] = numericScores[1] <= 2 ? 3 : 2;
+    }
+  }
+  const c51Scores = numericScores.map(String);
+
+  // 2) D1-7 (q6300): 전기 용도별 소비 구성비 건물유형·UID별 차등 기저치 (24%/28% 고정 상수 제거)
+  let elecHeatingBasePct;
+  let elecCoolingBasePct;
+  if (typeCode === 'TL' || mainUse.includes('방송통신')) {
+    elecHeatingBasePct = hashHrcBuildingInt(uid, 14, 19, 201);
+    elecCoolingBasePct = hashHrcBuildingInt(uid, 26, 33, 202);
+  } else if (typeCode === 'OT' || mainUse.includes('숙박') || /오피스텔/.test(String(slotData.buildingName || ''))) {
+    elecHeatingBasePct = hashHrcBuildingInt(uid, 22, 28, 201);
+    elecCoolingBasePct = hashHrcBuildingInt(uid, 22, 27, 202);
+  } else if (mainUse.includes('업무') || ['OF1', 'OF2', 'OL', 'SD'].includes(typeCode)) {
+    elecHeatingBasePct = hashHrcBuildingInt(uid, 20, 26, 201);
+    elecCoolingBasePct = hashHrcBuildingInt(uid, 25, 31, 202);
+  } else {
+    elecHeatingBasePct = hashHrcBuildingInt(uid, 19, 26, 201);
+    elecCoolingBasePct = hashHrcBuildingInt(uid, 24, 31, 202);
+  }
+  const thermalAuxElecHeatPct = hashHrcBuildingInt(uid, 8, 13, 203);
+  const absAuxElecCoolPct = hashHrcBuildingInt(uid, 8, 13, 204);
+
+  // 3) A1-5 (q1550) 냉난방 면적비율 · A1-6 (q1600) 창면적비/출입문 형태 분산
+  const hvacRatioPool = (mainUse.includes('의료') || mainUse.includes('숙박') || mainUse.includes('업무'))
+    ? ['7', '7', '8', '8', '9']
+    : ['6', '7', '7', '8', '8'];
+  const hvacAreaRatioCode = hvacRatioPool[hashHrcBuildingInt(uid, 0, hvacRatioPool.length - 1, 301)];
+
+  const winRatioPool = (grossAreaM2 >= 10000 || mainUse.includes('업무'))
+    ? ['3', '4', '4', '5', '5']
+    : ['2', '3', '3', '4', '4', '5'];
+  const windowRatioCode = winRatioPool[hashHrcBuildingInt(uid, 0, winRatioPool.length - 1, 302)];
+
+  const doorPool = (grossAreaM2 >= 10000 || mainUse.includes('의료') || mainUse.includes('판매'))
+    ? ['2', '3', '3', '3']
+    : ['1', '1', '2', '3', '3'];
+  const entranceDoorCode = doorPool[hashHrcBuildingInt(uid, 0, doorPool.length - 1, 303)];
+
+  // 4) A5-5 (q3750) 냉난방 가동월 분산
+  const coolSeed = hashHrcBuildingUnit(uid, 401);
+  const coolingMonths = isPublicOrSchool
+    ? (coolSeed < 0.8 ? ['6', '7', '8', '9'] : ['5', '6', '7', '8', '9'])
+    : (coolSeed < 0.58 ? ['6', '7', '8', '9'] : (coolSeed < 0.88 ? ['5', '6', '7', '8', '9'] : ['6', '7', '8', '9', '10']));
+  const heatSeed = hashHrcBuildingUnit(uid, 402);
+  const heatingMonths = heatSeed < 0.56
+    ? ['1', '2', '3', '11', '12']
+    : (heatSeed < 0.82 ? ['1', '2', '11', '12'] : ['1', '2', '3', '12']);
+
+  // 5) C3-1 (q7900) / C4-1 (q7950) 기기 선택 개수 및 셔플 시드
+  const c31TargetCount = grossAreaM2 >= 10000
+    ? hashHrcBuildingInt(uid, 4, 6, 501)
+    : hashHrcBuildingInt(uid, 3, 5, 501);
+  const c41TargetCount = grossAreaM2 >= 10000
+    ? hashHrcBuildingInt(uid, 2, 4, 502)
+    : hashHrcBuildingInt(uid, 1, 3, 502);
+  const equipShuffleSeed = hashHrcBuildingInt(uid, 1, 99991, 503);
+
+  return {
+    c51Scores,
+    elecHeatingBasePct,
+    elecCoolingBasePct,
+    thermalAuxElecHeatPct,
+    absAuxElecCoolPct,
+    hvacAreaRatioCode,
+    windowRatioCode,
+    entranceDoorCode,
+    coolingMonths,
+    heatingMonths,
+    c31TargetCount,
+    c41TargetCount,
+    equipShuffleSeed
+  };
+}
+
 /**
  * 한국리서치 2025년 기준 에너지총조사 (건물 부문) 단일 슬롯 자동화 러너
  * - 핵심 원칙: 기존에 이미 입력되어 있는 항목은 보존하되, 8대 핵심 응답 규칙 문항은 규칙에 맞춰 정확히 응답
@@ -1307,6 +1464,14 @@ export async function runHrcEnergySurvey(options = {}) {
     const monthlyGasFactors = Array.from({ length: 12 }, () => Number((0.92 + Math.random() * 0.16).toFixed(4)));
     const monthlyHeatFactors = Array.from({ length: 12 }, () => Number((0.93 + Math.random() * 0.14).toFixed(4)));
 
+    const scaleSharePlan = buildHrcBuildingScaleAndSharePlan(slotData, {
+      mainUse: mainUseFull,
+      areaScale: slotData.areaScale || basicInfoState.areaScale,
+      grossAreaM2: trackedGrossFloorArea,
+      completionYear: trackedCompletionYear,
+      isPublicOrSchool
+    });
+
     const engPlan = {
       sq12TargetName,
       mainUseFull,
@@ -1349,7 +1514,8 @@ export async function runHrcEnergySurvey(options = {}) {
       monthlyJitterSeed: 0.96 + Math.random() * 0.08,
       monthlyElecFactors,
       monthlyGasFactors,
-      monthlyHeatFactors
+      monthlyHeatFactors,
+      ...scaleSharePlan
     };
 
     const ENFORCED_RULE_CVS = new Set([
@@ -1960,16 +2126,35 @@ export async function runHrcEnergySurvey(options = {}) {
             return `q1500: 면적 확인 (대지=${op1?.value || '모름'}, 건축=${op2?.value || '모름'}, 연면적=${op3?.value})`;
           }
           if (cv === 'q1550') {
-            const code = policy.hvacAreaRatioCode || '7';
-            clickEl(document.querySelector(`input[variable="q1550"][value="${code}"], #q1550_${code}`));
-            return `q1550: 냉난방 면적 비율 ${code}`;
+            const wantCode = (policy.forceFixedEnvelope && policy.hvacAreaRatioCode)
+              ? String(policy.hvacAreaRatioCode)
+              : ((policy.hvacAreaRatioCode && policy.hvacAreaRatioCode !== '7')
+                ? String(policy.hvacAreaRatioCode)
+                : String(engPlan.hvacAreaRatioCode || '7'));
+            const el = document.querySelector(`input[variable="q1550"][value="${wantCode}"], #q1550_${wantCode}`)
+              || document.querySelector('input[variable="q1550"][value="7"], #q1550_7')
+              || document.querySelector('#QuestionView input[type="radio"]:not(:disabled)');
+            clickEl(el);
+            return `q1550: 냉난방 면적 비율 ${el?.value || wantCode}`;
           }
           if (cv === 'q1600') {
-            const winCode = policy.windowRatioCode || '4';
-            const doorCode = policy.entranceDoorCode || '3';
-            clickEl(document.querySelector(`input[variable="q1600_1"][value="${winCode}"], #q1600_1_${winCode}`));
-            clickEl(document.querySelector(`input[variable="q1600_2"][value="${doorCode}"], #q1600_2_${doorCode}`));
-            return `q1600: 창면적비 ${winCode}, 문형태 ${doorCode}`;
+            const wantWin = (policy.forceFixedEnvelope && policy.windowRatioCode)
+              ? String(policy.windowRatioCode)
+              : ((policy.windowRatioCode && policy.windowRatioCode !== '4')
+                ? String(policy.windowRatioCode)
+                : String(engPlan.windowRatioCode || '4'));
+            const wantDoor = (policy.forceFixedEnvelope && policy.entranceDoorCode)
+              ? String(policy.entranceDoorCode)
+              : ((policy.entranceDoorCode && policy.entranceDoorCode !== '3')
+                ? String(policy.entranceDoorCode)
+                : String(engPlan.entranceDoorCode || '3'));
+            const winEl = document.querySelector(`input[variable="q1600_1"][value="${wantWin}"], #q1600_1_${wantWin}`)
+              || document.querySelector('input[variable="q1600_1"][value="4"], #q1600_1_4');
+            const doorEl = document.querySelector(`input[variable="q1600_2"][value="${wantDoor}"], #q1600_2_${wantDoor}`)
+              || document.querySelector('input[variable="q1600_2"][value="3"], #q1600_2_3');
+            clickEl(winEl);
+            clickEl(doorEl);
+            return `q1600: 창면적비 ${winEl?.value || wantWin}, 문형태 ${doorEl?.value || wantDoor}`;
           }
           if (cv === 'q1650') {
             const op1 = document.querySelector('input[variable="q1650_op1"]');
@@ -2199,9 +2384,16 @@ export async function runHrcEnergySurvey(options = {}) {
             return `${cv}: 설정온도 냉방 ${coolVal}℃, 난방 ${heatVal}℃ (${engPlan.isPublicOrSchool ? '공공·학교' : '민간'})`;
           }
           if (cv === 'q3750') {
-            ['6', '7', '8', '9'].forEach(m => clickEl(document.querySelector(`input[variable="q3750_1"][value="${m}"], #q3750_1_${m}`)));
-            ['1', '2', '3', '11', '12'].forEach(m => clickEl(document.querySelector(`input[variable="q3750_2"][value="${m}"], #q3750_2_${m}`)));
-            return 'q3750: 냉방(6~9월), 난방(1~3,11~12월)';
+            const coolSet = new Set((engPlan.coolingMonths || ['6', '7', '8', '9']).map(String));
+            const heatSet = new Set((engPlan.heatingMonths || ['1', '2', '3', '11', '12']).map(String));
+            for (let m = 1; m <= 12; m++) {
+              const ms = String(m);
+              const cEl = document.querySelector(`input[variable="q3750_1"][value="${ms}"], #q3750_1_${ms}`);
+              const hEl = document.querySelector(`input[variable="q3750_2"][value="${ms}"], #q3750_2_${ms}`);
+              if (coolSet.has(ms)) clickEl(cEl); else uncheckEl(cEl);
+              if (heatSet.has(ms)) clickEl(hEl); else uncheckEl(hEl);
+            }
+            return `q3750: 냉방(${Array.from(coolSet).join(',')}월), 난방(${Array.from(heatSet).join(',')}월)`;
           }
           // [A5-6] 공조 가동시간 (9~18시 필수 포함 + 초중고·공공청사는 주말 미가동(77) 또는 단축 정합)
           if (cv === 'q3800') {
@@ -2513,35 +2705,42 @@ export async function runHrcEnergySurvey(options = {}) {
             clickEl(document.querySelector('#q7750_9, input[variable="q7750"][value="9"]'));
             return 'q7750: 부조명 없음(9)';
           }
-          // [C3-1] 용도별 건물 내 이용중인 기기 예상치 체크 (서버실 미보유 시 '서버' 제외하여 ZA 섹션 오진입 방지)
+          // [C3-1] 용도별 건물 내 이용중인 기기 예상치 체크 (서버실 미보유 시 '서버' 제외하여 ZA 섹션 오진입 방지 + 조합 다변화)
           if (cv === 'q7900') {
             const checkboxes = Array.from(document.querySelectorAll('#QuestionView input[type="checkbox"]:not(:disabled)'));
             const t41Set = new Set((slotData.t41Codes || []).map(String));
             const hasServerRoom = t41Set.has('11') || t41Set.has('12');
             const hasFood = t41Set.has('1') || /근린|판매|상업|숙박|의료|교육|문화/.test(engPlan.mainUseFull || '');
             const isMed = /의료|병원/.test(engPlan.mainUseFull || '');
+            const targetCnt = Math.max(2, Math.min(6, Number(engPlan.c31TargetCount) || 4));
+            const seedBase = Number(engPlan.equipShuffleSeed) || 17;
 
-            const picked = [];
-            checkboxes.forEach(chk => {
+            const coreCands = [];
+            const subCands = [];
+            checkboxes.forEach((chk, idx) => {
               const val = String(chk.value || '');
               const lbl = (chk.closest('label')?.innerText || chk.closest('tr')?.innerText || '').trim();
-              if (val === '77' || val === '98' || val.startsWith('-') || /없음|모름/.test(lbl)) {
-                uncheckEl(chk);
-                return;
-              }
-              if (!hasServerRoom && (val === '21' || /서버|전산|데이터센터/.test(lbl))) {
-                uncheckEl(chk);
-                return;
-              }
-              const matchCommon = /컴퓨터|PC|복합기|프린터|복사기|정수기|냉장고|TV|모니터|공기청정|손건조|비데/.test(lbl);
+              uncheckEl(chk);
+              if (val === '77' || val === '98' || val.startsWith('-') || /없음|모름/.test(lbl)) return;
+              if (!hasServerRoom && (val === '21' || /서버|전산|데이터센터/.test(lbl))) return;
+
+              const isCorePc = /컴퓨터|PC/.test(lbl);
+              const matchCommon = /복합기|프린터|복사기|정수기|냉장고|TV|모니터|공기청정|손건조|비데/.test(lbl);
               const matchFood = hasFood && /전자레인지|인덕션|제빙기|쇼케이스|상업용|취사|조리|식기세척|커피/.test(lbl);
               const matchMed = isMed && /의료|영상|멸균|검진/.test(lbl);
-              if ((matchCommon || matchFood || matchMed) && picked.length < 5) {
-                clickEl(chk);
-                picked.push(val);
-              } else {
-                uncheckEl(chk);
+              if (isCorePc) {
+                coreCands.push(chk);
+              } else if (matchCommon || matchFood || matchMed) {
+                const rank = ((seedBase * 31 + (idx + 1) * 997) >>> 0) % 10000;
+                subCands.push({ chk, rank });
               }
+            });
+            subCands.sort((a, b) => a.rank - b.rank);
+            const selectedEls = [...coreCands.slice(0, 1), ...subCands.map(s => s.chk)].slice(0, targetCnt);
+            const picked = [];
+            selectedEls.forEach(chk => {
+              clickEl(chk);
+              picked.push(String(chk.value || ''));
             });
             if (picked.length === 0) {
               const safeCands = checkboxes.filter(chk => {
@@ -2551,32 +2750,36 @@ export async function runHrcEnergySurvey(options = {}) {
               }).slice(0, 2);
               safeCands.forEach(chk => { clickEl(chk); picked.push(chk.value); });
             }
-            return `q7900: 용도별 건물 내 이용기기 체크 (${picked.join(',')})`;
+            return `q7900: 용도별 건물 내 이용기기 다변화 체크 (${picked.join(',')})`;
           }
-          // [C4-1] 용도별·규모별 건물 내 에너지 절약·고효율 기기 예상치 체크
+          // [C4-1] 용도별·규모별 건물 내 에너지 절약·고효율 기기 예상치 다변화 체크
           if (cv === 'q7950') {
             const checkboxes = Array.from(document.querySelectorAll('#QuestionView input[type="checkbox"]:not(:disabled)'));
             const grossArea = Number(trackedGrossFloorArea) || 2500;
             const c52Set = new Set((slotData.c52Codes || []).map(String));
             const hasCentral = (engPlan.effectiveA51Code === '1' || engPlan.effectiveA51Code === '2');
+            const targetCnt = Math.max(1, Math.min(4, Number(engPlan.c41TargetCount) || 2));
+            const seedBase = (Number(engPlan.equipShuffleSeed) || 17) + 73;
 
-            const picked = [];
-            checkboxes.forEach(chk => {
+            const eligible = [];
+            checkboxes.forEach((chk, idx) => {
               const val = String(chk.value || '');
               const lbl = (chk.closest('label')?.innerText || chk.closest('tr')?.innerText || '').trim();
-              if (val === '77' || val === '98' || val.startsWith('-') || /없음|모름/.test(lbl)) {
-                uncheckEl(chk);
-                return;
-              }
+              uncheckEl(chk);
+              if (val === '77' || val === '98' || val.startsWith('-') || /없음|모름/.test(lbl)) return;
               const matchBasic = /LED|조명|점멸|재실|센서|대기전력|타이머|절전/.test(lbl);
               const matchScale = (grossArea >= 2000 || hasCentral) && /인버터|전동기|열회수|전열교환|펌프|변압기|고효율/.test(lbl);
               const matchBems = (c52Set.has('3') || grossArea >= 10000) && /BEMS|에너지관리/.test(lbl);
-              if ((matchBasic || matchScale || matchBems) && picked.length < 3) {
-                clickEl(chk);
-                picked.push(val);
-              } else {
-                uncheckEl(chk);
+              if (matchBasic || matchScale || matchBems) {
+                const rank = ((seedBase * 37 + (idx + 1) * 1009) >>> 0) % 10000;
+                eligible.push({ chk, rank });
               }
+            });
+            eligible.sort((a, b) => a.rank - b.rank);
+            const picked = [];
+            eligible.slice(0, targetCnt).forEach(({ chk }) => {
+              clickEl(chk);
+              picked.push(String(chk.value || ''));
             });
             if (picked.length === 0) {
               const safeCand = checkboxes.find(chk => {
@@ -2586,7 +2789,7 @@ export async function runHrcEnergySurvey(options = {}) {
               });
               if (safeCand) { clickEl(safeCand); picked.push(safeCand.value); }
             }
-            return `q7950: 용도·규모별 절약설비 체크 (${picked.join(',')})`;
+            return `q7950: 용도·규모별 절약설비 다변화 체크 (${picked.join(',')})`;
           }
 
           // [C5-1 / C5-2 / C5-3] 에너지효율개선사업 인지도·참여이력(엑셀 시트 R열 + 2020년 이후 준공 ZEB 보정)
@@ -2597,21 +2800,22 @@ export async function runHrcEnergySurvey(options = {}) {
           const activeC52Set = new Set(rawC52);
 
           if (cv === 'q8000') {
+            const baseScores = Array.isArray(engPlan.c51Scores) && engPlan.c51Scores.length === 7
+              ? [...engPlan.c51Scores]
+              : ['4', '2', '3', '4', '2', '4', '3'];
             const uidSeed = parseInt(String(slotData.uid || '1').replace(/[^0-9]/g, ''), 10) || 1;
-            const patterns = [
-              ['3', '5', '4', '3', '5', '4', '3'],
-              ['5', '3', '4', '5', '3', '4', '5'],
-              ['3', '4', '5', '3', '4', '5', '3'],
-              ['4', '3', '5', '4', '3', '5', '4']
-            ];
-            const chosenPattern = [...patterns[uidSeed % patterns.length]];
+            const appliedScores = [];
             for (let r = 1; r <= 7; r++) {
-              // C5-2에서 실제 참여한 사업은 인지도 6(아는 편)~7(잘 알고 있음)로 정합성 유지
-              const targetVal = activeC52Set.has(String(r)) ? '6' : (chosenPattern[r - 1] || '4');
+              // C5-2에서 실제 참여한 사업(준공연도 확인 후 동적 추가된 2.ZEB 포함)은 인지도 6~7점으로 정합성 보장
+              const partHigh = ((uidSeed + r * 3) % 5 < 3) ? '6' : '7';
+              const targetVal = activeC52Set.has(String(r))
+                ? (Number(baseScores[r - 1]) >= 6 ? String(baseScores[r - 1]) : partHigh)
+                : String(baseScores[r - 1] || '3');
               const radio = document.querySelector(`input[variable="q8000_${r}"][value="${targetVal}"], #q8000_${r}_${targetVal}`);
               clickEl(radio);
+              appliedScores.push(targetVal);
             }
-            return `q8000: C5-1 인지도 응답 (참여사업=${Array.from(activeC52Set).join(',') || '없음'})`;
+            return `q8000: C5-1 인지도 현실분포 [${appliedScores.join('-')}] (참여=${Array.from(activeC52Set).join(',') || '없음'})`;
           }
           if (cv === 'q8050') {
             const allC52 = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
@@ -2685,7 +2889,7 @@ export async function runHrcEnergySurvey(options = {}) {
             clickEl(document.querySelector('#q6250_1, input[variable="q6250"][value="1"]'));
             return 'q6250: 구성비 응답(1)';
           }
-          // [D1-7] 기타 항목 명칭·설비별 전기 구성비 정합 배분 (전체 합계 100% 보장)
+          // [D1-7] 기타 항목 명칭·설비별 전기 구성비 정합 배분 (건물별 난방·냉방 비율 차등 분산 및 합계 100% 보장)
           if (cv === 'q6300') {
             const etcPct = Math.min(6, Math.max(2, Number(engPlan.etcElecPct) || 4));
             const etcLabelStr = String(engPlan.etcElecLabel || '사무기기');
@@ -2696,15 +2900,30 @@ export async function runHrcEnergySurvey(options = {}) {
             const hasThermalHeating = Boolean((engPlan.useCityGas && engPlan.hasGasHvacOrBoiler) || engPlan.useDistrictHeat);
             const b11Set = new Set((engPlan.effectiveB11Codes || []).map(String));
             const hasElecHeating = ['4', '8', '9'].some(c => b11Set.has(c));
-            const op1 = (hasThermalHeating && !hasElecHeating) ? 0 : (hasThermalHeating ? 10 : 24);
-            const op2 = b11Set.has('1') && !['4', '11', '12', '13', '15'].some(c => b11Set.has(c)) ? 10 : 28;
+            let op1 = (hasThermalHeating && !hasElecHeating)
+              ? 0
+              : (hasThermalHeating
+                ? (Number(engPlan.thermalAuxElecHeatPct) || 10)
+                : (Number(engPlan.elecHeatingBasePct) || 23));
+            let op2 = (b11Set.has('1') && !['4', '11', '12', '13', '15'].some(c => b11Set.has(c)))
+              ? (Number(engPlan.absAuxElecCoolPct) || 10)
+              : (Number(engPlan.elecCoolingBasePct) || 27);
             const op3 = hasThermalHeating ? 0 : Math.min(7, Math.max(3, Number(engPlan.hotWaterElecPct) || 5));
             const op4 = 0;
             const op6 = Number(trackedElevatorCount) === 0
               ? 0
               : Math.min(18, Math.max(12, Number(engPlan.liftPowerElecPct) || 15));
             const op7 = Math.min(8, Math.max(4, Number(engPlan.ventElecPct) || 5));
-            const op5 = 100 - (op1 + op2 + op3 + op4 + op6 + op7 + etcPct);
+            let op5 = 100 - (op1 + op2 + op3 + op4 + op6 + op7 + etcPct);
+            if (op5 < 12) {
+              const deficit = 12 - op5;
+              const cut1 = op1 > 0 ? Math.min(Math.max(0, op1 - 10), Math.ceil(deficit / 2)) : 0;
+              op1 -= cut1;
+              const remDeficit = deficit - cut1;
+              const cut2 = op2 > 0 ? Math.min(Math.max(0, op2 - 12), remDeficit) : 0;
+              op2 -= cut2;
+              op5 = 100 - (op1 + op2 + op3 + op4 + op6 + op7 + etcPct);
+            }
             const ratios = {
               q6300_op1: String(op1),
               q6300_op2: String(op2),
@@ -2721,7 +2940,7 @@ export async function runHrcEnergySurvey(options = {}) {
             if (etcPctEl) {
               setVal(etcPctEl, String(etcPct), true, true);
             }
-            return `q6300: 전기 구성비 합계 100% 입력 (기타='${etcLabelStr}' ${etcPct}%, 승강기동력=${op6}%)`;
+            return `q6300: 전기 구성비 100% (난방=${op1}%, 냉방=${op2}%, 조명=${op5}%, 승강기=${op6}%, 기타='${etcLabelStr}' ${etcPct}%)`;
           }
 
           // [D2-1 ~ D2-6] 도시가스 사용 여부 및 설비(B1-1)·입점시설(T41) 정합 소비량·용도 구성비
