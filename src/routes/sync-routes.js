@@ -646,6 +646,116 @@ export function registerSyncRoutes({
     }
   });
 
+  // [에너지총조사.com] 참여번호(HXX-8XX-XXX / GXX-3XX-XXX) 읽기 전용 미입력·대상정보 실시간 검증 API
+  app.post('/api/hrc-energy/verify-codes', async (req, res) => {
+    const rawItems = Array.isArray(req.body?.items) ? req.body.items.slice(0, 30) : [];
+    if (rawItems.length === 0) {
+      return res.status(400).json({ error: '검증할 참여번호 목록(items)을 전달해 주세요.' });
+    }
+    const { launchChromium } = await import('../utils/chromium-launcher.js');
+    let browser = null;
+    try {
+      browser = await launchChromium({ headless: true, trackInTaskManager: false });
+      const results = [];
+      for (const item of rawItems) {
+        const uid = String(item?.uid || '').trim();
+        const rawCode = String(item?.code || item?.participationCode || '').trim().toUpperCase();
+        const match = rawCode.match(/^([A-Z]{3})[-\s]?(\d{3})[-\s]?(\d{3})$/);
+        if (!match) {
+          results.push({ uid, code: rawCode, valid: false, error: '참여번호 형식 오류' });
+          continue;
+        }
+        const formattedCode = `${match[1]}-${match[2]}-${match[3]}`;
+        const ctx = await browser.newContext();
+        const page = await ctx.newPage();
+        try {
+          await page.goto('https://rpssurvey.hrcglobal.com/?qn=q260344L', { waitUntil: 'networkidle', timeout: 35000 });
+          await page.waitForSelector('#q10_op1', { timeout: 20000 });
+          await page.fill('#q10_op1', match[1]);
+          await page.fill('#q10_op2', match[2]);
+          await page.fill('#q10_op3', match[3]);
+          await page.click('#fakeNext');
+          await page.waitForFunction(() => {
+            const cv = document.querySelector('#CurrentVariable')?.value || '';
+            const err = document.querySelector('#ErrorMessage')?.value || '';
+            return cv === 'q20' || Boolean(err);
+          }, { timeout: 20000 });
+          const q20Meta = await page.evaluate(() => {
+            const cv = document.querySelector('#CurrentVariable')?.value || '';
+            const err = document.querySelector('#ErrorMessage')?.value || '';
+            const rows = Array.from(document.querySelectorAll('.modern-info-table tr, table tr')).map(tr =>
+              Array.from(tr.querySelectorAll('th, td')).map(c => c.innerText.trim())
+            );
+            let sector = '';
+            let buildingName = '';
+            let roadAddress = '';
+            let jibunAddress = '';
+            const cleanDash = (v) => (/^[-─—없음]+$/.test(String(v || '').trim()) ? '' : String(v || '').trim());
+            for (const r of rows) {
+              if (r[0] === '조사 대상 부문') sector = cleanDash(r[1]);
+              if (r[0] === '건물명' || r[0] === '사업체명') buildingName = cleanDash(r[1]);
+              if (r[0] === '주소' && r[1] === '도로명') roadAddress = cleanDash(r[2]);
+              if (r[0] === '도로명') roadAddress = cleanDash(r[1]);
+              if (r[0] === '지번') jibunAddress = cleanDash(r[1]);
+            }
+            return { cv, err, sector, buildingName, roadAddress, jibunAddress, rows };
+          });
+          if (q20Meta.err || q20Meta.cv !== 'q20') {
+            results.push({
+              uid,
+              code: formattedCode,
+              valid: false,
+              error: q20Meta.err || `예상치 못한 화면(${q20Meta.cv})`
+            });
+            continue;
+          }
+          await page.locator('button', { hasText: '다음' }).first().click({ timeout: 15000 });
+          await page.waitForTimeout(2400);
+          await page.waitForLoadState('networkidle').catch(err => {
+            logger.warn(`[HRC 참여번호 검증 networkidle 대기 경고] ${formattedCode}: ${err.message}`);
+          });
+          const status = await page.evaluate(() => {
+            const cv = document.querySelector('#CurrentVariable')?.value || '';
+            const txt = (document.querySelector('#QuestionView')?.innerText || document.body?.innerText || '').trim();
+            const pctMatch = (document.body?.innerText || '').match(/(\d{1,3})\s*%/);
+            const done = txt.includes('조사완료') && txt.includes('정상적으로 완료');
+            return {
+              cv,
+              pct: done ? '100%' : (pctMatch ? `${pctMatch[1]}%` : ''),
+              done,
+              snippet: txt.replace(/\s+/g, ' ').slice(0, 180)
+            };
+          });
+          results.push({
+            uid,
+            code: formattedCode,
+            valid: true,
+            q20: {
+              sector: q20Meta.sector,
+              buildingName: q20Meta.buildingName,
+              roadAddress: q20Meta.roadAddress,
+              jibunAddress: q20Meta.jibunAddress,
+              rows: q20Meta.rows
+            },
+            ...status
+          });
+        } catch (itemErr) {
+          results.push({ uid, code: formattedCode, valid: false, error: itemErr.message });
+        } finally {
+          await ctx.close();
+        }
+      }
+      return res.json({ success: true, count: results.length, results });
+    } catch (err) {
+      logger.error(`[HRC 참여번호 검증 오류] ${err.message}`);
+      return res.status(500).json({ success: false, error: err.message });
+    } finally {
+      if (browser) {
+        await browser.close().catch(err => logger.warn(`[HRC 참여번호 검증 브라우저 종료 경고] ${err.message}`));
+      }
+    }
+  });
+
   // 글로벌리서치 제5차 성인문해능력조사 (GR20260618-1-001-02) 실시간 쿼터 동기화 및 LID 필터링 API
   app.post('/api/campaigns/:id/sync-globalri-literacy', async (req, res) => {
     const campaign = CampaignStore.getCampaignById(req.params.id);

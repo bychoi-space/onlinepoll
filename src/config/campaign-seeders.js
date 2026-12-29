@@ -269,7 +269,7 @@ export function seedInitialCampaigns({
         filePrefix: 'quota_hrc_energy_2025_sheet8_송춘희_김재순',
         googleSheetId: '1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w',
         googleSheetUrl: 'https://docs.google.com/spreadsheets/d/1JCOl7-J0lcUqkYDNPjzEajvjVXpyP2q1Cyuzq-8PY0w/edit?gid=2013420843#gid=2013420843',
-        requirePhone: true,
+        requirePhone: false,
         hrcEnergyPolicy: {
           preserveExistingInputs: true,
           prioritizeSelectedOverReplacement: true,
@@ -281,8 +281,8 @@ export function seedInitialCampaigns({
           interSurveyDelayMinSec: 10,
           interSurveyDelayMaxSec: 24
         },
-        title: '2025년 기준 에너지총조사 [건물 · 시트8] - 송춘희·김재순 외 통합 28건 (의료 4 · 업무 5 · 문화및집회 10 · 방송통신 9 · 7~10분 차등 페이싱)',
-        description: '에너지총조사.com 참여번호(HXX-8XX-XXX) 직결 건물 부문 조사 · 시트2 [시트8] 선정 9건(의료4·업무5) + 예비 미입력 19건(문화및집회10·방송통신9 · 예11 843016 교체 반영) = 총 28건 (본표본 17 + 예비표본 11 · 설문별 7분~10분 차등 분산 페이싱 적용)'
+        title: '2025년 기준 에너지총조사 [건물 · 시트8] - 송춘희·김재순 외 통합 38건 (의료 4 · 업무 15 · 문화및집회 10 · 방송통신 9 · 7~10분 차등 페이싱)',
+        description: '에너지총조사.com 참여번호(HXX-8XX-XXX) 직결 건물 부문 조사 · 시트2 [시트8] 선정 9건(의료4·업무5) + 예비 19건(문화및집회10·방송통신9) + 추가 10건(업무10) = 총 38건 (본표본 27 + 예비표본 11 · 설문별 7분~10분 차등 분산 페이싱 · [시트➔DB 반영] 원클릭 동기화)'
       },
       {
         id: 'camp_hrc_energy_kangyoungmi_15',
