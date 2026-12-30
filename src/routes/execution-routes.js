@@ -86,6 +86,7 @@ import {
 import {
   KBPI_DEFAULT_SHEET_ID,
   KBPI_DEFAULT_SHEET_URL,
+  resolveKbpiCampaignSheetId,
   normalizeCategoryConfigs,
   pullKbpiSheetOverrides,
   persistKbpiQuotaDatabase,
@@ -371,7 +372,7 @@ export function registerExecutionRoutes({
       try {
         const synced = await pullKbpiSheetOverrides({
           quotaDatabase: quotaDb,
-          sheetId: KBPI_DEFAULT_SHEET_ID,
+          sheetId: resolveKbpiCampaignSheetId(campaign),
           tabName: String(campaign.loginId || '5911000005645').trim(),
           quotasDir
         });
@@ -1426,7 +1427,7 @@ export function registerExecutionRoutes({
       try {
         const synced = await pullKbpiSheetOverrides({
           quotaDatabase: quotaDb,
-          sheetId: KBPI_DEFAULT_SHEET_ID,
+          sheetId: resolveKbpiCampaignSheetId(campaign),
           tabName: String(campaign.loginId || '5911000005645').trim(),
           quotasDir
         });
@@ -2856,7 +2857,7 @@ export function registerExecutionRoutes({
       try {
         const synced = await pullKbpiSheetOverrides({
           quotaDatabase: quotaDb,
-          sheetId: KBPI_DEFAULT_SHEET_ID,
+          sheetId: resolveKbpiCampaignSheetId(campaign),
           tabName: String(campaign.loginId || '5911000005645').trim(),
           quotasDir
         });
@@ -3681,7 +3682,7 @@ export function registerExecutionRoutes({
     try {
       const synced = await pullKbpiSheetOverrides({
         quotaDatabase: quotaDb,
-        sheetId: KBPI_DEFAULT_SHEET_ID,
+        sheetId: resolveKbpiCampaignSheetId(campaign),
         tabName: kbpiAccountId,
         quotasDir
       });
@@ -3849,7 +3850,7 @@ export function registerExecutionRoutes({
     try {
       const synced = await pullKbpiSheetOverrides({
         quotaDatabase: quotaDb,
-        sheetId: KBPI_DEFAULT_SHEET_ID,
+        sheetId: resolveKbpiCampaignSheetId(campaign),
         tabName: kbpiAccountId,
         quotasDir
       });
@@ -4000,8 +4001,9 @@ export function registerExecutionRoutes({
               rateOverrides: effectiveRates,
               quotasDir
             });
+            const curCampSheetId = resolveKbpiCampaignSheetId(campaign);
             const allKbpiRows = (CampaignStore.getAllCampaigns() || [])
-              .filter(c => c.surveyType === 'kmac_kbpi')
+              .filter(c => c.surveyType === 'kmac_kbpi' && resolveKbpiCampaignSheetId(c) === curCampSheetId)
               .flatMap(c => (c.id === campaign.id ? quotaDb : (c.quotaDatabase || [])));
             await syncKbpiUsageRateTabToGoogleSheet({
               quotaDatabase: allKbpiRows,

@@ -6,8 +6,10 @@
 import * as XLSX from 'xlsx';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { writeGoogleSheetData } from './google-sheet-writer.js';
 import { writeJsonAtomicSync } from './atomic-file.js';
+import { resolveAgeGroupLabel } from './respondent-pool.js';
 import { KBPI_230_CODEBOOK } from '../config/kbpi-230-codebook.js';
 import {
   getCuratedAwarenessList,
@@ -21,9 +23,27 @@ import {
   applyRealisticUsageRatesAcrossQuotaDb
 } from '../config/kbpi-category-usage-rates.js';
 
+const __kbpiSyncDir = path.dirname(fileURLToPath(import.meta.url));
+const KBPI_ROUND1_PHONES_PATH = path.resolve(__kbpiSyncDir, '..', 'config', 'kbpi-round1-completed-phones.json');
+export const KBPI_ROUND1_COMPLETED_PHONES = fs.existsSync(KBPI_ROUND1_PHONES_PATH)
+  ? JSON.parse(fs.readFileSync(KBPI_ROUND1_PHONES_PATH, 'utf-8'))
+  : {};
+
 export const KBPI_DEFAULT_SHEET_ID = '16XEpH7ru9A3eBpEHQqYm3cd3sMUWNBxqD-1tXoCR8Hg';
 export const KBPI_DEFAULT_SHEET_URL =
   `https://docs.google.com/spreadsheets/d/${KBPI_DEFAULT_SHEET_ID}/edit`;
+export const KBPI_BOOSTER_SHEET_ID = '1d7VMUQmDi0a0bTjJE0r4h0laWgJsfaFztcpx5drJ_TQ';
+export const KBPI_BOOSTER_SHEET_URL =
+  `https://docs.google.com/spreadsheets/d/${KBPI_BOOSTER_SHEET_ID}/edit`;
+
+export function resolveKbpiCampaignSheetId(campaign = null) {
+  const direct = String(campaign?.googleSheetId || '').trim();
+  if (direct) return direct;
+  const urlMatch = String(campaign?.googleSheetUrl || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if (urlMatch && urlMatch[1]) return urlMatch[1];
+  return KBPI_DEFAULT_SHEET_ID;
+}
+
 export const KBPI_DEFAULT_TAB_NAME = '5911000005645';
 export const KBPI_USAGE_RATE_TAB_NAME = '비중설정';
 export const KBPI_DEFAULT_LOGIN_ID = '5911000005645';
@@ -876,8 +896,8 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
     if (effAge <= 29 && /대학원/.test(education)) {
       education = '';
     }
-    // 전문직은 만 28세 이상만 허용 + 과밀 방지(약 8~10% 이내로 제한)
-    if (/전문직/.test(job) && (effAge < 28 || (seedJob % 9 !== 0))) {
+    // 전문직은 만 28세 이상만 허용 + 강제 리밸런싱 시에만 과밀 제한
+    if (/전문직/.test(job) && (effAge < 28 || (forceRebalanceDemographics && (seedJob % 9 !== 0)))) {
       job = '';
       if (/대학원/.test(education)) education = '';
     }
@@ -885,21 +905,33 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
     if (effAge < 38 && /관리/.test(job)) {
       job = '';
     }
-    // 전업주부는 기혼 여성(2인 이상 가구, 만 28세 이상)만 허용
-    if (/주부/.test(job) && (!isFemale || maritalStatus !== '기혼' || famNum < 2 || effAge < 28)) {
-      job = '';
+    // 전업주부는 기혼 여성(2인 이상 가구, 만 28세 이상)만 허용 (시트에서 주부로 직접 지정한 28세+ 여성은 기혼으로 정합 보정)
+    if (/주부/.test(job)) {
+      if (isFemale && effAge >= 28 && famNum >= 2 && maritalStatus === '미혼' && !forceRebalanceDemographics) {
+        maritalStatus = '기혼';
+      }
+      if (!isFemale || maritalStatus !== '기혼' || famNum < 2 || effAge < 28) {
+        job = '';
+      }
     }
-    // 25세 이상 전 연령대에서 기존 시트에 과밀 기재된 사무직·기술직을 현실 직종 분포로 리밸런싱
-    if (effAge >= 25 && /사무직/.test(job) && (seedJob % 5 >= 2)) {
-      job = '';
-      education = '';
-    } else if (effAge >= 25 && /기술직/.test(job) && (seedJob % 3 === 0)) {
-      job = '';
-      education = '';
+    // 25세 이상 전 연령대에서 강제 리밸런싱(forceRebalanceDemographics) 시에만 과밀 사무직·기술직 분산 (사용자 직접 수정값 보존)
+    if (forceRebalanceDemographics) {
+      if (effAge >= 25 && /사무직/.test(job) && (seedJob % 5 >= 2)) {
+        job = '';
+        education = '';
+      } else if (effAge >= 25 && /기술직/.test(job) && (seedJob % 3 === 0)) {
+        job = '';
+        education = '';
+      }
     }
 
-    // 만 23~25세에서 기존 시트에 일괄 사무직/기술직/판매직이 박혀 있어 대학생이 누락된 경우 연령별 현실 재학률로 보정
-    if (!/대학생/.test(job)) {
+    // 학력을 대학생으로 지정한 만 20~25세는 직업도 대학생으로 일치
+    if (effAge <= 25 && /대학생/.test(education) && !/대학생/.test(job)) {
+      job = '대학생';
+    }
+
+    // 만 23~25세에서 강제 리밸런싱 시 대학생 현실 재학률 보정
+    if (forceRebalanceDemographics && !/대학생/.test(job)) {
       if ((effAge === 24 && !isFemale && (seedJob % 6 !== 0)) ||
           (effAge === 23 && isFemale && (seedJob % 4 < 3)) ||
           (effAge === 24 && isFemale && (seedJob % 2 === 0)) ||
@@ -992,8 +1024,8 @@ export function enrichKbpiRespondentDemographics(rawItem = {}) {
     if (/생산직/.test(job) && /대졸|대학원/.test(education)) {
       education = '고졸 이하';
     }
-    // 기존 시트 미완료 행에 일괄 기재된 '대졸'은 직종·연령별 현실 학력 분포로 재산출 (전문직·관리직 제외)
-    if (effAge >= 25 && education === '대졸' && !/전문직|관리직/.test(job)) {
+    // 강제 리밸런싱(forceRebalanceDemographics) 시에만 일괄 기재된 '대졸'을 직종·연령별 현실 학력 분포로 재산출 (사용자 직접 수정값 보존)
+    if (forceRebalanceDemographics && effAge >= 25 && education === '대졸' && !/전문직|관리직/.test(job)) {
       education = '';
     }
 
@@ -1612,9 +1644,11 @@ export function parseKbpiUsageRateSheet(
   };
 }
 
-export function resolveKbpiQuotaFilename(loginId = KBPI_DEFAULT_LOGIN_ID, ext = 'json') {
+export function resolveKbpiQuotaFilename(loginId = KBPI_DEFAULT_LOGIN_ID, ext = 'json', isBooster = false) {
   const cleanId = String(loginId || KBPI_DEFAULT_LOGIN_ID).trim() || KBPI_DEFAULT_LOGIN_ID;
-  return `quota_kmac_kbpi_${cleanId}.${ext}`;
+  return isBooster
+    ? `quota_kmac_kbpi_booster_${cleanId}.${ext}`
+    : `quota_kmac_kbpi_${cleanId}.${ext}`;
 }
 
 export function persistKbpiQuotaDatabase({
@@ -1623,14 +1657,18 @@ export function persistKbpiQuotaDatabase({
   jsonPath = null,
   loginId = KBPI_DEFAULT_LOGIN_ID,
   tabName = null,
-  rateOverrides = null
+  rateOverrides = null,
+  isBooster = null
 } = {}) {
   const list = Array.isArray(quotaDatabase) ? quotaDatabase : [];
   if (list.length === 0) return null;
 
   const effLoginId = String(loginId || KBPI_DEFAULT_LOGIN_ID).trim();
   const effTabName = String(tabName || effLoginId || KBPI_DEFAULT_TAB_NAME).trim();
-  const fileName = resolveKbpiQuotaFilename(effLoginId, 'json');
+  const isBoosterOnly = isBooster !== null
+    ? Boolean(isBooster)
+    : (list.length > 0 && list.every(it => Number(it?.finalId || 0) >= 20000 || /^Q262010012/.test(String(it?.uid || ''))));
+  const fileName = resolveKbpiQuotaFilename(effLoginId, 'json', isBoosterOnly);
 
   const resolvedJsonPath = jsonPath || (quotasDir ? path.join(quotasDir, fileName) : null);
   if (!resolvedJsonPath) return null;
@@ -1682,9 +1720,11 @@ export function persistKbpiQuotaDatabase({
   const payload = {
     surveyType: 'kmac_kbpi',
     projectId: '230',
-    title: `2027년 한국산업의브랜드파워(K-BPI) 조사 - ${effLoginId} (${enrichedList.length}명)`,
+    title: isBoosterOnly
+      ? `[KMAC 부스터] 2027년 한국산업의브랜드파워(K-BPI) 조사 - ${effLoginId} (${enrichedList.length}명)`
+      : `2027년 한국산업의브랜드파워(K-BPI) 조사 - ${effLoginId} (${enrichedList.length}명)`,
     loginId: effLoginId,
-    googleSheetId: KBPI_DEFAULT_SHEET_ID,
+    googleSheetId: isBoosterOnly ? KBPI_BOOSTER_SHEET_ID : KBPI_DEFAULT_SHEET_ID,
     sheetTabName: effTabName,
     usageRateTabName: KBPI_USAGE_RATE_TAB_NAME,
     ...(effectiveRateOverrides ? { categoryRateOverrides: effectiveRateOverrides } : {}),
@@ -1840,8 +1880,16 @@ export function parseKbpiWorkbookAndMerge({
   let updatedCount = 0;
   const mergedList = [];
 
-  // 타 조사원 계정 탭 전체 전화번호 + 동일 계정 내 비대상(기완료·타페이지) CAPI 등록 번호 수집
+  // 타 조사원 계정 탭 전체 전화번호 + 동일 계정 내 비대상(기완료·타페이지) CAPI 등록 번호 + (부스터 시트일 때) 본조사 1,150건 기완료 번호 전수 수집
   const crossAccountPhoneOwner = new Map();
+  const hasBoosterRowsInTab = rawRows.slice(headerRowIdx + 1).some(r => Number(r?.[finalIdCol] || 0) >= 20000);
+  if (hasBoosterRowsInTab) {
+    for (const [r1Ph, r1Desc] of Object.entries(KBPI_ROUND1_COMPLETED_PHONES || {})) {
+      if (r1Ph && r1Ph.length >= 9) {
+        crossAccountPhoneOwner.set(r1Ph, r1Desc);
+      }
+    }
+  }
   const extOwners = resolveKbpiSeoulProfile(tabName)?.capiExternalPhoneOwners || {};
   for (const [extPh, extDesc] of Object.entries(extOwners)) {
     if (extPh && extPh.length >= 9) {
@@ -1910,11 +1958,12 @@ export function parseKbpiWorkbookAndMerge({
     const uid = rawUid || String(prev.uid || '').trim();
     const region = String(row[regionCol] || prev.region || '').trim();
     const gender = String(row[genderCol] || prev.gender || prev.ceoGender || '').trim();
-    const ageGroup = String(row[ageGroupCol] || prev.ageGroup || '').trim();
     const name = String(row[nameCol] || '').trim();
     const ageRaw = String(row[ageCol] ?? '').trim();
     const ageNum = ageRaw !== '' && !isNaN(Number(ageRaw)) ? Number(ageRaw) : 0;
     const age = ageNum > 0 ? ageNum : '';
+    const rawAgeGroup = String(row[ageGroupCol] || prev.ageGroup || '').trim();
+    const ageGroup = ageNum >= 20 ? resolveAgeGroupLabel(ageNum) : (rawAgeGroup || (ageNum > 0 ? '10대' : ''));
     const symbol = symbolCol >= 0 ? String(row[symbolCol] ?? '').trim() : String(prev.symbol || '').trim();
     const phone = normalizeKoreanPhone(row[phoneCol] || '');
     const phoneDigits = phone.replace(/\D/g, '');
@@ -1963,16 +2012,12 @@ export function parseKbpiWorkbookAndMerge({
     const sheetRank = rankStatus(sheetQuotaStatus, sheetStatus);
     const isSheetRowUnscanned = !isDuplicateUnexecutedPhone && (!sheetStatus || /^(미할당|할당|대기)$/.test(sheetStatus) || /빈칸|확인필요/.test(rawSheetStatus));
     const ignoreStaleSheetMetaAndBrands = (isSheetRowUnscanned && prevRank < 2) || (prevRank >= 5 && prevHasScannedCats);
-    const prevWasBlankOrAgeChanged = prevRank < 2 && (
-      !String(prev.name || '').trim() ||
-      /빈칸/.test(String(prev.status || '')) ||
-      (ageNum > 0 && Number(prev.age || 0) !== ageNum)
-    );
+    const prevWasBlankPlaceholder = prevRank < 2 && /빈칸/.test(String(prev.status || ''));
 
     const isJungJaeJung = uid === 'Q2620100101769';
     const isLockedDoneRow = prevRank >= 4 || sheetRank >= 4;
     const lockCompletedMeta = isLockedDoneRow && prevHasScannedCats;
-    const ignoreSheetDemographics = (isSheetRowUnscanned && prevRank < 2 && prevWasBlankOrAgeChanged) || lockCompletedMeta;
+    const ignoreSheetDemographics = (isSheetRowUnscanned && prevRank < 2 && prevWasBlankPlaceholder) || lockCompletedMeta;
     const sheetEdu = (!ignoreSheetDemographics && eduCol >= 0) ? String(row[eduCol] ?? '').trim() : '';
     const sheetJob = (!ignoreSheetDemographics && jobCol >= 0) ? String(row[jobCol] ?? '').trim() : '';
     const sheetIncome = (!ignoreSheetDemographics && incomeCol >= 0) ? String(row[incomeCol] ?? '').trim() : '';

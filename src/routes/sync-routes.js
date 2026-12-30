@@ -35,6 +35,7 @@ import {
   KBPI_DEFAULT_SHEET_ID,
   KBPI_DEFAULT_SHEET_URL,
   KBPI_DEFAULT_TAB_NAME,
+  resolveKbpiCampaignSheetId,
   pullKbpiSheetOverrides,
   syncKbpiProgressToGoogleSheet,
   syncKbpiUsageRateTabToGoogleSheet,
@@ -1203,9 +1204,10 @@ export function registerSyncRoutes({
       const direction = String(req.body?.direction || 'pull').toLowerCase();
       const prevRateOverrides = campaign.kbpiPolicy?.categoryRateOverrides || null;
       const accountTabName = String(campaign.loginId || KBPI_DEFAULT_TAB_NAME).trim();
+      const targetSheetId = resolveKbpiCampaignSheetId(campaign);
 
       const allKbpiCampaigns = (CampaignStore.getAllCampaigns() || [])
-        .filter(c => c.surveyType === 'kmac_kbpi');
+        .filter(c => c.surveyType === 'kmac_kbpi' && resolveKbpiCampaignSheetId(c) === targetSheetId);
       const otherKbpiQuotas = allKbpiCampaigns
         .filter(c => c.id !== campaign.id)
         .flatMap(c => c.quotaDatabase || []);
@@ -1214,7 +1216,7 @@ export function registerSyncRoutes({
         const applied = await applyKbpiUsageRateSheetAcrossCampaigns({
           campaigns: allKbpiCampaigns.length > 0 ? allKbpiCampaigns : [campaign],
           primaryCampaignId: campaign.id,
-          sheetId: KBPI_DEFAULT_SHEET_ID,
+          sheetId: targetSheetId,
           sheetUrl: campaign.googleSheetUrl || KBPI_DEFAULT_SHEET_URL,
           baseOverrides: prevRateOverrides,
           quotasDir,
@@ -1279,7 +1281,7 @@ export function registerSyncRoutes({
 
       const pullRes = await pullKbpiSheetOverrides({
         quotaDatabase: campaign.quotaDatabase || [],
-        sheetId: KBPI_DEFAULT_SHEET_ID,
+        sheetId: targetSheetId,
         tabName: accountTabName,
         baseOverrides: prevRateOverrides,
         applyRateSheet: Boolean(req.body?.applyRateSheet),

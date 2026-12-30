@@ -2112,12 +2112,49 @@ export function seedInitialCampaigns({
         desc: 'KMA Research CAPI(ID:230) · 면접원 정원미 · 1페이지 21번(임민택)~50번(김영신) 전용 · 기존 CAPI 위치확인 보존 · 품목별 구입경험 연동 · 성별·연령대 구분자 분할 배치'
       },
       {
+        campId: 'camp_kmac_kbpi_booster_5911000005645',
+        file: 'quota_kmac_kbpi_booster_5911000005645.json',
+        loginId: '5911000005645',
+        sheetId: '1d7VMUQmDi0a0bTjJE0r4h0laWgJsfaFztcpx5drJ_TQ',
+        gid: '291432089',
+        title: '[KMAC 부스터] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 5911000005645 (강영미 · 서울 노원구 151~180번 / 총 30명)',
+        desc: 'KMA Research CAPI(ID:230) 부스터 · 면접원 강영미 · 서울 노원구청 미세분산 GPS · 만 18~59세 · 1인당 10개 산업군 응답 · 부스터 전용 구글시트 양방향 연동'
+      },
+      {
+        campId: 'camp_kmac_kbpi_booster_6801000002586',
+        file: 'quota_kmac_kbpi_booster_6801000002586.json',
+        loginId: '6801000002586',
+        sheetId: '1d7VMUQmDi0a0bTjJE0r4h0laWgJsfaFztcpx5drJ_TQ',
+        gid: '1808241770',
+        title: '[KMAC 부스터] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 6801000002586 (지연옥 · 서울 송파구 181~210번 / 총 30명)',
+        desc: 'KMA Research CAPI(ID:230) 부스터 · 면접원 지연옥 · 서울 송파구청 미세분산 GPS · 만 18~59세 · 1인당 10개 산업군 응답 · 부스터 전용 구글시트 양방향 연동'
+      },
+      {
+        campId: 'camp_kmac_kbpi_booster_6509000006982',
+        file: 'quota_kmac_kbpi_booster_6509000006982.json',
+        loginId: '6509000006982',
+        sheetId: '1d7VMUQmDi0a0bTjJE0r4h0laWgJsfaFztcpx5drJ_TQ',
+        gid: '1071491979',
+        title: '[KMAC 부스터] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 6509000006982 (이계숙 · 서울 광진구 151~165번 / 총 15명)',
+        desc: 'KMA Research CAPI(ID:230) 부스터 · 면접원 이계숙 · 서울 광진구청(4개동) 미세분산 GPS · 만 18~59세 · 1인당 10개 산업군 응답 · 부스터 전용 구글시트 양방향 연동'
+      },
+      {
+        campId: 'camp_kmac_kbpi_booster_6211000006994',
+        file: 'quota_kmac_kbpi_booster_6211000006994.json',
+        loginId: '6211000006994',
+        sheetId: '1d7VMUQmDi0a0bTjJE0r4h0laWgJsfaFztcpx5drJ_TQ',
+        gid: '949645901',
+        title: '[KMAC 부스터] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 6211000006994 (편혜정 · 서울 서대문구 121~135번 / 총 15명)',
+        desc: 'KMA Research CAPI(ID:230) 부스터 · 면접원 편혜정 · 서울 서대문구청(4개동) 미세분산 GPS · 만 18~59세 · 1인당 10개 산업군 응답 · 부스터 전용 구글시트 양방향 연동'
+      },
+      {
         campId: 'camp_kmac_kbpi_6810000003425',
-        file: 'quota_kmac_kbpi_6810000003425.json',
+        file: 'quota_kmac_kbpi_booster_6810000003425.json',
         loginId: '6810000003425',
-        gid: '204178003',
-        title: '[KMAC] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 6810000003425 (부스터 72~100번 / 총 29명)',
-        desc: 'KMA Research CAPI(ID:230) · 계정 6810000003425 · 부스터 72번(김동혁)~100번(한미경) 29명 전용 · 기존 CAPI 위치확인 보존 · 품목별 구입경험 연동 · 성별·연령대 구분자 분할 배치'
+        sheetId: '1d7VMUQmDi0a0bTjJE0r4h0laWgJsfaFztcpx5drJ_TQ',
+        gid: '141019489',
+        title: '[KMAC 부스터] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 6810000003425 (서울 동작구 72~100번 / 총 29명)',
+        desc: 'KMA Research CAPI(ID:230) 부스터 · 계정 6810000003425 · 부스터 72번(김동혁)~100번(한미경) 29명 전용 · 기존 CAPI 위치확인 보존 · 부스터 전용 구글시트 양방향 연동'
       }
     ]) {
       try {
@@ -2155,7 +2192,8 @@ export function seedInitialCampaigns({
               customFoodLivingChannels: '편의점, 동네슈퍼, 이마트, 쿠팡, 홈플러스, 롯데마트, GS25, CU, 컬리, 네이버쇼핑',
               proxyServer: inheritedProxy
             };
-            const sheetUrlWithGid = `https://docs.google.com/spreadsheets/d/16XEpH7ru9A3eBpEHQqYm3cd3sMUWNBxqD-1tXoCR8Hg/edit?gid=${extraKbpi.gid}#gid=${extraKbpi.gid}`;
+            const targetSheetId = extraKbpi.sheetId || '16XEpH7ru9A3eBpEHQqYm3cd3sMUWNBxqD-1tXoCR8Hg';
+            const sheetUrlWithGid = `https://docs.google.com/spreadsheets/d/${targetSheetId}/edit?gid=${extraKbpi.gid}#gid=${extraKbpi.gid}`;
             if (!existingCamp) {
               CampaignStore.createCampaign({
                 id: extraKbpi.campId,
@@ -2166,6 +2204,7 @@ export function seedInitialCampaigns({
                 loginId: extraKbpi.loginId,
                 loginPw: extraKbpi.loginId,
                 surveyorName: extraKbpi.loginId,
+                googleSheetId: targetSheetId,
                 googleSheetUrl: sheetUrlWithGid,
                 quotaSourceFile: extraKbpi.file,
                 kbpiPolicy: defaultPolicy,
@@ -2181,13 +2220,20 @@ export function seedInitialCampaigns({
               CampaignStore.updateCampaign(extraKbpi.campId, {
                 title: extraKbpi.title,
                 description: extraKbpi.desc,
+                googleSheetId: targetSheetId,
+                googleSheetUrl: sheetUrlWithGid,
                 quotaDatabase: kbpiList,
                 quotaSourceFile: extraKbpi.file,
                 kbpiPolicy: existingCamp.kbpiPolicy || defaultPolicy,
                 hasMasterBlueprint: true
               });
             } else {
-              let needUpd = existingCamp.title !== extraKbpi.title || existingCamp.description !== extraKbpi.desc;
+              let needUpd =
+                existingCamp.title !== extraKbpi.title ||
+                existingCamp.description !== extraKbpi.desc ||
+                existingCamp.googleSheetId !== targetSheetId ||
+                existingCamp.googleSheetUrl !== sheetUrlWithGid ||
+                existingCamp.quotaSourceFile !== extraKbpi.file;
               const nextPol = existingCamp.kbpiPolicy ? { ...existingCamp.kbpiPolicy } : { ...defaultPolicy };
               const apply4Dong = !nextPol.district4DongCalibratedV2;
               if (apply4Dong) {
@@ -2212,8 +2258,10 @@ export function seedInitialCampaigns({
                 CampaignStore.updateCampaign(extraKbpi.campId, {
                   title: extraKbpi.title,
                   description: extraKbpi.desc,
+                  googleSheetId: targetSheetId,
+                  googleSheetUrl: sheetUrlWithGid,
                   quotaDatabase: existingCamp.quotaDatabase,
-                  quotaSourceFile: existingCamp.quotaSourceFile || extraKbpi.file,
+                  quotaSourceFile: extraKbpi.file,
                   kbpiPolicy: nextPol,
                   hasMasterBlueprint: true
                 });
