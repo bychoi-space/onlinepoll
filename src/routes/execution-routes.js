@@ -682,14 +682,19 @@ export function registerExecutionRoutes({
           });
         } else if (isKmacKbpi) {
           logger.info(`[K-BPI 파일럿 실행] 러너 가동: "${targetBiz.name || targetBiz.companyName}" (고유번호: ${targetBiz.uid}, ${targetBiz.region}/${targetBiz.gender}/${targetBiz.ageGroup})`);
-          const kbpiPol = campaign.kbpiPolicy || campaign.masterBaseline?.policy || policy || {};
+          const kbpiPol = {
+            ...(campaign.kbpiPolicy || campaign.masterBaseline?.policy || {}),
+            ...(policy || {})
+          };
           result = await runKmacKbpiSurvey({
             campaign,
             slotData: targetBiz,
             policy: kbpiPol,
             quotaIndex: targetBiz.index || quotaIndex,
             pilotMode: true,
-            safetyGuard: true,
+            safetyGuard: (req.body.safetyGuard !== undefined) ? Boolean(req.body.safetyGuard) : true,
+            reportDir: path.join(reportsDir, campaign.id, `kbpi_item_${targetBiz.seq || targetBiz.index || quotaIndex}_${targetBiz.uid || ''}`),
+            recordVideo: req.body.recordVideo !== false,
             onProgress: (info) => {
               logger.info(`[K-BPI 파일럿 - ${info.step}] ${info.message}`);
               logger.broadcast({
@@ -1066,6 +1071,12 @@ export function registerExecutionRoutes({
             }
             if (result.surveyDistrict) targetBiz.surveyDistrict = result.surveyDistrict;
             if (result.surveyDong) targetBiz.surveyDong = result.surveyDong;
+            if (Array.isArray(result.capturedSteps) && result.capturedSteps.length > 0) {
+              targetBiz.capturedSteps = result.capturedSteps;
+            }
+            if (result.videoUrl) {
+              targetBiz.videoUrl = result.videoUrl;
+            }
             targetBiz.pilotAt = new Date().toISOString();
             try {
               const kbpiAccountId = String(campaign.loginId || '5911000005645').trim();

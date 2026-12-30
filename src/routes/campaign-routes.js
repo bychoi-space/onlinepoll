@@ -2455,8 +2455,9 @@ export function registerCampaignRoutes({
       if (targetBiz.capturedSteps && targetBiz.capturedSteps.length > 0) {
         return res.json({
           success: true,
-          bizName: targetBiz.companyName,
+          bizName: targetBiz.companyName || targetBiz.name,
           quotaIndex,
+          videoUrl: targetBiz.videoUrl || null,
           screenshots: targetBiz.capturedSteps
         });
       }
@@ -2482,7 +2483,7 @@ export function registerCampaignRoutes({
         if (screenshots.length > 0) {
           return res.json({
             success: true,
-            bizName: targetBiz.companyName,
+            bizName: targetBiz.companyName || targetBiz.name,
             quotaIndex,
             screenshots
           });
@@ -2491,10 +2492,10 @@ export function registerCampaignRoutes({
 
       return res.json({
         success: true,
-        bizName: targetBiz.companyName,
+        bizName: targetBiz.companyName || targetBiz.name,
         quotaIndex,
         screenshots: [],
-        message: `"${targetBiz.companyName}" 점포의 캡처 파일이 아직 없습니다.`
+        message: `"${targetBiz.companyName || targetBiz.name}" 점포의 캡처 파일이 아직 없습니다.`
       });
     }
 
@@ -2503,8 +2504,9 @@ export function registerCampaignRoutes({
       const latestBiz = executedBizList[executedBizList.length - 1];
       return res.json({
         success: true,
-        bizName: latestBiz.companyName,
+        bizName: latestBiz.companyName || latestBiz.name,
         quotaIndex: latestBiz.index || latestBiz.seq,
+        videoUrl: latestBiz.videoUrl || null,
         screenshots: latestBiz.capturedSteps
       });
     }

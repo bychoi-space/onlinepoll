@@ -2071,6 +2071,8 @@ export async function runKmacKbpiSurvey({
   stopAtStepOverride = null,
   sharedSession = null,
   captureHtmlDumpPath = null,
+  reportDir = null,
+  recordVideo = false,
   onProgress = null
 } = {}) {
   const policy = {
@@ -2201,11 +2203,67 @@ export async function runKmacKbpiSurvey({
 
   const effectiveProxy = policy.proxyServer || process.env.KBPI_PROXY_SERVER || '';
   let browser = null;
+  let context = sharedSession?.context || null;
   let openedSurveyTab = null;
+  let activeSurveyPageRef = null;
   const ownsBrowser = !sharedSession;
   const alertHistory = [];
   const seenCategoriesOrder = [];
+  const capturedSteps = [];
+  let finalVideoUrl = '';
   let assignedIndustriesSynced = false;
+
+  const cleanReportDir = reportDir ? String(reportDir).trim() : '';
+  let reportWebBase = '';
+  if (cleanReportDir) {
+    try {
+      if (!fs.existsSync(cleanReportDir)) {
+        fs.mkdirSync(cleanReportDir, { recursive: true });
+      }
+      const normDir = cleanReportDir.replace(/\\/g, '/');
+      const repIdx = normDir.lastIndexOf('/reports/');
+      reportWebBase = repIdx >= 0 ? normDir.slice(repIdx) : `/reports/${path.basename(normDir)}`;
+    } catch (mkErr) {
+      console.warn('[K-BPI 리포트 폴더 생성 경고]', mkErr.message);
+    }
+  }
+
+  const finalizeSessionMedia = async () => {
+    if (!ownsBrowser) return finalVideoUrl;
+    let rawVideoPath = '';
+    const vidPage = openedSurveyTab || activeSurveyPageRef;
+    if (cleanReportDir && recordVideo && vidPage && typeof vidPage.video === 'function') {
+      try {
+        const vidObj = vidPage.video();
+        if (vidObj) {
+          rawVideoPath = await vidObj.path();
+        }
+      } catch (vErr) {
+        console.warn('[K-BPI 비디오 경로 조회 경고]', vErr.message);
+      }
+    }
+    if (context) {
+      await context.close().catch(e => console.warn('[K-BPI Context 종료 경고]', e.message));
+      context = null;
+    }
+    if (browser) {
+      await browser.close().catch(e => console.warn('[K-BPI Runner Browser 종료 경고]', e.message));
+      browser = null;
+    }
+    if (rawVideoPath && cleanReportDir && fs.existsSync(rawVideoPath)) {
+      try {
+        const destVideoName = 'survey_recording.webm';
+        const destVideoPath = path.join(cleanReportDir, destVideoName);
+        if (path.resolve(rawVideoPath) !== path.resolve(destVideoPath)) {
+          fs.copyFileSync(rawVideoPath, destVideoPath);
+        }
+        finalVideoUrl = `${reportWebBase}/${destVideoName}`;
+      } catch (cpErr) {
+        console.warn('[K-BPI 녹화 파일 저장 경고]', cpErr.message);
+      }
+    }
+    return finalVideoUrl;
+  };
 
   const htmlInspectionDump = captureHtmlDumpPath
     ? {
@@ -2222,7 +2280,6 @@ export async function runKmacKbpiSurvey({
   const seenHtmlTemplateKeys = new Set();
 
   try {
-    let context = sharedSession?.context || null;
     let listPage = sharedSession?.listPage || null;
 
     if (ownsBrowser) {
@@ -2246,7 +2303,10 @@ export async function runKmacKbpiSurvey({
           accuracy: 14
         },
         permissions: ['geolocation'],
-        ignoreHTTPSErrors: true
+        ignoreHTTPSErrors: true,
+        ...(cleanReportDir && recordVideo
+          ? { recordVideo: { dir: cleanReportDir, size: { width: 1360, height: 920 } } }
+          : {})
       });
 
       await context.addInitScript(({ lat, lng }) => {
@@ -2674,6 +2734,76 @@ export async function runKmacKbpiSurvey({
       }
     };
 
+    const SKIP_CAPTURE_SCREENS = new Set([
+      'LOADING',
+      'CAPI_LIST_PENDING',
+      'ALLOCATING_INDUSTRIES',
+      'ROUTING_INTERMEDIATE'
+    ]);
+
+    const captureCurrentStepSnapshot = async (target, labelOverride = '') => {
+      if (!cleanReportDir || stopAtStep === 'SCAN_BRANDS' || !surveyPage || surveyPage.isClosed()) {
+        return;
+      }
+      const sType = currentScreenInfo?.screenType || 'STEP';
+      if (!labelOverride && SKIP_CAPTURE_SCREENS.has(sType)) {
+        return;
+      }
+      try {
+        const stepNo = capturedSteps.length + 1;
+        const rawQName = String(currentScreenInfo?.qNameAttr || '').trim();
+        const rawCat = String(currentScreenInfo?.categoryName || '').trim();
+        const safeType = String(sType).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24) || 'STEP';
+        const safeQName = rawQName.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 28);
+        const fileName = `step_${String(stepNo).padStart(3, '0')}_${safeType}${safeQName ? `_${safeQName}` : ''}.png`;
+        const shotPath = path.join(cleanReportDir, fileName);
+        await surveyPage.screenshot({ path: shotPath, fullPage: true });
+
+        let filledInputs = [];
+        if (target) {
+          filledInputs = await target.evaluate(() => {
+            const out = [];
+            const txts = Array.from(document.querySelectorAll('input[type="text"], textarea, input:not([type])'))
+              .filter(el => el.offsetParent !== null && !['radio', 'checkbox', 'hidden', 'button', 'submit'].includes(el.type));
+            for (const inp of txts) {
+              const v = String(inp.value || '').trim();
+              if (!v) continue;
+              const nm = inp.getAttribute('custom-save-name') || inp.name || inp.id || '';
+              out.push({ kind: 'text', name: nm, value: v });
+            }
+            const sels = Array.from(document.querySelectorAll('select')).filter(el => el.offsetParent !== null);
+            for (const sel of sels) {
+              const opt = sel.options?.[sel.selectedIndex];
+              const v = (opt?.text || sel.value || '').trim();
+              if (!v || /^선택/.test(v)) continue;
+              const nm = sel.getAttribute('custom-save-name') || sel.name || sel.id || '';
+              out.push({ kind: 'select', name: nm, value: v });
+            }
+            return out.slice(0, 40);
+          }).catch(e => {
+            console.warn('[K-BPI 스냅샷 입력값 추출 경고]', e.message);
+            return [];
+          });
+        }
+
+        const title = labelOverride
+          || `${rawCat ? `[${rawCat}] ` : ''}${rawQName || sType} (${currentScreenInfo?.progressPct || 0}%)`;
+        capturedSteps.push({
+          step: rawQName || sType,
+          stepIndex: stepNo,
+          screenType: sType,
+          categoryName: rawCat,
+          progressPct: currentScreenInfo?.progressPct || 0,
+          title,
+          file: fileName,
+          url: `${reportWebBase}/${fileName}`,
+          filledInputs
+        });
+      } catch (shotErr) {
+        console.warn('[K-BPI 단계 스크린샷 캡처 경고]', shotErr.message);
+      }
+    };
+
     const clickNextButton = async (target) => {
       const sType = currentScreenInfo?.screenType || '';
       if (
@@ -2720,8 +2850,13 @@ export async function runKmacKbpiSurvey({
         completedWeightUnits += w;
         mainScreenCount++;
       }
+      if (sameScreenStuckCount === 0) {
+        await captureCurrentStepSnapshot(target);
+      }
       return rawClickNextButton(target);
     };
+
+    activeSurveyPageRef = surveyPage;
 
     for (let stepIter = 0; stepIter < 450; stepIter++) {
       await surveyPage.waitForTimeout(650);
@@ -2730,6 +2865,7 @@ export async function runKmacKbpiSurvey({
       if (allOpenPages.length > 0 && allOpenPages[allOpenPages.length - 1] !== surveyPage) {
         surveyPage = allOpenPages[allOpenPages.length - 1];
         openedSurveyTab = surveyPage;
+        activeSurveyPageRef = surveyPage;
       }
 
       const activeTarget = await resolveActiveSurveyFrame(surveyPage);
@@ -6456,6 +6592,8 @@ export async function runKmacKbpiSurvey({
           : '';
 
         if (effectiveSafeWait) {
+          await captureCurrentStepSnapshot(activeTarget, '완료직전 안전대기 (ZQ6)');
+          await finalizeSessionMedia();
           emitLog(
             `🛡️ [완료 직전 안전 대기] #${seq} ${respondentName} — 마지막 문항 ZQ6("없다")까지 모든 응답 입력을 마치고 최종 제출 직전(${info.progressPct || 100}%)에서 안전 정지했습니다!${durText}`,
             'info',
@@ -6471,14 +6609,18 @@ export async function runKmacKbpiSurvey({
             categoryConfigs,
             gps,
             surveyDistrict,
-            surveyDong
+            surveyDong,
+            capturedSteps,
+            videoUrl: finalVideoUrl
           };
         }
 
         await surveyPage.waitForTimeout(550);
+        await captureCurrentStepSnapshot(activeTarget, '최종 제출 직전 (ZQ6)');
         await rawClickNextButton(activeTarget);
         for (let cWait = 0; cWait < 18; cWait++) {
           if (surveyPage.isClosed()) {
+            await finalizeSessionMedia();
             emitLog(`🎉 [설문 최종 완료] #${seq} ${respondentName} (${uid}) 100% 최종 제출 완료(창 자동 닫힘 확인)!${durText}`, 'info', 'DONE');
             return {
               success: true,
@@ -6489,7 +6631,9 @@ export async function runKmacKbpiSurvey({
               categoryConfigs,
               gps,
               surveyDistrict,
-              surveyDong
+              surveyDong,
+              capturedSteps,
+              videoUrl: finalVideoUrl
             };
           }
           await surveyPage.waitForTimeout(450).catch(err => {
@@ -6506,6 +6650,7 @@ export async function runKmacKbpiSurvey({
             return { screenType: 'LOADING' };
           });
           if (postInfo.screenType === 'COMPLETED' || postInfo.screenType === 'CAPI_LIST_PENDING') {
+            await finalizeSessionMedia();
             emitLog(`🎉 [설문 최종 완료] #${seq} ${respondentName} (${uid}) 100% 최종 제출 완료!${durText}`, 'info', 'DONE');
             return {
               success: true,
@@ -6516,7 +6661,9 @@ export async function runKmacKbpiSurvey({
               categoryConfigs,
               gps,
               surveyDistrict,
-              surveyDong
+              surveyDong,
+              capturedSteps,
+              videoUrl: finalVideoUrl
             };
           }
         }
@@ -6526,6 +6673,8 @@ export async function runKmacKbpiSurvey({
       // [종료 안내 화면 / 0컨트롤 완료 관문] Rule 10 안전 대기 (safetyGuard 활성 시에만 정지, 해제 시 최종 완료 제출)
       if (info.screenType === 'FINAL_SUBMIT_GATE' || (seenCategoriesOrder.length >= 1 && info.visibleControlCount === 0)) {
         if (Boolean(safetyGuard) || stopAtStep === 'FINAL_GATE') {
+          await captureCurrentStepSnapshot(activeTarget, `완료직전 안전대기 (${info.qNameAttr || info.screenType})`);
+          await finalizeSessionMedia();
           emitLog(
             `🛡️ [완료 직전 안전 대기] #${seq} ${respondentName} — 종료 직전 관문(${info.qNameAttr || info.screenType}, ${info.progressPct || 99}%)에서 안전 정지했습니다.`,
             'info',
@@ -6541,7 +6690,9 @@ export async function runKmacKbpiSurvey({
             categoryConfigs,
             gps,
             surveyDistrict,
-            surveyDong
+            surveyDong,
+            capturedSteps,
+            videoUrl: finalVideoUrl
           };
         }
         await activeTarget.evaluate(() => {
@@ -6553,6 +6704,7 @@ export async function runKmacKbpiSurvey({
           if (!surveyPage.isClosed()) emitLog(`최종 제출 대기 경고: ${err.message}`, 'warn');
         });
         if (surveyPage.isClosed()) {
+          await finalizeSessionMedia();
           return {
             success: true,
             completed: true,
@@ -6562,7 +6714,9 @@ export async function runKmacKbpiSurvey({
             categoryConfigs,
             gps,
             surveyDistrict,
-            surveyDong
+            surveyDong,
+            capturedSteps,
+            videoUrl: finalVideoUrl
           };
         }
         continue;
@@ -6597,6 +6751,7 @@ export async function runKmacKbpiSurvey({
       await surveyPage.waitForTimeout(450);
       const clickedBtn = await clickNextButton(activeTarget);
       if (!clickedBtn && stopAtStep === 'FINAL_GATE') {
+        await finalizeSessionMedia();
         return {
           success: true,
           safetyStopped: true,
@@ -6607,7 +6762,9 @@ export async function runKmacKbpiSurvey({
           categoryConfigs,
           gps,
           surveyDistrict,
-          surveyDong
+          surveyDong,
+          capturedSteps,
+          videoUrl: finalVideoUrl
         };
       }
     }
@@ -6617,6 +6774,7 @@ export async function runKmacKbpiSurvey({
     if (htmlInspectionDump) {
       htmlInspectionDump.finalOutcome = { success: false, error: err.message };
     }
+    await finalizeSessionMedia();
     emitLog(`[K-BPI 실행 오류] ${err.message}`, 'error', 'ERROR');
     return {
       success: false,
@@ -6624,7 +6782,9 @@ export async function runKmacKbpiSurvey({
       categoryConfigs,
       gps,
       surveyDistrict,
-      surveyDong
+      surveyDong,
+      capturedSteps,
+      videoUrl: finalVideoUrl
     };
   } finally {
     if (htmlInspectionDump && captureHtmlDumpPath) {
@@ -6646,8 +6806,8 @@ export async function runKmacKbpiSurvey({
     if (!ownsBrowser && openedSurveyTab) {
       await openedSurveyTab.close().catch(e => console.warn('[K-BPI 공유세션 탭 닫기 경고]', e.message));
     }
-    if (ownsBrowser && browser) {
-      await browser.close().catch(e => console.warn('[K-BPI Runner Browser 종료 경고]', e.message));
+    if (ownsBrowser && (context || browser)) {
+      await finalizeSessionMedia();
     }
   }
 }
