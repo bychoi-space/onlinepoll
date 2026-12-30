@@ -372,10 +372,16 @@ export function resolveSmartChannelPool(categoryName = '', policy = {}, baseDict
   if (/주유소|휘발유|경유|LPG/.test(cleanCat)) {
     return cleanList(['주유소 방문', '셀프주유소']);
   }
-  if (/타이어|자동차정비|자동차배터리|엔진오일/.test(cleanCat)) {
-    return cleanList(['정비소 방문', '타이어 전문점', '카센터']);
+  if (/자동차배터리/.test(cleanCat)) {
+    return cleanList(['카센터', '자동차 정비소', '배터리 전문점']);
   }
-  if (/요소수|블랙박스|자동차용품/.test(cleanCat)) {
+  if (/요소수/.test(cleanCat)) {
+    return cleanList(['주유소', '대형마트', '쿠팡', '네이버쇼핑']);
+  }
+  if (/타이어|자동차정비|엔진오일/.test(cleanCat)) {
+    return cleanList(['정비소 방문', '카센터', '타이어 전문점']);
+  }
+  if (/블랙박스|자동차용품/.test(cleanCat)) {
     return cleanList(['쿠팡', '네이버쇼핑', '대형마트', '장착 전문점']);
   }
   if (/모터사이클/.test(cleanCat)) {
@@ -4216,7 +4222,9 @@ export async function runKmacKbpiSurvey({
           primaryPlan,
           hasCategoryPurchaseExp,
           firstBrand,
+          firstSpokenBrand,
           firstAkey,
+          respondentSeed,
           preferredBrands,
           officialBrands,
           brandAdjectivesMap,
@@ -4373,14 +4381,19 @@ export async function runKmacKbpiSurvey({
               .filter(Boolean)
           );
           const firstBrandNorm = normKey(firstBrand);
+          const firstSpokenNorm = normKey(firstSpokenBrand);
           const matchesFirstBrand = (label = '', val = '') => {
             if (firstAkey && String(val) === String(firstAkey)) return true;
             if (/^ETC1$/i.test(String(val))) return true;
             const lt = String(label || '').trim();
-            if (!lt || !firstBrand) return false;
-            if (lt === firstBrand) return true;
+            if (!lt) return false;
+            if ((firstBrand && lt === firstBrand) || (firstSpokenBrand && lt === firstSpokenBrand)) return true;
             const ln = normKey(lt);
-            if (!ln || !firstBrandNorm) return false;
+            if (!ln) return false;
+            if (firstSpokenNorm && (ln === firstSpokenNorm || ln.includes(firstSpokenNorm) || firstSpokenNorm.includes(ln))) {
+              return true;
+            }
+            if (!firstBrandNorm) return false;
             return ln === firstBrandNorm || ln.includes(firstBrandNorm) || firstBrandNorm.includes(ln);
           };
 
@@ -4690,6 +4703,11 @@ export async function runKmacKbpiSurvey({
               }
             }
 
+            if (matchedBrandPool.length > 1) {
+              const rot = Math.abs(Number(respondentSeed || 0) + colIdx * 3) % matchedBrandPool.length;
+              matchedBrandPool = [...matchedBrandPool.slice(rot), ...matchedBrandPool.slice(0, rot)];
+            }
+
             const safeFallbackAdj = (!colHasExp && FIRST_HAND_USAGE_RE.test(String(fallbackAdj || '')))
               ? '인지도 높음'
               : fallbackAdj;
@@ -4756,6 +4774,10 @@ export async function runKmacKbpiSurvey({
                   }
                 }
               }
+            }
+            if (matchedBrandReasons.length > 1) {
+              const rotR = Math.abs(Number(respondentSeed || 0) + colIdx * 5 + 1) % matchedBrandReasons.length;
+              matchedBrandReasons = [...matchedBrandReasons.slice(rotR), ...matchedBrandReasons.slice(0, rotR)];
             }
             const pool = isPositive
               ? (Array.isArray(posReasonPool) ? posReasonPool : [])
@@ -5123,7 +5145,9 @@ export async function runKmacKbpiSurvey({
           primaryPlan: primaryFirstBrandPlan,
           hasCategoryPurchaseExp: catState.purchaseExp !== '없음',
           firstBrand: firstRecalledTarget,
+          firstSpokenBrand: catState.firstRecalledSpoken || '',
           firstAkey: catState.firstRecalledAkey || '',
+          respondentSeed: hashSeed(`${seq}_${uid}_${catState.categoryName || ''}`),
           preferredBrands: preferredHeaderBrands,
           officialBrands: knownOfficialBrands,
           brandAdjectivesMap: brandAdjectiveLookup,
@@ -5169,7 +5193,7 @@ export async function runKmacKbpiSurvey({
         // [핵심 절대 규칙] 문항 4(최근구입) · 문항 5(향후선호) 브랜드는 다른 열 브랜드(colBrandNames[0])로 절대 덮어쓰지 않고
         // 무조건 문항 1-1 '최초상기 브랜드(firstRecalledBrand)'를 100% 유지!
         if (catState.purchaseExp === '있음') {
-          const lockedFirst = matrixApplied.matchedFirstBrandLabel || catState.firstRecalledBrand || catState.unaidedBrands?.[0] || catState.q4SelectedBrand;
+          const lockedFirst = catState.firstRecalledBrand || matrixApplied.matchedFirstBrandLabel || catState.unaidedBrands?.[0] || catState.q4SelectedBrand;
           if (lockedFirst) {
             catState.q4SelectedBrand = lockedFirst;
             if (!catState.q4SelectedAkey) {
@@ -6029,51 +6053,46 @@ export async function runKmacKbpiSurvey({
           const q2TargetCount = pickNgoRecallCount(sNum * 47 + 19, !hasExp && q1TargetCount > 0);
           const nonePhrases = ['없다', '없음'];
 
-          // 3~7) 5대 구호단체 브랜드별 100% 맞춤 연상 단어(명사/형용사) 풀 (단체당 28개 · 총 140개 고유 표현)
+          // 3~7) 5대 구호단체 브랜드별 간결하고 자연스러운 일상 연상 단어(명사/형용사) 풀
           const ngoBrandAssocPools = {
             worldvision: [
-              '아프리카 아동 후원', '기아체험 캠페인', '해외 결연아동', '식수펌프 지원', '빈곤국가 어린이 돕기',
-              '국제 구호활동', '아프리카 식수지원', '기아 아동 후원', '개발도상국 아동결연', '해외 학교 짓기',
-              '긴급 식량 구호', '주황색 구호 로고', '사랑의 도시락 나눔', '지구촌 빈곤아동 지원', '해외 난민어린이 후원',
-              '오래된 국제구호단체', '결연 아동 편지', '해외 마을 자립지원', '전쟁·기아 어린이 보호', '정기 해외아동 후원',
-              '깨끗한 식수 후원', '국제 아동복지 단체', '가난한 나라 어린이', '구호물자 전달', '해외 아동 교육지원',
-              '기아 퇴치 캠페인', '글로벌 아동결연', '따뜻한 해외 나눔'
+              '해외아동 후원', '아프리카 후원', '기아체험', '유명한 후원단체', '해외 구호',
+              '식수 지원', '빈곤아동 돕기', '국제 구호', '아동 결연', '아프리카 어린이',
+              '오래된 후원단체', '식량 지원', '인지도가 높다', '결연 후원', '어린이 후원',
+              '기부 단체', '해외 봉사', '믿음직함', '가난한 아이들 지원', '구호활동',
+              '정기 후원', '따뜻한 나눔', '친숙한 단체', '국제 후원'
             ],
             unicef: [
-              '유엔 산하 아동기금', '전세계 난민 어린이', '파란색 로고와 모금함', '해외 어린이 백신 지원', '세계 어린이 구호',
-              '영양실조 치료식 지원', '국제연합 아동구호', '전쟁지역 어린이 보호', '개발도상국 예방접종', '유엔 국제구호기구',
-              '세계 빈곤아동 돕기', '깨끗한 식수 구호', '글로벌 어린이 재단', '김연아 홍보대사', '유엔 어린이 보호',
-              '해외 긴급구호 키트', '전세계 아동 인권', '난민캠프 어린이 지원', '하늘색 지구본 로고', '국제 어린이 보건지원',
-              '기아 어린이 영양지원', '공신력 높은 국제기구', '세계 아동 교육과 백신', '분쟁지역 아동 구호', '어린이 생명 살리기',
-              '유엔 아동복지', '국제 모금 캠페인', '세계 어린이 구호기금'
+              '유엔 구호단체', '난민 어린이', '어린이 구호', '세계 어린이 후원', '유엔 아동기금',
+              '백신 지원', '국제기구', '인지도가 높다.', '파란색 로고', '해외 아동 돕기',
+              '믿음직하다', '전세계 어린이', '유엔', '구호 모금', '전쟁지역 어린이',
+              '가장 유명함', '공신력이 높다', '해외 긴급구호', '아동 보호', '글로벌 후원',
+              '세계 구호단체', '식수와 백신', '어린이 생명', '유명한 국제단체'
             ],
             goodneighbors: [
-              '국내외 아동권리 보호', '학대피해 아동 지원', '결식아동 급식 지원', '희망편지쓰기 대회', '좋은 이웃 나눔',
-              '국내 위기가정 지원', '아동 심리치료 지원', '빈곤가정 아동 돕기', '방학 결식아동 도시락', '취약계층 아동 상담',
-              '학교 희망편지 캠페인', '국내외 아동결연', '지역사회 아동복지', '초록색 좋은이웃 로고', '이웃사랑 실천 단체',
-              '소외계층 어린이 후원', '위기아동 긴급지원', '국내 아동학대 예방', '따뜻한 이웃 돕기', '아이들 권리 지킴이',
-              '저소득층 여아 지원', '가정위탁 아동 돌봄', '친근한 국내 구호단체', '아동 정서지원 프로그램', '취약아동 교육·급식',
-              '학교 연계 나눔교육', '국내 복지관 아동지원', '결연 아동 후원'
+              '이웃 돕기', '아동 후원', '결식아동 지원', '친숙하다', '국내외 구호',
+              '어려운 이웃 후원', '희망편지', '아이들 돕기', '따뜻하다.', '아동 복지',
+              '소외계층 지원', '위기가정 돕기', '친근한 단체', '국내 아동 지원', '나눔 활동',
+              '학대아동 보호', '좋은 이웃', '기부 캠페인', '믿음직한 단체', '결연 후원',
+              '주변 이웃 나눔', '급식 지원', '친숙한 후원단체', '따뜻한 느낌'
             ],
             greenumbrella: [
-              '국내 어린이재단', '국내 취약계층 아동 후원', '자립준비청년 지원', '국내 결식아동 돕기', '초록색 우산 로고',
-              '어린이 주거환경 개선', '어린이재단 후원 방송', '국내 소외아동 복지', '환아 의료비 지원', '조손가정 어린이 후원',
-              '어린이 인재양성 지원', '오래된 국내 아동재단', '국내 빈곤아동 장학금', '보호종료아동 자립지원', '어린이의 든든한 우산',
-              '국내 아동 난방비 지원', '아픈 어린이 치료비 후원', '보육원 아동 지원', '친숙한 국내 어린이재단', '우리나라 아이들 후원',
-              '위기영아 보호 지원', '저소득 가정 공부방 지원', '국내 아동 주거지원', '어린이 꿈 응원 재단', '소외아동 생계비 지원',
-              '국내 대표 아동복지', '아이들 미래 후원', '따뜻한 어린이 보호'
+              '어린이재단', '국내 어린이 후원', '초록색 우산', '친숙하다.', '아이들 후원',
+              '어린이 돕기', '소외아동 지원', '오래된 재단', '국내 아동복지', '보육원 후원',
+              '따뜻한 재단', '결식아동 돕기', '자립청년 지원', '아픈 아이들 지원', '인지도가 높다',
+              '국내 후원재단', '어린이 보호', '장학금 지원', '믿음직함.', '친근한 어린이재단',
+              '우리나라 아동 지원', '후원 방송', '어린이 복지', '든든한 우산'
             ],
             msf: [
-              '분쟁지역 의료봉사', '전쟁터 응급 의사 파견', '국경 초월 긴급의료', '재난현장 수술과 치료', '해외 의료진 파견',
-              '감염병·전염병 치료', '전쟁 난민 무료진료', '험지 구호 의사들', '생명 살리는 의료구호', '노벨평화상 의료단체',
-              '재해지역 이동병원', '의료 사각지대 봉사', '응급 외상 치료 구호', '전쟁 피해자 긴급수술', '국경 없는 인도적 의료',
-              '의사·간호사 해외 봉사', '내전·지진 현장 진료', '긴급 구호 의료캠프', '헌신적인 해외 의료진', '난민촌 응급진료소',
-              '필수의약품 긴급지원', '생명을 구하는 의사들', '위험지역 구호 의료', '국제 응급의료 NGO', '재난 긴급 수술팀',
-              '전염병 방역·치료 봉사', '현장 투입 의료구호', '인도주의 의료 활동'
+              '해외 의료봉사', '의사 봉사단체', '전쟁터 진료', '응급 의료', '무료 진료',
+              '헌신적이다', '재난 의료구호', '해외 의사 파견', '생명 살리는 단체', '난민 진료',
+              '믿음직하다.', '의료 구호', '봉사하는 의사들', '위험지역 진료', '긴급 수술',
+              '전문적인 구호', '감염병 치료', '이동 병원', '존경스러운 단체', '의료 지원',
+              '국경 없는 봉사', '응급 치료', '헌신적인 의사들', '구호 의료진'
             ],
             fallback: [
-              '투명한 기부 문화', '취약계층 긴급 지원', '따뜻한 나눔 실천', '이웃 돕기 후원', '지구촌 생명 나눔',
-              '사회공헌 구호활동', '도움 필요한 이웃 지원', '정기 후원 캠페인'
+              '기부 단체', '어려운 이웃 돕기', '따뜻한 나눔', '후원 활동', '믿음직하다',
+              '봉사 단체', '투명하다', '좋은 일 하는 곳'
             ]
           };
 
