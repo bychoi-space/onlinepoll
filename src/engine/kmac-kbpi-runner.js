@@ -4509,23 +4509,42 @@ export async function runKmacKbpiSurvey({
 
           const colBrandNames = headerBrandByCol.filter(b => b && !/^(없음|해당\s*없음|더\s*이상\s*없음|선택)$/.test(b) && isValidHeaderBrandLabel(b, 1));
           if (colBrandNames.length === 0) {
+            // 1순위: KMAC Q3 고정 브랜드 헤더 input(Q3_BRAND_1, Q3_BRAND_2, Q3_BRAND_3...) 직접 정밀 추출 (rowspan=2 헤더 오프셋 밀림 100% 방지!)
+            const brandHeaderInputs = Array.from(
+              document.querySelectorAll('input[name^="Q3_BRAND_"], input[custom-save-name^="Q3_BRAND_"]')
+            ).filter(inp => inp.offsetParent !== null || inp.closest('th, td')?.offsetParent !== null);
+            if (brandHeaderInputs.length > 0) {
+              brandHeaderInputs
+                .map(inp => {
+                  const nm = inp.getAttribute('custom-save-name') || inp.name || '';
+                  const m = nm.match(/Q3_BRAND_(\d+)/i);
+                  return { idx: m ? Number(m[1]) : 99, val: String(inp.value || '').replace(/\s+/g, ' ').trim() };
+                })
+                .filter(item => item.val && !isPlaceholderOptText(item.val))
+                .sort((a, b) => a.idx - b.idx)
+                .forEach(item => {
+                  if (colBrandNames.length < 6) colBrandNames.push(item.val);
+                });
+            }
+          }
+          if (colBrandNames.length === 0) {
             tables.forEach(tb => {
               const hdrRows = Array.from(tb.querySelectorAll('thead tr, tbody tr')).filter(isHeaderBrandRow);
               for (const hr of hdrRows) {
                 const cells = Array.from(hr.querySelectorAll(':scope > th, :scope > td'));
                 cells.forEach((cell, cIdx) => {
                   if (colBrandNames.length >= 6) return;
-                  // 2열 이상 테이블의 맨 좌측(0번) 셀이 공식 브랜드가 아니면 질문 라벨 헤더이므로 건너뜀
                   const sel = cell.querySelector('select');
                   const inp = cell.querySelector('input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"])');
                   const rawTxt = sel
                     ? (sel.options[sel.selectedIndex]?.text || '')
                     : (inp ? (inp.value || '') : (cell.innerText || ''));
                   const cleanTxt = rawTxt.replace(/\s+/g, ' ').trim();
-                  if (cells.length >= 2 && cIdx === 0 && (!isValidHeaderBrandLabel(cleanTxt, 0))) {
+                  // sel/inp 컨트롤이 들어 있는 셀은 rowspan=2 둘째 줄의 1열 브랜드이므로 건너뛰지 않음!
+                  if (!sel && !inp && cells.length >= 2 && cIdx === 0 && (!isValidHeaderBrandLabel(cleanTxt, 0))) {
                     return;
                   }
-                  if (isValidHeaderBrandLabel(cleanTxt, cIdx) && !colBrandNames.includes(cleanTxt)) {
+                  if (isValidHeaderBrandLabel(cleanTxt, sel || inp ? 1 : cIdx) && !colBrandNames.includes(cleanTxt)) {
                     colBrandNames.push(cleanTxt);
                   }
                 });
@@ -4641,7 +4660,7 @@ export async function runKmacKbpiSurvey({
             return false;
           };
 
-          const FIRST_HAND_USAGE_RE = /(써보|써봤|써본|쓰고\s*있|늘\s*쓰|계속\s*쓰|자주\s*쓰|오래\s*써|오랫동안\s*써|자주\s*씀|먹어보|먹어봤|오래\s*먹어|언제\s*먹어도|매일\s*마셔|늘\s*사|자주\s*사|사\s*먹|사\s*마시|재구매|애용|단골|자주\s*이용|늘\s*이용|오랫동안\s*이용|오랫동안\s*사용|오래\s*거래|오래\s*이용|자주\s*가|늘\s*찾|자주\s*찾|자주\s*신|오래\s*입|입어보|발라보|마셔보|타보|다녀보|챙겨\s*마심|쟁여|상비해\s*둠|상비약으로\s*둠|구비해\s*두|급여함|자주\s*켜|늘\s*켜|피워온)/;
+          const FIRST_HAND_USAGE_RE = /(써보|써봤|써본|쓰고\s*있|늘\s*쓰|계속\s*쓰|자주\s*쓰|오래\s*써|오랫동안\s*써|자주\s*씀|먹어보|먹어봤|오래\s*먹어|언제\s*먹어도|매일\s*마셔|늘\s*사|자주\s*사|사\s*먹|사\s*마시|재구매|애용|단골|자주\s*이용|늘\s*이용|오랫동안\s*이용|오랫동안\s*사용|오래\s*거래|오래\s*이용|자주\s*가|늘\s*찾|자주\s*찾|자주\s*신|오래\s*입|입어보|발라보|마셔보|타보|다녀보|챙겨\s*마심|쟁여|상비해\s*둠|상비약으로\s*둠|구비해\s*두|급여함|자주\s*켜|늘\s*켜|피워온|보험금\s*청구가\s*간편|청구해\s*보|계좌와\s*연동해\s*관리|교환\s*후|냉동실에\s*두고|조리만\s*해도)/;
 
           const pickColBrandAdjective = (colIdx, fallbackAdj = '친숙하다', colHasExp = true) => {
             if (assignedAdjByCol[colIdx]) return assignedAdjByCol[colIdx];
@@ -4793,8 +4812,8 @@ export async function runKmacKbpiSurvey({
                       const hdrInp = td.querySelector('input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"])');
                       const hdrSel = td.querySelector('select');
                       const bv = (hdrSel ? (hdrSel.options[hdrSel.selectedIndex]?.text || '') : (hdrInp?.value || td.innerText || '')).replace(/\s+/g, ' ').trim();
-                      if (cells.length >= 2 && cIdx === 0 && !isValidHeaderBrandLabel(bv, 0)) return;
-                      if (isValidHeaderBrandLabel(bv, cIdx) && !colBrandNames.includes(bv) && colBrandNames.length < 6) {
+                      if (!hdrInp && !hdrSel && cells.length >= 2 && cIdx === 0 && !isValidHeaderBrandLabel(bv, 0)) return;
+                      if (isValidHeaderBrandLabel(bv, hdrInp || hdrSel ? 1 : cIdx) && !colBrandNames.includes(bv) && colBrandNames.length < 6) {
                         colBrandNames.push(bv);
                       }
                     });
@@ -4835,7 +4854,7 @@ export async function runKmacKbpiSurvey({
                   const safeCol = Math.min(cIdx, enteredScoresByCol.length - 1);
                   const colBucket = enteredScoresByCol[safeCol];
 
-                  // 1) <select> 드롭다운 셀 (11번 평소 태도 등)
+                  // 1) <select> 드롭다운 셀 (11번 평소 태도 등 — 점수 4~5점인데 '좋은지 나쁜지 모르는 브랜드' 선택 원천 차단!)
                   const sel = td.querySelector('select:not(:disabled)');
                   if (sel && (sel.offsetParent !== null || td.offsetParent !== null)) {
                     const curOptTxt = (sel.options[sel.selectedIndex]?.text || '').trim();
@@ -4846,20 +4865,33 @@ export async function runKmacKbpiSurvey({
                       const dynAvg = colBucket.length > 0
                         ? Math.round(colBucket.reduce((a, b) => a + b, 0) / colBucket.length)
                         : (plan.overallSatisfaction || 4);
+                      const maxColScore = colBucket.length > 0 ? Math.max(...colBucket) : dynAvg;
+                      const recColScore = colBucket.length >= 6 ? colBucket[5] : dynAvg;
+                      const unknownOptIdx = validOpts.findIndex(o => /좋은지\s*나쁜지\s*모르는/.test(o.text || ''));
+                      const okayOptIdx = validOpts.findIndex(o => /괜찮은\s*브랜드|적은\s*없지만\s*앞으로/.test(o.text || ''));
+
                       if (!plan.hasPurchaseExp) {
-                        choiceIdx = Math.min(2, Math.max(0, choiceIdx)); // 구입경험 없음: 절대 4·5번(idx 3,4) 선택 금지!
+                        // 미이용자('아니오'): 절대 4·5번(흔히 구입 / 가장 선호) 금지 + 4~5점을 준 열에서 '좋은지 나쁜지 모르는 브랜드' 선택 원천 차단!
+                        choiceIdx = Math.min(2, Math.max(1, choiceIdx));
+                        if (maxColScore >= 4 || recColScore >= 4 || dynAvg >= 4) {
+                          choiceIdx = okayOptIdx >= 0 ? okayOptIdx : 2;
+                        } else if (unknownOptIdx >= 0 && maxColScore <= 3 && recColScore <= 3) {
+                          choiceIdx = unknownOptIdx;
+                        }
                       } else if (isPrimaryBrandCol) {
                         if (dynAvg >= 4 && choiceIdx < 3) choiceIdx = 3;
                         else if (dynAvg <= 3 && choiceIdx >= 3) choiceIdx = 2;
                       } else {
-                        // 보조 열: 구입경험이 있더라도 3번(가치 있는)·4번(흔히 구입)·5번(선호하는) 자연 분산 허용!
+                        // 보조 이용 열: 3번(괜찮은)·4번(흔히 구입)·5번(선호하는) 자연 분산 허용
                         if (dynAvg >= 4 && choiceIdx < 2) choiceIdx = 2;
                         else if (dynAvg <= 3 && choiceIdx >= 3) choiceIdx = 2;
                       }
-                      // 앞선 모든 열과 완전히 동일한 태도 번호가 연속되면 보조열 분산 보정 (단, 최초상기 주 이용 열은 4·5번 유지)
+                      // 보조열 분산 보정 시에도 4~5점을 준 열은 절대 '좋은지 나쁜지 모르는 브랜드'(unknownOptIdx)로 내리지 않음!
                       if (!isPrimaryBrandCol && cIdx >= 2 && chosenAttitudeIdxByCol.slice(0, cIdx).length >= 2 && chosenAttitudeIdxByCol.slice(0, cIdx).every(v => v === choiceIdx)) {
                         if (!plan.hasPurchaseExp) {
-                          choiceIdx = choiceIdx === 2 ? 1 : 2;
+                          if (maxColScore <= 3 && recColScore <= 3 && unknownOptIdx >= 0) {
+                            choiceIdx = choiceIdx === okayOptIdx ? unknownOptIdx : (okayOptIdx >= 0 ? okayOptIdx : 2);
+                          }
                         } else {
                           choiceIdx = choiceIdx === 3 ? (dynAvg >= 5 ? 4 : 2) : 3;
                         }
