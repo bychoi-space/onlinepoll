@@ -45,7 +45,8 @@ import {
 import {
   buildCategoryReasonPools,
   extractKbpiReasonStem,
-  resolveDiagCategoryName
+  resolveDiagCategoryName,
+  KBPI_BRAND_SPECIFIC_SUBJECTIVES
 } from '../config/kbpi-industry-reasons.js';
 import {
   KBPI_DEFUNCT_OR_OBSCURE_BRANDS,
@@ -3983,7 +3984,13 @@ export async function runKmacKbpiSurvey({
         ]));
 
         const brandAdjectiveLookup = {};
-        for (const [bKey, bWords] of Object.entries(catState.brandAdjectives || {})) {
+        const mergedBrandAdjSource = { ...(catState.brandAdjectives || {}) };
+        for (const [bKey, specObj] of Object.entries(KBPI_BRAND_SPECIFIC_SUBJECTIVES || {})) {
+          if (Array.isArray(specObj?.adjectives) && specObj.adjectives.length > 0) {
+            mergedBrandAdjSource[bKey] = Array.from(new Set([...(mergedBrandAdjSource[bKey] || []), ...specObj.adjectives]));
+          }
+        }
+        for (const [bKey, bWords] of Object.entries(mergedBrandAdjSource)) {
           if (!Array.isArray(bWords) || bWords.length === 0) continue;
           const shuffled = shuffleWithRng(bWords, rng).map(sanitizeAdj).filter(Boolean);
           brandAdjectiveLookup[bKey] = [
@@ -3994,6 +4001,15 @@ export async function runKmacKbpiSurvey({
             ...shuffled.filter(w => !respondentUsedAdjectives.has(w)),
             ...shuffled.filter(w => respondentUsedAdjectives.has(w))
           ];
+        }
+
+        const brandReasonsLookup = {};
+        for (const [bKey, specObj] of Object.entries(KBPI_BRAND_SPECIFIC_SUBJECTIVES || {})) {
+          const posArr = shuffleWithRng(specObj?.posReasons || [], rng).map(sanitizeAdj).filter(Boolean);
+          const neuArr = shuffleWithRng(specObj?.neuReasons || [], rng).map(sanitizeAdj).filter(Boolean);
+          if (posArr.length > 0 || neuArr.length > 0) {
+            brandReasonsLookup[bKey] = { pos: posArr, neu: neuArr };
+          }
         }
 
         const buildSingleColPlan = (colIdx, forcePrimaryExp = false) => {
@@ -4068,6 +4084,7 @@ export async function runKmacKbpiSurvey({
           preferredBrands,
           officialBrands,
           brandAdjectivesMap,
+          brandReasonsMap,
           categoryAdjs,
           posReasonPool,
           neuReasonPool,
@@ -4560,13 +4577,38 @@ export async function runKmacKbpiSurvey({
 
           const pickColReasonText = (colIdx, isPositive, fallbackReason, colHasExp = true) => {
             if (assignedReasonByCol[colIdx]) return assignedReasonByCol[colIdx];
+            const brandRaw = String(headerBrandByCol[colIdx] || colBrandNames[colIdx] || '').trim();
+            const brandNorm = normKey(brandRaw);
+            let matchedBrandReasons = [];
+            if (brandRaw && brandReasonsMap && typeof brandReasonsMap === 'object') {
+              const directObj = brandReasonsMap[brandRaw];
+              if (directObj) {
+                matchedBrandReasons = isPositive ? (directObj.pos || []) : (directObj.neu || []);
+              } else if (brandNorm) {
+                const entries = Object.entries(brandReasonsMap);
+                const exact = entries.find(([k]) => normKey(k) === brandNorm);
+                if (exact && exact[1]) {
+                  matchedBrandReasons = isPositive ? (exact[1].pos || []) : (exact[1].neu || []);
+                } else {
+                  const partial = entries
+                    .filter(([k]) => {
+                      const kn = normKey(k);
+                      return kn.length >= 2 && (brandNorm.includes(kn) || kn.includes(brandNorm));
+                    })
+                    .sort((a, b) => b[0].length - a[0].length)[0];
+                  if (partial && partial[1]) {
+                    matchedBrandReasons = isPositive ? (partial[1].pos || []) : (partial[1].neu || []);
+                  }
+                }
+              }
+            }
             const pool = isPositive
               ? (Array.isArray(posReasonPool) ? posReasonPool : [])
               : (Array.isArray(neuReasonPool) ? neuReasonPool : []);
             const safeFallbackReason = (!colHasExp && FIRST_HAND_USAGE_RE.test(String(fallbackReason || '')))
               ? (isPositive ? '주변 평이 좋고 인지도가 높음' : '무난하고 평범한 편이라서')
               : fallbackReason;
-            const rawCandidates = Array.from(new Set([...pool, safeFallbackReason].map(s => String(s || '').trim()).filter(Boolean)));
+            const rawCandidates = Array.from(new Set([...matchedBrandReasons, ...pool, safeFallbackReason].map(s => String(s || '').trim()).filter(Boolean)));
             const nonUsageFiltered = !colHasExp
               ? rawCandidates.filter(r => !FIRST_HAND_USAGE_RE.test(r))
               : rawCandidates;
@@ -4917,6 +4959,7 @@ export async function runKmacKbpiSurvey({
           preferredBrands: preferredHeaderBrands,
           officialBrands: knownOfficialBrands,
           brandAdjectivesMap: brandAdjectiveLookup,
+          brandReasonsMap: brandReasonsLookup,
           categoryAdjs: uniqueAdjs,
           posReasonPool: uniquePosReasons,
           neuReasonPool: uniqueNeuReasons,
@@ -5769,7 +5812,7 @@ export async function runKmacKbpiSurvey({
           (categoryConfigs || []).find(c => /구호개발|NGO/i.test(c?.categoryName || ''));
         const ngoHasExp = age >= 20 && ngoSlotCfg?.purchaseExp === '있음';
 
-        await activeTarget.evaluate(({ sNum, hasExp, respAge }) => {
+        await activeTarget.evaluate(({ sNum, hasExp, respAge, isRetryNgo }) => {
           const visBoxes = Array.from(document.querySelectorAll('[question-name^="KBPI_NGO"]')).filter(el => el.offsetParent !== null);
           const queryAllInBoxes = (sel) => {
             if (visBoxes.length === 0) return Array.from(document.querySelectorAll(sel));
@@ -5778,14 +5821,14 @@ export async function runKmacKbpiSurvey({
             return out;
           };
           const normKey = (s) => String(s || '').replace(/[\s()[\]{}·•,./'"`_-]+/g, '').toLowerCase().trim();
-          const usedNgoNorms = new Set();
+          const usedAssocNorms = new Set();
 
-          const pickUniqueFromPool = (pool, startIdx = 0) => {
+          const pickUniqueFromSet = (pool, usedSet, startIdx = 0) => {
             for (let i = 0; i < pool.length; i++) {
               const cand = pool[(startIdx + i) % pool.length];
               const nk = normKey(cand);
-              if (!nk || usedNgoNorms.has(nk)) continue;
-              usedNgoNorms.add(nk);
+              if (!nk || usedSet.has(nk)) continue;
+              usedSet.add(nk);
               return cand;
             }
             return '';
@@ -5801,37 +5844,175 @@ export async function runKmacKbpiSurvey({
             inp.blur();
           };
 
-          // 국내/해외 후원단체 풀을 100% 분리하여 동일 화면 내 중복 브랜드('월드비전' 등) 입력 원천 차단 (숫자 접미사 0%)
-          const ngoDomestic = ['월드비전', '초록우산 어린이재단', '굿네이버스', '대한적십자사', '사랑의열매', '기아대책', '굿피플', '아름다운동행'];
-          const ngoOverseas = ['유니세프', '세이브더칠드런', '국경없는의사회', '유엔난민기구', '한국컴패션', '그린피스', '세계자연기금'];
-          const assocWords = [
-            '어린이 후원', '국제 구호', '이웃 나눔', '아동 복지', '긴급 의료구호',
-            '투명한 기부', '생명 나눔', '교육 지원', '난민 보호', '식수 지원',
-            '재난 구호', '빈곤 퇴치', '정기 후원', '봉사 활동', '취약계층 지원',
-            '지구촌 나눔', '의료 봉사', '희망 나눔', '아동 결연', '따뜻한 동행'
-          ];
+          // 1) 국내 취약계층아동 NGO / 2) 해외아동 NGO 전용 풀 (환경단체 그린피스·세계자연기금 원천 배제!)
+          const ngoDomestic = ['초록우산', '굿네이버스', '월드비전', '세이브더칠드런', '기아대책', '굿피플', '대한적십자사', '사랑의열매', '아름다운동행'];
+          const ngoOverseas = ['유니세프', '월드비전', '세이브더칠드런', '굿네이버스', '컴패션', '기아대책', '플랜코리아', '초록우산', '굿피플'];
+
+          // 응답자별 1개~4개 자연 분산 + 미후원자 가끔 '없다'(~7%, 단 Q1·Q2 동시 '없다' 방지 및 재시도 시 안전 1개 이상 보장)
+          const pickNgoRecallCount = (seedVal, allowNone) => {
+            const r = Math.abs(seedVal) % 100;
+            if (allowNone && !isRetryNgo && r < 7) return 0; // 가끔 '없다'
+            if (r < 33) return 1; // 1개 (~26%)
+            if (r < 68) return 2; // 2개 (~35%)
+            if (r < 90) return 3; // 3개 (~22%)
+            return 4;             // 4개 (~10%)
+          };
+          const q1TargetCount = pickNgoRecallCount(sNum * 31 + 7, !hasExp);
+          const q2TargetCount = pickNgoRecallCount(sNum * 47 + 19, !hasExp && q1TargetCount > 0);
+          const nonePhrases = ['없다', '없음'];
+
+          // 3~7) 5대 구호단체 브랜드별 100% 맞춤 연상 단어(명사/형용사) 풀 (단체당 28개 · 총 140개 고유 표현)
+          const ngoBrandAssocPools = {
+            worldvision: [
+              '아프리카 아동 후원', '기아체험 캠페인', '해외 결연아동', '식수펌프 지원', '빈곤국가 어린이 돕기',
+              '국제 구호활동', '아프리카 식수지원', '기아 아동 후원', '개발도상국 아동결연', '해외 학교 짓기',
+              '긴급 식량 구호', '주황색 구호 로고', '사랑의 도시락 나눔', '지구촌 빈곤아동 지원', '해외 난민어린이 후원',
+              '오래된 국제구호단체', '결연 아동 편지', '해외 마을 자립지원', '전쟁·기아 어린이 보호', '정기 해외아동 후원',
+              '깨끗한 식수 후원', '국제 아동복지 단체', '가난한 나라 어린이', '구호물자 전달', '해외 아동 교육지원',
+              '기아 퇴치 캠페인', '글로벌 아동결연', '따뜻한 해외 나눔'
+            ],
+            unicef: [
+              '유엔 산하 아동기금', '전세계 난민 어린이', '파란색 로고와 모금함', '해외 어린이 백신 지원', '세계 어린이 구호',
+              '영양실조 치료식 지원', '국제연합 아동구호', '전쟁지역 어린이 보호', '개발도상국 예방접종', '유엔 국제구호기구',
+              '세계 빈곤아동 돕기', '깨끗한 식수 구호', '글로벌 어린이 재단', '김연아 홍보대사', '유엔 어린이 보호',
+              '해외 긴급구호 키트', '전세계 아동 인권', '난민캠프 어린이 지원', '하늘색 지구본 로고', '국제 어린이 보건지원',
+              '기아 어린이 영양지원', '공신력 높은 국제기구', '세계 아동 교육과 백신', '분쟁지역 아동 구호', '어린이 생명 살리기',
+              '유엔 아동복지', '국제 모금 캠페인', '세계 어린이 구호기금'
+            ],
+            goodneighbors: [
+              '국내외 아동권리 보호', '학대피해 아동 지원', '결식아동 급식 지원', '희망편지쓰기 대회', '좋은 이웃 나눔',
+              '국내 위기가정 지원', '아동 심리치료 지원', '빈곤가정 아동 돕기', '방학 결식아동 도시락', '취약계층 아동 상담',
+              '학교 희망편지 캠페인', '국내외 아동결연', '지역사회 아동복지', '초록색 좋은이웃 로고', '이웃사랑 실천 단체',
+              '소외계층 어린이 후원', '위기아동 긴급지원', '국내 아동학대 예방', '따뜻한 이웃 돕기', '아이들 권리 지킴이',
+              '저소득층 여아 지원', '가정위탁 아동 돌봄', '친근한 국내 구호단체', '아동 정서지원 프로그램', '취약아동 교육·급식',
+              '학교 연계 나눔교육', '국내 복지관 아동지원', '결연 아동 후원'
+            ],
+            greenumbrella: [
+              '국내 어린이재단', '국내 취약계층 아동 후원', '자립준비청년 지원', '국내 결식아동 돕기', '초록색 우산 로고',
+              '어린이 주거환경 개선', '어린이재단 후원 방송', '국내 소외아동 복지', '환아 의료비 지원', '조손가정 어린이 후원',
+              '어린이 인재양성 지원', '오래된 국내 아동재단', '국내 빈곤아동 장학금', '보호종료아동 자립지원', '어린이의 든든한 우산',
+              '국내 아동 난방비 지원', '아픈 어린이 치료비 후원', '보육원 아동 지원', '친숙한 국내 어린이재단', '우리나라 아이들 후원',
+              '위기영아 보호 지원', '저소득 가정 공부방 지원', '국내 아동 주거지원', '어린이 꿈 응원 재단', '소외아동 생계비 지원',
+              '국내 대표 아동복지', '아이들 미래 후원', '따뜻한 어린이 보호'
+            ],
+            msf: [
+              '분쟁지역 의료봉사', '전쟁터 응급 의사 파견', '국경 초월 긴급의료', '재난현장 수술과 치료', '해외 의료진 파견',
+              '감염병·전염병 치료', '전쟁 난민 무료진료', '험지 구호 의사들', '생명 살리는 의료구호', '노벨평화상 의료단체',
+              '재해지역 이동병원', '의료 사각지대 봉사', '응급 외상 치료 구호', '전쟁 피해자 긴급수술', '국경 없는 인도적 의료',
+              '의사·간호사 해외 봉사', '내전·지진 현장 진료', '긴급 구호 의료캠프', '헌신적인 해외 의료진', '난민촌 응급진료소',
+              '필수의약품 긴급지원', '생명을 구하는 의사들', '위험지역 구호 의료', '국제 응급의료 NGO', '재난 긴급 수술팀',
+              '전염병 방역·치료 봉사', '현장 투입 의료구호', '인도주의 의료 활동'
+            ],
+            fallback: [
+              '투명한 기부 문화', '취약계층 긴급 지원', '따뜻한 나눔 실천', '이웃 돕기 후원', '지구촌 생명 나눔',
+              '사회공헌 구호활동', '도움 필요한 이웃 지원', '정기 후원 캠페인'
+            ]
+          };
+
+          const resolveNgoAssocBrandKey = (inp, cName) => {
+            let cur = inp;
+            for (let depth = 0; depth < 5 && cur; depth++) {
+              const prevSibTxt = (cur.previousElementSibling?.innerText || '').trim();
+              const selfTxt = depth > 0 ? (cur.innerText || '').trim() : '';
+              const probe = `${prevSibTxt} ${selfTxt.length <= 160 ? selfTxt : ''}`;
+              if (/월드비전/.test(probe)) return 'worldvision';
+              if (/유니세프/.test(probe)) return 'unicef';
+              if (/굿네이버스/.test(probe)) return 'goodneighbors';
+              if (/초록우산/.test(probe)) return 'greenumbrella';
+              if (/국경없는\s*의사회/.test(probe)) return 'msf';
+              cur = cur.parentElement;
+            }
+            if (/(^|_)3($|_)/i.test(cName)) return 'worldvision';
+            if (/(^|_)4($|_)/i.test(cName)) return 'unicef';
+            if (/(^|_)5($|_)/i.test(cName)) return 'goodneighbors';
+            if (/(^|_)6($|_)/i.test(cName)) return 'greenumbrella';
+            if (/(^|_)7($|_)/i.test(cName)) return 'msf';
+            return '';
+          };
+
+          const usedDomNorms = new Set();
+          const usedOvsNorms = new Set();
+          let q1SlotCursor = 0;
+          let q2SlotCursor = 0;
 
           const allTxt = queryAllInBoxes('input[type="text"], textarea, input:not([type])')
             .filter(el => el.offsetParent !== null && !el.disabled && !el.readOnly && !['radio', 'checkbox', 'hidden', 'button'].includes(el.type));
           allTxt.forEach((inp, idx) => {
             const cName = inp.getAttribute('custom-save-name') || inp.name || '';
-            const ctxTxt = (inp.closest('[question-name], tr, div')?.innerText || '').trim();
-            const hSeed = Math.abs(sNum * 13 + idx * 7 + 3);
-            if (/_1_[34]$|^Q?1_[34]$|_2_[34]$|^Q?2_[34]$/i.test(cName)) {
-              setTxt(inp, '');
-            } else if (/_1_[12]$|^Q?1_[12]$/i.test(cName) || (/국내/.test(ctxTxt) && /단체|후원|브랜드/.test(ctxTxt))) {
-              setTxt(inp, pickUniqueFromPool(ngoDomestic, hSeed));
-            } else if (/_2_[12]$|^Q?2_[12]$/i.test(cName) || (/해외|국제/.test(ctxTxt) && /단체|후원|브랜드/.test(ctxTxt))) {
-              setTxt(inp, pickUniqueFromPool(ngoOverseas, hSeed));
-            } else if (!String(inp.value || '').trim()) {
-              setTxt(inp, pickUniqueFromPool(assocWords, hSeed) || '따뜻한 나눔 실천');
-            } else {
-              const exNk = normKey(inp.value);
-              if (exNk && usedNgoNorms.has(exNk)) {
-                setTxt(inp, pickUniqueFromPool([...ngoDomestic, ...ngoOverseas, ...assocWords], hSeed));
-              } else if (exNk) {
-                usedNgoNorms.add(exNk);
+            const nearTxt = (inp.closest('tr, li, .answer-unit-box')?.innerText || '').trim();
+            const qBoxTxt = (inp.closest('[question-name], div')?.innerText || '').slice(0, 220).trim();
+            const hSeed = Math.abs(sNum * 29 + idx * 11 + 5);
+
+            const mQ1 = cName.match(/(?:_1_|^Q?1_)([1-4])$/i);
+            const mQ2 = cName.match(/(?:_2_|^Q?2_)([1-4])$/i);
+            const isDomesticSlot = Boolean(mQ1) || (!mQ2 && /국내\s*취약계층|국내.*아동.*NGO/.test(qBoxTxt) && /[1-4]\s*순위/.test(nearTxt || qBoxTxt));
+            const isOverseasSlot = Boolean(mQ2) || (!mQ1 && /해외\s*아동.*NGO|해외.*지원.*NGO/.test(qBoxTxt) && /[1-4]\s*순위/.test(nearTxt || qBoxTxt));
+
+            if (isDomesticSlot) {
+              const rankNum = mQ1 ? Number(mQ1[1]) : (++q1SlotCursor);
+              if (q1TargetCount === 0) {
+                if (rankNum === 1) {
+                  const noaCb = Array.from((inp.closest('[question-name]') || inp.parentElement)?.querySelectorAll('input[type="checkbox"]') || [])
+                    .find(cb => !cb.disabled && /없음|없다|모름/.test((cb.closest('label, span, div')?.innerText || '').trim()));
+                  if (noaCb) {
+                    if (!noaCb.checked) noaCb.click();
+                    noaCb.checked = true;
+                  } else {
+                    setTxt(inp, nonePhrases[sNum % nonePhrases.length]);
+                  }
+                } else {
+                  setTxt(inp, '');
+                }
+              } else if (rankNum <= q1TargetCount) {
+                setTxt(inp, pickUniqueFromSet(ngoDomestic, usedDomNorms, hSeed));
+              } else {
+                setTxt(inp, '');
               }
+              return;
+            }
+
+            if (isOverseasSlot) {
+              const rankNum = mQ2 ? Number(mQ2[1]) : (++q2SlotCursor);
+              if (q2TargetCount === 0) {
+                if (rankNum === 1) {
+                  const noaCb = Array.from((inp.closest('[question-name]') || inp.parentElement)?.querySelectorAll('input[type="checkbox"]') || [])
+                    .find(cb => !cb.disabled && /없음|없다|모름/.test((cb.closest('label, span, div')?.innerText || '').trim()));
+                  if (noaCb) {
+                    if (!noaCb.checked) noaCb.click();
+                    noaCb.checked = true;
+                  } else {
+                    setTxt(inp, nonePhrases[(sNum + 1) % nonePhrases.length]);
+                  }
+                } else {
+                  setTxt(inp, '');
+                }
+              } else if (rankNum <= q2TargetCount) {
+                const firstDom = Array.from(usedDomNorms)[0] || '';
+                let picked = '';
+                for (let off = 0; off < ngoOverseas.length; off++) {
+                  const cand = ngoOverseas[(hSeed + off) % ngoOverseas.length];
+                  const nk = normKey(cand);
+                  if (!nk || usedOvsNorms.has(nk)) continue;
+                  if (rankNum === 1 && firstDom && nk === firstDom) continue;
+                  usedOvsNorms.add(nk);
+                  picked = cand;
+                  break;
+                }
+                if (!picked) picked = pickUniqueFromSet(ngoOverseas, usedOvsNorms, hSeed);
+                setTxt(inp, picked);
+              } else {
+                setTxt(inp, '');
+              }
+              return;
+            }
+
+            // 문항 3~7: 브랜드별 맞춤 연상 단어(명사/형용사) 기입
+            const bKey = resolveNgoAssocBrandKey(inp, cName);
+            const targetPool = (bKey && ngoBrandAssocPools[bKey]) ? ngoBrandAssocPools[bKey] : ngoBrandAssocPools.fallback;
+            if (!String(inp.value || '').trim() || usedAssocNorms.has(normKey(inp.value))) {
+              setTxt(inp, pickUniqueFromSet(targetPool, usedAssocNorms, hSeed) || '따뜻한 나눔 실천');
+            } else {
+              usedAssocNorms.add(normKey(inp.value));
             }
           });
 
@@ -5906,7 +6087,7 @@ export async function runKmacKbpiSurvey({
             }
             gIdx++;
           }
-        }, { sNum: Math.floor(rng() * 997) + seq * 17, hasExp: ngoHasExp, respAge: age });
+        }, { sNum: Math.floor(rng() * 997) + seq * 17, hasExp: ngoHasExp, respAge: age, isRetryNgo: sameScreenStuckCount >= 1 });
 
         await surveyPage.waitForTimeout(450);
         await clickNextButton(activeTarget);
