@@ -6043,14 +6043,14 @@ export async function runKmacKbpiSurvey({
             inp.blur();
           };
 
-          // 1) 국내 취약계층아동 NGO / 2) 해외아동 NGO 대중 인지도 가중 풀 (동일 응답자 내 normKey 중복은 pickUniqueFromSet이 100% 차단)
+          // 1) 국내 취약계층아동 NGO / 2) 해외아동 NGO 대표 브랜드 전용 풀 (기아대책·적십자·사랑의열매·굿피플 등 모호 단체 완전 배제!)
           const ngoDomestic = [
-            '초록우산', '굿네이버스', '월드비전', '초록우산 어린이재단', '세이브더칠드런',
-            '굿네이버스', '초록우산', '월드비전', '유니세프', '기아대책', '사랑의열매', '대한적십자사', '굿피플'
+            '초록우산', '굿네이버스', '월드비전', '세이브더칠드런',
+            '초록우산 어린이재단', '굿네이버스', '초록우산', '월드비전'
           ];
           const ngoOverseas = [
-            '유니세프', '월드비전', '세이브더칠드런', '굿네이버스', '유니세프',
-            '월드비전', '컴패션', '세이브더칠드런', '기아대책', '국경없는의사회', '초록우산'
+            '유니세프', '월드비전', '세이브더칠드런', '굿네이버스', '컴패션',
+            '유니세프', '월드비전', '세이브더칠드런'
           ];
 
           // 응답자별 1개~4개 자연 분산 + 미후원자 가끔 '없다'(~7%, 단 Q1·Q2 동시 '없다' 방지 및 재시도 시 안전 1개 이상 보장)
@@ -6374,7 +6374,50 @@ export async function runKmacKbpiSurvey({
             ]
           };
 
+          const mixHash = (a, b = 0, c = 0) => {
+            let h = (Number(a || 0) ^ Math.imul(Number(b || 0) + 1, 0x9e3779b1) ^ Math.imul(Number(c || 0) + 7, 0x85ebca6b)) >>> 0;
+            h ^= h >>> 16;
+            h = Math.imul(h, 0x7feb352d) >>> 0;
+            h ^= h >>> 15;
+            h = Math.imul(h, 0x846ca68b) >>> 0;
+            h ^= h >>> 16;
+            return h >>> 0;
+          };
+
+          const shuffleDet = (arr, seedVal) => {
+            const copy = arr.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+              const j = mixHash(seedVal, i, copy.length) % (i + 1);
+              const tmp = copy[i];
+              copy[i] = copy[j];
+              copy[j] = tmp;
+            }
+            return copy;
+          };
+
           const getOptLabel = (el) => (el?.closest('label, span, td, div')?.innerText || '').replace(/\s+/g, ' ').trim();
+          const getQuestionContext = (el) => {
+            if (!el) return '';
+            const diagSec = el.closest('[data-diag]');
+            if (diagSec && diagSec !== box) {
+              return (diagSec.innerText || '').replace(/\s+/g, ' ').slice(0, 260).trim();
+            }
+            let cur = el;
+            while (cur && cur !== box && cur.parentElement && cur.parentElement !== box) {
+              const t = (cur.innerText || '').replace(/\s+/g, ' ').trim();
+              if (/^\d+(?:-\d+)?[\.\)]\s*\S/.test(t) && t.length <= 420) return t.slice(0, 260);
+              const prev = (cur.previousElementSibling?.innerText || '').replace(/\s+/g, ' ').trim();
+              if (/^\d+(?:-\d+)?[\.\)]\s*\S/.test(prev)) return `${prev} ${t}`.slice(0, 260);
+              cur = cur.parentElement;
+            }
+            if (cur && cur !== box) {
+              const prev = (cur.previousElementSibling?.innerText || '').replace(/\s+/g, ' ').trim();
+              const selfT = (cur.innerText || '').replace(/\s+/g, ' ').trim();
+              return `${prev} ${selfT}`.slice(0, 260);
+            }
+            return '';
+          };
+
           const clickRadio = (r) => {
             if (!r) return;
             r.click();
@@ -6382,8 +6425,15 @@ export async function runKmacKbpiSurvey({
             r.dispatchEvent(new Event('change', { bubbles: true }));
             if (typeof window.$ !== 'undefined') window.$(r).prop('checked', true).trigger('change');
           };
+          const checkCb = (cb) => {
+            if (!cb || cb.checked) return;
+            cb.click();
+            cb.checked = true;
+            cb.dispatchEvent(new Event('change', { bubbles: true }));
+            if (typeof window.$ !== 'undefined') window.$(cb).prop('checked', true).trigger('change');
+          };
 
-          // 보일러(BOILER) 등 ELIGIBLE 게이트: 만 24세 이하 청년/미성년자는 ELIGIBLE='2'(아니오), 만 25세 이상 성인은 ELIGIBLE='1'
+          // 보일러(BOILER) ELIGIBLE 게이트: 부스터 유효 성인(만 18세 이상) 전원 '1'(예) 선택으로 10개 산업군 100% 응답 보장
           const eligRadios = Array.from(box.querySelectorAll('input[type="radio"][custom-save-name="ELIGIBLE"]'));
           if (eligRadios.length >= 2) {
             const wantCode = isBoilerSkip ? '2' : '1';
@@ -6394,7 +6444,8 @@ export async function runKmacKbpiSurvey({
 
             const purRadios = Array.from(box.querySelectorAll('input[type="radio"][custom-save-name="PURCHASE"]'));
             const validPur = purRadios.filter(r => !/기타|없음|아니오/.test(getOptLabel(r)));
-            const pickPur = (validPur.length > 0 ? validPur : purRadios)[Math.abs(sNum * 7 + 3) % Math.max(1, validPur.length || purRadios.length)];
+            const purBase = validPur.length > 0 ? validPur : purRadios;
+            const pickPur = purBase[mixHash(sNum, 101, purBase.length) % Math.max(1, purBase.length)];
             if (pickPur) {
               clickRadio(pickPur);
               await waitMs(180);
@@ -6403,10 +6454,12 @@ export async function runKmacKbpiSurvey({
 
           const selectedBySelectName = new Map();
           let pickedCardCharacterStyle = false;
+          let batteryRocketAware = false;
+          let batteryAgmKnow = false;
 
           // 조건부 섹션이 열릴 수 있으므로 최대 4회 반복 스윕
           for (let pass = 0; pass < 4; pass++) {
-            // 1) 순위/일반 select 선행 처리 (BOILER 4-1 -> 4-2 및 7-1 -> 7-2 연동 보장)
+            // 1) 순위/일반 select 선행 처리 (응답자별 32-bit 해시 셔플 + BOILER 4-1 -> 4-2 및 7-1 -> 7-2 연동 보장)
             const sels = Array.from(box.querySelectorAll('select:not(:disabled)')).filter(s => s.offsetParent !== null);
             const chosenByPrefix = new Map();
             let selIdx = 0;
@@ -6421,8 +6474,8 @@ export async function runKmacKbpiSurvey({
                   !prevVals.has(o.value) &&
                   !/선택|기타|정보탐색하지|없음/.test(o.text)
                 );
-                const hSeed = Math.abs(sNum * 23 + selIdx * 13 + 7);
-                const pickOpt = validOpts[hSeed % Math.max(1, validOpts.length)] ||
+                const shuffledOpts = shuffleDet(validOpts, mixHash(sNum, selIdx * 31, 17));
+                const pickOpt = shuffledOpts[0] ||
                   Array.from(sel.options).find(o => o.value !== '' && !prevVals.has(o.value));
                 if (pickOpt) {
                   sel.value = pickOpt.value;
@@ -6441,7 +6494,75 @@ export async function runKmacKbpiSurvey({
               }
             }
 
-            // 2) 라디오 그룹 (도메인별 문항 정합성 최우선 반영)
+            // 2) 복수선택 체크박스 선행 처리 (BATTERY 1번 기업 인지도 -> 2번·8번 로케트 문항과 100% 정합 연동 + {3,6} 고정패턴 해소!)
+            const allVisCbs = Array.from(box.querySelectorAll('input[type="checkbox"]:not(:disabled)')).filter(c => c.offsetParent !== null);
+            const cbGroups = [];
+            const diagSecs = Array.from(box.querySelectorAll('[data-diag]')).filter(sec => sec.offsetParent !== null);
+            if (diagSecs.length > 0) {
+              diagSecs.forEach(sec => {
+                const cbs = Array.from(sec.querySelectorAll('input[type="checkbox"]:not(:disabled)')).filter(c => c.offsetParent !== null);
+                if (cbs.length > 0) cbGroups.push(cbs);
+              });
+            }
+            // [data-diag] 바깥에 있는 체크박스 그룹도 name prefix 기준으로 누락 없이 수집
+            const coveredCbs = new Set(cbGroups.flat());
+            const extraCbMap = new Map();
+            allVisCbs.forEach(cb => {
+              if (coveredCbs.has(cb)) return;
+              const rawNm = cb.getAttribute('custom-save-name') || cb.name || '';
+              const grpPref = rawNm.replace(/_?\d+$/, '') || '__cb_grp__';
+              if (!extraCbMap.has(grpPref)) extraCbMap.set(grpPref, []);
+              extraCbMap.get(grpPref).push(cb);
+            });
+            for (const g of extraCbMap.values()) {
+              if (g.length > 0) cbGroups.push(g);
+            }
+
+            cbGroups.forEach((cbs, gIdx) => {
+              const labelsJoined = cbs.map(c => getOptLabel(c)).join(' ');
+              const isBatteryMakerGroup = diagType === 'BATTERY' && /세방전지|로케트/.test(labelsJoined) && /델코|아트라스/.test(labelsJoined);
+              const isBatteryCategoryQ3 = diagType === 'BATTERY' && /자동차용배터리/.test(labelsJoined) && /산업용배터리/.test(labelsJoined);
+              const isRocketWhereQ81 = diagType === 'BATTERY' && /야구장\s*광고|택시\s*광고/.test(labelsJoined);
+
+              if (!cbs.some(c => c.checked)) {
+                const validCbs = cbs.filter(c => !/기타|없음|모름|해당\s*없/.test(getOptLabel(c)));
+                const pool = validCbs.length > 0 ? validCbs : cbs;
+                const gHash = mixHash(sNum, gIdx * 43 + 11, pass);
+
+                if (isBatteryMakerGroup) {
+                  // 메이저(로케트·델코·아트라스·보쉬) 가중 셔플 후 2~4개 다양한 조합 선택
+                  const majors = shuffleDet(pool.filter(c => /세방전지|로케트|델코|아트라스|보쉬/.test(getOptLabel(c))), gHash);
+                  const minors = shuffleDet(pool.filter(c => !/세방전지|로케트|델코|아트라스|보쉬/.test(getOptLabel(c))), gHash ^ 0x55aa);
+                  const ordered = [...majors, ...minors];
+                  const wantCnt = Math.min(ordered.length, 2 + (gHash % 3)); // 2, 3, or 4개 분산
+                  for (let k = 0; k < wantCnt; k++) checkCb(ordered[k]);
+                } else if (isBatteryCategoryQ3) {
+                  const autoCb = pool.find(c => /자동차용배터리/.test(getOptLabel(c))) || pool[0];
+                  checkCb(autoCb);
+                  if (gHash % 3 === 0) {
+                    const extras = shuffleDet(pool.filter(c => c !== autoCb && /일반\s*건전지|모터사이클|산업용/.test(getOptLabel(c))), gHash);
+                    if (extras[0]) checkCb(extras[0]);
+                  }
+                } else if (isRocketWhereQ81) {
+                  // 세방전지 홈페이지보다는 야구장·택시·화물차·대리점 광고 위주 현실 선택 (1~2개)
+                  const adPool = shuffleDet(pool.filter(c => !/공장/.test(getOptLabel(c))), gHash);
+                  const base = adPool.length > 0 ? adPool : shuffleDet(pool, gHash);
+                  const wantCnt = (gHash % 3 === 0 && base.length >= 2) ? 2 : 1;
+                  for (let k = 0; k < wantCnt; k++) checkCb(base[k]);
+                } else {
+                  const shuffled = shuffleDet(pool, gHash);
+                  const wantCnt = (pool.length >= 6) ? (1 + (gHash % 3)) : ((pool.length >= 4 && (gHash % 2 === 0)) ? 2 : 1);
+                  for (let k = 0; k < Math.min(wantCnt, shuffled.length); k++) checkCb(shuffled[k]);
+                }
+              }
+
+              if (isBatteryMakerGroup) {
+                const rocketCb = cbs.find(c => /세방전지|로케트/.test(getOptLabel(c)));
+                batteryRocketAware = Boolean(rocketCb?.checked);
+              }
+            });
+
+            // 3) 라디오 그룹 (도메인별 전후 문항 100% 논리 정합 + 응답자별 독립 해시 분산)
             const radios = Array.from(box.querySelectorAll('input[type="radio"]:not(:disabled)'))
               .filter(r => r.offsetParent !== null || r.closest('label, div, td')?.offsetParent !== null);
             const radGroups = new Map();
@@ -6456,10 +6577,12 @@ export async function runKmacKbpiSurvey({
               radIdx++;
               const grpUpper = grpKey.toUpperCase();
               const optTexts = grp.map(r => getOptLabel(r));
-              const qCtxText = (grp[0]?.closest('[data-diag], tr, .question-box, div')?.innerText || '').trim();
+              const optJoined = optTexts.join(' ');
+              const qCtxText = getQuestionContext(grp[0]);
+              const rHash = mixHash(sNum, radIdx * 53 + 7, grpUpper.length);
 
-              // [BOILER 4-2] '위의 문4-1. 보기 중, 어디에서 탐색한 정보가 가장 믿을 만 하다고 생각하십니까?' -> 반드시 Q4_1_1 또는 Q4_1_2 중 하나와 일치!
-              const isBoilerQ42 = diagType === 'BOILER' && (/Q?4_2$/i.test(grpUpper) || /4-1.*보기\s*중|탐색한\s*정보.*믿을/.test(qCtxText));
+              // [BOILER 4-2] '위의 문4-1. 보기 중 가장 믿을 만한 정보' -> 반드시 Q4_1_1 또는 Q4_1_2 중 하나와 일치!
+              const isBoilerQ42 = diagType === 'BOILER' && (/(?:^|_)Q?4_2$/i.test(grpUpper) || /4-1.*보기\s*중|탐색한\s*정보.*믿을/.test(qCtxText));
               if (isBoilerQ42) {
                 const s1 = selectedBySelectName.get('Q4_1_1');
                 const s2 = selectedBySelectName.get('Q4_1_2');
@@ -6472,7 +6595,7 @@ export async function runKmacKbpiSurvey({
                   );
                   const candRadios = allowed.map(matchRadio).filter(Boolean);
                   if (candRadios.length > 0 && !candRadios.some(r => r.checked)) {
-                    const targetR = (candRadios.length >= 2 && (sNum % 4 === 0)) ? candRadios[1] : candRadios[0];
+                    const targetR = (candRadios.length >= 2 && (rHash % 4 === 0)) ? candRadios[1] : candRadios[0];
                     clickRadio(targetR);
                   }
                   if (candRadios.some(r => r.checked)) continue;
@@ -6480,14 +6603,17 @@ export async function runKmacKbpiSurvey({
               }
 
               if (grp.some(r => r.checked)) {
-                if (diagType === 'CARD' && (/^Q?3$/i.test(grpUpper) || optTexts.some(t => /캐릭터형/.test(t)))) {
-                  const curR = grp.find(r => r.checked);
-                  pickedCardCharacterStyle = /캐릭터형/.test(getOptLabel(curR));
+                const curR = grp.find(r => r.checked);
+                const curLb = getOptLabel(curR);
+                if (diagType === 'CARD' && (/(?:^|_)Q?3$/i.test(grpUpper) || optTexts.some(t => /캐릭터형/.test(t)))) {
+                  pickedCardCharacterStyle = /캐릭터형/.test(curLb);
+                }
+                if (diagType === 'BATTERY' && (/(?:^|_)Q?6$/i.test(grpUpper) || (/안다/.test(optJoined) && /들어본\s*적/.test(optJoined)))) {
+                  batteryAgmKnow = /(?:^|\)\s*)안다$/.test(curLb);
                 }
                 continue;
               }
 
-              const hSeed = Math.abs(sNum * 17 + radIdx * 13 + pass * 5);
               const nonEtc = grp.filter(r => !/기타/.test(getOptLabel(r)));
               const pool = nonEtc.length > 0 ? nonEtc : grp;
               const poolTexts = pool.map(r => getOptLabel(r));
@@ -6499,121 +6625,117 @@ export async function runKmacKbpiSurvey({
               let pick = null;
 
               if (diagType === 'BOILER' && (optTexts.some(t => /가스보일러/.test(t)) || /보일러\s*종류/.test(qCtxText))) {
-                // 수도권 도시 가구 현실 반영: 93% 가스보일러, 7% 전기보일러 (화목·기름보일러 배제)
                 const gasOpt = pool.find(r => /가스보일러/.test(getOptLabel(r)));
                 const elecOpt = pool.find(r => /전기보일러/.test(getOptLabel(r)));
-                pick = ((sNum % 14 === 0) && elecOpt) ? elecOpt : (gasOpt || pool[0]);
-              } else if (diagType === 'CARD' && (optTexts.some(t => /캐릭터형/.test(t)) || /^Q?3$/i.test(grpUpper))) {
-                // 45세 이상 중장년층은 캐릭터형 대신 심플형·패턴형·트렌디형·메탈소재 선호 반영
-                const adultStyles = respAge >= 45 ? pool.filter(r => !/캐릭터형/.test(getOptLabel(r))) : pool;
-                const stylePool = adultStyles.length > 0 ? adultStyles : pool;
-                pick = stylePool[hSeed % stylePool.length];
-                pickedCardCharacterStyle = /캐릭터형/.test(getOptLabel(pick));
-              } else if (diagType === 'CARD' && (/플레이트.*기억에\s*남는/.test(qCtxText) || /^Q?4$/i.test(grpUpper))) {
-                const yesOpt = pool.find(r => /있음|예/.test(getOptLabel(r)));
-                const noOpt = pool.find(r => /없음|아니오/.test(getOptLabel(r)));
-                pick = ((sNum % 9) < 5 ? yesOpt : noOpt) || pool[hSeed % pool.length];
-              } else if (diagType === 'CARD' && (/나의\s*취향/.test(optTexts.join(' ')) || /^Q?10$/i.test(grpUpper))) {
-                const likeOpt = pool.find(r => /취향이다/.test(getOptLabel(r)));
-                const dislikeOpt = pool.find(r => /취향이\s*아니다/.test(getOptLabel(r)));
-                pick = ((sNum % 7 === 0) && dislikeOpt) ? dislikeOpt : (likeOpt || pool[0]);
-              } else if (diagType === 'CARD' && (optTexts.some(t => /캐릭터.*협업|캐릭터\s*디자인/.test(t)) || /^Q?13$/i.test(grpUpper))) {
-                if (pickedCardCharacterStyle) {
-                  const posChar = pool.filter(r => /기대된다|만족한다|늘어났으면/.test(getOptLabel(r)));
-                  pick = (posChar.length > 0 ? posChar : pool)[hSeed % Math.max(1, posChar.length || pool.length)];
-                } else {
-                  const neutralOrBenefit = pool.filter(r => !/기대된다/.test(getOptLabel(r)));
-                  const cPool = neutralOrBenefit.length > 0 ? neutralOrBenefit : pool;
-                  pick = cPool[hSeed % cPool.length];
-                }
-              } else if (diagType === 'BOILER' && (/Q?5_2$/i.test(grpUpper) || /다른\s*브랜드.*선택하지\s*않/.test(qCtxText))) {
+                pick = ((rHash % 14 === 0) && elecOpt) ? elecOpt : (gasOpt || pool[0]);
+              } else if (diagType === 'BOILER' && (/구입에\s*관여한\s*경험/.test(optJoined) || /구입.*경험이\s*있음/.test(optJoined))) {
+                const expOpt = pool.find(r => /구입\s*경험이\s*있음/.test(getOptLabel(r))) || pool[0];
+                pick = expOpt;
+              } else if (diagType === 'BOILER' && (/(?:^|_)Q?5_2$/i.test(grpUpper) || /다른\s*브랜드.*선택하지\s*않/.test(qCtxText))) {
                 const chosen51 = new Set([selectedBySelectName.get('Q5_1_1')?.value, selectedBySelectName.get('Q5_1_2')?.value].filter(Boolean));
                 const diffPool = pool.filter(r => !chosen51.has(String(r.value)));
                 const b52Pool = diffPool.length > 0 ? diffPool : pool;
-                pick = b52Pool[hSeed % b52Pool.length];
-              } else if (diagType === 'BATTERY' && (/ROCKET\s*BOY|캐릭터.*보신/.test(qCtxText) || /^Q?8$/i.test(grpUpper))) {
+                pick = b52Pool[rHash % b52Pool.length];
+              } else if (diagType === 'CARD' && (optTexts.some(t => /캐릭터형/.test(t)) || /(?:^|_)Q?3$/i.test(grpUpper))) {
+                const adultStyles = respAge >= 45 ? pool.filter(r => !/캐릭터형/.test(getOptLabel(r))) : pool;
+                const stylePool = adultStyles.length > 0 ? adultStyles : pool;
+                pick = stylePool[rHash % stylePool.length];
+                pickedCardCharacterStyle = /캐릭터형/.test(getOptLabel(pick));
+              } else if (diagType === 'CARD' && (/플레이트.*기억에\s*남는/.test(qCtxText) || /(?:^|_)Q?4$/i.test(grpUpper))) {
+                const yesOpt = pool.find(r => /있음|예/.test(getOptLabel(r)));
+                const noOpt = pool.find(r => /없음|아니오/.test(getOptLabel(r)));
+                pick = ((rHash % 10) < 5 ? yesOpt : noOpt) || pool[rHash % pool.length];
+              } else if (diagType === 'CARD' && (/나의\s*취향/.test(optJoined) || /(?:^|_)Q?10$/i.test(grpUpper))) {
+                const likeOpt = pool.find(r => /취향이다/.test(getOptLabel(r)));
+                const dislikeOpt = pool.find(r => /취향이\s*아니다/.test(getOptLabel(r)));
+                pick = ((rHash % 8 === 0) && dislikeOpt) ? dislikeOpt : (likeOpt || pool[0]);
+              } else if (diagType === 'CARD' && (optTexts.some(t => /캐릭터.*협업|캐릭터\s*디자인/.test(t)) || /(?:^|_)Q?13$/i.test(grpUpper))) {
+                const q7R = Array.from(box.querySelectorAll('input[type="radio"]:checked'))
+                  .find(r => /(?:^|_)Q?7$/i.test(r.getAttribute('custom-save-name') || r.name || ''));
+                const q7VeryImp = q7R && String(q7R.value || '') === '5';
+                if (pickedCardCharacterStyle) {
+                  const posChar = pool.filter(r => /기대된다|만족한다|늘어났으면/.test(getOptLabel(r)));
+                  pick = (posChar.length > 0 ? posChar : pool)[rHash % Math.max(1, posChar.length || pool.length)];
+                } else {
+                  const cPool = pool.filter(r => !/기대된다/.test(getOptLabel(r)) && (!q7VeryImp || !/혜택이\s*더\s*중요/.test(getOptLabel(r))));
+                  const safePool = cPool.length > 0 ? cPool : pool;
+                  pick = safePool[rHash % safePool.length];
+                }
+              } else if (diagType === 'BATTERY' && (/(?:^|_)Q?2$/i.test(grpUpper) || /로케트\s*배터리.*구입/.test(qCtxText))) {
+                // 1번에서 세방전지(로케트)를 인지한 응답자만 로케트 구입경험 '예' 가능 (~45%), 미인지자는 100% '아니오'!
                 const yesOpt = pool.find(r => /예|있다|있음/.test(getOptLabel(r)));
                 const noOpt = pool.find(r => /아니오|없다|없음/.test(getOptLabel(r)));
-                pick = ((sNum % 4 === 0) ? yesOpt : noOpt) || pool[hSeed % pool.length];
-              } else if (diagType === 'BATTERY' && (/로케트\s*배터리.*구입/.test(qCtxText) || /^Q?2$/i.test(grpUpper))) {
+                pick = (batteryRocketAware && (rHash % 10 < 4) ? yesOpt : noOpt) || noOpt || pool[0];
+              } else if (diagType === 'BATTERY' && (/(?:^|_)Q?6$/i.test(grpUpper) || (/안다/.test(optJoined) && /들어본\s*적/.test(optJoined)))) {
+                pick = pool[rHash % pool.length];
+                batteryAgmKnow = /(?:^|\)\s*)안다$/.test(getOptLabel(pick));
+              } else if (diagType === 'BATTERY' && (/(?:^|_)Q?7$/i.test(grpUpper) || /AGM.*구매하신/.test(qCtxText))) {
+                // 6번 AGM 배터리를 '1) 안다'고 답한 경우에만 '예' 가능, '들어본 적 있다'/'모른다'면 100% '아니오'!
                 const yesOpt = pool.find(r => /예|있다|있음/.test(getOptLabel(r)));
                 const noOpt = pool.find(r => /아니오|없다|없음/.test(getOptLabel(r)));
-                pick = ((sNum % 3 === 0) ? yesOpt : noOpt) || pool[hSeed % pool.length];
+                pick = (batteryAgmKnow && (rHash % 2 === 0) ? yesOpt : noOpt) || noOpt || pool[0];
+              } else if (diagType === 'BATTERY' && (/(?:^|_)Q?8$/i.test(grpUpper) || /ROCKET\s*BOY|캐릭터.*보신/.test(qCtxText))) {
+                // 1번 세방전지(로케트) 인지자 중 약 25%만 ROCKET BOY 캐릭터 인지('예'), 미인지자는 100% '아니오'!
+                const yesOpt = pool.find(r => /예|있다|있음/.test(getOptLabel(r)));
+                const noOpt = pool.find(r => /아니오|없다|없음/.test(getOptLabel(r)));
+                pick = (batteryRocketAware && (rHash % 4 === 0) ? yesOpt : noOpt) || noOpt || pool[0];
               } else if (isScale) {
                 const scaleNoUnknown = pool.filter(r => !/잘\s*알지\s*못|모른다/.test(getOptLabel(r)));
                 const sBase = scaleNoUnknown.length >= 4 ? scaleNoUnknown : pool;
                 const valNums = sBase.map(r => Number(r.value));
                 const isAscending1ToN = valNums.every((n, i) => !isNaN(n) && n === i + 1);
-                const highPref = isAscending1ToN
-                  ? sBase.slice(Math.max(0, Math.floor(sBase.length * 0.4)))
-                  : sBase;
-                const scaleChoices = highPref.length >= 2 ? highPref : sBase;
-                pick = scaleChoices[hSeed % scaleChoices.length];
+                // 3점·4점·5점을 비대칭 가중(3점 25%, 4점 45%, 5점 30%)으로 섞어 응답자·문항별 척도 중복 원천 방지
+                if (isAscending1ToN && sBase.length >= 5) {
+                  const roll = rHash % 20;
+                  const targetIdx = roll < 5 ? 2 : (roll < 14 ? 3 : 4);
+                  pick = sBase[Math.min(sBase.length - 1, targetIdx)];
+                } else {
+                  const highPref = isAscending1ToN ? sBase.slice(Math.max(0, Math.floor(sBase.length * 0.4))) : sBase;
+                  pick = highPref[rHash % Math.max(1, highPref.length)];
+                }
               } else if (pool.length === 2) {
                 const yesOpt = pool.find(r => /^(?:\d+\)\s*)?(예|있다|있음|보유)/.test(getOptLabel(r)));
                 const noOpt = pool.find(r => /^(?:\d+\)\s*)?(아니오|없다|없음|미보유)/.test(getOptLabel(r)));
                 if (yesOpt && noOpt) {
                   if (respAge <= 19 || /불만|고장|피해|문제|사고|불편|재구입\s*하셨/.test(qCtxText) || /TROUBLE|PROBLEM|FAIL/i.test(grpKey)) {
                     pick = noOpt;
-                  } else if (respAge >= 25 && (/경험|보유|사용|교체|운전|가입/.test(qCtxText) || /EXP|OWN|USE|ELIG/i.test(grpKey))) {
+                  } else if (/ELIG/i.test(grpKey)) {
                     pick = yesOpt;
                   } else {
-                    pick = pool[hSeed % pool.length];
+                    pick = (rHash % 10 < 3) ? yesOpt : noOpt;
                   }
                 } else {
-                  pick = pool[hSeed % pool.length];
+                  pick = pool[rHash % pool.length];
                 }
               } else {
-                pick = pool[hSeed % Math.max(1, pool.length)];
+                pick = pool[rHash % Math.max(1, pool.length)];
               }
 
               if (pick) clickRadio(pick);
             }
-            await waitMs(150);
 
-            // 3) 복수선택 체크박스 섹션 (배터리 2번 로케트 구입경험='예' 선택 시 1번 세방전지(로케트) 필수 포함!)
-            const batteryQ2Yes = diagType === 'BATTERY' && Array.from(box.querySelectorAll('input[type="radio"]:checked'))
-              .some(r => (/^Q?2$/i.test(r.getAttribute('custom-save-name') || r.name || '')) && /예|있다|있음/.test(getOptLabel(r)));
-            const diagSections = Array.from(box.querySelectorAll('[data-diag]')).filter(sec => sec.offsetParent !== null);
-            let secIdx = 0;
-            for (const sec of diagSections) {
-              secIdx++;
-              const cbs = Array.from(sec.querySelectorAll('input[type="checkbox"]:not(:disabled)')).filter(c => c.offsetParent !== null);
-              const rocketCompanyCb = (diagType === 'BATTERY' && secIdx === 1)
-                ? cbs.find(c => /세방전지|로케트/.test(getOptLabel(c)))
-                : null;
-              if (batteryQ2Yes && rocketCompanyCb && !rocketCompanyCb.checked) {
-                rocketCompanyCb.click();
-                rocketCompanyCb.checked = true;
-                if (typeof window.$ !== 'undefined') window.$(rocketCompanyCb).prop('checked', true).trigger('change');
-              }
-              if (cbs.length > 0 && !cbs.some(c => c.checked)) {
-                const validCbs = cbs.filter(c => !/기타|없음|모름|해당\s*없/.test(getOptLabel(c)));
-                const pool = validCbs.length > 0 ? validCbs : cbs;
-                const hSeed = Math.abs(sNum * 19 + secIdx * 11 + 3);
-                const majorBatteryCbs = diagType === 'BATTERY'
-                  ? pool.filter(c => /세방전지|로케트|델코|아트라스/.test(getOptLabel(c)))
-                  : [];
-                if (majorBatteryCbs.length > 0) {
-                  const firstMajor = majorBatteryCbs[hSeed % majorBatteryCbs.length];
-                  firstMajor.click();
-                  firstMajor.checked = true;
-                  if (typeof window.$ !== 'undefined') window.$(firstMajor).prop('checked', true).trigger('change');
-                }
-                const wantCnt = (validCbs.length >= 4 && (hSeed % 3 !== 0)) ? 2 : 1;
-                for (let k = 0; k < Math.min(wantCnt, pool.length); k++) {
-                  const targetCb = pool[(hSeed + k * 3) % pool.length];
-                  if (targetCb && !targetCb.checked) {
-                    targetCb.click();
-                    targetCb.checked = true;
-                    if (typeof window.$ !== 'undefined') window.$(targetCb).prop('checked', true).trigger('change');
-                  }
+            // [BATTERY 양방향 안전장치] 혹시라도 2번(로케트 구입) 또는 8번(ROCKET BOY)에 '예'가 선택되어 있으면 1번 세방전지(로케트) 체크박스를 100% 강제 체크!
+            if (diagType === 'BATTERY') {
+              const anyRocketYes = Array.from(box.querySelectorAll('input[type="radio"]:checked')).some(r => {
+                const nm = (r.getAttribute('custom-save-name') || r.name || '').toUpperCase();
+                const qT = getQuestionContext(r);
+                const isQ2orQ8 = /(?:^|_)Q?[28]$/i.test(nm) || /로케트\s*배터리|ROCKET\s*BOY/.test(qT);
+                return isQ2orQ8 && /예|있다|있음/.test(getOptLabel(r));
+              });
+              if (anyRocketYes) {
+                const rocketMakerCb = Array.from(box.querySelectorAll('input[type="checkbox"]:not(:disabled)'))
+                  .find(c => c.offsetParent !== null && /세방전지|로케트\s*\)|\(로케트\)/.test(getOptLabel(c)));
+                if (rocketMakerCb) {
+                  checkCb(rocketMakerCb);
+                  batteryRocketAware = true;
                 }
               }
             }
+            await waitMs(150);
 
             // 4) 주관식 텍스트 (문항 의미 100% 매칭: 카드 한단어 디자인/기대점/형태 제안['없다' 자연 혼합] & 보일러 1순위 구입처 이유)
-            const q7Checked = box.querySelector('input[type="radio"][custom-save-name="Q7"]:checked, input[type="radio"][name="Q7"]:checked');
+            const q7Checked = Array.from(box.querySelectorAll('input[type="radio"]:checked'))
+              .find(r => /(?:^|_)Q?7$/i.test(r.getAttribute('custom-save-name') || r.name || ''));
             const isCardDesignVeryImportant = q7Checked && String(q7Checked.value || '') === '5';
             const usedLocalTexts = new Set(usedTexts);
             let cardQ9UsedNone = false;
@@ -6623,29 +6745,30 @@ export async function runKmacKbpiSurvey({
               if (/_ETC$/i.test(cName) || inp.closest('[data-other]')) return;
               const curVal = String(inp.value || '').trim();
               if (curVal) {
-                if ((/^Q?9$/i.test(cName)) && /없다|없음/.test(curVal)) cardQ9UsedNone = true;
+                if ((/(?:^|_)Q?9$/i.test(cName)) && /없다|없음/.test(curVal)) cardQ9UsedNone = true;
                 return;
               }
-              const qNearTxt = (inp.closest('[data-diag], tr, .question-box, div')?.innerText || '').trim();
+              const qNearTxt = getQuestionContext(inp);
+              const tHash = mixHash(sNum, tIdx * 37 + 19, cName.length);
               let customPool = null;
               if (diagType === 'CARD') {
-                if (/^Q?5$/i.test(cName) || /한\s*단어/.test(qNearTxt)) {
+                if (/(?:^|_)Q?5$/i.test(cName) || /한\s*단어/.test(qNearTxt)) {
                   customPool = cardOneWordImpressions;
-                } else if (/^Q?9$/i.test(cName) || /기대되는\s*점/.test(qNearTxt)) {
-                  const useNoneQ9 = !isCardDesignVeryImportant && (Math.abs(sNum * 13 + 5) % 10 < 3);
+                } else if (/(?:^|_)Q?9$/i.test(cName) || /기대되는\s*점/.test(qNearTxt)) {
+                  const useNoneQ9 = !isCardDesignVeryImportant && (tHash % 10 < 3);
                   if (useNoneQ9) {
                     customPool = cardNoneAnswers;
                     cardQ9UsedNone = true;
                   } else {
                     customPool = cardDesignExpectations;
                   }
-                } else if (/^Q?11$/i.test(cName) || /취향이\s*아닌/.test(qNearTxt)) {
+                } else if (/(?:^|_)Q?11$/i.test(cName) || /취향이\s*아닌/.test(qNearTxt)) {
                   customPool = ['색상이 너무 평범해서', '디자인이 단조로워서', '로고 배치가 아쉬워서', '색감이 취향과 달라서'];
-                } else if (/^Q?12$/i.test(cName) || /실물\s*카드\s*형태|도형\s*형태/.test(qNearTxt)) {
-                  const useNoneQ12 = !cardQ9UsedNone && (Math.abs(sNum * 17 + 9) % 10 < 5);
+                } else if (/(?:^|_)Q?12$/i.test(cName) || /실물\s*카드\s*형태|도형\s*형태/.test(qNearTxt)) {
+                  const useNoneQ12 = !cardQ9UsedNone && (tHash % 10 < 5);
                   customPool = useNoneQ12 ? cardNoneAnswers : cardShapeProposals;
                 }
-              } else if (diagType === 'BOILER' && (/Q?7_2$/i.test(cName) || /구입\s*장소.*이유/.test(qNearTxt))) {
+              } else if (diagType === 'BOILER' && (/(?:^|_)Q?7_2$/i.test(cName) || /구입\s*장소.*이유/.test(qNearTxt))) {
                 const ch1Text = selectedBySelectName.get('Q7_1_1')?.text || '';
                 if (/대리점/.test(ch1Text)) customPool = boilerChannelReasons.dealer;
                 else if (/인터넷|쇼핑몰|온라인/.test(ch1Text)) customPool = boilerChannelReasons.online;
@@ -6659,13 +6782,13 @@ export async function runKmacKbpiSurvey({
               const activePool = (Array.isArray(customPool) && customPool.length > 0) ? customPool : openPool;
               let pickedTxt = '';
               for (let off = 0; off < activePool.length; off++) {
-                const cand = activePool[(Math.abs(sNum * 11 + tIdx * 7) + off) % activePool.length];
+                const cand = activePool[(tHash + off) % activePool.length];
                 if (cand && !usedLocalTexts.has(cand)) {
                   pickedTxt = cand;
                   break;
                 }
               }
-              if (!pickedTxt) pickedTxt = activePool[(sNum + tIdx) % Math.max(1, activePool.length)] || '없다';
+              if (!pickedTxt) pickedTxt = activePool[tHash % Math.max(1, activePool.length)] || '없다';
               usedLocalTexts.add(pickedTxt);
               usedTexts.push(pickedTxt);
               inp.value = pickedTxt;
@@ -6676,7 +6799,7 @@ export async function runKmacKbpiSurvey({
             await waitMs(150);
           }
           return usedTexts;
-        }, { isBoilerSkip: age <= 24, respAge: age, sNum: Math.floor(rng() * 1000) + seq * 29, openPool: diagOpenPool, diagType });
+        }, { isBoilerSkip: age <= 17, respAge: age, sNum: (Math.floor(rng() * 0x7fffffff) ^ Math.imul(seq, 2654435761)) >>> 0, openPool: diagOpenPool, diagType });
 
         if (Array.isArray(usedDiagOpenTexts)) {
           usedDiagOpenTexts.forEach((txt) => {
