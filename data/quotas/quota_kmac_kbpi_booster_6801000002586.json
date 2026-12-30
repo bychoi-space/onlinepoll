@@ -246,7 +246,7 @@
     "식용유": 100
   },
   "totalCount": 30,
-  "updatedAt": "2026-12-30T06:40:42.776Z",
+  "updatedAt": "2026-12-30T07:53:25.499Z",
   "data": [
     {
       "index": 181,
@@ -1813,7 +1813,7 @@
       "age": 35,
       "ceoAge": 35,
       "ceoGender": "여",
-      "phone": "",
+      "phone": "02-4012-8510",
       "phoneType": "landline",
       "finalId": "20729",
       "uid": "Q2620100120729",
@@ -1990,8 +1990,8 @@
           "channel": ""
         }
       ],
-      "status": "대기(번호미입력)",
-      "quotaStatus": "excluded",
+      "status": "대기",
+      "quotaStatus": "ready",
       "progress": "0%"
     },
     {
@@ -3171,7 +3171,7 @@
       "age": 53,
       "ceoAge": 53,
       "ceoGender": "남",
-      "phone": "",
+      "phone": "02-4437-8797",
       "phoneType": "landline",
       "finalId": "20736",
       "uid": "Q2620100120736",
@@ -3348,8 +3348,8 @@
           "channel": ""
         }
       ],
-      "status": "대기(번호미입력)",
-      "quotaStatus": "excluded",
+      "status": "대기",
+      "quotaStatus": "ready",
       "progress": "0%"
     },
     {
@@ -7635,7 +7635,7 @@
       "age": 35,
       "ceoAge": 35,
       "ceoGender": "여",
-      "phone": "",
+      "phone": "02-4012-8510",
       "phoneType": "landline",
       "finalId": "20729",
       "uid": "Q2620100120729",
@@ -7812,8 +7812,8 @@
           "channel": ""
         }
       ],
-      "status": "대기(번호미입력)",
-      "quotaStatus": "excluded",
+      "status": "대기",
+      "quotaStatus": "ready",
       "progress": "0%"
     },
     {
@@ -8993,7 +8993,7 @@
       "age": 53,
       "ceoAge": 53,
       "ceoGender": "남",
-      "phone": "",
+      "phone": "02-4437-8797",
       "phoneType": "landline",
       "finalId": "20736",
       "uid": "Q2620100120736",
@@ -9170,8 +9170,8 @@
           "channel": ""
         }
       ],
-      "status": "대기(번호미입력)",
-      "quotaStatus": "excluded",
+      "status": "대기",
+      "quotaStatus": "ready",
       "progress": "0%"
     },
     {

@@ -246,7 +246,7 @@
     "식용유": 100
   },
   "totalCount": 15,
-  "updatedAt": "2026-12-30T06:40:43.124Z",
+  "updatedAt": "2026-12-30T07:53:25.643Z",
   "data": [
     {
       "index": 151,
@@ -261,8 +261,8 @@
       "age": 37,
       "ceoAge": 37,
       "ceoGender": "여",
-      "phone": "",
-      "phoneType": "landline",
+      "phone": "010-3317-0385",
+      "phoneType": "mobile",
       "finalId": "20481",
       "uid": "Q2620100120481",
       "gpsLabel": "서울 광진구청",
@@ -438,8 +438,8 @@
           "channel": ""
         }
       ],
-      "status": "대기(번호미입력)",
-      "quotaStatus": "excluded",
+      "status": "대기",
+      "quotaStatus": "ready",
       "progress": "0%"
     },
     {
@@ -462,7 +462,7 @@
       "gpsLabel": "서울 광진구청",
       "latitude": 37.538774,
       "longitude": 127.082123,
-      "education": "고졸 이하",
+      "education": "대졸",
       "job": "판매/서비스직",
       "householdIncome": "200~399만원",
       "maritalStatus": "기혼",
@@ -2790,7 +2790,7 @@
       "gpsLabel": "서울 광진구청",
       "latitude": 37.5386,
       "longitude": 127.082021,
-      "education": "고졸 이하",
+      "education": "대졸",
       "job": "판매/서비스직",
       "householdIncome": "200만원 미만",
       "maritalStatus": "미혼",
@@ -3173,8 +3173,8 @@
       "age": 37,
       "ceoAge": 37,
       "ceoGender": "여",
-      "phone": "",
-      "phoneType": "landline",
+      "phone": "010-3317-0385",
+      "phoneType": "mobile",
       "finalId": "20481",
       "uid": "Q2620100120481",
       "gpsLabel": "서울 광진구청",
@@ -3350,8 +3350,8 @@
           "channel": ""
         }
       ],
-      "status": "대기(번호미입력)",
-      "quotaStatus": "excluded",
+      "status": "대기",
+      "quotaStatus": "ready",
       "progress": "0%"
     },
     {
@@ -3374,7 +3374,7 @@
       "gpsLabel": "서울 광진구청",
       "latitude": 37.538774,
       "longitude": 127.082123,
-      "education": "고졸 이하",
+      "education": "대졸",
       "job": "판매/서비스직",
       "householdIncome": "200~399만원",
       "maritalStatus": "기혼",
@@ -5702,7 +5702,7 @@
       "gpsLabel": "서울 광진구청",
       "latitude": 37.5386,
       "longitude": 127.082021,
-      "education": "고졸 이하",
+      "education": "대졸",
       "job": "판매/서비스직",
       "householdIncome": "200만원 미만",
       "maritalStatus": "미혼",

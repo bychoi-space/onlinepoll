@@ -1984,7 +1984,13 @@ export function parseKbpiWorkbookAndMerge({
       ((phoneWinner && phoneWinner.seq !== seq) || crossOwner)
     );
 
-    const isMissingPerson = (!name || !phone || !ageNum || isDuplicateUnexecutedPhone);
+    const isValidPhoneDigits = Boolean(
+      phoneDigits &&
+      (/^02\d{7,8}$/.test(phoneDigits) || /^(01[016789]|0[3-7]\d)\d{7,8}$/.test(phoneDigits))
+    );
+    const isInvalidPhoneFormat = Boolean(phone && !isValidPhoneDigits && effRowRank <= 2);
+
+    const isMissingPerson = (!name || !phone || !ageNum || isDuplicateUnexecutedPhone || isInvalidPhoneFormat);
     const isPhoneChangedOnUnexecuted = Boolean(
       prevRank <= 2 &&
       phone &&
@@ -1997,12 +2003,14 @@ export function parseKbpiWorkbookAndMerge({
       prev.categoryConfigs.filter(c => c && c.categoryName).length >= minPrevScannedThreshold;
     const sheetStatus = isDuplicateUnexecutedPhone
       ? '번호중복 제외(확인필요)'
-      : ((!isMissingPerson && /빈칸|미할당|확인필요/.test(rawSheetStatus))
-          ? (prevHasScannedCats ? '신상등록·스캔완료' : '대기')
-          : rawSheetStatus);
+      : (isInvalidPhoneFormat
+          ? '번호오류 제외(자리수 확인필요)'
+          : ((!isMissingPerson && /빈칸|미할당|확인필요|번호미입력|번호오류/.test(rawSheetStatus))
+              ? (prevHasScannedCats ? '신상등록·스캔완료' : '대기')
+              : rawSheetStatus));
 
     let sheetQuotaStatus = 'ready';
-    if (isDuplicateUnexecutedPhone) sheetQuotaStatus = 'excluded';
+    if (isDuplicateUnexecutedPhone || isInvalidPhoneFormat) sheetQuotaStatus = 'excluded';
     else if (sheetStatus === '완료') sheetQuotaStatus = 'completed';
     else if (/완료직전/.test(sheetStatus)) sheetQuotaStatus = 'pilot_done';
     else if (/문항4/.test(sheetStatus)) sheetQuotaStatus = 'q4_wait';
@@ -2010,7 +2018,7 @@ export function parseKbpiWorkbookAndMerge({
     else if (isMissingPerson) sheetQuotaStatus = 'excluded';
 
     const sheetRank = rankStatus(sheetQuotaStatus, sheetStatus);
-    const isSheetRowUnscanned = !isDuplicateUnexecutedPhone && (!sheetStatus || /^(미할당|할당|대기)$/.test(sheetStatus) || /빈칸|확인필요/.test(rawSheetStatus));
+    const isSheetRowUnscanned = !isDuplicateUnexecutedPhone && !isInvalidPhoneFormat && (!sheetStatus || /^(미할당|할당|대기)$/.test(sheetStatus) || /빈칸|확인필요|번호미입력|번호오류/.test(rawSheetStatus));
     const ignoreStaleSheetMetaAndBrands = (isSheetRowUnscanned && prevRank < 2) || (prevRank >= 5 && prevHasScannedCats);
     const prevWasBlankPlaceholder = prevRank < 2 && /빈칸/.test(String(prev.status || ''));
 
@@ -2139,14 +2147,19 @@ export function parseKbpiWorkbookAndMerge({
     if (isDuplicateUnexecutedPhone) {
       resolvedQuotaStatus = 'excluded';
       nextStatus = '번호중복 제외(확인필요)';
+    } else if (isInvalidPhoneFormat) {
+      resolvedQuotaStatus = 'excluded';
+      nextStatus = '번호오류 제외(자리수 확인필요)';
     } else if (isMissingPerson && sheetRank === 1 && prevRank === 1) {
       resolvedQuotaStatus = 'excluded';
-      nextStatus = (sheetStatus && !/^(대기|할당|미할당)$/.test(sheetStatus)) ? sheetStatus : '빈칸(해당 연령 없음)';
+      nextStatus = (sheetStatus && !/^(대기|할당|미할당)$/.test(sheetStatus))
+        ? sheetStatus
+        : ((name && ageNum && !phone) ? '대기(번호미입력)' : '빈칸(해당 연령 없음)');
     } else if (!isMissingPerson && (prev.quotaStatus === 'excluded' || isPhoneChangedOnUnexecuted) && sheetRank <= 2) {
       resolvedQuotaStatus = prevHasScannedCats ? 'scanned' : 'ready';
       nextStatus = prevHasScannedCats
         ? '신상등록·스캔완료'
-        : ((sheetStatus && !/빈칸|미할당|확인필요/.test(sheetStatus)) ? sheetStatus : '대기');
+        : ((sheetStatus && !/빈칸|미할당|확인필요|번호미입력|번호오류/.test(sheetStatus)) ? sheetStatus : '대기');
     } else if (sheetRank > prevRank) {
       resolvedQuotaStatus = sheetQuotaStatus;
       nextStatus = sheetStatus;
