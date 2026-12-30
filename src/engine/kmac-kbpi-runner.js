@@ -6329,17 +6329,16 @@ export async function runKmacKbpiSurvey({
             '세련됨', '깔끔함', '심플함', '모던함', '감각적', '트렌디함', '산뜻함', '고급스러움',
             '친근함', '단정함', '실용적', '스마트함', '차분함', '도시적', '개성적', '명확함'
           ];
+          const cardNoneAnswers = ['없다', '없음', '특별히 없다', '특별히 없음'];
           const cardDesignExpectations = [
-            '심플하고 질리지 않는 색감', '깔끔하고 세련된 디자인', '고급스러운 메탈 느낌',
-            '지갑에 넣기 좋은 깔끔한 컬러', '유행 타지 않는 모던한 디자인', '눈에 잘 띄고 깔끔한 플레이트',
-            '군더더기 없는 미니멀한 디자인', '개성 있고 감각적인 그래픽', '차분하고 단정한 색상',
-            '스크래치에 강한 깔끔한 재질', '세련된 무광 컬러', '보기 편하고 심플한 로고 배치'
+            '깔끔한 디자인', '심플한 색감', '질리지 않는 색상', '세련된 디자인',
+            '고급스러운 느낌', '유행 안 타는 디자인', '심플하고 깔끔한 색', '단정한 색상',
+            '세련된 무광 컬러', '깔끔한 로고', '눈에 잘 띄는 색감', '고급스러운 메탈 느낌'
           ];
           const cardShapeProposals = [
-            '모서리가 더 둥근 미니 카드', '작고 가벼운 정사각형 형태', '얇고 가벼운 슬림형 카드',
-            '반투명 소재가 들어간 형태', '휴대하기 편한 미니 사이즈 카드', '기존 직사각형이 지갑에 넣기 제일 편함',
-            '키링처럼 작게 휴대하는 형태', '세로형 미니 플레이트', '핸드폰 뒤에 붙이기 좋은 얇은 형태',
-            '투명 포인트가 있는 둥근 모서리 형태', '지갑이 안 불룩해지는 얇은 카드', '열쇠고리형 작은 카드'
+            '지금 형태가 편함', '기존 직사각형이 좋음', '미니 카드', '작은 사이즈 카드',
+            '모서리가 둥근 카드', '얇고 가벼운 카드', '작은 정사각형 형태', '투명 카드',
+            '열쇠고리형 작은 카드', '세로형 미니 카드', '핸드폰 뒤에 붙이기 좋은 얇은 카드'
           ];
           const boilerChannelReasons = {
             dealer: [
@@ -6588,51 +6587,64 @@ export async function runKmacKbpiSurvey({
               }
             }
 
-            // 4) 주관식 텍스트 (문항 의미 100% 매칭: 카드 한단어 디자인/기대점/형태 제안 & 보일러 1순위 구입처 이유)
+            // 4) 주관식 텍스트 (문항 의미 100% 매칭: 카드 한단어 디자인/기대점/형태 제안['없다' 자연 혼합] & 보일러 1순위 구입처 이유)
+            const q7Checked = box.querySelector('input[type="radio"][custom-save-name="Q7"]:checked, input[type="radio"][name="Q7"]:checked');
+            const isCardDesignVeryImportant = q7Checked && String(q7Checked.value || '') === '5';
             const usedLocalTexts = new Set(usedTexts);
+            let cardQ9UsedNone = false;
             box.querySelectorAll('input[type="text"]:not(:disabled), textarea:not(:disabled)').forEach((inp, tIdx) => {
               if (inp.offsetParent === null || inp.readOnly) return;
               const cName = (inp.getAttribute('custom-save-name') || inp.name || '').trim();
               if (/_ETC$/i.test(cName) || inp.closest('[data-other]')) return;
-              if (!String(inp.value || '').trim()) {
-                const qNearTxt = (inp.closest('[data-diag], tr, .question-box, div')?.innerText || '').trim();
-                let customPool = null;
-                if (diagType === 'CARD') {
-                  if (/^Q?5$/i.test(cName) || /한\s*단어/.test(qNearTxt)) {
-                    customPool = cardOneWordImpressions;
-                  } else if (/^Q?9$/i.test(cName) || /기대되는\s*점/.test(qNearTxt)) {
-                    customPool = cardDesignExpectations;
-                  } else if (/^Q?12$/i.test(cName) || /실물\s*카드\s*형태|도형\s*형태/.test(qNearTxt)) {
-                    customPool = cardShapeProposals;
-                  }
-                } else if (diagType === 'BOILER' && (/Q?7_2$/i.test(cName) || /구입\s*장소.*이유/.test(qNearTxt))) {
-                  const ch1Text = selectedBySelectName.get('Q7_1_1')?.text || '';
-                  if (/대리점/.test(ch1Text)) customPool = boilerChannelReasons.dealer;
-                  else if (/인터넷|쇼핑몰|온라인/.test(ch1Text)) customPool = boilerChannelReasons.online;
-                  else if (/본사|홈페이지|콜센터/.test(ch1Text)) customPool = boilerChannelReasons.hq;
-                  else if (/할인마트|전문점|백화점/.test(ch1Text)) customPool = boilerChannelReasons.mart;
-                  else if (/홈쇼핑/.test(ch1Text)) customPool = boilerChannelReasons.tv;
-                  else if (/설비|인테리어/.test(ch1Text)) customPool = boilerChannelReasons.interior;
-                  else customPool = boilerChannelReasons.fallback;
-                }
-
-                const activePool = (Array.isArray(customPool) && customPool.length > 0) ? customPool : openPool;
-                let pickedTxt = '';
-                for (let off = 0; off < activePool.length; off++) {
-                  const cand = activePool[(Math.abs(sNum * 11 + tIdx * 7) + off) % activePool.length];
-                  if (cand && !usedLocalTexts.has(cand)) {
-                    pickedTxt = cand;
-                    break;
-                  }
-                }
-                if (!pickedTxt) pickedTxt = activePool[(sNum + tIdx) % Math.max(1, activePool.length)] || '깔끔하고 만족스러워서';
-                usedLocalTexts.add(pickedTxt);
-                usedTexts.push(pickedTxt);
-                inp.value = pickedTxt;
-                inp.dispatchEvent(new Event('input', { bubbles: true }));
-                inp.dispatchEvent(new Event('change', { bubbles: true }));
-                if (typeof window.$ !== 'undefined') window.$(inp).val(inp.value).trigger('input').trigger('change');
+              const curVal = String(inp.value || '').trim();
+              if (curVal) {
+                if ((/^Q?9$/i.test(cName)) && /없다|없음/.test(curVal)) cardQ9UsedNone = true;
+                return;
               }
+              const qNearTxt = (inp.closest('[data-diag], tr, .question-box, div')?.innerText || '').trim();
+              let customPool = null;
+              if (diagType === 'CARD') {
+                if (/^Q?5$/i.test(cName) || /한\s*단어/.test(qNearTxt)) {
+                  customPool = cardOneWordImpressions;
+                } else if (/^Q?9$/i.test(cName) || /기대되는\s*점/.test(qNearTxt)) {
+                  const useNoneQ9 = !isCardDesignVeryImportant && (Math.abs(sNum * 13 + 5) % 10 < 3);
+                  if (useNoneQ9) {
+                    customPool = cardNoneAnswers;
+                    cardQ9UsedNone = true;
+                  } else {
+                    customPool = cardDesignExpectations;
+                  }
+                } else if (/^Q?12$/i.test(cName) || /실물\s*카드\s*형태|도형\s*형태/.test(qNearTxt)) {
+                  const useNoneQ12 = !cardQ9UsedNone && (Math.abs(sNum * 17 + 9) % 10 < 5);
+                  customPool = useNoneQ12 ? cardNoneAnswers : cardShapeProposals;
+                }
+              } else if (diagType === 'BOILER' && (/Q?7_2$/i.test(cName) || /구입\s*장소.*이유/.test(qNearTxt))) {
+                const ch1Text = selectedBySelectName.get('Q7_1_1')?.text || '';
+                if (/대리점/.test(ch1Text)) customPool = boilerChannelReasons.dealer;
+                else if (/인터넷|쇼핑몰|온라인/.test(ch1Text)) customPool = boilerChannelReasons.online;
+                else if (/본사|홈페이지|콜센터/.test(ch1Text)) customPool = boilerChannelReasons.hq;
+                else if (/할인마트|전문점|백화점/.test(ch1Text)) customPool = boilerChannelReasons.mart;
+                else if (/홈쇼핑/.test(ch1Text)) customPool = boilerChannelReasons.tv;
+                else if (/설비|인테리어/.test(ch1Text)) customPool = boilerChannelReasons.interior;
+                else customPool = boilerChannelReasons.fallback;
+              }
+
+              const activePool = (Array.isArray(customPool) && customPool.length > 0) ? customPool : openPool;
+              let pickedTxt = '';
+              for (let off = 0; off < activePool.length; off++) {
+                const cand = activePool[(Math.abs(sNum * 11 + tIdx * 7) + off) % activePool.length];
+                if (cand && !usedLocalTexts.has(cand)) {
+                  pickedTxt = cand;
+                  break;
+                }
+              }
+              if (!pickedTxt) pickedTxt = activePool[(sNum + tIdx) % Math.max(1, activePool.length)] || '없다';
+              usedLocalTexts.add(pickedTxt);
+              usedTexts.push(pickedTxt);
+              inp.value = pickedTxt;
+              inp.dispatchEvent(new Event('input', { bubbles: true }));
+              inp.dispatchEvent(new Event('change', { bubbles: true }));
+              if (typeof window.$ !== 'undefined') window.$(inp).val(inp.value).trigger('input').trigger('change');
             });
             await waitMs(150);
           }
