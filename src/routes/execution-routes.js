@@ -384,8 +384,8 @@ export function registerExecutionRoutes({
       }
     }
 
-    const isPilotTargetStrictlyDone = (b) => b.isClosedBiz || b.quotaStatus === 'excluded' || b.quotaStatus === 'completed' || (!/직전|대기/.test(String(b.status || '')) && String(b.status || '').includes('완료')) || (isMetrixCampaign && String(b.status || '').includes('98%'));
-    let targetBiz = quotaDb.find(b => Number(b.index || b.seq) === Number(quotaIndex)) || quotaDb[Math.max(0, quotaIndex - 1)];
+    const isPilotTargetStrictlyDone = (b) => b.isClosedBiz || b.quotaStatus === 'excluded' || b.quotaStatus === 'completed' || (!/직전|대기|스캔/.test(String(b.status || '')) && String(b.status || '').includes('완료')) || (isMetrixCampaign && String(b.status || '').includes('98%'));
+    let targetBiz = quotaDb.find(b => Number(b.seq) === Number(quotaIndex) || Number(b.index) === Number(quotaIndex)) || quotaDb[Math.max(0, quotaIndex - 1)];
     if (isEnergyTransportCommercialCampaign && (!targetBiz || !targetBiz.slotUrl || isPilotTargetStrictlyDone(targetBiz))) {
       const firstBoundReady = quotaDb.find(b => Boolean(b.slotUrl || b.capiResid) && !isPilotTargetStrictlyDone(b));
       if (firstBoundReady) targetBiz = firstBoundReady;
