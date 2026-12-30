@@ -2121,6 +2121,15 @@ export function seedInitialCampaigns({
         desc: 'KMA Research CAPI(ID:230) 부스터 · 면접원 강영미 · 서울 노원구청 미세분산 GPS · 만 18~59세 · 1인당 10개 산업군 응답 · 부스터 전용 구글시트 양방향 연동'
       },
       {
+        campId: 'camp_kmac_kbpi_booster_5904000000069',
+        file: 'quota_kmac_kbpi_booster_5904000000069.json',
+        loginId: '5904000000069',
+        sheetId: '1d7VMUQmDi0a0bTjJE0r4h0laWgJsfaFztcpx5drJ_TQ',
+        gid: '1705985778',
+        title: '[KMAC 부스터] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 5904000000069 (김영옥 · 서울 은평구 101~130번 / 총 30명)',
+        desc: 'KMA Research CAPI(ID:230) 부스터 · 면접원 김영옥 · 서울 은평구청(4개동) 미세분산 GPS · 만 18~59세 · 1인당 10개 산업군 응답 · 부스터 전용 구글시트 양방향 연동'
+      },
+      {
         campId: 'camp_kmac_kbpi_booster_6802000011999',
         file: 'quota_kmac_kbpi_booster_6802000011999.json',
         loginId: '6802000011999',
