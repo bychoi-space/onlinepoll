@@ -6513,6 +6513,10 @@ export async function runKmacKbpiSurvey({
                 const yesOpt = pool.find(r => /있음|예/.test(getOptLabel(r)));
                 const noOpt = pool.find(r => /없음|아니오/.test(getOptLabel(r)));
                 pick = ((sNum % 9) < 5 ? yesOpt : noOpt) || pool[hSeed % pool.length];
+              } else if (diagType === 'CARD' && (/나의\s*취향/.test(optTexts.join(' ')) || /^Q?10$/i.test(grpUpper))) {
+                const likeOpt = pool.find(r => /취향이다/.test(getOptLabel(r)));
+                const dislikeOpt = pool.find(r => /취향이\s*아니다/.test(getOptLabel(r)));
+                pick = ((sNum % 7 === 0) && dislikeOpt) ? dislikeOpt : (likeOpt || pool[0]);
               } else if (diagType === 'CARD' && (optTexts.some(t => /캐릭터.*협업|캐릭터\s*디자인/.test(t)) || /^Q?13$/i.test(grpUpper))) {
                 if (pickedCardCharacterStyle) {
                   const posChar = pool.filter(r => /기대된다|만족한다|늘어났으면/.test(getOptLabel(r)));
@@ -6620,6 +6624,8 @@ export async function runKmacKbpiSurvey({
                   } else {
                     customPool = cardDesignExpectations;
                   }
+                } else if (/^Q?11$/i.test(cName) || /취향이\s*아닌/.test(qNearTxt)) {
+                  customPool = ['색상이 너무 평범해서', '디자인이 단조로워서', '로고 배치가 아쉬워서', '색감이 취향과 달라서'];
                 } else if (/^Q?12$/i.test(cName) || /실물\s*카드\s*형태|도형\s*형태/.test(qNearTxt)) {
                   const useNoneQ12 = !cardQ9UsedNone && (Math.abs(sNum * 17 + 9) % 10 < 5);
                   customPool = useNoneQ12 ? cardNoneAnswers : cardShapeProposals;
