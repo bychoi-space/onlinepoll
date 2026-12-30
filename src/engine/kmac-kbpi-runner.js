@@ -6043,14 +6043,22 @@ export async function runKmacKbpiSurvey({
             inp.blur();
           };
 
-          // 1) 국내 취약계층아동 NGO / 2) 해외아동 NGO 대표 브랜드 전용 풀 (기아대책·적십자·사랑의열매·굿피플 등 모호 단체 완전 배제!)
-          const ngoDomestic = [
-            '초록우산', '굿네이버스', '월드비전', '세이브더칠드런',
-            '초록우산 어린이재단', '굿네이버스', '초록우산', '월드비전'
+          // 1) 국내 아동 NGO / 2) 해외 아동 NGO: 1순위는 대표 메이저 중심, 비보조상기(2~4순위 및 소수 비중)에 기아대책·대한적십자사·사랑의열매·굿피플 자연 혼합
+          const ngoDomesticTop1 = [
+            '초록우산', '굿네이버스', '월드비전', '초록우산 어린이재단', '세이브더칠드런',
+            '초록우산', '굿네이버스', '월드비전', '사랑의열매', '기아대책'
           ];
-          const ngoOverseas = [
+          const ngoDomesticUnaided = [
+            '초록우산', '굿네이버스', '월드비전', '세이브더칠드런', '기아대책',
+            '사랑의열매', '대한적십자사', '굿피플', '유니세프', '초록우산 어린이재단'
+          ];
+          const ngoOverseasTop1 = [
             '유니세프', '월드비전', '세이브더칠드런', '굿네이버스', '컴패션',
-            '유니세프', '월드비전', '세이브더칠드런'
+            '유니세프', '월드비전', '기아대책'
+          ];
+          const ngoOverseasUnaided = [
+            '유니세프', '월드비전', '세이브더칠드런', '굿네이버스', '컴패션',
+            '기아대책', '국경없는의사회', '굿피플', '초록우산', '대한적십자사'
           ];
 
           // 응답자별 1개~4개 자연 분산 + 미후원자 가끔 '없다'(~7%, 단 Q1·Q2 동시 '없다' 방지 및 재시도 시 안전 1개 이상 보장)
@@ -6164,7 +6172,8 @@ export async function runKmacKbpiSurvey({
                   setTxt(inp, '');
                 }
               } else if (rankNum <= q1TargetCount) {
-                setTxt(inp, pickUniqueFromSet(ngoDomestic, usedDomNorms, hSeed));
+                const domPool = rankNum === 1 ? ngoDomesticTop1 : ngoDomesticUnaided;
+                setTxt(inp, pickUniqueFromSet(domPool, usedDomNorms, hSeed));
               } else {
                 setTxt(inp, '');
               }
@@ -6187,10 +6196,11 @@ export async function runKmacKbpiSurvey({
                   setTxt(inp, '');
                 }
               } else if (rankNum <= q2TargetCount) {
+                const ovsPool = rankNum === 1 ? ngoOverseasTop1 : ngoOverseasUnaided;
                 const firstDom = Array.from(usedDomNorms)[0] || '';
                 let picked = '';
-                for (let off = 0; off < ngoOverseas.length; off++) {
-                  const cand = ngoOverseas[(hSeed + off) % ngoOverseas.length];
+                for (let off = 0; off < ovsPool.length; off++) {
+                  const cand = ovsPool[(hSeed + off) % ovsPool.length];
                   const nk = normKey(cand);
                   if (!nk || usedOvsNorms.has(nk)) continue;
                   if (rankNum === 1 && firstDom && nk === firstDom) continue;
@@ -6198,7 +6208,7 @@ export async function runKmacKbpiSurvey({
                   picked = cand;
                   break;
                 }
-                if (!picked) picked = pickUniqueFromSet(ngoOverseas, usedOvsNorms, hSeed);
+                if (!picked) picked = pickUniqueFromSet(ovsPool, usedOvsNorms, hSeed);
                 setTxt(inp, picked);
               } else {
                 setTxt(inp, '');
