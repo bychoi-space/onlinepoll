@@ -6526,6 +6526,11 @@ export async function runKmacKbpiSurvey({
                   const cPool = neutralOrBenefit.length > 0 ? neutralOrBenefit : pool;
                   pick = cPool[hSeed % cPool.length];
                 }
+              } else if (diagType === 'BOILER' && (/Q?5_2$/i.test(grpUpper) || /다른\s*브랜드.*선택하지\s*않/.test(qCtxText))) {
+                const chosen51 = new Set([selectedBySelectName.get('Q5_1_1')?.value, selectedBySelectName.get('Q5_1_2')?.value].filter(Boolean));
+                const diffPool = pool.filter(r => !chosen51.has(String(r.value)));
+                const b52Pool = diffPool.length > 0 ? diffPool : pool;
+                pick = b52Pool[hSeed % b52Pool.length];
               } else if (diagType === 'BATTERY' && (/ROCKET\s*BOY|캐릭터.*보신/.test(qCtxText) || /^Q?8$/i.test(grpUpper))) {
                 const yesOpt = pool.find(r => /예|있다|있음/.test(getOptLabel(r)));
                 const noOpt = pool.find(r => /아니오|없다|없음/.test(getOptLabel(r)));
@@ -6566,12 +6571,22 @@ export async function runKmacKbpiSurvey({
             }
             await waitMs(150);
 
-            // 3) 복수선택 체크박스 섹션 (배터리 제조사 인지도는 메이저 브랜드 포함 2~3개 자연 복수선택)
+            // 3) 복수선택 체크박스 섹션 (배터리 2번 로케트 구입경험='예' 선택 시 1번 세방전지(로케트) 필수 포함!)
+            const batteryQ2Yes = diagType === 'BATTERY' && Array.from(box.querySelectorAll('input[type="radio"]:checked'))
+              .some(r => (/^Q?2$/i.test(r.getAttribute('custom-save-name') || r.name || '')) && /예|있다|있음/.test(getOptLabel(r)));
             const diagSections = Array.from(box.querySelectorAll('[data-diag]')).filter(sec => sec.offsetParent !== null);
             let secIdx = 0;
             for (const sec of diagSections) {
               secIdx++;
               const cbs = Array.from(sec.querySelectorAll('input[type="checkbox"]:not(:disabled)')).filter(c => c.offsetParent !== null);
+              const rocketCompanyCb = (diagType === 'BATTERY' && secIdx === 1)
+                ? cbs.find(c => /세방전지|로케트/.test(getOptLabel(c)))
+                : null;
+              if (batteryQ2Yes && rocketCompanyCb && !rocketCompanyCb.checked) {
+                rocketCompanyCb.click();
+                rocketCompanyCb.checked = true;
+                if (typeof window.$ !== 'undefined') window.$(rocketCompanyCb).prop('checked', true).trigger('change');
+              }
               if (cbs.length > 0 && !cbs.some(c => c.checked)) {
                 const validCbs = cbs.filter(c => !/기타|없음|모름|해당\s*없/.test(getOptLabel(c)));
                 const pool = validCbs.length > 0 ? validCbs : cbs;
