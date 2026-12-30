@@ -6019,7 +6019,7 @@ export async function runKmacKbpiSurvey({
             visBoxes.forEach(b => out.push(...Array.from(b.querySelectorAll(sel))));
             return out;
           };
-          const normKey = (s) => String(s || '').replace(/[\s()[\]{}·•,./'"`_-]+/g, '').toLowerCase().trim();
+          const normKey = (s) => String(s || '').replace(/어린이재단|한국/g, '').replace(/[\s()[\]{}·•,./'"`_-]+/g, '').toLowerCase().trim();
           const usedAssocNorms = new Set();
 
           const pickUniqueFromSet = (pool, usedSet, startIdx = 0) => {
@@ -6043,9 +6043,15 @@ export async function runKmacKbpiSurvey({
             inp.blur();
           };
 
-          // 1) 국내 취약계층아동 NGO / 2) 해외아동 NGO 전용 풀 (환경단체 그린피스·세계자연기금 원천 배제!)
-          const ngoDomestic = ['초록우산', '굿네이버스', '월드비전', '세이브더칠드런', '기아대책', '굿피플', '대한적십자사', '사랑의열매', '아름다운동행'];
-          const ngoOverseas = ['유니세프', '월드비전', '세이브더칠드런', '굿네이버스', '컴패션', '기아대책', '플랜코리아', '초록우산', '굿피플'];
+          // 1) 국내 취약계층아동 NGO / 2) 해외아동 NGO 대중 인지도 가중 풀 (동일 응답자 내 normKey 중복은 pickUniqueFromSet이 100% 차단)
+          const ngoDomestic = [
+            '초록우산', '굿네이버스', '월드비전', '초록우산 어린이재단', '세이브더칠드런',
+            '굿네이버스', '초록우산', '월드비전', '유니세프', '기아대책', '사랑의열매', '대한적십자사', '굿피플'
+          ];
+          const ngoOverseas = [
+            '유니세프', '월드비전', '세이브더칠드런', '굿네이버스', '유니세프',
+            '월드비전', '컴패션', '세이브더칠드런', '기아대책', '국경없는의사회', '초록우산'
+          ];
 
           // 응답자별 1개~4개 자연 분산 + 미후원자 가끔 '없다'(~7%, 단 Q1·Q2 동시 '없다' 방지 및 재시도 시 안전 1개 이상 보장)
           const pickNgoRecallCount = (seedVal, allowNone) => {
