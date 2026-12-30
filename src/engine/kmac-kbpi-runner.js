@@ -6655,8 +6655,9 @@ export async function scanKmacKbpiBrandsBatch({
       }
       const existingCats = (item.categoryConfigs || []).filter(c => c && c.categoryName);
 
-      // 이미 15개 이상 전수 스캔 완료된 항목(단, CAPI에서 삭제·초기화되어 '할당/시작' 상태인 슬롯은 제외!)은 불필요한 재진입 생략
-      if (existingCats.length >= 15 && !policy.forceRescanAll && !isCapiResetToFresh) {
+      // 이미 전수 스캔 완료된 항목(본조사 15개+, 부스터 8개+ / 단, CAPI에서 삭제·초기화되어 '할당/시작' 상태인 슬롯은 제외!)은 불필요한 재진입 생략
+      const minScannedThreshold = (Number(item.finalId || 0) >= 20000 || /^Q262010012/.test(itemUid)) ? 8 : 15;
+      if (existingCats.length >= minScannedThreshold && !policy.forceRescanAll && !isCapiResetToFresh) {
         skippedAlreadyScannedCount++;
         emitBatch(
           `[${i + 1}/${targets.length}] #${seq} ${item.name} (${item.uid}) — 이미 ${existingCats.length}개 브랜드 스캔 완료 상태 보존`,

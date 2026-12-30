@@ -20,7 +20,7 @@ import {
   renderKmacKbpiBlueprint,
   refreshKbpiBrandScanGuidePanel,
   collectKmacKbpiPolicyFromDom
-} from './modules/blueprint-kbpi.js?v=20261228_kbpi_0235';
+} from './modules/blueprint-kbpi.js?v=20261230_kbpi_3425';
 import {
   renderRelimForestryBlueprint,
   collectRelimForestryPolicyFromDom
@@ -404,7 +404,8 @@ async function initSurveyDetailPage() {
       '6509000006982': '광진구청',
       '5904000000069': '은평구청',
       '6211000006994': '서대문구청',
-      '6701000000235': 'CAPI 저장 위치 보존'
+      '6701000000235': 'CAPI 저장 위치 보존',
+      '6810000003425': 'CAPI 저장 위치 보존'
     };
     const kbpiSeoulOfficeLabel = KBPI_SEOUL_OFFICE_MAP[camp.loginId] || '노원구청';
 
@@ -6360,7 +6361,8 @@ async function initSurveyDetailPage() {
         '6509000006982': '광진구청',
         '5904000000069': '은평구청',
         '6211000006994': '서대문구청',
-        '6701000000235': 'CAPI 저장 위치 보존'
+        '6701000000235': 'CAPI 저장 위치 보존',
+        '6810000003425': 'CAPI 저장 위치 보존'
       };
       const kbpiSeoulOffice = KBPI_SEOUL_OFFICE_CONFIRM_MAP[currentCampaign?.loginId] || '노원구청';
       const KBPI_INCHEON_OFFICE_CONFIRM_MAP = {

@@ -496,7 +496,8 @@ export function renderKmacKbpiBlueprint(data = {}, {
     '6509000006982': { dist: '광진구(4개동)', office: '광진구청', dongCnt: 4, incheonDist: '서구(4개동)', incheonOffice: '인천 서구청' },
     '5904000000069': { dist: '은평구(4개동)', office: '은평구청', dongCnt: 4, incheonDist: '해당없음', incheonOffice: '해당없음' },
     '6211000006994': { dist: '서대문구(4개동)', office: '서대문구청', dongCnt: 4, incheonDist: '연수구(2개동)', incheonOffice: '인천 연수구청' },
-    '6701000000235': { dist: '서울(CAPI 위치확인 보존)', office: 'CAPI 저장 위치 보존', dongCnt: 4, incheonDist: '해당없음', incheonOffice: '해당없음' }
+    '6701000000235': { dist: '서울(CAPI 위치확인 보존)', office: 'CAPI 저장 위치 보존', dongCnt: 4, incheonDist: '해당없음', incheonOffice: '해당없음' },
+    '6810000003425': { dist: '서울(CAPI 위치확인 보존)', office: 'CAPI 저장 위치 보존', dongCnt: 4, incheonDist: '해당없음', incheonOffice: '해당없음' }
   };
   const seoulOfficeMeta = KBPI_OFFICE_META_MAP[accountLabel]
     || { dist: '노원구', office: '노원구청', dongCnt: 19, incheonDist: '남동구', incheonOffice: '인천광역시청' };
