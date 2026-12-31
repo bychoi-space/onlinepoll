@@ -6274,8 +6274,11 @@ export async function runKmacKbpiSurvey({
         const ngoSlotCfg = (categoryConfigs || []).find(c => String(c?.industryKey || '') === String(info.industryKey || '36')) ||
           (categoryConfigs || []).find(c => /구호개발|NGO/i.test(c?.categoryName || ''));
         const ngoHasExp = age >= 20 && ngoSlotCfg?.purchaseExp === '있음';
+        const ngoTopBrand = (ngoHasExp && ngoSlotCfg?.topBrand && ngoSlotCfg.topBrand !== '없음')
+          ? String(ngoSlotCfg.topBrand).replace(/\s*어린이재단$/, '').trim()
+          : '';
 
-        await activeTarget.evaluate(({ sNum, hasExp, respAge, isRetryNgo }) => {
+        await activeTarget.evaluate(({ sNum, hasExp, topBrand, respAge, isRetryNgo }) => {
           const visBoxes = Array.from(document.querySelectorAll('[question-name^="KBPI_NGO"]')).filter(el => el.offsetParent !== null);
           const queryAllInBoxes = (sel) => {
             if (visBoxes.length === 0) return Array.from(document.querySelectorAll(sel));
@@ -6285,8 +6288,36 @@ export async function runKmacKbpiSurvey({
           };
           const normKey = (s) => String(s || '').replace(/어린이재단|한국/g, '').replace(/[\s()[\]{}·•,./'"`_-]+/g, '').toLowerCase().trim();
           const usedAssocNorms = new Set();
+          const usedAssocRoots = new Set();
 
-          const pickUniqueFromSet = (pool, usedSet, startIdx = 0) => {
+          const extractAssocRoots = (txt) => {
+            const s = String(txt || '');
+            const r = [];
+            if (/믿음|믿을|신뢰/.test(s)) r.push('TRUST');
+            if (/친숙|익숙|친근|낯익/.test(s)) r.push('FAMILIAR');
+            if (/따뜻|따스|온기/.test(s)) r.push('WARM');
+            if (/유명|인지도|명성|평판/.test(s)) r.push('FAMOUS');
+            if (/후원/.test(s)) r.push('SPONSOR');
+            if (/구호/.test(s)) r.push('RELIEF');
+            if (/어린이|아동|아이들/.test(s)) r.push('CHILD');
+            if (/기부|모금|성금/.test(s)) r.push('DONATE');
+            if (/봉사/.test(s)) r.push('VOLUNTEER');
+            if (/나눔/.test(s)) r.push('SHARE');
+            if (/생소|모른|모름|몰라|들어만|이름만|익숙하지/.test(s)) r.push('UNFAMILIAR');
+            if (/정직|투명|진실|진정성|성실|올바르|반듯|공평/.test(s)) r.push('HONEST');
+            return r;
+          };
+
+          const pickUniqueFromSet = (pool, usedSet, startIdx = 0, avoidSet = null) => {
+            if (avoidSet) {
+              for (let i = 0; i < pool.length; i++) {
+                const cand = pool[(startIdx + i) % pool.length];
+                const nk = normKey(cand);
+                if (!nk || usedSet.has(nk) || avoidSet.has(nk)) continue;
+                usedSet.add(nk);
+                return cand;
+              }
+            }
             for (let i = 0; i < pool.length; i++) {
               const cand = pool[(startIdx + i) % pool.length];
               const nk = normKey(cand);
@@ -6295,6 +6326,30 @@ export async function runKmacKbpiSurvey({
               return cand;
             }
             return '';
+          };
+
+          const pickDistinctAssoc = (pool, startIdx = 0) => {
+            // 1차: 완전 미사용 + 핵심 어근(후원/구호/믿음/친숙/생소 등)도 겹치지 않는 표현 우선 선택
+            for (let i = 0; i < pool.length; i++) {
+              const cand = String(pool[(startIdx + i) % pool.length] || '').replace(/[.]+$/g, '').trim();
+              const nk = normKey(cand);
+              if (!nk || usedAssocNorms.has(nk)) continue;
+              const roots = extractAssocRoots(cand);
+              if (roots.some(rt => usedAssocRoots.has(rt))) continue;
+              usedAssocNorms.add(nk);
+              roots.forEach(rt => usedAssocRoots.add(rt));
+              return cand;
+            }
+            // 2차 폴백: 문자열 중복만 회피
+            for (let i = 0; i < pool.length; i++) {
+              const cand = String(pool[(startIdx + i) % pool.length] || '').replace(/[.]+$/g, '').trim();
+              const nk = normKey(cand);
+              if (!nk || usedAssocNorms.has(nk)) continue;
+              usedAssocNorms.add(nk);
+              extractAssocRoots(cand).forEach(rt => usedAssocRoots.add(rt));
+              return cand;
+            }
+            return '따스하다';
           };
 
           const setTxt = (inp, val) => {
@@ -6308,23 +6363,27 @@ export async function runKmacKbpiSurvey({
             inp.blur();
           };
 
-          // 1) 국내 아동 NGO / 2) 해외 아동 NGO: 1순위는 대표 메이저 중심, 비보조상기(2~4순위 및 소수 비중)에 기아대책·대한적십자사·사랑의열매·굿피플 자연 혼합
+          // 1) 국내 취약계층아동 NGO / 2) 해외아동 NGO: 국내·해외 성격에 맞고 일상 구어체 단체명으로 분리 (국내/해외 동일 단체 중복 원천 방지)
           const ngoDomesticTop1 = [
-            '초록우산', '굿네이버스', '월드비전', '초록우산 어린이재단', '세이브더칠드런',
-            '초록우산', '굿네이버스', '월드비전', '사랑의열매', '기아대책'
+            '초록우산', '굿네이버스', '월드비전', '세이브더칠드런',
+            '초록우산', '굿네이버스', '사랑의열매', '기아대책', '대한적십자사'
           ];
           const ngoDomesticUnaided = [
-            '초록우산', '굿네이버스', '월드비전', '세이브더칠드런', '기아대책',
-            '사랑의열매', '대한적십자사', '굿피플', '유니세프', '초록우산 어린이재단'
+            '초록우산', '굿네이버스', '월드비전', '세이브더칠드런',
+            '기아대책', '사랑의열매', '대한적십자사', '굿피플'
           ];
           const ngoOverseasTop1 = [
             '유니세프', '월드비전', '세이브더칠드런', '굿네이버스', '컴패션',
-            '유니세프', '월드비전', '기아대책'
+            '유니세프', '월드비전', '기아대책', '국경없는의사회'
           ];
           const ngoOverseasUnaided = [
-            '유니세프', '월드비전', '세이브더칠드런', '굿네이버스', '컴패션',
-            '기아대책', '국경없는의사회', '굿피플', '초록우산', '대한적십자사'
+            '유니세프', '월드비전', '세이브더칠드런', '굿네이버스',
+            '컴패션', '기아대책', '국경없는의사회', '굿피플'
           ];
+
+          const isOverseasOnlyTop = /^(유니세프|컴패션|국경없는의사회)$/.test(topBrand);
+          const domForceFirst = (topBrand && !isOverseasOnlyTop) ? topBrand : '';
+          const ovsForceFirst = (topBrand && isOverseasOnlyTop) ? topBrand : '';
 
           // 응답자별 1개~4개 자연 분산 + 미후원자 가끔 '없다'(~7%, 단 Q1·Q2 동시 '없다' 방지 및 재시도 시 안전 1개 이상 보장)
           const pickNgoRecallCount = (seedVal, allowNone) => {
@@ -6335,8 +6394,8 @@ export async function runKmacKbpiSurvey({
             if (r < 90) return 3; // 3개 (~22%)
             return 4;             // 4개 (~10%)
           };
-          const q1TargetCount = pickNgoRecallCount(sNum * 31 + 7, !hasExp);
-          const q2TargetCount = pickNgoRecallCount(sNum * 47 + 19, !hasExp && q1TargetCount > 0);
+          const q1TargetCount = domForceFirst ? Math.max(1, pickNgoRecallCount(sNum * 31 + 7, false)) : pickNgoRecallCount(sNum * 31 + 7, !hasExp);
+          const q2TargetCount = ovsForceFirst ? Math.max(1, pickNgoRecallCount(sNum * 47 + 19, false)) : pickNgoRecallCount(sNum * 47 + 19, !hasExp && q1TargetCount > 0);
           const nonePhrases = ['없다', '없음'];
 
           const mixNgoHash = (a, b = 0, c = 0) => {
@@ -6349,47 +6408,72 @@ export async function runKmacKbpiSurvey({
             return h >>> 0;
           };
 
-          // 3~7) 5대 구호단체 브랜드별 간결하고 자연스러운 일상 연상 단어(명사/형용사/구어체 뉘앙스) 풀
+          // 3~7) 5대 구호단체별 55개+ 일상 명사·연상어 및 현장 단답형 형용사 풀 (어근 중복 차단 + 마침표 없음)
           const ngoBrandAssocPools = {
             worldvision: [
-              '해외아동 후원', '아프리카 후원', '기아체험', '유명한 후원단체', '해외 구호',
-              '식수 지원', '빈곤아동 돕기', '국제 구호', '아동 결연', '아프리카 어린이',
-              '오래된 후원단체', '식량 지원', '인지도가 높다.', '결연 후원', '어린이 후원',
-              '기부 단체', '해외 봉사', '믿음이 간다.', '가난한 아이들 지원', '구호활동',
-              '정기 후원', '따뜻한 나눔', '친숙하다.', '국제 후원', '믿음직스럽다', '유명하다.'
+              '아프리카', '해외후원', '해외 아동', '아프리카 어린이', '식수 지원',
+              '국제 구호', '결연', '기아 돕기', '식량 지원', '오래된 단체',
+              '유명하다', '유명한', '인지도가 높다', '대표적인', '전통 있는',
+              '믿음이 간다', '믿을 만하다', '믿을 수 있다', '믿음직스럽다', '든든하다',
+              '친숙하다', '익숙하다', '낯익다', '따스하다', '따뜻한 나눔',
+              '기부', '봉사', '나눔', '성실하다', '책임감 있는',
+              '도움 되는', '이로운', '가치 있는', '소중하다', '감동적이다',
+              '글로벌 단체', '구호활동', '정기후원', '빈곤아동', '어린이 돕기',
+              '선도하는', '모범적', '진정성', '열정적이다', '관대하다',
+              ...(hasExp ? ['뿌듯하다', '보람차다'] : ['보통이다', '무난하다'])
             ],
             unicef: [
-              '유엔 구호단체', '난민 어린이', '어린이 구호', '세계 어린이 후원', '유엔 아동기금',
-              '백신 지원', '국제기구', '인지도가 높다.', '파란색 로고', '해외 아동 돕기',
-              '믿음직하다', '전세계 어린이', '유엔', '구호 모금', '전쟁지역 어린이',
-              '가장 유명함', '공신력이 높다', '해외 긴급구호', '아동 보호', '글로벌 후원',
-              '세계 구호단체', '식수와 백신', '어린이 생명', '믿음이 간다', '믿음직스럽다.'
+              '유엔', '국제기구', '난민', '세계 어린이', '백신',
+              '파란색 로고', '유엔 산하', '전쟁지역 구호', '지구촌 어린이', '해외 구호',
+              '가장 유명함', '유명하다', '명성 높은', '상징적인', '인지도가 높다',
+              '공신력이 높다', '믿음직하다', '믿을 수 있다', '믿음이 간다', '든든하다',
+              '정직하다', '투명하다', '공평하다', '올바르다', '반듯한',
+              '기부', '모금', '봉사활동', '생명 보호', '긴급 지원',
+              '전문적인', '체계적', '가치 있는', '값지다', '중요하다',
+              '인상 깊다', '호의적인', '도움 되는', '우수하다', '훌륭하다',
+              '친숙하다', '익숙하다', '어린이 보호', '세계적인 단체', '구호기금',
+              ...(hasExp ? ['자부심 있는'] : ['보통이다', '무난하다'])
             ],
             goodneighbors: [
-              '이웃 돕기', '아동 후원', '결식아동 지원', '친숙하다', '국내외 구호',
-              '어려운 이웃 후원', '희망편지', '아이들 돕기', '따뜻하다.', '아동 복지',
-              '소외계층 지원', '위기가정 돕기', '친근한 단체', '국내 아동 지원', '나눔 활동',
-              '학대아동 보호', '좋은 이웃', '기부 캠페인', '믿음직한 단체', '결연 후원',
-              '주변 이웃 나눔', '급식 지원', '친숙한 후원단체', '따뜻한 느낌', '믿음이 간다.'
+              '이웃돕기', '좋은 이웃', '주변 이웃', '불우이웃', '결식아동',
+              '국내외 지원', '위기가정', '소외계층', '복지단체', '아동 보호',
+              '친근하다', '친근한', '친숙하다', '익숙하다', '가깝다',
+              '따스하다', '따뜻하다', '따뜻한 느낌', '상냥하다', '친절하다',
+              '나눔', '기부 캠페인', '후원', '봉사', '급식 지원',
+              '성실하다', '정직하다', '진실된', '진정성', '책임감',
+              '믿음직한 단체', '믿을 만하다', '든든하다', '소중하다', '도움 되는',
+              '이로운', '유익하다', '공감 가는', '소통하는', '호의적인',
+              '모범적', '바람직하다', '긍정적', '부지런하다', '노력하는',
+              ...(hasExp ? ['믿음이 간다'] : ['무난하다', '평범하다'])
             ],
             greenumbrella: [
-              '어린이재단', '국내 어린이 후원', '초록색 우산', '친숙하다.', '아이들 후원',
-              '어린이 돕기', '소외아동 지원', '오래된 재단', '국내 아동복지', '보육원 후원',
-              '따뜻한 재단', '결식아동 돕기', '자립청년 지원', '아픈 아이들 지원', '인지도가 높다',
-              '국내 후원재단', '어린이 보호', '장학금 지원', '믿음직함.', '친근한 어린이재단',
-              '우리나라 아동 지원', '후원 방송', '어린이 복지', '든든한 우산', '믿음직스럽다.'
+              '어린이재단', '초록색 우산', '우산 로고', '국내 어린이', '보육원 지원',
+              '어린이 복지', '소외아동', '장학금', '국내 재단', '아픈 아이들',
+              '오래된 재단', '전통 있는', '친숙하다', '친근한', '낯익다',
+              '따스하다', '아늑하다', '든든한 우산', '든든하다', '듬직하다',
+              '아이들 돕기', '기부', '나눔 활동', '후원 방송', '자선단체',
+              '정직하다', '진실된', '성실하다', '올바르다', '반듯한',
+              '믿을 만하다', '믿음직함', '유명하다', '평판 좋은', '인지도가 높다',
+              '소중하다', '귀하다', '가치 있는', '감동적이다', '도움 되는',
+              '모범적', '바람직하다', '관대하다', '좋은 일', '선한 영향력',
+              ...(hasExp ? ['뿌듯함'] : ['무난하다', '보통이다'])
             ],
             msf: [
-              '해외 의료봉사', '의사 봉사단체', '전쟁터 진료', '응급 의료', '무료 진료',
-              '헌신적이다', '재난 의료구호', '해외 의사 파견', '생명 살리는 단체', '난민 진료',
-              '믿음직하다.', '의료 구호', '봉사하는 의사들', '위험지역 진료', '긴급 수술',
-              '전문적인 구호', '감염병 치료', '이동 병원', '존경스러운 단체', '의료 지원',
-              '국경 없는 봉사', '응급 치료', '헌신적인 의사들', '구호 의료진',
-              ...(hasExp ? ['믿음이 간다.'] : ['들어만 봤다.', '생소하다.', '잘 모른다.'])
+              '의료봉사', '의사들', '무료 진료', '응급 의료', '해외 의사',
+              '전쟁터 치료', '재난 현장', '긴급 수술', '생명 구조', '환자 치료',
+              '헌신적이다', '전문적인', '전문적', '노련하다', '열정적이다',
+              '존경스럽다', '대단하다', '훌륭하다', '뛰어나다', '감동적이다',
+              '진정성', '진실된', '책임감 있는', '용기 있는', '자발적이다',
+              '구호 의료진', '국경 없는 봉사', '봉사단체', '의사 파견', '치료 지원',
+              '믿을 수 있다', '믿음직하다', '가치 있는', '값지다', '중요하다',
+              '이로운', '도움 되는', '인상적이다', '인상 깊다', '차별적',
+              ...(hasExp
+                ? ['믿음이 간다', '든든하다']
+                : ['생소하다', '잘 모른다', '들어만 봤다', '이름만 들어봄', '익숙하지 않음', '잘 모름'])
             ],
             fallback: [
-              '기부 단체', '어려운 이웃 돕기', '따뜻한 나눔', '후원 활동', '믿음직하다',
-              '봉사 단체', '믿음이 간다.', '좋은 일 하는 곳'
+              '기부 단체', '이웃 돕기', '따스하다', '나눔 활동', '믿을 만하다',
+              '봉사 단체', '정직하다', '도움 되는', '소중하다', '좋은 일'
             ]
           };
 
@@ -6448,8 +6532,13 @@ export async function runKmacKbpiSurvey({
                   setTxt(inp, '');
                 }
               } else if (rankNum <= q1TargetCount) {
-                const domPool = rankNum === 1 ? ngoDomesticTop1 : ngoDomesticUnaided;
-                setTxt(inp, pickUniqueFromSet(domPool, usedDomNorms, hSeed));
+                if (rankNum === 1 && domForceFirst) {
+                  usedDomNorms.add(normKey(domForceFirst));
+                  setTxt(inp, domForceFirst);
+                } else {
+                  const domPool = rankNum === 1 ? ngoDomesticTop1 : ngoDomesticUnaided;
+                  setTxt(inp, pickUniqueFromSet(domPool, usedDomNorms, hSeed));
+                }
               } else {
                 setTxt(inp, '');
               }
@@ -6472,33 +6561,30 @@ export async function runKmacKbpiSurvey({
                   setTxt(inp, '');
                 }
               } else if (rankNum <= q2TargetCount) {
-                const ovsPool = rankNum === 1 ? ngoOverseasTop1 : ngoOverseasUnaided;
-                const firstDom = Array.from(usedDomNorms)[0] || '';
-                let picked = '';
-                for (let off = 0; off < ovsPool.length; off++) {
-                  const cand = ovsPool[(hSeed + off) % ovsPool.length];
-                  const nk = normKey(cand);
-                  if (!nk || usedOvsNorms.has(nk)) continue;
-                  if (rankNum === 1 && firstDom && nk === firstDom) continue;
-                  usedOvsNorms.add(nk);
-                  picked = cand;
-                  break;
+                if (rankNum === 1 && ovsForceFirst) {
+                  usedOvsNorms.add(normKey(ovsForceFirst));
+                  setTxt(inp, ovsForceFirst);
+                } else {
+                  const ovsPool = rankNum === 1 ? ngoOverseasTop1 : ngoOverseasUnaided;
+                  // 1번(국내)에 적은 단체와 중복되지 않는 해외 NGO를 최우선 배정
+                  const picked = pickUniqueFromSet(ovsPool, usedOvsNorms, hSeed, usedDomNorms);
+                  setTxt(inp, picked);
                 }
-                if (!picked) picked = pickUniqueFromSet(ovsPool, usedOvsNorms, hSeed);
-                setTxt(inp, picked);
               } else {
                 setTxt(inp, '');
               }
               return;
             }
 
-            // 문항 3~7: 브랜드별 맞춤 연상 단어(명사/형용사) 기입
+            // 문항 3~7: 브랜드별 맞춤 연상 단어(명사/형용사) 기입 (한 화면 내 어근 중복 0건 보장)
             const bKey = resolveNgoAssocBrandKey(inp, cName);
             const targetPool = (bKey && ngoBrandAssocPools[bKey]) ? ngoBrandAssocPools[bKey] : ngoBrandAssocPools.fallback;
-            if (!String(inp.value || '').trim() || usedAssocNorms.has(normKey(inp.value))) {
-              setTxt(inp, pickUniqueFromSet(targetPool, usedAssocNorms, hSeed) || '따뜻한 나눔 실천');
+            const existingVal = String(inp.value || '').trim();
+            if (!existingVal || usedAssocNorms.has(normKey(existingVal))) {
+              setTxt(inp, pickDistinctAssoc(targetPool, hSeed));
             } else {
-              usedAssocNorms.add(normKey(inp.value));
+              usedAssocNorms.add(normKey(existingVal));
+              extractAssocRoots(existingVal).forEach(rt => usedAssocRoots.add(rt));
             }
           });
 
@@ -6588,7 +6674,7 @@ export async function runKmacKbpiSurvey({
             }
             gIdx++;
           }
-        }, { sNum: Math.floor(rng() * 997) + seq * 17, hasExp: ngoHasExp, respAge: age, isRetryNgo: sameScreenStuckCount >= 1 });
+        }, { sNum: Math.floor(rng() * 997) + seq * 17, hasExp: ngoHasExp, topBrand: ngoTopBrand, respAge: age, isRetryNgo: sameScreenStuckCount >= 1 });
 
         await surveyPage.waitForTimeout(450);
         await clickNextButton(activeTarget);
@@ -7068,9 +7154,14 @@ export async function runKmacKbpiSurvey({
                   }
                 } else if (/(?:^|_)Q?11$/i.test(cName) || /취향이\s*아닌/.test(qNearTxt)) {
                   customPool = [
-                    '색상이 너무 평범해서', '디자인이 단조로워서.', '로고 배치가 아쉬워서', '색감이 내 취향과 달라서.',
-                    '조금 딱딱해 보여서', '눈에 잘 안 띄어서.', '무늬가 심심해서', '더 심플한 걸 좋아해서.',
-                    '색이 약간 어두워서', '평범한 느낌이라서.', '특징이 잘 안 보여서', '취향이랑 좀 안 맞아서.'
+                    '색상이 너무 평범해서', '디자인이 단조로워서', '로고 배치가 아쉬워서', '색감이 내 취향과 달라서',
+                    '조금 딱딱해 보여서', '눈에 잘 안 띄어서', '무늬가 심심해서', '더 심플한 걸 좋아해서',
+                    '색이 약간 어두워서', '평범한 느낌이라서', '특징이 잘 안 보여서', '취향이랑 좀 안 맞아서',
+                    '다소 흔해 보여서', '색상이 너무 튀어서', '조금 복잡해 보여서', '무난하기만 해서',
+                    '더 깔끔한 스타일을 선호해서', '색 배합이 어색해 보여서', '예전 카드 느낌이라서', '개성이 부족해 보여서',
+                    '내 스타일이 아니라서', '조금 무거워 보여서', '산뜻한 느낌이 덜해서', '세련된 느낌이 부족해서',
+                    '그냥 평범해 보여서', '차분한 톤을 더 좋아해서', '질릴 것 같은 디자인이라', '포인트가 부족해서',
+                    '글씨와 그림 배치가 복잡해서', '고급스러운 느낌이 덜해서', '비슷비슷해 보여서', '특별한 매력이 안 느껴져서'
                   ];
                 } else if (/(?:^|_)Q?12$/i.test(cName) || /실물\s*카드\s*형태|도형\s*형태/.test(qNearTxt)) {
                   const useNoneQ12 = !cardQ9UsedNone && (tHash % 10 < 5);
