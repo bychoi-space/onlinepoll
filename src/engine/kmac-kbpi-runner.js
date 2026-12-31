@@ -52,7 +52,8 @@ import {
   KBPI_CONVERSATIONAL_NEU_REASONS_NONEXP,
   KBPI_CONVERSATIONAL_NEU_REASONS_EXP,
   KBPI_CONVERSATIONAL_TRUST_ADJECTIVES,
-  KBPI_CONVERSATIONAL_NONUSER_ADJECTIVES
+  KBPI_CONVERSATIONAL_NONUSER_ADJECTIVES,
+  resolveKbpiFieldworkCrispAdjectives
 } from '../config/kbpi-industry-reasons.js';
 import {
   KBPI_DEFUNCT_OR_OBSCURE_BRANDS,
@@ -4109,6 +4110,9 @@ export async function runKmacKbpiSurvey({
 
         const convTrustAdjs = shuffleWithRng(KBPI_CONVERSATIONAL_TRUST_ADJECTIVES, rng).map(sanitizeAdj).filter(Boolean);
         const convNonUserAdjs = shuffleWithRng(KBPI_CONVERSATIONAL_NONUSER_ADJECTIVES, rng).map(sanitizeAdj).filter(Boolean);
+        const crispSpec = resolveKbpiFieldworkCrispAdjectives(catState.categoryName || info.categoryName || '');
+        const catCrispPosAdjs = shuffleWithRng(crispSpec.pos || [], rng).map(sanitizeAdj).filter(Boolean);
+        const catCrispNeuAdjs = shuffleWithRng(crispSpec.neu || [], rng).map(sanitizeAdj).filter(Boolean);
         const convPosExpReasons = shuffleWithRng(KBPI_CONVERSATIONAL_POS_REASONS_EXP, rng).map(sanitizeAdj).filter(Boolean);
         const convPosNonExpReasons = shuffleWithRng(KBPI_CONVERSATIONAL_POS_REASONS_NONEXP, rng).map(sanitizeAdj).filter(Boolean);
         const convNeuNonExpReasons = shuffleWithRng(KBPI_CONVERSATIONAL_NEU_REASONS_NONEXP, rng).map(sanitizeAdj).filter(Boolean);
@@ -4254,6 +4258,8 @@ export async function runKmacKbpiSurvey({
           neuReasonPool,
           convTrustAdjPool,
           convNonUserAdjPool,
+          catCrispPosPool,
+          catCrispNeuPool,
           convPosExpPool,
           convPosNonExpPool,
           convNeuNonExpPool,
@@ -4833,28 +4839,41 @@ export async function runKmacKbpiSurvey({
               Array.isArray(convNonUserAdjPool) ? convNonUserAdjPool : [],
               mixHash(respondentSeed, colIdx, 59)
             );
+            const crispPosRot = rotatePool(
+              Array.isArray(catCrispPosPool) ? catCrispPosPool : [],
+              mixHash(respondentSeed, colIdx, 67)
+            );
+            const crispNeuRot = rotatePool(
+              Array.isArray(catCrispNeuPool) ? catCrispNeuPool : [],
+              mixHash(respondentSeed, colIdx, 71)
+            );
 
             const stripPeriod = (s) => String(s || '').replace(/[.!?]+$/g, '').trim();
             const safeFallbackAdj = (!colHasExp && hasFirstHandUsageClaim(fallbackAdj))
-              ? (isUnfamiliarCol[colIdx] ? '무난함' : '인지도가 높다')
+              ? (isUnfamiliarCol[colIdx] ? '보통이다' : '유명하다')
               : (stripPeriod(fallbackAdj).length <= 13 ? stripPeriod(fallbackAdj) : '깔끔하다');
 
             const blendRoll = mixHash(respondentSeed, colIdx, 73) % 100;
             let blended = [];
             if (!colHasExp && recScore <= 3) {
-              if (blendRoll < 38) {
-                blended = [...convNonUserRot, ...catConcise, ...matchedBrandPool];
-              } else if (blendRoll < 74) {
-                blended = [...catConcise, ...convNonUserRot, ...matchedBrandPool];
+              const safeCrispNeu = isUnfamiliarCol[colIdx]
+                ? crispNeuRot.filter(w => !/비싸|값비싼|까다롭|어렵/.test(w))
+                : crispNeuRot;
+              if (blendRoll < 42) {
+                blended = [...convNonUserRot, ...safeCrispNeu, ...catConcise, ...matchedBrandPool];
+              } else if (blendRoll < 76) {
+                blended = [...safeCrispNeu, ...convNonUserRot, ...catConcise, ...matchedBrandPool];
               } else {
-                blended = [...matchedBrandPool.slice(0, 1), ...convNonUserRot, ...catConcise, ...matchedBrandPool.slice(1)];
+                blended = [...matchedBrandPool.slice(0, 1), ...safeCrispNeu, ...convNonUserRot, ...catConcise, ...matchedBrandPool.slice(1)];
               }
-            } else if (blendRoll < 50 && matchedBrandPool.length > 0) {
-              blended = [...matchedBrandPool, ...catConcise, ...convTrustRot];
-            } else if (blendRoll < 80) {
-              blended = [...catConcise, ...matchedBrandPool, ...convTrustRot];
+            } else if (blendRoll < 38 && matchedBrandPool.length > 0) {
+              blended = [...matchedBrandPool, ...crispPosRot, ...convTrustRot, ...catConcise];
+            } else if (blendRoll < 74) {
+              blended = [...crispPosRot, ...matchedBrandPool, ...convTrustRot, ...catConcise];
+            } else if (blendRoll < 90) {
+              blended = [...convTrustRot, ...crispPosRot, ...matchedBrandPool, ...catConcise];
             } else {
-              blended = [...convTrustRot, ...matchedBrandPool, ...catConcise];
+              blended = [...catConcise, ...crispPosRot, ...matchedBrandPool, ...convTrustRot];
             }
 
             const rawCandidates = Array.from(new Set([
@@ -5395,6 +5414,8 @@ export async function runKmacKbpiSurvey({
           neuReasonPool: uniqueNeuReasons,
           convTrustAdjPool: convTrustAdjs,
           convNonUserAdjPool: convNonUserAdjs,
+          catCrispPosPool: catCrispPosAdjs,
+          catCrispNeuPool: catCrispNeuAdjs,
           convPosExpPool: convPosExpReasons,
           convPosNonExpPool: convPosNonExpReasons,
           convNeuNonExpPool: convNeuNonExpReasons,
@@ -6591,12 +6612,14 @@ export async function runKmacKbpiSurvey({
           const usedTexts = [];
 
           const cardOneWordImpressions = [
-            '세련됨', '깔끔함', '심플함', '모던함', '감각적', '트렌디함', '산뜻함', '고급스러움',
-            '친근함', '단정함', '실용적', '스마트함', '차분함', '도시적', '개성적', '명확함',
-            '깔끔하다', '세련됐다.', '차분하다.', '심플하다', '고급스럽다.', '무난하다', '단정하다.',
-            '화사함', '깔끔한 느낌', '믿음직함', '친숙하다.', '트렌디하다'
+            '세련됨', '세련된', '깔끔함', '깔끔하다', '심플함', '심플하다', '모던함', '감각적',
+            '트렌디함', '트렌디한', '트렌디하다', '산뜻함', '고급스러움', '고급스럽다', '프리미엄',
+            '친근함', '친근하다', '친근한', '친숙하다', '익숙하다', '단정함', '단정하다', '반듯한',
+            '실용적', '유용하다', '스마트함', '차분함', '차분하다', '도시적', '차별적', '혁신적인', '혁신적',
+            '신선하다', '경쾌하다', '상쾌하다', '인상적', '인상적이다', '인상 깊다', '섬세한',
+            '화사함', '깔끔한 느낌', '믿음직함', '믿을 만하다', '무난하다', '보통이다', '평범하다'
           ];
-          const cardNoneAnswers = ['없다', '없다.', '없음', '특별히 없다', '특별히 없음'];
+          const cardNoneAnswers = ['없다', '없음', '특별히 없다', '특별히 없음'];
           const cardDesignExpectations = [
             '깔끔한 디자인', '심플한 색감', '질리지 않는 색상', '세련된 디자인',
             '고급스러운 느낌', '유행 안 타는 디자인', '심플하고 깔끔한 색', '단정한 색상',
