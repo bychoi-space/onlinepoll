@@ -4084,10 +4084,9 @@ export async function runKmacKbpiSurvey({
       // [문항 3] 다중 브랜드 매트릭스 (최초상기 브랜드 우선 배치/이용경험 보장 + 100개+ 다중 어투·어근 중복방지 형용사 엔진)
       if (info.screenType === 'Q3_MATRIX') {
         const catState = await getOrInitCategoryState(info.categoryName, info.industryKey, activeTarget);
-        const stripDotOnRetry = sameScreenStuckCount >= 1;
         const sanitizeAdj = (w) => {
           const s = humanizeKbpiSubjectiveText(w);
-          return stripDotOnRetry ? s.replace(/[.!?]+$/g, '').trim() : s;
+          return s.replace(/[.!?]+$/g, '').trim();
         };
 
         const freshStemAdjs = catState.adjectives.filter((w) => {
@@ -4100,7 +4099,7 @@ export async function runKmacKbpiSurvey({
           ...freshStemAdjs,
           ...freshWordAdjs,
           ...reusedCatAdjs,
-          '신뢰가는', '믿음직함.', '친숙하다.', '깔끔함', '실용적임.', '안정적인 편', '대중적임.', '만족스러움'
+          '신뢰가는', '믿음직함', '친숙하다', '깔끔함', '실용적임', '안정적인 편', '대중적임', '만족스러움'
         ].map(sanitizeAdj).filter(Boolean)));
         // 12번(떠오르는 이미지·단어) 입력칸 잘림 및 문장형 광고문구 방지를 위해 13자 이하 간결 표현을 최우선 배치
         const uniqueAdjs = [
@@ -4143,9 +4142,11 @@ export async function runKmacKbpiSurvey({
           ...Q3_RECOMMEND_REASON_POOLS.neutral.map(sanitizeAdj)
         ]));
 
+        const curCatLabel = String(catState.categoryName || '');
         const brandAdjectiveLookup = {};
         const mergedBrandAdjSource = { ...(catState.brandAdjectives || {}) };
         for (const [bKey, specObj] of Object.entries(KBPI_BRAND_SPECIFIC_SUBJECTIVES || {})) {
+          if (specObj?.cat && !new RegExp(specObj.cat).test(curCatLabel)) continue;
           if (Array.isArray(specObj?.adjectives) && specObj.adjectives.length > 0) {
             mergedBrandAdjSource[bKey] = Array.from(new Set([...(mergedBrandAdjSource[bKey] || []), ...specObj.adjectives]));
           }
@@ -4165,6 +4166,7 @@ export async function runKmacKbpiSurvey({
 
         const brandReasonsLookup = {};
         for (const [bKey, specObj] of Object.entries(KBPI_BRAND_SPECIFIC_SUBJECTIVES || {})) {
+          if (specObj?.cat && !new RegExp(specObj.cat).test(curCatLabel)) continue;
           const posArr = shuffleWithRng(specObj?.posReasons || [], rng).map(sanitizeAdj).filter(Boolean);
           const neuArr = shuffleWithRng(specObj?.neuReasons || [], rng).map(sanitizeAdj).filter(Boolean);
           if (posArr.length > 0 || neuArr.length > 0) {
@@ -4832,32 +4834,33 @@ export async function runKmacKbpiSurvey({
               mixHash(respondentSeed, colIdx, 59)
             );
 
+            const stripPeriod = (s) => String(s || '').replace(/[.!?]+$/g, '').trim();
             const safeFallbackAdj = (!colHasExp && hasFirstHandUsageClaim(fallbackAdj))
               ? (isUnfamiliarCol[colIdx] ? '무난함' : '인지도가 높다')
-              : (String(fallbackAdj || '').trim().length <= 13 ? fallbackAdj : '깔끔하다');
+              : (stripPeriod(fallbackAdj).length <= 13 ? stripPeriod(fallbackAdj) : '깔끔하다');
 
             const blendRoll = mixHash(respondentSeed, colIdx, 73) % 100;
             let blended = [];
             if (!colHasExp && recScore <= 3) {
-              if (blendRoll < 48) {
+              if (blendRoll < 38) {
                 blended = [...convNonUserRot, ...catConcise, ...matchedBrandPool];
-              } else if (blendRoll < 78) {
+              } else if (blendRoll < 74) {
                 blended = [...catConcise, ...convNonUserRot, ...matchedBrandPool];
               } else {
                 blended = [...matchedBrandPool.slice(0, 1), ...convNonUserRot, ...catConcise, ...matchedBrandPool.slice(1)];
               }
-            } else if (blendRoll < 32 && matchedBrandPool.length > 0) {
-              blended = [...matchedBrandPool.slice(0, 1), ...convTrustRot, ...catConcise, ...matchedBrandPool.slice(1)];
-            } else if (blendRoll < 68) {
-              blended = [...convTrustRot, ...catConcise, ...matchedBrandPool];
+            } else if (blendRoll < 50 && matchedBrandPool.length > 0) {
+              blended = [...matchedBrandPool, ...catConcise, ...convTrustRot];
+            } else if (blendRoll < 80) {
+              blended = [...catConcise, ...matchedBrandPool, ...convTrustRot];
             } else {
-              blended = [...catConcise, ...convTrustRot, ...matchedBrandPool];
+              blended = [...convTrustRot, ...matchedBrandPool, ...catConcise];
             }
 
             const rawCandidates = Array.from(new Set([
               ...blended,
               safeFallbackAdj
-            ].map(s => String(s || '').trim()).filter(s => s.length >= 2 && s.length <= 14)));
+            ].map(stripPeriod).filter(s => s.length >= 2 && s.length <= 14)));
 
             const expFiltered = rawCandidates.filter((w) => {
               if (!colHasExp && hasFirstHandUsageClaim(w)) return false;
@@ -4868,8 +4871,8 @@ export async function runKmacKbpiSurvey({
             const candidates = expFiltered.length > 0
               ? expFiltered
               : (isUnfamiliarCol[colIdx]
-                  ? ['무난하다.', '보통임', '평범함.', '깔끔한 느낌']
-                  : ['믿음직함', '깔끔하다.', '친숙하다', '인지도가 높다']);
+                  ? ['무난하다', '보통임', '평범함', '깔끔한 느낌']
+                  : ['믿음직함', '깔끔하다', '친숙하다', '인지도가 높다']);
 
             const isFreshBoth = (w) => {
               const st = stemOf(w);
@@ -4886,7 +4889,7 @@ export async function runKmacKbpiSurvey({
             };
 
             // 1순위: 응답자 전체 어근 미중복 + 동일 테이블 핵심 의미어 미중복 + 어투(종결어미)까지 다른 표현
-            const chosen =
+            const chosen = stripPeriod(
               candidates.find(w => isFreshBoth(w) && !usedMatrixTones.has(toneOf(w))) ||
               candidates.find(w => isFreshBoth(w)) ||
               candidates.find(w => !priorUsedSet.has(w) && isFreshMatrixStem(w)) ||
@@ -4894,7 +4897,8 @@ export async function runKmacKbpiSurvey({
               candidates.find(w => !usedMatrixAdjs.has(w) && (!stemOf(w) || !hasMatrixAdjOverlap(stemOf(w)))) ||
               candidates.find(w => !usedMatrixAdjs.has(w)) ||
               candidates[0] ||
-              safeFallbackAdj;
+              safeFallbackAdj
+            );
 
             usedMatrixAdjs.add(chosen);
             const chosenStem = stemOf(chosen);
@@ -4907,6 +4911,7 @@ export async function runKmacKbpiSurvey({
 
           const pickColReasonText = (colIdx, isPositive, fallbackReason, colHasExp = true) => {
             if (assignedReasonByCol[colIdx]) return assignedReasonByCol[colIdx];
+            const stripPeriod = (s) => String(s || '').replace(/[.!?]+$/g, '').trim();
             const brandRaw = String(headerBrandByCol[colIdx] || colBrandNames[colIdx] || '').trim();
             const brandNorm = normKey(brandRaw);
             let matchedBrandReasons = [];
@@ -4933,7 +4938,7 @@ export async function runKmacKbpiSurvey({
               }
             }
             matchedBrandReasons = rotatePool(
-              matchedBrandReasons.filter(r => String(r || '').trim().length <= 18),
+              matchedBrandReasons.map(stripPeriod).filter(r => r.length >= 2 && r.length <= 18),
               mixHash(respondentSeed, colIdx, 23)
             );
 
@@ -4941,38 +4946,41 @@ export async function runKmacKbpiSurvey({
               ? (Array.isArray(posReasonPool) ? posReasonPool : [])
               : (Array.isArray(neuReasonPool) ? neuReasonPool : []);
             const conciseCatPool = rotatePool(
-              baseCatPool.filter(r => String(r || '').trim().length <= 18),
+              baseCatPool.map(stripPeriod).filter(r => r.length >= 2 && r.length <= 18),
               mixHash(respondentSeed, colIdx, 37)
             );
             const longerCatPool = rotatePool(
-              baseCatPool.filter(r => String(r || '').trim().length > 18),
+              baseCatPool.map(stripPeriod).filter(r => r.length > 18),
               mixHash(respondentSeed, colIdx, 43)
             );
 
             const convPool = rotatePool(
-              isPositive
+              (isPositive
                 ? (colHasExp ? (convPosExpPool || []) : (convPosNonExpPool || []))
-                : (colHasExp ? (convNeuExpPool || []) : (convNeuNonExpPool || [])),
+                : (colHasExp ? (convNeuExpPool || []) : (convNeuNonExpPool || []))
+              ).map(stripPeriod).filter(Boolean),
               mixHash(respondentSeed, colIdx, 53)
             );
 
-            const safeFallbackReason = (!colHasExp && hasFirstHandUsageClaim(fallbackReason))
-              ? (isPositive ? '믿음이 간다.' : '잘 모른다.')
-              : (colHasExp && isOnlyForNonUser(fallbackReason) ? '무난해서.' : fallbackReason);
+            const cleanFb = stripPeriod(fallbackReason);
+            const safeFallbackReason = (!colHasExp && hasFirstHandUsageClaim(cleanFb))
+              ? (isPositive ? '믿음이 간다' : '잘 모른다')
+              : (colHasExp && isOnlyForNonUser(cleanFb) ? '무난해서' : (cleanFb || '무난해서'));
 
             const rollR = mixHash(respondentSeed, colIdx, 89) % 100;
             let orderedReasons = [];
             if (isPositive) {
-              if (rollR < 28 && matchedBrandReasons.length > 0) {
-                orderedReasons = [...matchedBrandReasons.slice(0, 1), ...convPool, ...conciseCatPool, ...matchedBrandReasons.slice(1), ...longerCatPool];
-              } else if (rollR < 70) {
-                orderedReasons = [...convPool, ...conciseCatPool, ...matchedBrandReasons, ...longerCatPool];
+              // 긍정·신뢰(4~5점): 브랜드 고유 긍정·신뢰 뉘앙스(~55%) + 업종 고유 특징(~27%) + 범용 신뢰 구어체(~18%) 자연 배합
+              if (rollR < 55 && matchedBrandReasons.length > 0) {
+                orderedReasons = [...matchedBrandReasons, ...conciseCatPool, ...convPool, ...longerCatPool];
+              } else if (rollR < 82) {
+                orderedReasons = [...conciseCatPool, ...matchedBrandReasons, ...convPool, ...longerCatPool];
               } else {
-                orderedReasons = [...conciseCatPool, ...convPool, ...matchedBrandReasons, ...longerCatPool];
+                orderedReasons = [...convPool, ...matchedBrandReasons, ...conciseCatPool, ...longerCatPool];
               }
             } else {
-              if (rollR < 18 && matchedBrandReasons.length > 0) {
-                orderedReasons = [...matchedBrandReasons.slice(0, 1), ...convPool, ...conciseCatPool, ...matchedBrandReasons.slice(1), ...longerCatPool];
+              if (rollR < 22 && matchedBrandReasons.length > 0) {
+                orderedReasons = [...matchedBrandReasons, ...convPool, ...conciseCatPool, ...longerCatPool];
               } else if (rollR < 80) {
                 orderedReasons = [...convPool, ...conciseCatPool, ...matchedBrandReasons, ...longerCatPool];
               } else {
@@ -4981,7 +4989,7 @@ export async function runKmacKbpiSurvey({
             }
 
             const rawCandidates = Array.from(new Set(
-              [...orderedReasons, safeFallbackReason].map(s => String(s || '').trim()).filter(Boolean)
+              [...orderedReasons, safeFallbackReason].map(stripPeriod).filter(Boolean)
             ));
             const expFiltered = rawCandidates.filter((r) => {
               if (!colHasExp && hasFirstHandUsageClaim(r)) return false;
@@ -4991,10 +4999,10 @@ export async function runKmacKbpiSurvey({
             const candidates = expFiltered.length > 0
               ? expFiltered
               : (isPositive
-                  ? ['믿음이 간다.', '인지도가 높아서.', '평이 좋아서.']
+                  ? ['믿음이 간다', '인지도가 높아서', '평이 좋아서']
                   : (colHasExp
-                      ? ['무난해서.', '보통이다.', '평범해서.']
-                      : ['잘 모른다.', '생소하다.', '들어만 봤다.']));
+                      ? ['무난해서', '보통이다', '평범해서']
+                      : ['잘 모른다', '생소하다', '들어만 봤다']));
 
             const isFreshBothRsn = (r) => {
               const st = reasonStemOf(r);
@@ -5009,7 +5017,7 @@ export async function runKmacKbpiSurvey({
                 !hasCoreTokenConflict(r, colIdx) &&
                 (!st || !hasMatrixReasonOverlap(st));
             };
-            const chosen =
+            const chosen = stripPeriod(
               candidates.find(r => isFreshBothRsn(r) && !usedMatrixReasonTones.has(toneOf(r))) ||
               candidates.find(r => isFreshBothRsn(r)) ||
               candidates.find(r => !priorUsedRsnSet.has(r) && isFreshRsnStem(r) && !usedMatrixReasonTones.has(toneOf(r))) ||
@@ -5018,7 +5026,8 @@ export async function runKmacKbpiSurvey({
               candidates.find(r => !usedMatrixReasons.has(r) && (!reasonStemOf(r) || !hasMatrixReasonOverlap(reasonStemOf(r)))) ||
               candidates.find(r => !usedMatrixReasons.has(r)) ||
               candidates[0] ||
-              safeFallbackReason;
+              safeFallbackReason
+            );
 
             usedMatrixReasons.add(chosen);
             const rSt = reasonStemOf(chosen);
@@ -6263,11 +6272,12 @@ export async function runKmacKbpiSurvey({
 
           const setTxt = (inp, val) => {
             if (!inp || inp.disabled || inp.readOnly) return;
+            const cleanVal = String(val ?? '').replace(/[.]+$/g, '').trim();
             inp.focus();
-            inp.value = String(val);
+            inp.value = cleanVal;
             inp.dispatchEvent(new Event('input', { bubbles: true }));
             inp.dispatchEvent(new Event('change', { bubbles: true }));
-            if (typeof window.$ !== 'undefined') window.$(inp).val(String(val)).trigger('input').trigger('change');
+            if (typeof window.$ !== 'undefined') window.$(inp).val(cleanVal).trigger('input').trigger('change');
             inp.blur();
           };
 
@@ -7048,7 +7058,9 @@ export async function runKmacKbpiSurvey({
                 else customPool = boilerChannelReasons.fallback;
               }
 
-              const activePool = (Array.isArray(customPool) && customPool.length > 0) ? customPool : openPool;
+              const activePool = ((Array.isArray(customPool) && customPool.length > 0) ? customPool : openPool)
+                .map(s => String(s || '').replace(/[.]+$/g, '').trim())
+                .filter(Boolean);
               let pickedTxt = '';
               for (let off = 0; off < activePool.length; off++) {
                 const cand = activePool[(tHash + off) % activePool.length];
@@ -7058,6 +7070,7 @@ export async function runKmacKbpiSurvey({
                 }
               }
               if (!pickedTxt) pickedTxt = activePool[tHash % Math.max(1, activePool.length)] || '없다';
+              pickedTxt = String(pickedTxt).replace(/[.]+$/g, '').trim();
               usedLocalTexts.add(pickedTxt);
               usedTexts.push(pickedTxt);
               inp.value = pickedTxt;
