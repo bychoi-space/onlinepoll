@@ -1,24 +1,40 @@
 /**
- * 오토서베이 통합 응답자 페르소나 마스터 DB (이름·성별·나이 1,138명) 관리 및 배정 유틸리티
- * - 원본 DB: data/respondent_persona_pool.json
- * - 연동 구글 시트: https://docs.google.com/spreadsheets/d/13mKKRWN09YHep3Aodt2F9h_xoPgDmX6QOLTBbTqtIQ0/edit
- * - 역할: 신규/범용 B2C·B2B 설문 쿼터 생성 및 설문 자동 응답 실행 시 조건(성별, 나이, 연령대)에 맞는
- *         실측 응답자 프로필(이름·성별·나이)을 캠페인 내 중복 없이 결정론적으로 배정·재활용합니다.
+ * 오토서베이 통합 응답자 페르소나 마스터 DB (이름·성별·나이 7,000명+ 자동 누적) 관리 및 배정 유틸리티
+ * - 시드 DB(Git 추적): data/respondent_persona_pool.json (7,000명: 연령대×성별 각 500명, 100% 고유 이름)
+ * - 런타임 자동 누적 DB(Git 제외): data/runtime/respondent_persona_additions.json
+ * - 연동 구글 시트(7,000명 마스터): https://docs.google.com/spreadsheets/d/1w8znhqCDpEqRbk4mYPqiyAVQwPKbpj_g6WZVhEphezs/edit
+ * - 역할:
+ *   1) 신규/범용 B2C·B2B 설문 쿼터 생성 및 설문 자동 응답 실행 시 조건(성별, 나이, 연령대)에 맞는
+ *      응답자 프로필(이름·성별·나이)을 캠페인 내 중복 없이 결정론적으로 배정·재활용합니다.
+ *   2) 오토서베이에 기존 풀에 없는 유효 실명(이름·성별·나이)이 유입될 때마다
+ *      런타임 누적 DB에 자동으로 중복 없이 추가·영속화하여 풀을 지속적으로 확장합니다.
  */
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { writeJsonAtomicSync } from './atomic-file.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export const RESPONDENT_POOL_PATH = path.resolve(__dirname, '..', '..', 'data', 'respondent_persona_pool.json');
+export const DEFAULT_RESPONDENT_POOL_ADDITIONS_PATH = path.resolve(
+  __dirname,
+  '..',
+  '..',
+  'data',
+  'runtime',
+  'respondent_persona_additions.json'
+);
 export const LEGACY_CEO_POOL_PATH = path.resolve(__dirname, '..', '..', 'data', 'ceo_persona_pool.json');
-export const RESPONDENT_POOL_GOOGLE_SHEET_ID = '13mKKRWN09YHep3Aodt2F9h_xoPgDmX6QOLTBbTqtIQ0';
+export const RESPONDENT_POOL_GOOGLE_SHEET_ID = '1w8znhqCDpEqRbk4mYPqiyAVQwPKbpj_g6WZVhEphezs';
 export const RESPONDENT_POOL_GOOGLE_SHEET_URL = `https://docs.google.com/spreadsheets/d/${RESPONDENT_POOL_GOOGLE_SHEET_ID}/edit`;
+export const LEGACY_RESPONDENT_POOL_GOOGLE_SHEET_ID = '13mKKRWN09YHep3Aodt2F9h_xoPgDmX6QOLTBbTqtIQ0';
 
 const PLACEHOLDER_NAME_PATTERNS = [
   /^응답자/,
+  /^미배정/,
+  /^테스트/,
   /^대표자$/,
   /^점포주$/,
   /^관리소장$/,
@@ -27,6 +43,19 @@ const PLACEHOLDER_NAME_PATTERNS = [
   /^무기명$/,
   /^미상$/,
   /^합계$/,
+  /^거절$/,
+  /^없음$/,
+  /^모름$/,
+  /^비해당$/,
+  /^미정$/,
+  /^공란$/,
+  /^익명$/,
+  /^본인$/,
+  /^미확인$/,
+  /^불명$/,
+  /^기타$/,
+  /^홍길동$/,
+  /^(김|이|박)(철수|영희)$/,
   /^null$/i,
   /^undefined$/i,
   /^\-+$/,
@@ -43,7 +72,32 @@ const MALE_LAST_SYLLABLES = new Set([
   '복', '용', '렬', '두', '강', '혁', '훈', '창', '학', '형', '욱', '완', '식'
 ]);
 
+let customAdditionsPath = process.env.RESPONDENT_POOL_ADDITIONS_PATH || null;
 let cachedPoolPayload = null;
+let cachedPoolNameSet = null;
+let cachedSeedMtimeMs = -1;
+let cachedAdditionsMtimeMs = -1;
+let cachedAdditionsResolvedPath = null;
+
+export function getRespondentPoolAdditionsPath() {
+  return customAdditionsPath ? path.resolve(customAdditionsPath) : DEFAULT_RESPONDENT_POOL_ADDITIONS_PATH;
+}
+
+/**
+ * 단위 테스트 격리용 런타임 누적 DB 경로 지정 헬퍼
+ */
+export function setRespondentPoolAdditionsPath(filePath = null) {
+  customAdditionsPath = filePath || null;
+  invalidateRespondentPoolCache();
+}
+
+export function invalidateRespondentPoolCache() {
+  cachedPoolPayload = null;
+  cachedPoolNameSet = null;
+  cachedSeedMtimeMs = -1;
+  cachedAdditionsMtimeMs = -1;
+  cachedAdditionsResolvedPath = null;
+}
 
 /**
  * 나이를 표준 연령대 문자열('10대' ~ '70대 이상')로 변환
@@ -156,63 +210,267 @@ export function inferGenderByName(name, poolItems = []) {
   return femaleHits > maleHits ? '여' : '남';
 }
 
+function getFileMtimeMs(filePath) {
+  try {
+    return fs.existsSync(filePath) ? fs.statSync(filePath).mtimeMs : 0;
+  } catch (_) {
+    return 0;
+  }
+}
+
+function normalizePoolEntry(it, fallbackSeq) {
+  if (!it || typeof it !== 'object') return null;
+  const name = String(it.name || '').trim();
+  const gender = normalizePoolGender(it.gender);
+  const ageNum = parseInt(it.age, 10);
+  if (!name || !gender || isNaN(ageNum) || ageNum < 10 || ageNum > 105) return null;
+  return {
+    seq: it.seq || fallbackSeq,
+    name,
+    gender,
+    age: ageNum,
+    ageGroup: it.ageGroup || resolveAgeGroupLabel(ageNum),
+    birthYear: it.birthYear || (2026 - ageNum),
+    origin: it.origin || 'real',
+    sources: Array.isArray(it.sources) ? it.sources : [],
+    ...(it.addedAt ? { addedAt: it.addedAt } : {})
+  };
+}
+
 /**
- * 통합 응답자 페르소나 마스터 DB 로드 (캐싱 지원)
- * @returns {Array<{seq:number, name:string, gender:string, age:number, ageGroup:string, birthYear:number, sources?:string[]}>}
+ * 통합 응답자 페르소나 마스터 DB 로드 (시드 DB + 런타임 자동 누적 DB 통합, mtime 캐싱 지원)
+ * @returns {Array<{seq:number, name:string, gender:string, age:number, ageGroup:string, birthYear:number, origin?:string, sources?:string[]}>}
  */
 export function loadRespondentPersonaPool() {
-  if (cachedPoolPayload && Array.isArray(cachedPoolPayload.items)) {
+  const additionsPath = getRespondentPoolAdditionsPath();
+  const seedMtime = getFileMtimeMs(RESPONDENT_POOL_PATH);
+  const additionsMtime = getFileMtimeMs(additionsPath);
+
+  if (
+    cachedPoolPayload &&
+    Array.isArray(cachedPoolPayload.items) &&
+    cachedSeedMtimeMs === seedMtime &&
+    cachedAdditionsMtimeMs === additionsMtime &&
+    cachedAdditionsResolvedPath === additionsPath
+  ) {
     return cachedPoolPayload.items;
   }
+
+  let baseMeta = {};
+  const merged = [];
+  const nameSet = new Set();
+  let maxSeq = 0;
+
   try {
     if (fs.existsSync(RESPONDENT_POOL_PATH)) {
       const parsed = JSON.parse(fs.readFileSync(RESPONDENT_POOL_PATH, 'utf-8'));
       const rawItems = Array.isArray(parsed) ? parsed : (parsed.items || []);
-      const normalized = rawItems.map((it, idx) => {
-        const ageNum = parseInt(it.age, 10) || 40;
-        return {
-          seq: it.seq || idx + 1,
-          name: String(it.name || '').trim(),
-          gender: normalizePoolGender(it.gender) || '남',
-          age: ageNum,
-          ageGroup: it.ageGroup || resolveAgeGroupLabel(ageNum),
-          birthYear: it.birthYear || (2026 - ageNum),
-          sources: Array.isArray(it.sources) ? it.sources : []
-        };
-      }).filter(it => it.name && (it.gender === '남' || it.gender === '여') && it.age >= 10);
-
-      cachedPoolPayload = {
-        ...(Array.isArray(parsed) ? {} : parsed),
-        items: normalized
-      };
-      return normalized;
-    }
-  } catch (_) {}
-
-  // 폴백: 기존 ceo_persona_pool.json
-  try {
-    if (fs.existsSync(LEGACY_CEO_POOL_PATH)) {
-      const legacy = JSON.parse(fs.readFileSync(LEGACY_CEO_POOL_PATH, 'utf-8'));
-      if (Array.isArray(legacy)) {
-        const normalized = legacy.map((it, idx) => {
-          const ageNum = parseInt(it.age, 10) || 45;
-          return {
-            seq: it.seq || idx + 1,
-            name: String(it.name || '').trim(),
-            gender: normalizePoolGender(it.gender) || '남',
-            age: ageNum,
-            ageGroup: resolveAgeGroupLabel(ageNum),
-            birthYear: 2026 - ageNum,
-            sources: ['기존 이름모음 (CEO 페르소나 풀)']
-          };
-        });
-        cachedPoolPayload = { items: normalized };
-        return normalized;
+      if (!Array.isArray(parsed) && parsed && typeof parsed === 'object') {
+        baseMeta = parsed;
+      }
+      for (let i = 0; i < rawItems.length; i++) {
+        const entry = normalizePoolEntry(rawItems[i], i + 1);
+        if (!entry || nameSet.has(entry.name)) continue;
+        nameSet.add(entry.name);
+        if (entry.seq > maxSeq) maxSeq = entry.seq;
+        merged.push(entry);
       }
     }
-  } catch (_) {}
+  } catch (err) {
+    console.warn('[RespondentPool] 마스터 DB 로드 경고:', err.message);
+  }
 
-  return [];
+  // 폴백: 시드 DB가 비어 있을 때만 legacy ceo_persona_pool.json 사용
+  if (merged.length === 0) {
+    try {
+      if (fs.existsSync(LEGACY_CEO_POOL_PATH)) {
+        const legacy = JSON.parse(fs.readFileSync(LEGACY_CEO_POOL_PATH, 'utf-8'));
+        if (Array.isArray(legacy)) {
+          for (let i = 0; i < legacy.length; i++) {
+            const it = legacy[i];
+            const entry = normalizePoolEntry({
+              ...it,
+              age: parseInt(it?.age, 10) || 45,
+              sources: ['기존 이름모음 (CEO 페르소나 풀)']
+            }, i + 1);
+            if (!entry || nameSet.has(entry.name)) continue;
+            nameSet.add(entry.name);
+            if (entry.seq > maxSeq) maxSeq = entry.seq;
+            merged.push(entry);
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('[RespondentPool] 레거시 CEO 풀 로드 경고:', err.message);
+    }
+  }
+
+  // 런타임 자동 누적 DB(data/runtime/respondent_persona_additions.json) 병합
+  let runtimeAddedCount = 0;
+  try {
+    if (fs.existsSync(additionsPath)) {
+      const parsedAdd = JSON.parse(fs.readFileSync(additionsPath, 'utf-8'));
+      const rawAdditions = Array.isArray(parsedAdd) ? parsedAdd : (parsedAdd.items || []);
+      for (let i = 0; i < rawAdditions.length; i++) {
+        const candidate = rawAdditions[i];
+        const entry = normalizePoolEntry({
+          ...candidate,
+          seq: maxSeq + 1,
+          origin: 'real'
+        }, maxSeq + 1);
+        if (!entry || nameSet.has(entry.name)) continue;
+        nameSet.add(entry.name);
+        maxSeq += 1;
+        runtimeAddedCount += 1;
+        merged.push(entry);
+      }
+    }
+  } catch (err) {
+    console.warn('[RespondentPool] 런타임 누적 DB 로드 경고:', err.message);
+  }
+
+  cachedPoolPayload = {
+    ...baseMeta,
+    runtimeAddedCount,
+    items: merged
+  };
+  cachedPoolNameSet = nameSet;
+  cachedSeedMtimeMs = seedMtime;
+  cachedAdditionsMtimeMs = additionsMtime;
+  cachedAdditionsResolvedPath = additionsPath;
+  return merged;
+}
+
+/**
+ * 단일 쿼터/응답자 레코드에서 풀 자동 누적용 표준 프로필(이름·성별·나이) 추출
+ * - 이름·성별·나이 3개 항목이 모두 명확히 유효한 경우에만 반환 (추정/가짜 데이터 생성 및 전화번호 저장 원천 금지)
+ */
+export function extractNormalizedRespondentProfile(row, sourceLabel = '오토서베이 런타임 추가') {
+  if (!row || typeof row !== 'object') return null;
+
+  const rawName = row.name || row.respondentName || row.ceoName || row.memberName || '';
+  if (!isValidRespondentName(rawName)) return null;
+  const cleanName = String(rawName)
+    .trim()
+    .replace(/\(.*?\)/g, '')
+    .replace(/\s+외\s*\d+.*$/, '')
+    .replace(/\s+/g, '');
+  if (!/^[가-힣]{2,4}$/.test(cleanName)) return null;
+
+  const gender = normalizePoolGender(row.gender || row.ceoGender || row.genderFull || row.sex);
+  if (gender !== '남' && gender !== '여') return null;
+
+  let ageNum = parseInt(row.age ?? row.ceoAge, 10);
+  if (isNaN(ageNum) || ageNum < 14 || ageNum > 95) {
+    const by = parseInt(row.birthYear ?? row.birth, 10);
+    if (!isNaN(by) && by >= 1931 && by <= 2012) {
+      ageNum = 2026 - by;
+    }
+  }
+  if (isNaN(ageNum) || ageNum < 14 || ageNum > 95) return null;
+
+  const srcText = String(sourceLabel || '오토서베이 런타임 추가').trim();
+  return {
+    name: cleanName,
+    gender,
+    age: ageNum,
+    ageGroup: resolveAgeGroupLabel(ageNum),
+    birthYear: 2026 - ageNum,
+    origin: 'real',
+    sources: srcText ? [srcText] : ['오토서베이 런타임 추가']
+  };
+}
+
+/**
+ * 오토서베이에 새로 유입된 쿼터/응답자 목록 중 마스터 DB에 없는 유효 실명(이름·성별·나이)만
+ * 런타임 누적 DB(data/runtime/respondent_persona_additions.json)에 중복 없이 원자적 자동 추가합니다.
+ */
+export function ingestRespondentsIntoPool(rows = [], options = {}) {
+  const list = Array.isArray(rows) ? rows : (rows ? [rows] : []);
+  if (list.length === 0) {
+    return { addedCount: 0, totalCount: loadRespondentPersonaPool().length, addedNames: [] };
+  }
+
+  const pool = loadRespondentPersonaPool();
+  const knownNames = cachedPoolNameSet || new Set(pool.map(it => it.name));
+  const sourceLabel = options.sourceLabel || '오토서베이 런타임 추가';
+
+  const newEntries = [];
+  const batchSeen = new Set();
+
+  for (const row of list) {
+    const candidates = [];
+    const primary = extractNormalizedRespondentProfile(row, sourceLabel);
+    if (primary) candidates.push(primary);
+    if (row && typeof row === 'object' && row.ceoName && row.ceoName !== row.name && row.ceoName !== row.respondentName) {
+      const ceoProfile = extractNormalizedRespondentProfile({
+        name: row.ceoName,
+        gender: row.ceoGender,
+        age: row.ceoAge,
+        birthYear: row.ceoBirthYear
+      }, sourceLabel);
+      if (ceoProfile) candidates.push(ceoProfile);
+    }
+    for (const profile of candidates) {
+      if (knownNames.has(profile.name) || batchSeen.has(profile.name)) continue;
+      batchSeen.add(profile.name);
+      newEntries.push(profile);
+    }
+  }
+
+  if (newEntries.length === 0) {
+    return { addedCount: 0, totalCount: pool.length, addedNames: [] };
+  }
+
+  const targetPath = options.additionsPath
+    ? path.resolve(options.additionsPath)
+    : getRespondentPoolAdditionsPath();
+  const nowIso = new Date().toISOString();
+
+  let existingAdditions = [];
+  try {
+    if (fs.existsSync(targetPath)) {
+      const parsed = JSON.parse(fs.readFileSync(targetPath, 'utf-8'));
+      existingAdditions = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.items) ? parsed.items : []);
+    }
+  } catch (err) {
+    console.warn('[RespondentPool] 기존 런타임 누적 DB 읽기 경고:', err.message);
+  }
+
+  const existingAddNameSet = new Set(existingAdditions.map(it => String(it?.name || '').trim()).filter(Boolean));
+  const appended = [];
+  for (const entry of newEntries) {
+    if (existingAddNameSet.has(entry.name)) continue;
+    existingAddNameSet.add(entry.name);
+    appended.push({
+      ...entry,
+      addedAt: nowIso
+    });
+  }
+
+  if (appended.length === 0) {
+    return { addedCount: 0, totalCount: pool.length, addedNames: [] };
+  }
+
+  const nextItems = [...existingAdditions, ...appended];
+  const payload = {
+    version: '2.0',
+    title: '오토서베이 통합 응답자 페르소나 런타임 자동 누적 DB',
+    updatedAt: nowIso,
+    totalCount: nextItems.length,
+    items: nextItems
+  };
+
+  writeJsonAtomicSync(targetPath, payload, 2);
+  invalidateRespondentPoolCache();
+  const refreshed = loadRespondentPersonaPool();
+
+  return {
+    addedCount: appended.length,
+    totalCount: refreshed.length,
+    addedNames: appended.map(it => it.name),
+    additionsPath: targetPath
+  };
 }
 
 /**
@@ -227,6 +485,8 @@ export function getRespondentPoolStats() {
   }
   let maleCount = 0;
   let femaleCount = 0;
+  let realCount = 0;
+  let statisticalCount = 0;
   for (const it of items) {
     const b = summaryByAgeGroup[it.ageGroup] ? it.ageGroup : resolveAgeGroupLabel(it.age);
     if (it.gender === '남') {
@@ -236,16 +496,24 @@ export function getRespondentPoolStats() {
       femaleCount++;
       summaryByAgeGroup[b].female++;
     }
+    if (it.origin === 'statistical') {
+      statisticalCount++;
+    } else {
+      realCount++;
+    }
     summaryByAgeGroup[b].total++;
   }
   return {
-    title: cachedPoolPayload?.title || '오토서베이 통합 응답자 페르소나 마스터 DB (이름·성별·나이)',
+    title: cachedPoolPayload?.title || '오토서베이 통합 응답자 페르소나 마스터 DB (이름·성별·나이 7,000명+)',
     googleSheetId: RESPONDENT_POOL_GOOGLE_SHEET_ID,
     googleSheetUrl: RESPONDENT_POOL_GOOGLE_SHEET_URL,
     referenceYear: cachedPoolPayload?.referenceYear || 2026,
     totalCount: items.length,
     maleCount,
     femaleCount,
+    realCount,
+    statisticalCount,
+    runtimeAddedCount: cachedPoolPayload?.runtimeAddedCount || 0,
     summaryByAgeGroup
   };
 }

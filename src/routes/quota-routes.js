@@ -1415,7 +1415,7 @@ export function registerQuotaRoutes({
       const ageGroupFilter = String(req.query.ageGroup || '').trim();
       const minAge = req.query.minAge !== undefined ? parseInt(req.query.minAge, 10) : null;
       const maxAge = req.query.maxAge !== undefined ? parseInt(req.query.maxAge, 10) : null;
-      const limit = Math.max(1, Math.min(parseInt(req.query.limit, 10) || 1200, 2000));
+      const limit = Math.max(1, Math.min(parseInt(req.query.limit, 10) || 1200, 10000));
 
       const filtered = allItems.filter(it => {
         if (genderFilter && it.gender !== genderFilter) return false;
@@ -1450,7 +1450,7 @@ export function registerQuotaRoutes({
     }
 
     try {
-      const { allocateRespondentsForQuotaList } = await import('../utils/respondent-pool.js');
+      const { allocateRespondentsForQuotaList, getRespondentPoolStats } = await import('../utils/respondent-pool.js');
       const mode = req.body?.mode || (campaign.quotaType === 'b2b' ? 'b2b' : 'auto');
       const minAge = req.body?.minAge ?? null;
       const maxAge = req.body?.maxAge ?? null;
@@ -1476,16 +1476,68 @@ export function registerQuotaRoutes({
         lastEnrichedAt: new Date().toISOString()
       });
 
-      logger.success(`[응답자 DB 배정 완료] "${campaign.title}" 총 ${updatedCount}건에 이름·성별·나이 배정 완료`);
+      const poolStats = getRespondentPoolStats();
+      logger.success(`[응답자 DB 배정 완료] "${campaign.title}" 총 ${updatedCount}건에 이름·성별·나이 배정 완료 (풀 ${poolStats.totalCount}명)`);
       res.json({
         success: true,
-        message: `통합 응답자 마스터 DB(1,138명)에서 ${updatedCount}건의 이름·성별·나이가 중복 없이 배정되었습니다.`,
+        message: `통합 응답자 마스터 DB(${poolStats.totalCount.toLocaleString('ko-KR')}명)에서 ${updatedCount}건의 이름·성별·나이가 중복 없이 배정되었습니다.`,
         updatedCount,
+        poolTotalCount: poolStats.totalCount,
         quotaDatabase: updatedQuota
       });
     } catch (err) {
       logger.error('[캠페인 응답자 배정 오류]', err);
       res.status(500).json({ error: '캠페인 응답자 배정 중 오류: ' + err.message });
+    }
+  });
+
+  // 마스터 DB에 없는 신규 유효 실명(이름·성별·나이) 수동/외부 추가 누적 API
+  app.post('/api/respondent-pool/ingest', async (req, res) => {
+    try {
+      const { ingestRespondentsIntoPool, getRespondentPoolStats } = await import('../utils/respondent-pool.js');
+      const items = Array.isArray(req.body?.items) ? req.body.items : (Array.isArray(req.body) ? req.body : []);
+      const sourceLabel = String(req.body?.sourceLabel || '오토서베이 API 수동 누적').trim();
+      const result = ingestRespondentsIntoPool(items, { sourceLabel });
+      const stats = getRespondentPoolStats();
+      res.json({
+        success: true,
+        ...result,
+        stats
+      });
+    } catch (err) {
+      logger.error('[응답자 풀 누적 오류]', err);
+      res.status(500).json({ error: '응답자 풀 누적 중 오류: ' + err.message });
+    }
+  });
+
+  // 전체 캠페인(campaigns.json)에서 마스터 DB에 없는 유효 실명(이름·성별·나이) 일괄 스캔·누적 API
+  app.post('/api/respondent-pool/sync-campaigns', async (req, res) => {
+    try {
+      const { ingestRespondentsIntoPool, getRespondentPoolStats } = await import('../utils/respondent-pool.js');
+      const campaigns = CampaignStore.getAllCampaigns();
+      let totalAdded = 0;
+      const addedByCampaign = [];
+      for (const camp of campaigns) {
+        if (!Array.isArray(camp?.quotaDatabase) || camp.quotaDatabase.length === 0) continue;
+        const r = ingestRespondentsIntoPool(camp.quotaDatabase, {
+          sourceLabel: `오토서베이 캠페인 (${camp.title || camp.id})`
+        });
+        if (r.addedCount > 0) {
+          totalAdded += r.addedCount;
+          addedByCampaign.push({ id: camp.id, title: camp.title, addedCount: r.addedCount, addedNames: r.addedNames });
+        }
+      }
+      const stats = getRespondentPoolStats();
+      res.json({
+        success: true,
+        scannedCampaigns: campaigns.length,
+        addedCount: totalAdded,
+        addedByCampaign,
+        stats
+      });
+    } catch (err) {
+      logger.error('[응답자 풀 캠페인 일괄 동기화 오류]', err);
+      res.status(500).json({ error: '응답자 풀 캠페인 동기화 중 오류: ' + err.message });
     }
   });
 }

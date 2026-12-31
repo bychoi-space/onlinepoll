@@ -9,6 +9,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { writeJsonAtomicSync } from '../utils/atomic-file.js';
+import { ingestRespondentsIntoPool } from '../utils/respondent-pool.js';
 import {
   getSurveyEngineDescriptor,
   loadDefaultBlueprintPolicy
@@ -28,6 +29,25 @@ let deferredDirty = false;
 
 function getStorePath() {
   return customCampaignDbPath || defaultCampaignsFile;
+}
+
+/**
+ * 캠페인/쿼터 저장 시 마스터 DB에 없는 유효 실명(이름·성별·나이)을 자동 누적합니다.
+ * - 단위 테스트 격리 DB(`setCampaignDbPath`) 사용 시에는 별도 `RESPONDENT_POOL_ADDITIONS_PATH`가 지정된 경우에만 기록
+ */
+function safeAutoIngestQuotaRows(rows, campaignTitle = '') {
+  if (!Array.isArray(rows) || rows.length === 0) return;
+  if (process.env.DISABLE_POOL_AUTO_INGEST === '1') return;
+  if (customCampaignDbPath && !process.env.RESPONDENT_POOL_ADDITIONS_PATH) return;
+  try {
+    const label = campaignTitle ? `오토서베이 캠페인 (${campaignTitle})` : '오토서베이 캠페인 자동 누적';
+    const res = ingestRespondentsIntoPool(rows, { sourceLabel: label });
+    if (res && res.addedCount > 0) {
+      console.log(`[RespondentPool] 신규 실명 ${res.addedCount}명 자동 누적 완료 (${label}, 총 ${res.totalCount}명)`);
+    }
+  } catch (err) {
+    console.warn('[RespondentPool] 캠페인 저장 중 자동 누적 경고:', err.message);
+  }
 }
 
 /**
@@ -587,6 +607,9 @@ export function createCampaign(data = {}) {
 
   campaigns.unshift(newCampaign);
   flushCacheToDisk(campaigns);
+  if (Array.isArray(newCampaign.quotaDatabase) && newCampaign.quotaDatabase.length > 0) {
+    safeAutoIngestQuotaRows(newCampaign.quotaDatabase, newCampaign.title);
+  }
   return newCampaign;
 }
 
@@ -619,6 +642,9 @@ export function updateCampaign(id, updateData = {}) {
   };
 
   flushCacheToDisk(campaigns);
+  if (Array.isArray(safeUpdateData.quotaDatabase) && safeUpdateData.quotaDatabase.length > 0) {
+    safeAutoIngestQuotaRows(safeUpdateData.quotaDatabase, campaigns[index].title);
+  }
   return campaigns[index];
 }
 
@@ -640,6 +666,9 @@ export function mutateCampaign(id, mutatorFn) {
   }
   campaigns[index] = resolved;
   flushCacheToDisk(campaigns);
+  if (Array.isArray(resolved.quotaDatabase) && resolved.quotaDatabase.length > 0) {
+    safeAutoIngestQuotaRows(resolved.quotaDatabase, resolved.title);
+  }
   return campaigns[index];
 }
 
@@ -727,6 +756,9 @@ export function mutateCampaignQuotaItem(id, targetRefOrPredicate, itemPatchOrFn,
   };
 
   flushCacheToDisk(campaigns);
+  if (updatedItem) {
+    safeAutoIngestQuotaRows([updatedItem], campaigns[index].title);
+  }
   return {
     campaign: campaigns[index],
     rowIndex: rowIdx,
