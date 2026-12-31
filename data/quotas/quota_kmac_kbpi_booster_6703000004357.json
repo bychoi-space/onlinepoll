@@ -1,0 +1,5835 @@
+{
+  "surveyType": "kmac_kbpi",
+  "projectId": "230",
+  "title": "[KMAC 부스터] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 6703000004357 (15명)",
+  "loginId": "6703000004357",
+  "googleSheetId": "1d7VMUQmDi0a0bTjJE0r4h0laWgJsfaFztcpx5drJ_TQ",
+  "sheetTabName": "6703000004357",
+  "usageRateTabName": "비중설정",
+  "totalCount": 15,
+  "updatedAt": "2026-12-31T05:18:51.325Z",
+  "data": [
+    {
+      "index": 161,
+      "seq": 161,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "남",
+      "ageGroup": "20대",
+      "name": "한세현",
+      "ceoName": "한세현",
+      "companyName": "한세현 (서울·남·20대)",
+      "age": 26,
+      "ceoAge": 26,
+      "ceoGender": "남",
+      "phone": "010-3821-1824",
+      "phoneType": "mobile",
+      "finalId": "20041",
+      "uid": "Q2620100120041",
+      "education": "대졸",
+      "job": "사무직",
+      "householdIncome": "200~399만원",
+      "surveyDistrict": "구로구",
+      "surveyDong": "구로2동",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 구로구청",
+      "latitude": 37.494997,
+      "longitude": 126.886791,
+      "maritalStatus": "미혼",
+      "familySize": "3명",
+      "childrenCount": "해당사항 없음"
+    },
+    {
+      "index": 162,
+      "seq": 162,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "여",
+      "ageGroup": "20대",
+      "name": "전보미",
+      "ceoName": "전보미",
+      "companyName": "전보미 (서울·여·20대)",
+      "age": 24,
+      "ceoAge": 24,
+      "ceoGender": "여",
+      "phone": "010-8589-3957",
+      "phoneType": "mobile",
+      "finalId": "20042",
+      "uid": "Q2620100120042",
+      "education": "대학생",
+      "job": "대학생",
+      "householdIncome": "200만원 미만",
+      "surveyDistrict": "구로구",
+      "surveyDong": "개봉1동",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 구로구청",
+      "latitude": 37.495565,
+      "longitude": 126.887124,
+      "maritalStatus": "미혼",
+      "familySize": "1명",
+      "childrenCount": "해당사항 없음"
+    },
+    {
+      "index": 163,
+      "seq": 163,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "남",
+      "ageGroup": "30대",
+      "name": "박상우",
+      "ceoName": "박상우",
+      "companyName": "박상우 (서울·남·30대)",
+      "age": 32,
+      "ceoAge": 32,
+      "ceoGender": "남",
+      "phone": "010-8697-7651",
+      "phoneType": "mobile",
+      "finalId": "20043",
+      "uid": "Q2620100120043",
+      "education": "대졸",
+      "job": "사무직",
+      "householdIncome": "400~599만원",
+      "surveyDistrict": "강서구",
+      "surveyDong": "화곡1동",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 강서구청",
+      "latitude": 37.550531,
+      "longitude": 126.84962,
+      "maritalStatus": "미혼",
+      "familySize": "3명",
+      "childrenCount": "해당사항 없음"
+    },
+    {
+      "index": 164,
+      "seq": 164,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "여",
+      "ageGroup": "30대",
+      "name": "신현정",
+      "ceoName": "신현정",
+      "companyName": "신현정 (서울·여·30대)",
+      "age": 38,
+      "ceoAge": 38,
+      "ceoGender": "여",
+      "phone": "010-2195-6427",
+      "phoneType": "mobile",
+      "finalId": "20044",
+      "uid": "Q2620100120044",
+      "education": "대졸",
+      "job": "사무직",
+      "householdIncome": "400~599만원",
+      "surveyDistrict": "강서구",
+      "surveyDong": "등촌1동",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 강서구청",
+      "latitude": 37.551099,
+      "longitude": 126.849954,
+      "maritalStatus": "기혼",
+      "familySize": "3명",
+      "childrenCount": "1명"
+    },
+    {
+      "index": 165,
+      "seq": 165,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "여",
+      "ageGroup": "30대",
+      "name": "이민선",
+      "ceoName": "이민선",
+      "companyName": "이민선 (서울·여·30대)",
+      "age": 35,
+      "ceoAge": 35,
+      "ceoGender": "여",
+      "phone": "010-5707-3278",
+      "phoneType": "mobile",
+      "finalId": "20045",
+      "uid": "Q2620100120045",
+      "education": "고졸 이하",
+      "job": "판매/서비스직",
+      "householdIncome": "200~399만원",
+      "surveyDistrict": "양천구",
+      "surveyDong": "목1동",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 양천구청",
+      "latitude": 37.516523,
+      "longitude": 126.865931,
+      "maritalStatus": "기혼",
+      "familySize": "3명",
+      "childrenCount": "1명"
+    },
+    {
+      "index": 166,
+      "seq": 166,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "남",
+      "ageGroup": "40대",
+      "name": "김경현",
+      "ceoName": "김경현",
+      "companyName": "김경현 (서울·남·40대)",
+      "age": 46,
+      "ceoAge": 46,
+      "ceoGender": "남",
+      "phone": "010-5142-0973",
+      "phoneType": "mobile",
+      "finalId": "20046",
+      "uid": "Q2620100120046",
+      "education": "대졸",
+      "job": "자영업",
+      "householdIncome": "400~599만원",
+      "surveyDistrict": "양천구",
+      "surveyDong": "신정1동",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 양천구청",
+      "latitude": 37.517091,
+      "longitude": 126.866264,
+      "maritalStatus": "미혼",
+      "familySize": "2명",
+      "childrenCount": "해당사항 없음"
+    },
+    {
+      "index": 167,
+      "seq": 167,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "남",
+      "ageGroup": "40대",
+      "name": "김주태",
+      "ceoName": "김주태",
+      "companyName": "김주태 (서울·남·40대)",
+      "age": 44,
+      "ceoAge": 44,
+      "ceoGender": "남",
+      "phone": "02-511-4823",
+      "phoneType": "landline",
+      "finalId": "20047",
+      "uid": "Q2620100120047",
+      "education": "고졸 이하",
+      "job": "생산직",
+      "householdIncome": "400~599만원",
+      "surveyDistrict": "구로구",
+      "surveyDong": "구로2동",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 구로구청",
+      "latitude": 37.49491,
+      "longitude": 126.887423,
+      "maritalStatus": "기혼",
+      "familySize": "3명",
+      "childrenCount": "1명"
+    },
+    {
+      "index": 168,
+      "seq": 168,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "여",
+      "ageGroup": "40대",
+      "name": "서보경",
+      "ceoName": "서보경",
+      "companyName": "서보경 (서울·여·40대)",
+      "age": 46,
+      "ceoAge": 46,
+      "ceoGender": "여",
+      "phone": "02-501-2830",
+      "phoneType": "landline",
+      "finalId": "20048",
+      "uid": "Q2620100120048",
+      "education": "대졸",
+      "job": "주부",
+      "householdIncome": "400~599만원",
+      "surveyDistrict": "구로구",
+      "surveyDong": "개봉1동",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 구로구청",
+      "latitude": 37.495478,
+      "longitude": 126.887757,
+      "maritalStatus": "기혼",
+      "familySize": "4명",
+      "childrenCount": "2명"
+    },
+    {
+      "index": 169,
+      "seq": 169,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "남",
+      "ageGroup": "50대",
+      "name": "신재영",
+      "ceoName": "신재영",
+      "companyName": "신재영 (서울·남·50대)",
+      "age": 57,
+      "ceoAge": 57,
+      "ceoGender": "남",
+      "phone": "02-572-6924",
+      "phoneType": "landline",
+      "finalId": "20049",
+      "uid": "Q2620100120049",
+      "education": "고졸 이하",
+      "job": "자영업",
+      "householdIncome": "400~599만원",
+      "surveyDistrict": "강서구",
+      "surveyDong": "화곡1동",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 강서구청",
+      "latitude": 37.550444,
+      "longitude": 126.848886,
+      "maritalStatus": "기혼",
+      "familySize": "5명 이상",
+      "childrenCount": "3명"
+    },
+    {
+      "index": 170,
+      "seq": 170,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "여",
+      "ageGroup": "50대",
+      "name": "양은정",
+      "ceoName": "양은정",
+      "companyName": "양은정 (서울·여·50대)",
+      "age": 57,
+      "ceoAge": 57,
+      "ceoGender": "여",
+      "phone": "02-577-3523",
+      "phoneType": "landline",
+      "finalId": "20050",
+      "uid": "Q2620100120050",
+      "education": "고졸 이하",
+      "job": "주부",
+      "householdIncome": "400~599만원",
+      "surveyDistrict": "강서구",
+      "surveyDong": "등촌1동",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 강서구청",
+      "latitude": 37.551012,
+      "longitude": 126.849219,
+      "maritalStatus": "기혼",
+      "familySize": "3명",
+      "childrenCount": "1명"
+    },
+    {
+      "index": 171,
+      "seq": 171,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "",
+      "ageGroup": "",
+      "name": "",
+      "ceoName": "미배정_171",
+      "companyName": "미배정 (서울)",
+      "age": "",
+      "ceoAge": "",
+      "ceoGender": "",
+      "phone": "",
+      "phoneType": "mobile",
+      "finalId": "20051",
+      "uid": "Q2620100120051",
+      "education": "",
+      "job": "",
+      "householdIncome": "",
+      "maritalStatus": "",
+      "familySize": "",
+      "childrenCount": "",
+      "surveyDistrict": "양천구",
+      "surveyDong": "목1동",
+      "status": "대기(번호미입력)",
+      "quotaStatus": "excluded",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 양천구청",
+      "latitude": 37.516436,
+      "longitude": 126.866563
+    },
+    {
+      "index": 172,
+      "seq": 172,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "",
+      "ageGroup": "",
+      "name": "",
+      "ceoName": "미배정_172",
+      "companyName": "미배정 (서울)",
+      "age": "",
+      "ceoAge": "",
+      "ceoGender": "",
+      "phone": "",
+      "phoneType": "mobile",
+      "finalId": "20052",
+      "uid": "Q2620100120052",
+      "education": "",
+      "job": "",
+      "householdIncome": "",
+      "maritalStatus": "",
+      "familySize": "",
+      "childrenCount": "",
+      "surveyDistrict": "양천구",
+      "surveyDong": "신정1동",
+      "status": "대기(번호미입력)",
+      "quotaStatus": "excluded",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 양천구청",
+      "latitude": 37.517004,
+      "longitude": 126.866897
+    },
+    {
+      "index": 173,
+      "seq": 173,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "",
+      "ageGroup": "",
+      "name": "",
+      "ceoName": "미배정_173",
+      "companyName": "미배정 (서울)",
+      "age": "",
+      "ceoAge": "",
+      "ceoGender": "",
+      "phone": "",
+      "phoneType": "mobile",
+      "finalId": "20053",
+      "uid": "Q2620100120053",
+      "education": "",
+      "job": "",
+      "householdIncome": "",
+      "maritalStatus": "",
+      "familySize": "",
+      "childrenCount": "",
+      "surveyDistrict": "구로구",
+      "surveyDong": "구로2동",
+      "status": "대기(번호미입력)",
+      "quotaStatus": "excluded",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 구로구청",
+      "latitude": 37.494823,
+      "longitude": 126.886689
+    },
+    {
+      "index": 174,
+      "seq": 174,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "",
+      "ageGroup": "",
+      "name": "",
+      "ceoName": "미배정_174",
+      "companyName": "미배정 (서울)",
+      "age": "",
+      "ceoAge": "",
+      "ceoGender": "",
+      "phone": "",
+      "phoneType": "mobile",
+      "finalId": "20054",
+      "uid": "Q2620100120054",
+      "education": "",
+      "job": "",
+      "householdIncome": "",
+      "maritalStatus": "",
+      "familySize": "",
+      "childrenCount": "",
+      "surveyDistrict": "구로구",
+      "surveyDong": "개봉1동",
+      "status": "대기(번호미입력)",
+      "quotaStatus": "excluded",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 구로구청",
+      "latitude": 37.495391,
+      "longitude": 126.887022
+    },
+    {
+      "index": 175,
+      "seq": 175,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "",
+      "ageGroup": "",
+      "name": "",
+      "ceoName": "미배정_175",
+      "companyName": "미배정 (서울)",
+      "age": "",
+      "ceoAge": "",
+      "ceoGender": "",
+      "phone": "",
+      "phoneType": "mobile",
+      "finalId": "20055",
+      "uid": "Q2620100120055",
+      "education": "",
+      "job": "",
+      "householdIncome": "",
+      "maritalStatus": "",
+      "familySize": "",
+      "childrenCount": "",
+      "surveyDistrict": "강서구",
+      "surveyDong": "화곡1동",
+      "status": "대기(번호미입력)",
+      "quotaStatus": "excluded",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 강서구청",
+      "latitude": 37.551523,
+      "longitude": 126.849518
+    }
+  ],
+  "items": [
+    {
+      "index": 161,
+      "seq": 161,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "남",
+      "ageGroup": "20대",
+      "name": "한세현",
+      "ceoName": "한세현",
+      "companyName": "한세현 (서울·남·20대)",
+      "age": 26,
+      "ceoAge": 26,
+      "ceoGender": "남",
+      "phone": "010-3821-1824",
+      "phoneType": "mobile",
+      "finalId": "20041",
+      "uid": "Q2620100120041",
+      "education": "대졸",
+      "job": "사무직",
+      "householdIncome": "200~399만원",
+      "surveyDistrict": "구로구",
+      "surveyDong": "구로2동",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 구로구청",
+      "latitude": 37.494997,
+      "longitude": 126.886791,
+      "maritalStatus": "미혼",
+      "familySize": "3명",
+      "childrenCount": "해당사항 없음"
+    },
+    {
+      "index": 162,
+      "seq": 162,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "여",
+      "ageGroup": "20대",
+      "name": "전보미",
+      "ceoName": "전보미",
+      "companyName": "전보미 (서울·여·20대)",
+      "age": 24,
+      "ceoAge": 24,
+      "ceoGender": "여",
+      "phone": "010-8589-3957",
+      "phoneType": "mobile",
+      "finalId": "20042",
+      "uid": "Q2620100120042",
+      "education": "대학생",
+      "job": "대학생",
+      "householdIncome": "200만원 미만",
+      "surveyDistrict": "구로구",
+      "surveyDong": "개봉1동",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 구로구청",
+      "latitude": 37.495565,
+      "longitude": 126.887124,
+      "maritalStatus": "미혼",
+      "familySize": "1명",
+      "childrenCount": "해당사항 없음"
+    },
+    {
+      "index": 163,
+      "seq": 163,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "남",
+      "ageGroup": "30대",
+      "name": "박상우",
+      "ceoName": "박상우",
+      "companyName": "박상우 (서울·남·30대)",
+      "age": 32,
+      "ceoAge": 32,
+      "ceoGender": "남",
+      "phone": "010-8697-7651",
+      "phoneType": "mobile",
+      "finalId": "20043",
+      "uid": "Q2620100120043",
+      "education": "대졸",
+      "job": "사무직",
+      "householdIncome": "400~599만원",
+      "surveyDistrict": "강서구",
+      "surveyDong": "화곡1동",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 강서구청",
+      "latitude": 37.550531,
+      "longitude": 126.84962,
+      "maritalStatus": "미혼",
+      "familySize": "3명",
+      "childrenCount": "해당사항 없음"
+    },
+    {
+      "index": 164,
+      "seq": 164,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "여",
+      "ageGroup": "30대",
+      "name": "신현정",
+      "ceoName": "신현정",
+      "companyName": "신현정 (서울·여·30대)",
+      "age": 38,
+      "ceoAge": 38,
+      "ceoGender": "여",
+      "phone": "010-2195-6427",
+      "phoneType": "mobile",
+      "finalId": "20044",
+      "uid": "Q2620100120044",
+      "education": "대졸",
+      "job": "사무직",
+      "householdIncome": "400~599만원",
+      "surveyDistrict": "강서구",
+      "surveyDong": "등촌1동",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 강서구청",
+      "latitude": 37.551099,
+      "longitude": 126.849954,
+      "maritalStatus": "기혼",
+      "familySize": "3명",
+      "childrenCount": "1명"
+    },
+    {
+      "index": 165,
+      "seq": 165,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "여",
+      "ageGroup": "30대",
+      "name": "이민선",
+      "ceoName": "이민선",
+      "companyName": "이민선 (서울·여·30대)",
+      "age": 35,
+      "ceoAge": 35,
+      "ceoGender": "여",
+      "phone": "010-5707-3278",
+      "phoneType": "mobile",
+      "finalId": "20045",
+      "uid": "Q2620100120045",
+      "education": "고졸 이하",
+      "job": "판매/서비스직",
+      "householdIncome": "200~399만원",
+      "surveyDistrict": "양천구",
+      "surveyDong": "목1동",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 양천구청",
+      "latitude": 37.516523,
+      "longitude": 126.865931,
+      "maritalStatus": "기혼",
+      "familySize": "3명",
+      "childrenCount": "1명"
+    },
+    {
+      "index": 166,
+      "seq": 166,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "남",
+      "ageGroup": "40대",
+      "name": "김경현",
+      "ceoName": "김경현",
+      "companyName": "김경현 (서울·남·40대)",
+      "age": 46,
+      "ceoAge": 46,
+      "ceoGender": "남",
+      "phone": "010-5142-0973",
+      "phoneType": "mobile",
+      "finalId": "20046",
+      "uid": "Q2620100120046",
+      "education": "대졸",
+      "job": "자영업",
+      "householdIncome": "400~599만원",
+      "surveyDistrict": "양천구",
+      "surveyDong": "신정1동",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 양천구청",
+      "latitude": 37.517091,
+      "longitude": 126.866264,
+      "maritalStatus": "미혼",
+      "familySize": "2명",
+      "childrenCount": "해당사항 없음"
+    },
+    {
+      "index": 167,
+      "seq": 167,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "남",
+      "ageGroup": "40대",
+      "name": "김주태",
+      "ceoName": "김주태",
+      "companyName": "김주태 (서울·남·40대)",
+      "age": 44,
+      "ceoAge": 44,
+      "ceoGender": "남",
+      "phone": "02-511-4823",
+      "phoneType": "landline",
+      "finalId": "20047",
+      "uid": "Q2620100120047",
+      "education": "고졸 이하",
+      "job": "생산직",
+      "householdIncome": "400~599만원",
+      "surveyDistrict": "구로구",
+      "surveyDong": "구로2동",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 구로구청",
+      "latitude": 37.49491,
+      "longitude": 126.887423,
+      "maritalStatus": "기혼",
+      "familySize": "3명",
+      "childrenCount": "1명"
+    },
+    {
+      "index": 168,
+      "seq": 168,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "여",
+      "ageGroup": "40대",
+      "name": "서보경",
+      "ceoName": "서보경",
+      "companyName": "서보경 (서울·여·40대)",
+      "age": 46,
+      "ceoAge": 46,
+      "ceoGender": "여",
+      "phone": "02-501-2830",
+      "phoneType": "landline",
+      "finalId": "20048",
+      "uid": "Q2620100120048",
+      "education": "대졸",
+      "job": "주부",
+      "householdIncome": "400~599만원",
+      "surveyDistrict": "구로구",
+      "surveyDong": "개봉1동",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 구로구청",
+      "latitude": 37.495478,
+      "longitude": 126.887757,
+      "maritalStatus": "기혼",
+      "familySize": "4명",
+      "childrenCount": "2명"
+    },
+    {
+      "index": 169,
+      "seq": 169,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "남",
+      "ageGroup": "50대",
+      "name": "신재영",
+      "ceoName": "신재영",
+      "companyName": "신재영 (서울·남·50대)",
+      "age": 57,
+      "ceoAge": 57,
+      "ceoGender": "남",
+      "phone": "02-572-6924",
+      "phoneType": "landline",
+      "finalId": "20049",
+      "uid": "Q2620100120049",
+      "education": "고졸 이하",
+      "job": "자영업",
+      "householdIncome": "400~599만원",
+      "surveyDistrict": "강서구",
+      "surveyDong": "화곡1동",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 강서구청",
+      "latitude": 37.550444,
+      "longitude": 126.848886,
+      "maritalStatus": "기혼",
+      "familySize": "5명 이상",
+      "childrenCount": "3명"
+    },
+    {
+      "index": 170,
+      "seq": 170,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "여",
+      "ageGroup": "50대",
+      "name": "양은정",
+      "ceoName": "양은정",
+      "companyName": "양은정 (서울·여·50대)",
+      "age": 57,
+      "ceoAge": 57,
+      "ceoGender": "여",
+      "phone": "02-577-3523",
+      "phoneType": "landline",
+      "finalId": "20050",
+      "uid": "Q2620100120050",
+      "education": "고졸 이하",
+      "job": "주부",
+      "householdIncome": "400~599만원",
+      "surveyDistrict": "강서구",
+      "surveyDong": "등촌1동",
+      "status": "대기",
+      "quotaStatus": "ready",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 강서구청",
+      "latitude": 37.551012,
+      "longitude": 126.849219,
+      "maritalStatus": "기혼",
+      "familySize": "3명",
+      "childrenCount": "1명"
+    },
+    {
+      "index": 171,
+      "seq": 171,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "",
+      "ageGroup": "",
+      "name": "",
+      "ceoName": "미배정_171",
+      "companyName": "미배정 (서울)",
+      "age": "",
+      "ceoAge": "",
+      "ceoGender": "",
+      "phone": "",
+      "phoneType": "mobile",
+      "finalId": "20051",
+      "uid": "Q2620100120051",
+      "education": "",
+      "job": "",
+      "householdIncome": "",
+      "maritalStatus": "",
+      "familySize": "",
+      "childrenCount": "",
+      "surveyDistrict": "양천구",
+      "surveyDong": "목1동",
+      "status": "대기(번호미입력)",
+      "quotaStatus": "excluded",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 양천구청",
+      "latitude": 37.516436,
+      "longitude": 126.866563
+    },
+    {
+      "index": 172,
+      "seq": 172,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "",
+      "ageGroup": "",
+      "name": "",
+      "ceoName": "미배정_172",
+      "companyName": "미배정 (서울)",
+      "age": "",
+      "ceoAge": "",
+      "ceoGender": "",
+      "phone": "",
+      "phoneType": "mobile",
+      "finalId": "20052",
+      "uid": "Q2620100120052",
+      "education": "",
+      "job": "",
+      "householdIncome": "",
+      "maritalStatus": "",
+      "familySize": "",
+      "childrenCount": "",
+      "surveyDistrict": "양천구",
+      "surveyDong": "신정1동",
+      "status": "대기(번호미입력)",
+      "quotaStatus": "excluded",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 양천구청",
+      "latitude": 37.517004,
+      "longitude": 126.866897
+    },
+    {
+      "index": 173,
+      "seq": 173,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "",
+      "ageGroup": "",
+      "name": "",
+      "ceoName": "미배정_173",
+      "companyName": "미배정 (서울)",
+      "age": "",
+      "ceoAge": "",
+      "ceoGender": "",
+      "phone": "",
+      "phoneType": "mobile",
+      "finalId": "20053",
+      "uid": "Q2620100120053",
+      "education": "",
+      "job": "",
+      "householdIncome": "",
+      "maritalStatus": "",
+      "familySize": "",
+      "childrenCount": "",
+      "surveyDistrict": "구로구",
+      "surveyDong": "구로2동",
+      "status": "대기(번호미입력)",
+      "quotaStatus": "excluded",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 구로구청",
+      "latitude": 37.494823,
+      "longitude": 126.886689
+    },
+    {
+      "index": 174,
+      "seq": 174,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "",
+      "ageGroup": "",
+      "name": "",
+      "ceoName": "미배정_174",
+      "companyName": "미배정 (서울)",
+      "age": "",
+      "ceoAge": "",
+      "ceoGender": "",
+      "phone": "",
+      "phoneType": "mobile",
+      "finalId": "20054",
+      "uid": "Q2620100120054",
+      "education": "",
+      "job": "",
+      "householdIncome": "",
+      "maritalStatus": "",
+      "familySize": "",
+      "childrenCount": "",
+      "surveyDistrict": "구로구",
+      "surveyDong": "개봉1동",
+      "status": "대기(번호미입력)",
+      "quotaStatus": "excluded",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 구로구청",
+      "latitude": 37.495391,
+      "longitude": 126.887022
+    },
+    {
+      "index": 175,
+      "seq": 175,
+      "loginId": "6703000004357",
+      "region": "서울",
+      "gender": "",
+      "ageGroup": "",
+      "name": "",
+      "ceoName": "미배정_175",
+      "companyName": "미배정 (서울)",
+      "age": "",
+      "ceoAge": "",
+      "ceoGender": "",
+      "phone": "",
+      "phoneType": "mobile",
+      "finalId": "20055",
+      "uid": "Q2620100120055",
+      "education": "",
+      "job": "",
+      "householdIncome": "",
+      "maritalStatus": "",
+      "familySize": "",
+      "childrenCount": "",
+      "surveyDistrict": "강서구",
+      "surveyDong": "화곡1동",
+      "status": "대기(번호미입력)",
+      "quotaStatus": "excluded",
+      "progress": "0%",
+      "categoryConfigs": [
+        {
+          "slot": 1,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 2,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 3,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 4,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 5,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 6,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 7,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 8,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 9,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 10,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 11,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 12,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 13,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 14,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 15,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 16,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 17,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 18,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 19,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        },
+        {
+          "slot": 20,
+          "industryKey": "",
+          "categoryName": "",
+          "purchaseExp": "",
+          "topBrand": "",
+          "channel": ""
+        }
+      ],
+      "gpsLabel": "서울 강서구청",
+      "latitude": 37.551523,
+      "longitude": 126.849518
+    }
+  ]
+}

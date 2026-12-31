@@ -2171,8 +2171,8 @@ export function seedInitialCampaigns({
         loginId: '6810000003425',
         sheetId: '1d7VMUQmDi0a0bTjJE0r4h0laWgJsfaFztcpx5drJ_TQ',
         gid: '141019489',
-        title: '[KMAC 부스터] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 6810000003425 (서울 동작구 72~100번 / 총 29명)',
-        desc: 'KMA Research CAPI(ID:230) 부스터 · 계정 6810000003425 · 부스터 72번(김동혁)~100번(한미경) 29명 전용 · 기존 CAPI 위치확인 보존 · 부스터 전용 구글시트 양방향 연동'
+        title: '[KMAC 부스터] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 6810000003425 (정영숙 · 서울 동작구 72~100번 / 총 29명)',
+        desc: 'KMA Research CAPI(ID:230) 부스터 · 면접원 정영숙(6810000003425) · 부스터 72번(김동혁)~100번(조연준) 29명 전용 · 기존 CAPI 위치확인 보존 · 부스터 전용 구글시트 양방향 연동'
       },
       {
         campId: 'camp_kmac_kbpi_booster_6202000002855',
@@ -2182,6 +2182,15 @@ export function seedInitialCampaigns({
         gid: '459886717',
         title: '[KMAC 부스터] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 6202000002855 (김정례 · 서울 노원역 99~118번 / 총 20명)',
         desc: 'KMA Research CAPI(ID:230) 부스터 · 면접원 김정례 · 서울 노원역(노원구 4개동) 미세분산 GPS · 만 18~59세 · 1인당 10개 산업군 응답 · 부스터 전용 구글시트 양방향 연동'
+      },
+      {
+        campId: 'camp_kmac_kbpi_booster_6703000004357',
+        file: 'quota_kmac_kbpi_booster_6703000004357.json',
+        loginId: '6703000004357',
+        sheetId: '1d7VMUQmDi0a0bTjJE0r4h0laWgJsfaFztcpx5drJ_TQ',
+        gid: '928293726',
+        title: '[KMAC 부스터] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 6703000004357 (권정애 · 서울 구로·강서·양천구 161~175번 / 총 15명)',
+        desc: 'KMA Research CAPI(ID:230) 부스터 · 면접원 권정애 · 서울 구로·강서·양천구청 미세분산 GPS · 만 18~59세 · 1인당 10개 산업군 응답 · 부스터 전용 구글시트 양방향 연동'
       }
     ]) {
       try {
@@ -2267,11 +2276,39 @@ export function seedInitialCampaigns({
                 nextPol.district4DongCalibratedV2 = true;
                 needUpd = true;
               }
+              let promotedExcludedRows = false;
               const seedByUid = new Map(seedKbpiList.map(x => [String(x.uid || '').trim(), x]));
               for (const row of existingCamp.quotaDatabase) {
                 const seedRow = seedByUid.get(String(row.uid || '').trim());
                 if (!seedRow) continue;
                 const isDone = row.quotaStatus === 'completed' || row.status === '완료' || row.quotaStatus === 'pilot_done' || /완료직전/.test(String(row.status || ''));
+                if (!isDone && row.quotaStatus === 'excluded' && seedRow.quotaStatus !== 'excluded' && seedRow.phone && seedRow.name) {
+                  Object.assign(row, {
+                    name: seedRow.name,
+                    ceoName: seedRow.ceoName || seedRow.name,
+                    companyName: seedRow.companyName,
+                    gender: seedRow.gender,
+                    ceoGender: seedRow.ceoGender || seedRow.gender,
+                    age: seedRow.age,
+                    ceoAge: seedRow.ceoAge || seedRow.age,
+                    ageGroup: seedRow.ageGroup,
+                    phone: seedRow.phone,
+                    phoneType: seedRow.phoneType,
+                    education: seedRow.education,
+                    job: seedRow.job,
+                    householdIncome: seedRow.householdIncome,
+                    maritalStatus: seedRow.maritalStatus,
+                    familySize: seedRow.familySize,
+                    childrenCount: seedRow.childrenCount,
+                    surveyDistrict: seedRow.surveyDistrict,
+                    surveyDong: seedRow.surveyDong,
+                    status: seedRow.status || '대기',
+                    quotaStatus: seedRow.quotaStatus || 'ready',
+                    ...(Array.isArray(seedRow.categoryConfigs) && seedRow.categoryConfigs.some(c => c.categoryName) ? { categoryConfigs: seedRow.categoryConfigs } : {})
+                  });
+                  promotedExcludedRows = true;
+                  needUpd = true;
+                }
                 if (!isDone && apply4Dong) {
                   for (const gk of ['surveyDistrict', 'surveyDong', 'gpsLabel', 'latitude', 'longitude']) {
                     if (seedRow[gk] && row[gk] !== seedRow[gk]) {
@@ -2292,14 +2329,15 @@ export function seedInitialCampaigns({
                   kbpiPolicy: nextPol,
                   hasMasterBlueprint: true
                 });
-                if (apply4Dong && path.resolve(readPath) !== path.resolve(seedDirectPath)) {
+                if ((apply4Dong || promotedExcludedRows) && path.resolve(readPath) !== path.resolve(seedDirectPath)) {
                   writeQuotaJsonRuntime(
                     extraKbpi.file,
                     {
                       ...kbpiJson,
                       updatedAt: new Date().toISOString(),
                       totalCount: existingCamp.quotaDatabase.length,
-                      data: existingCamp.quotaDatabase
+                      data: existingCamp.quotaDatabase,
+                      items: existingCamp.quotaDatabase
                     },
                     quotasDir
                   );

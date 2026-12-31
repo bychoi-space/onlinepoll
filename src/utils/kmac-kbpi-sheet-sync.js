@@ -293,6 +293,7 @@ export const KBPI_SEOUL_ACCOUNT_PROFILES = {
     dongs: KBPI_SEOUL_SONGPA_DONGS
   },
   '6703000004357': {
+    surveyorLabel: '권정애',
     district: '구로구',
     incheonDistrict: '남동구',
     allowedSeoulDistricts: ['구로구', '강서구', '양천구'],
