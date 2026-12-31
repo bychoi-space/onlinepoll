@@ -2173,6 +2173,15 @@ export function seedInitialCampaigns({
         gid: '141019489',
         title: '[KMAC 부스터] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 6810000003425 (서울 동작구 72~100번 / 총 29명)',
         desc: 'KMA Research CAPI(ID:230) 부스터 · 계정 6810000003425 · 부스터 72번(김동혁)~100번(한미경) 29명 전용 · 기존 CAPI 위치확인 보존 · 부스터 전용 구글시트 양방향 연동'
+      },
+      {
+        campId: 'camp_kmac_kbpi_booster_6202000002855',
+        file: 'quota_kmac_kbpi_booster_6202000002855.json',
+        loginId: '6202000002855',
+        sheetId: '1d7VMUQmDi0a0bTjJE0r4h0laWgJsfaFztcpx5drJ_TQ',
+        gid: '459886717',
+        title: '[KMAC 부스터] 2027년 한국산업의브랜드파워(K-BPI) 조사 - 6202000002855 (김정례 · 서울 노원역 99~118번 / 총 20명)',
+        desc: 'KMA Research CAPI(ID:230) 부스터 · 면접원 김정례 · 서울 노원역(노원구 4개동) 미세분산 GPS · 만 18~59세 · 1인당 10개 산업군 응답 · 부스터 전용 구글시트 양방향 연동'
       }
     ]) {
       try {

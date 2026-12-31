@@ -56,7 +56,8 @@ export const KBPI_KNOWN_ACCOUNT_TABS = [
   '5904000000069',
   '6211000006994',
   '6701000000235',
-  '6810000003425'
+  '6810000003425',
+  '6202000002855'
 ];
 export const KBPI_QUOTA_JSON_FILENAME = 'quota_kmac_kbpi_5911000005645.json';
 export const KBPI_QUOTA_XLSX_FILENAME = 'quota_kmac_kbpi_5911000005645.xlsx';
@@ -505,6 +506,22 @@ export const KBPI_SEOUL_ACCOUNT_PROFILES = {
       '0281401719': '6810000003425#70 조성미(완료)',
       '01042269238': '6810000003425#71 박부일(완료)'
     }
+  },
+  '6202000002855': {
+    surveyorLabel: '김정례',
+    district: '노원구',
+    incheonDistrict: '남동구',
+    allowedSeoulDistricts: ['노원구'],
+    allowedIncheonDistricts: ['남동구'],
+    preferredSeoulDongs: ['상계2동', '상계6·7동', '중계본동', '하계1동'],
+    customPrimaryGps: { lat: 37.655128, lng: 127.061368, label: '서울 노원역' },
+    shortOffice: '노원역',
+    gpsLabel: '서울 노원역',
+    sheetGpsNote: 'gps -노원역',
+    incheonGpsNote: '',
+    lat: 37.655128,
+    lng: 127.061368,
+    dongs: ['상계2동', '상계6·7동', '중계본동', '하계1동']
   }
 };
 
@@ -517,10 +534,13 @@ export function resolveKbpiExpectedGpsLabel(region = '서울', loginId = '', sur
   const distKey = String(surveyDistrict || '').trim();
   const distProf = KBPI_DISTRICT_PROFILES[distKey];
   const isIncheon = String(region || '').includes('인천');
+  const accProf = resolveKbpiSeoulProfile(loginId);
+  if (!isIncheon && accProf.customPrimaryGps && (!distKey || distKey === accProf.district)) {
+    return accProf.customPrimaryGps.label;
+  }
   if (distProf && ((isIncheon && distProf.city === '인천') || (!isIncheon && distProf.city === '서울'))) {
     return distProf.gpsBase.label;
   }
-  const accProf = resolveKbpiSeoulProfile(loginId);
   if (isIncheon && accProf.incheonDistrict && KBPI_DISTRICT_PROFILES[accProf.incheonDistrict]) {
     return KBPI_DISTRICT_PROFILES[accProf.incheonDistrict].gpsBase.label;
   }
@@ -605,10 +625,13 @@ export function computeKbpiDistrictDong(region = '서울', finalId = '1', seq = 
  */
 export function computeKbpiGps(region = '서울', finalId = '1', seq = 1, loginId = '', surveyDistrict = '') {
   const isIncheon = String(region || '').includes('인천');
-  const distProf = KBPI_DISTRICT_PROFILES[String(surveyDistrict || '').trim()];
+  const distKey = String(surveyDistrict || '').trim();
+  const distProf = KBPI_DISTRICT_PROFILES[distKey];
   const seoulProf = resolveKbpiSeoulProfile(loginId);
   let base;
-  if (distProf && ((isIncheon && distProf.city === '인천') || (!isIncheon && distProf.city === '서울'))) {
+  if (!isIncheon && seoulProf.customPrimaryGps && (!distKey || distKey === seoulProf.district)) {
+    base = seoulProf.customPrimaryGps;
+  } else if (distProf && ((isIncheon && distProf.city === '인천') || (!isIncheon && distProf.city === '서울'))) {
     base = distProf.gpsBase;
   } else {
     base = isIncheon
