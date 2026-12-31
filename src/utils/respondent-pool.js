@@ -174,11 +174,18 @@ export function isValidRespondentName(name) {
 
 export function hashRespondentSeed(seedValue) {
   const s = String(seedValue ?? 'respondent_seed');
-  let h = 0;
+  let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {
-    h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
   }
-  return h;
+  // Murmur3 32-bit finalizer (연속 시드 row_1, row_2, row_3 간 나이/인덱스 쏠림 원천 차단)
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return h >>> 0;
 }
 
 /**
@@ -519,12 +526,15 @@ export function getRespondentPoolStats() {
 }
 
 /**
- * 캠페인/배치 단위 중복 방지 상태 객체 생성
+ * 캠페인/배치 단위 중복 방지 및 나이 균등 분산 상태 객체 생성
  */
 export function createRespondentUsedState(existingItems = []) {
   const state = {
     usedSeqs: new Set(),
-    usedNames: new Set()
+    usedNames: new Set(),
+    usedAgeCounts: new Map(),
+    lastPickedAge: null,
+    lastPickedAgeByKey: new Map()
   };
   if (Array.isArray(existingItems)) {
     for (const row of existingItems) {
@@ -533,13 +543,35 @@ export function createRespondentUsedState(existingItems = []) {
       if (isValidRespondentName(rawName)) {
         state.usedNames.add(String(rawName).trim());
       }
+      const existingAge = parseInt(row.age ?? row.ceoAge, 10);
+      if (!isNaN(existingAge) && existingAge >= 10 && existingAge <= 105) {
+        state.usedAgeCounts.set(existingAge, (state.usedAgeCounts.get(existingAge) || 0) + 1);
+      }
     }
   }
   return state;
 }
 
+function recordPickedRespondent(state, picked, scopeKey) {
+  state.usedSeqs.add(picked.seq);
+  state.usedNames.add(picked.name);
+  if (!(state.usedAgeCounts instanceof Map)) {
+    state.usedAgeCounts = new Map();
+  }
+  if (!(state.lastPickedAgeByKey instanceof Map)) {
+    state.lastPickedAgeByKey = new Map();
+  }
+  state.usedAgeCounts.set(picked.age, (state.usedAgeCounts.get(picked.age) || 0) + 1);
+  state.lastPickedAge = picked.age;
+  if (scopeKey) {
+    state.lastPickedAgeByKey.set(scopeKey, picked.age);
+  }
+}
+
 /**
  * 조건(성별, 정확 나이, 최소/최대 나이, 연령대)에 부합하는 응답자 1명을 마스터 DB에서 중복 없이 선택
+ * - 동일 연령대 내 나이가 특정 값(예: 21, 21, 21, 21)에 몰리지 않도록
+ *   사용 횟수가 가장 적은 나이를 우선하고 직전 선택 나이와 연속 중복을 회피하며 자연스럽게 분산(예: 21, 26, 27, 25)합니다.
  */
 export function pickRespondentFromPool({
   gender = '',
@@ -556,6 +588,9 @@ export function pickRespondentFromPool({
   }
 
   const state = usedState || createRespondentUsedState();
+  if (!(state.usedAgeCounts instanceof Map)) state.usedAgeCounts = new Map();
+  if (!(state.lastPickedAgeByKey instanceof Map)) state.lastPickedAgeByKey = new Map();
+
   const targetGender = normalizePoolGender(gender);
   const parsedRange = parseAgeRangeConstraint(ageGroup);
 
@@ -569,7 +604,10 @@ export function pickRespondentFromPool({
     ? parseInt(maxAge, 10)
     : (exactAgeNum !== null ? exactAgeNum : (parsedRange ? parsedRange.maxAge : 100));
 
-  const startOffset = hashRespondentSeed(seed) % pool.length;
+  const scopeKey = `${targetGender || 'all'}|${minA}-${maxA}`;
+  const prevScopeAge = state.lastPickedAgeByKey.has(scopeKey)
+    ? state.lastPickedAgeByKey.get(scopeKey)
+    : state.lastPickedAge;
 
   // 단계별 매칭:
   // pass 0: 미사용 이름 + 성별 일치 + 정확 연령 범위 [minA, maxA]
@@ -579,8 +617,10 @@ export function pickRespondentFromPool({
   // pass 4: 성별 일치 아무나
   const adultFloor = minA >= 20 ? 20 : 10;
   for (let pass = 0; pass < 5; pass++) {
+    const ageBuckets = new Map();
+
     for (let i = 0; i < pool.length; i++) {
-      const cand = pool[(startOffset + i) % pool.length];
+      const cand = pool[i];
       if (targetGender && cand.gender !== targetGender) continue;
 
       if (pass <= 2 && (state.usedSeqs.has(cand.seq) || state.usedNames.has(cand.name))) continue;
@@ -591,21 +631,61 @@ export function pickRespondentFromPool({
       if (pass === 2 && cand.age < adultFloor) continue;
       if (pass === 3 && (cand.age < minA || cand.age > maxA)) continue;
 
-      state.usedSeqs.add(cand.seq);
-      state.usedNames.add(cand.name);
-      return { ...cand };
+      let bucket = ageBuckets.get(cand.age);
+      if (!bucket) {
+        bucket = [];
+        ageBuckets.set(cand.age, bucket);
+      }
+      bucket.push(cand);
     }
+
+    if (ageBuckets.size === 0) continue;
+
+    const availableAges = Array.from(ageBuckets.keys()).sort((a, b) => a - b);
+    let minUsage = Infinity;
+    for (const age of availableAges) {
+      const u = state.usedAgeCounts.get(age) || 0;
+      if (u < minUsage) minUsage = u;
+    }
+
+    // 1순위: 현재까지 가장 적게 뽑힌 나이들 (연령대 내 전 연령 균등 배치 보장)
+    let candidateAges = availableAges.filter(age => (state.usedAgeCounts.get(age) || 0) === minUsage);
+
+    // 2순위: 직전 선택 나이와 연속 동일 나이 방지 (예: 21, 21 방지 -> 21, 26, 27, 25)
+    if (prevScopeAge !== null && prevScopeAge !== undefined && availableAges.length > 1) {
+      const nonRepeat = candidateAges.filter(age => age !== prevScopeAge);
+      if (nonRepeat.length > 0) {
+        candidateAges = nonRepeat;
+      } else {
+        // 최소 사용 횟수 나이가 직전 나이 1개뿐이면 다음으로 적게 쓰인 다른 나이 허용
+        const otherAges = availableAges.filter(age => age !== prevScopeAge);
+        let nextMin = Infinity;
+        for (const age of otherAges) {
+          const u = state.usedAgeCounts.get(age) || 0;
+          if (u < nextMin) nextMin = u;
+        }
+        candidateAges = otherAges.filter(age => (state.usedAgeCounts.get(age) || 0) === nextMin);
+      }
+    }
+
+    const ageIdx = hashRespondentSeed(`${seed}|age|${pass}|${scopeKey}|${state.usedNames.size}`) % candidateAges.length;
+    const chosenAge = candidateAges[ageIdx];
+    const bucket = ageBuckets.get(chosenAge);
+    const candIdx = hashRespondentSeed(`${seed}|cand|${pass}|${chosenAge}|${state.usedNames.size}`) % bucket.length;
+    const picked = bucket[candIdx];
+
+    recordPickedRespondent(state, picked, scopeKey);
+    return { ...picked };
   }
 
-  const fallback = pool[startOffset];
-  state.usedSeqs.add(fallback.seq);
-  state.usedNames.add(fallback.name);
+  const fallback = pool[hashRespondentSeed(seed) % pool.length];
+  recordPickedRespondent(state, fallback, scopeKey);
   return { ...fallback };
 }
 
 /**
  * 단일 설문 쿼터 객체에서 이름·성별·나이 중 누락되거나 플레이스홀더('응답자_6001', '대표자', '점포주' 등)인 항목만
- * 마스터 DB(1,138명)에서 정합성 있게 채워 반환합니다. (기존 실측값은 100% 보존)
+ * 마스터 DB(7,000명+)에서 정합성 있게 채워 반환합니다. (기존 실측값은 100% 보존)
  */
 export function fillMissingRespondentProfile(quotaItem = {}, options = {}) {
   const {

@@ -1332,20 +1332,55 @@ def write_xlsx_zero_dep(sheets_data, out_path: Path):
             z.writestr(f"xl/worksheets/sheet{i}.xml", xml_body)
     os.replace(tmp_xlsx, out_path)
 
+def interleave_ages_naturally(cell_items, seed_prefix):
+    """
+    동일 연령대 내에서 나이가 21,21,21,21처럼 몰리지 않고 21,26,27,25처럼
+    전 연령이 골고루 교차 배치되도록 결정론적 라운드로빈 셔플을 적용한다.
+    - 실측(origin='real') 항목이 각 나이 버킷의 앞쪽 라운드에 우선 배치됨
+    - 연속 두 행의 나이가 동일하지 않도록 라운드 경계 중복 차단
+    """
+    by_age = defaultdict(list)
+    for it in cell_items:
+        by_age[it["age"]].append(it)
+
+    for age, lst in by_age.items():
+        lst.sort(key=lambda x: (
+            0 if x.get("origin") == "real" else 1,
+            det_hash(f"{seed_prefix}|item|{age}|{x['name']}")
+        ))
+
+    result = []
+    round_idx = 0
+    prev_age = None
+    while True:
+        active_ages = [a for a, lst in by_age.items() if lst]
+        if not active_ages:
+            break
+        round_idx += 1
+        # 남은 인원이 많은 나이부터 균형 있게 소진하되, 같은 라운드 내에서는 자연스럽게 셔플
+        active_ages.sort(key=lambda a: det_hash(f"{seed_prefix}|r{round_idx}|{a}"))
+        if prev_age is not None and len(active_ages) > 1 and active_ages[0] == prev_age:
+            active_ages[0], active_ages[1] = active_ages[1], active_ages[0]
+        for a in active_ages:
+            picked = by_age[a].pop(0)
+            result.append(picked)
+            prev_age = a
+    return result
+
 def export_excel_compat(items, stats):
-    # 1번 탭: 쿼터명단 (3열 표준)
+    # 1번 탭: 쿼터명단 (3열 표준 — 연령대·성별·나이 골고루 교차 배치)
     s1 = [["이름", "성별", "나이"]]
     for it in items:
         s1.append([it["name"], it["gender"], it["age"]])
 
-    # 2번 탭: 성별_연령대별_명단 (기존 구글 시트 2번탭 42열 레이아웃 100% 호환)
+    # 2번 탭: 성별_연령대별_명단 (기존 구글 시트 2번탭 42열 레이아웃 100% 호환, 각 열 나이 균등 교차 배치)
     row1 = ["남"] + [""] * 20 + ["여"] + [""] * 20
     row2, row3, row4 = [], [], []
     cell_lists = []
     for gd in GENDERS:
         for b in AGE_BANDS:
             lst = [it for it in items if it["gender"] == gd and it["ageGroup"] == b]
-            lst.sort(key=lambda x: (0 if x.get("origin") == "real" else 1, x["age"], x["name"]))
+            lst = interleave_ages_naturally(lst, f"tab2|{gd}|{b}")
             cell_lists.append(lst)
             row2.extend([b, "", ""])
             row3.extend([len(lst), "", ""])
@@ -1398,16 +1433,25 @@ def main():
     real_items = collect_real_records()
     print(f"[Step 1] Consolidated real unique-name records: {len(real_items)}")
 
-    all_items = expand_to_target(real_items)
+    raw_items = expand_to_target(real_items)
 
-    band_order = {b: i for i, b in enumerate(AGE_BANDS)}
-    all_items.sort(key=lambda x: (
-        band_order[x["ageGroup"]],
-        x["age"],
-        0 if x.get("origin") == "real" else 1,
-        x["gender"],
-        x["name"],
-    ))
+    # 연령대별로 묶되, 각 연령대 내부는 남·여 교차 + 나이 균등 교차 배치(예: 21, 26, 27, 25...)
+    all_items = []
+    for b in AGE_BANDS:
+        male_list = interleave_ages_naturally(
+            [x for x in raw_items if x["ageGroup"] == b and x["gender"] == "남"],
+            f"pool|남|{b}",
+        )
+        female_list = interleave_ages_naturally(
+            [x for x in raw_items if x["ageGroup"] == b and x["gender"] == "여"],
+            f"pool|여|{b}",
+        )
+        max_n = max(len(male_list), len(female_list))
+        for i in range(max_n):
+            if i < len(male_list):
+                all_items.append(male_list[i])
+            if i < len(female_list):
+                all_items.append(female_list[i])
 
     for idx, it in enumerate(all_items, 1):
         it["seq"] = idx
