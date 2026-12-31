@@ -4859,21 +4859,27 @@ export async function runKmacKbpiSurvey({
               const safeCrispNeu = isUnfamiliarCol[colIdx]
                 ? crispNeuRot.filter(w => !/비싸|값비싼|까다롭|어렵/.test(w))
                 : crispNeuRot;
-              if (blendRoll < 42) {
+              if (blendRoll < 32) {
                 blended = [...convNonUserRot, ...safeCrispNeu, ...catConcise, ...matchedBrandPool];
-              } else if (blendRoll < 76) {
+              } else if (blendRoll < 58) {
                 blended = [...safeCrispNeu, ...convNonUserRot, ...catConcise, ...matchedBrandPool];
+              } else if (blendRoll < 82) {
+                blended = [...catConcise, ...safeCrispNeu, ...convNonUserRot, ...matchedBrandPool];
               } else {
-                blended = [...matchedBrandPool.slice(0, 1), ...safeCrispNeu, ...convNonUserRot, ...catConcise, ...matchedBrandPool.slice(1)];
+                blended = [...matchedBrandPool.slice(0, 1), ...catConcise, ...convNonUserRot, ...safeCrispNeu, ...matchedBrandPool.slice(1)];
               }
-            } else if (blendRoll < 38 && matchedBrandPool.length > 0) {
-              blended = [...matchedBrandPool, ...crispPosRot, ...convTrustRot, ...catConcise];
-            } else if (blendRoll < 74) {
-              blended = [...crispPosRot, ...matchedBrandPool, ...convTrustRot, ...catConcise];
-            } else if (blendRoll < 90) {
-              blended = [...convTrustRot, ...crispPosRot, ...matchedBrandPool, ...catConcise];
+            } else if (blendRoll < 30 && matchedBrandPool.length > 0) {
+              // 1) 기존 브랜드별 맞춤 형용사 최우선 (~30%)
+              blended = [...matchedBrandPool, ...catConcise, ...crispPosRot, ...convTrustRot];
+            } else if (blendRoll < 58) {
+              // 2) 기존 산업군별 100개+ 다중어투 고유 형용사 최우선 (~28~58%)
+              blended = [...catConcise, ...matchedBrandPool, ...crispPosRot, ...convTrustRot];
+            } else if (blendRoll < 84) {
+              // 3) 신규 추가된 품목맞춤 현장 단답형 형용사 최우선 (~26%)
+              blended = [...crispPosRot, ...catConcise, ...matchedBrandPool, ...convTrustRot];
             } else {
-              blended = [...catConcise, ...crispPosRot, ...matchedBrandPool, ...convTrustRot];
+              // 4) 신규 추가된 공통 신뢰·호감 단답형 형용사 최우선 (~16%)
+              blended = [...convTrustRot, ...crispPosRot, ...catConcise, ...matchedBrandPool];
             }
 
             const rawCandidates = Array.from(new Set([
