@@ -46,7 +46,13 @@ import {
   buildCategoryReasonPools,
   extractKbpiReasonStem,
   resolveDiagCategoryName,
-  KBPI_BRAND_SPECIFIC_SUBJECTIVES
+  KBPI_BRAND_SPECIFIC_SUBJECTIVES,
+  KBPI_CONVERSATIONAL_POS_REASONS_EXP,
+  KBPI_CONVERSATIONAL_POS_REASONS_NONEXP,
+  KBPI_CONVERSATIONAL_NEU_REASONS_NONEXP,
+  KBPI_CONVERSATIONAL_NEU_REASONS_EXP,
+  KBPI_CONVERSATIONAL_TRUST_ADJECTIVES,
+  KBPI_CONVERSATIONAL_NONUSER_ADJECTIVES
 } from '../config/kbpi-industry-reasons.js';
 import {
   KBPI_DEFUNCT_OR_OBSCURE_BRANDS,
@@ -4090,12 +4096,24 @@ export async function runKmacKbpiSurvey({
         });
         const freshWordAdjs = catState.adjectives.filter(w => !respondentUsedAdjectives.has(w) && !freshStemAdjs.includes(w));
         const reusedCatAdjs = catState.adjectives.filter(w => respondentUsedAdjectives.has(w));
-        const uniqueAdjs = Array.from(new Set([
+        const rawOrderedAdjs = Array.from(new Set([
           ...freshStemAdjs,
           ...freshWordAdjs,
           ...reusedCatAdjs,
-          '신뢰가는', '믿음직함.', '친숙해서.', '깔끔함', '실용적이라서.', '안정적인 편', '대중적임.', '만족스러워요'
+          '신뢰가는', '믿음직함.', '친숙하다.', '깔끔함', '실용적임.', '안정적인 편', '대중적임.', '만족스러움'
         ].map(sanitizeAdj).filter(Boolean)));
+        // 12번(떠오르는 이미지·단어) 입력칸 잘림 및 문장형 광고문구 방지를 위해 13자 이하 간결 표현을 최우선 배치
+        const uniqueAdjs = [
+          ...rawOrderedAdjs.filter(w => w.length <= 13),
+          ...rawOrderedAdjs.filter(w => w.length > 13)
+        ];
+
+        const convTrustAdjs = shuffleWithRng(KBPI_CONVERSATIONAL_TRUST_ADJECTIVES, rng).map(sanitizeAdj).filter(Boolean);
+        const convNonUserAdjs = shuffleWithRng(KBPI_CONVERSATIONAL_NONUSER_ADJECTIVES, rng).map(sanitizeAdj).filter(Boolean);
+        const convPosExpReasons = shuffleWithRng(KBPI_CONVERSATIONAL_POS_REASONS_EXP, rng).map(sanitizeAdj).filter(Boolean);
+        const convPosNonExpReasons = shuffleWithRng(KBPI_CONVERSATIONAL_POS_REASONS_NONEXP, rng).map(sanitizeAdj).filter(Boolean);
+        const convNeuNonExpReasons = shuffleWithRng(KBPI_CONVERSATIONAL_NEU_REASONS_NONEXP, rng).map(sanitizeAdj).filter(Boolean);
+        const convNeuExpReasons = shuffleWithRng(KBPI_CONVERSATIONAL_NEU_REASONS_EXP, rng).map(sanitizeAdj).filter(Boolean);
 
         const allPosReasons = Array.from(new Set(
           (catState.posReasons || []).map(sanitizeAdj).filter(Boolean)
@@ -4186,8 +4204,8 @@ export async function runKmacKbpiSurvey({
             ...scorePlan,
             extendedScores,
             adjective: uniqueAdjs[colIdx] || `${uniqueAdjs[colIdx % uniqueAdjs.length]}`,
-            posReason: uniquePosReasons[colIdx % uniquePosReasons.length] || '인지도가 높고 신뢰가 가서',
-            neuReason: uniqueNeuReasons[colIdx % uniqueNeuReasons.length] || '무난하고 대중적이어서'
+            posReason: uniquePosReasons[colIdx % uniquePosReasons.length] || '믿음이 간다.',
+            neuReason: (colHasExp ? convNeuExpReasons[colIdx % convNeuExpReasons.length] : convNeuNonExpReasons[colIdx % convNeuNonExpReasons.length]) || '무난하다.'
           };
         };
 
@@ -4232,6 +4250,12 @@ export async function runKmacKbpiSurvey({
           categoryAdjs,
           posReasonPool,
           neuReasonPool,
+          convTrustAdjPool,
+          convNonUserAdjPool,
+          convPosExpPool,
+          convPosNonExpPool,
+          convNeuNonExpPool,
+          convNeuExpPool,
           priorUsedAdjs,
           priorUsedStems,
           priorUsedReasons,
@@ -4589,6 +4613,7 @@ export async function runKmacKbpiSurvey({
           const enteredScoresByCol = [[], [], [], [], [], []];
           const lastScoreByCol = [4, 4, 4, 4, 4, 4];
           const colActualHasExp = [null, null, null, null, null, null];
+          const isUnfamiliarCol = [false, false, false, false, false, false];
           const priorUsedSet = new Set(Array.isArray(priorUsedAdjs) ? priorUsedAdjs : []);
           const priorUsedStemSet = new Set(Array.isArray(priorUsedStems) ? priorUsedStems : []);
           const priorUsedRsnSet = new Set(Array.isArray(priorUsedReasons) ? priorUsedReasons : []);
@@ -4600,12 +4625,81 @@ export async function runKmacKbpiSurvey({
           const usedMatrixReasons = new Set();
           const usedMatrixReasonStems = new Set();
           const usedMatrixReasonTones = new Set();
+          const usedMatrixCoreTokens = new Set();
+          const colUsedCoreTokens = [new Set(), new Set(), new Set(), new Set(), new Set(), new Set()];
           const assignedReasonByCol = [];
           const chosenAttitudeIdxByCol = [];
           let filledTxt = 0;
           let filledSel = filledHeaderSel;
           let filledRad = 0;
           let processedRows = 0;
+
+          const mixHash = (a, b = 0, c = 0) => {
+            let h = (Number(a || 0) ^ Math.imul(Number(b || 0) + 1, 0x9e3779b1) ^ Math.imul(Number(c || 0) + 7, 0x85ebca6b)) >>> 0;
+            h ^= h >>> 16;
+            h = Math.imul(h, 0x7feb352d) >>> 0;
+            h ^= h >>> 15;
+            h = Math.imul(h, 0x846ca68b) >>> 0;
+            h ^= h >>> 16;
+            return h >>> 0;
+          };
+
+          const rotatePool = (arr, hashVal) => {
+            if (!Array.isArray(arr) || arr.length <= 1) return Array.isArray(arr) ? arr.slice() : [];
+            const off = Math.abs(Number(hashVal || 0)) % arr.length;
+            return [...arr.slice(off), ...arr.slice(0, off)];
+          };
+
+          const CORE_TOKEN_RULES = [
+            ['믿음', /믿음|믿을|믿고/],
+            ['신뢰', /신뢰/],
+            ['안심', /안심|안전/],
+            ['든든', /든든/],
+            ['유명', /유명|알려져/],
+            ['인지도', /인지도/],
+            ['친숙', /친숙|친근|익숙/],
+            ['쾌적', /쾌적/],
+            ['깔끔', /깔끔|깨끗|청결/],
+            ['편하', /편리|편함|편해|편하|간편/],
+            ['무난', /무난/],
+            ['보통', /보통/],
+            ['평범', /평범/],
+            ['비슷', /비슷/],
+            ['생소', /생소/],
+            ['모르', /모른|모름|몰라|모르겠|알지\s*못/],
+            ['들어만', /들어만|이름만/],
+            ['미사용', /써\s*본\s*적.*없|이용해\s*본\s*적.*없|안\s*써\s*봐|접해\s*본\s*적.*없/],
+            ['고급', /고급|세련/],
+            ['전문', /전문|체계/],
+            ['튼튼', /튼튼|견고/],
+            ['실용', /실용|실속|가성비/]
+          ];
+
+          const extractCoreTokens = (raw) => {
+            const s = String(raw || '');
+            if (!s) return [];
+            const out = [];
+            for (const [tok, rx] of CORE_TOKEN_RULES) {
+              if (rx.test(s)) out.push(tok);
+            }
+            return out;
+          };
+
+          const hasCoreTokenConflict = (raw, colIdx) => {
+            const toks = extractCoreTokens(raw);
+            if (toks.length === 0) return false;
+            const colSet = colUsedCoreTokens[colIdx] || new Set();
+            return toks.some(t => usedMatrixCoreTokens.has(t) || colSet.has(t));
+          };
+
+          const registerCoreTokens = (raw, colIdx) => {
+            const toks = extractCoreTokens(raw);
+            const colSet = colUsedCoreTokens[colIdx];
+            for (const t of toks) {
+              usedMatrixCoreTokens.add(t);
+              if (colSet) colSet.add(t);
+            }
+          };
 
           const reasonStemOf = (raw) => {
             let s = String(raw || '').replace(/[.!?~…,'"()[\]{}·•\s]+/g, '').trim();
@@ -4673,7 +4767,23 @@ export async function runKmacKbpiSurvey({
             return false;
           };
 
-          const FIRST_HAND_USAGE_RE = /(써보|써봤|써본|쓰고\s*있|늘\s*쓰|계속\s*쓰|자주\s*쓰|오래\s*써|오랫동안\s*써|자주\s*씀|먹어보|먹어봤|오래\s*먹어|언제\s*먹어도|매일\s*마셔|늘\s*사|자주\s*사|사\s*먹|사\s*마시|재구매|애용|단골|자주\s*이용|늘\s*이용|오랫동안\s*이용|오랫동안\s*사용|오래\s*거래|오래\s*이용|자주\s*가|늘\s*찾|자주\s*찾|자주\s*신|오래\s*입|입어보|발라보|마셔보|타보|다녀보|챙겨\s*마심|쟁여|상비해\s*둠|상비약으로\s*둠|구비해\s*두|급여함|자주\s*켜|늘\s*켜|피워온|보험금\s*청구가\s*간편|청구해\s*보|계좌와\s*연동해\s*관리|교환\s*후|냉동실에\s*두고|조리만\s*해도)/;
+          const FIRST_HAND_USAGE_RE = /(써보|써봤|써본|쓰고\s*있|늘\s*쓰|계속\s*쓰|자주\s*쓰|오래\s*써|오랫동안\s*써|자주\s*씀|먹어보|먹어봤|오래\s*먹어|언제\s*먹어도|매일\s*마셔|늘\s*사|자주\s*사|사\s*먹|사\s*마시|재구매|애용|단골|자주\s*이용|늘\s*이용|오랫동안\s*이용|오랫동안\s*사용|오래\s*거래|오래\s*이용|자주\s*가|늘\s*찾|자주\s*찾|자주\s*신|오래\s*입|입어보|발라보|마셔보|타보|다녀보|챙겨\s*마심|쟁여|상비해\s*둠|상비약으로\s*둠|구비해\s*두|급여함|자주\s*켜|늘\s*켜|피워온|보험금\s*청구가\s*간편|청구해\s*보|계좌와\s*연동해\s*관리|교환\s*후|냉동실에\s*두고|조리만\s*해도|믿고\s*쓰|믿고\s*쓸)/;
+          const NEGATED_USAGE_RE = /(?:써\s*본|써\s*보|이용해\s*본|사용해\s*본|먹어\s*본|마셔\s*본|타\s*본|가\s*본|다녀\s*본|입어\s*본|발라\s*본|접해\s*본|가입해\s*본)\s*적(?:이|은|도)?\s*없|(?:아직\s*)?(?:안|못)\s*(?:써\s*봐|써\s*보|이용해\s*봐|사용해\s*봐|먹어\s*봐)/;
+          const NON_USER_ONLY_NUANCE_RE = /(생소|들어만\s*봤|들어만\s*봐|들어만\s*본|들어만\s*봄|이름만\s*들|이름만\s*알|잘\s*모른|잘\s*몰라|잘\s*모름|^몰라서|^모름|^모른다|^모르겠|자세히.*모르|알지\s*못해|익숙하지\s*않)/;
+          const UNFAMILIAR_REASON_RE = /(생소|모른|모름|몰라|모르겠|알지\s*못|들어만|이름만|익숙하지\s*않|접해\s*본\s*적.*없)/;
+
+          const hasFirstHandUsageClaim = (txt) => {
+            const s = String(txt || '');
+            if (!s) return false;
+            if (NEGATED_USAGE_RE.test(s)) return false;
+            return FIRST_HAND_USAGE_RE.test(s);
+          };
+
+          const isOnlyForNonUser = (txt) => {
+            const s = String(txt || '');
+            if (!s) return false;
+            return NEGATED_USAGE_RE.test(s) || NON_USER_ONLY_NUANCE_RE.test(s);
+          };
 
           const pickColBrandAdjective = (colIdx, fallbackAdj = '친숙하다', colHasExp = true) => {
             if (assignedAdjByCol[colIdx]) return assignedAdjByCol[colIdx];
@@ -4703,39 +4813,85 @@ export async function runKmacKbpiSurvey({
               }
             }
 
-            if (matchedBrandPool.length > 1) {
-              const rot = Math.abs(Number(respondentSeed || 0) + colIdx * 3) % matchedBrandPool.length;
-              matchedBrandPool = [...matchedBrandPool.slice(rot), ...matchedBrandPool.slice(0, rot)];
+            matchedBrandPool = rotatePool(
+              matchedBrandPool.filter(w => String(w || '').trim().length <= 13),
+              mixHash(respondentSeed, colIdx, 19)
+            );
+
+            const recScore = lastScoreByCol[colIdx] || 4;
+            const catConcise = rotatePool(
+              (Array.isArray(categoryAdjs) ? categoryAdjs : []).filter(w => String(w || '').trim().length <= 13),
+              mixHash(respondentSeed, colIdx, 29)
+            );
+            const convTrustRot = rotatePool(
+              Array.isArray(convTrustAdjPool) ? convTrustAdjPool : [],
+              mixHash(respondentSeed, colIdx, 41)
+            );
+            const convNonUserRot = rotatePool(
+              Array.isArray(convNonUserAdjPool) ? convNonUserAdjPool : [],
+              mixHash(respondentSeed, colIdx, 59)
+            );
+
+            const safeFallbackAdj = (!colHasExp && hasFirstHandUsageClaim(fallbackAdj))
+              ? (isUnfamiliarCol[colIdx] ? '무난함' : '인지도가 높다')
+              : (String(fallbackAdj || '').trim().length <= 13 ? fallbackAdj : '깔끔하다');
+
+            const blendRoll = mixHash(respondentSeed, colIdx, 73) % 100;
+            let blended = [];
+            if (!colHasExp && recScore <= 3) {
+              if (blendRoll < 48) {
+                blended = [...convNonUserRot, ...catConcise, ...matchedBrandPool];
+              } else if (blendRoll < 78) {
+                blended = [...catConcise, ...convNonUserRot, ...matchedBrandPool];
+              } else {
+                blended = [...matchedBrandPool.slice(0, 1), ...convNonUserRot, ...catConcise, ...matchedBrandPool.slice(1)];
+              }
+            } else if (blendRoll < 32 && matchedBrandPool.length > 0) {
+              blended = [...matchedBrandPool.slice(0, 1), ...convTrustRot, ...catConcise, ...matchedBrandPool.slice(1)];
+            } else if (blendRoll < 68) {
+              blended = [...convTrustRot, ...catConcise, ...matchedBrandPool];
+            } else {
+              blended = [...catConcise, ...convTrustRot, ...matchedBrandPool];
             }
 
-            const safeFallbackAdj = (!colHasExp && FIRST_HAND_USAGE_RE.test(String(fallbackAdj || '')))
-              ? '인지도 높음'
-              : fallbackAdj;
             const rawCandidates = Array.from(new Set([
-              ...matchedBrandPool,
-              ...(Array.isArray(categoryAdjs) ? categoryAdjs : []),
+              ...blended,
               safeFallbackAdj
-            ].map(s => String(s || '').trim()).filter(Boolean)));
-            const nonUsageFiltered = !colHasExp
-              ? rawCandidates.filter(w => !FIRST_HAND_USAGE_RE.test(w))
-              : rawCandidates;
-            const candidates = nonUsageFiltered.length > 0 ? nonUsageFiltered : ['인지도 높음', '대중적인', '친숙하다', '유명한'];
+            ].map(s => String(s || '').trim()).filter(s => s.length >= 2 && s.length <= 14)));
+
+            const expFiltered = rawCandidates.filter((w) => {
+              if (!colHasExp && hasFirstHandUsageClaim(w)) return false;
+              if (colHasExp && isOnlyForNonUser(w)) return false;
+              if (isUnfamiliarCol[colIdx] && /친숙|친근|익숙|단골|최고|1위|가장\s*좋/.test(w)) return false;
+              return true;
+            });
+            const candidates = expFiltered.length > 0
+              ? expFiltered
+              : (isUnfamiliarCol[colIdx]
+                  ? ['무난하다.', '보통임', '평범함.', '깔끔한 느낌']
+                  : ['믿음직함', '깔끔하다.', '친숙하다', '인지도가 높다']);
 
             const isFreshBoth = (w) => {
               const st = stemOf(w);
-              return !usedMatrixAdjs.has(w) && !priorUsedSet.has(w) && (!st || (!hasMatrixAdjOverlap(st) && !priorUsedStemSet.has(st)));
+              return !usedMatrixAdjs.has(w) &&
+                !priorUsedSet.has(w) &&
+                !hasCoreTokenConflict(w, colIdx) &&
+                (!st || (!hasMatrixAdjOverlap(st) && !priorUsedStemSet.has(st)));
             };
             const isFreshMatrixStem = (w) => {
               const st = stemOf(w);
-              return !usedMatrixAdjs.has(w) && (!st || !hasMatrixAdjOverlap(st));
+              return !usedMatrixAdjs.has(w) &&
+                !hasCoreTokenConflict(w, colIdx) &&
+                (!st || !hasMatrixAdjOverlap(st));
             };
 
-            // 1순위: 응답자 전체 어근 미중복 + 현재 테이블 내 어투(종결어미)까지 다른 표현
+            // 1순위: 응답자 전체 어근 미중복 + 동일 테이블 핵심 의미어 미중복 + 어투(종결어미)까지 다른 표현
             const chosen =
               candidates.find(w => isFreshBoth(w) && !usedMatrixTones.has(toneOf(w))) ||
               candidates.find(w => isFreshBoth(w)) ||
               candidates.find(w => !priorUsedSet.has(w) && isFreshMatrixStem(w)) ||
               candidates.find(w => isFreshMatrixStem(w)) ||
+              candidates.find(w => !usedMatrixAdjs.has(w) && (!stemOf(w) || !hasMatrixAdjOverlap(stemOf(w)))) ||
               candidates.find(w => !usedMatrixAdjs.has(w)) ||
               candidates[0] ||
               safeFallbackAdj;
@@ -4744,6 +4900,7 @@ export async function runKmacKbpiSurvey({
             const chosenStem = stemOf(chosen);
             if (chosenStem) usedMatrixStems.add(chosenStem);
             usedMatrixTones.add(toneOf(chosen));
+            registerCoreTokens(chosen, colIdx);
             assignedAdjByCol[colIdx] = chosen;
             return chosen;
           };
@@ -4775,32 +4932,82 @@ export async function runKmacKbpiSurvey({
                 }
               }
             }
-            if (matchedBrandReasons.length > 1) {
-              const rotR = Math.abs(Number(respondentSeed || 0) + colIdx * 5 + 1) % matchedBrandReasons.length;
-              matchedBrandReasons = [...matchedBrandReasons.slice(rotR), ...matchedBrandReasons.slice(0, rotR)];
-            }
-            const pool = isPositive
+            matchedBrandReasons = rotatePool(
+              matchedBrandReasons.filter(r => String(r || '').trim().length <= 18),
+              mixHash(respondentSeed, colIdx, 23)
+            );
+
+            const baseCatPool = isPositive
               ? (Array.isArray(posReasonPool) ? posReasonPool : [])
               : (Array.isArray(neuReasonPool) ? neuReasonPool : []);
-            const safeFallbackReason = (!colHasExp && FIRST_HAND_USAGE_RE.test(String(fallbackReason || '')))
-              ? (isPositive ? '주변 평이 좋고 인지도가 높음' : '무난하고 평범한 편이라서')
-              : fallbackReason;
-            const rawCandidates = Array.from(new Set([...matchedBrandReasons, ...pool, safeFallbackReason].map(s => String(s || '').trim()).filter(Boolean)));
-            const nonUsageFiltered = !colHasExp
-              ? rawCandidates.filter(r => !FIRST_HAND_USAGE_RE.test(r))
-              : rawCandidates;
-            const candidates = nonUsageFiltered.length > 0
-              ? nonUsageFiltered
+            const conciseCatPool = rotatePool(
+              baseCatPool.filter(r => String(r || '').trim().length <= 18),
+              mixHash(respondentSeed, colIdx, 37)
+            );
+            const longerCatPool = rotatePool(
+              baseCatPool.filter(r => String(r || '').trim().length > 18),
+              mixHash(respondentSeed, colIdx, 43)
+            );
+
+            const convPool = rotatePool(
+              isPositive
+                ? (colHasExp ? (convPosExpPool || []) : (convPosNonExpPool || []))
+                : (colHasExp ? (convNeuExpPool || []) : (convNeuNonExpPool || [])),
+              mixHash(respondentSeed, colIdx, 53)
+            );
+
+            const safeFallbackReason = (!colHasExp && hasFirstHandUsageClaim(fallbackReason))
+              ? (isPositive ? '믿음이 간다.' : '잘 모른다.')
+              : (colHasExp && isOnlyForNonUser(fallbackReason) ? '무난해서.' : fallbackReason);
+
+            const rollR = mixHash(respondentSeed, colIdx, 89) % 100;
+            let orderedReasons = [];
+            if (isPositive) {
+              if (rollR < 28 && matchedBrandReasons.length > 0) {
+                orderedReasons = [...matchedBrandReasons.slice(0, 1), ...convPool, ...conciseCatPool, ...matchedBrandReasons.slice(1), ...longerCatPool];
+              } else if (rollR < 70) {
+                orderedReasons = [...convPool, ...conciseCatPool, ...matchedBrandReasons, ...longerCatPool];
+              } else {
+                orderedReasons = [...conciseCatPool, ...convPool, ...matchedBrandReasons, ...longerCatPool];
+              }
+            } else {
+              if (rollR < 18 && matchedBrandReasons.length > 0) {
+                orderedReasons = [...matchedBrandReasons.slice(0, 1), ...convPool, ...conciseCatPool, ...matchedBrandReasons.slice(1), ...longerCatPool];
+              } else if (rollR < 80) {
+                orderedReasons = [...convPool, ...conciseCatPool, ...matchedBrandReasons, ...longerCatPool];
+              } else {
+                orderedReasons = [...conciseCatPool, ...convPool, ...matchedBrandReasons, ...longerCatPool];
+              }
+            }
+
+            const rawCandidates = Array.from(new Set(
+              [...orderedReasons, safeFallbackReason].map(s => String(s || '').trim()).filter(Boolean)
+            ));
+            const expFiltered = rawCandidates.filter((r) => {
+              if (!colHasExp && hasFirstHandUsageClaim(r)) return false;
+              if (colHasExp && isOnlyForNonUser(r)) return false;
+              return true;
+            });
+            const candidates = expFiltered.length > 0
+              ? expFiltered
               : (isPositive
-                  ? ['주변 평이 좋고 인지도가 높음', '대중적으로 잘 알려져 믿음직함', '후기와 평판이 꾸준히 좋은 편임']
-                  : ['무난하고 평범한 편이라서', '대체할 다른 브랜드도 많아서', '특별한 차별점은 잘 모르겠음']);
+                  ? ['믿음이 간다.', '인지도가 높아서.', '평이 좋아서.']
+                  : (colHasExp
+                      ? ['무난해서.', '보통이다.', '평범해서.']
+                      : ['잘 모른다.', '생소하다.', '들어만 봤다.']));
+
             const isFreshBothRsn = (r) => {
               const st = reasonStemOf(r);
-              return !usedMatrixReasons.has(r) && !priorUsedRsnSet.has(r) && (!st || (!hasMatrixReasonOverlap(st) && !priorUsedRsnStemSet.has(st)));
+              return !usedMatrixReasons.has(r) &&
+                !priorUsedRsnSet.has(r) &&
+                !hasCoreTokenConflict(r, colIdx) &&
+                (!st || (!hasMatrixReasonOverlap(st) && !priorUsedRsnStemSet.has(st)));
             };
             const isFreshRsnStem = (r) => {
               const st = reasonStemOf(r);
-              return !usedMatrixReasons.has(r) && (!st || !hasMatrixReasonOverlap(st));
+              return !usedMatrixReasons.has(r) &&
+                !hasCoreTokenConflict(r, colIdx) &&
+                (!st || !hasMatrixReasonOverlap(st));
             };
             const chosen =
               candidates.find(r => isFreshBothRsn(r) && !usedMatrixReasonTones.has(toneOf(r))) ||
@@ -4808,6 +5015,7 @@ export async function runKmacKbpiSurvey({
               candidates.find(r => !priorUsedRsnSet.has(r) && isFreshRsnStem(r) && !usedMatrixReasonTones.has(toneOf(r))) ||
               candidates.find(r => isFreshRsnStem(r) && !usedMatrixReasonTones.has(toneOf(r))) ||
               candidates.find(r => isFreshRsnStem(r)) ||
+              candidates.find(r => !usedMatrixReasons.has(r) && (!reasonStemOf(r) || !hasMatrixReasonOverlap(reasonStemOf(r)))) ||
               candidates.find(r => !usedMatrixReasons.has(r)) ||
               candidates[0] ||
               safeFallbackReason;
@@ -4816,6 +5024,10 @@ export async function runKmacKbpiSurvey({
             const rSt = reasonStemOf(chosen);
             if (rSt) usedMatrixReasonStems.add(rSt);
             usedMatrixReasonTones.add(toneOf(chosen));
+            registerCoreTokens(chosen, colIdx);
+            if (!colHasExp && UNFAMILIAR_REASON_RE.test(chosen)) {
+              isUnfamiliarCol[colIdx] = true;
+            }
             assignedReasonByCol[colIdx] = chosen;
             return chosen;
           };
@@ -4946,18 +5158,23 @@ export async function runKmacKbpiSurvey({
                       const cappedAtt = Math.min(3, Math.max(1, Number(plan.attitudeChoice || 2)));
                       if (triggerInput(txtInp, cappedAtt)) filledTxt++;
                     } else if (isOverallSatRow) {
-                      const avgScore = colBucket.length > 0
+                      let avgScore = colBucket.length > 0
                         ? Math.max(3, Math.min(5, Math.round(colBucket.reduce((a, b) => a + b, 0) / colBucket.length)))
                         : plan.overallSatisfaction;
+                      if (isUnfamiliarCol[safeCol] && avgScore > 4) avgScore = 3;
                       if (triggerInput(txtInp, avgScore)) filledTxt++;
                     } else {
                       const sIdx = colBucket.length;
+                      const isPersonalLikeRow8 = /좋아하는\s*브랜드/.test(rowTitle);
                       let scoreVal = plan.extendedScores[sIdx % plan.extendedScores.length];
                       if (isRecScoreRow6 && isPrimaryBrandCol && plan.hasPurchaseExp && scoreVal < 4) {
                         scoreVal = 4;
                       }
+                      if (isUnfamiliarCol[safeCol]) {
+                        scoreVal = isPersonalLikeRow8 ? 3 : Math.min(4, scoreVal);
+                      }
                       if (sIdx >= 2 && colBucket.every(v => v === scoreVal)) {
-                        scoreVal = scoreVal === 4 ? 5 : 4;
+                        scoreVal = isUnfamiliarCol[safeCol] ? (scoreVal === 3 ? 4 : 3) : (scoreVal === 4 ? 5 : 4);
                       }
                       colBucket.push(scoreVal);
                       lastScoreByCol[safeCol] = scoreVal;
@@ -4980,6 +5197,7 @@ export async function runKmacKbpiSurvey({
                       if (isRetryPass && grp.some(r => r.checked)) continue;
                       if (grp.length >= 5) {
                         const sIdx = colBucket.length;
+                        const isPersonalLikeRow8 = /좋아하는\s*브랜드/.test(rowTitle);
                         let scoreVal;
                         if (isAttitudeRow11) {
                           scoreVal = !plan.hasPurchaseExp
@@ -4989,13 +5207,17 @@ export async function runKmacKbpiSurvey({
                           scoreVal = colBucket.length > 0
                             ? Math.max(3, Math.min(5, Math.round(colBucket.reduce((a, b) => a + b, 0) / colBucket.length)))
                             : plan.overallSatisfaction;
+                          if (isUnfamiliarCol[safeCol] && scoreVal > 4) scoreVal = 3;
                         } else {
                           scoreVal = plan.extendedScores[sIdx % plan.extendedScores.length];
                           if (isRecScoreRow6 && isPrimaryBrandCol && plan.hasPurchaseExp && scoreVal < 4) {
                             scoreVal = 4;
                           }
+                          if (isUnfamiliarCol[safeCol]) {
+                            scoreVal = isPersonalLikeRow8 ? 3 : Math.min(4, scoreVal);
+                          }
                           if (sIdx >= 2 && colBucket.every(v => v === scoreVal)) {
-                            scoreVal = scoreVal === 4 ? 5 : 4;
+                            scoreVal = isUnfamiliarCol[safeCol] ? (scoreVal === 3 ? 4 : 3) : (scoreVal === 4 ? 5 : 4);
                           }
                           colBucket.push(scoreVal);
                           lastScoreByCol[safeCol] = scoreVal;
@@ -5162,6 +5384,12 @@ export async function runKmacKbpiSurvey({
           categoryAdjs: uniqueAdjs,
           posReasonPool: uniquePosReasons,
           neuReasonPool: uniqueNeuReasons,
+          convTrustAdjPool: convTrustAdjs,
+          convNonUserAdjPool: convNonUserAdjs,
+          convPosExpPool: convPosExpReasons,
+          convPosNonExpPool: convPosNonExpReasons,
+          convNeuNonExpPool: convNeuNonExpReasons,
+          convNeuExpPool: convNeuExpReasons,
           priorUsedAdjs: Array.from(respondentUsedAdjectives),
           priorUsedStems: Array.from(respondentUsedAdjectiveStems),
           priorUsedReasons: Array.from(respondentUsedReasons),
@@ -6074,46 +6302,57 @@ export async function runKmacKbpiSurvey({
           const q2TargetCount = pickNgoRecallCount(sNum * 47 + 19, !hasExp && q1TargetCount > 0);
           const nonePhrases = ['없다', '없음'];
 
-          // 3~7) 5대 구호단체 브랜드별 간결하고 자연스러운 일상 연상 단어(명사/형용사) 풀
+          const mixNgoHash = (a, b = 0, c = 0) => {
+            let h = (Number(a || 0) ^ Math.imul(Number(b || 0) + 1, 0x9e3779b1) ^ Math.imul(Number(c || 0) + 7, 0x85ebca6b)) >>> 0;
+            h ^= h >>> 16;
+            h = Math.imul(h, 0x7feb352d) >>> 0;
+            h ^= h >>> 15;
+            h = Math.imul(h, 0x846ca68b) >>> 0;
+            h ^= h >>> 16;
+            return h >>> 0;
+          };
+
+          // 3~7) 5대 구호단체 브랜드별 간결하고 자연스러운 일상 연상 단어(명사/형용사/구어체 뉘앙스) 풀
           const ngoBrandAssocPools = {
             worldvision: [
               '해외아동 후원', '아프리카 후원', '기아체험', '유명한 후원단체', '해외 구호',
               '식수 지원', '빈곤아동 돕기', '국제 구호', '아동 결연', '아프리카 어린이',
-              '오래된 후원단체', '식량 지원', '인지도가 높다', '결연 후원', '어린이 후원',
-              '기부 단체', '해외 봉사', '믿음직함', '가난한 아이들 지원', '구호활동',
-              '정기 후원', '따뜻한 나눔', '친숙한 단체', '국제 후원'
+              '오래된 후원단체', '식량 지원', '인지도가 높다.', '결연 후원', '어린이 후원',
+              '기부 단체', '해외 봉사', '믿음이 간다.', '가난한 아이들 지원', '구호활동',
+              '정기 후원', '따뜻한 나눔', '친숙하다.', '국제 후원', '믿음직스럽다', '유명하다.'
             ],
             unicef: [
               '유엔 구호단체', '난민 어린이', '어린이 구호', '세계 어린이 후원', '유엔 아동기금',
               '백신 지원', '국제기구', '인지도가 높다.', '파란색 로고', '해외 아동 돕기',
               '믿음직하다', '전세계 어린이', '유엔', '구호 모금', '전쟁지역 어린이',
               '가장 유명함', '공신력이 높다', '해외 긴급구호', '아동 보호', '글로벌 후원',
-              '세계 구호단체', '식수와 백신', '어린이 생명', '유명한 국제단체'
+              '세계 구호단체', '식수와 백신', '어린이 생명', '믿음이 간다', '믿음직스럽다.'
             ],
             goodneighbors: [
               '이웃 돕기', '아동 후원', '결식아동 지원', '친숙하다', '국내외 구호',
               '어려운 이웃 후원', '희망편지', '아이들 돕기', '따뜻하다.', '아동 복지',
               '소외계층 지원', '위기가정 돕기', '친근한 단체', '국내 아동 지원', '나눔 활동',
               '학대아동 보호', '좋은 이웃', '기부 캠페인', '믿음직한 단체', '결연 후원',
-              '주변 이웃 나눔', '급식 지원', '친숙한 후원단체', '따뜻한 느낌'
+              '주변 이웃 나눔', '급식 지원', '친숙한 후원단체', '따뜻한 느낌', '믿음이 간다.'
             ],
             greenumbrella: [
               '어린이재단', '국내 어린이 후원', '초록색 우산', '친숙하다.', '아이들 후원',
               '어린이 돕기', '소외아동 지원', '오래된 재단', '국내 아동복지', '보육원 후원',
               '따뜻한 재단', '결식아동 돕기', '자립청년 지원', '아픈 아이들 지원', '인지도가 높다',
               '국내 후원재단', '어린이 보호', '장학금 지원', '믿음직함.', '친근한 어린이재단',
-              '우리나라 아동 지원', '후원 방송', '어린이 복지', '든든한 우산'
+              '우리나라 아동 지원', '후원 방송', '어린이 복지', '든든한 우산', '믿음직스럽다.'
             ],
             msf: [
               '해외 의료봉사', '의사 봉사단체', '전쟁터 진료', '응급 의료', '무료 진료',
               '헌신적이다', '재난 의료구호', '해외 의사 파견', '생명 살리는 단체', '난민 진료',
               '믿음직하다.', '의료 구호', '봉사하는 의사들', '위험지역 진료', '긴급 수술',
               '전문적인 구호', '감염병 치료', '이동 병원', '존경스러운 단체', '의료 지원',
-              '국경 없는 봉사', '응급 치료', '헌신적인 의사들', '구호 의료진'
+              '국경 없는 봉사', '응급 치료', '헌신적인 의사들', '구호 의료진',
+              ...(hasExp ? ['믿음이 간다.'] : ['들어만 봤다.', '생소하다.', '잘 모른다.'])
             ],
             fallback: [
               '기부 단체', '어려운 이웃 돕기', '따뜻한 나눔', '후원 활동', '믿음직하다',
-              '봉사 단체', '투명하다', '좋은 일 하는 곳'
+              '봉사 단체', '믿음이 간다.', '좋은 일 하는 곳'
             ]
           };
 
@@ -6149,7 +6388,7 @@ export async function runKmacKbpiSurvey({
             const cName = inp.getAttribute('custom-save-name') || inp.name || '';
             const nearTxt = (inp.closest('tr, li, .answer-unit-box')?.innerText || '').trim();
             const qBoxTxt = (inp.closest('[question-name], div')?.innerText || '').slice(0, 220).trim();
-            const hSeed = Math.abs(sNum * 29 + idx * 11 + 5);
+            const hSeed = mixNgoHash(sNum, idx * 37 + 11, cName.length);
 
             const mQ1 = cName.match(/(?:_Q?1_|^Q?1_)([1-4])$/i);
             const mQ2 = cName.match(/(?:_Q?2_|^Q?2_)([1-4])$/i);
@@ -6343,44 +6582,60 @@ export async function runKmacKbpiSurvey({
 
           const cardOneWordImpressions = [
             '세련됨', '깔끔함', '심플함', '모던함', '감각적', '트렌디함', '산뜻함', '고급스러움',
-            '친근함', '단정함', '실용적', '스마트함', '차분함', '도시적', '개성적', '명확함'
+            '친근함', '단정함', '실용적', '스마트함', '차분함', '도시적', '개성적', '명확함',
+            '깔끔하다', '세련됐다.', '차분하다.', '심플하다', '고급스럽다.', '무난하다', '단정하다.',
+            '화사함', '깔끔한 느낌', '믿음직함', '친숙하다.', '트렌디하다'
           ];
-          const cardNoneAnswers = ['없다', '없음', '특별히 없다', '특별히 없음'];
+          const cardNoneAnswers = ['없다', '없다.', '없음', '특별히 없다', '특별히 없음'];
           const cardDesignExpectations = [
             '깔끔한 디자인', '심플한 색감', '질리지 않는 색상', '세련된 디자인',
             '고급스러운 느낌', '유행 안 타는 디자인', '심플하고 깔끔한 색', '단정한 색상',
-            '세련된 무광 컬러', '깔끔한 로고', '눈에 잘 띄는 색감', '고급스러운 메탈 느낌'
+            '세련된 무광 컬러', '깔끔한 로고', '눈에 잘 띄는 색감', '고급스러운 메탈 느낌',
+            '차분한 색감', '심플한 무광 디자인', '지갑에 잘 어울리는 색', '군더더기 없이 깔끔한 것',
+            '은은한 파스텔 톤', '깔끔하고 단정한 느낌', '고급스러운 블랙 톤', '오래 봐도 안 질리는 색'
           ];
           const cardShapeProposals = [
             '지금 형태가 편함', '기존 직사각형이 좋음', '미니 카드', '작은 사이즈 카드',
             '모서리가 둥근 카드', '얇고 가벼운 카드', '작은 정사각형 형태', '투명 카드',
-            '열쇠고리형 작은 카드', '세로형 미니 카드', '핸드폰 뒤에 붙이기 좋은 얇은 카드'
+            '열쇠고리형 작은 카드', '세로형 미니 카드', '핸드폰에 붙이기 좋은 얇은 카드',
+            '지갑에 쏙 들어가는 얇은 카드', '지금 모양 그대로가 편하다.', '작고 가벼운 미니형',
+            '슬림한 카드', '그립감 좋은 둥근 모서리 카드'
           ];
           const boilerChannelReasons = {
             dealer: [
-              '집 근처라 상담받고 바로 설치하기 편해서', '설치와 사후 관리를 직접 문의하기 좋아서',
-              '전문 기사님께 설명 듣고 설치할 수 있어서', '동네 매장이라 AS 문의하기 편해서'
+              '집 근처라 바로 설치하기 편해서', '동네 매장이라 믿음이 가서.',
+              '기사님께 직접 설명 듣고 설치할 수 있어서', '가까운 대리점이라 AS 문의하기 편해서.',
+              '직접 상담받으니 믿음직스러워서', '설치와 사후 관리를 맡기기 든든해서.',
+              '동네 대리점이 믿을 수 있어서.', '급할 때 바로 방문해 상담받기 좋아서'
             ],
             online: [
-              '가격 비교가 쉽고 합리적으로 살 수 있어서', '설치비 포함 가격과 후기를 비교하기 편해서',
-              '온라인이 할인 혜택이 많고 저렴해서', '모델별 가격과 후기를 한눈에 볼 수 있어서'
+              '가격 비교가 쉽고 저렴해서.', '설치비 포함 가격과 후기를 보기 편해서',
+              '온라인이 할인 혜택이 많아서.', '여러 모델 가격을 한눈에 비교할 수 있어서',
+              '후기가 많아서 믿을 수 있어서.', '집에서 편하게 가격 비교하고 주문할 수 있어서',
+              '카드 할인이 잘 돼서 합리적이라서.'
             ],
             hq: [
-              '본사 정품 설치라 믿음이 가고 안심돼서', '공식 접수라 설치와 AS가 확실해서',
-              '본사 기사님이 직접 와서 믿음직해서', '정품 보증과 사후 관리가 깔끔해서'
+              '본사라 믿음이 간다.', '본사 정품 설치라 믿을 수 있어서.',
+              '공식 접수라 설치와 AS가 확실해서', '본사 기사님이 직접 와서 믿음직스러워서.',
+              '정품 보증과 사후 관리가 깔끔해서.', '본사 직영이라 안심이 돼서'
             ],
             mart: [
-              '실물을 직접 보고 비교하기 편해서', '여러 모델을 한자리에서 비교하고 상담받기 좋아서',
-              '카드 할인이나 무이자 혜택이 좋아서'
+              '실물을 직접 보고 비교하기 편해서.', '여러 모델을 한자리에서 상담받기 좋아서',
+              '카드 할인이나 무이자 혜택이 좋아서.', '대형 매장이라 믿음이 가서',
+              '직접 보고 고를 수 있어 믿음직해서.'
             ],
             tv: [
-              '설치 조건과 혜택 구성을 비교하기 편해서', '무이자 할부와 혜택 구성이 괜찮아서'
+              '설치 조건과 혜택을 비교하기 편해서', '무이자 할부와 혜택 구성이 괜찮아서.',
+              '설명을 자세히 들어보고 신청할 수 있어서', '사은품과 할부 조건이 좋아서.',
+              '방송으로 보증 조건을 확인해 믿음이 가서'
             ],
             interior: [
-              '집 구조에 맞춰 바로 시공 상담받기 편해서', '설치 공사와 배관 점검을 함께 맡기기 좋아서'
+              '집 구조에 맞춰 바로 시공 상담받기 편해서', '설치와 배관 점검을 함께 맡기기 좋아서.',
+              '공사하면서 같이 설치하기 편해서', '아는 설비 업체라 믿을 수 있어서.'
             ],
             fallback: [
-              '상담과 설치 절차가 간편하고 믿음이 가서', '가격과 설치 조건이 합리적이라서'
+              '상담과 설치가 간편하고 믿음이 가서.', '가격과 설치 조건이 합리적이라서',
+              '믿고 맡길 수 있어서.', '설치와 AS가 편해 보여서'
             ]
           };
 
@@ -6773,7 +7028,11 @@ export async function runKmacKbpiSurvey({
                     customPool = cardDesignExpectations;
                   }
                 } else if (/(?:^|_)Q?11$/i.test(cName) || /취향이\s*아닌/.test(qNearTxt)) {
-                  customPool = ['색상이 너무 평범해서', '디자인이 단조로워서', '로고 배치가 아쉬워서', '색감이 취향과 달라서'];
+                  customPool = [
+                    '색상이 너무 평범해서', '디자인이 단조로워서.', '로고 배치가 아쉬워서', '색감이 내 취향과 달라서.',
+                    '조금 딱딱해 보여서', '눈에 잘 안 띄어서.', '무늬가 심심해서', '더 심플한 걸 좋아해서.',
+                    '색이 약간 어두워서', '평범한 느낌이라서.', '특징이 잘 안 보여서', '취향이랑 좀 안 맞아서.'
+                  ];
                 } else if (/(?:^|_)Q?12$/i.test(cName) || /실물\s*카드\s*형태|도형\s*형태/.test(qNearTxt)) {
                   const useNoneQ12 = !cardQ9UsedNone && (tHash % 10 < 5);
                   customPool = useNoneQ12 ? cardNoneAnswers : cardShapeProposals;
